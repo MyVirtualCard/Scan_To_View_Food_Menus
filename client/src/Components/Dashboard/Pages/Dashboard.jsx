@@ -1,0 +1,84 @@
+import React, { useState } from "react";
+import "./styles/Dashboard.scss";
+import hand from "../../../assets/emojii/hand.png";
+import shop from "../../../assets/emojii/food_stal.png";
+import category from "../../../assets/emojii/category.png";
+import item from "../../../assets/emojii/item.png";
+import money from "../../../assets/emojii/money.png";
+import OverviewChart from "./OverviewChart";
+const Dashboard = () => {
+  let [TotalShop, setTotalShop] = useState(0);
+  let [TotalCategory, setTotalCategory] = useState(0);
+    let [TotalItems, setTotalItems] = useState(0);
+  return (
+    <>
+      <div className="dashboard_page_container">
+        <div className="user_welcome_note">
+          <h4>
+            Hi , <span>Kodiyarasu</span>{" "}
+          </h4>
+          <img src={hand} alt="hand" />
+        </div>
+        <div className="detail_box_container">
+          <div className="box">
+            <div className="icon">
+              <img src={shop} alt="shop" />
+            </div>
+            <div className="title">
+              <p>Total Shops</p>
+            </div>
+            <div className="count">
+              {TotalShop <= 9 ? <p>0{TotalShop}</p> : <p>{TotalShop}</p>}
+            </div>
+          </div>
+          <div className="box">
+            <div className="icon">
+              <img src={category} alt="shop" />
+            </div>
+            <div className="title">
+              <p>Total Categories</p>
+            </div>
+            <div className="count">
+              {TotalCategory <= 9 ? (
+                <p>0{TotalCategory}</p>
+              ) : (
+                <p>{TotalCategory}</p>
+              )}
+            </div>
+          </div>
+             <div className="box">
+            <div className="icon">
+              <img src={item} alt="shop" />
+            </div>
+            <div className="title">
+              <p>Total Items</p>
+            </div>
+            <div className="count">
+              {TotalItems <= 9 ? (
+                <p>0{TotalItems}</p>
+              ) : (
+                <p>{TotalItems}</p>
+              )}
+            </div>
+          </div>
+               <div className="box">
+            <div className="icon">
+              <img src={money} alt="shop" />
+            </div>
+            <div className="title">
+              <p>Current Plan</p>
+            </div>
+            <div className="count">
+              <p className="plan">No Plan</p>
+            </div>
+          </div>
+        </div>
+        <div className="overview_container">
+          <OverviewChart TotalShop={TotalShop} TotalCategory={TotalCategory} TotalItems={TotalItems}/>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Dashboard;

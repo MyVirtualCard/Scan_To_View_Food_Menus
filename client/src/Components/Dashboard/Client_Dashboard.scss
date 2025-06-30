@@ -1,0 +1,24 @@
+.dashboard_container{
+    width: 100vw;
+    height: 100vh;
+
+    overflow: hidden;
+  
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    .left_sidenav{
+        min-width: 14%;
+        width: 14%;
+        height: 100%;
+        background-color: #fff !important;
+        
+    }
+    .right_content{
+        min-width: 86%;
+        width: 86%;
+        height: 100%;
+       
+    }
+}

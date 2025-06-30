@@ -1,0 +1,101 @@
+import React, { useState } from "react";
+import "./Styles/Login.scss";
+import logo from "../../assets/logo/brand_logo.png";
+import { Link } from "react-router-dom";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
+import ReCAPTCHA from "react-google-recaptcha";
+import { MdEmail, MdLogin, MdOutlinePassword } from "react-icons/md";
+export default function Login() {
+  const [phone, setPhone] = useState("");
+  const [captcha, setCaptcha] = useState(null);
+
+  const handleCaptchaChange = (value) => {
+    setCaptcha(value);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!captcha) {
+      alert("Please verify captcha");
+      return;
+    }
+    console.log("Mobile:", phone, "Captcha:", captcha);
+  };
+
+  return (
+    <div className="flex h-screen w-full login_container">
+      {/* Left Image Section */}
+      <div className="w-1/1 hidden md:block border-r-cyan-900 left_side">
+        <img
+          src="https://img.freepik.com/free-photo/close-up-man-holding-smartphone_23-2149303456.jpg?uid=R128523969&ga=GA1.1.1921029559.1745998632&semt=ais_hybrid&w=740" // replace with your image path
+          alt="Rejpgstaurant"
+          className="h-full w-full object-cover"
+        />
+      </div>
+
+      {/* Right Form Section */}
+      <div className="w-full md:w-1/2 flex flex-col align-middle mx-auto items-center p-6 bg-white right_side">
+        <Link to={"/"} className="logo">
+          <img src={logo} alt="logo" />
+          <div className="name_one">
+            <p>
+              <span>Z</span>AP
+            </p>
+          </div>
+          <div className="name_second">
+            <p>
+              <span>D</span>INE
+            </p>
+          </div>
+        </Link>
+
+        <h1 className="text-3xl font-bold text-center">Welcome to Zap Dine!</h1>
+        <p className="text-sm text-gray-500 mt-2 text-center">
+          Seamless Dining, One Tap Away🚀
+          <br />
+          Enter your details to get started.
+        </p>
+        {/* Mobile Input */}
+        <form className="w-full max-w-sm mt-6">
+          <div className="form_group">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Email
+            </label>
+            <input
+              type="email"
+              placeholder="Enter Your email!"
+              name="email"
+              id="email"
+            />
+            <div className="icon">
+              <MdEmail />
+            </div>
+          </div>
+          <div className="form_group">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Enter Your password!"
+              name="password"
+              id="password"
+            />
+            <div className="icon">
+              <MdOutlinePassword />
+            </div>
+          </div>
+          {/* Submit Button */}
+          <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition">
+            Sign In <MdLogin className="icon" />
+          </button>
+        </form>
+        <div className="back_to_signup">
+          <p>Create new Account?<Link to={"/register"}>Sign Up</Link></p>
+          
+        </div>
+      </div>
+    </div>
+  );
+}

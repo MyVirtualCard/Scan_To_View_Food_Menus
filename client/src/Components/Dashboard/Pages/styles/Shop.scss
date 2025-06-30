@@ -1,0 +1,64 @@
+$main-color:#5fbe83;
+$main-color-combo:#fff;
+
+
+.shop_container{
+width: 100%;
+height: 100%;
+
+
+  .icon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+
+  font-size: 10rem;
+  }
+  .note{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+
+    p{
+        font-size: 1.3rem;
+        color: rgb(63, 63, 63);
+
+    }
+  }
+  .action{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto;
+
+    button{
+        padding: 0.5rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background-color: $main-color;
+        color: $main-color-combo;
+        cursor: pointer;
+        border-radius: 5px;
+
+        .icon{
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+
+        &:hover{
+            background-color: #40a165;
+        }
+    }
+  }
+}
+
+.addshop_container{
+  position: relative;
+  width:100%;
+  height: 100%;
+  overflow: hidden;
+}
