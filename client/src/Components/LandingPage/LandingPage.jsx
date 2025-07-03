@@ -101,7 +101,7 @@ const [currentIndex, setCurrentIndex] = useState(0);
               <div className="note">
                 <small>🎉 Encouraging restaurants to get start Today!</small>
               </div>
-              <Link to={'/'}>Get Started <FaArrowRight/></Link>
+              <Link to={'/register'}>Get Started <FaArrowRight/></Link>
             </div>
           </div>
           <div className="right">

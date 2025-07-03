@@ -1,46 +1,79 @@
-import React from 'react'
-import './Content.scss'
+import React, { useContext, useState } from "react";
+import "./Content.scss";
 import { FaCaretDown } from "react-icons/fa6";
-import {Link,Outlet,useLocation} from 'react-router-dom'
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
-import Dashboard from '../Pages/Dashboard';
-import Shop from '../Pages/Shop'
+import Dashboard from "../Pages/Dashboard";
+import Shop from "../Pages/Shop";
+import axios from "axios";
+import { FiLogOut } from "react-icons/fi";
+import { AppContext } from "../../../../Context/Global_Context";
+const Content = ({ user }) => {
+  let location = useLocation();
+  let [showLogout, setShowLogout] = useState(false);
+  let { backendUrl } = useContext(AppContext);
+  const logout = async () => {
+    try {
+      await axios.get(backendUrl + "/api/auth/logout", {
+        withCredentials: true, // ✅ so it sends cookie to backend
+      });
 
-const Content = () => {
-   let location=useLocation();
+      // Optionally redirect or clear state
+      window.location.href = "/login"; // or use navigate("/login")
+    } catch (error) {
+      console.error("Logout failed", error);
+    }
+  };
   return (
-   <>
-   <div className="content_container">
-<div className="top_nav">
-    <div className="left_side">
-       <h3><Link to={'/'}>Home</Link> <MdKeyboardDoubleArrowRight className='icon'/> <span>{location.pathname.split('/')[2].charAt(0).toUpperCase() +location.pathname.split('/')[2].slice(1,30)}
-        </span></h3>
-    </div>
-    <div className="right_side">
-        <div className="logo">
-           K
-        </div>
-        <div className="user_details">
-         <h5>Kodiyarasu</h5>
-         <small>kodiyarasu01@gmail.com</small>
-        </div>
-        <div className="icon">
-          <FaCaretDown/>
-        </div>
-    </div>
-</div>
-<div className="page_container">
+    <>
+      <div className="content_container">
+        <div className="top_nav">
+          <div className="left_side">
+            <h3>
+              <Link to={"/"}>Home</Link>{" "}
+              <MdKeyboardDoubleArrowRight className="icon" />{" "}
+              <span>
+                {location.pathname.split("/")[2].charAt(0).toUpperCase() +
+                  location.pathname.split("/")[2].slice(1, 30)}
+              </span>
+            </h3>
+          </div>
+          <div
+            className="right_side"
+            onClick={() => setShowLogout(!showLogout)}
+          >
+            <div className="logo">
+              {user?.firstname.charAt(0).toUpperCase()}
+            </div>
+            <div className="user_details">
+              <h5>
+                {user?.firstname} {user?.lastname.toUpperCase()}
+              </h5>
+              <small>{user?.email}</small>
+            </div>
+            <div className="icon">
+              <FaCaretDown />
+            </div>
 
-  {/* Dashboard page */}
-  {/* {window.location.pathname === '/uadmin/dashboard' ? <Dashboard/> : ''} */}
+            {showLogout && (
+              <div className="logout_container" onClick={() => logout()}>
+                <FiLogOut className="icon" />
+                LogOut
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="page_container" onClick={()=>setShowLogout(false)}>
+          {/* Dashboard page */}
+          {/* {window.location.pathname === '/uadmin/dashboard' ? <Dashboard/> : ''} */}
 
-  {/* Shop Page */}
-   {/* {window.location.pathname === '/uadmin/My-Shop' ? <Shop/> : ''} */}
-       <Outlet/>
-</div>
-   </div>
-   </>
-  )
-}
+          {/* Shop Page */}
+          {/* {window.location.pathname === '/uadmin/My-Shop' ? <Shop/> : ''} */}
+          <Outlet />
+        </div>
+      </div>
+    </>
+  );
+};
 
 export default Content;

@@ -1,13 +1,16 @@
 import React from 'react'
 import './App.css';
 import { Routes,Route } from 'react-router-dom';
-import Login from './Components/Authentication/Login';
+import Login from '../src/Components/Authentication/Login'
 import LandingPage from './Components/LandingPage/LandingPage';
 import Register from './Components/Authentication/Register';
 import Client_Dashboard from './Components/Dashboard/Client_Dashboard';
 import Dashboard from './Components/Dashboard/Pages/Dashboard';
 import Shop from './Components/Dashboard/Pages/Shop';
+import { useContext } from 'react';
+import { AppContext } from '../Context/Global_Context';
 const App = () => {
+
   return (
   <>
   <Routes>

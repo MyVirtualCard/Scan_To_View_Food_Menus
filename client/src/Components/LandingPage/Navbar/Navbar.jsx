@@ -34,7 +34,7 @@ const Navbar = () => {
             <Link to={'/login'}>Login</Link>
           </div>
           <div className="register">
-            <Link to={'/'}>Sign Up</Link>
+            <Link to={'/register'}>Sign Up</Link>
           </div>
         </div>
       </div>

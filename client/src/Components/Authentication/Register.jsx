@@ -41,8 +41,8 @@ export default function Register() {
           Enter your details to get started.
         </p>
         {/* Mobile Input */}
-        <form className="w-full max-w-sm mt-6">
-          <div className="form_group">
+        <form className="w-full  mt-6">
+          <div className="form_group ">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               First Name
             </label>
@@ -56,7 +56,7 @@ export default function Register() {
               <FaUserAlt />
             </div>
           </div>
-          <div className="form_group">
+          <div className="form_group ">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Last Name
             </label>
@@ -70,7 +70,7 @@ export default function Register() {
               <FaUserTag />
             </div>
           </div>
-          <div className="form_group">
+          <div className="form_group row1">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Email
             </label>
@@ -84,7 +84,7 @@ export default function Register() {
               <MdEmail />
             </div>
           </div>
-             <div className="form_group">
+             <div className="form_group row1">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Mobile Number
             </label>
@@ -98,7 +98,7 @@ export default function Register() {
               <FaMobileAlt />
             </div>
           </div>
-          <div className="form_group">
+          <div className="form_group row1">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Password
             </label>
@@ -113,9 +113,12 @@ export default function Register() {
             </div>
           </div>
           {/* Submit Button */}
-          <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition">
-            Sign In <MdLogin className="icon" />
+          <div className="actions mt-8 w-full row1">
+  <button className=" bg-green-600 text-white  py-2 rounded-md hover:bg-green-700 transition items-center">
+            Sign Up <MdLogin className="icon" />
           </button>
+          </div>
+        
         </form>
         <div className="back_to_login">
           <p>Already A Member?   <Link to={'/login'}>Log In</Link></p>
