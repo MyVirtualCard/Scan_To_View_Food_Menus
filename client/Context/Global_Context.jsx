@@ -28,7 +28,6 @@ const location = useLocation();
   const [loading, setLoading] = useState(true); // useful for auth guard
 
   // 🔐 Run once on app load to validate token
-  useEffect(() => {
     const checkAuth = async () => {
       try {
         const res = await axios.get(`${backendUrl}/api/protected`, {
@@ -46,8 +45,12 @@ const location = useLocation();
       }
     };
 
-    checkAuth();
-  }, [location.pathname]);
+   
+ 
+
+  useEffect(()=>{
+ checkAuth();
+  },[location.pathname])
 
   // Expose shared values/functions
   const value = {
@@ -56,6 +59,7 @@ const location = useLocation();
     setUser,
     isAuthenticated: !!user,
     loading,
+    checkAuth
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

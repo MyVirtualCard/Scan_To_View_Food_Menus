@@ -144,10 +144,14 @@
       .login {
         a {
           padding: 0.6rem 1rem;
-          border-radius: 0.5rem;
+          border-radius: 0.3rem;
           background-color: #5fbe83;
           color: #fff;
           transition: all 0.5s ease-in-out;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
           &:hover {
             box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
             transition: all 0.5s ease-in-out;
@@ -158,10 +162,13 @@
         a {
           padding: 0.6rem 1rem;
           border-radius: 0.5rem;
-          border: 1px solid #666666;
+          border: 1px solid #919191;
           color: #2b2b2b;
           transition: all 0.5s ease-in-out;
-
+   display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
           &:hover {
             border: 1px solid #afafaf;
             color: #2b2b2b;

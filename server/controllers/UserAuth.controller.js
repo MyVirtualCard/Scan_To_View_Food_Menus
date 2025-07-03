@@ -1,6 +1,7 @@
 import UserModel from "../models/UserAuth.model.js";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
 export const RegisterUser = async (req, res) => {
   try {
     const { firstname, lastname, email, mobilenumber, password } = req.body;
@@ -45,8 +46,7 @@ export const RegisterUser = async (req, res) => {
 
     const savedUser = await newUser.save();
 
-    // 6. Respond
-    return res.status(201).json({
+    res.status(201).json({
       success: true,
       message: "User registered successfully!",
       data: {
@@ -57,6 +57,49 @@ export const RegisterUser = async (req, res) => {
         mobilenumber: savedUser.mobilenumber,
       },
     });
+    const verifyToken = jwt.sign(
+      { email: savedUser.email },
+      process.env.JWT_ACCESS_TOKEN_SECRET, // separate from access token
+      { expiresIn: "1h" }
+    );
+
+    const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verifyToken}`;
+    // Create a transporter using SMTP details from cPanel
+    const transporter = nodemailer.createTransport({
+      host: "smtp.hostinger.com", // Your SMTP host
+      port: 465, // Use 465 for SSL or 587 for TLS
+      secure: true, // true for 465, false for 587
+      auth: {
+        user: process.env.SMTP_USER, // Your email address
+        pass: process.env.SMTP_PASSWORD, // Your email password
+      },
+    });
+    // Function to send OTP email
+    const sendEmail = async () => {
+      try {
+        const info = await transporter.sendMail({
+          from: "noreply@aristostechindia.com",
+          to: savedUser.email,
+          subject: "Welcome to ZAP DINE🫂",
+          html: `
+   <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto;">
+      <h2 style="color: #4CAF50;">Hi👋, ${savedUser.firstname} ${savedUser.lastname} ! 🎉</h2>
+      <p>Thank you for joining <strong>Zap Dine Menu</strong>. We’re excited to have you onboard!</p>
+       <p>Click below to verify your email:</p>
+      <a href="${verifyLink}" style="color: #fff; background: #4CAF50; padding: 10px 20px; text-decoration: none;">Verify Email</a>
+      <p>This link expires in 1 hour.</p>
+      <p>If you didn’t request this, please ignore this email.</p>
+      <p>If you have any questions, feel free to contact us at <a href="mailto:contact@aristostechindia.com">contact@aristostechindia.com</a>.</p>
+      <hr>
+      <p style="font-size: 12px; color: gray;">© 2025 Zap-Dine. All rights reserved.</p>
+    </div>
+    `,
+        });
+      } catch (error) {
+        return res.json({ success: false, message: "Error Sending Email!" });
+      }
+    };
+    await sendEmail();
   } catch (error) {
     console.error("Register Error:", error);
     return res.status(500).json({
@@ -65,6 +108,95 @@ export const RegisterUser = async (req, res) => {
     });
   }
 };
+export const VerifyEmail = async (req, res) => {
+  try {
+    const { token } = req.query;
+    if (!token) return res.status(400).send("Invalid link");
+
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
+    const user = await UserModel.findOne({ email: decoded.email });
+
+    if (!user)
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+
+    user.isVerified = true;
+    await user.save();
+
+    res
+      .status(201)
+      .json({
+        success: true,
+        message: "✅ Email verified successfully. You can now login.",
+      });
+  } catch (err) {
+    res
+      .status(400)
+      .json({
+        success: false,
+        message: "❌ Verification link is invalid or expired",
+      });
+  }
+};
+export const ResendVerifyEmail=async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const user = await UserModel.findOne({ email });
+
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found!" });
+    }
+
+    if (user.isVerified) {
+      return res.status(400).json({ success: false, message: "User is already verified!" });
+    }
+
+    const verifyToken = jwt.sign(
+      { email: user.email },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verifyToken}`;
+
+    const transporter = nodemailer.createTransport({
+      host: "smtp.hostinger.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
+      },
+    });
+
+    await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: user.email,
+      subject: "Account Verification – ZAP DINE",
+      html: `
+        <div style="font-family: Arial; padding: 20px;">
+          <h2>Hi ${user.firstname},</h2>
+          <p>Click the button below to verify your email again:</p>
+          <a href="${verifyLink}" style="color: white; background: green; padding: 10px 15px; border-radius: 5px; text-decoration: none;">Verify Email</a>
+          <p>This link will expire in 1 hour.</p>
+           <p>If you didn’t request this, please ignore this email.</p>
+      <p>If you have any questions, feel free to contact us at <a href="mailto:contact@aristostechindia.com">contact@aristostechindia.com</a>.</p>
+      <hr>
+      <p style="font-size: 12px; color: gray;">© 2025 Zap-Dine. All rights reserved.</p>
+        </div>
+      `,
+    });
+
+    return res.status(200).json({ success: true, message: "Verification email resent!" });
+  } catch (err) {
+    console.error("Resend Error:", err);
+    return res.status(500).json({ success: false, message: "Error resending verification email" });
+  }
+};
+
 
 export const LoginUser = async (req, res) => {
   try {
@@ -84,6 +216,12 @@ export const LoginUser = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Email or password is incorrect.",
+      });
+    }
+    if (!user.isVerified) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email before logging in!",
       });
     }
 

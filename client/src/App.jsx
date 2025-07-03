@@ -1,29 +1,96 @@
-import React from 'react'
-import './App.css';
-import { Routes,Route } from 'react-router-dom';
-import Login from '../src/Components/Authentication/Login'
-import LandingPage from './Components/LandingPage/LandingPage';
-import Register from './Components/Authentication/Register';
-import Client_Dashboard from './Components/Dashboard/Client_Dashboard';
-import Dashboard from './Components/Dashboard/Pages/Dashboard';
-import Shop from './Components/Dashboard/Pages/Shop';
-import { useContext } from 'react';
-import { AppContext } from '../Context/Global_Context';
+import React from "react";
+import "./App.css";
+import { Routes, Route } from "react-router-dom";
+import Login from "../src/Components/Authentication/Login";
+import LandingPage from "./Components/LandingPage/LandingPage";
+import Register from "./Components/Authentication/Register";
+import Client_Dashboard from "./Components/Dashboard/Client_Dashboard";
+import Dashboard from "./Components/Dashboard/Pages/Dashboard";
+import Shop from "./Components/Dashboard/Pages/Shop";
+import { useContext } from "react";
+import { AppContext } from "../Context/Global_Context";
+import { Toaster } from "react-hot-toast";
+import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
+import VerifyEmail from "./Components/Authentication/VerifyEmail.jsx";
+import EmailNote from "./Components/Authentication/EmailNote.jsx";
 const App = () => {
-
   return (
-  <>
-  <Routes>
-      <Route path='/' element={<LandingPage/>}/>
-    <Route path='/login' element={<Login/>}/>
-      <Route path='/register' element={<Register/>}/>
-      <Route path='/uadmin' element={<Client_Dashboard/>}>
-        <Route path='dashboard' element={<Dashboard/>}/>
-        <Route path='My-Shop' element={<Shop/>}/>
-      </Route>
-  </Routes>
-  </>
-  )
-}
+    <>
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        toastOptions={{
+          // Global toast styles
+          style: {
+            borderRadius: "5px",
+            background: "#1f2937", // Tailwind dark gray-800
+            color: "#fff",
+            padding: "10px 20px",
+            fontSize: "13px",
+            boxShadow: "0 5px 15px rgba(0,0,0,0.2)",
+          },
+          success: {
+            style: {
+              background: "#10b981", // Tailwind green-500
+              color: "#fff",
+            },
+            iconTheme: {
+              primary: "#fff",
+              secondary: "#065f46", // deep green
+            },
+          },
+          error: {
+            style: {
+              background: "#ef4444", // Tailwind red-500
+              color: "#fff",
+            },
+            iconTheme: {
+              primary: "#fff",
+              secondary: "#7f1d1d",
+            },
+          },
+          loading: {
+            style: {
+              background: "#3b82f6", // Tailwind blue-500
+              color: "#fff",
+            },
+          },
+        }}
+      />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+         <Route path="/email_note" element={<EmailNote />} />
+        <Route
+          path="/uadmin"
+          element={
+            <ProtectedRoute>
+              <Client_Dashboard />
+            </ProtectedRoute>
+          }
+        >
+          <Route
+            path="dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="My-Shop"
+            element={
+              <ProtectedRoute>
+                <Shop />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+      </Routes>
+    </>
+  );
+};
 
 export default App;

@@ -7,7 +7,6 @@ import { useContext } from "react";
 import { AppContext } from "../../../Context/Global_Context";
 const Dashboard = () => {
   let{user}=useContext(AppContext);
-  console.log(user)
   return (
     <>
       <div className="dashboard_container">

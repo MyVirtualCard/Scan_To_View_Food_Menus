@@ -101,7 +101,7 @@
     form {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1rem;
+      gap:1.2rem 0.5rem;
       width: 100% !important;
       height: auto;
   
@@ -129,10 +129,12 @@ padding: 1rem 2rem;
           border-radius: 0.3rem;
           outline: none;
           width: 100%;
+          color: rgb(80, 80, 80);
 
           &::placeholder{
               opacity: 1;
            font-size: 0.8rem;
+           text-transform: capitalize;
   transition: opacity 0.3s ease;
           }
           &:focus{
@@ -145,12 +147,40 @@ padding: 1rem 2rem;
            } 
           }
         }
+        input[type=email]{
+          text-transform: lowercase;
+        }
+        small{
+          position: absolute;
+          bottom: -23px;
+          right: 0%;
+        }
         .icon {
           position: absolute;
           top: 53%;
           left: 2%;
           font-size: 1.2rem;
           color: #6d6d6d;
+        }
+              .show_pass {
+          position: absolute;
+          right: 5%;
+          top: 55%;
+          font-size: 1.3rem;
+          color: #5fbe83;
+          cursor: pointer;
+
+          i {
+            font-size: 1.5rem;
+            color: #2b814c;
+            cursor: pointer;
+          }
+
+          @media screen and (max-width: 800px) {
+            position: absolute;
+            right: 2%;
+            top: 25%;
+          }
         }
       }
       .row1{

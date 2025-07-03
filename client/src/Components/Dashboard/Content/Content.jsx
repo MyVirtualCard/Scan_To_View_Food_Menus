@@ -5,23 +5,32 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import Dashboard from "../Pages/Dashboard";
 import Shop from "../Pages/Shop";
+import toast from "react-hot-toast";
 import axios from "axios";
 import { FiLogOut } from "react-icons/fi";
 import { AppContext } from "../../../../Context/Global_Context";
 const Content = ({ user }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
-  let { backendUrl } = useContext(AppContext);
+  let { backendUrl,setUser } = useContext(AppContext);
   const logout = async () => {
+
+    const toastId = toast.loading("Logging Out...");
     try {
       await axios.get(backendUrl + "/api/auth/logout", {
         withCredentials: true, // ✅ so it sends cookie to backend
       });
-
+      // Optional: clear global auth state and navigate
+      setUser(null);
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.success("Logout Successfully!");
       // Optionally redirect or clear state
-      window.location.href = "/login"; // or use navigate("/login")
+      // setTimeout(() => {
+      //   // window.location.href = "/login"; // or use navigate("/login")
+      // }, 1000);
     } catch (error) {
-      console.error("Logout failed", error);
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.error(error.response.data.message);
     }
   };
   return (
@@ -63,7 +72,7 @@ const Content = ({ user }) => {
             )}
           </div>
         </div>
-        <div className="page_container" onClick={()=>setShowLogout(false)}>
+        <div className="page_container" onClick={() => setShowLogout(false)}>
           {/* Dashboard page */}
           {/* {window.location.pathname === '/uadmin/dashboard' ? <Dashboard/> : ''} */}
 

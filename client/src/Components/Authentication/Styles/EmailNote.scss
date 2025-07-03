@@ -1,0 +1,35 @@
+.email_note{
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100vh;
+    background-color: #fff;
+
+    h1{
+        font-size: 1.5rem;
+        font-weight: 550;
+        letter-spacing: 1px;
+    }
+
+    small{
+        color: royalblue;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+
+        .icon{
+            font-size: 1rem;
+        }
+        a{
+            font-size: 0.9rem;
+
+            &:hover{
+                text-decoration: underline;
+            }
+        }
+    }
+}

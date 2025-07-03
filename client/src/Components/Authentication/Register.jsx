@@ -1,12 +1,68 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import "./Styles/Register.scss";
 import logo from "../../assets/logo/brand_logo.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { MdEmail, MdLogin, MdOutlinePassword } from "react-icons/md";
 import { FaMobileAlt, FaUserAlt, FaUserTag } from "react-icons/fa";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import axios from "axios";
+import { AppContext } from "../../../Context/Global_Context";
+import toast from "react-hot-toast";
+import { FaRegEyeSlash } from "react-icons/fa6";
+import { FaRegEye } from "react-icons/fa6";
 export default function Register() {
+  const navigate = useNavigate();
+  let { backendUrl } = useContext(AppContext);
+  let [show, setShow] = useState(false);
+  const formik = useFormik({
+    initialValues: {
+      firstname: "",
+      lastname: "",
+      email: "",
+      mobilenumber: "",
+      password: "",
+    },
+    validationSchema: Yup.object({
+      firstname: Yup.string().required("FirstName is required!"),
+      lastname: Yup.string().required("LastName is required!"),
+      email: Yup.string().email("Invalid email").required("Email is required!"),
+      mobilenumber: Yup.string()
+        .matches(/^[0-9]{10}$/, "Must be a 10-digit number")
+        .required("MobileNumber is required!"),
+      password: Yup.string()
+        .min(6, "Min 6 characters")
+        .required("Password is required!"),
+    }),
+    onSubmit: async (values) => {
+      const toastId = toast.loading("Registering...");
+      try {
+        const response = await axios.post(
+          `${backendUrl}/api/auth/register`,
+          values,
+          { withCredentials: true }
+        );
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.success(response.data.message);
+
+        if (response.data.success) {
+          setTimeout(() => {
+            navigate("/login");
+          }, 1000);
+        }
+      } catch (error) {
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.error(error.response.data.message);
+      }
+    },
+  });
+
+  const handleShow = () => {
+    setShow(!show);
+  };
+
   return (
     <div className="flex h-screen w-full register_container">
       {/* Left Image Section */}
@@ -41,7 +97,7 @@ export default function Register() {
           Enter your details to get started.
         </p>
         {/* Mobile Input */}
-        <form className="w-full  mt-6">
+        <form className="w-full  mt-6" onSubmit={formik.handleSubmit}>
           <div className="form_group ">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               First Name
@@ -51,7 +107,13 @@ export default function Register() {
               placeholder="Enter Your FirstName!"
               name="firstname"
               id="firstname"
+              {...formik.getFieldProps("firstname")}
             />
+            {formik.touched.firstname && formik.errors.firstname && (
+              <small className="text-red-500 text-0.1xl py-0.5">
+                {formik.errors.firstname}
+              </small>
+            )}
             <div className="icon">
               <FaUserAlt />
             </div>
@@ -65,7 +127,13 @@ export default function Register() {
               placeholder="Enter Your LastName!"
               name="lastname"
               id="lastname"
+              {...formik.getFieldProps("lastname")}
             />
+            {formik.touched.lastname && formik.errors.lastname && (
+              <small className="text-red-500 text-0.1xl py-0.5">
+                {formik.errors.lastname}
+              </small>
+            )}
             <div className="icon">
               <FaUserTag />
             </div>
@@ -79,12 +147,18 @@ export default function Register() {
               placeholder="Enter Your email!"
               name="email"
               id="email"
+              {...formik.getFieldProps("email")}
             />
+            {formik.touched.email && formik.errors.email && (
+              <small className="text-red-500 text-0.1xl py-0.5">
+                {formik.errors.email}
+              </small>
+            )}
             <div className="icon">
               <MdEmail />
             </div>
           </div>
-             <div className="form_group row1">
+          <div className="form_group row1">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Mobile Number
             </label>
@@ -93,7 +167,13 @@ export default function Register() {
               placeholder="Enter Your MobileNumber!"
               name="mobilenumber"
               id="mobilenumber"
+              {...formik.getFieldProps("mobilenumber")}
             />
+            {formik.touched.mobilenumber && formik.errors.mobilenumber && (
+              <small className="text-red-500 text-0.1xl py-0.5">
+                {formik.errors.mobilenumber}
+              </small>
+            )}
             <div className="icon">
               <FaMobileAlt />
             </div>
@@ -103,26 +183,39 @@ export default function Register() {
               Password
             </label>
             <input
-              type="password"
+              type={show ? 'text': 'password'}
               placeholder="Enter Your password!"
               name="password"
               id="password"
+              {...formik.getFieldProps("password")}
             />
+            {formik.touched.password && formik.errors.password && (
+              <small className="text-red-500 text-0.1xl py-0.5">
+                {formik.errors.password}
+              </small>
+            )}
+            <div className="show_pass" onClick={() => handleShow()}>
+              {!show ? (
+                <FaRegEyeSlash className="text-green-700" />
+              ) : (
+                <FaRegEye className="text-green-600" />
+              )}
+            </div>
             <div className="icon">
               <MdOutlinePassword />
             </div>
           </div>
           {/* Submit Button */}
           <div className="actions mt-8 w-full row1">
-  <button className=" bg-green-600 text-white  py-2 rounded-md hover:bg-green-700 transition items-center">
-            Sign Up <MdLogin className="icon" />
-          </button>
+            <button className=" bg-green-600 text-white  py-2 rounded-md hover:bg-green-700 transition items-center">
+              Sign Up <MdLogin className="icon" />
+            </button>
           </div>
-        
         </form>
         <div className="back_to_login">
-          <p>Already A Member?   <Link to={'/login'}>Log In</Link></p>
-       
+          <p>
+            Already A Member? <Link to={"/login"}>Log In</Link>
+          </p>
         </div>
       </div>
     </div>

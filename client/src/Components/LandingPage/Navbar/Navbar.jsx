@@ -1,8 +1,14 @@
-import React from "react";
+import React, { useContext } from "react";
 import "./Navbar.scss";
 import logo from "../../../assets/logo/brand_logo.png";
 import { Link } from "react-router-dom";
+import { AppContext } from "../../../../Context/Global_Context";
+import { MdDashboard } from "react-icons/md";
+import { CiLogin } from "react-icons/ci";
+import { FaUserPlus } from "react-icons/fa6";
 const Navbar = () => {
+  const { user } = useContext(AppContext);
+
   return (
     <div className="nav_container">
       <div className="left">
@@ -30,12 +36,29 @@ const Navbar = () => {
           </ul>
         </div>
         <div className="actions">
-          <div className="login">
-            <Link to={'/login'}>Login</Link>
-          </div>
-          <div className="register">
-            <Link to={'/register'}>Sign Up</Link>
-          </div>
+          {!user ? (
+            <>
+              <div className="login">
+                <Link to={"/login"}>
+                  Login <CiLogin />
+                </Link>
+              </div>
+              <div className="register">
+                <Link to={"/register"}>
+                 Register <FaUserPlus />
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="login">
+                <Link to={"/uadmin/dashboard"}>
+                  <MdDashboard />
+                  {user?.firstname}
+                </Link>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

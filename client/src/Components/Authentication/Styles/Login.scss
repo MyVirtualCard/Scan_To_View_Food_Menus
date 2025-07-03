@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   background-color: #5fbe83;
-
+overflow: hidden;
   .left_side {
     width: 60%;
     height: 100%;
@@ -13,6 +13,8 @@
   .right_side {
     width: 40%;
     height: 100%;
+    overflow-x: hidden;
+    overflow-y: scroll;
 
     .logo {
       display: flex;
@@ -93,6 +95,35 @@
       justify-content: center;
     }
 
+    .form_title{
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin: 2rem 0 0rem 8rem;
+
+      h4{
+        font-size: 1.3rem;
+        font-weight: 650;
+        color: rgb(56, 56, 56);
+
+   
+      
+
+        &::after{
+          content: '';
+          width: 60px;
+          height: 3px;
+          background-color: #286e43;
+            border-radius: 2px;
+            display: block;
+        }
+
+        span{
+          color: #5fbe83;
+        }
+      }
+    }
     form {
       display: flex;
       flex-direction: column;
@@ -122,6 +153,18 @@
           padding: 0.6rem 2.4rem;
           border-radius: 0.3rem;
           outline: none;
+
+          &::placeholder{
+            text-transform: capitalize;
+          }
+        }
+        input[type=email]{
+         text-transform: lowercase;
+        }
+               small{
+          position: absolute;
+          bottom: -23px;
+          right: 0%;
         }
         .icon {
           position: absolute;
@@ -140,7 +183,7 @@
 
           i {
             font-size: 1.5rem;
-            color: #2f3f81;
+            color: #286e43;
             cursor: pointer;
           }
 
@@ -185,6 +228,10 @@
           text-decoration: underline;
         }
       }
+    }
+
+    &::-webkit-scrollbar{
+      display: none;
     }
   }
 }

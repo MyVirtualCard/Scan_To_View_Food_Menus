@@ -2,19 +2,22 @@ import React, { useState } from "react";
 import "./Styles/Login.scss";
 import logo from "../../assets/logo/brand_logo.png";
 import { Link, useNavigate } from "react-router-dom";
-import {useFormik} from "formik";
+import { useFormik } from "formik";
 import * as Yup from "yup";
 import { MdEmail, MdLogin, MdOutlinePassword } from "react-icons/md";
 import { FaRegEyeSlash } from "react-icons/fa6";
 import { FaRegEye } from "react-icons/fa6";
 import { useContext } from "react";
+import toast from "react-hot-toast";
 import { AppContext } from "../../../Context/Global_Context";
 import axios from "axios";
+import { SiMinutemailer } from "react-icons/si";
 import Cookies from "js-cookie";
-let Login=()=>{
-  let { backendUrl, token } = useContext(AppContext);
+let Login = () => {
+  let { backendUrl, token, checkAuth } = useContext(AppContext);
   let [LoginLoader, setLoginLoader] = useState(false);
-  let [show, setShow] = useState();
+  let [show, setShow] = useState(false);
+  let [EmailToggle, setEmailToggle] = useState(false);
   const navigate = useNavigate();
   const formik = useFormik({
     initialValues: {
@@ -23,17 +26,18 @@ let Login=()=>{
     },
     validationSchema: Yup.object({
       email: Yup.string().email("Invalid email").required("Email is Required!"),
-      password: Yup.string().min(6, "Min 6 characters").required("Password is Required!"),
+      password: Yup.string()
+        .min(6, "Min 6 characters")
+        .required("Password is Required!"),
     }),
     onSubmit: async (values) => {
+      const toastId = toast.loading("Submitting...");
       try {
         const response = await axios.post(
           `${backendUrl}/api/auth/login`,
           values,
           { withCredentials: true } // Important if backend sets httpOnly cookie
         );
-
-        console.log(response.data)
 
         // If using httpOnly cookie, token is stored automatically by browser
         // If storing manually (not httpOnly), you can do:
@@ -42,12 +46,65 @@ let Login=()=>{
             expires: 30,
           });
         }
+        await checkAuth();
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.success(response.data.message);
 
-        // Navigate to admin panel
-        navigate("/uadmin/dashboard");
+        setTimeout(() => {
+          // Navigate to admin panel
+          navigate("/uadmin/dashboard");
+        }, 1000);
       } catch (error) {
-        console.error(error.message);
-        alert("Invalid credentials");
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.error(error.response.data.message); // ✅ remove loading
+
+        if (
+          error.response.data.message ==
+          "Please verify your email before logging in!"
+        ) {
+          setTimeout(() => {
+            setEmailToggle(true);
+          }, 2000);
+        }
+      }
+    },
+  });
+  const ResendEmailformik = useFormik({
+    initialValues: {
+      email: "",
+    },
+    validationSchema: Yup.object({
+      email: Yup.string().email("Invalid email").required("Email is Required!"),
+    }),
+    onSubmit: async (values) => {
+
+    console.log(values)
+   
+      const toastId = toast.loading("Submitting...");
+      try {
+        const response = await axios.post(
+          `${backendUrl}/api/auth/resend-verify-email`,
+          values,
+          { withCredentials: true } // Important if backend sets httpOnly cookie
+        );
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.success(response.data.message);
+           setEmailToggle(false)
+        setTimeout(() => {
+          // Navigate to admin panel
+          navigate("/email_note");
+        }, 1000);
+      } catch (error) {
+      
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.error(error.response.data.messag || error.messsage); // ✅ remove loading
+
+        if (error.response.data.message == "User is already verified!") {
+          setEmailToggle(false)
+          setTimeout(() => {
+            navigate("/login");
+          }, 1000);
+        }
       }
     },
   });
@@ -67,7 +124,7 @@ let Login=()=>{
       </div>
 
       {/* Right Form Section */}
-      <div className="w-full md:w-1/2 flex flex-col align-middle mx-auto items-center p-6 bg-white right_side">
+      <div className="w-full  flex flex-col align-middle mx-auto items-center p-6 bg-white right_side">
         <Link to={"/"} className="logo">
           <img src={logo} alt="logo" />
           <div className="name_one">
@@ -88,62 +145,126 @@ let Login=()=>{
           <br />
           Enter your details to get started.
         </p>
+
+        {EmailToggle ? (
+          <div className="form_title">
+            <h4>
+              Resend Verification <span>Email</span>{" "}
+            </h4>
+          </div>
+        ) : (
+          <div className="form_title">
+            <h4>
+              Login to <span>Dashboard</span>{" "}
+            </h4>
+          </div>
+        )}
+
         {/* Mobile Input */}
-        <form className="w-full max-w-sm mt-6" onSubmit={formik.handleSubmit}>
-          <div className="form_group">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              placeholder="Enter Your email!"
-              name="email"
-              id="email"
-              onChange={formik.handleChange}
-              value={formik.values.email}
-            />
-            {formik.errors.email && (
-              <small className="text-red-500">{formik.errors.email}</small>
-            )}
-            <div className="icon">
-              <MdEmail />
+
+        {!EmailToggle ? (
+          <form className="w-full max-w-sm mt-6" onSubmit={formik.handleSubmit}>
+            <div className="form_group">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                placeholder="Enter Your email!"
+                name="email"
+                id="email"
+                onChange={formik.handleChange}
+                value={formik.values.email}
+              
+              />
+              {formik.errors.email && (
+                <small className="text-red-500">{formik.errors.email}</small>
+              )}
+              <div className="icon">
+                <MdEmail />
+              </div>
             </div>
-          </div>
-          <div className="form_group">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <input
-              type={show ? 'text' :'password'}
-              placeholder="Enter Your password!"
-              name="password"
-              id="password"
-              onChange={formik.handleChange}
-              value={formik.values.password}
-            />
-            {formik.errors.password && (
-              <small className="text-red-500">{formik.errors.password}</small>
-            )}
-               <div className="show_pass" onClick={() => handleShow()}>
-                        {!show ? <FaRegEyeSlash  className="text-blue-700"/> : <FaRegEye  className="text-green-600"/>}
-                      </div>
-            <div className="icon">
-              <MdOutlinePassword />
+            <div className="form_group">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Password
+              </label>
+              <input
+                type={show ? "text" : "password"}
+                placeholder="Enter Your password!"
+                name="password"
+                id="password"
+                onChange={formik.handleChange}
+                value={formik.values.password}
+              />
+              {formik.errors.password && (
+                <small className="text-red-500">{formik.errors.password}</small>
+              )}
+              <div className="show_pass" onClick={() => handleShow()}>
+                {!show ? (
+                  <FaRegEyeSlash className="text-green-700" />
+                ) : (
+                  <FaRegEye className="text-green-600" />
+                )}
+              </div>
+              <div className="icon">
+                <MdOutlinePassword />
+              </div>
             </div>
+            {/* Submit Button */}
+            <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition" type="submit">
+              Sign In <MdLogin className="icon" />
+            </button>
+          </form>
+        ) : (
+          <form
+            className="w-full max-w-sm mt-6"
+            onSubmit={ResendEmailformik.handleSubmit}
+          >
+            <div className="form_group">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                placeholder="Enter Your email!"
+                name="email"
+                id="email"
+                onChange={ResendEmailformik.handleChange}
+                value={ResendEmailformik.values.email}
+              />
+              {ResendEmailformik.errors.email && (
+                <small className="text-red-500">
+                  {ResendEmailformik.errors.email}
+                </small>
+              )}
+              <div className="icon">
+                <MdEmail />
+              </div>
+            </div>
+            {/* Submit Button */}
+            <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition" type="submit">
+              Send Verify Email <SiMinutemailer className="icon" />
+            </button>
+          </form>
+        )}
+
+        {EmailToggle ? (
+          <div className="back_to_signup">
+            <p>
+              Back To Login?
+              <Link onClick={() => setEmailToggle(false)}>Sign In </Link>
+            </p>
           </div>
-          {/* Submit Button */}
-          <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition">
-            Sign In <MdLogin className="icon" />
-          </button>
-        </form>
-        <div className="back_to_signup">
-          <p>
-            Create new Account?<Link to={"/register"}>Sign Up</Link>
-          </p>
-        </div>
+        ) : (
+          <div className="back_to_signup">
+            <p>
+              Create new Account?<Link to={"/register"}>Sign Up</Link>
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
-}
+};
 
 export default Login;
