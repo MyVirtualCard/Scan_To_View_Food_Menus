@@ -27,6 +27,9 @@ const location = useLocation();
   const [user, setUser] = useState(null); // user info from token
   const [loading, setLoading] = useState(true); // useful for auth guard
 
+  //Shop Details
+  const [shop, setShop] = useState([]);
+  const [CurrentShopData, setCurrentShopData] = useState([]);
   // 🔐 Run once on app load to validate token
     const checkAuth = async () => {
       try {
@@ -59,7 +62,10 @@ const location = useLocation();
     setUser,
     isAuthenticated: !!user,
     loading,
-    checkAuth
+    checkAuth,
+    shop, setShop,
+    setLoading,
+    CurrentShopData, setCurrentShopData
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

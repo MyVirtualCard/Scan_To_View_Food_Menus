@@ -1,0 +1,49 @@
+import mongoose from "mongoose";
+
+const shopSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    shopName: { type: String, required: true, unique: true },
+    type: { type: String, required: true },
+    themeColor: { type: String, default: "#5fbe83" },
+    description: { type: String, required: true },
+    currency: { type: String, default: "INR (₹)" },
+    gst: { type: String },
+    upiId: { type: String },
+
+    // Location
+    addressLine1: { type: String, required: true },
+    addressLine2: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    pincode: { type: String, required: true },
+    country: { type: String, default: "India" },
+    phone: { type: String, required: true },
+    locationUrl: { type: String },
+
+    // Social
+    instagram: { type: String },
+    facebook: { type: String },
+    linkedin: { type: String },
+    youtube: { type: String },
+    zomato: { type: String },
+    swiggy: { type: String },
+
+    // Login + Logo
+    shopUsername: { type: String, required: true, unique: true },
+    acceptHomeDelivery: { type: Boolean, default: false },
+    acceptTakeaway: { type: Boolean, default: false },
+    deliveryFee: { type: String },
+    takeawayFee: { type: String },
+    logo: { type: String }, // Assuming base64 or image URL
+  },
+  { timestamps: true }
+);
+
+let ShopModel = mongoose.model("Shop", shopSchema);
+
+export default ShopModel;

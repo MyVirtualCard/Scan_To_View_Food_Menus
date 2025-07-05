@@ -56,9 +56,9 @@ const Content = ({ user }) => {
             </div>
             <div className="user_details">
               <h5>
-                {user?.firstname} {user?.lastname.toUpperCase()}
+                {user?.firstname.charAt(0).toUpperCase()+user?.firstname.slice(1,30).toLowerCase()} {user?.lastname.toUpperCase()}
               </h5>
-              <small>{user?.email}</small>
+              <small>{user?.email.toLowerCase()}</small>
             </div>
             <div className="icon">
               <FaCaretDown />

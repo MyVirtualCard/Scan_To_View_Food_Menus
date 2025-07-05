@@ -2,46 +2,28 @@ import React, { useState } from "react";
 import { IoCloseSharp } from "react-icons/io5";
 import "./AddShopForm.scss";
 import CropImageModal from "./CropImageModal";
+import { IoArrowRedoSharp } from "react-icons/io5";
+import { IoArrowBack } from "react-icons/io5";
+import { GrCaretNext } from "react-icons/gr";
+import { useContext } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { AppContext } from "../../../../../Context/Global_Context";
+import { GiFinishLine } from "react-icons/gi";
 const AddShopForm = ({ setOpenForm }) => {
+  let { backendUrl, user, CurrentShopData } = useContext(AppContext);
   const [step, setStep] = useState(1);
+  const [logoFile, setLogoFile] = useState(null);
   const [formData, setFormData] = useState({
-    // Step 1
-    shopName: "",
-    type: "",
-    themeColor: "#5fbe83",
-    description: "",
-    currency: "INR (₹)",
-    gst: "",
-    upi: "",
-    // Step 2 (Location)
-    address1: "",
-    address2: "",
-    city: "",
-    state: "",
-    pincode: "",
-    country: "India",
-    phone: "",
-    locationUrl: "",
-
-    // Step 3: Social
-    instagram: "",
-    facebook: "",
-    linkedin: "",
-    youtube: "",
-    zomato: "",
-    swiggy: "",
-
-    //step:4 login
-
-    shopUsername: "",
-    acceptDelivery: false,
+    acceptHomeDelivery: false,
     acceptTakeaway: false,
     logo: null,
-   deliveryFee: "",
-takeawayFee: "",
-
+    deliveryFee: "",
+    takeawayFee: "",
   });
- const [imageSrc, setImageSrc] = useState(null);
+  const [imageSrc, setImageSrc] = useState(null);
   const [croppedImage, setCroppedImage] = useState(null);
   const [showCropModal, setShowCropModal] = useState(false);
 
@@ -62,442 +44,656 @@ takeawayFee: "",
     setShowCropModal(false);
   };
 
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const stepFields = {
+    1: ["shopName", "type", "themeColor", "description", "currency"],
+    2: ["addressLine1", "addressLine2", "city", "state", "pincode", "phone"],
+    3: [], // Optional social links
+    4: ["shopUsername", "deliveryFee", "takeawayFee"],
   };
+  const nextStep = async () => {
+    const currentFields = stepFields[step];
+    const touchedObj = {};
+    currentFields.forEach((field) => {
+      touchedObj[field] = true;
+    });
+    formik.setTouched(touchedObj, true);
 
-  const nextStep = () => {
-    if (step < 4) setStep(step + 1);
+    const errors = await formik.validateForm();
+
+    const hasErrors = currentFields.some((field) => errors[field]);
+
+    if (!hasErrors) {
+      setStep((prev) => prev + 1);
+    } else {
+      toast.error("Please fill all required fields.");
+    }
   };
 
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
-  const handleClick = () => {
-    if (!FormData.shopTitle || !FormData.type) {
-      alert("Please enter shop title and type first.");
-      return;
-    }
 
-    // Mock generated text — can replace with API
-    const generated = `Welcome to ${FormData.shopTitle}, your go-to ${FormData.shopType.toLowerCase()} destination offering premium quality and exceptional service. Visit us today!`;
-    FormData.description;
-  };
+  const formik = useFormik({
+    initialValues: {
+      userId: user?.id || "",
+      // Step 1
+      shopName: "",
+      type: "",
+      themeColor: "#5fbe83",
+      description: "",
+      currency: "INR (₹)",
+      gst: "",
+      upiId: "",
+
+      // Step 2
+      addressLine1: "",
+      addressLine2: "",
+      city: "",
+      state: "",
+      pincode: "",
+      country: "India",
+      phone: "",
+      locationUrl: "",
+
+      // Step 3
+      instagram: "",
+      facebook: "",
+      linkedin: "",
+      youtube: "",
+      zomato: "",
+      swiggy: "",
+
+      // Step 4
+      shopUsername: "",
+      acceptHomeDelivery: false,
+      acceptTakeaway: false,
+      logo: null,
+      deliveryFee: "",
+      takeawayFee: "",
+    },
+    enableReinitialize: true, // 👈 ADD THIS LINE
+    validationSchema: Yup.object({
+      shopName: Yup.string().required("ShopName is required!"),
+      type: Yup.string().required("Category is required!"),
+      description: Yup.string().required("Description is required!"),
+      currency: Yup.string().required("Currency is required!"),
+
+      addressLine1: Yup.string().required("Address1 is required!"),
+      addressLine2: Yup.string().required("Address2 is required!"),
+      city: Yup.string().required("City is required!"),
+      state: Yup.string().required("State is required!"),
+      pincode: Yup.string().required("Pincode is required!"),
+      phone: Yup.string()
+        .matches(/^\+91-\d{10}$/, "Phone must be in format +91-XXXXXXXXXX")
+        .required("MobileNumber is required!"),
+
+      shopUsername: Yup.string().required("Shop UserName is required!"),
+      deliveryFee: Yup.string().when("acceptHomeDelivery", {
+        is: true,
+        then: Yup.string().required("Delivery Fees required!"),
+      }),
+      takeawayFee: Yup.string().when("acceptTakeaway", {
+        is: true,
+        then: Yup.string().required("TakeAway Fees required!"),
+      }),
+    }),
+    onSubmit: async (values) => {
+      const toastId = toast.loading(
+    "Creating..."
+      );
+      try {
+          const response = await axios.post(
+            `${backendUrl}/api/shop`,
+            values,
+            { withCredentials: true } // Important if backend sets httpOnly cookie
+          );
+          toast.dismiss(toastId); // ✅ remove loading
+          toast.success(response.data.message);
+          setTimeout(()=>{
+            setOpenForm(false)
+          },[1000])
+        
+      } catch (error) {
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.error(error.response.data.message); // ✅ remove loading
+      }
+    },
+  });
+
   return (
     <>
-    <div className="shop_form_container">
-       <div className="bg-white   w-full max-w-3xl  mx-auto p-6 addshop_container shadow-gray-500 m-1  overflow-y-scroll addshop_container">
-      <h2 className="text-xl font-semibold mb-4">Add Shop</h2>
-      <div className="close absolute top-5 right-5 text-2xl text-red-500 cursor-pointer">
-        <IoCloseSharp onClick={() => setOpenForm(false)} />
-      </div>
-
-      {/* Stepper */}
-      <div className="flex justify-center gap-1 w-full items-center mb-6">
-        {[1, 2, 3, 4].map((s) => (
-          <div key={s} className="flex-1 text-center">
+      <div className="shop_form_container">
+        <div className="bg-white mx-auto p-6 addshop_container shadow-gray-500 m-1  overflow-y-scroll addshop_container">
+          <div className="title">
+            <h2 className="text-xl font-semibold mb-4">
+              Add Your <span>Shop Details</span>
+            </h2>
             <div
-              className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center font-bold ${
-                step === s ? "bg-green-600 text-white" : "bg-gray-200"
-              }`}
+              className="flex item-center my-auto justify-center close absolute top-0 right-2 text-1xl text-red-500 cursor-pointer close"
+              onClick={() => setOpenForm(false)}
             >
-              {s}
-            </div>
-            <div className="text-xs mt-1">
-              {["Details", "Location", "Social", "Logo & Info"][s - 1]}
+              Back <IoArrowRedoSharp />
             </div>
           </div>
-        ))}
-      </div>
 
-      {step === 1 && (
-        <div className="space-y-2">
-          <label
-            htmlFor="shopname"
-            className="text-gray-500 text-1xl font-medium"
-          >
-            Shop Name*
-          </label>
-          <input
-            type="text"
-            name="shopName"
-            placeholder=""
-            value={formData.shopName}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label htmlFor="type" className="text-gray-500 text-1xl font-medium">
-            Type*
-          </label>
-          <select
-            name="type"
-            value={formData.type}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          >
-            <option value="">Select Type</option>
-            <option value="Vegetarian">Vegetarian</option>
-            <option value="Non-Vegetarian">Non-Vegetarian</option>
-            <option value="Both">Both</option>
-          </select>
-
-          <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2">
-              <div
-                className="w-5 h-5 rounded"
-                style={{ backgroundColor: formData.themeColor }}
-              />
-              <input
-                type="color"
-                name="themeColor"
-                value={formData.themeColor}
-                onChange={handleChange}
-              />
-              <span className="text-gray-600 font-medium ml-2 cursor-pointer">
-                Choose Color
-              </span>
-            </label>
+          {/* Stepper */}
+          <div className=" stepper">
+            {[1, 2, 3, 4].map((s) => (
+              <div key={s} className="flex-1 text-center">
+                <div
+                  className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center font-bold count ${
+                    step === s ? "bg-green-600 text-white" : "bg-gray-300"
+                  }`}
+                >
+                  {s}
+                </div>
+                <div className="text-xs mt-1 title">
+                  {["Details", "Location", "Social", "Logo & Info"][s - 1]}
+                </div>
+              </div>
+            ))}
           </div>
+          <form className="form" onSubmit={formik.handleSubmit}>
+            {step === 1 && (
+              <div className="space-y-2 w-2xl step-1">
+                <div className="form_group">
+                  <label
+                    htmlFor="shopname"
+                    className="text-gray-500 text-1xl font-medium"
+                  >
+                    Shop Name*
+                  </label>
+                  <input
+                    type="text"
+                    name="shopName"
+                    placeholder=""
+                    value={formik.values.shopName}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                  {formik.touched.shopName && formik.errors.shopName && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.shopName}
+                    </p>
+                  )}
+                </div>
+                <div className="form_group">
+                  <label
+                    htmlFor="type"
+                    className="text-gray-500 text-1xl font-medium"
+                  >
+                    Type*
+                  </label>
+                  <select
+                    name="type"
+                    value={formik.values.type}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0 text-gray-600 cursor-pointer"
+                  >
+                    <option value="">Select Type</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Non-Vegetarian">Non-Vegetarian</option>
+                    <option value="Both">Both</option>
+                  </select>
+                  {formik.touched.type && formik.errors.type && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.type}
+                    </p>
+                  )}
+                </div>
 
-          <div>
-            <label
-              htmlFor="description"
-              className="text-gray-500 text-1xl font-medium"
-            >
-              Description*
-            </label>
-            <textarea
-              name="description"
-              placeholder="Description*"
-              value={formData.description}
-              onChange={handleChange}
-              className="w-full border rounded p-2.5 border-gray-400 outline-0"
-              rows={4}
-            />
-            <button className="text-green-600 text-sm mt-1 underline" onClick={()=>handleClick()}>
-              🎯 Generate with ZapDine AI
-            </button>
-          </div>
-          <label
-            htmlFor="currency"
-            className="text-gray-500 text-1xl font-medium"
-          >
-            Currency*
-          </label>
-          <select
-            name="currency"
-            value={formData.currency}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          >
-            <option>INR (₹)</option>
-            <option>USD ($)</option>
-            <option>EUR (€)</option>
-          </select>
-          <label htmlFor="gst" className="text-gray-500 text-1xl font-medium">
-            GST (In %) (Optional)
-          </label>
-          <input
-            type="text"
-            name="gst"
-            placeholder=""
-            value={formData.gst}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label htmlFor="UPID" className="text-gray-500 text-1xl font-medium">
-            UPI ID (Optional)
-          </label>
-          <input
-            type="text"
-            name="upi"
-            placeholder=""
-            value={formData.upi}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-        </div>
-      )}
-      {step === 2 && (
-        <div className="space-y-2">
-          <label htmlFor="address1" className="text-gray-500 text-1xl">
-            Address Line 1*
-          </label>
-          <input
-            type="text"
-            name="address1"
-            placeholder=""
-            value={formData.address1}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label htmlFor="address1" className="text-gray-500 text-1xl">
-            Address Line 2*
-          </label>
-          <input
-            type="text"
-            name="address2"
-            placeholder=""
-            value={formData.address2}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
+                <div className="flex items-center gap-4 color_group">
+                  <label className="flex items-center gap-2">
+                    <div
+                      className="w-5 h-5 rounded"
+                      style={{ backgroundColor: formik.values.themeColor }}
+                    />
+                    <input
+                      type="color"
+                      name="themeColor"
+                      value={formik.values.themeColor}
+                      onChange={formik.handleChange}
+                    />
+                    <span className="text-gray-600 font-medium ml-2 cursor-pointer">
+                      Choose Color
+                    </span>
+                  </label>
+                </div>
 
-          <div className="flex gap-4 w-full">
-            <div className="form_group w-100 ">
-              <label htmlFor="address1" className="text-gray-500 text-1xl">
-                City*
-              </label>
-              <input
-                type="text"
-                name="city"
-                placeholder=""
-                value={formData.city}
-                onChange={handleChange}
-                className="w-full border rounded p-2.5 border-gray-400 outline-0"
-              />
-            </div>
-            <div className="form_group w-100">
-              <label htmlFor="address1" className="text-gray-500 text-1xl">
-                State*
-              </label>
-              <input
-                type="text"
-                name="state"
-                placeholder=""
-                value={formData.state}
-                onChange={handleChange}
-                className="w-full border rounded p-2.5 border-gray-400 outline-0"
-              />
-            </div>
-          </div>
-          <label htmlFor="Pincode" className="text-gray-500 text-1xl">
-            Pincode*
-          </label>
-          <input
-            type="text"
-            name="pincode"
-            placeholder="Pincode"
-            value={formData.pincode}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
+                <div className="form_group desc">
+                  <label
+                    htmlFor="description"
+                    className="text-gray-500 text-1xl font-medium"
+                  >
+                    Description*
+                  </label>
+                  <textarea
+                    name="description"
+                    placeholder="Description*"
+                    value={formik.values.description}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                    rows={5}
+                  />
+                  {formik.touched.description && formik.errors.description && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.description}
+                    </p>
+                  )}
+                  {/* <button
+                    className="text-green-600 text-sm mt-1 underline"
+                    onClick={() => handleClick()}
+                  >
+                    🎯 Generate with ZapDine AI
+                  </button> */}
+                </div>
+                <div className="form_group">
+                  <label
+                    htmlFor="currency"
+                    className="text-gray-500 text-1xl font-medium"
+                  >
+                    Currency*
+                  </label>
+                  <select
+                    name="currency"
+                    value={formik.values.currency}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  >
+                    <option>INR (₹)</option>
+                    <option>USD ($)</option>
+                    <option>EUR (€)</option>
+                  </select>
+                  {formik.touched.currency && formik.errors.currency && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.currency}
+                    </p>
+                  )}
+                </div>
 
-          <div className="flex gap-4">
-            <select
-              name="country"
-              value={formData.country}
-              onChange={handleChange}
-              className="w-full border rounded p-2.5 border-gray-400 outline-0"
-            >
-              <option value="India">India</option>
-              <option value="United States">United States</option>
-              <option value="UK">UK</option>
-              <option value="Australia">Australia</option>
-            </select>
+                <div className="form_group">
+                  <label
+                    htmlFor="gst"
+                    className="text-gray-500 text-1xl font-medium"
+                  >
+                    GST (In %) (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="gst"
+                    placeholder=""
+                    value={formik.values.gst}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                </div>
 
-            <input
-              type="text"
-              name="phone"
-              placeholder="Phone*"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full border rounded p-2.5 border-gray-400 outline-0"
-            />
-          </div>
+                <div className="form_group">
+                  <label
+                    htmlFor="upiId"
+                    className="text-gray-500 text-1xl font-medium"
+                  >
+                    UPI ID (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="upiId"
+                    placeholder=""
+                    value={formik.values.upiId}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                </div>
+              </div>
+            )}
+            {step === 2 && (
+              <div className="space-y-2">
+                <div className="form_group">
+                  <label
+                    htmlFor="addressLine1"
+                    className="text-gray-500 text-1xl"
+                  >
+                    Address Line 1*
+                  </label>
+                  <input
+                    type="text"
+                    name="addressLine1"
+                    placeholder=""
+                    value={formik.values.addressLine1}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                  {formik.touched.addressLine1 &&
+                    formik.errors.addressLine1 && (
+                      <p className="text-red-500 text-sm mt-1 error">
+                        {formik.errors.addressLine1}
+                      </p>
+                    )}
+                </div>
 
-          <input
-            type="text"
-            name="locationUrl"
-            placeholder="Map Location URL"
-            value={formData.locationUrl}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-        </div>
-      )}
-      {step === 3 && (
-        <div className="space-y-2">
-          <label
-            htmlFor="insta"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            Instagram Link (Optional)
-          </label>
-          <input
-            type="text"
-            name="instagram"
-            placeholder=""
-            value={formData.instagram}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label
-            htmlFor="facebook"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            Facebook Link (Optional)
-          </label>
-          <input
-            type="text"
-            name="facebook"
-            placeholder=""
-            value={formData.facebook}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label
-            htmlFor="linkedin"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            LinkedIn Link (Optional)
-          </label>
-          <input
-            type="text"
-            name="linkedin"
-            placeholder=""
-            value={formData.linkedin}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label
-            htmlFor="youtube"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            YouTube Channel Link (Optional)
-          </label>
-          <input
-            type="text"
-            name="youtube"
-            placeholder=""
-            value={formData.youtube}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label
-            htmlFor="zomato"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            Zomato Page Link (Optional)
-          </label>
-          <input
-            type="text"
-            name="zomato"
-            placeholder=""
-            value={formData.zomato}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-          <label
-            htmlFor="swiggy"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            Swiggy Page Link (Optional)
-          </label>
-          <input
-            type="text"
-            name="swiggy"
-            placeholder=""
-            value={formData.swiggy}
-            onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          />
-        </div>
-      )}
-      {step === 4 && (
-  <div className="space-y-4">
-       <label
-            htmlFor="shop"
-            className="text-gray-500 text-0.55xl font-medium"
-          >
-            Shop Username*
-          </label>
-    <input
-      type="text"
-      name="shopUsername"
-      placeholder=""
-      value={formData.shopUsername}
-      onChange={handleChange}
-            className="w-full border rounded p-2.5 border-gray-400 outline-0"
-    />
+                <div className="form_group">
+                  <label
+                    htmlFor="addressLine2"
+                    className="text-gray-500 text-1xl"
+                  >
+                    Address Line 2*
+                  </label>
+                  <input
+                    type="text"
+                    name="addressLine2"
+                    placeholder=""
+                    value={formik.values.addressLine2}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                  {formik.touched.addressLine2 &&
+                    formik.errors.addressLine2 && (
+                      <p className="text-red-500 text-sm mt-1 error">
+                        {formik.errors.addressLine2}
+                      </p>
+                    )}
+                </div>
 
-    <p className="text-gray-600 text-sm">
-      Shop URL: <span className="text-blue-500">https://www.zapdine.com/shop/{formData.shopUsername}</span>
-    </p>
+                <div className="flex gap-4 w-full">
+                  <div className="form_group w-100 ">
+                    <label
+                      htmlFor="address1"
+                      className="text-gray-500 text-1xl"
+                    >
+                      City*
+                    </label>
+                    <input
+                      type="text"
+                      name="city"
+                      placeholder=""
+                      value={formik.values.city}
+                      onChange={formik.handleChange}
+                      className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                    />
+                    {formik.touched.city && formik.errors.city && (
+                      <p className="text-red-500 text-sm mt-1 error">
+                        {formik.errors.city}
+                      </p>
+                    )}
+                  </div>
+                  <div className="form_group w-100">
+                    <label
+                      htmlFor="address1"
+                      className="text-gray-500 text-1xl"
+                    >
+                      State*
+                    </label>
+                    <input
+                      type="text"
+                      name="state"
+                      placeholder=""
+                      value={formik.values.state}
+                      onChange={formik.handleChange}
+                      className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                    />
+                    {formik.touched.state && formik.errors.state && (
+                      <p className="text-red-500 text-sm mt-1 error">
+                        {formik.errors.state}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="form_group">
+                  <label htmlFor="Pincode" className="text-gray-500 text-1xl">
+                    Pincode*
+                  </label>
+                  <input
+                    type="text"
+                    name="pincode"
+                    placeholder="Pincode"
+                    value={formik.values.pincode}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                  {formik.touched.pincode && formik.errors.pincode && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.pincode}
+                    </p>
+                  )}
+                </div>
 
-    <div className="space-y-2">
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          name="acceptDelivery"
-          checked={formData.acceptDelivery}
-          onChange={(e) =>
-            setFormData((prev) => ({
-              ...prev,
-              acceptDelivery: e.target.checked
-            }))
-          }
-        />
-        Accept Home Delivery Orders
-      </label>
-            {/* Delivery Fee input shown only if checked */}
-      {formData.acceptDelivery && (
-        <div>
-          <label className="block text-sm text-gray-700 mb-1">Delivery Charge</label>
-          <div className="flex items-center border border-green-500 rounded px-2">
-            <span className="text-gray-700">₹</span>
-            <input
-              type="number"
-              name="deliveryFee"
-              value={formData.deliveryFee}
-              onChange={handleChange}
-              className="w-full p-2 outline-none"
-              placeholder=""
-              min="0"
-            />
-          </div>
-        </div>
-      )}
+                <div className="flex gap-4 form_group">
+                  <select
+                    name="country"
+                    value={formik.values.country}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  >
+                    <option value="India">India</option>
+                    <option value="United States">United States</option>
+                    <option value="UK">UK</option>
+                    <option value="Australia">Australia</option>
+                  </select>
 
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          name="acceptTakeaway"
-          checked={formData.acceptTakeaway}
-          onChange={(e) =>
-            setFormData((prev) => ({
-              ...prev,
-              acceptTakeaway: e.target.checked
-            }))
-          }
-        />
-        Accept Take Away Orders
-      </label>
-        {formData.acceptTakeaway && (
-    <div>
-      <label className="block text-sm text-gray-700 mb-1">Take Away Charge</label>
-      <div className="flex items-center border border-green-500 rounded px-2">
-        <span className="text-gray-700">₹</span>
-        <input
-          type="number"
-          name="takeawayFee"
-          value={formData.takeawayFee}
-          onChange={handleChange}
-          className="w-full p-2 outline-none"
-          placeholder=""
-          min="0"
-        />
-      </div>
-    </div>
-  )}
+                  <input
+                    type="text"
+                    name="phone"
+                    placeholder="+91-XXXXXXXXXX"
+                    value={formik.values.phone}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                  {formik.touched.phone && formik.errors.phone && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.phone}
+                    </p>
+                  )}
+                </div>
 
-    </div>
+                <input
+                  type="text"
+                  name="locationUrl"
+                  placeholder="Map Location URL"
+                  value={formik.values.locationUrl}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+              </div>
+            )}
+            {step === 3 && (
+              <div className="space-y-2">
+                <label
+                  htmlFor="insta"
+                  className="text-gray-500 text-0.55xl font-medium"
+                >
+                  Instagram Link (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="instagram"
+                  placeholder=""
+                  value={formik.values.instagram}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+                <label
+                  htmlFor="facebook"
+                  className="text-gray-500 text-0.55xl font-medium"
+                >
+                  Facebook Link (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="facebook"
+                  placeholder=""
+                  value={formik.values.facebook}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+                <label
+                  htmlFor="linkedin"
+                  className="text-gray-500 text-0.55xl font-medium"
+                >
+                  LinkedIn Link (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="linkedin"
+                  placeholder=""
+                  value={formik.values.linkedin}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+                <label
+                  htmlFor="youtube"
+                  className="text-gray-500 text-0.55xl font-medium"
+                >
+                  YouTube Channel Link (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="youtube"
+                  placeholder=""
+                  value={formik.values.youtube}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+                <label
+                  htmlFor="zomato"
+                  className="text-gray-500 text-0.55xl font-medium"
+                >
+                  Zomato Page Link (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="zomato"
+                  placeholder=""
+                  value={formik.values.zomato}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+                <label
+                  htmlFor="swiggy"
+                  className="text-gray-500 text-0.55xl font-medium"
+                >
+                  Swiggy Page Link (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="swiggy"
+                  placeholder=""
+                  value={formik.values.swiggy}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                />
+              </div>
+            )}
+            {step === 4 && (
+              <div className="space-y-4 w-2xl ">
+                <div className="form_group">
+                  <label
+                    htmlFor="shop"
+                    className="text-gray-500 text-0.55xl font-medium"
+                  >
+                    Shop Username*
+                  </label>
+                  <input
+                    type="text"
+                    name="shopUsername"
+                    placeholder=""
+                    value={formik.values.shopUsername}
+                    onChange={formik.handleChange}
+                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  />
+                  {formik.touched.shopUsername &&
+                    formik.errors.shopUsername && (
+                      <p className="text-red-500 text-sm mt-1 error">
+                        {formik.errors.shopUsername}
+                      </p>
+                    )}
+                </div>
+                <p className="text-gray-600 text-sm">
+                  Shop URL:{" "}
+                  <span className="text-blue-500">
+                    https://zapdine.com/{formik.values.shopUsername}
+                  </span>
+                </p>
 
-    {/* Logo Upload */}
-    <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-500 p-6 rounded-md">
-      {/* {formData.logo ? (
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name="acceptHomeDelivery"
+                      checked={formData.acceptHomeDelivery}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          acceptHomeDelivery: e.target.checked,
+                        }))
+                      }
+                    />
+                    Accept Home Delivery Orders
+                  </label>
+                  {/* Delivery Fee input shown only if checked */}
+                  {formData.acceptHomeDelivery && (
+                    <div>
+                      <label className="block text-sm text-gray-700 mb-1">
+                        Delivery Charge
+                      </label>
+                      <div className="flex items-center border border-green-500 rounded px-2">
+                        <span className="text-gray-700">₹</span>
+                        <input
+                          type="number"
+                          name="deliveryFee"
+                          value={formik.values.deliveryFee}
+                          onChange={formik.handleChange}
+                          className="w-full p-2 outline-none"
+                          placeholder=""
+                          min="0"
+                        />
+                        {formik.touched.deliveryFee &&
+                          formik.errors.deliveryFee && (
+                            <p className="text-red-500 text-sm mt-1 error">
+                              {formik.errors.deliveryFee}
+                            </p>
+                          )}
+                      </div>
+                    </div>
+                  )}
+
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name="acceptTakeaway"
+                      checked={formData.acceptTakeaway}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          acceptTakeaway: e.target.checked,
+                        }))
+                      }
+                    />
+                    Accept Take Away Orders
+                  </label>
+                  {formData.acceptTakeaway && (
+                    <div>
+                      <label className="block text-sm text-gray-700 mb-1">
+                        Take Away Charge
+                      </label>
+                      <div className="flex items-center border border-green-500 rounded px-2">
+                        <span className="text-gray-700">₹</span>
+                        <input
+                          type="number"
+                          name="takeawayFee"
+                          value={formik.values.takeawayFee}
+                          onChange={formik.handleChange}
+                          className="w-full p-2 outline-none"
+                          placeholder=""
+                          min="0"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Logo Upload */}
+                <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-500 p-6 rounded-md">
+                  {/* {formData.logo ? (
         <img
           src={URL.createObjectURL(formData.logo)}
           alt="Logo Preview"
@@ -508,61 +704,77 @@ takeawayFee: "",
           🖼️
         </div>
       )} */}
-      <label className="bg-green-600 text-white px-4 py-2 rounded cursor-pointer">
-        Upload Logo
-        <input
-          type="file"
-          accept="image/*"
-        //   onChange={(e) =>
-        //     setFormData((prev) => ({ ...prev, logo: e.target.files[0] }))
-        //   }
-          onChange={handleFileChange}
-          className="hidden"
-        />
-      </label>
-    {croppedImage && (
-        <div style={{ marginTop: 20 }}>
-          <h4>Preview:</h4>
-          <img src={croppedImage} alt="Cropped" style={{ width: 200 }} />
-        </div>
-      )}
+                  <label className="bg-green-600 text-white px-4 py-2 rounded cursor-pointer">
+                    Upload Logo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      //   onChange={(e) =>
+                      //     setFormData((prev) => ({ ...prev, logo: e.target.files[0] }))
+                      //   }
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                  {croppedImage && (
+                    <div style={{ marginTop: 20 }}>
+                      <h4>Preview:</h4>
+                      <img
+                        src={croppedImage}
+                        alt="Cropped"
+                        style={{ width: 200 }}
+                      />
+                    </div>
+                  )}
 
-      {showCropModal && imageSrc && (
-        <CropImageModal
-          imageSrc={imageSrc}
-          onClose={() => setShowCropModal(false)}
-          onCropDone={handleCropDone}
-        />
-      )}
-  
-    </div>
-  </div>
-)}
+                  {showCropModal && imageSrc && (
+                    <CropImageModal
+                      imageSrc={imageSrc}
+                      onClose={() => setShowCropModal(false)}
+                      onCropDone={handleCropDone}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+          </form>
 
-
-         {/* Navigation Buttons */}
-      <div className={`flex ${step >1 ? 'justify-between' : 'justify-end'} mt-6 actions`}>
-        {step > 1 && (
-          <button
-            onClick={prevStep}
-            className="bg-gray-200 text-black px-4 py-2 rounded cursor-pointer hover:bg-red-500 hover:text-white"
+          {/* Navigation Buttons */}
+          <div
+            className={`flex w-full ${
+              step > 1 ? "justify-between" : "justify-end"
+            } mt-6 actions`}
           >
-            Previous
-          </button>
-        )}
-        <button
-          onClick={nextStep}
-          className="bg-green-600 text-white px-6 py-2 rounded cursor-pointer hover:bg-green-800 next"
-        >
-          {step === 4 ? "Finish" : "Next"}
-        </button>
+            {step > 1 && (
+              <button
+                onClick={prevStep}
+                className="bg-gray-500 text-white px-4 py-2 rounded cursor-pointer hover:bg-red-500 hover:text-white"
+              >
+                <IoArrowBack />
+                Previous
+              </button>
+            )}
+            {step != 4 ? (
+              <button
+                onClick={nextStep}
+                className="bg-green-600 text-white px-6 py-2 rounded cursor-pointer hover:bg-green-800 next"
+              >
+                Next <GrCaretNext />
+              </button>
+            ) : (
+              <button
+                className="bg-green-600 text-white px-6 py-2 rounded cursor-pointer hover:bg-green-800 next"
+                type="submit"
+                onClick={formik.handleSubmit}
+              >
+                Finish
+                <GiFinishLine />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
- 
-    </div>
-
     </>
- 
   );
 };
 

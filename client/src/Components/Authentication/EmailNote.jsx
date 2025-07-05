@@ -7,7 +7,7 @@ const EmailNote = () => {
 
   return (
     <div className="p-10 text-center text-lg w-full bg-amber-700 m-auto email_note">
-      <h1 className="text-2xl font-bold text-green-600 mb-4">Check Your gmail to verify your account!</h1>
+      <h1 className="text-2xl font-bold text-green-600 mb-4">Check Your Email to verify your account!</h1>
       <small>
         <div className="icon">
             <FaHome/>

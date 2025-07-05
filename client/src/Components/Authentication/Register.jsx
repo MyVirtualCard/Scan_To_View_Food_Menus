@@ -49,7 +49,8 @@ export default function Register() {
 
         if (response.data.success) {
           setTimeout(() => {
-            navigate("/login");
+            // Navigate to admin panel
+            navigate("/email_note");
           }, 1000);
         }
       } catch (error) {
@@ -183,7 +184,7 @@ export default function Register() {
               Password
             </label>
             <input
-              type={show ? 'text': 'password'}
+              type={show ? "text" : "password"}
               placeholder="Enter Your password!"
               name="password"
               id="password"

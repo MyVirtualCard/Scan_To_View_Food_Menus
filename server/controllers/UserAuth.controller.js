@@ -60,7 +60,7 @@ export const RegisterUser = async (req, res) => {
     const verifyToken = jwt.sign(
       { email: savedUser.email },
       process.env.JWT_ACCESS_TOKEN_SECRET, // separate from access token
-      { expiresIn: "1h" }
+      { expiresIn: "1day" }
     );
 
     const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verifyToken}`;
@@ -157,7 +157,7 @@ export const ResendVerifyEmail=async (req, res) => {
     const verifyToken = jwt.sign(
       { email: user.email },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "1day" }
     );
 
     const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verifyToken}`;
@@ -246,7 +246,7 @@ export const LoginUser = async (req, res) => {
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: "1day" }
     );
 
     // 5. Set JWT in httpOnly cookie

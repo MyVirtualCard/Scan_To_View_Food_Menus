@@ -1,15 +1,23 @@
 import React, { useState } from "react";
 import "./styles/Dashboard.scss";
 import hand from "../../../assets/emojii/hand.png";
-import shop from "../../../assets/emojii/food_stal.png";
+import shopIcon from "../../../assets/emojii/food_stal.png";
 import category from "../../../assets/emojii/category.png";
 import item from "../../../assets/emojii/item.png";
 import money from "../../../assets/emojii/money.png";
 import OverviewChart from "./OverviewChart";
+import { useContext } from "react";
+import { AppContext } from "../../../../Context/Global_Context";
+import { useEffect } from "react";
 const Dashboard = () => {
+  let {shop, setShop}=useContext(AppContext)
   let [TotalShop, setTotalShop] = useState(0);
   let [TotalCategory, setTotalCategory] = useState(0);
     let [TotalItems, setTotalItems] = useState(0);
+
+    useEffect(()=>{
+setTotalShop(shop?.length)
+    },[])
   return (
     <>
       <div className="dashboard_page_container">
@@ -22,7 +30,7 @@ const Dashboard = () => {
         <div className="detail_box_container">
           <div className="box">
             <div className="icon">
-              <img src={shop} alt="shop" />
+              <img src={shopIcon} alt="shop" />
             </div>
             <div className="title">
               <p>Total Shops</p>

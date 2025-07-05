@@ -1,6 +1,6 @@
 import express from "express";
 import dotenvx from "@dotenvx/dotenvx";
-import cors from 'cors'
+import cors from "cors";
 import cookieParser from "cookie-parser";
 dotenvx.config();
 
@@ -12,10 +12,12 @@ let app = express();
 //Middleware
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors({
-  origin: "http://localhost:5173", // ✅ exact frontend origin
-  credentials: true               // ✅ allow cookies/credentials
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173", // ✅ exact frontend origin
+    credentials: true, // ✅ allow cookies/credentials
+  })
+);
 
 let PORT = process.env.PORT || 5000;
 
@@ -29,10 +31,13 @@ app.get("/api/protected", ValidateToken, (req, res) => {
 
 //Importing middleware routes
 import UserRouter from "./routes/UserAuth.route.js";
+import ShopRouter from "./routes/Shop.route.js";
 
 //Creating Middleware Routes
 app.use("/api/auth", UserRouter);
+app.use("/api/shop", ShopRouter);
 
+//Application listening PORT
 app.listen(PORT, () => {
   //call mongodb
   connectDB();

@@ -78,7 +78,6 @@ let Login = () => {
     }),
     onSubmit: async (values) => {
 
-    console.log(values)
    
       const toastId = toast.loading("Submitting...");
       try {
