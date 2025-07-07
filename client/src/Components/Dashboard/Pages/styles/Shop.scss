@@ -9,8 +9,6 @@ $main-color-combo: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    font-size: 10rem;
   }
   .note {
     display: flex;
@@ -20,7 +18,7 @@ $main-color-combo: #fff;
 
     p {
       font-size: 1.3rem;
-      color: rgb(63, 63, 63);
+      color: #3f3f3f;
     }
   }
   .action {
@@ -122,6 +120,7 @@ $main-color-combo: #fff;
     }
   }
 
+
   .shop_title {
     width: 100%;
     display: flex;
@@ -137,6 +136,7 @@ $main-color-combo: #fff;
     align-items: center;
     justify-content: flex-start;
     gap: 0.5rem;
+    position: relative;
 
     .shop_box {
       width: 350px;
@@ -150,7 +150,7 @@ $main-color-combo: #fff;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      outline: 3px solid #fff;
+      outline: 1px solid #fff;
       position: relative;
 
       .banner {
@@ -414,6 +414,92 @@ $main-color-combo: #fff;
         }
       }
     }
+      .delete_popup{
+     position: absolute;
+    opacity: 1;
+    bottom: -15%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    max-height: auto;
+
+    background-color: #ffffff;
+    border-bottom-left-radius: 5px;
+     border-bottom-right-radius: 5px;
+       outline: 1px solid #ececec;
+    z-index: 5;
+    box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 1px,
+      rgba(9, 30, 66, 0.13) 0px 0px 1px 1px;
+      padding: 1rem;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      small{
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+      }
+
+      .actions{
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+
+        .cancel,.delete{
+      
+
+                button{
+          font-size: 0.9rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          padding: 0.2rem 1rem;
+          font-weight: 500;
+          letter-spacing: 1px;
+          cursor: pointer;
+
+       
+      
+        }
+            &:nth-child(1){
+            button{
+                   background-color: rgb(85, 85, 85);
+                   color: #fff;
+
+                   &:hover{
+                    scale: 1.05;
+                    background-color: #7c7c7c;
+                   }
+            }
+          }
+               &:nth-child(2){
+            button{
+                   background-color: rgb(255, 112, 64);
+                   color: #fff;
+
+                   &:hover{
+                    scale: 1.05;
+                    background-color: rgb(253, 87, 32);
+                   }
+            }
+          }
+
+        }
+   
+
+
+      
+      }
+      
+
+  }
   }
 }
 .shadowback {

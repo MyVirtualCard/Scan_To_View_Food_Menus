@@ -119,3 +119,21 @@ export const getSpecificShopData=async (req, res) => {
     res.status(500).json({success:false, message: "Failed to fetch shop." });
   }
 };
+
+//Delete Specific Shop Data
+export const deleteSpecificShopData=async (req, res) => {
+  try {
+    const id = req.params.id;
+    const shop = await ShopModel.findByIdAndDelete({ _id:id });
+
+    if (!shop) {
+      return res.status(404).json({success:false, message: "Shop not yet created!" });
+    }
+
+    res.status(200).json({success:true,message:
+      'Shop Removed Successfully!'});
+  } catch (error) {
+    console.error("Error fetching shop:", error);
+    res.status(500).json({success:false, message: "Failed to fetch shop." });
+  }
+};

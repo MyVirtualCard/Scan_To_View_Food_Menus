@@ -32,10 +32,12 @@ app.get("/api/protected", ValidateToken, (req, res) => {
 //Importing middleware routes
 import UserRouter from "./routes/UserAuth.route.js";
 import ShopRouter from "./routes/Shop.route.js";
+import CategoryRouter from "./routes/Category.route.js";
 
 //Creating Middleware Routes
 app.use("/api/auth", UserRouter);
 app.use("/api/shop", ShopRouter);
+app.use("/api/category", CategoryRouter);
 
 //Application listening PORT
 app.listen(PORT, () => {

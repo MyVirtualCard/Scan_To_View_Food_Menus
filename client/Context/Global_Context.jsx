@@ -29,7 +29,11 @@ const location = useLocation();
 
   //Shop Details
   const [shop, setShop] = useState([]);
+  const [reload, setReload] = useState(false); // <- trigger
   const [CurrentShopData, setCurrentShopData] = useState([]);
+
+  //category
+    const [category, setCategory] = useState([]);
   // 🔐 Run once on app load to validate token
     const checkAuth = async () => {
       try {
@@ -65,7 +69,11 @@ const location = useLocation();
     checkAuth,
     shop, setShop,
     setLoading,
-    CurrentShopData, setCurrentShopData
+    CurrentShopData, setCurrentShopData,
+    reload, setReload,
+
+    //category
+    category, setCategory
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

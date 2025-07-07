@@ -13,6 +13,8 @@ import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 import VerifyEmail from "./Components/Authentication/VerifyEmail.jsx";
 import EmailNote from "./Components/Authentication/EmailNote.jsx";
+import Category from "./Components/Dashboard/Pages/Category.jsx";
+import Items from "./Components/Dashboard/Pages/Items.jsx";
 const App = () => {
   return (
     <>
@@ -84,6 +86,23 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Shop />
+              </ProtectedRoute>
+            }
+          />
+       
+            <Route
+            path="My-Category"
+            element={
+              <ProtectedRoute>
+                <Category />
+              </ProtectedRoute>
+            }
+          />
+            <Route
+            path="My-Items"
+            element={
+              <ProtectedRoute>
+                <Items />
               </ProtectedRoute>
             }
           />

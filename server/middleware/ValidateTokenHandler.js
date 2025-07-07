@@ -33,8 +33,16 @@ import jwt from "jsonwebtoken";
 
 
 export const ValidateToken = async(req, res, next) => {
+   // Step 1: Try from cookie
   const token = req.cookies?.AccessToken;
 
+    // Step 2: Fallback to Authorization header
+  if (!token) {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.split(" ")[1]; // Get token from "Bearer <token>"
+    }
+  }
   if (!token) {
     return res.status(401).json({
       success: false,

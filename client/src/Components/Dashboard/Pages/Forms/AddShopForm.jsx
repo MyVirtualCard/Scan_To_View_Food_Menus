@@ -13,7 +13,7 @@ import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
 const AddShopForm = ({ setOpenForm }) => {
-  let { backendUrl, user, CurrentShopData } = useContext(AppContext);
+  let { backendUrl, user, CurrentShopData,setReload } = useContext(AppContext);
   const [step, setStep] = useState(1);
   const [logoFile, setLogoFile] = useState(null);
   const [formData, setFormData] = useState({
@@ -149,6 +149,7 @@ const AddShopForm = ({ setOpenForm }) => {
           );
           toast.dismiss(toastId); // ✅ remove loading
           toast.success(response.data.message);
+                 setReload((prev) => !prev); // toggle to re-fetch
           setTimeout(()=>{
             setOpenForm(false)
           },[1000])

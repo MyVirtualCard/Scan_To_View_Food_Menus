@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "./styles/Dashboard.scss";
 import hand from "../../../assets/emojii/hand.png";
 import shopIcon from "../../../assets/emojii/food_stal.png";
-import category from "../../../assets/emojii/category.png";
+import categoryIcon from "../../../assets/emojii/category.png";
 import item from "../../../assets/emojii/item.png";
 import money from "../../../assets/emojii/money.png";
 import OverviewChart from "./OverviewChart";
@@ -10,14 +10,16 @@ import { useContext } from "react";
 import { AppContext } from "../../../../Context/Global_Context";
 import { useEffect } from "react";
 const Dashboard = () => {
-  let {shop, setShop}=useContext(AppContext)
+  let { shop, setShop, category } = useContext(AppContext);
   let [TotalShop, setTotalShop] = useState(0);
   let [TotalCategory, setTotalCategory] = useState(0);
-    let [TotalItems, setTotalItems] = useState(0);
+  let [TotalItems, setTotalItems] = useState(0);
 
-    useEffect(()=>{
-setTotalShop(shop?.length)
-    },[])
+  console.log(shop)
+  useEffect(() => {
+    setTotalShop(shop?.length);
+    setTotalCategory(category?.length);
+  }, []);
   return (
     <>
       <div className="dashboard_page_container">
@@ -41,7 +43,7 @@ setTotalShop(shop?.length)
           </div>
           <div className="box">
             <div className="icon">
-              <img src={category} alt="shop" />
+              <img src={categoryIcon} alt="shop" />
             </div>
             <div className="title">
               <p>Total Categories</p>
@@ -54,7 +56,7 @@ setTotalShop(shop?.length)
               )}
             </div>
           </div>
-             <div className="box">
+          <div className="box">
             <div className="icon">
               <img src={item} alt="shop" />
             </div>
@@ -62,14 +64,10 @@ setTotalShop(shop?.length)
               <p>Total Items</p>
             </div>
             <div className="count">
-              {TotalItems <= 9 ? (
-                <p>0{TotalItems}</p>
-              ) : (
-                <p>{TotalItems}</p>
-              )}
+              {TotalItems <= 9 ? <p>0{TotalItems}</p> : <p>{TotalItems}</p>}
             </div>
           </div>
-               <div className="box">
+          <div className="box">
             <div className="icon">
               <img src={money} alt="shop" />
             </div>
@@ -82,7 +80,11 @@ setTotalShop(shop?.length)
           </div>
         </div>
         <div className="overview_container">
-          <OverviewChart TotalShop={TotalShop} TotalCategory={TotalCategory} TotalItems={TotalItems}/>
+          <OverviewChart
+            TotalShop={TotalShop}
+            TotalCategory={TotalCategory}
+            TotalItems={TotalItems}
+          />
         </div>
       </div>
     </>
