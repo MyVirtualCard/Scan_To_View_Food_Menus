@@ -11,20 +11,26 @@ let UserShema = new mongoose.Schema(
     lastname: {
       type: String,
       required: [true, "Please add your lastName"],
+  trim: true,
     },
     email: {
       type: String,
       required: [true, "Please add the user Email Address"],
       unique: [true, "Email Address already exists!"],
+        lowercase: true, // ✅ This automatically stores it in lowercase
+  trim: true,
     },
     mobilenumber: {
       type: Number,
       required: [true, "Please add the user Mobile Number"],
       unique: [true, "Mobile Number already exists!"],
+        
+  trim: true,
     },
     password: {
       type: String,
       required: [true, "Please add the user password"],
+  trim: true,
     },
      isVerified: {
     type: Boolean,

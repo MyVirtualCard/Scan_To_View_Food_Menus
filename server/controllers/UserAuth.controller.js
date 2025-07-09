@@ -5,6 +5,7 @@ import nodemailer from "nodemailer";
 export const RegisterUser = async (req, res) => {
   try {
     const { firstname, lastname, email, mobilenumber, password } = req.body;
+   
 
     // 1. Validate fields
     if (!firstname || !lastname || !email || !password || !mobilenumber) {
@@ -39,7 +40,7 @@ export const RegisterUser = async (req, res) => {
     const newUser = new UserModel({
       firstname,
       lastname,
-      email,
+      email:email.toLowerCase().trim(),
       mobilenumber,
       password: hashedPassword,
     });

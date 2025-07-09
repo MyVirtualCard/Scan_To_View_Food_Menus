@@ -12,8 +12,9 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
+import { uploadLogoToCloudinary } from "../../ImageUpload/LogoUpload";
 const AddShopForm = ({ setOpenForm }) => {
-  let { backendUrl, user, CurrentShopData,setReload } = useContext(AppContext);
+  let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
   const [step, setStep] = useState(1);
   const [logoFile, setLogoFile] = useState(null);
   const [formData, setFormData] = useState({
@@ -23,26 +24,8 @@ const AddShopForm = ({ setOpenForm }) => {
     deliveryFee: "",
     takeawayFee: "",
   });
-  const [imageSrc, setImageSrc] = useState(null);
-  const [croppedImage, setCroppedImage] = useState(null);
-  const [showCropModal, setShowCropModal] = useState(false);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImageSrc(reader.result);
-      setShowCropModal(true);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleCropDone = (croppedImg) => {
-    setCroppedImage(croppedImg);
-    setShowCropModal(false);
-  };
 
   const stepFields = {
     1: ["shopName", "type", "themeColor", "description", "currency"],
@@ -72,7 +55,40 @@ const AddShopForm = ({ setOpenForm }) => {
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
+const handleFileChange = async (e) => {
+  const file = e.target.files[0];
+  console.log(file)
+  if (!file) return;
 
+  // Upload to Cloudinary
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine"); // your unsigned preset
+
+  try {
+    const res = await fetch("https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+   
+
+    const data = await res.json();
+
+    console.log(data)
+    if (data.secure_url) {
+      // ✅ Set in Formik
+      formik.setFieldValue("logo", data.secure_url);
+      formik.setFieldTouched("logo", true); // ✅ Mark as touched
+      formik.validateForm(); // ✅ Trigger validation again
+    } else {
+      toast.error("Image upload failed.");
+    }
+  } catch (err) {
+    console.error("Upload error:", err);
+    toast.error("Upload failed. Please try again.");
+  }
+};
   const formik = useFormik({
     initialValues: {
       userId: user?.id || "",
@@ -136,30 +152,31 @@ const AddShopForm = ({ setOpenForm }) => {
         is: true,
         then: Yup.string().required("TakeAway Fees required!"),
       }),
+      logo: Yup.string().required("Logo is required!")
     }),
     onSubmit: async (values) => {
-      const toastId = toast.loading(
-    "Creating..."
-      );
+      const toastId = toast.loading("Creating...");
+      console.log("Submitting values:", values); // 🔍 Debug this
       try {
-          const response = await axios.post(
-            `${backendUrl}/api/shop`,
-            values,
-            { withCredentials: true } // Important if backend sets httpOnly cookie
-          );
-          toast.dismiss(toastId); // ✅ remove loading
-          toast.success(response.data.message);
-                 setReload((prev) => !prev); // toggle to re-fetch
-          setTimeout(()=>{
-            setOpenForm(false)
-          },[1000])
-        
+        const response = await axios.post(
+          `${backendUrl}/api/shop`,
+          values,
+          { withCredentials: true } // Important if backend sets httpOnly cookie
+        );
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.success(response.data.message);
+        setReload((prev) => !prev); // toggle to re-fetch
+        setTimeout(() => {
+          setOpenForm(false);
+        }, [1000]);
       } catch (error) {
         toast.dismiss(toastId); // ✅ remove loading
         toast.error(error.response.data.message); // ✅ remove loading
       }
     },
   });
+
+
 
   return (
     <>
@@ -705,7 +722,7 @@ const AddShopForm = ({ setOpenForm }) => {
           🖼️
         </div>
       )} */}
-                  <label className="bg-green-600 text-white px-4 py-2 rounded cursor-pointer">
+                  <label className="bg-green-600 text-white px-4 py-2 rounded cursor-pointer" htmlFor="logo">
                     Upload Logo
                     <input
                       type="file"
@@ -713,28 +730,19 @@ const AddShopForm = ({ setOpenForm }) => {
                       //   onChange={(e) =>
                       //     setFormData((prev) => ({ ...prev, logo: e.target.files[0] }))
                       //   }
+                      name="logo"
+                      id="logo"
                       onChange={handleFileChange}
                       className="hidden"
                     />
                   </label>
-                  {croppedImage && (
-                    <div style={{ marginTop: 20 }}>
-                      <h4>Preview:</h4>
-                      <img
-                        src={croppedImage}
-                        alt="Cropped"
-                        style={{ width: 200 }}
-                      />
-                    </div>
+                  {formik.touched.logo && formik.errors.logo && (
+                    <p className="text-red-500 text-sm mt-1 error">
+                      {formik.errors.logo}
+                    </p>
                   )}
-
-                  {showCropModal && imageSrc && (
-                    <CropImageModal
-                      imageSrc={imageSrc}
-                      onClose={() => setShowCropModal(false)}
-                      onCropDone={handleCropDone}
-                    />
-                  )}
+                  <img src={formik.values.logo} alt="Shop Logo" className="w-24 h-24 rounded mt-2" />
+                
                 </div>
               </div>
             )}

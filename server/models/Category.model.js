@@ -29,7 +29,7 @@ showCategory:{
 });
 
 
-let CategoryModel=mongoose.model('Cetegory',CategorySchema);
+let CategoryModel=mongoose.model('Category',CategorySchema);
 
 
 export default CategoryModel;

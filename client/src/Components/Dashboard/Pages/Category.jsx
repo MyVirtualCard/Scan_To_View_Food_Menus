@@ -1,14 +1,21 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./styles/Category.scss";
 import Lottie from "lottie-react";
 import categoryAnime from "../../../assets/Lottie_Animation/category.json";
+import nodataAnime from "../../../assets/Lottie_Animation/no-data-found.json";
 import shopIcon from "../../../assets/emojii/shop.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import { IoMdAdd } from "react-icons/io";
+import AddCategoryForm from "./Forms/AddCategoryForm";
 const Category = () => {
-  let { shop,category } = useContext(AppContext);
+  let { shop, category } = useContext(AppContext);
+  let [CategoryFormToggle, setCategoryFormToggle] = useState(false);
 
-  console.log(shop);
+  let [SelectedShop, setSelectedShop] = useState();
+
+  useEffect(() => {
+    setSelectedShop(shop[0]);
+  }, []);
   return (
     <>
       <div className="category_container">
@@ -16,7 +23,7 @@ const Category = () => {
           <div className="no_category_content">
             <div className="icon">
               <Lottie
-                animationData={categoryAnime}
+                animationData={nodataAnime}
                 background="transparent"
                 speed="1"
                 style={
@@ -37,55 +44,138 @@ const Category = () => {
           </div>
         )}
 
-        <div className="shop_detail_container">
-          <div className="title">
-            <h4>Created Shops</h4>
-          </div>
-          {shop?.map((data, index) => {
-            return (
-              <div className="shop_detail" key={index} id="active-shop">
-                <div className="left">
-                  <div className="logo">
-                    {data.logo == null ? (
-                      <img
-                        src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                        alt="logo"
-                      />
-                    ) : (
-                      <img src={data.logo} alt="logo"></img>
-                    )}
+        {CategoryFormToggle ? (
+          <>
+            <div className="category_form_container">
+              <AddCategoryForm
+                setCategoryFormToggle={setCategoryFormToggle}
+                SelectedShop={SelectedShop}
+              />
+            </div>
+          </>
+        ) : (
+          ""
+        )}
+
+        {shop?.length > 0 ? (
+          <>
+            <div className="category_shop_detail_container">
+              <div className="title">
+                <h4>Created Shops</h4>
+              </div>
+              {shop?.map((data, index) => {
+                return (
+                  <div
+                    className="shop_detail"
+                    key={index}
+                    id="active-shop"
+                    onClick={() => setSelectedShop(data)}
+                  >
+                    <div className="left">
+                      <div className="logo1">
+                        {data?.logo == null ? (
+                          <img
+                            src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+                            alt="logo"
+                          />
+                        ) : (
+                          <img src={data?.logo} alt="logo"></img>
+                        )}
+                      </div>
+                    </div>
+                    <div className="right">
+                      <h5>{data?.shopName}</h5>
+                      <small>
+                        {data?.type === "Both"
+                          ? "Both Vegetarian & Non-Vegetarian Hotel"
+                          : data?.type + " " + "Hotel"}
+                      </small>
+                      <p className="place">
+                        {data?.city} , {data?.state}
+                      </p>
+                    </div>
                   </div>
+                );
+              })}
+            </div>
+
+            <div className="category_content">
+              <div className="header_session">
+                <div className="left">
+                  <h3>Category Usage</h3>
+
+                  <small>{category?.length} of 10 Categories used</small>
                 </div>
                 <div className="right">
-                  <h5>{data?.shopName}</h5>
-                     <small>
-                          {data?.type === "Both"
-                            ? "Both Vegetarian & Non-Vegetarian Hotel"
-                            : data?.type + " " + "Hotel"}
-                        </small>
-                        <p className="place">{data?.city} , {data?.state}</p>
+                  <button onClick={() => setCategoryFormToggle(true)}>
+                    <IoMdAdd className="icon" /> Add Category
+                  </button>
                 </div>
               </div>
-            );
-          })}
-        </div>
 
-        <div className="category_content">
-          <div className="header_session">
-            <div className="left">
+              {category?.length > 0 ? (
+                <>
+                  <div className="category_list">
+                    {category.map((data, index) => {
+                      return (
+                        <div className="category" key={index}>
+                          <div className="title">
+                            <h3>{data?.categoryName}</h3>
+                          </div>
+                          <div className="days_title">
+                            <small>Available Days :</small>
+                          </div>
+                          <div className="days_session">
+                            {data?.availableDays?.map((data, index) => {
+                              return (
+                                <div className="days" key={index}>
+                                  <p>{data}</p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="time_row">
+                            <div className="start_time">
+                              <div className="time_title">
+                                <h5>Start Time</h5>
+                              </div>
+                              <div className="time">
+                                <p>{data?.startTime}</p>
+                              </div>
+                            </div>
+                            <div className="end_time">
+                              <div className="time_title">
+                                <h5>End Time</h5>
+                              </div>
+                                <div className="time">
+                                <p>{data?.endTime}</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="items_row">
 
-              <h3>Category Usage</h3>
+                            <h2>Menu Items - <span>0</span></h2>
 
-              <small>{category?.length} of 2 Categories used</small>
-
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="no_category_note">
+                    <small>
+                      Nothing to see... yet. Add your first category!
+                    </small>
+                  </div>
+                </>
+              )}
             </div>
-            <div className="right">
-              <button>
-              <IoMdAdd className="icon"/>  Add Category
-              </button>
-            </div>
-          </div>
-        </div>
+          </>
+        ) : (
+          ""
+        )}
       </div>
     </>
   );

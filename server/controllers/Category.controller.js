@@ -10,8 +10,6 @@ export const CreateCategory = async (req, res) => {
     const { categoryName, availableDays, startTime, endTime, showCategory, shopUsername } = req.body || {};
     const userId = req.user.id;
 
-    console.log(userId)
-
     // Validation
     if (!categoryName || !availableDays || !startTime || !endTime || !shopUsername) {
       return res.status(400).json({
@@ -63,6 +61,7 @@ export const GetCategoriesByShop = async (req, res) => {
 
   try {
     const shop = await ShopModel.findOne({ shopUsername });
+    
 
     if (!shop) {
       return res.status(404).json({ success: false, message: "Shop not found" });

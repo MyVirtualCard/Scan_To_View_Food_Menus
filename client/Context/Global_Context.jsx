@@ -34,6 +34,7 @@ const location = useLocation();
 
   //category
     const [category, setCategory] = useState([]);
+    const [items, setItems] = useState([]);
   // 🔐 Run once on app load to validate token
     const checkAuth = async () => {
       try {
@@ -73,7 +74,8 @@ const location = useLocation();
     reload, setReload,
 
     //category
-    category, setCategory
+    category, setCategory,
+    items, setItems
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

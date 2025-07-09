@@ -148,7 +148,7 @@ let HandleShopDelete = async () => {
                       className="banner"
                       style={{ backgroundColor: data?.themeColor }}
                     >
-                      <div className="logo">
+                      <div className="logo"   style={{ backgroundColor: data?.themeColor }}>
                         {data.logo == null ? (
                           <img
                             src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
@@ -158,7 +158,8 @@ let HandleShopDelete = async () => {
                           <img src={data.logo} alt="logo"></img>
                         )}
                       </div>
-                      <div className="shop_name">
+                      <div className="content">
+  <div className="shop_name">
                         <p>{data?.shopName}</p>
                       </div>
                       <div className="category">
@@ -168,6 +169,8 @@ let HandleShopDelete = async () => {
                             : data?.type + " " + "Hotel"}
                         </small>
                       </div>
+                      </div>
+                    
                     </div>
                     <div className="shop_details">
                       <div className="row_1">

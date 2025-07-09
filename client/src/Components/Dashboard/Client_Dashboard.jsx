@@ -62,9 +62,10 @@ useEffect(() => {
           withCredentials: true,
         }
       );
+    
 
       if (isMounted) {
-        setCategory(categoryResponse.data.data);
+        setCategory(categoryResponse?.data?.data);
       }
     } catch (error) {
       console.log(error.response?.data?.message || "Failed to fetch data");

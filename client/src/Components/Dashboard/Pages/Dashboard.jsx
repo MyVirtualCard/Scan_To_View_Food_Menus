@@ -15,11 +15,12 @@ const Dashboard = () => {
   let [TotalCategory, setTotalCategory] = useState(0);
   let [TotalItems, setTotalItems] = useState(0);
 
-  console.log(shop)
   useEffect(() => {
     setTotalShop(shop?.length);
     setTotalCategory(category?.length);
   }, []);
+
+  console.log(category)
   return (
     <>
       <div className="dashboard_page_container">
