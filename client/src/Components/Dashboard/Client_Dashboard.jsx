@@ -19,6 +19,8 @@ const Dashboard = () => {
     setReload,
     category,
     setCategory,
+    setItems,
+    items
   } = useContext(AppContext);
 
   // const fetchMyShop = async () => {
@@ -66,6 +68,18 @@ useEffect(() => {
 
       if (isMounted) {
         setCategory(categoryResponse?.data?.data);
+      }
+        // Then fetch category using shopUsername
+      const itemResponse = await axios.get(
+        `${backendUrl}/api/item/${shopData?.shopUsername}`, // make sure it's not shopUserName typo
+        {
+          withCredentials: true,
+        }
+      );
+    
+
+      if (isMounted) {
+        setItems(itemResponse?.data?.data);
       }
     } catch (error) {
       console.log(error.response?.data?.message || "Failed to fetch data");

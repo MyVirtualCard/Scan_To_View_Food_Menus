@@ -10,7 +10,7 @@ import { useContext } from "react";
 import { AppContext } from "../../../../Context/Global_Context";
 import { useEffect } from "react";
 const Dashboard = () => {
-  let { shop, setShop, category } = useContext(AppContext);
+  let { shop, setShop, category,items } = useContext(AppContext);
   let [TotalShop, setTotalShop] = useState(0);
   let [TotalCategory, setTotalCategory] = useState(0);
   let [TotalItems, setTotalItems] = useState(0);
@@ -18,9 +18,9 @@ const Dashboard = () => {
   useEffect(() => {
     setTotalShop(shop?.length);
     setTotalCategory(category?.length);
+    setTotalItems(items?.length)
   }, []);
 
-  console.log(category)
   return (
     <>
       <div className="dashboard_page_container">

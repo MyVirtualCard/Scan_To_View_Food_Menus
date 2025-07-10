@@ -74,8 +74,6 @@ const handleFileChange = async (e) => {
    
 
     const data = await res.json();
-
-    console.log(data)
     if (data.secure_url) {
       // ✅ Set in Formik
       formik.setFieldValue("logo", data.secure_url);

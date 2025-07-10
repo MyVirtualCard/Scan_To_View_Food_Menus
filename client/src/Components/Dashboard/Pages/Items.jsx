@@ -8,24 +8,104 @@ import { AppContext } from "../../../../Context/Global_Context";
 import { IoMdAdd } from "react-icons/io";
 import toast from "react-hot-toast";
 import axios from "axios";
+import AddItemForm from "./Forms/AddItemForm";
 const Items = () => {
-  let { category, shop, setCategory,items } = useContext(AppContext);
-
+  let { category, shop, setCategory, items, backendUrl, setItems } =
+    useContext(AppContext);
+  const [ItemFormToggle, setItemFormToggle] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedItem, setSelectedItem] = useState([]);
+  
+  //Edit States:
+  const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
+  const[SingleItemId,setSingleItemId]=useState(null);
+
+  const FetchAllItems = async () => {
+    const itemResponse = await axios.get(
+      `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
+      {
+        withCredentials: true,
+      }
+    );
+    setItems(itemResponse.data.data);
+  };
+
+  const fetchCategories = async () => {
+    setSelectedCategory(category[0]);
+  };
   useEffect(() => {
-    const fetchCategories = async () => {
-      setSelectedCategory(category[0])
-    };
     fetchCategories();
-  }, [category.shopId]);
+  }, []);
 
   const handleCategoryClick = (category) => {
     setSelectedCategory(category); // category = { _id, name, etc. }
   };
 
+  let fetchSpecificCategoryItems = async () => {
+    const toastId = toast.loading("Fetching...");
+    try {
+      await axios
+        .get(
+          `${backendUrl}/api/item/specificItem/${selectedCategory?.categoryName}`
+        )
+        .then((res) => {
+          toast.dismiss(toastId); // ✅ remove loading
+          setSelectedItem(res?.data?.data);
+        })
+        .catch((error) => {
+          toast.dismiss(toastId); // ✅ remove loading
+          // toast.error(error.message);
+        });
+    } catch (error) {
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.error(error.message);
+    }
+  };
+  useEffect(() => {
+    FetchAllItems();
+    fetchSpecificCategoryItems();
+  }, [selectedCategory]);
+
+  //Delete Specific Item
+
+  const HandleDelete = async (categoryName, itemId) => {
+    const toastId = toast.loading("Fetching...");
+    await axios
+      .delete(`${backendUrl}/api/item/delete/${categoryName}/${itemId}`)
+      .then((res) => {
+        toast.dismiss(toastId);
+        toast.success(res.data.message);
+        setTimeout(() => {
+          setSelectedCategory(res.data.data);
+        }, 1000);
+      })
+      .catch((error) => {
+        toast.dismiss(toastId);
+        toast.error(error.message);
+      });
+  };
+
   return (
     <>
       <div className="items_container">
+        {ItemFormToggle || ItemEditFormToggle ? (
+          <>
+            <div className="item_form_container">
+              <AddItemForm
+                setItemFormToggle={setItemFormToggle}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                setSelectedItem={setSelectedItem}
+                ItemEditFormToggle={ItemEditFormToggle}
+                setItemEditFormToggle={setItemEditFormToggle}
+                SingleItemId={SingleItemId}
+                setSingleItemId={setSingleItemId}
+              />
+            </div>
+          </>
+        ) : (
+          ""
+        )}
         {category.length <= 0 && shop.length <= 0 ? (
           <div className="no_category_content">
             <div className="icon">
@@ -74,8 +154,6 @@ const Items = () => {
                         </div>
                         <div className="right">
                           <h5>{data?.shopName}</h5>
-
-                         
                         </div>
                       </div>
                     );
@@ -109,82 +187,198 @@ const Items = () => {
                   })}
                 </div>
 
-                  <div className="category_content">
-                              <div className="header_session">
-                                <div className="left">
-                                  <h3>Menu Item Usage</h3>
-                
-                                  <small>{items?.length} of 10 Items used</small>
-                                </div>
-                                <div className="right">
-                                  <button >
-                                    <IoMdAdd className="icon" /> Add Item
-                                  </button>
-                                </div>
-                              </div>
-                
-                              {items?.length > 0 ? (
-                                <>
-                                  <div className="category_list">
-                                    {category.map((data, index) => {
-                                      return (
-                                        <div className="category" key={index}>
-                                          <div className="title">
-                                            <h3>{data?.categoryName}</h3>
-                                          </div>
-                                          <div className="days_title">
-                                            <small>Available Days :</small>
-                                          </div>
-                                          <div className="days_session">
-                                            {data?.availableDays?.map((data, index) => {
-                                              return (
-                                                <div className="days" key={index}>
-                                                  <p>{data}</p>
-                                                </div>
-                                              );
-                                            })}
-                                          </div>
-                                          <div className="time_row">
-                                            <div className="start_time">
-                                              <div className="time_title">
-                                                <h5>Start Time</h5>
-                                              </div>
-                                              <div className="time">
-                                                <p>{data?.startTime}</p>
-                                              </div>
-                                            </div>
-                                            <div className="end_time">
-                                              <div className="time_title">
-                                                <h5>End Time</h5>
-                                              </div>
-                                                <div className="time">
-                                                <p>{data?.endTime}</p>
-                                              </div>
-                                            </div>
-                                          </div>
-                                          <div className="items_row">
-                
-                                            <h2>Menu Items - <span>0</span></h2>
-                
-                                          </div>
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </>
-                              ) : (
-                                <>
-                                  <div className="no_category_note">
-                                    <small>
-                                      Nothing to see... yet. Add your first Item!
+                <div className="category_content">
+                  <div className="header_session">
+                    <div className="left">
+                      <h3>Menu Item Usage</h3>
+
+                      <small>{items?.length} of 10 Items used</small>
+                    </div>
+                    <div className="right">
+                      <button onClick={() => setItemFormToggle(true)}>
+                        <IoMdAdd className="icon" /> Add Item
+                      </button>
+                    </div>
+                  </div>
+
+                  {items?.length > 0 ? (
+                    <>
+                      <div className="overflow-x-auto w-full">
+                        <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
+                          <thead className="bg-gray-800 text-white">
+                            <tr>
+                              <th className="w-[50px] px-2 py-3 text-left text-sm font-semibold">
+                                S.No
+                              </th>
+                              <th className="px-4 py-3 text-center text-sm font-semibold">
+                                Image
+                              </th>
+                              <th className="px-4 py-3 text-center text-sm font-semibold">
+                                Name
+                              </th>
+                              <th className="px-4 py-3 text-center text-sm font-semibold">
+                                Price
+                              </th>
+                              <th className="px-4 py-3 text-center text-sm font-semibold">
+                                Offer-Price
+                              </th>
+                              <th className="px-4 py-3 text-center text-sm font-semibold">
+                                Actions
+                              </th>
+                            </tr>
+                          </thead>
+
+                          <tbody className="bg-gray-200 divide-y divide-gray-200">
+                            {selectedItem.length > 0 ? (
+                              <>
+                                {selectedItem?.map((data, index) => (
+                                  <tr
+                                    key={index}
+                                    className="text-sm text-gray-700 border-white"
+                                  >
+                                    <td className="px-2 py-3 text-center">
+                                      {index + 1}
+                                    </td>
+                                    <td className="px-2 py-3 text-center">
+                                      <img
+                                        src={
+                                          data.image ||
+                                          "https://cdn.pixabay.com/photo/2015/10/01/21/57/wallpaper-967837_640.jpg"
+                                        }
+                                        alt="Item"
+                                        className="w-25 h-16 object-cover rounded mx-auto"
+                                      />
+                                    </td>
+                                    <td className="px-2 py-3 text-center">
+                                      {data.itemName}
+                                    </td>
+                                    <td className="px-2 py-3 text-center">
+                                      ₹{data.price}
+                                    </td>
+                                    <td className="px-2 py-3 text-center">
+                                      {data.offerPrice
+                                        ? `₹${data.offerPrice}`
+                                        : "-"}
+                                    </td>
+                                    <td className="px-2 py-3 text-center">
+                                      <div className="flex justify-center items-center gap-6">
+                                        <button
+                                          className="text-red-600 hover:text-red-800 flex items-center gap-1"
+                                          onClick={() =>
+                                            HandleDelete(
+                                              data.categoryName,
+                                              data._id
+                                            )
+                                          }
+                                        >
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            className="w-4 h-4"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              strokeWidth={2}
+                                              d="M6 18L18 6M6 6l12 12"
+                                            />
+                                          </svg>
+                                          Delete
+                                        </button>
+                                        <button className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
+                                          onClick={() =>
+                                           {
+                                             setItemEditFormToggle(true),
+                                              setSingleItemId(data._id)
+                                           }
+                                          }
+                                        >
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            className="w-4 h-4"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              strokeWidth={2}
+                                              d="M15.232 5.232l3.536 3.536M9 11l3.536 3.536M3 21h6l12-12-6-6L3 21z"
+                                            />
+                                          </svg>
+                                          Edit
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </>
+                            ) : (
+                              <>
+                                <tr>
+                                  <td
+                                    colSpan={6}
+                                    className="px-4 py-3 text-center text-red-500"
+                                  >
+                                    <small className="text-1xl">
+                                      Nothing to see... yet. Add your Item!
                                     </small>
-                                  </div>
-                                </>
-                              )}
-                            </div>
+                                  </td>
+                                </tr>
+                              </>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
+                        <thead className="bg-gray-800 text-white rounded-2xl">
+                          <tr>
+                            <th className="w-[40px] px-2 py-3 text-left text-sm font-semibold">
+                              S.No
+                            </th>
+                            <th className="px-4 py-3 text-left text-sm font-semibold">
+                              Image
+                            </th>
+                            <th className="px-4 py-3 text-left text-sm font-semibold">
+                              Name
+                            </th>
+                            <th className="px-4 py-3 text-left text-sm font-semibold">
+                              Price
+                            </th>
+                            <th className="px-4 py-3 text-left text-sm font-semibold">
+                              Offer-Price
+                            </th>
+                            <th className="px-4 py-3 text-center text-sm font-semibold">
+                              Actions
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody className="bg-gray-200 divide-y divide-gray-200">
+                          <tr>
+                            <td
+                              colSpan={6}
+                              className="px-4 py-3 text-center text-red-500"
+                            >
+                              <small className="text-1xl">
+                                Nothing to see... yet. Add your first Item!
+                              </small>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </>
+                  )}
+                </div>
               </>
             ) : (
-        ''
+              ""
             )}
           </>
         )}

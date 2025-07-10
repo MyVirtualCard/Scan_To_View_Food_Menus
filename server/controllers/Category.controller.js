@@ -25,6 +25,15 @@ export const CreateCategory = async (req, res) => {
         success: false,
         message: "Shop not found!",
       });
+    };
+
+    const checkCategoryNameExist=await CategoryModel.find({categoryName:categoryName});
+    console.log(checkCategoryNameExist)
+    if(checkCategoryNameExist.length>0){
+        return res.status(404).json({
+        success: false,
+        message: "CategoryName Already Exist!",
+      });
     }
 
     // Create category

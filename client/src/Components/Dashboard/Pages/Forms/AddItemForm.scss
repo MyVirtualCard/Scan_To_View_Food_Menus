@@ -1,0 +1,105 @@
+$main-color: #5fbe83;
+$main-color-combo: #fff;
+$primary-text-color: #3f3f3f;
+.form_container {
+  width: 50%;
+  height: auto;
+  background-color: rgb(255, 255, 255);
+  border-radius: 0.5rem;
+  padding:0.5rem 1rem;
+  position: relative;
+
+  .close_form {
+    position: absolute;
+    top: 0%;
+    right: 0%;
+    font-size: 1.5rem;
+    color: $main-color-combo;
+    padding: 0.5rem;
+    background-color: $main-color;
+    border-top-right-radius: 0.5rem;
+    border-bottom-left-radius: 0.5rem;
+    cursor: pointer;
+    &:hover {
+      background-color: tomato;
+      color: $main-color-combo;
+    }
+  }
+
+  .form_group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+    position: relative;
+
+       .error{
+      position: absolute;
+      right: 1%;
+      bottom: 2%;
+    }
+
+    label {
+      font-size: 1rem;
+      color: rgb(114, 114, 114);
+    }
+
+    input {
+      outline: none;
+      border: 1px solid rgb(133, 133, 133);
+      border-radius: 5px;
+
+      &:focus {
+        border: 1px solid $main-color;
+      }
+    }
+    input[type=time]{
+        padding: 0.3rem 0.5rem;
+        border: none;
+    }
+   input[type=checkbox]{
+        padding: 0.3rem 0.5rem !important;
+        width: 20px;
+        height: 20px;
+    
+    }
+    .react-time-picker__inputGroup__input{
+        border: none;
+        height: 30px;
+        width: 50px;
+     
+     
+    }
+
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
+  }
+  .desc{
+    grid-column: 1/-1;
+  }
+
+  .time_group{
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    outline: none;
+
+  
+    .react-time-picker__inputGroup__input{
+    &:focus{
+            border: none;
+            border-radius: 0px;
+        }
+    }
+
+
+  }
+
+}

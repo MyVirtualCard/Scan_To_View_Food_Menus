@@ -7,7 +7,8 @@ const CategorySchema = new mongoose.Schema({
   shopUsername: { type: String, required: true }, // For easy filtering
   categoryName:{
     type:String,
-    required:true
+    required:true,
+    unique:true
   },
   availableDays:{
       type:Array,
