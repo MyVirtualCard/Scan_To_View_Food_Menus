@@ -98,6 +98,7 @@ export const GetItemByShop = async (req, res) => {
 };
 
 
+
 //Get Items based upon Selected CategoryName
 
 // GET /api/item/:shopUsername
@@ -112,6 +113,23 @@ export const GetItemByCategoryName = async (req, res) => {
     
     const Items = await ItemModel.find({ categoryName:categoryName });
     res.status(200).json({ success: true, data: Items });
+  } catch (err) {
+    console.error("Get Items ByCategory Error:", err.message);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+};
+// GET /api/item/:id
+export const GetSpecificItemById = async (req, res) => {
+  const { categoryName,id} = req.params;
+
+  try {
+    const Category = await CategoryModel.findOne({ categoryName:categoryName });
+    if (!Category) {
+      return res.status(404).json({ success: false, message: "Category not found!" });
+    };
+    
+    const Item = await ItemModel.find({ _id:id });
+    res.status(200).json({ success: true, data: Item });
   } catch (err) {
     console.error("Get Items ByCategory Error:", err.message);
     res.status(500).json({ success: false, message: "Internal Server Error" });

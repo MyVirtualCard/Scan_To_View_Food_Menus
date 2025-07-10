@@ -3,16 +3,18 @@ $main-color-combo: #fff;
 $primary-text-color: #3f3f3f;
 .form_container {
   width: 50%;
-  height: auto;
+  height: 100%;
   background-color: rgb(255, 255, 255);
   border-radius: 0.5rem;
   padding:0.5rem 1rem;
   position: relative;
+  overflow-y: scroll;
 
   .close_form {
     position: absolute;
     top: 0%;
     right: 0%;
+    width: max-width;
     font-size: 1.5rem;
     color: $main-color-combo;
     padding: 0.5rem;
@@ -100,6 +102,10 @@ $primary-text-color: #3f3f3f;
     }
 
 
+  }
+
+  &::-webkit-scrollbar{
+ display: none;
   }
 
 }

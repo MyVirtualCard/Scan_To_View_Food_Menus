@@ -92,6 +92,7 @@ const Items = () => {
           <>
             <div className="item_form_container">
               <AddItemForm
+              ItemFormToggle={ItemFormToggle}
                 setItemFormToggle={setItemFormToggle}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}

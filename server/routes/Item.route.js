@@ -4,6 +4,7 @@ import {
   DeleteItemByCategoryName,
   GetItemByCategoryName,
   GetItemByShop,
+  GetSpecificItemById
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -13,6 +14,7 @@ router.post("/", ValidateToken, CreateItem);
 
 router.get("/:shopUsername", GetItemByShop);
 router.get("/specificItem/:categoryName", GetItemByCategoryName);
+router.get("/singleItem/:categoryName/:id", GetSpecificItemById);
 router.delete('/delete/:categoryName/:itemId', DeleteItemByCategoryName);
 
 

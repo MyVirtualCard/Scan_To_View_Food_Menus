@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import TimePicker from "react-time-picker";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -13,12 +13,45 @@ const AddItemForm = ({
   onSuccess,
   setItemFormToggle,
   selectedCategory,
+  ItemFormToggle,
   setSelectedItem,
-  setSelectedCategory
+  setSelectedCategory,
+  ItemEditFormToggle,
+  setItemEditFormToggle,
+  SingleItemId,
+  setSingleItemId,
 }) => {
   let { backendUrl, setReload, setItems } = useContext(AppContext);
+  let [data, setData] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState("");
+
+  let HandleFetchItem = async () => {
+    const toastId = toast.loading("Fetching...");
+    try {
+      await axios
+        .get(
+          `${backendUrl}/api/item/singleItem/${selectedCategory?.categoryName}/${SingleItemId}`
+        )
+        .then((res) => {
+          toast.dismiss(toastId); // ✅ remove loading
+          // setSelectedItem(res?.data?.data);
+          setData(res.data.data[0]);
+          // setUploadedUrl(res.data.data[0].image);
+        })
+        .catch((error) => {
+          toast.dismiss(toastId); // ✅ remove loading
+          // toast.error(error.message);
+        });
+    } catch (error) {
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.error(error.message);
+    }
+  };
+
+  useEffect(() => {
+    HandleFetchItem();
+  }, []);
 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -82,9 +115,9 @@ const AddItemForm = ({
         resetForm();
         setReload((prev) => !prev); // toggle to re-fetch
 
-      setSelectedCategory(res.data?.category)
+        setSelectedCategory(res.data?.category);
 
-  // setSelectedCategory()
+        // setSelectedCategory()
         // setSelectedItem(res.data.data)
 
         setTimeout(() => {
@@ -100,142 +133,393 @@ const AddItemForm = ({
     },
   });
 
+  //Update Session
+
+  const Updateformik = useFormik({
+    initialValues: {
+      itemName: data.itemName || "",
+      description: data.description || "",
+      price: data.price || "",
+      offerPrice: data.offerPrice || "",
+      showItem: data.showItem || false,
+      outOfStock: data.outOfStock || false,
+      image: data.image || "",
+    },
+    validationSchema: Yup.object({
+      itemName: Yup.string().required("Item Name is required"),
+      description: Yup.string().required("Description is required"),
+      price: Yup.number().required("Price is required").positive(),
+      offerPrice: Yup.number().nullable(),
+    }),
+    onSubmit: async (values) => {
+      const payload = {
+        ...values,
+        image: uploadedUrl, // Make sure updated image is sent
+      };
+      onSubmit(payload); // Pass to parent for backend update
+    },
+    enableReinitialize: true, // reinitialize when `data` changes
+  });
+
+  const handleUpdateFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
+    formData.append("cloud_name", "dzhpz3jok"); // Cloudinary cloud name
+
+    try {
+      setUploading(true);
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
+        formData
+      );
+      setUploadedUrl(response.data.secure_url);
+      Updateformik.setFieldValue("image", response.data.secure_url);
+    } catch (err) {
+      console.error("Image upload failed", err);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
-    <form
-      onSubmit={formik.handleSubmit}
-      className="p-4 space-y-4 form_container"
-    >
-      <h2 className="text-lg font-semibold">Add New Item</h2>
-      <div className="close_form" onClick={() => setItemFormToggle(false)}>
-        <IoMdClose />
-      </div>
+    <>
+      {ItemFormToggle ? (
+        <>
+          <form
+            onSubmit={formik.handleSubmit}
+            className="p-4 space-y-4 form_container"
+          >
+            <h2 className="text-lg font-semibold">Add New Item</h2>
+            <div
+              className="close_form"
+              onClick={() => setItemFormToggle(false)}
+            >
+              <IoMdClose />
+            </div>
 
-      <div className="form_group">
-        <label>Item Name*</label>
-        <input
-          type="text"
-          name="itemName"
-          className="w-full border p-2"
-          {...formik.getFieldProps("itemName")}
-        />
-        {formik.touched.itemName && formik.errors.itemName && (
-          <div className="text-red-500 text-sm  error">
-            {formik.errors.itemName}
-          </div>
-        )}
-      </div>
-      <div className="form_group desc">
-        <label
-          htmlFor="description"
-          className="text-gray-500 text-1xl font-medium"
-        >
-          Description*
-        </label>
-        <textarea
-          name="description"
-          placeholder="Write your description!"
-          value={formik.values.description}
-          onChange={formik.handleChange}
-          className="w-full border rounded p-2.5 border-gray-400 outline-0"
-          rows={5}
-        />
-        {formik.touched.description && formik.errors.description && (
-          <p className="text-red-500 text-sm mt-1 error">
-            {formik.errors.description}
-          </p>
-        )}
-      </div>
+            <div className="form_group">
+              <label>Item Name*</label>
+              <input
+                type="text"
+                name="itemName"
+                className="w-full border p-2"
+                {...formik.getFieldProps("itemName")}
+              />
+              {formik.touched.itemName && formik.errors.itemName && (
+                <div className="text-red-500 text-sm  error">
+                  {formik.errors.itemName}
+                </div>
+              )}
+            </div>
+            <div className="form_group desc">
+              <label
+                htmlFor="description"
+                className="text-gray-500 text-1xl font-medium"
+              >
+                Description*
+              </label>
+              <textarea
+                name="description"
+                placeholder="Write your description!"
+                value={formik.values.description}
+                onChange={formik.handleChange}
+                className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                rows={5}
+              />
+              {formik.touched.description && formik.errors.description && (
+                <p className="text-red-500 text-sm mt-1 error">
+                  {formik.errors.description}
+                </p>
+              )}
+            </div>
 
-      <div className="flex time_group">
-        <div className=" gap-1 flex-col form_group">
-          <label>Price*</label>
-          <input
-            type="number"
-            name="price"
-            className="w-full border p-2"
-            {...formik.getFieldProps("price")}
-          />
-          {formik.touched.price && formik.errors.price && (
-            <p className="text-red-500 text-sm mt-1 error">
-              {formik.errors.price}
-            </p>
-          )}
-        </div>
+            <div className="flex time_group">
+              <div className=" gap-1 flex-col form_group">
+                <label>Price*</label>
+                <input
+                  type="number"
+                  name="price"
+                  className="w-full border p-2"
+                  {...formik.getFieldProps("price")}
+                />
+                {formik.touched.price && formik.errors.price && (
+                  <p className="text-red-500 text-sm mt-1 error">
+                    {formik.errors.price}
+                  </p>
+                )}
+              </div>
 
-        <div className=" gap-1 flex-col form_group place-content-start place-items-start">
-          <label>Offer Price(optional)</label>
-          <input
-            type="number"
-            name="offerPrice"
-            className="w-full border p-2"
-            {...formik.getFieldProps("offerPrice")}
-          />
-        </div>
-      </div>
+              <div className=" gap-1 flex-col form_group place-content-start place-items-start">
+                <label>Offer Price(optional)</label>
+                <input
+                  type="number"
+                  name="offerPrice"
+                  className="w-full border p-2"
+                  {...formik.getFieldProps("offerPrice")}
+                />
+              </div>
+            </div>
 
-      <div className="flex justify-between w-full">
-        <div className="form_group ">
-          <label className="flex gap-1.5">
-            <input
-              type="checkbox"
-              name="showItem"
-              checked={formik.values.showItem}
-              onChange={() =>
-                formik.setFieldValue("showItem", !formik.values.showItem)
-              }
-            />
-            Show Item to Customers
-          </label>
-        </div>
-        <div className="form_group flex align-middle justify-end w-full m-auto">
-          <label className="flex gap-1.5 align-middle justify-end w-full m-auto">
-            <input
-              type="checkbox"
-              name="outOfStock"
-              checked={formik.values.outOfStock}
-              onChange={() =>
-                formik.setFieldValue("outOfStock", !formik.values.outOfStock)
-              }
-            />
-            Out Of Stock
-          </label>
-        </div>
-      </div>
-      <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-        {uploading ? (
-          <div className="text-blue-500 font-medium">Uploading Image...</div>
-        ) : uploadedUrl ? (
-          <img
-            src={uploadedUrl}
-            alt="Uploaded"
-            className="w-32 h-32 object-cover rounded shadow"
-          />
-        ) : (
-          <label className="cursor-pointer text-center text-gray-500 hover:text-gray-700">
-            <div className="text-4xl mb-2">📷</div>
-            <span className="block text-sm font-medium">
-              Click to upload item image
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </label>
-        )}
-      </div>
+            <div className="flex justify-between w-full">
+              <div className="form_group ">
+                <label className="flex gap-1.5">
+                  <input
+                    type="checkbox"
+                    name="showItem"
+                    checked={formik.values.showItem}
+                    onChange={() =>
+                      formik.setFieldValue("showItem", !formik.values.showItem)
+                    }
+                  />
+                  Show Item to Customers
+                </label>
+              </div>
+              <div className="form_group flex align-middle justify-end w-full m-auto">
+                <label className="flex gap-1.5 align-middle justify-end w-full m-auto">
+                  <input
+                    type="checkbox"
+                    name="outOfStock"
+                    checked={formik.values.outOfStock}
+                    onChange={() =>
+                      formik.setFieldValue(
+                        "outOfStock",
+                        !formik.values.outOfStock
+                      )
+                    }
+                  />
+                  Out Of Stock
+                </label>
+              </div>
+            </div>
+            <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+              {uploading ? (
+                <div className="text-blue-500 font-medium">
+                  Uploading Image...
+                </div>
+              ) : uploadedUrl ? (
+                <img
+                  src={uploadedUrl}
+                  alt="Uploaded"
+                  className="w-32 h-32 object-cover rounded shadow"
+                />
+              ) : (
+                <label className="cursor-pointer text-center text-gray-500 hover:text-gray-700">
+                  <div className="text-4xl mb-2">📷</div>
+                  <span className="block text-sm font-medium">
+                    Click to upload item image
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
 
-      <button
-        type="submit"
-        disabled={uploading}
-        className={`mt-4 px-6 py-2 rounded bg-green-600 text-white ${
-          uploading ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"
-        }`}
-      >
-        {uploading ? "Uploading..." : "Save"}
-      </button>
-    </form>
+            <button
+              type="submit"
+              disabled={uploading}
+              className={`mt-4 px-6 py-2 rounded bg-green-600 text-white ${
+                uploading
+                  ? "opacity-50 cursor-not-allowed"
+                  : "hover:bg-green-700"
+              }`}
+            >
+              {uploading ? "Uploading..." : "Save"}
+            </button>
+          </form>
+        </>
+      ) : (
+        ""
+      )}
+      {ItemEditFormToggle ? (
+        <>
+          <form
+            onSubmit={Updateformik.handleSubmit}
+            className="p-4 space-y-4 form_container"
+          >
+            <h2 className="text-lg font-semibold">Edit Current Item</h2>
+            <div
+              className="close_form"
+              onClick={() => setItemEditFormToggle(false)}
+            >
+              <IoMdClose />
+            </div>
+
+            {/* Item Name */}
+            <div className="form_group">
+              <label>Item Name*</label>
+              <input
+                type="text"
+                name="itemName"
+                className="w-full border p-2"
+                {...Updateformik.getFieldProps("itemName")}
+              />
+              {Updateformik.touched.itemName &&
+                Updateformik.errors.itemName && (
+                  <div className="text-red-500 text-sm  error">
+                    {Updateformik.errors.itemName}
+                  </div>
+                )}
+            </div>
+
+            {/* Description */}
+            <div className="form_group desc">
+              <label>Description*</label>
+              <textarea
+                name="description"
+                placeholder="Write your description!"
+                className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                rows={5}
+                {...Updateformik.getFieldProps("description")}
+              />
+              {Updateformik.touched.description &&
+                Updateformik.errors.description && (
+                  <p className="text-red-500 text-sm mt-1 error">
+                    {Updateformik.errors.description}
+                  </p>
+                )}
+            </div>
+
+            {/* Price & Offer Price */}
+            <div className="flex time_group">
+              <div className="gap-1 flex-col form_group">
+                <label>Price*</label>
+                <input
+                  type="number"
+                  name="price"
+                  className="w-full border p-2"
+                  {...Updateformik.getFieldProps("price")}
+                />
+                {Updateformik.touched.price && Updateformik.errors.price && (
+                  <p className="text-red-500 text-sm mt-1 error">
+                    {Updateformik.errors.price}
+                  </p>
+                )}
+              </div>
+              <div className="gap-1 flex-col form_group place-content-start place-items-start">
+                <label>Offer Price (optional)</label>
+                <input
+                  type="number"
+                  name="offerPrice"
+                  className="w-full border p-2"
+                  {...Updateformik.getFieldProps("offerPrice")}
+                />
+              </div>
+            </div>
+
+            {/* Show Item & Out of Stock */}
+            <div className="flex justify-between w-full">
+              <div className="form_group">
+                <label className="flex gap-1.5">
+                  <input
+                    type="checkbox"
+                    name="showItem"
+                    checked={Updateformik.values.showItem}
+                    onChange={() =>
+                      Updateformik.setFieldValue(
+                        "showItem",
+                        !Updateformik.values.showItem
+                      )
+                    }
+                  />
+                  Show Item to Customers
+                </label>
+              </div>
+              <div className="form_group flex align-middle justify-end w-full m-auto">
+                <label className="flex gap-1.5 align-middle justify-end w-full m-auto">
+                  <input
+                    type="checkbox"
+                    name="outOfStock"
+                    checked={Updateformik.values.outOfStock}
+                    onChange={() =>
+                      Updateformik.setFieldValue(
+                        "outOfStock",
+                        !Updateformik.values.outOfStock
+                      )
+                    }
+                  />
+                  Out Of Stock
+                </label>
+              </div>
+            </div>
+
+            {/* Image Upload Section */}
+            <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+              {uploading ? (
+                <div className="text-blue-500 font-medium">
+                  Uploading Image...
+                </div>
+              ) : uploadedUrl ? (
+                <img
+                  src={uploadedUrl}
+                  alt="Uploaded"
+                  className="w-32 h-32 object-cover rounded shadow"
+                />
+              ) : (
+                <>
+                  <label className="cursor-pointer text-center text-gray-500 hover:text-gray-700">
+                    <div className="text-4xl mb-2">📷</div>
+                    <span className="block text-sm font-medium">
+                      Click to Update item image
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                  {data?.image && (
+                    <>
+                      <img
+                        src={data?.image}
+                        alt="image"
+                        className="w-52 h-32 object-cover rounded shadow"
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="actions flex justify-end gap-4 w-full">
+              {/* Update Button */}
+              <button
+                type="button"
+                className={`mt-4 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
+                  uploading
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-gray-700"
+                }`}
+                onClick={() => setItemEditFormToggle(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={uploading}
+                className={`mt-4 px-6 py-2  justify-end rounded bg-green-600 text-white ${
+                  uploading
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-green-700"
+                }`}
+              >
+                {uploading ? "Uploading..." : "Update"}
+              </button>
+            </div>
+          </form>
+        </>
+      ) : (
+        ""
+      )}
+    </>
   );
 };
 
