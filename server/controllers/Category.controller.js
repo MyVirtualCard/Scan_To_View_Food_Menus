@@ -1,6 +1,6 @@
 import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
-
+import ItemModel from "../models/Item.model.js";
 
 //Create Category
 
@@ -85,3 +85,71 @@ export const GetCategoriesByShop = async (req, res) => {
   }
 };
 
+
+//Delete Specific Category Data
+// export const deleteSpecificCategoryData = async (req, res) => {
+//   try {
+//     const {categoryName,id} = req.params.id;
+
+//     let ExistCategory = await ItemModel.findOne({categoryName });
+//     if (ExistCategory) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Please delete all Items before deleting this Category!",
+//       });
+//     }
+
+//     const Category = await CategoryModel.findByIdAndDelete(id);
+
+//     if (!Category) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category not yet created!" });
+//     }
+
+//     return res
+//       .status(200)
+//       .json({ success: true, message: "Category Removed Successfully!" });
+//   } catch (error) {
+//     console.error("Error fetching Category:", error);
+//     return res
+//       .status(500)
+//       .json({ success: false, message: "Failed to fetch Category." });
+//   }
+// };
+
+
+export const deleteSpecificCategoryData = async (req, res) => {
+  try {
+    const { categoryName, id } = req.params; // ✅ FIXED
+
+    // Check if items exist in the category
+    const ExistCategory = await ItemModel.findOne({ categoryName });
+    if (ExistCategory) {
+      return res.status(404).json({
+        success: false,
+        message: "Please delete all Items before deleting this Category!",
+      });
+    }
+
+    // Delete the category
+    const Category = await CategoryModel.findByIdAndDelete(id); // ✅ FIXED
+
+    if (!Category) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not yet created!" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Category Removed Successfully!",
+    });
+  } catch (error) {
+    console.error("Error fetching Category:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch Category.",
+    });
+  }
+};

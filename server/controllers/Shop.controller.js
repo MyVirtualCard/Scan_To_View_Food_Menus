@@ -1,3 +1,4 @@
+import CategoryModel from "../models/Category.model.js";
 import ShopModel from "../models/Shop.model.js";
 
 //Create New Shop
@@ -37,9 +38,8 @@ export const createShop = async (req, res) => {
       acceptTakeaway,
       deliveryFee,
       takeawayFee,
-      logo
+      logo,
     } = req.body;
-
 
     // Optional: Check if username already exists
     const existingShop = await ShopModel.findOne({ shopUsername });
@@ -77,26 +77,22 @@ export const createShop = async (req, res) => {
       acceptTakeaway,
       deliveryFee,
       takeawayFee,
-      logo
+      logo,
     });
 
-    console.log(logo)
+    console.log(logo);
     await newShop.save();
-    res
-      .status(201)
-      .json({
-        success: true,
-        message: "Shop created successfully",
-        shop: newShop,
-      });
+    res.status(201).json({
+      success: true,
+      message: "Shop created successfully",
+      shop: newShop,
+    });
   } catch (error) {
     console.error("Shop creation error:", error);
-    res
-      .status(500)
-      .json({
-        success: false,
-        message: "Something went wrong while creating shop",
-      });
+    res.status(500).json({
+      success: false,
+      message: "Something went wrong while creating shop",
+    });
   }
 };
 
@@ -143,6 +139,15 @@ export const getSpecificShopData = async (req, res) => {
 export const deleteSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
+
+    let ExistCategory = await CategoryModel.findOne({ shopId: id });
+    if (ExistCategory) {
+      return res.status(404).json({
+        success: false,
+        message: "Please delete all categories before deleting this shop!",
+      });
+    }
+
     const shop = await ShopModel.findByIdAndDelete({ _id: id });
 
     if (!shop) {
@@ -151,11 +156,14 @@ export const deleteSpecificShopData = async (req, res) => {
         .json({ success: false, message: "Shop not yet created!" });
     }
 
-    res
+    return res
       .status(200)
       .json({ success: true, message: "Shop Removed Successfully!" });
   } catch (error) {
     console.error("Error fetching shop:", error);
-    res.status(500).json({ success: false, message: "Failed to fetch shop." });
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to fetch shop." });
   }
 };
+

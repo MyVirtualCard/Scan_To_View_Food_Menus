@@ -11,7 +11,9 @@ $primary-text-color: #3f3f3f;
   justify-content: flex-start;
   gap: 1rem;
   padding: 1rem;
+  overflow-y: scroll;
   position: relative;
+ scroll-behavior: smooth;
 
   .no_category_content {
     width: 100%;
@@ -312,6 +314,7 @@ $primary-text-color: #3f3f3f;
           rgba(9, 30, 66, 0.08) 0px 0px 0px 1px;
 
         border-radius: 0.3rem;
+        position: relative;
         .title {
           height: 20px;
           display: flex;
@@ -418,20 +421,147 @@ $primary-text-color: #3f3f3f;
           }
         }
 
-        .items_row {
-          display: flex;
-          align-items: flex-end;
-          justify-content: center;
-          width: 100%;
-          height: 100%;
-          background-color: $primary-text-color;
-          color: $main-color-combo;
-          padding: 0.5rem;
+         .action_row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-          border-bottom-right-radius: 0.3rem;
-          border-bottom-left-radius: 0.3rem;
+        height: 50px;
+        position: relative;
+        bottom: 0%;
+        left: 0%;
+        border-top: 1px solid rgb(230, 230, 230);
+
+        .delete,
+        .edit {
+          width: 50%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-right: 1px solid rgb(207, 207, 207);
+
+          button {
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+          }
+          &:nth-child(2) {
+            button {
+             color: #535353;
+             font-weight: 600;
+                   &:hover{
+              background-color: #535353;
+              color: #fff;
+             }
+            }
+          }
+              &:nth-child(1) {
+            button {
+             color: rgb(255, 73, 73);
+             font-weight: 600;
+
+             &:hover{
+              background-color: lightcoral;
+              color: #fff;
+             }
+            }
+          }
+        }
+        .edit {
+          border-right: none;
         }
       }
+
+                  .delete_popup{
+     position: absolute;
+    opacity: 1;
+    bottom: -52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    max-height: auto;
+
+    background-color: #ffffff;
+    border-bottom-left-radius: 5px;
+     border-bottom-right-radius: 5px;
+       outline: 1px solid #ececec;
+    z-index: 5;
+    box-shadow: rgba(9, 30, 66, 0.25) 0px 1px 1px,
+      rgba(9, 30, 66, 0.13) 0px 0px 1px 1px;
+      padding: 1rem;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      small{
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+      }
+
+      .actions{
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+
+        .cancel,.delete{
+      
+
+                button{
+          font-size: 0.9rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          padding: 0.2rem 1rem;
+          font-weight: 500;
+          letter-spacing: 1px;
+          cursor: pointer;
+
+       
+      
+        }
+            &:nth-child(1){
+            button{
+                   background-color: rgb(85, 85, 85);
+                   color: #fff;
+
+                   &:hover{
+                    scale: 1.05;
+                    background-color: #7c7c7c;
+                   }
+            }
+          }
+               &:nth-child(2){
+            button{
+                   background-color: rgb(255, 112, 64);
+                   color: #fff;
+
+                   &:hover{
+                    scale: 1.05;
+                    background-color: rgb(253, 87, 32);
+                   }
+            }
+          }
+
+        }
+   
+
+
+      
+      }
+      
+
+  }
+      }
+
     }
 
     .no_category_note {
@@ -464,5 +594,20 @@ $primary-text-color: #3f3f3f;
     justify-content: center;
     background-color: rgba(0, 0, 0, 0.301);
     z-index: 10;
+  }
+
+    // Custom scrollbar for WebKit browsers
+  &::-webkit-scrollbar {
+    width: 5px;
+
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
   }
 }

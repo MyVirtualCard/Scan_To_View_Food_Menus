@@ -3,7 +3,7 @@ $main-color-combo: #fff;
 $primary-text-color: #3f3f3f;
 .form_container {
   width: 40%;
-  height: auto;
+  height: auto !important;
   background-color: rgb(255, 255, 255);
   border-radius: 0.5rem;
   padding:0.5rem 1rem;

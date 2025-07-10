@@ -28,7 +28,7 @@ const Items = () => {
   //   );
   //   // setSelectedItem(itemResponse.data.data)
   //   setItems(itemResponse.data.data);
-   
+
   // };
 
   // const fetchCategories = async () => {
@@ -67,7 +67,7 @@ const Items = () => {
   //   fetchSpecificCategoryItems();
   // }, [selectedCategory]);
 
-    const FetchAllItems = async () => {
+  const FetchAllItems = async () => {
     const itemResponse = await axios.get(
       `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
       {
@@ -88,7 +88,6 @@ const Items = () => {
     setSelectedCategory(category); // category = { _id, name, etc. }
   };
 
-  
   let fetchSpecificCategoryItems = async () => {
     const toastId = toast.loading("Fetching...");
     try {
@@ -271,7 +270,12 @@ const Items = () => {
                     <div className="left">
                       <h3>Menu Items</h3>
 
-                      <small>Total Items - {items?.length <10 ? '0'+items?.length: items?.length}</small>
+                      <small>
+                        Total Items -{" "}
+                        {items?.length < 10
+                          ? "0" + items?.length
+                          : items?.length}
+                      </small>
                     </div>
                     <div className="right">
                       <button onClick={() => setItemFormToggle(true)}>
@@ -361,7 +365,7 @@ const Items = () => {
                                               strokeLinecap="round"
                                               strokeLinejoin="round"
                                               strokeWidth={2}
-                                              d="M6 18L18 6M6 6l12 12"
+                                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-3h4m-4 0a1 1 0 00-1 1v1h6V5a1 1 0 00-1-1m-4 0h4"
                                             />
                                           </svg>
                                           Delete
