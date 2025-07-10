@@ -102,9 +102,9 @@ const Category = () => {
             <div className="category_content">
               <div className="header_session">
                 <div className="left">
-                  <h3>Category Usage</h3>
+                  <h3>Menu Categories</h3>
 
-                  <small>{category?.length} of 10 Categories used</small>
+                  <small>Total Usage : {category?.length <10 ? "0"+category?.length : category?.length}</small>
                 </div>
                 <div className="right">
                   <button onClick={() => setCategoryFormToggle(true)}>

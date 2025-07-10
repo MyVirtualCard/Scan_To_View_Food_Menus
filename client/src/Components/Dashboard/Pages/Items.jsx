@@ -15,12 +15,59 @@ const Items = () => {
   const [ItemFormToggle, setItemFormToggle] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedItem, setSelectedItem] = useState([]);
-  
+
   //Edit States:
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
-  const[SingleItemId,setSingleItemId]=useState(null);
+  const [SingleItemId, setSingleItemId] = useState(null);
+  // const FetchAllItems = async () => {
+  //   const itemResponse = await axios.get(
+  //     `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
+  //     {
+  //       withCredentials: true,
+  //     }
+  //   );
+  //   // setSelectedItem(itemResponse.data.data)
+  //   setItems(itemResponse.data.data);
+   
+  // };
 
-  const FetchAllItems = async () => {
+  // const fetchCategories = async () => {
+  //   setSelectedCategory(category[0]);
+  // };
+  // useEffect(() => {
+  //   fetchCategories();
+  // }, []);
+
+  // const handleCategoryClick = (category) => {
+  //   setSelectedCategory(category); // category = { _id, name, etc. }
+  // };
+
+  // let fetchSpecificCategoryItems = async () => {
+  //   const toastId = toast.loading("Fetching...");
+  //   try {
+  //     await axios
+  //       .get(
+  //         `${backendUrl}/api/item/specificItem/${selectedCategory?.categoryName}`
+  //       )
+  //       .then((res) => {
+  //         toast.dismiss(toastId); // ✅ remove loading
+  //         setSelectedItem(res?.data?.data);
+  //       })
+  //       .catch((error) => {
+  //         toast.dismiss(toastId); // ✅ remove loading
+  //         // toast.error(error.message);
+  //       });
+  //   } catch (error) {
+  //     toast.dismiss(toastId); // ✅ remove loading
+  //     toast.error(error.message);
+  //   }
+  // };
+  // useEffect(() => {
+  //   FetchAllItems();
+  //   fetchSpecificCategoryItems();
+  // }, [selectedCategory]);
+
+    const FetchAllItems = async () => {
     const itemResponse = await axios.get(
       `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
       {
@@ -41,6 +88,7 @@ const Items = () => {
     setSelectedCategory(category); // category = { _id, name, etc. }
   };
 
+  
   let fetchSpecificCategoryItems = async () => {
     const toastId = toast.loading("Fetching...");
     try {
@@ -84,7 +132,24 @@ const Items = () => {
         toast.error(error.message);
       });
   };
+  //Delete Specific Item
 
+  // const HandleDelete = async (categoryName, itemId) => {
+  //   const toastId = toast.loading("Fetching...");
+  //   await axios
+  //     .delete(`${backendUrl}/api/item/delete/${categoryName}/${itemId}`)
+  //     .then((res) => {
+  //       toast.dismiss(toastId);
+  //       toast.success(res.data.message);
+  //       setTimeout(() => {
+  //         setSelectedCategory(res.data.data);
+  //       }, 1000);
+  //     })
+  //     .catch((error) => {
+  //       toast.dismiss(toastId);
+  //       toast.error(error.message);
+  //     });
+  // };
   return (
     <>
       <div className="items_container">
@@ -92,7 +157,7 @@ const Items = () => {
           <>
             <div className="item_form_container">
               <AddItemForm
-              ItemFormToggle={ItemFormToggle}
+                ItemFormToggle={ItemFormToggle}
                 setItemFormToggle={setItemFormToggle}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
@@ -171,10 +236,23 @@ const Items = () => {
                 </div>
 
                 <div className="view_category_list">
+                  {/* <div
+                    className={`category ${
+                      selectedCategory[0]?.shopUsername === shop[0]?.shopUsername ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      {handleCategoryClick(shop[0]?.shopUsername),FetchAllItems(shop[0]?.shopUsername)}
+                    }
+                  >
+                    <div className="title">
+                      <h3>All</h3>
+                    </div>
+                  </div> */}
+
                   {category.map((data, index) => {
                     return (
                       <div
-                        key={data._id}
+                        key={index}
                         onClick={() => handleCategoryClick(data)}
                         className={`category ${
                           selectedCategory?._id === data._id ? "active" : ""
@@ -191,9 +269,9 @@ const Items = () => {
                 <div className="category_content">
                   <div className="header_session">
                     <div className="left">
-                      <h3>Menu Item Usage</h3>
+                      <h3>Menu Items</h3>
 
-                      <small>{items?.length} of 10 Items used</small>
+                      <small>Total Items - {items?.length <10 ? '0'+items?.length: items?.length}</small>
                     </div>
                     <div className="right">
                       <button onClick={() => setItemFormToggle(true)}>
@@ -243,7 +321,7 @@ const Items = () => {
                                     <td className="px-2 py-3 text-center">
                                       <img
                                         src={
-                                          data.image ||
+                                          data.image?.url ||
                                           "https://cdn.pixabay.com/photo/2015/10/01/21/57/wallpaper-967837_640.jpg"
                                         }
                                         alt="Item"
@@ -288,13 +366,12 @@ const Items = () => {
                                           </svg>
                                           Delete
                                         </button>
-                                        <button className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
-                                          onClick={() =>
-                                           {
-                                             setItemEditFormToggle(true),
-                                              setSingleItemId(data._id)
-                                           }
-                                          }
+                                        <button
+                                          className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
+                                          onClick={() => {
+                                            setItemEditFormToggle(true),
+                                              setSingleItemId(data._id);
+                                          }}
                                         >
                                           <svg
                                             xmlns="http://www.w3.org/2000/svg"

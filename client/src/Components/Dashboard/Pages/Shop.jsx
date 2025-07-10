@@ -15,7 +15,7 @@ import { CiPhone } from "react-icons/ci";
 import { BiSolidCategoryAlt } from "react-icons/bi";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import Lottie from "lottie-react";
-import shopAnime from '../../../assets/Lottie_Animation/shop.json'
+import shopAnime from "../../../assets/Lottie_Animation/shop.json";
 const Shop = () => {
   let {
     backendUrl,
@@ -23,6 +23,8 @@ const Shop = () => {
     setShop,
     loading,
     setLoading,
+    category,
+    items,
     CurrentShopData,
     setCurrentShopData,
     setReload,
@@ -55,42 +57,39 @@ const Shop = () => {
     }
   };
 
-let HandleShopDelete = async () => {
-  const toastId = toast.loading("Deleting...");
-  try {
-    const res = await axios.delete(`${backendUrl}/api/shop/${DeleteShopId}`, {
-      withCredentials: true,
-    });
-      setReload(prev => !prev); // 🔁 trigger re-fetch
+  let HandleShopDelete = async () => {
+    const toastId = toast.loading("Deleting...");
+    try {
+      const res = await axios.delete(`${backendUrl}/api/shop/${DeleteShopId}`, {
+        withCredentials: true,
+      });
+      setReload((prev) => !prev); // 🔁 trigger re-fetch
       setShop([]);
-      setOpenForm(false)
+      setOpenForm(false);
       toast.success(res.data.message);
-  } catch (error) {
-    toast.error(error.response?.data?.message || "Failed to delete shop");
-  } finally {
-    toast.dismiss(toastId);
-    setDeletePopupToggle(false); // ✅ close popup
-  }
-};
-
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete shop");
+    } finally {
+      toast.dismiss(toastId);
+      setDeletePopupToggle(false); // ✅ close popup
+    }
+  };
 
   return (
     <>
       {!OpenForm && shop?.length <= 0 && (
         <div className="shop_container">
           <div className="icon">
-               <Lottie
-                    animationData={shopAnime}
-                    background="transparent"
-                    speed="1"
-                    style={
-                      window.innerWidth > 776
-                        ? { width: "25%" }
-                        : { width: "50%" }
-                    }
-                    loop
-                    autoplay
-                  ></Lottie>
+            <Lottie
+              animationData={shopAnime}
+              background="transparent"
+              speed="1"
+              style={
+                window.innerWidth > 776 ? { width: "25%" } : { width: "50%" }
+              }
+              loop
+              autoplay
+            ></Lottie>
           </div>
           <div className="note">
             <p>
@@ -148,7 +147,10 @@ let HandleShopDelete = async () => {
                       className="banner"
                       style={{ backgroundColor: data?.themeColor }}
                     >
-                      <div className="logo"   style={{ backgroundColor: data?.themeColor }}>
+                      <div
+                        className="logo"
+                        style={{ backgroundColor: data?.themeColor }}
+                      >
                         {data.logo == null ? (
                           <img
                             src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
@@ -159,18 +161,17 @@ let HandleShopDelete = async () => {
                         )}
                       </div>
                       <div className="content">
-  <div className="shop_name">
-                        <p>{data?.shopName}</p>
+                        <div className="shop_name">
+                          <p>{data?.shopName}</p>
+                        </div>
+                        <div className="category">
+                          <small>
+                            {data?.type === "Both"
+                              ? "Both Vegetarian & Non-Vegetarian Hotel"
+                              : data?.type + " " + "Hotel"}
+                          </small>
+                        </div>
                       </div>
-                      <div className="category">
-                        <small>
-                          {data?.type === "Both"
-                            ? "Both Vegetarian & Non-Vegetarian Hotel"
-                            : data?.type + " " + "Hotel"}
-                        </small>
-                      </div>
-                      </div>
-                    
                     </div>
                     <div className="shop_details">
                       <div className="row_1">
@@ -242,10 +243,18 @@ let HandleShopDelete = async () => {
                         </div>
                         <div className="items_detail">
                           <div className="count">
-                            <p>0</p>
+                            <p>
+                              {category?.length < 10
+                                ? "0" + category?.length
+                                : category?.length}
+                            </p>
                           </div>
                           <div className=" count">
-                            <p>0</p>
+                            <p>
+                              {items?.length < 10
+                                ? "0" + items?.length
+                                : items?.length}
+                            </p>
                           </div>
                           <div className=" count">
                             <p>Active</p>

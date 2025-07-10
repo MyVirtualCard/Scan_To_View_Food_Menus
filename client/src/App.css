@@ -11,6 +11,7 @@ body{
   font-optical-sizing: auto;
   font-weight:550;
   font-style: normal;
+   scroll-behavior: smooth;
 }
 
 button{

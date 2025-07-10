@@ -33,7 +33,14 @@ const ItemSchema = new mongoose.Schema({
     default: false,
   },
   image: {
-    type: String,
+    url: {
+      type: String,
+      required: true
+    },
+    public_id: {
+      type: String,
+      required: true
+    }
   },
 });
 

@@ -35,6 +35,7 @@ const AddItemForm = ({
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
+
           // setSelectedItem(res?.data?.data);
           setData(res.data.data[0]);
           // setUploadedUrl(res.data.data[0].image);
@@ -61,8 +62,8 @@ const AddItemForm = ({
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // update this
-    formData.append("folder", "items"); // optional: organize uploads
+    formData.append("upload_preset", "zap_dine"); // replace with your preset
+    formData.append("folder", "items"); // optional
 
     try {
       const res = await fetch(
@@ -75,9 +76,14 @@ const AddItemForm = ({
 
       const data = await res.json();
 
-      if (data.secure_url) {
-        setUploadedUrl(data.secure_url); // ✅ preview
-        formik.setFieldValue("image", data.secure_url); // ✅ store in Formik
+      if (data.secure_url && data.public_id) {
+        setUploadedUrl(data.secure_url); // show preview
+
+        // ✅ set both in Formik
+        formik.setFieldValue("image", {
+          url: data.secure_url,
+          public_id: data.public_id,
+        });
       } else {
         toast.error("Image upload failed");
       }
@@ -99,12 +105,19 @@ const AddItemForm = ({
       offerPrice: "",
       showItem: true,
       outOfStock: false,
-      image: null,
+      image: {
+        url: "",
+        public_id: "",
+      },
     },
     validationSchema: Yup.object({
       itemName: Yup.string().required("ItemName is required!"),
       description: Yup.string().required("Description is required!"),
       price: Yup.string().required("Price is required!"),
+      image: Yup.object({
+        url: Yup.string().url().required("Image is required"),
+        public_id: Yup.string().required("Image public_id is required"),
+      }),
     }),
     onSubmit: async (values, { resetForm }) => {
       try {
@@ -134,33 +147,6 @@ const AddItemForm = ({
   });
 
   //Update Session
-
-  const Updateformik = useFormik({
-    initialValues: {
-      itemName: data.itemName || "",
-      description: data.description || "",
-      price: data.price || "",
-      offerPrice: data.offerPrice || "",
-      showItem: data.showItem || false,
-      outOfStock: data.outOfStock || false,
-      image: data.image || "",
-    },
-    validationSchema: Yup.object({
-      itemName: Yup.string().required("Item Name is required"),
-      description: Yup.string().required("Description is required"),
-      price: Yup.number().required("Price is required").positive(),
-      offerPrice: Yup.number().nullable(),
-    }),
-    onSubmit: async (values) => {
-      const payload = {
-        ...values,
-        image: uploadedUrl, // Make sure updated image is sent
-      };
-      onSubmit(payload); // Pass to parent for backend update
-    },
-    enableReinitialize: true, // reinitialize when `data` changes
-  });
-
   const handleUpdateFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -168,7 +154,7 @@ const AddItemForm = ({
     const formData = new FormData();
     formData.append("file", file);
     formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("cloud_name", "dzhpz3jok"); // Cloudinary cloud name
+    formData.append("folder", "items"); // Optional: upload to specific folder
 
     try {
       setUploading(true);
@@ -176,18 +162,82 @@ const AddItemForm = ({
         `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
         formData
       );
-      setUploadedUrl(response.data.secure_url);
-      Updateformik.setFieldValue("image", response.data.secure_url);
+
+      const uploadedImage = {
+        url: response.data.secure_url,
+        public_id: response.data.public_id,
+      };
+
+      setUploadedUrl(uploadedImage.url); // preview
+      Updateformik.setFieldValue("image", uploadedImage); // full object
     } catch (err) {
       console.error("Image upload failed", err);
+      toast.error("Image upload failed");
     } finally {
       setUploading(false);
     }
   };
+  const Updateformik = useFormik({
+    initialValues: {
+      itemName: data?.itemName || "",
+      description: data?.description || "",
+      price: data?.price || "",
+      offerPrice: data?.offerPrice || "",
+      showItem: data?.showItem || false,
+      outOfStock: data?.outOfStock || false,
+      image: {
+        url: data?.image?.url,
+        public_id: data?.image?.public_id,
+      },
+    },
+    enableReinitialize: true, // <- This is mandatory for edit mode
+
+    validationSchema: Yup.object({
+      itemName: Yup.string().required("Item Name is required"),
+      description: Yup.string().required("Description is required"),
+      price: Yup.number().required("Price is required").positive(),
+      offerPrice: Yup.number().nullable(),
+      image: Yup.object({
+        url: Yup.string().url().required("Image is required"),
+        public_id: Yup.string().required("Image public_id is required"),
+      }),
+    }),
+
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        const payload = {
+          ...values,
+          // image: uploadedUrl || values.image, // fallback to original if no new image uploaded
+        };
+
+        const res = await axios.put(
+          `${backendUrl}/api/item/update-singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,
+          payload,
+          {
+            withCredentials: true,
+          }
+        );
+
+        toast.success(res.data.message || "Item updated successfully!");
+        setSelectedCategory(res.data?.data);
+        resetForm();
+        setReload((prev) => !prev); // refresh list
+        // setSelectedCategory(res.data?.category);
+
+        setTimeout(() => {
+          setItemEditFormToggle(false); // close the edit form
+        }, 1000);
+
+        onSuccess && onSuccess(); // callback (optional)
+      } catch (error) {
+        toast.error(error?.response?.data?.message || "Error updating item");
+      }
+    },
+  });
 
   return (
     <>
-      {ItemFormToggle ? (
+      {ItemFormToggle && (
         <>
           <form
             onSubmit={formik.handleSubmit}
@@ -295,7 +345,7 @@ const AddItemForm = ({
                 </label>
               </div>
             </div>
-            <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+            {/* <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
               {uploading ? (
                 <div className="text-blue-500 font-medium">
                   Uploading Image...
@@ -320,25 +370,67 @@ const AddItemForm = ({
                   />
                 </label>
               )}
+            </div> */}
+             <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+              {uploading ? (
+                <div className="text-blue-500 font-medium">
+                  Uploading Image...
+                </div>
+              ) : (
+                <div className="flex w-full items-center justify-between">
+                  <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
+                    <div className="text-4xl mb-2">📷</div>
+                    <span className="block text-sm font-medium">
+                      Click to Upload item image
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                
+                    <>
+                      <img
+                        src={formik.values?.image?.url || 'https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg'}
+                        alt="image"
+                        className="w-50 h-32 object-cover rounded shadow"
+                      />
+                    </>
+                
+                </div>
+              )}
             </div>
-
-            <button
-              type="submit"
-              disabled={uploading}
-              className={`mt-4 px-6 py-2 rounded bg-green-600 text-white ${
-                uploading
-                  ? "opacity-50 cursor-not-allowed"
-                  : "hover:bg-green-700"
-              }`}
-            >
-              {uploading ? "Uploading..." : "Save"}
-            </button>
+            <div className="actions flex justify-end gap-4 w-full">
+              {/* Save Button */}
+              <button
+                type="button"
+                className={`mt-4 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
+                  uploading
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-gray-700"
+                }`}
+                onClick={() => setItemFormToggle(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={uploading}
+                className={`mt-4 px-6 py-2  justify-end rounded bg-green-600 text-white ${
+                  uploading
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-green-700"
+                }`}
+              >
+                {uploading ? "Uploading..." : "Save"}
+              </button>
+            </div>
           </form>
         </>
-      ) : (
-        ""
       )}
-      {ItemEditFormToggle ? (
+      {ItemEditFormToggle && (
         <>
           <form
             onSubmit={Updateformik.handleSubmit}
@@ -463,8 +555,8 @@ const AddItemForm = ({
                   className="w-32 h-32 object-cover rounded shadow"
                 />
               ) : (
-                <>
-                  <label className="cursor-pointer text-center text-gray-500 hover:text-gray-700">
+                <div className="flex w-full items-center justify-between">
+                  <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
                     <div className="text-4xl mb-2">📷</div>
                     <span className="block text-sm font-medium">
                       Click to Update item image
@@ -472,20 +564,20 @@ const AddItemForm = ({
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={handleFileChange}
+                      onChange={handleUpdateFileChange}
                       className="hidden"
                     />
                   </label>
-                  {data?.image && (
+                  {data?.image?.url && (
                     <>
                       <img
-                        src={data?.image}
+                        src={Updateformik.values.image.url}
                         alt="image"
-                        className="w-52 h-32 object-cover rounded shadow"
+                        className="w-50 h-32 object-cover rounded shadow"
                       />
                     </>
                   )}
-                </>
+                </div>
               )}
             </div>
 
@@ -516,8 +608,6 @@ const AddItemForm = ({
             </div>
           </form>
         </>
-      ) : (
-        ""
       )}
     </>
   );

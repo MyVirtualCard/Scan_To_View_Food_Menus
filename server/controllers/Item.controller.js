@@ -1,6 +1,6 @@
 import CategoryModel from "../models/Category.model.js";
 import ItemModel from "../models/Item.model.js";
-
+import cloudinary from "../config/cloudinary.js";
 //Create Category
 
 export const CreateItem = async (req, res) => {
@@ -73,7 +73,6 @@ export const CreateItem = async (req, res) => {
   }
 };
 
-
 // /Fetch Shop All Items
 
 // GET /api/item/:shopUsername
@@ -81,11 +80,14 @@ export const GetItemByShop = async (req, res) => {
   const { shopUsername } = req.params;
 
   try {
-    const Category = await CategoryModel.findOne({ shopUsername:shopUsername });
-    
+    const Category = await CategoryModel.findOne({
+      shopUsername: shopUsername,
+    });
 
     if (!Category) {
-      return res.status(404).json({ success: false, message: "Category not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
     }
 
     const Items = await ItemModel.find({ shopId: Category._id });
@@ -97,8 +99,6 @@ export const GetItemByShop = async (req, res) => {
   }
 };
 
-
-
 //Get Items based upon Selected CategoryName
 
 // GET /api/item/:shopUsername
@@ -106,12 +106,16 @@ export const GetItemByCategoryName = async (req, res) => {
   const { categoryName } = req.params;
 
   try {
-    const Category = await CategoryModel.findOne({ categoryName:categoryName });
+    const Category = await CategoryModel.findOne({
+      categoryName: categoryName,
+    });
     if (!Category) {
-      return res.status(404).json({ success: false, message: "Category not found!" });
-    };
-    
-    const Items = await ItemModel.find({ categoryName:categoryName });
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    }
+
+    const Items = await ItemModel.find({ categoryName: categoryName });
     res.status(200).json({ success: true, data: Items });
   } catch (err) {
     console.error("Get Items ByCategory Error:", err.message);
@@ -120,23 +124,95 @@ export const GetItemByCategoryName = async (req, res) => {
 };
 // GET /api/item/:id
 export const GetSpecificItemById = async (req, res) => {
-  const { categoryName,id} = req.params;
+  const { categoryName, id } = req.params;
 
   try {
-    const Category = await CategoryModel.findOne({ categoryName:categoryName });
+    const Category = await CategoryModel.findOne({
+      categoryName: categoryName,
+    });
     if (!Category) {
-      return res.status(404).json({ success: false, message: "Category not found!" });
-    };
-    
-    const Item = await ItemModel.find({ _id:id });
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    }
+
+    const Item = await ItemModel.find({ _id: id });
     res.status(200).json({ success: true, data: Item });
   } catch (err) {
     console.error("Get Items ByCategory Error:", err.message);
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
+// GET /api/item/:id
+export const UpdateSpecificItemById = async (req, res) => {
+  const { categoryName, id } = req.params;
+   // Extract fields you want to allow to update (recommended)
+    const {
+      itemName,
+      description,
+      price,
+      offerPrice,
+      image,
+      showItem,
+      outOfStock,
+    } = req.body;
+  try {
+    const Category = await CategoryModel.findOne({ categoryName });
+    if (!Category) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    }
+    const selectedItem = await ItemModel.findOne({ _id: id });
+    if (!selectedItem) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found!" });
+    }
 
+    if (
+      image?.public_id &&
+      selectedItem?.image?.public_id &&
+      image.public_id !== selectedItem.image.public_id
+    ) {
+      await cloudinary.uploader.destroy(selectedItem.image.public_id);
+    };
 
+ 
+
+    const updatedItem = await ItemModel.findByIdAndUpdate(
+      id,
+      {
+        itemName,
+        description,
+        price,
+        offerPrice,
+        image,
+        showItem,
+        outOfStock,
+        categoryName,
+      },
+      { new: true } // return updated document
+    );
+    if (!updatedItem) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found!" });
+    }
+
+    res
+      .status(200)
+      .json({ success: true, data: updatedItem, message: "Item Updated!" });
+  } catch (err) {
+     console.error("Update Item Error:", err); // log full error
+
+  res.status(500).json({
+    success: false,
+    message: err?.message || "Internal Server Error",
+    error: err, // optional: include full error in response (for dev only)
+  });
+  }
+};
 
 //Delete Item
 // DELETE route for category-specific item
@@ -148,18 +224,34 @@ export const DeleteItemByCategoryName = async (req, res) => {
     // First check if the category exists
     const category = await CategoryModel.findOne({ categoryName });
     if (!category) {
-      return res.status(404).json({ success: false, message: 'Category not found!' });
-    }
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    };
+
 
     // Now try to delete the item from that category
-    const deletedItem = await ItemModel.findOneAndDelete({ _id: itemId, categoryName });
+    const deletedItem = await ItemModel.findOneAndDelete({
+      _id: itemId,
+      categoryName,
+    });
+        // ✅ Delete Cloudinary image if public_id exists
+    if (deletedItem.image?.public_id) {
+      await cloudinary.uploader.destroy(deletedItem.image.public_id);
+    }
     if (!deletedItem) {
-      return res.status(404).json({ success: false, message: 'Item not found in this category!' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found in this category!" });
     }
 
-    res.status(200).json({ success: true, message: 'Item deleted successfully', data: deletedItem });
+    res.status(200).json({
+      success: true,
+      message: "Item deleted successfully",
+      data: deletedItem,
+    });
   } catch (err) {
-    console.error('Delete Item Error:', err.message);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error("Delete Item Error:", err.message);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
