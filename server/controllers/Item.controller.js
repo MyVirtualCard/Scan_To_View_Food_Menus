@@ -123,26 +123,54 @@ export const GetItemByCategoryName = async (req, res) => {
   }
 };
 // GET /api/item/:id
+// export const GetSpecificItemById = async (req, res) => {
+//   const { categoryName, id } = req.params;
+
+//   try {
+//     const Category = await CategoryModel.findOne({
+//       categoryName: categoryName,
+//     });
+//     if (!Category) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category not found!" });
+//     }
+
+//     const Item = await ItemModel.find({_id:id});
+//     res.status(200).json({ success: true, data: Item });
+//   } catch (err) {
+//     console.error("Get Items ByCategory Error:", err.message);
+//     res.status(500).json({ success: false, message: "Internal Server Error" });
+//   }
+// };
 export const GetSpecificItemById = async (req, res) => {
   const { categoryName, id } = req.params;
 
   try {
-    const Category = await CategoryModel.findOne({
-      categoryName: categoryName,
-    });
-    if (!Category) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Category not found!" });
+    // Check if category exists
+    const category = await CategoryModel.findOne({ categoryName });
+    if (!category) {
+      return res.status(404).json({ success: false, message: "Category not found!" });
     }
 
-    const Item = await ItemModel.find({_id:id});
-    res.status(200).json({ success: true, data: Item });
+    // Validate if ID is a valid MongoDB ObjectId
+    if (!id || id === "null") {
+      return res.status(400).json({ success: false, message: "Invalid item ID!" });
+    }
+
+    // Use findById instead of find with _id
+    const item = await ItemModel.findById(id);
+    if (!item) {
+      return res.status(404).json({ success: false, message: "Item not found!" });
+    }
+
+    res.status(200).json({ success: true, data: item });
   } catch (err) {
-    console.error("Get Items ByCategory Error:", err.message);
+    console.error("GetSpecificItemById Error:", err.message);
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
+
 // GET /api/item/:id
 export const UpdateSpecificItemById = async (req, res) => {
   const { categoryName, id } = req.params;

@@ -507,7 +507,7 @@ const AddCategoryForm = ({
                 <input
                   type="text"
                   name="categoryName"
-                  className="w-full border-none focus:outline-none focus:border-none p-2 cursor-not-allowed text-white bg-gray-500"
+                  className="w-full border-none focus:outline-none focus:border-none p-2 cursor-not-allowed text-gray-500 bg-green-100"
                   // {...Updateformik.getFieldProps("categoryName")}
                   value={Updateformik.values.categoryName}
                   readOnly

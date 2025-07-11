@@ -3,7 +3,20 @@ import "./styles/Template1.scss";
 import { GiBeachBag } from "react-icons/gi";
 import imag1 from "../../../assets/Menu_Card/Template1/image1.png";
 import Slider from "react-slick";
+import { useEffect } from "react";
+import axios from "axios";
+import { useContext } from "react";
+import { AppContext } from "../../../../Context/Global_Context";
 const Template1 = () => {
+  let { backendUrl } = useContext(AppContext);
+  useEffect(() => {
+    axios.get(`${backendUrl}/api/alldata/twin-bros`).then((res) => {
+      console.log(res.data)
+      console.log("Shop:", res.data.shop);
+      console.log("Categories:", res.data.categories);
+    });
+  }, []);
+
   const categories = [
     { name: "South Indian", img: "/images/south.png" },
     { name: "Chinese", img: "/images/chinese.png" },
@@ -52,19 +65,18 @@ const Template1 = () => {
           </div>
           <div className="banner_row">
             <div className="banner">
-              <div className="left"></div>
-              <div className="right">
-                <div className="imag1">
-                  <img src={imag1} alt="image" />
-                </div>
-              </div>
+              <img
+                src="
+              https://img.freepik.com/free-photo/pre-prepared-food-showcasing-ready-eat-delicious-meals-go_23-2151246046.jpg?t=st=1752227719~exp=1752231319~hmac=1be5e756b085760661fb00ae8d2c68b3a6db9f25cdc2ce399e060c9f96ee50eb"
+                alt="image"
+              />
 
               {/* SVG Curve Bottom */}
               <div className="svg">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
                   <path
-                    fill-opacity="1"
-                    d="M0,160L18.5,176C36.9,192,74,224,111,213.3C147.7,203,185,149,222,138.7C258.5,128,295,160,332,186.7C369.2,213,406,235,443,224C480,213,517,171,554,160C590.8,149,628,171,665,165.3C701.5,160,738,128,775,106.7C812.3,85,849,75,886,74.7C923.1,75,960,85,997,112C1033.8,139,1071,181,1108,197.3C1144.6,213,1182,203,1218,170.7C1255.4,139,1292,85,1329,74.7C1366.2,64,1403,96,1422,112L1440,128L1440,0L1421.5,0C1403.1,0,1366,0,1329,0C1292.3,0,1255,0,1218,0C1181.5,0,1145,0,1108,0C1070.8,0,1034,0,997,0C960,0,923,0,886,0C849.2,0,812,0,775,0C738.5,0,702,0,665,0C627.7,0,591,0,554,0C516.9,0,480,0,443,0C406.2,0,369,0,332,0C295.4,0,258,0,222,0C184.6,0,148,0,111,0C73.8,0,37,0,18,0L0,0Z"
+                    fillOpacity="1"
+                    d="M0,0L34.3,42.7C68.6,85,137,171,206,208C274.3,245,343,235,411,218.7C480,203,549,181,617,186.7C685.7,192,754,224,823,234.7C891.4,245,960,235,1029,224C1097.1,213,1166,203,1234,197.3C1302.9,192,1371,192,1406,192L1440,192L1440,320L1405.7,320C1371.4,320,1303,320,1234,320C1165.7,320,1097,320,1029,320C960,320,891,320,823,320C754.3,320,686,320,617,320C548.6,320,480,320,411,320C342.9,320,274,320,206,320C137.1,320,69,320,34,320L0,320Z"
                   ></path>
                 </svg>
               </div>

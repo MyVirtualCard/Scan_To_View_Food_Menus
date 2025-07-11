@@ -34,11 +34,14 @@ import UserRouter from "./routes/UserAuth.route.js";
 import ShopRouter from "./routes/Shop.route.js";
 import CategoryRouter from "./routes/Category.route.js";
 import ItemRouter from "./routes/Item.route.js";
+import GetAllRoute from './routes/GetAllData.route.js'
 //Creating Middleware Routes
 app.use("/api/auth", UserRouter);
 app.use("/api/shop", ShopRouter);
 app.use("/api/category", CategoryRouter);
 app.use("/api/item", ItemRouter);
+app.use('/api/alldata',GetAllRoute);
+
 //Application listening PORT
 app.listen(PORT, () => {
   //call mongodb
