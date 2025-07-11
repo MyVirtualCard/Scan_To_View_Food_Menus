@@ -42,7 +42,7 @@ const ItemSchema = new mongoose.Schema({
       required: true
     }
   },
-});
+},{timestamps:true});
 
 let ItemModel = mongoose.model("Item", ItemSchema);
 

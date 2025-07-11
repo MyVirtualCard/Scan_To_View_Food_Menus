@@ -26,8 +26,18 @@ endTime:{
 showCategory:{
     type:Boolean,
     default:true
-}
-});
+},
+ image: {
+    url: {
+      type: String,
+      required: true
+    },
+    public_id: {
+      type: String,
+      required: true
+    }
+  },
+},{timestamps:true});
 
 
 let CategoryModel=mongoose.model('Category',CategorySchema);

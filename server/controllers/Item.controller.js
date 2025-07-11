@@ -136,7 +136,7 @@ export const GetSpecificItemById = async (req, res) => {
         .json({ success: false, message: "Category not found!" });
     }
 
-    const Item = await ItemModel.find({id});
+    const Item = await ItemModel.find({_id:id});
     res.status(200).json({ success: true, data: Item });
   } catch (err) {
     console.error("Get Items ByCategory Error:", err.message);

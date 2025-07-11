@@ -60,11 +60,12 @@ form {
     }
     input[type=time]{
         padding: 0.3rem 0.5rem;
-        border: none;
+        // border: none
+        outline: none;
     }
 
     .react-time-picker__inputGroup__input{
-        border: none;
+        // border: none;
         height: 30px;
         width: 50px;
      

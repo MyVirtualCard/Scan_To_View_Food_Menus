@@ -13,16 +13,17 @@ const Category = () => {
   let { backendUrl, shop, category, setReload, setShop, setCategory } =
     useContext(AppContext);
   let [CategoryFormToggle, setCategoryFormToggle] = useState(false);
-
   let [SelectedShop, setSelectedShop] = useState();
   let [DeletePopupToggle, setDeletePopupToggle] = useState(false);
   let [DeleteCategoryId, setDeleteCategoryId] = useState(null);
-  let[SeletedCategory,setSeletedCategory]=useState()
+  let [SeletedCategory, setSeletedCategory] = useState();
+  //Edit States:
+  const [CategoryEditFormToggle, setCategoryEditFormToggle] = useState(false);
+  const [SingleCategoryId, setSingleCategoryId] = useState(null);
+
   useEffect(() => {
     setSelectedShop(shop[0]);
   }, []);
-
-
 
   let HandleCategoryDelete = async () => {
     const toastId = toast.loading("Deleting...");
@@ -73,12 +74,19 @@ const Category = () => {
           </div>
         )}
 
-        {CategoryFormToggle ? (
+        {CategoryFormToggle || CategoryEditFormToggle ? (
           <>
             <div className="category_fullWidth_container">
               <AddCategoryForm
                 setCategoryFormToggle={setCategoryFormToggle}
+                CategoryFormToggle={CategoryFormToggle}
                 SelectedShop={SelectedShop}
+                SeletedCategory={SeletedCategory}
+                setSeletedCategory={setSeletedCategory}
+                CategoryEditFormToggle={CategoryEditFormToggle}
+                setCategoryEditFormToggle={setCategoryEditFormToggle}
+                SingleCategoryId={SingleCategoryId}
+                setSingleCategoryId={setSingleCategoryId}
               />
             </div>
           </>
@@ -150,92 +158,16 @@ const Category = () => {
               {category?.length > 0 ? (
                 <>
                   <div className="category_list">
-                    {/* {category.map((data, index) => {
-                      return (
-                        <div className="category" key={index}>
-                          <div className="title">
-                            <h3>{data?.categoryName}</h3>
-                          </div>
-                          <div className="days_title">
-                            <small>Available Days :</small>
-                          </div>
-                          <div className="days_session">
-                            {data?.availableDays?.map((data, index) => {
-                              return (
-                                <div className="days" key={index}>
-                                  <p>{data}</p>
-                                </div>
-                              );
-                            })}
-                          </div>
-                          <div className="time_row">
-                            <div className="start_time">
-                              <div className="time_title">
-                                <h5>Start Time</h5>
-                              </div>
-                              <div className="time">
-                                <p>{data?.startTime}</p>
-                              </div>
-                            </div>
-                            <div className="end_time">
-                              <div className="time_title">
-                                <h5>End Time</h5>
-                              </div>
-                              <div className="time">
-                                <p>{data?.endTime}</p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="action_row">
-                            <div className="delete">
-                              <button
-                                onClick={() => {
-                                  setDeletePopupToggle(true),
-                                    setDeleteCategoryId(data._id);
-                                }}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                            <div className="edit">
-                              <button
-                                onClick={() => {
-                                  // HandleShopDetailFetch(data._id);
-                                  // setCategoryFormToggle(true);
-                                }}
-                              >
-                                Edit
-                              </button>
-                            </div>
-                          </div>
-                              {DeletePopupToggle ?(
-                      <>
-                        <div className="delete_popup">
-                          <small>Are u sure want to Delete this Category?</small>
-
-                          <div className="actions">
-                            <div className="cancel">
-                              <button
-                                onClick={() => setDeletePopupToggle(false)}
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                            <div className="delete">
-                              <button onClick={() => HandleShopDelete()}>
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </>
-                    ) : ''}
-                        </div>
-                      );
-                    })} */}
                     {category.map((data, index) => {
                       return (
-                        <div className="category" key={data._id}>
+                        <div className="category" key={index}>
+                          <div className="cat_image">
+                            {data?.image?.url ? (
+                              <img src={data?.image?.url} alt="image" />
+                            ) : (
+                              ""
+                            )}
+                          </div>
                           {/* Title & Days */}
                           <div className="title">
                             <h3>{data?.categoryName}</h3>
@@ -275,7 +207,10 @@ const Category = () => {
                           <div className="action_row">
                             <div className="delete">
                               <button
-                                onClick={() => {setSeletedCategory(data),setDeleteCategoryId(data._id)}}
+                                onClick={() => {
+                                  setSeletedCategory(data),
+                                    setDeleteCategoryId(data._id);
+                                }}
                               >
                                 Delete
                               </button>
@@ -283,8 +218,9 @@ const Category = () => {
                             <div className="edit">
                               <button
                                 onClick={() => {
-                                  // HandleShopDetailFetch(data._id);
-                                  // setCategoryFormToggle(true);
+                                  setSeletedCategory(data);
+                                  setCategoryEditFormToggle(true),
+                                    setSingleCategoryId(data._id);
                                 }}
                               >
                                 Edit

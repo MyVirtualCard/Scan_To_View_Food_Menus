@@ -2,16 +2,30 @@ import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
 import ItemModel from "../models/Item.model.js";
 
+import cloudinary from "../config/cloudinary.js";
 //Create Category
-
 
 export const CreateCategory = async (req, res) => {
   try {
-    const { categoryName, availableDays, startTime, endTime, showCategory, shopUsername } = req.body || {};
+    const {
+      categoryName,
+      availableDays,
+      startTime,
+      endTime,
+      showCategory,
+      shopUsername,
+      image,
+    } = req.body || {};
     const userId = req.user.id;
 
     // Validation
-    if (!categoryName || !availableDays || !startTime || !endTime || !shopUsername) {
+    if (
+      !categoryName ||
+      !availableDays ||
+      !startTime ||
+      !endTime ||
+      !shopUsername
+    ) {
       return res.status(400).json({
         success: false,
         message: "All fields including shopUsername are mandatory!",
@@ -25,12 +39,14 @@ export const CreateCategory = async (req, res) => {
         success: false,
         message: "Shop not found!",
       });
-    };
+    }
 
-    const checkCategoryNameExist=await CategoryModel.find({categoryName:categoryName});
-    console.log(checkCategoryNameExist)
-    if(checkCategoryNameExist.length>0){
-        return res.status(404).json({
+    const checkCategoryNameExist = await CategoryModel.find({
+      categoryName: categoryName,
+    });
+    console.log(checkCategoryNameExist);
+    if (checkCategoryNameExist.length > 0) {
+      return res.status(404).json({
         success: false,
         message: "CategoryName Already Exist!",
       });
@@ -40,12 +56,13 @@ export const CreateCategory = async (req, res) => {
     const category = await CategoryModel.create({
       userId,
       shopId: shop._id,
-      shopUsername:shop.shopUsername,
+      shopUsername: shop.shopUsername,
       categoryName,
       availableDays,
       startTime,
       endTime,
       showCategory,
+      image,
     });
 
     res.status(201).json({
@@ -70,10 +87,11 @@ export const GetCategoriesByShop = async (req, res) => {
 
   try {
     const shop = await ShopModel.findOne({ shopUsername });
-    
 
     if (!shop) {
-      return res.status(404).json({ success: false, message: "Shop not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found" });
     }
 
     const categories = await CategoryModel.find({ shopId: shop.id });
@@ -85,39 +103,92 @@ export const GetCategoriesByShop = async (req, res) => {
   }
 };
 
+// GET /api/SingleCategory/:CategorName/:id
+export const GetSpecificCategoryById = async (req, res) => {
+  const { shopUsername, id } = req.params;
 
-//Delete Specific Category Data
-// export const deleteSpecificCategoryData = async (req, res) => {
-//   try {
-//     const {categoryName,id} = req.params.id;
+  try {
+    const Category = await ShopModel.findOne({
+      shopUsername: shopUsername,
+    });
+    if (!Category) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    }
 
-//     let ExistCategory = await ItemModel.findOne({categoryName });
-//     if (ExistCategory) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Please delete all Items before deleting this Category!",
-//       });
-//     }
+    const Item = await CategoryModel.find({ _id: id });
+    res.status(200).json({ success: true, data: Item });
+  } catch (err) {
+    console.error("Get Items ByCategory Error:", err.message);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+};
+// GET /api/category/:id
 
-//     const Category = await CategoryModel.findByIdAndDelete(id);
+export const UpdateSpecificCategoryById = async (req, res) => {
+  const { id } = req.params;
+  // Extract fields you want to allow to update (recommended)
+  const {
+    availableDays,
+    startTime,
+    endTime,
+    showCategory,
+    image,
+  } = req.body;
+  try {
+    // const Category = await ShopModel.findOne({ shopUsername });
+    // if (!Category) {
+    //   return res
+    //     .status(404)
+    //     .json({ success: false, message: "Category not found!" });
+    // }
+    const selectedItem = await CategoryModel.findOne({ _id: id });
+    if (!selectedItem) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    }
 
-//     if (!Category) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category not yet created!" });
-//     }
+    if (
+      image?.public_id &&
+      selectedItem?.image?.public_id &&
+      image.public_id !== selectedItem.image.public_id
+    ) {
+      await cloudinary.uploader.destroy(selectedItem.image.public_id);
+    };
+    const FinalshowCategory = showCategory === 'on' || showCategory === true;
 
-//     return res
-//       .status(200)
-//       .json({ success: true, message: "Category Removed Successfully!" });
-//   } catch (error) {
-//     console.error("Error fetching Category:", error);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Failed to fetch Category." });
-//   }
-// };
+    const updatedItem = await CategoryModel.findByIdAndUpdate(
+      id,
+      {
+        availableDays,
+        startTime,
+        endTime,
+        showCategory,
+        image,
+      },
+      { new: true } // return updated document
+    );
+    if (!updatedItem) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Category Updation Failed!" });
+    }
 
+    res
+      .status(200)
+      .json({ success: true, data: updatedItem, message: "Category Updated!" });
+  } catch (err) {
+    console.error("Update Category Error:", err); // log full error
+
+    res.status(500).json({
+      success: false,
+      message: err?.message || "Internal Server Error",
+      error: err, // optional: include full error in response (for dev only)
+    });
+  }
+};
 
 export const deleteSpecificCategoryData = async (req, res) => {
   try {

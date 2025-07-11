@@ -189,7 +189,7 @@ const AddShopForm = ({ setOpenForm }) => {
     },
   });
 
-console.log(formik.values?.logo)
+
 
   return (
     <>

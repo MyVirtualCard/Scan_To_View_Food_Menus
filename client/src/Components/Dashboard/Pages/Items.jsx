@@ -194,6 +194,12 @@ const Items = () => {
                           selectedCategory?._id === data._id ? "active" : ""
                         }`}
                       >
+                        <div className="image">
+                          {data?.image?.url ? 
+                             <img src={data?.image?.url} alt="image" />
+                          : ''}
+                       
+                        </div>
                         <div className="title">
                           <h3>{data?.categoryName}</h3>
                         </div>

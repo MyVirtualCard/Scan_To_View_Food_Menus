@@ -120,25 +120,24 @@ const AddItemForm = ({
       }),
     }),
     onSubmit: async (values, { resetForm }) => {
+         const toastId = toast.loading("Creating...");
       try {
         const res = await axios.post(`${backendUrl}/api/item`, values, {
           withCredentials: true,
         });
+        toast.dismiss(toastId)
         toast.success(res.data.message);
         resetForm();
         setReload((prev) => !prev); // toggle to re-fetch
 
         setSelectedCategory(res.data?.category);
-
-        // setSelectedCategory()
-        // setSelectedItem(res.data.data)
-
         setTimeout(() => {
           setItemFormToggle(false);
         }, [1000]);
 
         onSuccess && onSuccess(); // Optional callback
       } catch (error) {
+           toast.dismiss(toastId)
         toast.error(
           error?.response?.data?.message || "Error creating category"
         );
@@ -204,6 +203,7 @@ const AddItemForm = ({
     }),
 
     onSubmit: async (values, { resetForm }) => {
+       const toastId = toast.loading("Updating...");
       try {
         const payload = {
           ...values,
@@ -217,7 +217,7 @@ const AddItemForm = ({
             withCredentials: true,
           }
         );
-
+toast.dismiss(toastId)
         toast.success(res.data.message || "Item updated successfully!");
         setSelectedCategory(res.data?.data);
         resetForm();
@@ -230,6 +230,7 @@ const AddItemForm = ({
 
         onSuccess && onSuccess(); // callback (optional)
       } catch (error) {
+        toast.dismiss(toastId)
         toast.error(error?.response?.data?.message || "Error updating item");
       }
     },

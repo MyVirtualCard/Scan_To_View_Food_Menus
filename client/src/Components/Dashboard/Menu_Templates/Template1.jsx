@@ -1,7 +1,31 @@
 import React from "react";
 import "./styles/Template1.scss";
 import { GiBeachBag } from "react-icons/gi";
+import imag1 from "../../../assets/Menu_Card/Template1/image1.png";
+import Slider from "react-slick";
 const Template1 = () => {
+  const categories = [
+    { name: "South Indian", img: "/images/south.png" },
+    { name: "Chinese", img: "/images/chinese.png" },
+    { name: "Ice Cream", img: "/images/icecream.png" },
+    { name: "Pastry", img: "/images/pastry.png" },
+    { name: "Smoothies", img: "/images/smoothies.png" },
+    { name: "Shakes", img: "/images/shakes.png" },
+  ];
+
+  const settings = {
+    dots: false,
+    infinite: true,
+    speed: 4000,
+    autoplay: true,
+    autoplaySpeed: 0, // continuous scroll
+    cssEase: "linear",
+    slidesToShow: 4,
+    slidesToScroll: 1,
+    pauseOnHover: true,
+    arrows: true,
+  };
+
   return (
     <>
       <div className="Template1_container">
@@ -19,21 +43,47 @@ const Template1 = () => {
               </div>
             </div>
             <div className="right">
-                <div className="cart">
-                    <button className="cart_icon">
-                        <GiBeachBag/>
-                    </button>
-                </div>
+              <div className="cart">
+                <button className="cart_icon">
+                  <GiBeachBag />
+                </button>
+              </div>
             </div>
           </div>
           <div className="banner_row">
-             <div className="banner">
-                <img src="https://img.freepik.com/premium-photo/thanksgiving-day-roasted-turkey-festive-autumn-decoration-copy-space-background_916191-185596.jpg?ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740" alt="banner" />
-             </div>
-                  {/* SVG Curve Bottom */}
-      <div className="svg">
-     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="#0099ff" fill-opacity="1" d="M0,160L18.5,176C36.9,192,74,224,111,213.3C147.7,203,185,149,222,138.7C258.5,128,295,160,332,186.7C369.2,213,406,235,443,224C480,213,517,171,554,160C590.8,149,628,171,665,165.3C701.5,160,738,128,775,106.7C812.3,85,849,75,886,74.7C923.1,75,960,85,997,112C1033.8,139,1071,181,1108,197.3C1144.6,213,1182,203,1218,170.7C1255.4,139,1292,85,1329,74.7C1366.2,64,1403,96,1422,112L1440,128L1440,0L1421.5,0C1403.1,0,1366,0,1329,0C1292.3,0,1255,0,1218,0C1181.5,0,1145,0,1108,0C1070.8,0,1034,0,997,0C960,0,923,0,886,0C849.2,0,812,0,775,0C738.5,0,702,0,665,0C627.7,0,591,0,554,0C516.9,0,480,0,443,0C406.2,0,369,0,332,0C295.4,0,258,0,222,0C184.6,0,148,0,111,0C73.8,0,37,0,18,0L0,0Z"></path></svg>
-      </div>
+            <div className="banner">
+              <div className="left"></div>
+              <div className="right">
+                <div className="imag1">
+                  <img src={imag1} alt="image" />
+                </div>
+              </div>
+
+              {/* SVG Curve Bottom */}
+              <div className="svg">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+                  <path
+                    fill-opacity="1"
+                    d="M0,160L18.5,176C36.9,192,74,224,111,213.3C147.7,203,185,149,222,138.7C258.5,128,295,160,332,186.7C369.2,213,406,235,443,224C480,213,517,171,554,160C590.8,149,628,171,665,165.3C701.5,160,738,128,775,106.7C812.3,85,849,75,886,74.7C923.1,75,960,85,997,112C1033.8,139,1071,181,1108,197.3C1144.6,213,1182,203,1218,170.7C1255.4,139,1292,85,1329,74.7C1366.2,64,1403,96,1422,112L1440,128L1440,0L1421.5,0C1403.1,0,1366,0,1329,0C1292.3,0,1255,0,1218,0C1181.5,0,1145,0,1108,0C1070.8,0,1034,0,997,0C960,0,923,0,886,0C849.2,0,812,0,775,0C738.5,0,702,0,665,0C627.7,0,591,0,554,0C516.9,0,480,0,443,0C406.2,0,369,0,332,0C295.4,0,258,0,222,0C184.6,0,148,0,111,0C73.8,0,37,0,18,0L0,0Z"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div className="category_session">
+            <div className="category_title">
+              <h4>Choose your Category</h4>
+            </div>
+            <div className="slider">
+              <Slider {...settings}>
+                {categories.map((item, index) => (
+                  <div key={index} className="category-card">
+                    <img src={item.img} alt={item.name} />
+                    <p>{item.name}</p>
+                  </div>
+                ))}
+              </Slider>
+            </div>
           </div>
         </div>
       </div>

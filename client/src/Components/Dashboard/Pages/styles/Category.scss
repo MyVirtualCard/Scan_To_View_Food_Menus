@@ -135,6 +135,8 @@ $primary-text-color: #3f3f3f;
             height: 100%;
             object-fit: cover;
             object-position: top;
+            border-top-left-radius: 5px;
+            border-bottom-left-radius: 5px;
          
           }
         }
@@ -293,10 +295,10 @@ $primary-text-color: #3f3f3f;
   display: grid;
   width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(250px, max-content)); // ✅ Better width handling
-  gap: 1rem;
+  gap: 1rem 1.5rem;
   justify-content: start; // ✅ Aligns cards to left (no large empty right space)
   align-items: start;
-  margin-top: 1rem;
+  margin-top: 2rem;
 
       .category {
         // width: 200px;
@@ -315,6 +317,20 @@ $primary-text-color: #3f3f3f;
 
         border-radius: 0.3rem;
         position: relative;
+
+        .cat_image{
+          position: absolute;
+          left: -5%;
+          top: -7%;
+
+
+          img{
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+          }
+
+        }
         .title {
           height: 20px;
           display: flex;
