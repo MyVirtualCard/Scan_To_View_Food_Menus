@@ -15,6 +15,8 @@ import { GiFinishLine } from "react-icons/gi";
 import { uploadLogoToCloudinary } from "../../ImageUpload/LogoUpload";
 const AddShopForm = ({ setOpenForm }) => {
   let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
+   const [uploading, setUploading] = useState(false);
+     const [uploadedUrl, setUploadedUrl] = useState("");
   const [step, setStep] = useState(1);
   const [logoFile, setLogoFile] = useState(null);
   const [formData, setFormData] = useState({
@@ -55,38 +57,46 @@ const AddShopForm = ({ setOpenForm }) => {
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
-const handleFileChange = async (e) => {
-  const file = e.target.files[0];
-  console.log(file)
-  if (!file) return;
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  // Upload to Cloudinary
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine"); // your unsigned preset
+    setUploading(true);
 
-  try {
-    const res = await fetch("https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload", {
-      method: "POST",
-      body: formData,
-    });
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine"); // replace with your preset
+    formData.append("folder", "items"); // optional
 
-   
+    try {
+      const res = await fetch(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
-    const data = await res.json();
-    if (data.secure_url) {
-      // ✅ Set in Formik
-      formik.setFieldValue("logo", data.secure_url);
-      formik.setFieldTouched("logo", true); // ✅ Mark as touched
-      formik.validateForm(); // ✅ Trigger validation again
-    } else {
-      toast.error("Image upload failed.");
+      const data = await res.json();
+
+      if (data.secure_url && data.public_id) {
+        setUploadedUrl(data.secure_url); // show preview
+
+        // ✅ set both in Formik
+        formik.setFieldValue("logo", {
+          url: data.secure_url,
+          public_id: data.public_id,
+        });
+      } else {
+        toast.error("Image upload failed");
+      }
+    } catch (err) {
+      toast.error("Upload failed");
+      console.error("Cloudinary error", err);
+    } finally {
+      setUploading(false);
     }
-  } catch (err) {
-    console.error("Upload error:", err);
-    toast.error("Upload failed. Please try again.");
-  }
-};
+  };
   const formik = useFormik({
     initialValues: {
       userId: user?.id || "",
@@ -121,7 +131,10 @@ const handleFileChange = async (e) => {
       shopUsername: "",
       acceptHomeDelivery: false,
       acceptTakeaway: false,
-      logo: null,
+       logo: {
+        url: "",
+        public_id: "",
+      },
       deliveryFee: "",
       takeawayFee: "",
     },
@@ -150,11 +163,13 @@ const handleFileChange = async (e) => {
         is: true,
         then: Yup.string().required("TakeAway Fees required!"),
       }),
-      logo: Yup.string().required("Logo is required!")
+     logo: Yup.object({
+            url: Yup.string().url().required("Logo is required"),
+            public_id: Yup.string().required("Logo public_id is required"),
+          }),
     }),
     onSubmit: async (values) => {
       const toastId = toast.loading("Creating...");
-      console.log("Submitting values:", values); // 🔍 Debug this
       try {
         const response = await axios.post(
           `${backendUrl}/api/shop`,
@@ -174,7 +189,7 @@ const handleFileChange = async (e) => {
     },
   });
 
-
+console.log(formik.values?.logo)
 
   return (
     <>
@@ -708,18 +723,8 @@ const handleFileChange = async (e) => {
                 </div>
 
                 {/* Logo Upload */}
-                <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-500 p-6 rounded-md">
-                  {/* {formData.logo ? (
-        <img
-          src={URL.createObjectURL(formData.logo)}
-          alt="Logo Preview"
-          className="w-20 h-20 object-contain mb-2"
-        />
-      ) : (
-        <div className="w-12 h-12 bg-green-600 rounded mb-2 flex items-center justify-center text-white text-2xl">
-          🖼️
-        </div>
-      )} */}
+                {/* <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-500 p-6 rounded-md">
+    
                   <label className="bg-green-600 text-white px-4 py-2 rounded cursor-pointer" htmlFor="logo">
                     Upload Logo
                     <input
@@ -741,7 +746,38 @@ const handleFileChange = async (e) => {
                   )}
                   <img src={formik.values.logo} alt="Shop Logo" className="w-24 h-24 rounded mt-2" />
                 
+                </div> */}
+                    <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+              {uploading ? (
+                <div className="text-blue-500 font-medium">
+                  Uploading Image...
                 </div>
+              ) : (
+                <div className="flex w-full items-center justify-between">
+                  <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
+                    <div className="text-4xl mb-2">📷</div>
+                    <span className="block text-sm font-medium">
+                      Click to Upload Logo
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                
+                    <>
+                      <img
+                        src={formik.values?.logo?.url || 'https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg'}
+                        alt="image"
+                        className="w-32 h-32 object-cover  shadow rounded-full"
+                      />
+                    </>
+                
+                </div>
+              )}
+            </div>
               </div>
             )}
           </form>

@@ -39,7 +39,16 @@ const shopSchema = new mongoose.Schema(
     acceptTakeaway: { type: Boolean, default: false },
     deliveryFee: { type: String },
     takeawayFee: { type: String },
-    logo: { type: String }, // Assuming base64 or image URL
+    logo: {
+      url: {
+        type: String,
+        required: true,
+      },
+      public_id: {
+        type: String,
+        required: true,
+      },
+    },
   },
   { timestamps: true }
 );

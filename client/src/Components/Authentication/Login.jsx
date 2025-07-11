@@ -52,7 +52,7 @@ let Login = () => {
 
         setTimeout(() => {
           // Navigate to admin panel
-          navigate("/uadmin/My-Shop");
+          navigate("/uadmin/dashboard");
         }, 1000);
       } catch (error) {
         toast.dismiss(toastId); // ✅ remove loading

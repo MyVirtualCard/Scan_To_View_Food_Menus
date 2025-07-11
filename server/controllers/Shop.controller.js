@@ -1,6 +1,6 @@
 import CategoryModel from "../models/Category.model.js";
 import ShopModel from "../models/Shop.model.js";
-
+import cloudinary from "../config/cloudinary.js";
 //Create New Shop
 export const createShop = async (req, res) => {
   try {
@@ -149,6 +149,10 @@ export const deleteSpecificShopData = async (req, res) => {
     }
 
     const shop = await ShopModel.findByIdAndDelete({ _id: id });
+    // ✅ Delete Cloudinary image if public_id exists
+    if (shop.logo?.public_id) {
+      await cloudinary.uploader.destroy(shop.logo.public_id);
+    }
 
     if (!shop) {
       return res
@@ -166,4 +170,3 @@ export const deleteSpecificShopData = async (req, res) => {
       .json({ success: false, message: "Failed to fetch shop." });
   }
 };
-

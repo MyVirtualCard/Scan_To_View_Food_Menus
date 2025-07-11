@@ -76,7 +76,7 @@ export const GetCategoriesByShop = async (req, res) => {
       return res.status(404).json({ success: false, message: "Shop not found" });
     }
 
-    const categories = await CategoryModel.find({ shopId: shop._id });
+    const categories = await CategoryModel.find({ shopId: shop.id });
 
     res.status(200).json({ success: true, data: categories });
   } catch (err) {

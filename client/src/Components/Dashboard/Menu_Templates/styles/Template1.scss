@@ -1,0 +1,119 @@
+$parent_container_back_color: #ffffff;
+$menu_box_back_color: rgb(36, 37, 61);
+$nav_back_color: #fff;
+$nav_text_color: rgb(0, 0, 0);
+$nav_second_text_color: rgb(146, 187, 79);
+$nav_third_text_color: rgb(118, 209, 106);
+.Template1_container {
+  width: 100vw;
+  height: 100vh;
+  background-color: $parent_container_back_color;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .menu_box {
+    width: 70%;
+    max-width: 1024px;
+    height: 100%;
+    background-color: $menu_box_back_color;
+
+
+    .top_nav {
+      width: 100%;
+      height: 10vh;
+      background-color: $nav_back_color;
+    //   border-radius: 5px;
+      padding: 0px 1rem;
+      color: $nav_text_color;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      .left {
+        width: 50%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.4rem;
+
+        img {
+          width: 60px;
+          height: 60px;
+          object-fit: cover;
+          object-position: top;
+        }
+
+        .title {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          height: 100%;
+
+          h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+          }
+          small {
+            color: $nav_second_text_color;
+            font-weight: 550;
+          }
+        }
+      }
+      .right {
+        width: 50%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        .cart {
+          .cart_icon {
+            cursor: pointer;
+            font-size: 2.5rem;
+            color: $nav_second_text_color;
+
+            &:hover {
+              color: $nav_third_text_color;
+            }
+          }
+        }
+      }
+    }
+    .banner_row {
+      width: 100%;
+      height: auto;
+      max-height: 300px;
+    //   margin: 0.5rem auto;
+       position: relative;
+       z-index: 1;
+      .banner {
+        width: 100%;
+        height: auto;
+        z-index: 1;
+ 
+
+        img {
+          width: 100%;
+          height: auto;
+          object-fit: cover;
+          object-position: top;
+          z-index: 2;
+
+        }
+      }
+      svg{
+        fill: $menu_box_back_color !important;
+      color: $menu_box_back_color;
+      position: absolute;
+      bottom: -70%;
+      z-index: -1;
+      left: 0%;
+
+      
+      }
+    }
+  }
+}

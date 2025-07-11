@@ -45,7 +45,6 @@ const Category = () => {
     }
   };
 
-  console.log(SeletedCategory)
   return (
     <>
       <div className="category_container">
@@ -76,7 +75,7 @@ const Category = () => {
 
         {CategoryFormToggle ? (
           <>
-            <div className="category_form_container">
+            <div className="category_fullWidth_container">
               <AddCategoryForm
                 setCategoryFormToggle={setCategoryFormToggle}
                 SelectedShop={SelectedShop}
@@ -103,13 +102,13 @@ const Category = () => {
                   >
                     <div className="left">
                       <div className="logo1">
-                        {data?.logo == null ? (
+                        {data?.logo?.url == null ? (
                           <img
                             src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                             alt="logo"
                           />
                         ) : (
-                          <img src={data?.logo} alt="logo"></img>
+                          <img src={data?.logo?.url} alt="logo"></img>
                         )}
                       </div>
                     </div>

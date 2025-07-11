@@ -19,53 +19,7 @@ const Items = () => {
   //Edit States:
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
   const [SingleItemId, setSingleItemId] = useState(null);
-  // const FetchAllItems = async () => {
-  //   const itemResponse = await axios.get(
-  //     `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
-  //     {
-  //       withCredentials: true,
-  //     }
-  //   );
-  //   // setSelectedItem(itemResponse.data.data)
-  //   setItems(itemResponse.data.data);
 
-  // };
-
-  // const fetchCategories = async () => {
-  //   setSelectedCategory(category[0]);
-  // };
-  // useEffect(() => {
-  //   fetchCategories();
-  // }, []);
-
-  // const handleCategoryClick = (category) => {
-  //   setSelectedCategory(category); // category = { _id, name, etc. }
-  // };
-
-  // let fetchSpecificCategoryItems = async () => {
-  //   const toastId = toast.loading("Fetching...");
-  //   try {
-  //     await axios
-  //       .get(
-  //         `${backendUrl}/api/item/specificItem/${selectedCategory?.categoryName}`
-  //       )
-  //       .then((res) => {
-  //         toast.dismiss(toastId); // ✅ remove loading
-  //         setSelectedItem(res?.data?.data);
-  //       })
-  //       .catch((error) => {
-  //         toast.dismiss(toastId); // ✅ remove loading
-  //         // toast.error(error.message);
-  //       });
-  //   } catch (error) {
-  //     toast.dismiss(toastId); // ✅ remove loading
-  //     toast.error(error.message);
-  //   }
-  // };
-  // useEffect(() => {
-  //   FetchAllItems();
-  //   fetchSpecificCategoryItems();
-  // }, [selectedCategory]);
 
   const FetchAllItems = async () => {
     const itemResponse = await axios.get(
@@ -116,7 +70,7 @@ const Items = () => {
   //Delete Specific Item
 
   const HandleDelete = async (categoryName, itemId) => {
-    const toastId = toast.loading("Fetching...");
+    const toastId = toast.loading("Deleting...");
     await axios
       .delete(`${backendUrl}/api/item/delete/${categoryName}/${itemId}`)
       .then((res) => {
@@ -131,24 +85,7 @@ const Items = () => {
         toast.error(error.message);
       });
   };
-  //Delete Specific Item
-
-  // const HandleDelete = async (categoryName, itemId) => {
-  //   const toastId = toast.loading("Fetching...");
-  //   await axios
-  //     .delete(`${backendUrl}/api/item/delete/${categoryName}/${itemId}`)
-  //     .then((res) => {
-  //       toast.dismiss(toastId);
-  //       toast.success(res.data.message);
-  //       setTimeout(() => {
-  //         setSelectedCategory(res.data.data);
-  //       }, 1000);
-  //     })
-  //     .catch((error) => {
-  //       toast.dismiss(toastId);
-  //       toast.error(error.message);
-  //     });
-  // };
+ 
   return (
     <>
       <div className="items_container">
@@ -207,13 +144,13 @@ const Items = () => {
                       <div className="shop_detail" key={index} id="active-shop">
                         <div className="logo_left">
                           <div className="logo">
-                            {data.logo == null ? (
+                            {data.logo?.url == null ? (
                               <img
                                 src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                                 alt="logo"
                               />
                             ) : (
-                              <img src={data.logo} alt="logo"></img>
+                              <img src={data.logo?.url} alt="logo"></img>
                             )}
                           </div>
                         </div>

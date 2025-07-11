@@ -17,15 +17,7 @@ const AddCategoryForm = ({
 }) => {
   let { backendUrl, setReload } = useContext(AppContext);
 
-  function convertTo24HourFormat(hour, minute, period) {
-    hour = parseInt(hour);
-    if (period === "PM" && hour !== 12) hour += 12;
-    if (period === "AM" && hour === 12) hour = 0;
 
-    const hh = hour.toString().padStart(2, "0");
-    const mm = minute.toString().padStart(2, "0");
-    return `${hh}:${mm}`;
-  }
 
   const formik = useFormik({
     initialValues: {
@@ -89,7 +81,10 @@ const AddCategoryForm = ({
   });
 
   return (
-    <form
+
+    <>
+    <div className="category_container">
+   <form
       onSubmit={formik.handleSubmit}
       className="p-4 space-y-4 form_container"
     >
@@ -268,6 +263,9 @@ const AddCategoryForm = ({
         Save
       </button>
     </form>
+    </div>
+    </>
+ 
   );
 };
 

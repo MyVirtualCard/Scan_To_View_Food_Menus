@@ -237,11 +237,12 @@ const AddItemForm = ({
 
   return (
     <>
+  
       {ItemFormToggle && (
         <>
           <form
             onSubmit={formik.handleSubmit}
-            className="p-4 space-y-4 form_container"
+            className="p-1 space-y-1 form_container"
           >
             <h2 className="text-lg font-semibold">Add New Item</h2>
             <div

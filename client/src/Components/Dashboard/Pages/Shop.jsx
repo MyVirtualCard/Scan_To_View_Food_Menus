@@ -151,13 +151,13 @@ const Shop = () => {
                         className="logo"
                         style={{ backgroundColor: data?.themeColor }}
                       >
-                        {data.logo == null ? (
+                        {data.logo?.url == null ? (
                           <img
                             src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                             alt="logo"
                           />
                         ) : (
-                          <img src={data.logo} alt="logo"></img>
+                          <img src={data.logo?.url} alt="logo"></img>
                         )}
                       </div>
                       <div className="content">

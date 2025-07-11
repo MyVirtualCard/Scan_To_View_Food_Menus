@@ -15,6 +15,7 @@ import VerifyEmail from "./Components/Authentication/VerifyEmail.jsx";
 import EmailNote from "./Components/Authentication/EmailNote.jsx";
 import Category from "./Components/Dashboard/Pages/Category.jsx";
 import Items from "./Components/Dashboard/Pages/Items.jsx";
+import Template1 from "./Components/Dashboard/Menu_Templates/Template1.jsx";
 const App = () => {
   return (
     <>
@@ -64,7 +65,7 @@ const App = () => {
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-         <Route path="/email_note" element={<EmailNote />} />
+        <Route path="/email_note" element={<EmailNote />} />
         <Route
           path="/uadmin"
           element={
@@ -89,8 +90,8 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-       
-            <Route
+
+          <Route
             path="My-Category"
             element={
               <ProtectedRoute>
@@ -98,7 +99,7 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-            <Route
+          <Route
             path="My-Items"
             element={
               <ProtectedRoute>
@@ -107,6 +108,7 @@ const App = () => {
             }
           />
         </Route>
+        <Route path="/menu_card1" element={<Template1 />} />
       </Routes>
     </>
   );
