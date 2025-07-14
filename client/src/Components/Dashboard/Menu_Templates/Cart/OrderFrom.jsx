@@ -12,7 +12,8 @@ const OrderFrom = ({
   Shop,
 }) => {
   let { cart, totalItems, setCart } = useContext(AppContext);
-  const ownerNumber = "+918825457794"; // shop owner's WhatsApp number
+
+  const ownerNumber = `${Shop?.phone.split('-')[0]+Shop?.phone.split('-')[1]}`; // shop owner's WhatsApp number
 
   const formik = useFormik({
     initialValues: {
