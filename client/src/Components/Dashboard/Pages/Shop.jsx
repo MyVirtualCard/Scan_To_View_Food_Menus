@@ -35,6 +35,10 @@ const Shop = () => {
   let [DeletePopupToggle, setDeletePopupToggle] = useState(false);
   let [DeleteShopId, setDeleteShopId] = useState(null);
 
+    //Edit States:
+  const [ShopEditFormToggle, setShopEditFormToggle] = useState(false);
+  const [SingleShopId, setSingleShopId] = useState(null);
+  const [selectedShopId, setSelectedShopId] = useState(null);
   if (loading) return <p>Loading your shop...</p>;
 
   let HandleShopDetailFetch = async (ShopId) => {
@@ -77,6 +81,7 @@ const Shop = () => {
 
   return (
     <>
+    {/*If No Shop Found Display Add Shop Note */}
       {!OpenForm && shop?.length <= 0 && (
         <div className="shop_container">
           <div className="icon">
@@ -104,7 +109,14 @@ const Shop = () => {
           </div>
         </div>
       )}
+      {/* //Shop Create Form And Edit Form */}
+      {OpenForm || ShopEditFormToggle && (
+        <div className="addshop_container">
+          <AddShopForm setOpenForm={setOpenForm} OpenForm={OpenForm} ShopEditFormToggle={ShopEditFormToggle} setShopEditFormToggle={setShopEditFormToggle} SingleShopId={SingleShopId} setSingleShopId={setSingleShopId} selectedShopId={selectedShopId} />
+        </div>
+      )}
 
+      {/* Created Shop Detail Box page */}
       {shop?.length > 0 && (
         <div
           className={`shop_detail_container ${
@@ -276,8 +288,10 @@ const Shop = () => {
                       <div className="edit">
                         <button
                           onClick={() => {
-                            HandleShopDetailFetch(data._id);
-                            setOpenForm(true);
+                            setShopEditFormToggle(true)
+                            setSingleShopId(data._id);
+                            setSelectedShopId(data._id)
+                 
                           }}
                         >
                           Edit
@@ -312,11 +326,7 @@ const Shop = () => {
         </div>
       )}
 
-      {OpenForm && (
-        <div className="addshop_container">
-          <AddShopForm setOpenForm={setOpenForm} />
-        </div>
-      )}
+
     </>
   );
 };

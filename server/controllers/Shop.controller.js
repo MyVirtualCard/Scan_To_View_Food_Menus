@@ -72,7 +72,7 @@ export const createShop = async (req, res) => {
       youtube,
       zomato,
       swiggy,
-      shopUsername,
+      shopUsername:shopUsername.toLowerCase().trim(),
       acceptHomeDelivery,
       acceptTakeaway,
       deliveryFee,
@@ -101,7 +101,7 @@ export const createShop = async (req, res) => {
 export const getShopData = async (req, res) => {
   try {
     const userId = req.user.id;
-    const shop = await ShopModel.findOne({ userId });
+    const shop = await ShopModel.findOne({userId });
 
     if (!shop) {
       return res
@@ -120,7 +120,7 @@ export const getShopData = async (req, res) => {
 export const getSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
-    const shop = await ShopModel.findById({ _id: id });
+    const shop = await ShopModel.findById(id);
 
     if (!shop) {
       return res
@@ -132,6 +132,114 @@ export const getSpecificShopData = async (req, res) => {
   } catch (error) {
     console.error("Error fetching shop:", error);
     res.status(500).json({ success: false, message: "Failed to fetch shop." });
+  }
+};
+
+// GET /api/shop/:id
+export const UpdateSpecificShopById = async (req, res) => {
+  const { shopName, id } = req.params;
+     const userId = req.user?.id || req.body.userId;
+
+    if (!userId) {
+      return res
+        .status(400)
+        .json({ message: "User ID missing or unauthorized" });
+    }
+    const {
+      type,
+      themeColor,
+      description,
+      currency,
+      gst,
+      upiId,
+      addressLine1,
+      addressLine2,
+      city,
+      state,
+      pincode,
+      country,
+      phone,
+      locationUrl,
+      instagram,
+      facebook,
+      linkedin,
+      youtube,
+      zomato,
+      swiggy,
+      shopUsername,
+      acceptHomeDelivery,
+      acceptTakeaway,
+      deliveryFee,
+      takeawayFee,
+      logo,
+    } = req.body;
+  try {
+    const ExistShop = await ShopModel.findOne({ shopName });
+    if (!ExistShop) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found!" });
+    }
+    if (
+      logo?.public_id &&
+      ExistShop?.logo?.public_id &&
+      logo.public_id !== ExistShop.logo.public_id
+    ) {
+      await cloudinary.uploader.destroy(ExistShop.logo.public_id);
+    };
+
+ 
+
+    const updatedShop = await ShopModel.findByIdAndUpdate(
+      id,
+      {
+      shopName,
+      type,
+      themeColor,
+      description,
+      currency,
+      gst,
+      upiId,
+      addressLine1,
+      addressLine2,
+      city,
+      state,
+      pincode,
+      country,
+      phone,
+      locationUrl,
+      instagram,
+      facebook,
+      linkedin,
+      youtube,
+      zomato,
+      swiggy,
+      shopUsername:shopUsername.toLowerCase().trim(),
+      acceptHomeDelivery,
+      acceptTakeaway,
+      deliveryFee,
+      takeawayFee,
+      logo,
+      },
+      { new: true } // return updated document
+    );
+    if (!updatedShop) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop Updation Failed!" });
+    }
+
+    res
+      .status(200)
+      .json({ success: true, data: updatedShop, message: "Shop Updated!" });
+  } catch (err) {
+     console.error("Update Shop Error:", err.message); // log full error
+
+  res.status(500).json({
+    success: false,
+    message: err?.message || "Internal Server Error",
+    error: err, // optional: include full error in response (for dev only)
+  });
   }
 };
 

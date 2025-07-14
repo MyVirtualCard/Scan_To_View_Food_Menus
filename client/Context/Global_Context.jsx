@@ -7,58 +7,71 @@ export const AppContext = createContext();
 
 // Context provider
 export const AppContextProvider = ({ children }) => {
-const location = useLocation();
+  const location = useLocation();
   const backendUrl = import.meta.env.VITE_APP_BACKEND_API_URL;
-
-  // Store token in state for reactive updates if needed
-  const [token, setToken] = useState(() => Cookies.get("AccessToken"));
-
-  // Optional: Sync token if cookie changes (on login/logout)
-  //   useEffect(() => {
-  //     const interval = setInterval(() => {
-  //       const currentToken = Cookies.get("AccessToken");
-  // console.log(currentToken)
-  //       setToken(currentToken);
-  //     }, 1000); // every 1s (you can adjust)
-
-  //     return () => clearInterval(interval);
-  //   }, []);
-
   const [user, setUser] = useState(null); // user info from token
   const [loading, setLoading] = useState(true); // useful for auth guard
-
   //Shop Details
   const [shop, setShop] = useState([]);
   const [reload, setReload] = useState(false); // <- trigger
   const [CurrentShopData, setCurrentShopData] = useState([]);
-
   //category
-    const [category, setCategory] = useState([]);
-    const [items, setItems] = useState([]);
+  const [category, setCategory] = useState([]);
+  const [items, setItems] = useState([]);
   // 🔐 Run once on app load to validate token
-    const checkAuth = async () => {
-      try {
-        const res = await axios.get(`${backendUrl}/api/protected`, {
-          withCredentials: true, // ✅ sends cookie
-        });
-        setUser(res.data.user); // assuming backend sends decoded user info
-      } catch (error) {
-        setUser(null); // not authenticated
-        console.error(
-          "Auth error:",
-          error.response?.data.message || error.message
+  const checkAuth = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/protected`, {
+        withCredentials: true, // ✅ sends cookie
+      });
+      setUser(res.data.user); // assuming backend sends decoded user info
+    } catch (error) {
+      setUser(null); // not authenticated
+      console.error(
+        "Auth error:",
+        error.response?.data.message || error.message
+      );
+    } finally {
+      setLoading(false); // finished checking
+    }
+  };
+
+  useEffect(() => {
+    checkAuth();
+  }, [location.pathname]);
+
+  //Cart Sesssion
+  const [cart, setCart] = useState(() => {
+    const saved = sessionStorage.getItem("cart");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    sessionStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  const addToCart = (item) => {
+    setCart((prev) => {
+      const existing = prev.find((i) => i._id === item._id);
+      if (existing) {
+        return prev.map((i) =>
+          i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
         );
-      } finally {
-        setLoading(false); // finished checking
+      } else {
+        return [...prev, { ...item, quantity: 1 }];
       }
-    };
+    });
+  };
 
-   
- 
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((item) => item._id !== id));
+  };
 
-  useEffect(()=>{
- checkAuth();
-  },[location.pathname])
+  const totalItems = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const totalAmount = cart.reduce(
+    (sum, i) => sum + i.quantity * (i.offerPrice || 0),
+    0
+  );
 
   // Expose shared values/functions
   const value = {
@@ -68,14 +81,26 @@ const location = useLocation();
     isAuthenticated: !!user,
     loading,
     checkAuth,
-    shop, setShop,
+    shop,
+    setShop,
     setLoading,
-    CurrentShopData, setCurrentShopData,
-    reload, setReload,
+    CurrentShopData,
+    setCurrentShopData,
+    reload,
+    setReload,
 
     //category
-    category, setCategory,
-    items, setItems
+    category,
+    setCategory,
+    items,
+    setItems,
+
+    // Cart
+    cart,
+    addToCart,
+    removeFromCart,
+    totalItems,
+    totalAmount,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -20,6 +20,7 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
 const App = () => {
+  let{shop}=useContext(AppContext);
   return (
     <>
       <Toaster
@@ -111,7 +112,7 @@ const App = () => {
             }
           />
         </Route>
-        <Route path="/menu_card1" element={<Template1 />} />
+        <Route path={`/:shopUsername`} element={<Template1 />} />
       </Routes>
     </>
   );

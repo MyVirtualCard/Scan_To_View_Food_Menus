@@ -10,7 +10,7 @@ $primary-text-color: #3f3f3f;
   align-items: flex-start;
   justify-content: flex-start;
   gap: 1rem;
-  padding: 1rem;
+  padding: 1rem 1rem 0rem 1rem;
   overflow-y: hidden;
   position: relative;
  scroll-behavior: smooth;
@@ -236,10 +236,12 @@ $primary-text-color: #3f3f3f;
 
   .category_content {
     width: 100%;
-    height: 90% !important;
+    height: 100% !important;
 
 
     color: $primary-text-color;
+    padding: 0px 1rem 1rem 1rem;
+    overflow-y: scroll;
 
     .header_session {
       width: 100%;
@@ -295,7 +297,7 @@ $primary-text-color: #3f3f3f;
   display: grid;
   width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(250px, max-content)); // ✅ Better width handling
-  gap: 1rem 1.5rem;
+  gap: 2rem 1.5rem;
   justify-content: start; // ✅ Aligns cards to left (no large empty right space)
   align-items: start;
   margin-top: 2rem;
