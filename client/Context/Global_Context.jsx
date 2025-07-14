@@ -69,7 +69,11 @@ export const AppContextProvider = ({ children }) => {
 
   const totalItems = cart.reduce((sum, i) => sum + i.quantity, 0);
   const totalAmount = cart.reduce(
-    (sum, i) => sum + i.quantity * (i.offerPrice || 0),
+    (sum, i) => sum + i.quantity * (i.offerPrice || i.price),
+    0
+  );
+    const offerAmount = cart.reduce(
+    (sum, i) => sum + i.quantity * (i.offerPrice !=null ? i.price-i.offerPrice :  0),
     0
   );
 
@@ -96,11 +100,13 @@ export const AppContextProvider = ({ children }) => {
     setItems,
 
     // Cart
+    setCart,
     cart,
     addToCart,
     removeFromCart,
     totalItems,
     totalAmount,
+    offerAmount
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

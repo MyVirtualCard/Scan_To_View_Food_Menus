@@ -41,15 +41,6 @@ const Template1 = () => {
     fetchData();
   }, []);
 
-  const categories = [
-    { name: "South Indian", img: "/images/south.png" },
-    { name: "Chinese", img: "/images/chinese.png" },
-    { name: "Ice Cream", img: "/images/icecream.png" },
-    { name: "Pastry", img: "/images/pastry.png" },
-    { name: "Smoothies", img: "/images/smoothies.png" },
-    { name: "Shakes", img: "/images/shakes.png" },
-  ];
-
   const NextArrow = (props) => {
     const { onClick } = props;
     return (
@@ -363,7 +354,7 @@ const Template1 = () => {
                 </div>
               </div>
               <div className="cart_component">
-                <CartDrawer />
+                <CartDrawer Shop={Shop}/>
               </div>
             </div>
           </>

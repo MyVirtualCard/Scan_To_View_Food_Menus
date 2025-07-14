@@ -1,91 +1,181 @@
 // CartDrawer.jsx
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from "../../../../../Context/Global_Context";
-import './CartDrawer.scss'
-const CartDrawer = () => {
-  const { cart, totalItems, totalAmount, removeFromCart,totalPrice  } = useContext(AppContext);
+import { LuBadgeMinus, LuBadgePlus } from "react-icons/lu";
+import "./CartDrawer.scss";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import OrderFrom from "./OrderFrom";
+const CartDrawer = ({Shop}) => {
+  const { cart, setCart, totalItems, totalAmount, removeFromCart, totalPrice ,offerAmount} =
+    useContext(AppContext);
 
-  console.log(cart)
- return (
+    let[showModal,setshowModal]=useState(false)
+ const GST_RATE = Number(Shop?.gst || 0); // 5% GST
+  const handleQuantityChange = (itemName, action) => {
+    const updatedItems = cart.map((item) => {
+      if (item.itemName === itemName) {
+        const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+        return { ...item, quantity: Math.max(newQty, 1) }; // Prevent going below 1
+      }
+      return item;
+    });
+    setCart(updatedItems);
+  };
+
+
+  const gstAmount = (GST_RATE / 100) * totalAmount;
+  const grandTotal = Math.round(totalAmount + gstAmount);
+
+    const sendWhatsApp = () => {
+    const { name, whatsapp, address } = formData;
+
+    if (!name || !whatsapp || !address) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    const orderDetails = cartItems
+      .map(
+        (item) =>
+          `🧆 ${item.name}\nQty: ${item.quantity}\nPrice: ₹${item.offerPrice * item.quantity}\n`
+      )
+      .join("\n");
+
+    const message = `🛒 *New Order*\n\n👤 Name: ${name}\n📞 WhatsApp: ${whatsapp}\n🏠 Address: ${address}\n\n🧾 Order Details:\n${orderDetails}\n--------------------\nSubtotal: ₹${subTotal}\nDiscount: -₹${DISCOUNT}\nGST (${GST_RATE}%): ₹${gst.toFixed(
+      2
+    )}\n\n*Total: ₹${totalWithTax.toFixed(0)}*`;
+
+    const encodedMessage = encodeURIComponent(message);
+    const ownerNumber = "91XXXXXXXXXX"; // Replace with owner WhatsApp number
+    window.open(`https://wa.me/${ownerNumber}?text=${encodedMessage}`, "_blank");
+  };
+  return (
     <div className="w-full mx-auto cart_session">
-      {/* <div className="flex justify-between items-center  pb-2 mb-4">
-        <h2 className="text-lg font-semibold">
-          🛒 {totalItems} item{totalItems !== 1 ? "s" : ""} in your cart
-        </h2>
-        <button className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-1 rounded">
-          Checkout ₹{totalPrice}
-        </button>
-      </div> */}
-
+ 
       <div className="title">
-          <h2 className="text-lg font-semibold">
-          🛒 {totalItems} item{totalItems !== 1 ? "s" : ""} in your cart
+        <h2 className="text-lg font-semibold">
+          🛒 {totalItems} Item{totalItems !== 1 ? "s" : ""} in your cart
         </h2>
       </div>
 
-      <div className="cart_items">
-        <div className="item">
-
-      <div className="image">
-        <img src="https://img.freepik.com/free-photo/high-angle-pakistan-food-arrangement_23-2148821546.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740" alt="image" />
-      </div>
-      <div className="content">
-        <div className="title">
-          
-        </div>
-      </div>
-
-        </div>
-      </div>
-
-      {/* {cart.length === 0 ? (
-        <p className="text-gray-500">Your cart is empty.</p>
+      {cart.length === 0 ? (
+        <p className="text-gray-500 w-full flex align-middle items-center justify-center mt-5 text-red-400">
+          Your cart is empty!.
+        </p>
       ) : (
-        <div className="space-y-4  overflow-y-auto cart_list">
-          {cart.map((item, index) => (
-            <div
-              key={index}
-              className="flex items-center justify-between gap-4 border-b-gray-700 pb-5 bg-white"
-            >
-              <img
-                src={item.image?.url}
-                alt={'image'}
-                className="w-16 h-16 object-cover rounded"
-              />
-              <div className="flex-1">
-                <h3 className="font-semibold">{item.itemName}</h3>
-                <p className="text-sm text-gray-500">
-                  Qty:1 | Base: ₹{item.price}
-                </p>
-              </div>
-              <div className="text-right">
-                {item.offerPrice > 0 ? (
-                  <>
-                    <p className="text-green-600 font-bold text-sm">
-                      ₹{item.offerPrice}
+        <>
+                <div className="cart_items">
+          {cart.map((data, index) => {
+            return (
+              <div className="item" key={index}>
+                <div className="image">
+                  {data.image?.url ? (
+                    <img src={data?.image?.url} alt="image" />
+                  ) : (
+                    <img
+                      src="https://img.freepik.com/premium-vector/grab-this-carefully-crafted-vector-pictures-trendy-style-easy-use-icon_142112-7315.jpg"
+                      alt="image"
+                    />
+                  )}
+                </div>
+                <div className="content">
+                  <div className="title">
+                    <h4>{data?.itemName || ""}</h4>
+                    <p>
+                      <small>Seller : </small>
+                      {data?.shopUsername || ""}
                     </p>
-                    <p className="text-xs line-through text-gray-400">
-                      ₹{item.price}
-                    </p>
-                  </>
-                ) : (
-                  <p className="font-bold">₹{item.price}</p>
-                )}
+                  </div>
+                  <div className="price_list">
+                    <div className="price">
+                      {data?.offerPrice == null ? (
+                        <p>₹ {data.price * data.quantity}</p>
+                      ) : (
+                        <p className="line">₹ {data.price * data.quantity}</p>
+                      )}
+                    </div>
+                    {data?.offerPrice != null && (
+                      <>
+                        <div className="offer">
+                          <p>₹ {data.offerPrice * data.quantity}</p>
+                        </div>
+                        <div className="discount">
+                          <p>
+                            {Math.round(
+                              ((data?.price - data?.offerPrice) / data?.price) *
+                                100
+                            )}
+                            % Off
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="quantity">
+                  <div className="title">Qty</div>
+                  <div className="increase_qty">
+                    <div className="minus">
+                      <LuBadgeMinus
+                        onClick={() =>
+                          handleQuantityChange(data.itemName, "dec")
+                        }
+                      />
+                    </div>
+                    <div className="value">{data.quantity}</div>
+                    <div className="plus">
+                      <LuBadgePlus
+                        onClick={() =>
+                          handleQuantityChange(data.itemName, "inc")
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+                {/* <div className="added_date">
+                  <div className="title">Added</div>
+
+                  <small>Tue Jul 22</small>
+                </div> */}
+                <div className="action">
+                  <button
+                    className=" text-sm hover:underline"
+                    onClick={() => removeFromCart(data._id)}
+                  >
+                   {window.innerWidth <=776 ? 'X'  : 'Remove'} 
+                  </button>
+                </div>
               </div>
-              <button
-                className="text-red-600 text-sm hover:underline"
-                onClick={() => removeFromCart(item._id)}
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-
-          <div className="cart">
-
-          </div>
+            );
+          })}
         </div>
-      )} */}
+           {/* Total Section */}
+ <div className="price_details">
+        <span className="font-semibold text-lg">
+        Price ({totalItems}-Item)  <p>₹ {totalAmount}</p> 
+        </span>
+        <span>
+          Discount <p>- ₹{offerAmount} </p>
+        </span>
+            <span>
+          GST {Shop.gst}%<p>₹{Math.floor(gstAmount)} </p>
+        </span>
+                <span>
+          Total Amount<p>₹{grandTotal} </p>
+        </span>
+        <button className="bg-green-600 text-white px-5 py-2 rounded my-4 hover:bg-green-500"  onClick={()=>setshowModal(true)}>
+          Place Order 
+        </button>
+      </div>
+        </>
+
+      )}
+
+{showModal &&    <div className="form_container">
+        <OrderFrom showModal={showModal} setshowModal={setshowModal} gstAmount={gstAmount} grandTotal={grandTotal} totalAmount={totalAmount} offerAmount={offerAmount} Shop={Shop} totalItems={totalItems}/>
+      </div>}
+   
     </div>
   );
 };
