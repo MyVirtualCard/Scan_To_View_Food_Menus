@@ -81,8 +81,8 @@ ${cart
   });
   return (
     <>
-      <div className="fixed inset-0 bg-gray-200 bg-opacity-40 flex flex-col justify-center items-center w-full align-middle content-center h-full z-50 min-sm:h-full gap-1.5 max-sm:justify-start p-3">
-        <div className="title text-2xl">
+      <div className="fixed inset-0 bg-gray-200 bg-opacity-40 flex flex-col justify-center items-center w-full align-middle content-center h-full z-50 min-sm:h-full gap-1.5 max-sm:justify-start p-3" style={{backgroundColor:'#3a486e'}}>
+        <div className="title text-2xl text-yellow-200">
           <h4>Place Your Order</h4>
         </div>
         <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
@@ -93,7 +93,7 @@ ${cart
               <input
                 name="name"
                 placeholder="Your Name"
-                className="w-full border px-3 py-2 rounded"
+                className="w-full border px-3 py-2 rounded outline-none"
                 value={formik.values.name}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -107,7 +107,7 @@ ${cart
               <input
                 name="whatsapp"
                 placeholder="WhatsApp Number"
-                className="w-full border px-3 py-2 rounded"
+                className="w-full border px-3 py-2 rounded outline-none"
                 value={formik.values.whatsapp}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -121,7 +121,7 @@ ${cart
               <textarea
                 name="address"
                 placeholder="Delivery Address"
-                className="w-full border px-3 py-2 rounded"
+                className="w-full border px-3 py-2 rounded outline-none"
                 rows={3}
                 value={formik.values.address}
                 onChange={formik.handleChange}
