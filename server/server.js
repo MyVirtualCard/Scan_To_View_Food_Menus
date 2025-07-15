@@ -12,12 +12,22 @@ let app = express();
 //Middleware
 app.use(express.json());
 app.use(cookieParser());
-app.use(
-  cors({
-    origin: "http://localhost:5173", // ✅ exact frontend origin
-    credentials: true, // ✅ allow cookies/credentials
-  })
-);
+
+const allowedOrigins = [
+  'https://zap-dine.onrender.com/', // ✅ frontend hosted on Render
+  'http://localhost:3000'               // ✅ during local development
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true // only if you're using cookies/auth headers
+}));
 
 let PORT = process.env.PORT || 5000;
 
