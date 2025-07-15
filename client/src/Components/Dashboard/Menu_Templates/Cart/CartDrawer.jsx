@@ -3,8 +3,6 @@ import { useContext, useState } from "react";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { LuBadgeMinus, LuBadgePlus } from "react-icons/lu";
 import "./CartDrawer.scss";
-import { useFormik } from "formik";
-import * as Yup from "yup";
 import OrderFrom from "./OrderFrom";
 const CartDrawer = ({ Shop }) => {
   const {
@@ -33,34 +31,7 @@ const CartDrawer = ({ Shop }) => {
   const gstAmount = (GST_RATE / 100) * totalAmount;
   const grandTotal = Math.floor(totalAmount + gstAmount);
 
-  const sendWhatsApp = () => {
-    const { name, whatsapp, address } = formData;
 
-    if (!name || !whatsapp || !address) {
-      alert("Please fill all fields");
-      return;
-    }
-
-    const orderDetails = cartItems
-      .map(
-        (item) =>
-          `🧆 ${item.name}\nQty: ${item.quantity}\nPrice: ₹${
-            item.offerPrice * item.quantity
-          }\n`
-      )
-      .join("\n");
-
-    const message = `🛒 *New Order*\n\n👤 Name: ${name}\n📞 WhatsApp: ${whatsapp}\n🏠 Address: ${address}\n\n🧾 Order Details:\n${orderDetails}\n--------------------\nSubtotal: ₹${subTotal}\nDiscount: -₹${DISCOUNT}\nGST (${GST_RATE}%): ₹${gst.toFixed(
-      2
-    )}\n\n*Total: ₹${totalWithTax.toFixed(0)}*`;
-
-    const encodedMessage = encodeURIComponent(message);
-    const ownerNumber = "91XXXXXXXXXX"; // Replace with owner WhatsApp number
-    window.open(
-      `https://wa.me/${ownerNumber}?text=${encodedMessage}`,
-      "_blank"
-    );
-  };
   return (
     <div className="w-full mx-auto cart_session">
       <div className="title">

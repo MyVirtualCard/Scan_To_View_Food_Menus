@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { IoCloseSharp } from "react-icons/io5";
 import "./AddShopForm.scss";
-import CropImageModal from "./CropImageModal";
 import { IoArrowRedoSharp } from "react-icons/io5";
 import { IoArrowBack } from "react-icons/io5";
 import { GrCaretNext } from "react-icons/gr";
@@ -12,7 +11,6 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
-import { uploadLogoToCloudinary } from "../../ImageUpload/LogoUpload";
 const AddShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
