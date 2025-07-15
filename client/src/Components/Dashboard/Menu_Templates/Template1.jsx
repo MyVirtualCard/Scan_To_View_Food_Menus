@@ -148,7 +148,7 @@ const Template1 = () => {
               <div className="banner">
                 <img
                   src="
-              https://img.freepik.com/free-photo/pre-prepared-food-showcasing-ready-eat-delicious-meals-go_23-2151246046.jpg?t=st=1752227719~exp=1752231319~hmac=1be5e756b085760661fb00ae8d2c68b3a6db9f25cdc2ce399e060c9f96ee50eb"
+           https://img.freepik.com/free-photo/pre-prepared-food-showcasing-ready-eat-delicious-meals-go_23-2151431655.jpg?t=st=1752578407~exp=1752582007~hmac=228bf33a985000646bd3ea9d2dc96a1013754cc551be9d337e88c967969db1c2&w=2000"
                   alt="image"
                 />
 
