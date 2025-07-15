@@ -110,11 +110,11 @@ const Shop = () => {
         </div>
       )}
       {/* //Shop Create Form And Edit Form */}
-      {OpenForm || ShopEditFormToggle && (
-        <div className="addshop_container">
+      {OpenForm || ShopEditFormToggle ? <>
+            <div className="addshop_container">
           <AddShopForm setOpenForm={setOpenForm} OpenForm={OpenForm} ShopEditFormToggle={ShopEditFormToggle} setShopEditFormToggle={setShopEditFormToggle} SingleShopId={SingleShopId} setSingleShopId={setSingleShopId} selectedShopId={selectedShopId} />
         </div>
-      )}
+      </>:''}
 
       {/* Created Shop Detail Box page */}
       {shop?.length > 0 && (
