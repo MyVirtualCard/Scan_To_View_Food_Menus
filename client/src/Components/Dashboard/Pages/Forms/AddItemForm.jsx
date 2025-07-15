@@ -37,7 +37,7 @@ const AddItemForm = ({
           toast.dismiss(toastId); // ✅ remove loading
 
           // setSelectedItem(res?.data?.data);
-          setData(res.data.data[0]);
+          setData(res.data.data);
           // setUploadedUrl(res.data.data[0].image);
         })
         .catch((error) => {

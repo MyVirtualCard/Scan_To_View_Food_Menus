@@ -146,6 +146,7 @@ export const GetItemByCategoryName = async (req, res) => {
 export const GetSpecificItemById = async (req, res) => {
   const { categoryName, id } = req.params;
 
+
   try {
     // Check if category exists
     const category = await CategoryModel.findOne({ categoryName });
@@ -159,7 +160,7 @@ export const GetSpecificItemById = async (req, res) => {
     }
 
     // Use findById instead of find with _id
-    const item = await ItemModel.findById(id);
+    const item = await ItemModel.findById({_id:id});
     if (!item) {
       return res.status(404).json({ success: false, message: "Item not found!" });
     }
