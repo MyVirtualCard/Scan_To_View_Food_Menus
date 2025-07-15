@@ -20,7 +20,6 @@ const Items = () => {
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
   const [SingleItemId, setSingleItemId] = useState(null);
 
-
   const FetchAllItems = async () => {
     const itemResponse = await axios.get(
       `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
@@ -85,7 +84,7 @@ const Items = () => {
         toast.error(error.message);
       });
   };
- 
+
   return (
     <>
       <div className="items_container">
@@ -161,6 +160,21 @@ const Items = () => {
                     );
                   })}
                 </div>
+
+                {items?.length > 0 && (
+                  <div className="preview_link">
+                    <p>Preview :</p>
+                    <a
+                      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                        selectedCategory?.shopUsername
+                      }`}
+                      target="_blank"
+                    >
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {selectedCategory?.shopUsername}
+                    </a>
+                  </div>
+                )}
               </>
             ) : (
               ""
@@ -195,10 +209,11 @@ const Items = () => {
                         }`}
                       >
                         <div className="image">
-                          {data?.image?.url ? 
-                             <img src={data?.image?.url} alt="image" />
-                          : ''}
-                       
+                          {data?.image?.url ? (
+                            <img src={data?.image?.url} alt="image" />
+                          ) : (
+                            ""
+                          )}
                         </div>
                         <div className="title">
                           <h3>{data?.categoryName}</h3>

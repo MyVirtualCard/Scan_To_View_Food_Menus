@@ -239,6 +239,31 @@ height: 100%;
       }
     }
   }
+  .preview_link{
+    position: absolute;
+    right: 5%;
+    top: 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    p{
+     font-size: 0.9rem;
+      color: rgb(61, 61, 61);
+      cursor: pointer;
+    }
+    a{
+      font-size: 0.8rem;
+      color: royalblue;
+      cursor: pointer;
+
+      &:hover{
+        text-decoration: underline;
+      }
+    }
+
+  }
 
   .category_title{
       display: block;
