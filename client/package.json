@@ -19,7 +19,7 @@
     "classnames": "^2.5.1",
     "formik": "^2.4.6",
     "js-cookie": "^3.0.5",
-    "localtunnel": "^2.0.2",
+    "localtunnel": "^1.8.3",
     "lottie-react": "^2.4.1",
     "react": "^19.1.0",
     "react-clock": "^6.0.0",
