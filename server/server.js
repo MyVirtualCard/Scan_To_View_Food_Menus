@@ -13,9 +13,19 @@ let app = express();
 app.use(express.json());
 app.use(cookieParser());
 
+const allowedOrigins = [
+  process.env.FRONTEND_URL // ✅ Your frontend URL on Rende      
+];
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  credentials: true
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('CORS not allowed for this origin'));
+    }
+  },
+  credentials: true // only if using cookies or authorization headers
 }));
 
 let PORT = process.env.PORT || 5000;
