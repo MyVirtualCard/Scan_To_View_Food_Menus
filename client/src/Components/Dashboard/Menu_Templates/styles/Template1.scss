@@ -279,7 +279,7 @@ overflow: hidden;
       margin: 1rem auto;
 
       background-color: #f3ffad;
-      top:100vh ;
+      top:92vh ;
       position: sticky;
       z-index: 10;
       padding: 0px 2rem;
@@ -367,6 +367,7 @@ overflow: hidden;
       z-index: 11;
       margin: 0px !important;
       padding: 0px;
+      overflow: hidden;
 
       .category_title {
         width: 100%;
