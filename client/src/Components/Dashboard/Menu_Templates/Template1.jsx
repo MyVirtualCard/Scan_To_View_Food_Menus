@@ -31,7 +31,7 @@ const Template1 = () => {
   //Cart
   let [OpenCart, setOpenCart] = useState(false);
   let [showModal, setshowModal] = useState(false);
-  
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -394,155 +394,165 @@ const Template1 = () => {
               </div>
             )}
 
-            <div className="category_session">
-              <div className="category_title">
-                <h4>Choose your Category</h4>
-              </div>
-              <div className="slider">
-                <Slider {...settings}>
-                  {Categories.map((cat, i) => (
-                    <div key={i} className="px-2 mx-auto">
-                      <div
-                        className="flex flex-col items-center rounded-md p-4 cursor-pointer list"
-                        onClick={() => handleCategoryOnClick(cat)}
-                      >
-                        <img
-                          src={cat.image?.url}
-                          alt={"image"}
-                          className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-12 max-sm:h-12"
-                        />
-                        <p className="text-white font-semibold">
-                          {cat.categoryName}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </Slider>
-              </div>
-            </div>
-            <div className="items_session">
-              <div className="item_title">
-                <h4>Choose your Items</h4>
-              </div>
-
-              <div className="items_container">
-                {Items.map((data, index) => {
-                  return (
-                    <div className="item" key={index}>
-                      <div className="image">
-                        <img src={data?.image?.url} alt="image" />
-                      </div>
-                      <div className="title">
-                        <h4>{data?.itemName}</h4>
-                      </div>
-                      <div className="price">
-                        <div className="old">
-                          <p>Base Price</p>
-                          {data?.offerPrice ? (
-                            <small className="line">₹ {data?.price}</small>
-                          ) : (
-                            <small className="active">₹ {data?.price}</small>
-                          )}
-                        </div>
-                        <div className="offer">
-                          <p>Offer Price</p>
-                          {data?.offerPrice ? (
-                            <small className="active">
-                              ₹ {data?.offerPrice}
-                            </small>
-                          ) : (
-                            <small className="line">--</small>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="action">
-                        <button onClick={() => addToCart(data)}>
-                          <GiBeachBag className="icon" />
-                          Add to Bag
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* //Items Container */}
-
-              {ItemsPopup && (
-                <div className="specific_item_container" ref={popupRef}>
-                  <div className="back_btn">
-                    <button onClick={() => setItemPopup(false)}>
-                      <FaArrowLeft /> Back
-                    </button>
-                  </div>
-                  {SpecificCategoryItems.items.length > 0 ? (
-                    <>
-                      <div className="item_title">
-                        <h4>
-                          {SpecificCategoryItems?.categoryName} Items -{" "}
-                          {SpecificCategoryItems.items?.length < 10
-                            ? "0" + SpecificCategoryItems.items?.length
-                            : SpecificCategoryItems.items?.length}
-                        </h4>
-                      </div>
-                      <div className="items_container">
-                        {SpecificCategoryItems?.items?.map((data, index) => {
-                          console.log(data);
-                          return (
-                            <div className="item" key={index}>
-                              <div className="image">
-                                <img src={data?.image?.url} alt="image" />
-                              </div>
-                              <div className="title">
-                                <h4>{data?.itemName}</h4>
-                              </div>
-                              <div className="price">
-                                <div className="old">
-                                  <p>Base Price</p>
-                                  {data?.offerPrice ? (
-                                    <small className="line">
-                                      ₹ {data?.price}
-                                    </small>
-                                  ) : (
-                                    <small className="active">
-                                      ₹ {data?.price}
-                                    </small>
-                                  )}
-                                </div>
-                                <div className="offer">
-                                  <p>Offer Price</p>
-                                  {data?.offerPrice ? (
-                                    <small className="active">
-                                      ₹ {data?.offerPrice}
-                                    </small>
-                                  ) : (
-                                    <small className="line">--</small>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="action">
-                                <button onClick={() => addToCart(data)}>
-                                  <GiBeachBag className="icon" />
-                                  Add to Bag
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="no-item">
-                        <small>No Items Found!</small>
-                      </div>
-                    </>
-                  )}
+            {Categories.length > 0 ? (
+              <div className="category_session">
+                <div className="category_title">
+                  <h4>Choose your Category</h4>
                 </div>
-              )}
-            </div>
+                <div className="slider">
+                  <Slider {...settings}>
+                    {Categories.map((cat, i) => (
+                      <div key={i} className="px-2 mx-auto">
+                        <div
+                          className="flex flex-col items-center rounded-md p-4 cursor-pointer list"
+                          onClick={() => handleCategoryOnClick(cat)}
+                        >
+                          <img
+                            src={cat.image?.url}
+                            alt={"image"}
+                            className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-12 max-sm:h-12"
+                          />
+                          <p className="text-white font-semibold">
+                            {cat.categoryName}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </Slider>
+                </div>
+              </div>
+            ) : (
+              ""
+            )}
+
+            {Items.length > 0 ? (
+              <div className="items_session">
+                <div className="item_title">
+                  <h4>Choose your Items</h4>
+                </div>
+
+                <div className="items_container">
+                  {Items.map((data, index) => {
+                    return (
+                      <div className="item" key={index}>
+                        <div className="image">
+                          <img src={data?.image?.url} alt="image" />
+                        </div>
+                        <div className="title">
+                          <h4>{data?.itemName}</h4>
+                        </div>
+                        <div className="price">
+                          <div className="old">
+                            <p>Base Price</p>
+                            {data?.offerPrice ? (
+                              <small className="line">₹ {data?.price}</small>
+                            ) : (
+                              <small className="active">₹ {data?.price}</small>
+                            )}
+                          </div>
+                          <div className="offer">
+                            <p>Offer Price</p>
+                            {data?.offerPrice ? (
+                              <small className="active">
+                                ₹ {data?.offerPrice}
+                              </small>
+                            ) : (
+                              <small className="line">--</small>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="action">
+                          <button onClick={() => addToCart(data)}>
+                            <GiBeachBag className="icon" />
+                            Add to Bag
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* //Items Container */}
+
+                {ItemsPopup && (
+                  <div className="specific_item_container" ref={popupRef}>
+                    <div className="back_btn">
+                      <button onClick={() => setItemPopup(false)}>
+                        <FaArrowLeft /> Back
+                      </button>
+                    </div>
+                    {SpecificCategoryItems.items.length > 0 ? (
+                      <>
+                        <div className="item_title">
+                          <h4>
+                            {SpecificCategoryItems?.categoryName} Items -{" "}
+                            {SpecificCategoryItems.items?.length < 10
+                              ? "0" + SpecificCategoryItems.items?.length
+                              : SpecificCategoryItems.items?.length}
+                          </h4>
+                        </div>
+                        <div className="items_container">
+                          {SpecificCategoryItems?.items?.map((data, index) => {
+                            console.log(data);
+                            return (
+                              <div className="item" key={index}>
+                                <div className="image">
+                                  <img src={data?.image?.url} alt="image" />
+                                </div>
+                                <div className="title">
+                                  <h4>{data?.itemName}</h4>
+                                </div>
+                                <div className="price">
+                                  <div className="old">
+                                    <p>Base Price</p>
+                                    {data?.offerPrice ? (
+                                      <small className="line">
+                                        ₹ {data?.price}
+                                      </small>
+                                    ) : (
+                                      <small className="active">
+                                        ₹ {data?.price}
+                                      </small>
+                                    )}
+                                  </div>
+                                  <div className="offer">
+                                    <p>Offer Price</p>
+                                    {data?.offerPrice ? (
+                                      <small className="active">
+                                        ₹ {data?.offerPrice}
+                                      </small>
+                                    ) : (
+                                      <small className="line">--</small>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="action">
+                                  <button onClick={() => addToCart(data)}>
+                                    <GiBeachBag className="icon" />
+                                    Add to Bag
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="no-item">
+                          <small>No Items Found!</small>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              ""
+            )}
+
             {/* Footer`` */}
             <div className="footer_session">
               <small>
