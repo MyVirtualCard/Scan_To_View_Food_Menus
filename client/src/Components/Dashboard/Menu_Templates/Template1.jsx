@@ -186,7 +186,7 @@ const Template1 = () => {
     },
   });
   const [hideMenu, setHideMenu] = useState(false);
-
+  const [hideFooter, setHideFooter] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
       const isBottom =
@@ -194,6 +194,7 @@ const Template1 = () => {
         document.documentElement.scrollHeight;
       const isTop = window.scrollY === 0;
       setHideMenu(isBottom || isTop); // hide menu at top or bottom
+       setHideFooter(isTop); // hide menu at top or bottom
       // setHideMenu(isBottom);
     };
     // Delay initial scroll check until DOM is ready
@@ -554,7 +555,7 @@ const Template1 = () => {
             )}
 
             {/* Footer`` */}
-            <div className="footer_session">
+            <div className={`footer_session ${hideFooter ? "hide" : "show"}`} >
               <small>
                 &copy; Copyright 2025 Zap-Dine. All Rights Reserved.
               </small>
@@ -562,7 +563,7 @@ const Template1 = () => {
           </div>
         ) : (
           <>
-            <div className="cart_container">
+            <div className='cart_container' >
               <div className="top_nav">
                 <div className="left">
                   {Shop?.logo?.url ? (
