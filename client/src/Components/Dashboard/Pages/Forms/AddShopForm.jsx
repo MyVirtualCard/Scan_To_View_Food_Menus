@@ -97,9 +97,57 @@ const AddShopForm = ({
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
+  // const handleFileChange = async (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
+
+  //   setUploading(true);
+
+  //   const formData = new FormData();
+  //   formData.append("file", file);
+  //   formData.append("upload_preset", "zap_dine"); // replace with your preset
+  //   formData.append("folder", "items"); // optional
+
+  //   try {
+  //     const res = await fetch(
+  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+  //       {
+  //         method: "POST",
+  //         body: formData,
+  //       }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (data.secure_url && data.public_id) {
+  //       setUploadedUrl(data.secure_url); // show preview
+
+  //       // ✅ set both in Formik
+  //       formik.setFieldValue("logo", {
+  //         url: data.secure_url,
+  //         public_id: data.public_id,
+  //       });
+  //     } else {
+  //       toast.error("Image upload failed");
+  //     }
+  //   } catch (err) {
+  //     toast.error("Upload failed");
+  //     console.error("Cloudinary error", err);
+  //   } finally {
+  //     setUploading(false);
+  //   }
+  // };
+  //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error("Image size should be under 2MB");
+      return;
+    }
 
     setUploading(true);
 
@@ -126,9 +174,10 @@ const AddShopForm = ({
         formik.setFieldValue("logo", {
           url: data.secure_url,
           public_id: data.public_id,
+          size: file.size, // 👈 Include this
         });
       } else {
-        toast.error("Image upload failed");
+        toast.error("Logo upload failed");
       }
     } catch (err) {
       toast.error("Upload failed");
@@ -206,6 +255,9 @@ const AddShopForm = ({
       logo: Yup.object({
         url: Yup.string().url().required("Logo is required"),
         public_id: Yup.string().required("Logo public_id is required"),
+        size: Yup.number()
+          .max(2 * 1024 * 1024, "Logo must be less than 2MB")
+          .required("Logo file size is required"),
       }),
     }),
     onSubmit: async (values) => {
@@ -329,7 +381,7 @@ const AddShopForm = ({
       swiggy: data?.swiggy || "",
 
       // Step 4
-      shopUsername: data?.shopName || "",
+      shopUsername: data?.shopUsername || "",
       acceptHomeDelivery: data?.acceptHomeDelivery || false,
       acceptTakeaway: data?.acceptTakeaway || false,
       logo: data?.logo || {
@@ -352,7 +404,7 @@ const AddShopForm = ({
       state: Yup.string().required("State is required!"),
       pincode: Yup.string().required("Pincode is required!"),
       phone: Yup.string()
-        .matches(/^\+91-\d{10}$/, "Phone must be in format +91-XXXXXXXXXX")
+        .min(10, "Phone must be in 10-digit1").max(10, "Invalid Phone Number!")
         .required("MobileNumber is required!"),
 
       shopUsername: Yup.string().required("Shop UserName is required!"),
@@ -532,8 +584,6 @@ const AddShopForm = ({
                       className="w-full border rounded p-2.5 border-gray-400 outline-0"
                     >
                       <option>INR (₹)</option>
-                      <option>USD ($)</option>
-                      <option>EUR (€)</option>
                     </select>
                     {formik.touched.currency && formik.errors.currency && (
                       <p className="text-red-500 text-sm mt-1 error">
@@ -550,7 +600,7 @@ const AddShopForm = ({
                       GST (In %) (Optional)
                     </label>
                     <input
-                      type="text"
+                      type="number"
                       name="gst"
                       placeholder=""
                       value={formik.values.gst}
@@ -674,7 +724,7 @@ const AddShopForm = ({
                       Pincode*
                     </label>
                     <input
-                      type="text"
+                      type="number"
                       name="pincode"
                       placeholder="Pincode"
                       value={formik.values.pincode}
@@ -696,13 +746,10 @@ const AddShopForm = ({
                       className="w-full border rounded p-2.5 border-gray-400 outline-0"
                     >
                       <option value="India">India</option>
-                      <option value="United States">United States</option>
-                      <option value="UK">UK</option>
-                      <option value="Australia">Australia</option>
                     </select>
 
                     <input
-                      type="text"
+                      type="tel"
                       name="phone"
                       placeholder="+91-XXXXXXXXXX"
                       value={formik.values.phone}
@@ -841,7 +888,8 @@ const AddShopForm = ({
                   <p className="text-gray-600 text-sm">
                     Shop URL:{" "}
                     <span className="text-blue-500">
-                      https://zapdine.com/{formik.values.shopUsername}
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {formik.values.shopUsername}
                     </span>
                   </p>
 
@@ -1453,7 +1501,8 @@ const AddShopForm = ({
                   <p className="text-gray-600 text-sm">
                     Shop URL:{" "}
                     <span className="text-blue-500">
-                      https://zapdine.com/{updateFormik.values.shopUsername}
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {updateFormik.values.shopUsername}
                     </span>
                   </p>
 

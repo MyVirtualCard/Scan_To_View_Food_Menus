@@ -128,9 +128,57 @@ const AddCategoryForm = ({
       }
     },
   });
+  // const handleFileChange = async (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
+
+  //   setUploading(true);
+
+  //   const formData = new FormData();
+  //   formData.append("file", file);
+  //   formData.append("upload_preset", "zap_dine"); // replace with your preset
+  //   formData.append("folder", "items"); // optional
+
+  //   try {
+  //     const res = await fetch(
+  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+  //       {
+  //         method: "POST",
+  //         body: formData,
+  //       }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (data.secure_url && data.public_id) {
+  //       setUploadedUrl(data.secure_url); // show preview
+
+  //       // ✅ set both in Formik
+  //       formik.setFieldValue("image", {
+  //         url: data.secure_url,
+  //         public_id: data.public_id,
+  //       });
+  //     } else {
+  //       toast.error("Image upload failed");
+  //     }
+  //   } catch (err) {
+  //     toast.error("Upload failed");
+  //     console.error("Cloudinary error", err);
+  //   } finally {
+  //     setUploading(false);
+  //   }
+  // };
+  //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error("Image size should be under 2MB");
+      return;
+    }
 
     setUploading(true);
 
@@ -180,6 +228,13 @@ const AddCategoryForm = ({
     formData.append("folder", "items"); // Optional: upload to specific folder
 
     try {
+      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+      const maxSize = 2 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast.error("Image size should be under 2MB");
+        return;
+      }
+
       setUploading(true);
       const response = await axios.post(
         `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
@@ -634,14 +689,17 @@ const AddCategoryForm = ({
               </div>
               <div className="form_group ">
                 <label className="flex gap-1.5">
-                <input
-  type="checkbox"
-  name="showCategory"
-  checked={Updateformik.values.showCategory}
-  onChange={(e) =>
-    Updateformik.setFieldValue("showCategory", e.target.checked)
-  }
-/>
+                  <input
+                    type="checkbox"
+                    name="showCategory"
+                    checked={Updateformik.values.showCategory}
+                    onChange={(e) =>
+                      Updateformik.setFieldValue(
+                        "showCategory",
+                        e.target.checked
+                      )
+                    }
+                  />
                   Show Category to Customers
                 </label>
               </div>

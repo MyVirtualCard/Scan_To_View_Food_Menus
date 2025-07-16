@@ -124,6 +124,7 @@ $primary-text-color: #3f3f3f;
         justify-content: center;
         margin: auto;
         width: 30%;
+        height: 100%;
 
         .logo {
                 width: 100% !important;
@@ -155,7 +156,7 @@ $primary-text-color: #3f3f3f;
 width: 70%;
 height: 100%;
         h5 {
-          font-size: 1rem;
+          font-size: 0.8rem !important;
           font-weight: 600;
           letter-spacing: 1px;
           width: 100%;
@@ -166,6 +167,7 @@ height: 100%;
         }
         small {
           color: rgb(80, 77, 64);
+ font-size: 0.7rem;
         }
 
         .place {

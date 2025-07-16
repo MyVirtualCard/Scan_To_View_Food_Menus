@@ -4,7 +4,7 @@ import { AppContext } from "../../../../../Context/Global_Context";
 import { LuBadgeMinus, LuBadgePlus } from "react-icons/lu";
 import "./CartDrawer.scss";
 import OrderFrom from "./OrderFrom";
-const CartDrawer = ({ Shop }) => {
+const CartDrawer = ({ Shop,showModal, setshowModal }) => {
   const {
     cart,
     setCart,
@@ -15,7 +15,7 @@ const CartDrawer = ({ Shop }) => {
     offerAmount,
   } = useContext(AppContext);
 
-  let [showModal, setshowModal] = useState(false);
+
   const GST_RATE = Number(Shop?.gst || 0); // 5% GST
   const handleQuantityChange = (itemName, action) => {
     const updatedItems = cart.map((item) => {

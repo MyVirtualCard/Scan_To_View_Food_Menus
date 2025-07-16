@@ -54,9 +54,58 @@ const AddItemForm = ({
     HandleFetchItem();
   }, []);
 
+  // const handleFileChange = async (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
+
+  //   setUploading(true);
+
+  //   const formData = new FormData();
+  //   formData.append("file", file);
+  //   formData.append("upload_preset", "zap_dine"); // replace with your preset
+  //   formData.append("folder", "items"); // optional
+
+  //   try {
+  //     const res = await fetch(
+  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+  //       {
+  //         method: "POST",
+  //         body: formData,
+  //       }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (data.secure_url && data.public_id) {
+  //       setUploadedUrl(data.secure_url); // show preview
+
+  //       // ✅ set both in Formik
+  //       formik.setFieldValue("image", {
+  //         url: data.secure_url,
+  //         public_id: data.public_id,
+  //       });
+  //     } else {
+  //       toast.error("Image upload failed");
+  //     }
+  //   } catch (err) {
+  //     toast.error("Upload failed");
+  //     console.error("Cloudinary error", err);
+  //   } finally {
+  //     setUploading(false);
+  //   }
+  // };
+
+  //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error("Image size should be under 2MB");
+      return;
+    }
 
     setUploading(true);
 
@@ -120,12 +169,12 @@ const AddItemForm = ({
       }),
     }),
     onSubmit: async (values, { resetForm }) => {
-         const toastId = toast.loading("Creating...");
+      const toastId = toast.loading("Creating...");
       try {
         const res = await axios.post(`${backendUrl}/api/item`, values, {
           withCredentials: true,
         });
-        toast.dismiss(toastId)
+        toast.dismiss(toastId);
         toast.success(res.data.message);
         resetForm();
         setReload((prev) => !prev); // toggle to re-fetch
@@ -137,7 +186,7 @@ const AddItemForm = ({
 
         onSuccess && onSuccess(); // Optional callback
       } catch (error) {
-           toast.dismiss(toastId)
+        toast.dismiss(toastId);
         toast.error(
           error?.response?.data?.message || "Error creating category"
         );
@@ -156,6 +205,12 @@ const AddItemForm = ({
     formData.append("folder", "items"); // Optional: upload to specific folder
 
     try {
+      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+      const maxSize = 2 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast.error("Image size should be under 2MB");
+        return;
+      }
       setUploading(true);
       const response = await axios.post(
         `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
@@ -176,6 +231,7 @@ const AddItemForm = ({
       setUploading(false);
     }
   };
+
   const Updateformik = useFormik({
     initialValues: {
       itemName: data?.itemName || "",
@@ -203,7 +259,7 @@ const AddItemForm = ({
     }),
 
     onSubmit: async (values, { resetForm }) => {
-       const toastId = toast.loading("Updating...");
+      const toastId = toast.loading("Updating...");
       try {
         const payload = {
           ...values,
@@ -217,7 +273,7 @@ const AddItemForm = ({
             withCredentials: true,
           }
         );
-toast.dismiss(toastId)
+        toast.dismiss(toastId);
         toast.success(res.data.message || "Item updated successfully!");
         setSelectedCategory(res.data?.data);
         resetForm();
@@ -230,7 +286,7 @@ toast.dismiss(toastId)
 
         onSuccess && onSuccess(); // callback (optional)
       } catch (error) {
-        toast.dismiss(toastId)
+        toast.dismiss(toastId);
         toast.error(error?.response?.data?.message || "Error updating item");
       }
     },
@@ -238,7 +294,6 @@ toast.dismiss(toastId)
 
   return (
     <>
-  
       {ItemFormToggle && (
         <>
           <form
@@ -373,7 +428,7 @@ toast.dismiss(toastId)
                 </label>
               )}
             </div> */}
-             <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+            <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
               {uploading ? (
                 <div className="text-blue-500 font-medium">
                   Uploading Image...
@@ -392,15 +447,17 @@ toast.dismiss(toastId)
                       className="hidden"
                     />
                   </label>
-                
-                    <>
-                      <img
-                        src={formik.values?.image?.url || 'https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg'}
-                        alt="image"
-                        className="w-50 h-32 object-cover rounded shadow"
-                      />
-                    </>
-                
+
+                  <>
+                    <img
+                      src={
+                        formik.values?.image?.url ||
+                        "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                      }
+                      alt="image"
+                      className="w-50 h-32 object-cover rounded shadow"
+                    />
+                  </>
                 </div>
               )}
             </div>

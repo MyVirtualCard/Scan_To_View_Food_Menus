@@ -79,8 +79,6 @@ export const createShop = async (req, res) => {
       takeawayFee,
       logo,
     });
-
-    console.log(logo);
     await newShop.save();
     res.status(201).json({
       success: true,
