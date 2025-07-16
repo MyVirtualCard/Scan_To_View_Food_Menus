@@ -9,7 +9,7 @@ $primary_text_color: #fff;
 .Template1_container {
   width: 100vw;
   height: 100vh;
-    min-height: 100vh;
+  min-height: 100vh;
   background-color: $parent_container_back_color;
   margin: auto;
   display: flex;
@@ -144,7 +144,6 @@ $primary_text_color: #fff;
       //   margin: 0.5rem auto;
       position: relative;
       z-index: 1;
-  
 
       .banner {
         width: 100%;
@@ -214,7 +213,7 @@ $primary_text_color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-overflow: hidden;
+      overflow: hidden;
       .qty,
       .saved,
       .sub,
@@ -266,7 +265,7 @@ overflow: hidden;
       }
     }
     //sticky footer price
-        .checkout {
+    .checkout {
       width: 100%;
       height: 8vh;
 
@@ -279,14 +278,14 @@ overflow: hidden;
       margin: 1rem auto;
 
       background-color: #f3ffad;
-      top:92vh ;
+      top: 92vh;
       position: sticky;
       z-index: 10;
       padding: 0px 2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-overflow: hidden;
+      overflow: hidden;
       .total {
         display: flex;
         align-items: center;
@@ -294,7 +293,6 @@ overflow: hidden;
         gap: 0px;
         width: 50%;
         height: 100%;
-
 
         small {
           font-size: 0.9rem;
@@ -328,15 +326,15 @@ overflow: hidden;
           gap: 5px;
         }
       }
-      .order{
-  display: flex;
+      .order {
+        display: flex;
         align-items: center;
         justify-content: flex-end;
         gap: 0px;
         width: 50%;
         height: 100%;
 
-        button{
+        button {
           padding: 0.4rem 1rem;
           display: flex;
           align-items: center;
@@ -354,11 +352,11 @@ overflow: hidden;
       }
     }
     .hide {
-  display:none !important;
-}
-// .show{
-//   display: block;
-// }
+      display: none !important;
+    }
+    // .show{
+    //   display: block;
+    // }
 
     //Category
     .category_session {
@@ -409,11 +407,18 @@ overflow: hidden;
         width: 80%;
 
         .list {
+          // @media screen and (max-width: 776px) {
+          //   width: 100px;
+          //   height: 100px;
+          //   object-fit: cover;
+          //   object-position: top;
+          //   border-radius: 50%;
+          // }
           p {
             font-size: 1rem;
             text-align: center;
             @media screen and (max-width: 776px) {
-              font-size: 0.9rem;
+              font-size: 0.8rem;
               text-align: center;
             }
           }
@@ -462,6 +467,7 @@ overflow: hidden;
       justify-content: center;
       margin: auto;
       padding-bottom: 4rem;
+      overflow: hidden;
 
       .item_title {
         width: 100%;
@@ -731,7 +737,7 @@ overflow: hidden;
           }
         }
       }
-      .items_container {
+     .items_container {
         width: 100%;
         height: auto;
         margin: 2rem auto;
@@ -877,7 +883,7 @@ overflow: hidden;
         }
         @media screen and (max-width: 776px) {
           // grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: 1fr ;
           gap: 1rem 0.5rem;
 
           .item {
