@@ -206,7 +206,12 @@ const Template1 = () => {
   }, []);
   return (
     <>
-      <div className="Template1_container">
+    {loading ? 
+       <div className="flex items-center justify-center h-screen">
+        <span className="text-lg font-semibold">Loading...</span>
+      </div>
+    :
+         <div className="Template1_container">
         {!OpenCart ? (
           <div className="menu_box">
             <div className="top_nav">
@@ -610,6 +615,8 @@ const Template1 = () => {
           </>
         )}
       </div>
+    }
+ 
     </>
   );
 };
