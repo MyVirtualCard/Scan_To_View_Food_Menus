@@ -1,0 +1,25 @@
+.template_loader{
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+
+
+    .loader_anime{
+          display: flex;
+          flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    margin: auto;
+
+
+    small{
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+   
+    }
+}

@@ -10,6 +10,7 @@ import { FaArrowLeft, FaArrowRight, FaL, FaWhatsapp } from "react-icons/fa6";
 import CartDrawer from "./Cart/CartDrawer";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import TemplateLoader from "./Loader/TemplateLoader";
 const Template1 = () => {
   let {
     backendUrl,
@@ -207,9 +208,11 @@ const Template1 = () => {
   return (
     <>
     {loading ? 
-       <div className="flex items-center justify-center h-screen">
-        <span className="text-lg font-semibold">Loading...</span>
-      </div>
+<div className="loader ">
+        <TemplateLoader/>
+</div>
+
+      
     :
          <div className="Template1_container">
         {!OpenCart ? (
@@ -306,10 +309,11 @@ const Template1 = () => {
               </div>
 
               <div className="order">
-                <button onClick={() => setshowModal(true)}>
+                {grandTotal > 0 &&    <button onClick={() => setshowModal(true)}>
                   <FaWhatsapp />
                   Order Now
-                </button>
+                </button>}
+             
               </div>
             </div>
             {/* //Order FormData */}

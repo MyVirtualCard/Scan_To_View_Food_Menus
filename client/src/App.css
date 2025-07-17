@@ -22,8 +22,12 @@ body{
    height: 100vh;
    /* overflow: scroll; */
 
-}
 
+
+}
+    body::-webkit-scrollbar {
+    display: none;
+  }
 button{
   cursor: pointer;
 }
