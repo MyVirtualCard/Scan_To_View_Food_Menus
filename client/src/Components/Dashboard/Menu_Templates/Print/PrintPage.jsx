@@ -1,27 +1,20 @@
 import { useRef } from "react";
-import ReactToPrint from "react-to-print";
+import { useReactToPrint } from 'react-to-print';
 import Bill from "../Bill";
 
 const PrintPage = ({ Shop }) => {
   const componentRef = useRef();
 
+  const handlePrint = useReactToPrint({
+    content: () => componentRef.current,
+  });
   return (
     <div>
-      {/* Print Trigger Button */}
-      <ReactToPrint
-        trigger={() => <button>Print</button>}
-        content={() => componentRef.current}
-      />
-
       {/* Bill to be printed */}
       <div
-        style={{
-          visibility: "hidden",
-          height: 0,
-          overflow: "hidden",
-          position: "absolute",
-        }}
+   
       >
+         <button onClick={handlePrint}>🖨️ Print</button>
         <Bill ref={componentRef} Shop={Shop} />
       </div>
     </div>

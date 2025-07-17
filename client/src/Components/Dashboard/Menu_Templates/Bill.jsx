@@ -1,12 +1,12 @@
 // components/Bill.js
-import React, { useContext, useRef,forwardRef  } from "react";
+import React, { useContext, useRef, forwardRef,useMemo } from "react";
 import "./styles/Bill.scss";
 import { AppContext } from "../../../../Context/Global_Context";
 import html2pdf from "html2pdf.js";
 import { FcPrint } from "react-icons/fc";
 import { GiSave } from "react-icons/gi";
 import ReactToPrint from "react-to-print";
-const Bill = forwardRef(({ Shop }, ref)=>{
+const Bill = forwardRef(({ Shop, setshowBillModal, ShowBillModal }, ref) => {
   let {
     backendUrl,
     addToCart,
@@ -21,6 +21,8 @@ const Bill = forwardRef(({ Shop }, ref)=>{
 
   // Generate a unique bill number using timestamp and random digits
   const billNumber = `BILL  NO -${Math.floor(0 + Math.random() * 100)}`;
+   const billNo = useMemo(() => {
+    return `BILL  NO -${Math.floor(0 + Math.random() * 100)}`}, []);
 
   // Format current date and time
   const currentDateTime = new Date().toLocaleString("en-IN", {
@@ -146,10 +148,139 @@ const Bill = forwardRef(({ Shop }, ref)=>{
     window.scrollTo(0, 0); // Optional: avoids rendering clipped elements
     html2pdf().set(opt).from(element).save();
   };
+ const printRef = useRef();
+
+ //Print
+const handlePrint = () => {
+  const content = document.getElementById("print-section").innerHTML;
+
+  const printWindow = window.open('', '', 'width=700,height=700');
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>POS Receipt</title>
+        <style>
+          * {
+            box-sizing: border-box;
+          }
+
+          body {
+            font-family: "Courier New", Courier, monospace;
+            margin: 0;
+            padding: 0;
+            font-size: 13px;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+          }
+
+          .bill_box {
+            width: 520px;
+            background: #fff;
+            padding: 10px;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+          }
+
+          .shop_name {
+            text-align: center;
+            font-weight: bold;
+          }
+
+          .shop_name h4 {
+            margin: 0;
+            font-size: 16px;
+            text-transform: uppercase;
+          }
+
+          .shop_name p {
+            margin: 0;
+            font-size: 12px;
+          }
+
+          .title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 4px;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 4px;
+          }
+
+          .date {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-top: 4px;
+          }
+
+          .items_table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 6px;
+          }
+
+          .items_table th,
+          .items_table td {
+            padding: 5px 3px;
+            text-align: center;
+            white-space: nowrap;
+          }
+
+          .items_table thead th {
+            border-bottom: 1px solid #000;
+          }
+
+          .items_table tbody tr:last-child td {
+            border-bottom: 1px solid #000;
+          }
+
+          .summary {
+            margin-top: 6px;
+            font-size: 13px;
+          }
+
+          .summary div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+          }
+
+          .total {
+            font-weight: bold;
+            font-size: 14px;
+          }
+
+          .footer {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 10px;
+            border-top: 1px dashed #000;
+            padding-top: 6px;
+          }
+
+          @media print {
+            button {
+              display: none !important;
+            }
+          }
+        </style>
+      </head>
+      <body onload="window.print(); window.close();">
+        ${content}
+
+  `);
+  printWindow.document.close();
+};
+
+
 
   const handlePrintAndSend = async () => {
     // 1. Trigger print
-    handleDownload();
+
 
     // 2. Send order to backend (for shop owner)
     try {
@@ -163,6 +294,8 @@ const Bill = forwardRef(({ Shop }, ref)=>{
 
       const result = await response.json();
       if (result.success) {
+        handlePrint();
+        setshowBillModal(false);
         console.log("Order sent to shop owner");
       } else {
         console.error("Failed to send order");
@@ -174,7 +307,7 @@ const Bill = forwardRef(({ Shop }, ref)=>{
 
   return (
     <>
-      <div className="bill_receipt_container" ref={ref}>
+      <div className="bill_receipt_container">
         <div
           className="bill_box relative"
           style={{
@@ -185,7 +318,7 @@ const Bill = forwardRef(({ Shop }, ref)=>{
             lineHeight: "1.5",
           }}
           id="print-section"
-         
+          ref={printRef}
         >
           <div className="shop_name">
             <h4>{Shop?.shopName || ""}</h4>
@@ -195,7 +328,7 @@ const Bill = forwardRef(({ Shop }, ref)=>{
           <div className="title">CASH/BILL</div>
           <div className="date">
             <div className="left">
-              <p>{billNumber}</p>
+              <p>{billNo}</p>
             </div>
             <div className="right">
               <p>{currentDateTime.split(",")[0]}</p>
@@ -258,17 +391,17 @@ const Bill = forwardRef(({ Shop }, ref)=>{
                 <span>₹{totalAmount}</span>
               </div>
 
-              {/* <div className="flex justify-between">
-                <span>Taxable:</span>
-                <span>750.00</span>
-              </div> */}
-              <div className="flex justify-between">
-                <span>CGST:</span>
+              <div className="flex justify-between border-b border-dotted border-gray-400">
+                <span>GST({Shop?.gst}%):</span>
                 <span>₹{Math.floor(gstAmount)}</span>
               </div>
               <div className="flex justify-between">
+                <span>CGST:</span>
+                <span>₹{Math.floor(gstAmount)/2}</span>
+              </div>
+              <div className="flex justify-between">
                 <span>SGST:</span>
-                <span>₹{Math.floor(gstAmount)}</span>
+                <span>₹{Math.floor(gstAmount)/2}</span>
               </div>
               <div className="flex justify-between font-semibold mt-1 border-t border-dotted border-black pt-1">
                 <span>Total Due:</span>

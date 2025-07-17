@@ -16,7 +16,7 @@ import { BiSolidCategoryAlt } from "react-icons/bi";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import Lottie from "lottie-react";
 import shopAnime from "../../../assets/Lottie_Animation/shop.json";
-const Shop = () => {
+const Shop_Content = () => {
   let {
     backendUrl,
     shop,
@@ -331,4 +331,4 @@ const Shop = () => {
   );
 };
 
-export default Shop;
+export default Shop_Content;

@@ -6,7 +6,7 @@ import LandingPage from "./Components/LandingPage/LandingPage";
 import Register from "./Components/Authentication/Register";
 import Client_Dashboard from "./Components/Dashboard/Client_Dashboard";
 import Dashboard from "./Components/Dashboard/Pages/Dashboard";
-import Shop from "./Components/Dashboard/Pages/Shop";
+
 import { useContext } from "react";
 import { AppContext } from "../Context/Global_Context";
 import { Toaster } from "react-hot-toast";
@@ -19,9 +19,10 @@ import Template1 from "./Components/Dashboard/Menu_Templates/Template1.jsx";
 import Template2 from "./Components/Dashboard/Menu_Templates/Template2.jsx";
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
-
+import PrintPage from "./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx";
+import Shop_Content from "./Components/Dashboard/Pages/Shop";
 const App = () => {
-  let{shop}=useContext(AppContext);
+  let{Shop}=useContext(AppContext);
   return (
     <>
       <Toaster
@@ -91,7 +92,7 @@ const App = () => {
             path="My-Shop"
             element={
               <ProtectedRoute>
-                <Shop />
+                <Shop_Content/>
               </ProtectedRoute>
             }
           />
@@ -113,7 +114,10 @@ const App = () => {
             }
           />
         </Route>
-        <Route path={`/:shopUsername`} element={<Template2 />} />
+
+        <Route path={`/:shopUsername`} element={<Template2 />}>
+        <Route path="bill" element={<PrintPage Shop={Shop} />} />
+        </Route>
       </Routes>
     </>
   );

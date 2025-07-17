@@ -286,7 +286,7 @@ $primary_text_color: #fff;
       top: 92vh;
       position: sticky;
       z-index: 10;
-      padding: 0px 2rem;
+      padding: 0px 1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -300,8 +300,8 @@ $primary_text_color: #fff;
         height: 100%;
 
         small {
-          font-size: 0.9rem;
-          font-weight: 600;
+          font-size: 1rem;
+          font-weight: 700;
           color: rgb(61, 61, 61);
 
           @media screen and (max-width: 776px) {
@@ -310,7 +310,7 @@ $primary_text_color: #fff;
         }
         p {
           font-size: 1rem;
-          font-weight: 600;
+          font-weight: 700;
           padding: 0.2rem 0.5rem;
           border-radius: 5px;
           display: flex;

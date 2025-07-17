@@ -1,5 +1,6 @@
 .bill_receipt_container {
   width: 100vw;
+  max-width: 1024px;
   height: 100vh;
   background-color: rgb(255, 246, 243);
   display: flex;
@@ -11,6 +12,7 @@
 
   .bill_box {
     width: 300px;
+    max-width:300px;
     height: 500px;
     background-color: #fff;
     display: flex;
@@ -83,3 +85,34 @@ gap: 5px;
 
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #print-section,
+  #print-section * {
+    visibility: visible;
+  }
+
+  #print-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: auto;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 20mm;
+  }
+}
+
+
