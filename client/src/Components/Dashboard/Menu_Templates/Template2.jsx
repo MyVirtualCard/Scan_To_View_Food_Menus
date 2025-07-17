@@ -1,0 +1,657 @@
+import React, { useState, useRef } from "react";
+import "./styles/Template2.scss";
+import { GiBeachBag } from "react-icons/gi";
+import Slider from "react-slick";
+import { useEffect } from "react";
+import axios from "axios";
+import { useContext } from "react";
+import { AppContext } from "../../../../Context/Global_Context";
+import { FaArrowLeft, FaArrowRight, FaL, FaWhatsapp } from "react-icons/fa6";
+import CartDrawer from "./Cart/CartDrawer";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import TemplateLoader from "./Loader/TemplateLoader";
+import PrintPage from "./Print/PrintPage";
+const Template2 = () => {
+  let {
+    backendUrl,
+    addToCart,
+    totalItems,
+    offerAmount,
+    totalAmount,
+    cart,
+    setCart,
+  } = useContext(AppContext);
+  const [loading, setLoading] = useState(true); // loader state
+  let [Categories, setCategories] = useState([]);
+  let [Items, setItems] = useState([]);
+  let [Shop, setShop] = useState([]);
+
+  let [SpecificCategoryItems, setSpecificCategoryItems] = useState([]);
+  let [ItemsPopup, setItemPopup] = useState(false);
+
+  //Cart
+  let [OpenCart, setOpenCart] = useState(false);
+  let [showModal, setshowModal] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const pathname = window.location.pathname.split("/")[1];
+        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+
+        console.log(res.data?.categories);
+        setItems(res.data.allItems);
+        setShop(res.data.shop);
+        setCategories(res.data?.categories);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      } finally {
+        setLoading(false); // stop loader after fetch (success or fail)
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const NextArrow = (props) => {
+    const { onClick } = props;
+    return (
+      <div
+        className="absolute -right-20 top-1/2 w-10 h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        onClick={onClick}
+      >
+        <FaArrowRight className="text-xl text-gray-700 font-bold" />
+      </div>
+    );
+  };
+
+  const PrevArrow = (props) => {
+    const { onClick } = props;
+    return (
+      <div
+        className="absolute -left-20 top-1/2 w-10 h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        onClick={onClick}
+      >
+        {/* <span className="text-xl text-black font-bold">{'<'}</span> */}
+        <FaArrowLeft className="text-xl text-gray-700 font-bold" />
+      </div>
+    );
+  };
+
+  const settings = {
+    infinite: true,
+    slidesToShow: Categories?.length <= 4 ? Categories?.length : 5,
+    slidesToScroll: 1,
+    autoplay: false,
+    prevArrow: <PrevArrow />,
+    nextArrow: <NextArrow />,
+
+    responsive: [
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 4,
+          infinite: false, // ❌ disables loop
+        },
+      },
+      {
+        breakpoint: 776,
+        settings: {
+          slidesToShow: 4,
+          // infinite: false, // ❌ disables loop
+        },
+      },
+    ],
+  };
+
+  let handleCategoryOnClick = (data) => {
+    setItemPopup(true);
+    setSpecificCategoryItems(data);
+  };
+  const popupRef = useRef(null);
+
+  useEffect(() => {
+    if (ItemsPopup && popupRef.current) {
+      popupRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [ItemsPopup]);
+  const GST_RATE = Number(Shop?.gst || 0); // 5% GST
+  const gstAmount = (GST_RATE / 100) * totalAmount;
+  const grandTotal = Math.floor(totalAmount + gstAmount);
+
+  const formik = useFormik({
+    initialValues: {
+      name: "",
+      whatsapp: "",
+      address: "",
+    },
+    validationSchema: Yup.object({
+      name: Yup.string().required("Name is required!"),
+      whatsapp: Yup.string()
+        .matches(/^\d{10}$/, "Enter a valid 10-digit number!")
+        .required("WhatsApp number is required!"),
+      address: Yup.string().required("Address is required!"),
+    }),
+    onSubmit: (values) => {
+      const orderDetails = cart
+        .map(
+          (item) =>
+            `🧆 ${item.itemName}\nQty: ${item.quantity}\nPrice: ₹${
+              item.offerPrice != null
+                ? item.offerPrice * item.quantity
+                : item.price * item.quantity
+            }\n`
+        )
+        .join("\n");
+      const message = `*🛒 New Order*
+  
+  👤*Name:* ${values.name}
+  📞*WhatsApp:* ${values.whatsapp}
+  🏠*Address:* ${values.address}
+  
+  🧾*Order Details:*
+  ${cart
+    .map(
+      (item) =>
+        `🍽️ ${item.itemName}\n Qty: ${item.quantity}    Price: ₹${
+          item.price * item.quantity
+        } | ${
+          item.offerPrice != null
+            ? `Offer Price: ₹ ${item.offerPrice * item.quantity}`
+            : ""
+        }`
+    )
+    .join("\n\n")}
+  
+  ----------------------------
+  🧮 *Price (${totalItems}-Item):* ₹${totalAmount + offerAmount}
+  💸 *Discount:* -₹${offerAmount}
+  🧮 *Subtotal:* ₹${totalAmount}
+  📊 *GST (${Shop?.gst}%):* ₹${Math.floor(gstAmount).toFixed(2)}
+  
+  🟩 *Grand Total: ₹${grandTotal.toFixed(0)}*`;
+
+      const encodedMessage = encodeURIComponent(message);
+      window.open(
+        `https://wa.me/+91${Shop?.phone}?text=${encodedMessage}`,
+        "_blank"
+      );
+      // ✅ Clear cart
+      setCart([]);
+
+      // ✅ Close modal
+      setshowModal(false);
+
+      // ✅ Reset form
+      formik.resetForm();
+    },
+  });
+  const [hideMenu, setHideMenu] = useState(false);
+  const [hideFooter, setHideFooter] = useState(false);
+  useEffect(() => {
+    const handleScroll = () => {
+      const isBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight;
+      const isTop = window.scrollY === 0;
+      setHideMenu(isBottom || isTop); // hide menu at top or bottom
+      setHideFooter(isTop); // hide menu at top or bottom
+      // setHideMenu(isBottom);
+    };
+    // Delay initial scroll check until DOM is ready
+    setTimeout(() => {
+      handleScroll(); // run once on load
+    }, 100);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const order = {
+    items: [
+      { name: "Thatte Idli", price: 120 },
+      { name: "Medu Vada", price: 70 },
+      { name: "Onion Uthappam", price: 80 },
+      { name: "Upma", price: 40 },
+      { name: "Tea Cutting", price: 10 },
+    ],
+    total: 320,
+  };
+
+  const [showBillModal, setshowBillModal] = useState(false);
+  return (
+    <>
+      {loading ? (
+        <div className="loader ">
+          <TemplateLoader />
+        </div>
+      ) : (
+        <div className="Template2_container">
+          {!OpenCart ? (
+            <>
+              <div className="menu_box">
+                <div className="top_nav">
+                  <div className="left">
+                    {Shop?.logo?.url ? (
+                      <img src={Shop?.logo?.url} />
+                    ) : (
+                      <img
+                        src="data:image/png;base64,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"
+                        alt=""
+                      />
+                    )}
+
+                    <div className="title">
+                      <h4>{Shop?.shopName}</h4>
+                      <small>
+                        {Shop?.type == "Both"
+                          ? "Both Veg & Non-Veg Hotel"
+                          : Shop?.type}
+                      </small>
+                    </div>
+                  </div>
+                  <div className="right">
+                    <div className="cart">
+                      <button
+                        className="cart_icon"
+                        onClick={() => setOpenCart(true)}
+                      >
+                        <GiBeachBag />
+                      </button>
+
+                      <div className="count">
+                        <small>{totalItems || 0}</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="banner_row">
+                  <div className="banner">
+                    <img
+                      src="
+           https://img.freepik.com/free-photo/pre-prepared-food-showcasing-ready-eat-delicious-meals-go_23-2151431655.jpg?t=st=1752578407~exp=1752582007~hmac=228bf33a985000646bd3ea9d2dc96a1013754cc551be9d337e88c967969db1c2&w=2000"
+                      alt="image"
+                    />
+
+                    {/* SVG Curve Bottom */}
+                    <div className="svg">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 1440 320"
+                      >
+                        <path
+                          fill-opacity="1"
+                          d="M0,0L21.8,5.3C43.6,11,87,21,131,58.7C174.5,96,218,160,262,192C305.5,224,349,224,393,213.3C436.4,203,480,181,524,170.7C567.3,160,611,160,655,154.7C698.2,149,742,139,785,149.3C829.1,160,873,192,916,202.7C960,213,1004,203,1047,181.3C1090.9,160,1135,128,1178,138.7C1221.8,149,1265,203,1309,213.3C1352.7,224,1396,192,1418,176L1440,160L1440,320L1418.2,320C1396.4,320,1353,320,1309,320C1265.5,320,1222,320,1178,320C1134.5,320,1091,320,1047,320C1003.6,320,960,320,916,320C872.7,320,829,320,785,320C741.8,320,698,320,655,320C610.9,320,567,320,524,320C480,320,436,320,393,320C349.1,320,305,320,262,320C218.2,320,175,320,131,320C87.3,320,44,320,22,320L0,320Z"
+                        ></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                {/* //Price Sticky nav */}
+                <div className="price_detail">
+                  <div className="qty">
+                    <small>Qty</small>
+                    <p>
+                      {totalItems > 1 && totalItems < 10
+                        ? "0" + totalItems
+                        : totalItems}
+                    </p>
+                  </div>
+                  <div className="saved">
+                    <small>You Saved</small>
+                    <p>₹ {offerAmount}</p>
+                  </div>
+                  <div className="sub">
+                    <small>Sub-Total</small>
+                    <p>₹ {totalAmount}</p>
+                  </div>
+                  <div className="sub">
+                    <small>GST ({Shop?.gst}%)</small>
+                    <p>₹ {Math.floor(gstAmount)}</p>
+                  </div>
+                  <div className="total">
+                    <small>Total</small>
+                    <p>₹ {grandTotal}</p>
+                  </div>
+                </div>
+                {/* //checkout sticky nav */}
+                <div className={`checkout ${hideMenu ? "hide" : "show"}`}>
+                  <div className="total">
+                    <small>Grand Total :</small>
+                    <p>₹ {grandTotal}</p>
+                  </div>
+
+                  <div className="order">
+                    {grandTotal > 0 && (
+                      <button>
+                 
+                        Order Now
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {/* //Order FormData */}
+
+                {showModal && (
+                  <div className="form">
+                    <div
+                      className="fixed inset-0 bg-gray-200 bg-opacity-40 flex flex-col justify-center items-center w-full align-middle content-center h-full z-50 min-sm:h-full gap-1.5 max-sm:justify-start p-3"
+                      style={{ backgroundColor: "#3a486e" }}
+                    >
+                      <div className="title text-2xl text-yellow-200">
+                        <h4>Place Your Order</h4>
+                      </div>
+                      <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
+                        <h3 className="text-lg font-bold mb-4">
+                          Enter Delivery Details
+                        </h3>
+
+                        <form
+                          onSubmit={formik.handleSubmit}
+                          className="space-y-4"
+                        >
+                          <div>
+                            <input
+                              name="name"
+                              placeholder="Your Name"
+                              className="w-full border px-3 py-2 rounded outline-none"
+                              value={formik.values.name}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.name && formik.errors.name && (
+                              <p className="text-red-500 text-sm">
+                                {formik.errors.name}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <input
+                              name="whatsapp"
+                              type="tel"
+                              placeholder="WhatsApp Number"
+                              className="w-full border px-3 py-2 rounded outline-none"
+                              value={formik.values.whatsapp}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.whatsapp &&
+                              formik.errors.whatsapp && (
+                                <p className="text-red-500 text-sm">
+                                  {formik.errors.whatsapp}
+                                </p>
+                              )}
+                          </div>
+
+                          <div>
+                            <textarea
+                              name="address"
+                              placeholder="Delivery Address"
+                              className="w-full border px-3 py-2 rounded outline-none"
+                              rows={3}
+                              value={formik.values.address}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.address &&
+                              formik.errors.address && (
+                                <p className="text-red-500 text-sm">
+                                  {formik.errors.address}
+                                </p>
+                              )}
+                          </div>
+
+                          <div className="flex justify-end gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setshowModal(false)}
+                              className="px-4 py-2 border rounded"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                            >
+                              Send Order
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {Categories.length > 0 ? (
+                  <div className="category_session">
+                    <div className="category_title">
+                      <h4>Choose your Category</h4>
+                    </div>
+                    <div className="slider">
+                      <Slider {...settings}>
+                        {Categories.map((cat, i) => (
+                          <div key={i} className="px-2 mx-auto">
+                            <div
+                              className="flex flex-col items-center rounded-md p-4 cursor-pointer list"
+                              onClick={() => handleCategoryOnClick(cat)}
+                            >
+                              <img
+                                src={cat.image?.url}
+                                alt={"image"}
+                                className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-12 max-sm:h-12"
+                              />
+                              <p className="text-white font-semibold">
+                                {cat.categoryName}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </Slider>
+                    </div>
+                  </div>
+                ) : (
+                  ""
+                )}
+
+                {Items.length > 0 ? (
+                  <div className="items_session">
+                    <div className="item_title">
+                      <h4>Choose your Items</h4>
+                    </div>
+
+                    <div className="items_container">
+                      {Items.map((data, index) => {
+                        return (
+                          <div className="item" key={index}>
+                            <div className="image">
+                              <img src={data?.image?.url} alt="image" />
+                            </div>
+                            <div className="title">
+                              <h4>{data?.itemName}</h4>
+                            </div>
+                            <div className="price">
+                              <div className="old">
+                                <p>Base Price</p>
+                                {data?.offerPrice ? (
+                                  <small className="line">
+                                    ₹ {data?.price}
+                                  </small>
+                                ) : (
+                                  <small className="active">
+                                    ₹ {data?.price}
+                                  </small>
+                                )}
+                              </div>
+                              <div className="offer">
+                                <p>Offer Price</p>
+                                {data?.offerPrice ? (
+                                  <small className="active">
+                                    ₹ {data?.offerPrice}
+                                  </small>
+                                ) : (
+                                  <small className="line">--</small>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="action">
+                              <button onClick={() => addToCart(data)}>
+                                <GiBeachBag className="icon" />
+                                Add to Bag
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* //Items Container */}
+
+                    {ItemsPopup && (
+                      <div className="specific_item_container" ref={popupRef}>
+                        <div className="back_btn">
+                          <button onClick={() => setItemPopup(false)}>
+                            <FaArrowLeft /> Back
+                          </button>
+                        </div>
+                        {SpecificCategoryItems.items.length > 0 ? (
+                          <>
+                            <div className="item_title">
+                              <h4>
+                                {SpecificCategoryItems?.categoryName} Items -{" "}
+                                {SpecificCategoryItems.items?.length < 10
+                                  ? "0" + SpecificCategoryItems.items?.length
+                                  : SpecificCategoryItems.items?.length}
+                              </h4>
+                            </div>
+                            <div className="items_container">
+                              {SpecificCategoryItems?.items?.map(
+                                (data, index) => {
+                                  console.log(data);
+                                  return (
+                                    <div className="item" key={index}>
+                                      <div className="image">
+                                        <img
+                                          src={data?.image?.url}
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="title">
+                                        <h4>{data?.itemName}</h4>
+                                      </div>
+                                      <div className="price">
+                                        <div className="old">
+                                          <p>Base Price</p>
+                                          {data?.offerPrice ? (
+                                            <small className="line">
+                                              ₹ {data?.price}
+                                            </small>
+                                          ) : (
+                                            <small className="active">
+                                              ₹ {data?.price}
+                                            </small>
+                                          )}
+                                        </div>
+                                        <div className="offer">
+                                          <p>Offer Price</p>
+                                          {data?.offerPrice ? (
+                                            <small className="active">
+                                              ₹ {data?.offerPrice}
+                                            </small>
+                                          ) : (
+                                            <small className="line">--</small>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <div className="action">
+                                        <button onClick={() => addToCart(data)}>
+                                          <GiBeachBag className="icon" />
+                                          Add to Bag
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="no-item">
+                              <small>No Items Found!</small>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  ""
+                )}
+
+                {/* Footer`` */}
+                {Categories.length > 0 && Items.length > 0 ? (
+                  <div
+                    className={`footer_session ${hideFooter ? "hide" : "show"}`}
+                  >
+                    <small>
+                      &copy; Copyright 2025 Zap-Dine. All Rights Reserved.
+                    </small>
+                  </div>
+                ) : (
+                  <div className="footer_session">
+                    <small>
+                      &copy; Copyright 2025 Zap-Dine. All Rights Reserved.
+                    </small>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="cart_container">
+                <div className="top_nav">
+                  <div className="left">
+                    {Shop?.logo?.url ? (
+                      <img
+                        src={Shop?.logo?.url}
+                        onClick={() => setOpenCart(false)}
+                        className="cursor-pointer"
+                      />
+                    ) : (
+                      <img
+                        src="data:image/png;base64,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"
+                        alt=""
+                        onClick={() => setOpenCart(false)}
+                        className="cursor-pointer"
+                      />
+                    )}
+
+                    <div className="title">
+                      <h4>{Shop?.shopName}</h4>
+                      <small>
+                        {Shop?.type == "Both"
+                          ? "Both Veg & Non-Veg Hotel"
+                          : Shop?.type}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div className="cart_component">
+                  <CartDrawer
+                    Shop={Shop}
+                    showModal={showModal}
+                    setshowModal={setshowModal}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default Template2;

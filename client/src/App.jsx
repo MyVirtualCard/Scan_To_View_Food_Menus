@@ -16,6 +16,7 @@ import EmailNote from "./Components/Authentication/EmailNote.jsx";
 import Category from "./Components/Dashboard/Pages/Category.jsx";
 import Items from "./Components/Dashboard/Pages/Items.jsx";
 import Template1 from "./Components/Dashboard/Menu_Templates/Template1.jsx";
+import Template2 from "./Components/Dashboard/Menu_Templates/Template2.jsx";
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
@@ -112,7 +113,7 @@ const App = () => {
             }
           />
         </Route>
-        <Route path={`/:shopUsername`} element={<Template1 />} />
+        <Route path={`/:shopUsername`} element={<Template2 />} />
       </Routes>
     </>
   );
