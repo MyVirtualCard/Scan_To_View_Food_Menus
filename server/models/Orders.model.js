@@ -9,9 +9,9 @@ const orderSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  items:{
-    type:Array,
-    required:true
+  items: {
+    type: Array,
+    required: true,
   },
   paymentType: {
     type: String,
@@ -31,6 +31,10 @@ const orderSchema = new mongoose.Schema({
     required: true,
   },
   tax: {
+    gst: {
+      type: Number,
+      default: 0,
+    },
     cgst: {
       type: Number,
       default: 0,
@@ -38,7 +42,7 @@ const orderSchema = new mongoose.Schema({
     sgst: {
       type: Number,
       default: 0,
-    }
+    },
   },
   totalAmount: {
     type: Number,
@@ -48,9 +52,13 @@ const orderSchema = new mongoose.Schema({
     type: String,
   },
   date: {
-    type: Date,
-    default: Date.now,
-  }
+    type: String,
+    default: '',
+  },
+  time: {
+    type: String,
+    default:'',
+  },
 });
 
 export default mongoose.model("Order", orderSchema);

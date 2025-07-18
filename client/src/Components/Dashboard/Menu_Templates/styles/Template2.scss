@@ -34,6 +34,7 @@ $primary_text_color: #fff;
 
     .top_nav {
       width:70%;
+       max-width: 1024px;
       height: 10vh;
       background-color: $nav_back_color;
       //   border-radius: 5px;
@@ -964,6 +965,7 @@ $primary_text_color: #fff;
           height: 60px;
           object-fit: cover;
           object-position: top;
+          border-radius: 50%;
         }
 
         .title {

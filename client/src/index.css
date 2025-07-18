@@ -1,18 +1,25 @@
 @import "tailwindcss";
 
-/* @media print {
-  body * {
-    visibility: hidden;
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+    background: white;
   }
 
-  .printable-bill, .printable-bill * {
-    visibility: visible;
+  .no-print {
+    display: none !important;
   }
 
-  .printable-bill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+  #print-section {
+    width: 300px !important;
+    margin: 0 auto !important;
+    padding: 0;
+    page-break-inside: avoid;
   }
-} */
+
+  @page {
+    size: A4 portrait;
+    margin: 20mm;
+  }
+}
