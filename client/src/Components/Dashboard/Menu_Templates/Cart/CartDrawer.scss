@@ -357,6 +357,95 @@ border: 1px dashed darkgray;
     }
   }
   }
+
+  //History
+    .history_container{
+    margin: 2rem 0px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    gap: 10px;
+
+
+    .history_title{
+      width: 100%;
+      display: block;
+
+      h4{
+        font-size: 1.1rem;
+        color: rgb(65, 65, 65);
+      }
+    }
+
+    .histories{
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+      gap:1rem 0.5rem;
+
+            .history_bill_box {
+    width: 300px;
+    max-width:300px;
+    height: auto;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 1rem 0.3rem;
+    font-size: 14px;
+    box-sizing: border-box;
+font-family: "Courier New", Courier, monospace;
+gap: 5px;
+border: 1px dashed darkgray;
+
+    .shop_name{
+        width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+        h4{
+        
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        p{
+            width: 100%;
+            text-align: center;
+
+        }
+    }
+    .title{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+    .date{
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .items_table{
+        width: 100%;
+
+        
+    }
+  }
+    }
+
+  }
   @media screen and (max-width: 776px) {
     width: 100%;
     padding: 0.5rem;

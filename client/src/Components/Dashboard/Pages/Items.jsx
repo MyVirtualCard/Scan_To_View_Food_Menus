@@ -62,7 +62,7 @@ const Items = () => {
     }
   };
   useEffect(() => {
-    FetchAllItems();
+    // FetchAllItems();
     fetchSpecificCategoryItems();
   }, [selectedCategory]);
 

@@ -15,6 +15,7 @@ import VerifyEmail from "./Components/Authentication/VerifyEmail.jsx";
 import EmailNote from "./Components/Authentication/EmailNote.jsx";
 import Category from "./Components/Dashboard/Pages/Category.jsx";
 import Items from "./Components/Dashboard/Pages/Items.jsx";
+import Orders from "./Components/Dashboard/Pages/Orders.jsx";
 import Template1 from "./Components/Dashboard/Menu_Templates/Template1.jsx";
 import Template2 from "./Components/Dashboard/Menu_Templates/Template2.jsx";
 import 'slick-carousel/slick/slick.css';
@@ -110,6 +111,14 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Items />
+              </ProtectedRoute>
+            }
+          />
+             <Route
+            path="My-Orders"
+            element={
+              <ProtectedRoute>
+                <Orders />
               </ProtectedRoute>
             }
           />

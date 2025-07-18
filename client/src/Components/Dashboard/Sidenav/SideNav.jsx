@@ -6,6 +6,7 @@ import { MdCategory, MdSpaceDashboard } from "react-icons/md";
 import { FaShop } from "react-icons/fa6";
 import { CgMenuBoxed } from "react-icons/cg";
 import { BsQrCodeScan } from "react-icons/bs";
+import { FcPrint } from "react-icons/fc";
 const SideNav = () => {
   const location = useLocation();
   return (
@@ -71,6 +72,17 @@ const SideNav = () => {
             <CgMenuBoxed />
           </div>
           Menu Items
+        </NavLink>
+              <NavLink
+          to={`/uadmin/My-Orders`}
+          className={` menu ${
+            location.pathname === "/uadmin/My-Orders" ? "activeMenu" : ""
+          }`}
+        >
+          <div className="icon">
+            <FcPrint />
+          </div>
+          My Orders
         </NavLink>
         <div className="menu">
           <div className="icon">

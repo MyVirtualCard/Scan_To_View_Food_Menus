@@ -139,7 +139,8 @@ $primary-text-color: #3f3f3f;
          border-radius: none !important;
             object-fit: cover;
             object-position: top;
-            border: 1px solid lightcyan;
+              border-bottom-left-radius: 5px;
+        border-top-left-radius: 5px;
           }
         }
       }
