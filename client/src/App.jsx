@@ -22,6 +22,7 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import PrintPage from "./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx";
 import Shop_Content from "./Components/Dashboard/Pages/Shop";
+import Template3 from "./Components/Dashboard/Menu_Templates/Template3.jsx";
 const App = () => {
   let{Shop}=useContext(AppContext);
   return (
@@ -124,7 +125,7 @@ const App = () => {
           />
         </Route>
 
-        <Route path={`/:shopUsername`} element={<Template2 />}>
+        <Route path={`/:shopUsername`} element={<Template3 />}>
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
         </Route>
       </Routes>

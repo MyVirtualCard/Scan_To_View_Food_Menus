@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
+import toast from "react-hot-toast";
 // Create context
 export const AppContext = createContext();
 
@@ -51,23 +52,57 @@ export const AppContextProvider = ({ children }) => {
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  const addToCart = (item) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i._id === item._id);
-      if (existing) {
-        return prev.map((i) =>
-          i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      } else {
-        return [...prev, { ...item, quantity: 1 }];
-      }
-    });
-  };
+  // const addToCart = (item) => {
+  //   setCart((prev) => {
+  //     const existing = prev.find((i) => i._id === item._id);
+  //     if (existing) {
+  //       return prev.map((i) =>
+  //         i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
+       
+  //       );
+        
+  //     } else {
+  //       return [...prev, { ...item, quantity: 1 }];
+  //     }
+  //   });
+  // };
+const addToCart = (item) => {
+  setCart((prev) => {
+    const existing = prev.find((i) => i._id === item._id);
+    if (existing) {
+      toast("Quantity increased", { icon: "🛒" }); // ✅ fallback if toast.info fails
+      return prev.map((i) =>
+        i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
+      );
+    } else {
+      toast.success(`${item.itemName} added to cart`, {
+        icon: "✅",
+      });
+      return [...prev, { ...item, quantity: 1 }];
+    }
+  });
+};
+const [addedItemId, setAddedItemId] = useState(null);
 
-  const removeFromCart = (id) => {
-    setCart((prev) => prev.filter((item) => item._id !== id));
-  };
-
+const handleAdd = (item) => {
+  addToCart(item); // from context
+  setAddedItemId(item._id);
+  setTimeout(() => setAddedItemId(null), 1000); // reset animation
+};
+  // const removeFromCart = (id) => {
+  //   setCart((prev) => prev.filter((item) => item._id !== id));
+  // };
+const removeFromCart = (id) => {
+  setCart((prev) => {
+    const removedItem = prev.find((item) => item._id === id);
+    if (removedItem) {
+      toast.success(`${removedItem.itemName} removed from cart`, {
+        icon: "🗑️",
+      });
+    }
+    return prev.filter((item) => item._id !== id);
+  });
+};
   const totalItems = cart.reduce((sum, i) => sum + i.quantity, 0);
   const totalAmount = cart.reduce(
     (sum, i) => sum + i.quantity * (i.offerPrice || i.price),
@@ -108,9 +143,12 @@ export const AppContextProvider = ({ children }) => {
     totalItems,
     totalAmount,
     offerAmount,
+    addedItemId, setAddedItemId,
+    handleAdd,
 
     // orders
-    orders,setOrders
+    orders,setOrders,
+
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

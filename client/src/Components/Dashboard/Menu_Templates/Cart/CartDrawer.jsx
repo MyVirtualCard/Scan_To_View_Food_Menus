@@ -8,6 +8,7 @@ import axios from "axios";
 import { useReactToPrint } from "react-to-print";
 import Receipt from "./Receipt";
 import html2pdf from "html2pdf.js"; // for optional PDF export
+import { PiCookingPotFill } from "react-icons/pi";
 import BluetoothReceiptPrinter from "./BluetoothReceiptPrinter";
 const CartDrawer = ({
   Shop,
@@ -127,136 +128,149 @@ const CartDrawer = ({
 
   return (
     <div className="w-full mx-auto cart_session">
-      <div className="title">
-        <h2 className="text-lg font-semibold">
-          🛒 {totalItems} Item{totalItems !== 1 ? "s" : ""} in your cart
-        </h2>
-      </div>
 
-      {cart.length === 0 ? (
-        <p className=" w-full flex align-middle items-center justify-center mt-5 text-red-400">
-          Your cart is empty!.
-        </p>
-      ) : (
-        <>
-          <div className="cart_items">
-            {cart.map((data, index) => {
-              return (
-                <div className="item" key={index}>
-                  <div className="image">
-                    {data.image?.url ? (
-                      <img src={data?.image?.url} alt="image" />
+
+{/* //New */}
+<div className="w-full max-w-xl mx-auto px-4">
+  <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+    🛒 {totalItems} Item{totalItems !== 1 ? "s" : ""} in your cart
+  </h2>
+
+  {cart.length === 0 ? (
+    <p className="text-center text-red-500 mt-10">Your cart is empty!</p>
+  ) : (
+    <>
+      <div className="space-y-6">
+        {cart.map((item, index) => {
+          const isOutOfStock = item.stock === 0;
+
+          return (
+            <div
+              key={index}
+              className="flex flex-col md:flex-row gap-4 border p-4 sm:p-4 rounded shadow-sm bg-white"
+            >
+              <div className="w-full md:w-1/4">
+                <img
+                  src={item.image?.url || "https://via.placeholder.com/150"}
+                  alt={item.itemName}
+                  className="w-full h-24 object-cover rounded"
+                />
+              </div>
+
+              <div className="w-full md:w-3/4 flex flex-col justify-between">
+                <div className="flex justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold">{item.itemName}</h3>
+                    <p className="text-sm text-gray-600">
+                      Seller: {item.shopUsername}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => removeFromCart(item._id)}
+                    className="text-red-500 hover:underline text-sm"
+                  >
+                    {window.innerWidth <= 776 ? <div className="text-3xl hover:no-underline">🗑</div> : "Remove"}
+                  </button>
+                </div>
+
+                <div className="mt-2 flex justify-between items-center">
+                  <div className="space-x-2">
+                    {item.offerPrice != null ? (
+                      <>
+                        <span className="line-through text-gray-400">
+                          ₹{item.price * item.quantity}
+                        </span>
+                        <span className="text-green-600 font-semibold">
+                          ₹{item.offerPrice * item.quantity}
+                        </span>
+                        <span className="text-sm text-red-500 font-medium">
+                          {Math.round(
+                            ((item.price - item.offerPrice) / item.price) * 100
+                          )}
+                          % Off
+                        </span>
+                      </>
                     ) : (
-                      <img
-                        src="https://img.freepik.com/premium-vector/grab-this-carefully-crafted-vector-pictures-trendy-style-easy-use-icon_142112-7315.jpg"
-                        alt="image"
-                      />
+                      <span className="font-semibold">
+                        ₹{item.price * item.quantity}
+                      </span>
                     )}
                   </div>
-                  <div className="content">
-                    <div className="title">
-                      <h4>{data?.itemName || ""}</h4>
-                      <p>
-                        <small>Seller : </small>
-                        {data?.shopUsername || ""}
-                      </p>
-                    </div>
-                    <div className="price_list">
-                      <div className="price">
-                        {data?.offerPrice == null ? (
-                          <p>₹ {data.price * data.quantity}</p>
-                        ) : (
-                          <p className="line">₹ {data.price * data.quantity}</p>
-                        )}
-                      </div>
-                      {data?.offerPrice != null && (
-                        <>
-                          <div className="offer">
-                            <p>₹ {data.offerPrice * data.quantity}</p>
-                          </div>
-                          <div className="discount">
-                            <p>
-                              {Math.round(
-                                ((data?.price - data?.offerPrice) /
-                                  data?.price) *
-                                  100
-                              )}
-                              % Off
-                            </p>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <div className="quantity">
-                    <div className="title">Qty</div>
-                    <div className="increase_qty">
-                      <div className="minus">
-                        <LuBadgeMinus
-                          onClick={() =>
-                            handleQuantityChange(data.itemName, "dec")
-                          }
-                        />
-                      </div>
-                      <div className="value">{data.quantity}</div>
-                      <div className="plus">
-                        <LuBadgePlus
-                          onClick={() =>
-                            handleQuantityChange(data.itemName, "inc")
-                          }
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {/* <div className="added_date">
-                  <div className="title">Added</div>
 
-                  <small>Tue Jul 22</small>
-                </div> */}
-                  <div className="action">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm">Qty</span>
                     <button
-                      className=" text-sm hover:underline"
-                      onClick={() => removeFromCart(data._id)}
+                      disabled={item.quantity <= 1}
+                      onClick={() => handleQuantityChange(item.itemName, "dec")}
+                      className="p-1 rounded-full border hover:bg-gray-100"
                     >
-                      {window.innerWidth <= 776 ? "X" : "Remove"}
+                      ➖
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button
+                      onClick={() => handleQuantityChange(item.itemName, "inc")}
+                      className="p-1 rounded-full border hover:bg-gray-100"
+                    >
+                      ➕
                     </button>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-          {/* Total Section */}
-          <div className="price_details">
-            <span className="font-semibold text-lg">
-              Price ({totalItems}-Item) <p>₹ {totalAmount + offerAmount}</p>
-            </span>
-            <span>
-              Discount <p>- ₹{offerAmount} </p>
-            </span>
-            <span className="font-semibold text-lg">
-              Sub-Total <p>₹ {totalAmount}</p>
-            </span>
-            <span></span>
-            <span>
-              GST {Shop.gst}%<p>₹{Math.floor(gstAmount)} </p>
-            </span>
-            <span>
-              Grand Total<p>₹{grandTotal} </p>
-            </span>
-            <button
-              className="bg-green-600 text-white px-5 py-2 rounded my-4 hover:bg-green-500"
-              onClick={() => {
-                setOpenCart(false);
-                handlePlaceOrder();
-                setshowBillModal(true);
-              }}
-            >
-              Place Order
-            </button>
-          </div>
-        </>
-      )}
 
+                {isOutOfStock && (
+                  <div className="text-red-600 text-sm mt-1">
+                    ❌ Out of Stock
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Total Section */}
+      <div className="mt-8 bg-[#2a6853] text-white p-6 rounded-lg shadow-md space-y-2">
+        <div className="flex justify-between text-lg font-semibold">
+          <span>Price ({totalItems}-Item)</span>
+          <span>₹{totalAmount + offerAmount}</span>
+        </div>
+        <div className="flex justify-between">
+          <span>Discount</span>
+          <span>- ₹{offerAmount}</span>
+        </div>
+        <div className="flex justify-between font-medium">
+          <span>Sub-Total</span>
+          <span>₹{totalAmount}</span>
+        </div>
+        <div className="flex justify-between">
+          <span>GST {Shop.gst}%</span>
+          <span>₹{Math.floor(gstAmount)}</span>
+        </div>
+        <div className="flex justify-between text-lg font-bold border-t border-white pt-2">
+          <span>Grand Total</span>
+          <span>₹{grandTotal}</span>
+        </div>
+
+        <button
+          disabled={cart.length === 0 || cart.some((i) => i.stock === 0)}
+          className="mt-4 w-full py-2 bg-white text-[#2a6853] font-semibold rounded hover:bg-[#ff6d4c] hover:text-[#fff] disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+          onClick={() => {
+            setOpenCart(false);
+            handlePlaceOrder();
+            setshowBillModal(true);
+          }}
+        >
+        <PiCookingPotFill/>  Place Order
+        </button>
+      </div>
+    </>
+  )}
+</div>
+
+
+
+
+{/* //Form */}
       {showModal && (
         <div className="form_container">
           <OrderFrom
