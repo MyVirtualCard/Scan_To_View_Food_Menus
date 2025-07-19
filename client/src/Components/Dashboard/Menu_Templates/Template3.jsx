@@ -109,7 +109,7 @@ const Template3 = () => {
       {
         breakpoint: 776,
         settings: {
-          slidesToShow: 4,
+          slidesToShow: 3,
           // infinite: false, // ❌ disables loop
         },
       },
@@ -476,7 +476,7 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
                               <img
                                 src={cat.image?.url}
                                 alt={"image"}
-                                className="w-20 h-20 object-cover rounded-2xl mb-2 max-sm:w-12 max-sm:h-12"
+                                className="w-20 h-20 object-cover rounded-2xl mb-2 max-sm:w-15 max-sm:h-15"
                               />
                               <p className="text-white font-normal ">
                                 {cat.categoryName}
