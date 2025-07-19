@@ -285,7 +285,7 @@ width: 70%;
     margin: 2rem 0px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
     width: 100%;
     height: auto;
@@ -293,6 +293,10 @@ width: 70%;
 
 
     .order_title{
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
 
       h4{
         font-size: 1.1rem;
@@ -385,6 +389,11 @@ border: 1px dashed darkgray;
       display: grid;
       grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
       gap:1rem 0.5rem;
+ 
+  margin: auto;
+  place-items: center;
+  align-items: start;
+
 
             .history_bill_box {
     width: 300px;

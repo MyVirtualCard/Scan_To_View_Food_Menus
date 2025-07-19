@@ -7,6 +7,8 @@ import OrderFrom from "./OrderFrom";
 import axios from "axios";
 import { useReactToPrint } from "react-to-print";
 import Receipt from "./Receipt";
+import html2pdf from "html2pdf.js"; // for optional PDF export
+import BluetoothReceiptPrinter from "./BluetoothReceiptPrinter";
 const CartDrawer = ({
   Shop,
   showModal,
@@ -14,6 +16,9 @@ const CartDrawer = ({
   RecentOrder,
   OrderHistory,
   setRecentOrder,
+  handlePlaceOrder,
+  setshowBillModal,
+      setOpenCart,
 }) => {
   const {
     cart,
@@ -24,6 +29,7 @@ const CartDrawer = ({
     totalPrice,
     offerAmount,
     backendUrl,
+
   } = useContext(AppContext);
 
   const GST_RATE = Number(Shop?.gst || 0); // 5% GST
@@ -55,31 +61,70 @@ const CartDrawer = ({
 
   const receiptRef = useRef(null);
 
- const handlePrint = useReactToPrint({
-  content: () => {
-    console.log("🧾 Printing this:", receiptRef.current);
-    return receiptRef.current;
-  },
-  onBeforeGetContent: () => {
-    setIsPrinting(true);
-    return Promise.resolve();
-  },
-  onAfterPrint: () => {
-    setIsPrinting(false);
-  },
-  onPrintError: (err) => {
-    console.error("❌ Print failed", err);
-    setIsPrinting(false);
-  },
-});
+  const handlePrint = () => {
+    const printWindow = window.open("", "_blank");
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Receipt</title>
+          <style>
+            @page {
+              size: 58mm auto;
+              margin: 0;
+            }
+            body {
+              font-family: Arial, sans-serif;
+              width: 58mm;
+              padding: 5px;
+              font-size: 12px;
+            }
+            .header {
+              text-align: center;
+              font-weight: bold;
+              margin-bottom: 10px;
+            }
+            .subheader {
+              text-align: center;
+              margin-bottom: 10px;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 10px;
+            }
+            th, td {
+              padding: 3px 0;
+            }
+            .right-align {
+              text-align: right;
+            }
+            .center-align {
+              text-align: center;
+            }
+            .divider {
+              border-top: 1px dashed #000;
+              margin: 10px 0;
+            }
+            .footer {
+              text-align: center;
+              margin-top: 15px;
+              font-size: 10px;
+            }
+          </style>
+        </head>
+        <body>
+          ${receiptRef.current.innerHTML}
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 500);
+  };
 
-  useEffect(() => {
-    if (receiptRef.current) {
-      console.log("✅ ReceiptRef is set:", receiptRef.current);
-    } else {
-      console.warn("❗ receiptRef.current is null");
-    }
-  }, [receiptRef.current]);
   return (
     <div className="w-full mx-auto cart_session">
       <div className="title">
@@ -200,7 +245,11 @@ const CartDrawer = ({
             </span>
             <button
               className="bg-green-600 text-white px-5 py-2 rounded my-4 hover:bg-green-500"
-              onClick={() => setshowModal(true)}
+              onClick={() => {
+                setOpenCart(false);
+                handlePlaceOrder();
+                setshowBillModal(true);
+              }}
             >
               Place Order
             </button>
@@ -230,33 +279,21 @@ const CartDrawer = ({
         </div>
 
         {RecentOrder?.items?.[0]?.length > 0 && (
-          <Receipt
-            ref={receiptRef}
-            Shop={Shop}
-            totalItems={totalItems}
-            RecentOrder={RecentOrder}
-            cart={cart}
-          />
+          <div style={{ display: "block" }}>
+            <Receipt
+              ref={receiptRef}
+              Shop={Shop}
+              totalItems={totalItems}
+              RecentOrder={RecentOrder}
+              cart={cart}
+            />
+          </div>
         )}
         {RecentOrder?.items?.[0]?.length > 0 ? (
           <>
             {/* Print Buttons */}
-            <div className="flex justify-center space-x-4 mt-8">
-              <button
-                onClick={() => {
-                  if (receiptRef.current) {
-                    handlePrint();
-                  } else {
-                    alert("Receipt not ready to print yet.");
-                  }
-                }}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-              >
-                {isPrinting ? "Printing..." : "Print Receipt"}
-              </button>
-              <button className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
-                Print Invoice
-              </button>
+            <div className="flex justify-center w-full items-center">
+              <BluetoothReceiptPrinter />
             </div>
           </>
         ) : (
@@ -269,7 +306,12 @@ const CartDrawer = ({
 
       <div className="history_container">
         <div className="history_title">
-          <h4>Order History</h4>
+          <h4>
+            Order History -{" "}
+            {OrderHistory.length < 10 && OrderHistory.length > 0
+              ? "0" + OrderHistory.length
+              : OrderHistory.length}
+          </h4>
         </div>
         {OrderHistory != null ? (
           <>

@@ -240,7 +240,6 @@ const Template2 = () => {
     setOrderHistory(OrderHistry);
   }, [localStorage.getItem("recentOrder")]);
 
-
   return (
     <>
       {loading ? (
@@ -291,7 +290,7 @@ const Template2 = () => {
                   <div className="banner">
                     <img
                       src="
-           https://img.freepik.com/free-photo/pre-prepared-food-showcasing-ready-eat-delicious-meals-go_23-2151431655.jpg?t=st=1752578407~exp=1752582007~hmac=228bf33a985000646bd3ea9d2dc96a1013754cc551be9d337e88c967969db1c2&w=2000"
+       https://img.freepik.com/premium-psd/indian-food-template_1018793-960.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740"
                       alt="image"
                     />
 
@@ -302,8 +301,8 @@ const Template2 = () => {
                         viewBox="0 0 1440 320"
                       >
                         <path
-                          fillOpacity="1"
-                          d="M0,0L21.8,5.3C43.6,11,87,21,131,58.7C174.5,96,218,160,262,192C305.5,224,349,224,393,213.3C436.4,203,480,181,524,170.7C567.3,160,611,160,655,154.7C698.2,149,742,139,785,149.3C829.1,160,873,192,916,202.7C960,213,1004,203,1047,181.3C1090.9,160,1135,128,1178,138.7C1221.8,149,1265,203,1309,213.3C1352.7,224,1396,192,1418,176L1440,160L1440,320L1418.2,320C1396.4,320,1353,320,1309,320C1265.5,320,1222,320,1178,320C1134.5,320,1091,320,1047,320C1003.6,320,960,320,916,320C872.7,320,829,320,785,320C741.8,320,698,320,655,320C610.9,320,567,320,524,320C480,320,436,320,393,320C349.1,320,305,320,262,320C218.2,320,175,320,131,320C87.3,320,44,320,22,320L0,320Z"
+                          fill-opacity="1"
+                          d="M0,32L60,74.7C120,117,240,203,360,229.3C480,256,600,224,720,186.7C840,149,960,107,1080,96C1200,85,1320,107,1380,117.3L1440,128L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"
                         ></path>
                       </svg>
                     </div>
@@ -319,25 +318,29 @@ const Template2 = () => {
                         : totalItems}
                     </p>
                   </div>
+                  <span>|</span>
                   <div className="saved">
                     <small>You Saved</small>
                     <p>₹ {offerAmount}</p>
                   </div>
+                  <span>|</span>
                   <div className="sub">
                     <small>Sub-Total</small>
                     <p>₹ {totalAmount}</p>
                   </div>
+                  <span>|</span>
                   <div className="sub">
                     <small>GST ({Shop?.gst}%)</small>
                     <p>₹ {Math.floor(gstAmount)}</p>
                   </div>
+                  <span>|</span>
                   <div className="total">
                     <small>Total</small>
                     <p>₹ {grandTotal}</p>
                   </div>
                 </div>
                 {/* //checkout sticky nav */}
-                <div className={`checkout ${hideMenu ? "hide" : "show"}`}>
+                <div className={`checkout ${hideMenu ? "hide" : ""}`}>
                   <div className="total">
                     <small>Grand Total :</small>
                     <p>₹ {grandTotal}</p>
@@ -686,6 +689,10 @@ const Template2 = () => {
                     RecentOrder={RecentOrder}
                     OrderHistory={OrderHistory}
                     setRecentOrder={setRecentOrder}
+                    handlePlaceOrder={handlePlaceOrder}
+                    setshowBillModal={setshowBillModal}
+                    setOpenCart={setOpenCart}
+                    
                   />
                 </div>
               </div>

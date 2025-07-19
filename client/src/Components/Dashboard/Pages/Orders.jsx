@@ -9,30 +9,17 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import AddItemForm from "./Forms/AddItemForm";
 const Orders = () => {
-  let { category, shop, setCategory, items, backendUrl, setItems } =
-    useContext(AppContext);
-
-    console.log(shop);
-
-    let[Orders,setOrders]=useState([])
-
-  let FetchRecentOrder = async () => {
-    let res = await axios.get(
-      `${backendUrl}/api/orders/allOrderShop/${shop[0]?.shopUsername}`
-    );
-
-    console.log(res.data.data)
-    // setRecentOrder(res.data.data);
-  };
-
-  useEffect(() => {
-    FetchRecentOrder();
-  }, []);
-
-
-
-
-
+  let {
+    category,
+    shop,
+    setCategory,
+    items,
+    backendUrl,
+    setItems,
+    cart,
+    orders,
+    setOrders,
+  } = useContext(AppContext);
 
   return (
     <>
@@ -90,24 +77,165 @@ const Orders = () => {
                     );
                   })}
                 </div>
-
-             
               </>
             ) : (
               ""
             )}
 
-<div className="order_container">
-       <div className="order_title">
-                <h4>Order History</h4>
+            <div className="order_container">
+              <div className="history_container">
+                <div className="history_title">
+                  <h4>
+                    Order History -{" "}
+                    {orders.length < 10 && orders.length > 0
+                      ? "0" + orders.length
+                      : orders.length}
+                  </h4>
+                </div>
+                {orders.length > 0 ? (
+                  <>
+                    <div className="histories">
+                      {orders.map((data, index) => {
+                        return (
+                          <div
+                            className="history_bill_box relative"
+                            style={{
+                              fontFamily: '"Courier New", Courier, monospace',
+                              fontSize: "12px",
+                              width: "300px",
+                              maxWidth: "300px",
+                              padding: "10px",
+                              lineHeight: "1.5",
+                            }}
+                            key={index}
+                          >
+                            <div id="print-section">
+                              <div className="w-[300px]  font-mono text-[11px]  mx-auto p-2">
+                                {/* Header */}
+                                <div className="text-center mb-2">
+                                  <p className="font-bold text-sm text-center">
+                                    {shop[0]?.shopName || ""}
+                                  </p>
+                                  <p>{shop[0]?.addressLine1 || ""}</p>
+                                  <p className="font-bold mt-2">CASH/BILL</p>
+                                </div>
+
+                                {/* Bill Meta Info */}
+                                <div className="flex justify-between text-xs mb-1">
+                                  <span className="flex  gap-0.2">
+                                    ORD ID-<p>{data?.orderId}</p>
+                                  </span>
+                                </div>
+                                <div className="text-right text-xs mb-2 flex justify-between text-gray-600">
+                                  <span>{data?.date}</span>
+                                  <span> {data?.time}</span>
+                                </div>
+
+                                {/* Items Table */}
+                                <table className="w-full border-spacing-y-0">
+                                  <thead className="border-b border-black">
+                                    <tr className="border-b border-black">
+                                      <th className="text-left">Sn</th>
+                                      <th className="text-left">Item</th>
+                                      <th className="text-center">Qty</th>
+                                      <th className="text-right">Rate</th>
+                                      <th className="text-right">Total</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {data?.items[0]?.length > 0 &&
+                                      data?.items[0]?.map((data, index) => (
+                                        <tr
+                                          key={index}
+                                          className={
+                                            index === cart.length - 1 ? "" : ""
+                                          }
+                                        >
+                                          <td>{index + 1}</td>
+                                          <td className="text-left">
+                                            {data.itemName}
+                                          </td>
+                                          <td className="text-center">
+                                            {data.quantity}
+                                          </td>
+                                          <td className="text-right">
+                                            {data.price}
+                                          </td>
+                                          <td className="text-right">
+                                            {data.price * data.quantity}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                  </tbody>
+                                </table>
+
+                                {/* Summary */}
+                                <div className="mt-2 border-t border-dotted border-black pt-1 space-y-[2px]">
+                                  <div className="flex justify-between">
+                                    <span>Payment via</span>
+                                    <span className="font-bold">CASH</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Price ({}-Item)</span>
+                                    <span>₹{data?.price}</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Discount:</span>
+                                    <span>- ₹{data?.discount}</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Sub Total:</span>
+                                    <span>₹{data?.subTotal}</span>
+                                  </div>
+
+                                  <div className="flex justify-between  border-b border-dotted border-gray-400">
+                                    <span>GST:</span>
+                                    <span>₹{data?.tax?.gst}</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>CGST:</span>
+                                    <span>₹{data?.tax?.cgst}</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>SGST:</span>
+                                    <span>₹{data?.tax?.sgst}</span>
+                                  </div>
+
+                                  <div className="flex justify-between font-bold border-t border-dotted border-black pt-1 mt-1">
+                                    <span>Total Due:</span>
+                                    <span>₹{data?.totalAmount}</span>
+                                  </div>
+
+                                  <div className="mt-2">
+                                    <p className="text-center">
+                                      Rupees {data?.amountInWords} Only
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Footer */}
+                                <div className="text-center mt-2 text-[11px]">
+                                  <p>Thank you for your visit!</p>
+                                  <p>
+                                    This software is designed by zapdine.com
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p className="w-full flex items-center justify-start text-green-500 text-sm">
+                    History Not Found!
+                  </p>
+                )}
+              </div>
             </div>
-</div>
-     
-        
           </>
         )}
-
-
       </div>
     </>
   );

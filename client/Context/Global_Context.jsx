@@ -18,6 +18,7 @@ export const AppContextProvider = ({ children }) => {
   //category
   const [category, setCategory] = useState([]);
   const [items, setItems] = useState([]);
+  const[orders,setOrders]=useState([])
   // 🔐 Run once on app load to validate token
   const checkAuth = async () => {
     try {
@@ -106,7 +107,10 @@ export const AppContextProvider = ({ children }) => {
     removeFromCart,
     totalItems,
     totalAmount,
-    offerAmount
+    offerAmount,
+
+    // orders
+    orders,setOrders
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

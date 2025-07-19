@@ -1,11 +1,13 @@
 $parent_container_back_color: #ffffff;
-$menu_box_back_color: #3a486e;
+$menu_box_back_color: #2a6853;
 $nav_back_color: #fff;
 $nav_text_color: rgb(0, 0, 0);
 $nav_second_text_color: rgb(146, 187, 79);
 $nav_third_text_color: rgb(118, 209, 106);
 $banner_back_color: rgb(255, 255, 255);
 $primary_text_color: #fff;
+$price_nav_color:#ff6d4c;
+$price_nav_text_color:#ffffff;
 .Template2_container {
   width: 100vw;
   height: 100vh;
@@ -100,10 +102,10 @@ $primary_text_color: #fff;
           .cart_icon {
             cursor: pointer;
             font-size: 2.5rem;
-            color: $nav_second_text_color;
+            color: $menu_box_back_color;
 
             &:hover {
-              color: $nav_third_text_color;
+              color: $price_nav_color;
             }
             @media screen and (max-width: 776px) {
               font-size: 2rem;
@@ -131,6 +133,15 @@ $primary_text_color: #fff;
             @media screen and (max-width: 776px) {
               right: 2%;
             }
+          }
+
+          &:hover{
+
+
+            .count{
+              background-color: $price_nav_color;
+            }
+
           }
         }
         @media screen and (max-width: 776px) {
@@ -205,13 +216,13 @@ $primary_text_color: #fff;
 
       //   border-radius: 5px;
       // padding: 0px 1rem;
-      color: $nav_text_color;
+      color: $price_nav_text_color;
 
       gap: 1rem;
 
       margin: 1rem auto;
 
-      background-color: #f3ffad;
+      background-color: $price_nav_color;
       top: 10vh;
       position: sticky;
       z-index: 10;
@@ -220,6 +231,7 @@ $primary_text_color: #fff;
       align-items: center;
       justify-content: space-between;
       overflow: hidden;
+  
       .qty,
       .saved,
       .sub,
@@ -232,7 +244,7 @@ $primary_text_color: #fff;
         small {
           font-size: 0.9rem;
           font-weight: 600;
-          color: rgb(61, 61, 61);
+          color: $price_nav_text_color;
 
           @media screen and (max-width: 776px) {
             font-size: 0.8rem;
@@ -242,12 +254,12 @@ $primary_text_color: #fff;
           font-size: 1rem;
           font-weight: 600;
           padding: 0.2rem 0.5rem;
-          border: 1px solid #a5a5a5;
+          border: 1px solid $price_nav_text_color;
           border-radius: 5px;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: $menu_box_back_color;
+          color: $price_nav_text_color;
 
           @media screen and (max-width: 776px) {
             font-size: 0.9rem;
@@ -260,6 +272,17 @@ $primary_text_color: #fff;
           align-items: center;
           justify-content: center;
           gap: 5px;
+        }
+      }
+      span{
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $price_nav_text_color;
+
+        @media screen and (max-width:776px){
+          display: none;
         }
       }
 
@@ -277,13 +300,13 @@ $primary_text_color: #fff;
 
       //   border-radius: 5px;
       // padding: 0px 1rem;
-      color: $nav_text_color;
+      color: $price_nav_text_color;
 
-      gap: 1rem;
+      // gap: 1rem;
 
       margin: 1rem auto;
 
-      background-color: #f3ffad;
+         background-color: $price_nav_color;
       top: 92vh;
       position: sticky;
       z-index: 10;
@@ -292,35 +315,40 @@ $primary_text_color: #fff;
       align-items: center;
       justify-content: space-between;
       overflow: hidden;
+
       .total {
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        gap: 0px;
+        gap: 5px;
         width: 50%;
         height: 100%;
 
         small {
           font-size: 1rem;
-          font-weight: 700;
-          color: rgb(61, 61, 61);
-
+          font-weight: 600;
+          color: $price_nav_text_color;
+     display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
           @media screen and (max-width: 776px) {
-            font-size: 0.8rem;
+            font-size: 1rem;
           }
         }
         p {
-          font-size: 1rem;
-          font-weight: 700;
-          padding: 0.2rem 0.5rem;
+          font-size: 1.2rem;
+          font-weight: 600;
+        
           border-radius: 5px;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: $menu_box_back_color;
+          color: $price_nav_text_color;
+          height: 100%;
 
           @media screen and (max-width: 776px) {
-            font-size: 0.9rem;
+            font-size:1.1rem;
           }
         }
 
@@ -346,15 +374,22 @@ $primary_text_color: #fff;
           align-items: center;
           justify-content: center;
           gap: 5px;
-          background-color: rgb(45, 110, 45);
-          color: $primary_text_color;
+          font-weight: 600;
+          background-color: $price_nav_text_color;
+          color: $price_nav_color;
+
+          &:hover{
+            box-shadow: 0px 4px 5px rgba(0,0,0,0.4);
+            scale:1.05
+          }
         }
       }
 
       @media screen and (max-width: 776px) {
         width: 100%;
         margin: 0px auto 0rem auto;
-        padding: 0px 1rem;
+        padding: 0px 0.5rem;
+        margin: auto;
       }
     }
     .hide {
@@ -528,20 +563,20 @@ $primary_text_color: #fff;
           display: flex;
           flex-direction: column;
           align-items: center;
-          justify-content: flex-start;
-          border-radius: 0.5rem;
+          justify-content: center;
+          border-radius: 0.3rem;
           margin: auto;
           padding: 0.5rem;
           color: $nav_text_color;
           .image {
             width: 100%;
-            height: 30%;
-            min-height: 30%;
+            height: 45%;
+            min-height: 45%;
 
             img {
               width: 100%;
               height: 100%;
-              border-radius: 0.5rem;
+              border-radius: 0.3rem;
 
               object-fit: cover;
               object-position: top;
@@ -553,11 +588,14 @@ $primary_text_color: #fff;
             align-items: center;
             justify-content: center;
             margin: 0.5rem auto;
+            height: 20%;
+   
 
             h4 {
               color: $menu_box_back_color;
-              font-size: 1.1rem;
+              font-size: 0.9rem;
               font-weight: 600;
+              border-bottom: 1px solid rgb(221, 221, 221);
             }
           }
           .price {
@@ -566,6 +604,8 @@ $primary_text_color: #fff;
             align-items: start;
             justify-content: space-between;
             margin: 0.5rem auto;
+            height: 20%;
+     
 
             .old {
               display: flex;
@@ -576,7 +616,7 @@ $primary_text_color: #fff;
 
               p {
                 font-size: 0.9rem;
-                color: gray;
+                color: #4e4e4e;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -590,7 +630,7 @@ $primary_text_color: #fff;
               }
               .line {
                 text-decoration: line-through;
-                color: lightgrey;
+                color: rgb(231, 102, 102);
               }
               .active {
                 color: rgb(50, 126, 50);
@@ -606,7 +646,7 @@ $primary_text_color: #fff;
 
               p {
                 font-size: 0.9rem;
-                color: gray;
+                color: #4e4e4e;
               }
               small {
                 display: flex;
@@ -617,7 +657,8 @@ $primary_text_color: #fff;
               }
               .line {
                 // text-decoration: line-through;
-                color: lightgrey;
+             
+             color: rgb(231, 102, 102);
               }
               .active {
                 color: rgb(50, 126, 50);
@@ -627,13 +668,16 @@ $primary_text_color: #fff;
 
           .action {
             display: flex;
-            align-content: center;
+            align-content: flex-end;
             justify-content: center;
             margin: auto;
             width: 95%;
+            height: 15%;
+          
 
             button {
               width: 100%;
+              height: 100%;
               padding: 0.5rem 1rem;
               display: flex;
               align-items: center;
@@ -641,8 +685,8 @@ $primary_text_color: #fff;
               gap: 0.5rem;
 
               font-size: 0.9rem;
-              background-color: royalblue;
-              border-radius: 0.5rem;
+              background-color:$menu_box_back_color;
+              border-radius: 0.2rem;
               color: $primary_text_color;
 
               .icon {

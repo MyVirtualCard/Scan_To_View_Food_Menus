@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./Client_Dashboard.scss";
 import SideNav from "./Sidenav/SideNav";
 import Content from "./Content/Content";
-import { Outlet } from "react-router-dom";
+import { Outlet,useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { AppContext } from "../../../Context/Global_Context";
 import toast from "react-hot-toast";
@@ -20,8 +20,11 @@ const Dashboard = () => {
     category,
     setCategory,
     setItems,
-    items
+    items,
+      orders,setOrders
   } = useContext(AppContext);
+
+  let navigate=useNavigate()
 
   // const fetchMyShop = async () => {
   //   try {
@@ -81,6 +84,19 @@ useEffect(() => {
       if (isMounted) {
         setItems(itemResponse?.data?.data);
       }
+
+             // Then fetch category using shopUsername
+      const orderResponse = await axios.get(
+      `${backendUrl}/api/orders/allOrderShop/${shop[0]?.shopUsername}`, {
+          withCredentials: true,
+        }
+    );
+    
+
+      if (isMounted) {
+        setOrders(orderResponse?.data?.data);
+      }
+
     } catch (error) {
       console.log(error.response?.data?.message || "Failed to fetch data");
     } finally {
@@ -93,7 +109,7 @@ useEffect(() => {
   return () => {
     isMounted = false;
   };
-}, [reload]); // or any other dependency like token
+}, [navigate]); // or any other dependency like token
 
   return (
     <>
