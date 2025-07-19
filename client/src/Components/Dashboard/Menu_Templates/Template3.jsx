@@ -69,10 +69,10 @@ const Template3 = () => {
     const { onClick } = props;
     return (
       <div
-        className="absolute -right-20 top-1/2 w-10 h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        className="absolute right-5 top-33 sm:-right-20 sm:top-1/2  w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
         onClick={onClick}
       >
-        <FaArrowRight className="text-xl text-gray-700 font-bold" />
+        <FaArrowRight className="text-xs sm:text-xl text-gray-700 font-bold" />
       </div>
     );
   };
@@ -81,11 +81,11 @@ const Template3 = () => {
     const { onClick } = props;
     return (
       <div
-        className="absolute -left-20 top-1/2 w-10 h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        className="absolute left-5 top-33 sm:-left-20 sm:top-1/2 w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
         onClick={onClick}
       >
         {/* <span className="text-xl text-black font-bold">{'<'}</span> */}
-        <FaArrowLeft className="text-xl text-gray-700 font-bold" />
+        <FaArrowLeft className="text-xs sm:text-xl text-gray-700 font-bold" />
       </div>
     );
   };
