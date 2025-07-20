@@ -124,8 +124,9 @@ const App = () => {
             }
           />
         </Route>
-
-        <Route path={`/:shopUsername`} element={<Template3 />}>
+         <Route path={`/:shopUsername/1`} element={<Template1 />}/>
+    <Route path={`/:shopUsername/2`} element={<Template2 />}/>
+        <Route path={`/:shopUsername/3`} element={<Template3 />}>
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
         </Route>
       </Routes>

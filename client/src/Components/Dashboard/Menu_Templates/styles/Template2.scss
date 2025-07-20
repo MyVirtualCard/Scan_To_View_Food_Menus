@@ -405,8 +405,9 @@ $price_nav_text_color:#ffffff;
       color: $primary_text_color;
       z-index: 2;
       margin: 0px !important;
-      padding: 0px;
+      padding: 1rem 0px;
       overflow: hidden;
+    
 
       .category_title {
         width: 100%;

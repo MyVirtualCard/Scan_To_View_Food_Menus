@@ -322,9 +322,9 @@ const CartDrawer = ({
         <div className="history_title">
           <h4>
             Order History -{" "}
-            {OrderHistory.length < 10 && OrderHistory.length > 0
-              ? "0" + OrderHistory.length
-              : OrderHistory.length}
+            {OrderHistory?.length < 10 && OrderHistory?.length > 0
+              ? "0" + OrderHistory?.length
+              : OrderHistory?.length}
           </h4>
         </div>
         {OrderHistory != null ? (

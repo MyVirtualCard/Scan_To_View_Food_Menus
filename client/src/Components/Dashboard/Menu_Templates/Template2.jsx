@@ -69,10 +69,10 @@ const Template2 = () => {
     const { onClick } = props;
     return (
       <div
-        className="absolute -right-20 top-1/2 w-10 h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        className="absolute right-5 top-29 sm:-right-20 sm:top-1/2  w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
         onClick={onClick}
       >
-        <FaArrowRight className="text-xl text-gray-700 font-bold" />
+        <FaArrowRight className="text-xs sm:text-xl text-gray-700 font-bold" />
       </div>
     );
   };
@@ -81,14 +81,15 @@ const Template2 = () => {
     const { onClick } = props;
     return (
       <div
-        className="absolute -left-20 top-1/2 w-10 h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        className="absolute left-5 top-29 sm:-left-20 sm:top-1/2 w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
         onClick={onClick}
       >
         {/* <span className="text-xl text-black font-bold">{'<'}</span> */}
-        <FaArrowLeft className="text-xl text-gray-700 font-bold" />
+        <FaArrowLeft className="text-xs sm:text-xl text-gray-700 font-bold" />
       </div>
     );
   };
+
 
   const settings = {
     infinite: true,
@@ -109,7 +110,7 @@ const Template2 = () => {
       {
         breakpoint: 776,
         settings: {
-          slidesToShow: 4,
+          slidesToShow: 3,
           // infinite: false, // ❌ disables loop
         },
       },
@@ -505,88 +506,97 @@ const Template2 = () => {
                       <h4>Choose your Items</h4>
                     </div>
 
-                    <div className="items_container">
-                      {shuffledItems.map((data, index) => {
-                        return (
-                          <>
-                            {data?.showItem && (
-                              <div
-                                className={`item ${
-                                  data?.outOfStock && "dullItem"
-                                }`}
-                                key={index}
-                              >
-                                <div className="image">
-                                  <img src={data?.image?.url} alt="image" />
-                                </div>
-                                <div className="title">
-                                  <h4>{data?.itemName}</h4>
-                                </div>
-                                <div className="price">
-                                  <div className="old">
-                                    <p>Base Price</p>
-                                    {data?.offerPrice ? (
-                                      <small className="line">
-                                        ₹ {data?.price}
-                                      </small>
-                                    ) : (
-                                      <small className="active">
-                                        ₹ {data?.price}
-                                      </small>
-                                    )}
-                                  </div>
-                                  <div className="offer">
-                                    <p>Offer Price</p>
-                                    {data?.offerPrice ? (
-                                      <small className="active">
-                                        ₹ {data?.offerPrice}
-                                      </small>
-                                    ) : (
-                                      <small className="line">--</small>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="action">
-                                  {/* {data?.outOfStock === false ? 
-                                     <button onClick={() => addToCart(data)}>
-                                    <GiBeachBag className="icon" />
-                                    Add to Bag
-                                  </button>
-                                  : 
-                                     <button  className="outofstock">
-                                    <FaBan className="icon" />
-                                    Out Of Stock
-                                  </button>
-                                  } */}
-                                  <button
-                                    onClick={() => handleAdd(data)}
-                                    className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
-                                      addedItemId === data._id
-                                        ? "bg-green-800"
-                                        : "bg-green-700 hover:bg-green-800"
-                                    }`}
-                                  >
-                                    {addedItemId === data._id ? (
-                                      <>
-                                        <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
-                                        <FaCheck className="z-10" />
-                                        <span className="z-10">Added</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <GiBeachBag />
-                                        Add to Bag
-                                      </>
-                                    )}
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </>
-                        );
-                      })}
-                    </div>
+                        <div className="items_container">
+                                        {shuffledItems.map((data, index) => {
+                                          return (
+                                            <>
+                                              {data?.showItem && (
+                                                <div
+                                                  className={`item ${
+                                                    data?.outOfStock && "dullItem"
+                                                  }`}
+                                                  key={index}
+                                                >
+                                                  <div className="image">
+                                                    <img src={data?.image?.url} alt="image" />
+                                                  </div>
+                                                  <div className="title">
+                                                    <h4>{data?.itemName}</h4>
+                                                  </div>
+                                                  <div className="price">
+                                                    <div className="old">
+                                                      <p>Base Price</p>
+                                                      {data?.offerPrice ? (
+                                                        <small className="line">
+                                                          ₹ {data?.price}
+                                                        </small>
+                                                      ) : (
+                                                        <small className="active">
+                                                          ₹ {data?.price}
+                                                        </small>
+                                                      )}
+                                                    </div>
+                                                    <div className="offer">
+                                                      <p>Offer Price</p>
+                                                      {data?.offerPrice ? (
+                                                        <small className="active">
+                                                          ₹ {data?.offerPrice}
+                                                        </small>
+                                                      ) : (
+                                                        <small className="line">--</small>
+                                                      )}
+                                                    </div>
+                                                  </div>
+                  
+                                                  <div className="action">
+                                                    {/* {data?.outOfStock === false ? 
+                                                       <button onClick={() => addToCart(data)}>
+                                                      <GiBeachBag className="icon" />
+                                                      Add to Bag
+                                                    </button>
+                                                    : 
+                                                       <button  className="outofstock">
+                                                      <FaBan className="icon" />
+                                                      Out Of Stock
+                                                    </button>
+                                                    } */}
+                                                    {data?.outOfStock === false ?  
+                                                    
+                                                        <button
+                                                      onClick={() => handleAdd(data)}
+                                                      className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
+                                                        addedItemId === data._id
+                                                          ? "bg-green-800"
+                                                          : "bg-green-700 hover:bg-green-800"
+                                                      }`}
+                                                    >
+                                                      {addedItemId === data._id ? (
+                                                        <>
+                                                          <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
+                                                          <FaCheck className="z-10" />
+                                                          <span className="z-10">Added</span>
+                                                        </>
+                                                      ) : (
+                                                        <>
+                                                          <GiBeachBag />
+                                                          Add to Bag
+                                                        </>
+                                                      )}
+                                                    </button>
+                                                    : 
+                                                       <button  className="outofstock">
+                                                      <FaBan className="icon" />
+                                                      Out Of Stock
+                                                    </button>
+                                                    }
+                                                
+                                                  </div>
+                                                </div>
+                                              )}
+                                            </>
+                                          );
+                                        })}
+                                      </div>
 
                     {/* //Items Container */}
 
@@ -607,84 +617,92 @@ const Template2 = () => {
                                   : SpecificCategoryItems.items?.length}
                               </h4>
                             </div>
-                            <div className="items_container">
-                              {SpecificCategoryItems?.items?.map(
-                                (data, index) => {
-                                  return (
-                                    <>
-                                      {data?.showItem && (
-                                        <div
-                                          className={`item ${
-                                            data?.outOfStock && "dullItem"
-                                          }`}
-                                          key={index}
-                                        >
-                                          <div className="image">
-                                            <img
-                                              src={data?.image?.url}
-                                              alt="image"
-                                            />
-                                          </div>
-                                          <div className="title">
-                                            <h4>{data?.itemName}</h4>
-                                          </div>
-                                          <div className="price">
-                                            <div className="old">
-                                              <p>Base Price</p>
-                                              {data?.offerPrice ? (
-                                                <small className="line">
-                                                  ₹ {data?.price}
-                                                </small>
-                                              ) : (
-                                                <small className="active">
-                                                  ₹ {data?.price}
-                                                </small>
-                                              )}
-                                            </div>
-                                            <div className="offer">
-                                              <p>Offer Price</p>
-                                              {data?.offerPrice ? (
-                                                <small className="active">
-                                                  ₹ {data?.offerPrice}
-                                                </small>
-                                              ) : (
-                                                <small className="line">
-                                                  --
-                                                </small>
-                                              )}
-                                            </div>
-                                          </div>
-
-                                          <div className="action">
-                                              <button
-                                    onClick={() => handleAdd(data)}
-                                    className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
-                                      addedItemId === data._id
-                                        ? "bg-green-800"
-                                        : "bg-green-700 hover:bg-green-800"
-                                    }`}
-                                  >
-                                    {addedItemId === data._id ? (
-                                      <>
-                                        <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
-                                        <FaCheck className="z-10" />
-                                        <span className="z-10">Added</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <GiBeachBag />
-                                        Add to Bag
-                                      </>
-                                    )}
-                                  </button>
-                                          </div>
-                                        </div>
-                                      )}
-                                    </>
-                                  );
-                                }
-                              )}
-                            </div>
+                         <div className="items_container">
+                                                     {SpecificCategoryItems?.items?.map(
+                                                       (data, index) => {
+                                                         return (
+                                                           <>
+                                                             {data?.showItem && (
+                                                               <div
+                                                                 className={`item ${
+                                                                   data?.outOfStock && "dullItem"
+                                                                 }`}
+                                                                 key={index}
+                                                               >
+                                                                 <div className="image">
+                                                                   <img
+                                                                     src={data?.image?.url}
+                                                                     alt="image"
+                                                                   />
+                                                                 </div>
+                                                                 <div className="title">
+                                                                   <h4>{data?.itemName}</h4>
+                                                                 </div>
+                                                                 <div className="price">
+                                                                   <div className="old">
+                                                                     <p>Base Price</p>
+                                                                     {data?.offerPrice ? (
+                                                                       <small className="line">
+                                                                         ₹ {data?.price}
+                                                                       </small>
+                                                                     ) : (
+                                                                       <small className="active">
+                                                                         ₹ {data?.price}
+                                                                       </small>
+                                                                     )}
+                                                                   </div>
+                                                                   <div className="offer">
+                                                                     <p>Offer Price</p>
+                                                                     {data?.offerPrice ? (
+                                                                       <small className="active">
+                                                                         ₹ {data?.offerPrice}
+                                                                       </small>
+                                                                     ) : (
+                                                                       <small className="line">
+                                                                         --
+                                                                       </small>
+                                                                     )}
+                                                                   </div>
+                                                                 </div>
+                       
+                                                                 <div className="action">
+                                                                         {data?.outOfStock === false ?  
+                                                         
+                                                             <button
+                                                           onClick={() => handleAdd(data)}
+                                                           className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
+                                                             addedItemId === data._id
+                                                               ? "bg-green-800"
+                                                               : "bg-green-700 hover:bg-green-800"
+                                                           }`}
+                                                         >
+                                                           {addedItemId === data._id ? (
+                                                             <>
+                                                               <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
+                                                               <FaCheck className="z-10" />
+                                                               <span className="z-10">Added</span>
+                                                             </>
+                                                           ) : (
+                                                             <>
+                                                               <GiBeachBag />
+                                                               Add to Bag
+                                                             </>
+                                                           )}
+                                                         </button>
+                                                         : 
+                                                            <button  className="outofstock">
+                                                           <FaBan className="icon" />
+                                                           Out Of Stock
+                                                         </button>
+                                                         }
+                                                                 </div>
+                                                               </div>
+                                                             )}
+                                                           </>
+                                                         );
+                                                       }
+                                                     )}
+                                                   </div>
                           </>
                         ) : (
                           <>
