@@ -47,12 +47,12 @@ const App = () => {
           if (res.data?.data?.length > 0) {
             setShopUsername(res.data?.data[0].shopUsername);
             setSelectedTemplate(res.data?.data[0].SelectedTemplate);
-            console.log(res.data?.data[0])
+            // console.log(res.data?.data[0])
           }
         })
         .catch((error) => {
           console.log(error);
-          toast.error(error.response.data.message);
+          // toast.error(error.response.data.message);
         });
     } catch (error) {
       console.log(error);
