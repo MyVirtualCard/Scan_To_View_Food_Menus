@@ -123,9 +123,10 @@ const Category = () => {
                     <div className="right">
                       <h5>{data?.shopName}</h5>
                       <small>
-                        {data?.type === "Both"
-                          ? "Both Vegetarian & Non-Vegetarian Hotel"
-                          : data?.type + " " + "Hotel"}
+                      {data?.type === "Both"
+                              && "Both Vegetarian & Non-Vegetarian Hotel"
+                              }
+                              {data?.type}
                       </small>
                       <p className="place">
                         {data?.city} , {data?.state}

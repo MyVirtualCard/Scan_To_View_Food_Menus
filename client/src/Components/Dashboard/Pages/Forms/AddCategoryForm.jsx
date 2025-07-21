@@ -37,8 +37,6 @@ const AddCategoryForm = ({
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
-
-          console.log(res.data.data[0]);
           // setSelectedItem(res?.data?.data);
           setData(res.data.data[0]);
           // setUploadedUrl(res.data.data[0].image);
@@ -62,7 +60,7 @@ const AddCategoryForm = ({
     initialValues: {
       shopUsername: SelectedShop?.shopUsername,
       categoryName: "",
-      availableDays: [],
+      availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       startHour: "06",
       startMinute: "00",
       startPeriod: "AM",
@@ -114,6 +112,7 @@ const AddCategoryForm = ({
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(res.data.message);
         resetForm();
+        HandleFetchCategory();
         setReload((prev) => !prev); // toggle to re-fetch
         setTimeout(() => {
           setCategoryFormToggle(false);
@@ -499,16 +498,20 @@ const AddCategoryForm = ({
                       />
                     </label>
 
-                    <>
+                    <div className="flex flex-col justify-center items-center gap-1">
                       <img
                         src={
                           formik.values?.image?.url ||
                           "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
                         }
                         alt="image"
-                        className="w-32 h-32 object-cover  shadow rounded-full"
+                        className="w-40 h-32 object-cover  shadow rounded-sm"
                       />
-                    </>
+                      <p className="text-xs text-gray-500">
+                        <sup className="text-red-500">*</sup>Only files up to{" "}
+                        <strong>2MB</strong> are allowed.
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

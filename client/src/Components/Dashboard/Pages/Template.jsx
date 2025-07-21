@@ -3,6 +3,7 @@ import "./styles/Template.scss";
 import Template1 from "../../../assets/Template_Image/1.png";
 import Template2 from "../../../assets/Template_Image/2.png";
 import Template3 from "../../../assets/Template_Image/3.png";
+import Template4 from "../../../assets/Template_Image/4.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import selected_gif from "../../../assets/emojii/vcard_selected.gif";
@@ -28,6 +29,12 @@ let Templates = [
     id: 3,
     name: "Template-3",
     image: Template3,
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+   {
+    id: 4,
+    name: "Template-4",
+    image: Template4,
     note: "Place the Order to Shop Owner With Bill...",
   },
 ];

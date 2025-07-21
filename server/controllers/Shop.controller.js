@@ -170,6 +170,7 @@ export const UpdateSpecificShopById = async (req, res) => {
       deliveryFee,
       takeawayFee,
       logo,
+     
     } = req.body;
   try {
     const ExistShop = await ShopModel.findOne({ shopName });
@@ -191,7 +192,7 @@ export const UpdateSpecificShopById = async (req, res) => {
     const updatedShop = await ShopModel.findByIdAndUpdate(
       id,
       {
-      shopName,
+      shopName:req.body.shopName,
       type,
       themeColor,
       description,

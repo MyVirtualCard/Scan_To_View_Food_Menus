@@ -179,8 +179,9 @@ const Shop_Content = () => {
                         <div className="category">
                           <small>
                             {data?.type === "Both"
-                              ? "Both Vegetarian & Non-Vegetarian Hotel"
-                              : data?.type + " " + "Hotel"}
+                              && "Both Vegetarian & Non-Vegetarian Hotel"
+                              }
+                              {data?.type}
                           </small>
                         </div>
                       </div>

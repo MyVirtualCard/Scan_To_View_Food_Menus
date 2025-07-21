@@ -25,6 +25,7 @@ import PrintPage from "./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx
 import Shop_Content from "./Components/Dashboard/Pages/Shop";
 import Template3 from "./Components/Dashboard/Menu_Templates/Template3.jsx";
 import Template from "./Components/Dashboard/Pages/Template.jsx";
+import Template4 from "./Components/Dashboard/Menu_Templates/Template4.jsx";
 const App = () => {
   let navigate = useNavigate();
   let {
@@ -180,6 +181,12 @@ const App = () => {
         ) : (
           ""
         )}
+          {shopUsername && SelectedTemplate === 4 ? (
+          <Route path="/:shopUsername" element={<Template4 />} />
+        ) : (
+          ""
+        )}
+         
         <Route path={`/menu_card-1`} element={<Template1 />} />
         <Route path={`/menu_card-2`} element={<Template2 />} />
         <Route path={`/menu_card-3`} element={<Template3 />}>

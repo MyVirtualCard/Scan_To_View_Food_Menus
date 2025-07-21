@@ -210,7 +210,7 @@ const Items = () => {
                       >
                         <div className="image">
                           {data?.image?.url ? (
-                            <img src={data?.image?.url} alt="image" />
+                            <img src={data?.image?.url} alt="image"  className="w-auto h-100"/>
                           ) : (
                             ""
                           )}
@@ -287,7 +287,7 @@ const Items = () => {
                                           "https://cdn.pixabay.com/photo/2015/10/01/21/57/wallpaper-967837_640.jpg"
                                         }
                                         alt="Item"
-                                        className="w-25 h-16 object-cover rounded mx-auto"
+                                        className="w-auto h-16 object-cover rounded mx-auto"
                                       />
                                     </td>
                                     <td className="px-2 py-3 text-center">

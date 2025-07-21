@@ -448,16 +448,20 @@ const AddItemForm = ({
                     />
                   </label>
 
-                  <>
+                  <div className="flex flex-col justify-center items-center gap-1">
                     <img
                       src={
                         formik.values?.image?.url ||
                         "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
                       }
                       alt="image"
-                      className="w-50 h-32 object-cover rounded shadow"
+                      className="w-auto h-25 object-cover rounded shadow"
                     />
-                  </>
+                       <p className="text-xs text-gray-500">
+                        <sup className="text-red-500">*</sup>Only files up to{" "}
+                        <strong>2MB</strong> are allowed.
+                      </p>
+                  </div>
                 </div>
               )}
             </div>
