@@ -33,6 +33,9 @@ const Template3 = () => {
     addedItemId,
     setAddedItemId,
     handleAdd,
+    getItemQuantity,
+    updateQuantity,
+    removeFromCart
   } = useContext(AppContext);
   const billRef = useRef();
   const [loading, setLoading] = useState(true); // loader state
@@ -244,6 +247,17 @@ const Template3 = () => {
     const shuffled = [...Items].sort(() => Math.random() - 0.5);
     setShuffledItems(shuffled);
   }, [Items]); // reshuffle only when Items changes
+
+  const handleQuantityChange = (itemName, action) => {
+    const updatedItems = cart.map((item) => {
+      if (item.itemName === itemName) {
+        const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+        return { ...item, quantity: Math.max(newQty, 1) }; // Prevent going below 1
+      }
+      return item;
+    });
+    setCart(updatedItems);
+  };
   return (
     <>
       {loading ? (
@@ -540,47 +554,79 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
                                 </div>
 
                                 <div className="action">
-                                  {/* {data?.outOfStock === false ? 
-                                     <button onClick={() => addToCart(data)}>
-                                    <GiBeachBag className="icon" />
-                                    Add to Bag
-                                  </button>
-                                  : 
-                                     <button  className="outofstock">
-                                    <FaBan className="icon" />
-                                    Out Of Stock
-                                  </button>
-                                  } */}
-                                  {data?.outOfStock === false ?  
-                                  
+                                  {/* {data?.outOfStock === false ? (
+                                    <>
                                       <button
-                                    onClick={() => handleAdd(data)}
-                                    className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
-                                      addedItemId === data._id
-                                        ? "bg-green-800"
-                                        : "bg-green-700 hover:bg-green-800"
-                                    }`}
-                                  >
-                                    {addedItemId === data._id ? (
-                                      <>
-                                        <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
-                                        <FaCheck className="z-10" />
-                                        <span className="z-10">Added</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <GiBeachBag />
-                                        Add to Bag
-                                      </>
-                                    )}
-                                  </button>
-                                  : 
-                                     <button  className="outofstock">
-                                    <FaBan className="icon" />
-                                    Out Of Stock
-                                  </button>
-                                  }
-                              
+                                        onClick={() => handleAdd(data)}
+                                        className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
+                                          addedItemId === data._id
+                                            ? "bg-green-800"
+                                            : "bg-green-700 hover:bg-green-800"
+                                        }`}
+                                      >
+                                        {addedItemId === data._id ? (
+                                          <>
+                                            <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
+                                            <FaCheck className="z-10" />
+                                            <span className="z-10">Added</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <GiBeachBag />
+                                            Add to Bag
+                                          </>
+                                        )}
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button className="outofstock">
+                                      <FaBan className="icon" />
+                                      Out Of Stock
+                                    </button>
+                                  )} */}
+                                  {data?.outOfStock ? (
+                                    <button className="outofstock">
+                                      <FaBan className="icon" /> Out Of Stock
+                                    </button>
+                                  ) : getItemQuantity(data._id) === 0 ? (
+                                    <button
+                                      onClick={() => addToCart(data)}
+                                      className="add-button"
+                                    >
+                                      <GiBeachBag className="icon" />
+                                      Add to Bag
+                                    </button>
+                                  ) : (
+                                    <div className="qty-controls">
+                                      <button
+                                        onClick={() =>
+                                          getItemQuantity(data._id) > 1
+                                            ? updateQuantity(
+                                                data._id,
+                                                getItemQuantity(data._id) - 1
+                                              )
+                                            : removeFromCart(data._id)
+                                        }
+                                        className="qty-btn"
+                                      >
+                                        –
+                                      </button>
+                                      <div className="qty-display">
+                                        {getItemQuantity(data._id)}
+                                      </div>
+                                      <button
+                                        onClick={() =>
+                                          updateQuantity(
+                                            data._id,
+                                            getItemQuantity(data._id) + 1
+                                          )
+                                        }
+                                        className="qty-btn"
+                                      >
+                                        +
+                                      </button>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             )}
@@ -657,35 +703,36 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
                                           </div>
 
                                           <div className="action">
-                                                  {data?.outOfStock === false ?  
-                                  
-                                      <button
-                                    onClick={() => handleAdd(data)}
-                                    className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
-                                      addedItemId === data._id
-                                        ? "bg-green-800"
-                                        : "bg-green-700 hover:bg-green-800"
-                                    }`}
-                                  >
-                                    {addedItemId === data._id ? (
-                                      <>
-                                        <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
-                                        <FaCheck className="z-10" />
-                                        <span className="z-10">Added</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <GiBeachBag />
-                                        Add to Bag
-                                      </>
-                                    )}
-                                  </button>
-                                  : 
-                                     <button  className="outofstock">
-                                    <FaBan className="icon" />
-                                    Out Of Stock
-                                  </button>
-                                  }
+                                            {data?.outOfStock === false ? (
+                                              <button
+                                                onClick={() => handleAdd(data)}
+                                                className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
+                                                  addedItemId === data._id
+                                                    ? "bg-green-800"
+                                                    : "bg-green-700 hover:bg-green-800"
+                                                }`}
+                                              >
+                                                {addedItemId === data._id ? (
+                                                  <>
+                                                    <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
+                                                    <FaCheck className="z-10" />
+                                                    <span className="z-10">
+                                                      Added
+                                                    </span>
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    <GiBeachBag />
+                                                    Add to Bag
+                                                  </>
+                                                )}
+                                              </button>
+                                            ) : (
+                                              <button className="outofstock">
+                                                <FaBan className="icon" />
+                                                Out Of Stock
+                                              </button>
+                                            )}
                                           </div>
                                         </div>
                                       )}

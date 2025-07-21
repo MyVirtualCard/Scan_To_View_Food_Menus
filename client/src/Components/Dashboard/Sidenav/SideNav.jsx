@@ -7,6 +7,8 @@ import { FaShop } from "react-icons/fa6";
 import { CgMenuBoxed } from "react-icons/cg";
 import { BsQrCodeScan } from "react-icons/bs";
 import { FcPrint } from "react-icons/fc";
+import { MdLocalPrintshop } from "react-icons/md";
+import { GrTemplate } from "react-icons/gr";
 const SideNav = () => {
   const location = useLocation();
   return (
@@ -73,6 +75,17 @@ const SideNav = () => {
           </div>
           Menu Items
         </NavLink>
+           <NavLink
+          to={`/uadmin/Menu-Template`}
+          className={` menu ${
+            location.pathname === "/uadmin/Menu-Template" ? "activeMenu" : ""
+          }`}
+        >
+          <div className="icon">
+            <GrTemplate />
+          </div>
+          Menu Template
+        </NavLink>
               <NavLink
           to={`/uadmin/My-Orders`}
           className={` menu ${
@@ -80,7 +93,7 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <FcPrint />
+            <MdLocalPrintshop />
           </div>
           My Orders
         </NavLink>

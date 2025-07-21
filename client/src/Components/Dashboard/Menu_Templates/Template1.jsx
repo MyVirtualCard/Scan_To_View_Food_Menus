@@ -105,7 +105,7 @@ const Template1 = () => {
       {
         breakpoint: 776,
         settings: {
-          slidesToShow: 4,
+          slidesToShow: 3,
           // infinite: false, // ❌ disables loop
         },
       },

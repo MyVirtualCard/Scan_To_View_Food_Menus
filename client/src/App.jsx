@@ -1,12 +1,13 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./App.css";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import Login from "../src/Components/Authentication/Login";
 import LandingPage from "./Components/LandingPage/LandingPage";
 import Register from "./Components/Authentication/Register";
 import Client_Dashboard from "./Components/Dashboard/Client_Dashboard";
 import Dashboard from "./Components/Dashboard/Pages/Dashboard";
-
+import axios from "axios";
+import toast from "react-hot-toast";
 import { useContext } from "react";
 import { AppContext } from "../Context/Global_Context";
 import { Toaster } from "react-hot-toast";
@@ -18,13 +19,45 @@ import Items from "./Components/Dashboard/Pages/Items.jsx";
 import Orders from "./Components/Dashboard/Pages/Orders.jsx";
 import Template1 from "./Components/Dashboard/Menu_Templates/Template1.jsx";
 import Template2 from "./Components/Dashboard/Menu_Templates/Template2.jsx";
-import 'slick-carousel/slick/slick.css';
-import 'slick-carousel/slick/slick-theme.css';
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 import PrintPage from "./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx";
 import Shop_Content from "./Components/Dashboard/Pages/Shop";
 import Template3 from "./Components/Dashboard/Menu_Templates/Template3.jsx";
+import Template from "./Components/Dashboard/Pages/Template.jsx";
 const App = () => {
-  let{Shop}=useContext(AppContext);
+  let navigate = useNavigate();
+  let {
+    Shop,
+    backendUrl,
+    shopUsername,
+    setShopUsername,
+    SelectedTemplate,
+    setSelectedTemplate,
+  } = useContext(AppContext);
+
+  useEffect(() => {
+    try {
+      axios
+        .get(
+          backendUrl +
+            `/api/menu_template/${window.location.pathname?.split("/")[1]}`
+        )
+        .then((res) => {
+          if (res.data?.data?.length > 0) {
+            setShopUsername(res.data?.data[0].shopUsername);
+            setSelectedTemplate(res.data?.data[0].SelectedTemplate);
+            console.log(res.data?.data[0])
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+          toast.error(error.response.data.message);
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  }, [navigate]);
   return (
     <>
       <Toaster
@@ -94,7 +127,7 @@ const App = () => {
             path="My-Shop"
             element={
               <ProtectedRoute>
-                <Shop_Content/>
+                <Shop_Content />
               </ProtectedRoute>
             }
           />
@@ -115,7 +148,15 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-             <Route
+          <Route
+            path="Menu-Template"
+            element={
+              <ProtectedRoute>
+                <Template />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="My-Orders"
             element={
               <ProtectedRoute>
@@ -124,10 +165,25 @@ const App = () => {
             }
           />
         </Route>
-         <Route path={`/:shopUsername/1`} element={<Template1 />}/>
-    <Route path={`/:shopUsername/2`} element={<Template2 />}/>
-        <Route path={`/:shopUsername/3`} element={<Template3 />}>
-        <Route path="bill" element={<PrintPage Shop={Shop} />} />
+        {shopUsername && SelectedTemplate === 1 ? (
+          <Route path="/:shopUsername" element={<Template1 />} />
+        ) : (
+          ""
+        )}
+        {shopUsername && SelectedTemplate === 2 ? (
+          <Route path="/:shopUsername" element={<Template2 />} />
+        ) : (
+          ""
+        )}
+        {shopUsername && SelectedTemplate === 3 ? (
+          <Route path="/:shopUsername" element={<Template3 />} />
+        ) : (
+          ""
+        )}
+        <Route path={`/menu_card-1`} element={<Template1 />} />
+        <Route path={`/menu_card-2`} element={<Template2 />} />
+        <Route path={`/menu_card-3`} element={<Template3 />}>
+          <Route path="bill" element={<PrintPage Shop={Shop} />} />
         </Route>
       </Routes>
     </>
