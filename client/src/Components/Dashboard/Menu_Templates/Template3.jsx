@@ -35,7 +35,7 @@ const Template3 = () => {
     handleAdd,
     getItemQuantity,
     updateQuantity,
-    removeFromCart
+    removeFromCart,
   } = useContext(AppContext);
   const billRef = useRef();
   const [loading, setLoading] = useState(true); // loader state
@@ -130,6 +130,7 @@ const Template3 = () => {
       popupRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [ItemsPopup]);
+
   const GST_RATE = Number(Shop?.gst || 0); // 5% GST
   const gstAmount = (GST_RATE / 100) * totalAmount;
   const grandTotal = Math.floor(totalAmount + gstAmount);
@@ -148,7 +149,7 @@ const Template3 = () => {
       address: Yup.string().required("Address is required!"),
     }),
     onSubmit: (values) => {
-      const orderDetails = cart
+       cart
         .map(
           (item) =>
             `🧆 ${item.itemName}\nQty: ${item.quantity}\nPrice: ₹${
@@ -201,6 +202,7 @@ const Template3 = () => {
       formik.resetForm();
     },
   });
+
   const [hideMenu, setHideMenu] = useState(false);
   const [hideFooter, setHideFooter] = useState(false);
   useEffect(() => {
@@ -213,6 +215,7 @@ const Template3 = () => {
       setHideFooter(isTop); // hide menu at top or bottom
       // setHideMenu(isBottom);
     };
+
     // Delay initial scroll check until DOM is ready
     setTimeout(() => {
       handleScroll(); // run once on load
@@ -248,16 +251,7 @@ const Template3 = () => {
     setShuffledItems(shuffled);
   }, [Items]); // reshuffle only when Items changes
 
-  const handleQuantityChange = (itemName, action) => {
-    const updatedItems = cart.map((item) => {
-      if (item.itemName === itemName) {
-        const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
-        return { ...item, quantity: Math.max(newQty, 1) }; // Prevent going below 1
-      }
-      return item;
-    });
-    setCart(updatedItems);
-  };
+
   return (
     <>
       {loading ? (
@@ -643,6 +637,30 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
                           <button onClick={() => setItemPopup(false)}>
                             <FaArrowLeft /> Back
                           </button>
+                        </div>
+                        <div className="category_title">
+                          <h4>All Categories</h4>
+                        </div>
+                        <div className="slider">
+                          <Slider {...settings}>
+                            {Categories.map((cat, i) => (
+                              <div key={i} className="px-2 mx-auto">
+                                <div
+                                  className="flex flex-col items-center rounded-md p-4 cursor-pointer list"
+                                  onClick={() => handleCategoryOnClick(cat)}
+                                >
+                                  <img
+                                    src={cat.image?.url}
+                                    alt={"image"}
+                                    className="w-20 h-20 object-cover rounded-2xl mb-2 max-sm:w-15 max-sm:h-15"
+                                  />
+                                  <p className="text-white font-normal ">
+                                    {cat.categoryName}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </Slider>
                         </div>
                         {SpecificCategoryItems.items.length > 0 ? (
                           <>
