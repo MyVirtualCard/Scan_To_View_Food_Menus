@@ -803,7 +803,7 @@ $price_nav_text_color:#2b2b2b;
           cursor: not-allowed;
         }
         @media screen and (max-width: 776px) {
-          grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
           // grid-template-columns: 1fr 1fr;
           gap: 1rem 0.5rem;
 

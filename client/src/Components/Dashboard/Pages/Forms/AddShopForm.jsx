@@ -239,8 +239,9 @@ const AddShopForm = ({
       city: Yup.string().required("City is required!"),
       state: Yup.string().required("State is required!"),
       pincode: Yup.string().required("Pincode is required!"),
-      phone: Yup.string()
-        .matches(/^\+91-\d{10}$/, "Phone must be in format +91-XXXXXXXXXX")
+     phone: Yup.string()
+        .min(10, "Phone must be in 10-digit1")
+        .max(10, "Invalid Phone Number!")
         .required("MobileNumber is required!"),
 
       shopUsername: Yup.string().required("Shop UserName is required!"),
@@ -518,6 +519,7 @@ const AddShopForm = ({
                       <option value="Non-Vegetarian">Non-Vegetarian</option>
                       <option value="Both">Both</option>
                       <option value="Grocery Shop">Grocery Shop</option>
+                        <option value="Garment Shop">Garment Shop</option>
                     </select>
                     {formik.touched.type && formik.errors.type && (
                       <p className="text-red-500 text-sm mt-1 error">
@@ -1120,6 +1122,7 @@ const AddShopForm = ({
                       <option value="Non-Vegetarian">Non-Vegetarian</option>
                       <option value="Both">Both</option>
                       <option value="Grocery Shop">Grocery Shop</option>
+                       <option value="Garment Shop">Garment Shop</option>
                     </select>
                     {updateFormik.touched.type && updateFormik.errors.type && (
                       <p className="text-red-500 text-sm mt-1 error">

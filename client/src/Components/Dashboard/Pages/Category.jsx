@@ -23,7 +23,7 @@ const Category = () => {
 
   useEffect(() => {
     setSelectedShop(shop[0]);
-  }, []);
+  }, [SeletedCategory]);
 
   let HandleCategoryDelete = async () => {
     const toastId = toast.loading("Deleting...");

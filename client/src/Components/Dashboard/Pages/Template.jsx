@@ -4,6 +4,7 @@ import Template1 from "../../../assets/Template_Image/1.png";
 import Template2 from "../../../assets/Template_Image/2.png";
 import Template3 from "../../../assets/Template_Image/3.png";
 import Template4 from "../../../assets/Template_Image/4.png";
+import Template5 from "../../../assets/Template_Image/5.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import selected_gif from "../../../assets/emojii/vcard_selected.gif";
@@ -13,28 +14,41 @@ import axios from "axios";
 import { RxUpdate } from "react-icons/rx";
 import { FaRegSave } from "react-icons/fa";
 let Templates = [
-  {
+   {
     id: 1,
     name: "Template-1",
-    image: Template1,
-    note: "Directly Order Share on Whatsup...",
-  },
-  {
-    id: 2,
-    name: "Template-2",
-    image: Template2,
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 3,
-    name: "Template-3",
+    cat: "Hotel",
     image: Template3,
     note: "Place the Order to Shop Owner With Bill...",
   },
    {
+    id: 2,
+    name: "Template-2",
+    image: Template4,
+    cat: "Grocery",
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+
+   {
+    id: 3,
+    name: "Template-3",
+    image: Template1,
+    cat: "Hotel",
+    note: "Directly Order Share on Whatsup...",
+  },
+
+   {
     id: 4,
     name: "Template-4",
-    image: Template4,
+    cat: "Hotel",
+    image: Template2,
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+  {
+    id: 5,
+    name: "Template-5",
+    image: Template5,
+    cat: "Garment",
     note: "Place the Order to Shop Owner With Bill...",
   },
 ];
@@ -164,6 +178,7 @@ const Template = () => {
       });
   };
 
+
   return (
     <>
       <div className="template_container">
@@ -186,7 +201,7 @@ const Template = () => {
           ) : (
             <button type="submit" onClick={handleTemplateUpdate}>
               Update Design
-            <RxUpdate/>
+              <RxUpdate />
               {Count != 3 ? (
                 <div className="touch_hand">
                   <img src={touch_gif} alt="hand" />
@@ -203,10 +218,13 @@ const Template = () => {
             return (
               <>
                 <div
-                  className={`template ${data.id === SelectedTemplate && savedTemplate == null ? 'selected_temp':''}`}
+                  className={`template ${
+                    data.id === SelectedTemplate && savedTemplate == null
+                      ? "selected_temp"
+                      : ""
+                  }`}
                   key={index}
                   onClick={() => handle_Template_Selection(data.id)}
-
                 >
                   {data.id === SelectedTemplate && savedTemplate == null ? (
                     <div className="selected_gif">
