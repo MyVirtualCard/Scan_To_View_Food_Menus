@@ -26,8 +26,8 @@ app.use(cookieParser());
 //   credentials: true // only if using cookies or authorization headers
 // }));
 const allowedOrigins = [
-  "http://localhost:5173", // your frontend
-  "http://localhost:5174", // client frontend
+
+  process.env.FRONTEND_URL
 ];
 
 app.use(cors({
