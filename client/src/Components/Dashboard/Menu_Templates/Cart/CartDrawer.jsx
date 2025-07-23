@@ -9,7 +9,12 @@ import { useReactToPrint } from "react-to-print";
 import Receipt from "./Receipt";
 import html2pdf from "html2pdf.js"; // for optional PDF export
 import { PiCookingPotFill } from "react-icons/pi";
-import BluetoothReceiptPrinter from "./BluetoothReceiptPrinter";
+import toast from "react-hot-toast";
+import ReactToPrint from "react-to-print";
+import { FiDownload } from "react-icons/fi";
+import { TbInvoice } from "react-icons/tb";
+import { FcPrint } from "react-icons/fc";
+import { IoMdPrint } from "react-icons/io";
 const CartDrawer = ({
   Shop,
   showModal,
@@ -19,7 +24,7 @@ const CartDrawer = ({
   setRecentOrder,
   handlePlaceOrder,
   setshowBillModal,
-      setOpenCart,
+  setOpenCart,
 }) => {
   const {
     cart,
@@ -30,8 +35,9 @@ const CartDrawer = ({
     totalPrice,
     offerAmount,
     backendUrl,
-
+    InvoiceData,
   } = useContext(AppContext);
+  const billRef = useRef();
 
   const GST_RATE = Number(Shop?.gst || 0); // 5% GST
   const handleQuantityChange = (itemName, action) => {
@@ -51,226 +57,281 @@ const CartDrawer = ({
     let res = await axios.get(
       `${backendUrl}/api/orders/${RecentOrder?.orderId}`
     );
-    setRecentOrder(res.data.data);
+    setRecentOrder(res?.data?.data);
   };
 
   useEffect(() => {
     FetchRecentOrder();
-  }, []);
+  }, [RecentOrder]);
 
-  const [isPrinting, setIsPrinting] = useState(false);
+  //Manual Printer
+  const handleManualPrint = () => {
+    const content = document.getElementById("print-section");
 
-  const receiptRef = useRef(null);
+    if (!content) {
+      alert("Nothing to print");
+      return;
+    }
 
-  const handlePrint = () => {
-    const printWindow = window.open("", "_blank");
+    const printWindow = window.open("", "PRINT", "height=600,width=400");
+
     printWindow.document.write(`
-      <html>
-        <head>
-          <title>Receipt</title>
-          <style>
-            @page {
-              size: 58mm auto;
-              margin: 0;
-            }
-            body {
-              font-family: Arial, sans-serif;
-              width: 58mm;
-              padding: 5px;
-              font-size: 12px;
-            }
-            .header {
-              text-align: center;
-              font-weight: bold;
-              margin-bottom: 10px;
-            }
-            .subheader {
-              text-align: center;
-              margin-bottom: 10px;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-bottom: 10px;
-            }
-            th, td {
-              padding: 3px 0;
-            }
-            .right-align {
-              text-align: right;
-            }
-            .center-align {
-              text-align: center;
-            }
-            .divider {
-              border-top: 1px dashed #000;
-              margin: 10px 0;
-            }
-            .footer {
-              text-align: center;
-              margin-top: 15px;
-              font-size: 10px;
-            }
-          </style>
-        </head>
-        <body>
-          ${receiptRef.current.innerHTML}
-        </body>
-      </html>
-    `);
+    <html>
+      <head>
+        <title>Zapdine Receipt</title>
+        <style>
+          * {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: black;
+          }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+          }
+          th, td {
+            padding: 4px;
+            text-align: left;
+          }
+          .center {
+            text-align: center;
+          }
+          .bold {
+            font-weight: bold;
+          }
+          .border-b {
+            border-bottom: 1px dashed black;
+          }
+        </style>
+      </head>
+      <body onload="window.print(); window.close();">
+        ${content.innerHTML}
+      </body>
+    </html>
+  `);
+
     printWindow.document.close();
     printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-      printWindow.close();
-    }, 500);
+  };
+  //Thermal Printer
+  const handlePrintThermal = () => {
+    const content = document.getElementById("print-section");
+
+    if (!content) return alert("Nothing to print!");
+
+    const printWindow = window.open("", "_blank", "width=400,height=600");
+    printWindow.document.write(`
+    <html>
+      <head>
+        <title>Thermal Receipt</title>
+        <style>
+          body {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            width: 58mm;
+            padding: 5mm;
+            margin: auto;
+            color: black;
+          }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { text-align: left; padding: 2px; }
+          .center { text-align: center; }
+          .right { text-align: right; }
+          .bold { font-weight: bold; }
+          .line { border-top: 1px dashed black; margin: 5px 0; }
+        </style>
+      </head>
+      <body onload="window.print(); window.close();">
+        ${content.innerHTML}
+      </body>
+    </html>
+  `);
+    printWindow.document.close();
+  };
+
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownloadPDF = async () => {
+    if (!billRef.current) return;
+    setIsDownloading(true);
+    const toastId = toast.loading("Generating PDF...");
+
+    try {
+      await html2pdf()
+        .set({
+          filename: `Invoice-${RecentOrder?.orderId || "ZapDine"}.pdf`,
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: "mm", format: [80, 200], orientation: "portrait" },
+        })
+        .from(billRef.current)
+        .save();
+
+      toast.dismiss(toastId);
+
+      toast.success("Download Sucessfully!", { id: toastId });
+    } catch (err) {
+      toast.dismiss(toastId);
+      toast.error("Download failed", { id: toastId });
+      console.error(err);
+    }
+
+    setIsDownloading(false);
   };
 
   return (
     <div className="w-full mx-auto cart_session">
+      {/* //New */}
+      <div className="w-full max-w-xl mx-auto px-4">
+        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+          🛒 {totalItems} Item{totalItems !== 1 ? "s" : ""} in your cart
+        </h2>
 
+        {cart.length === 0 ? (
+          <p className="text-center text-red-500 mt-10">Your cart is empty!</p>
+        ) : (
+          <>
+            <div className="space-y-6">
+              {cart.map((item, index) => {
+                const isOutOfStock = item.stock === 0;
 
-{/* //New */}
-<div className="w-full max-w-xl mx-auto px-4">
-  <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-    🛒 {totalItems} Item{totalItems !== 1 ? "s" : ""} in your cart
-  </h2>
-
-  {cart.length === 0 ? (
-    <p className="text-center text-red-500 mt-10">Your cart is empty!</p>
-  ) : (
-    <>
-      <div className="space-y-6">
-        {cart.map((item, index) => {
-          const isOutOfStock = item.stock === 0;
-
-          return (
-            <div
-              key={index}
-              className="flex flex-col md:flex-row gap-4 border p-4 sm:p-4 rounded shadow-sm bg-white"
-            >
-              <div className="w-full md:w-1/4">
-                <img
-                  src={item.image?.url || "https://via.placeholder.com/150"}
-                  alt={item.itemName}
-                  className="w-full h-24 object-cover rounded"
-                />
-              </div>
-
-              <div className="w-full md:w-3/4 flex flex-col justify-between">
-                <div className="flex justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold">{item.itemName}</h3>
-                    <p className="text-sm text-gray-600">
-                      Seller: {item.shopUsername}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => removeFromCart(item._id)}
-                    className="text-red-500 hover:underline text-sm"
+                return (
+                  <div
+                    key={index}
+                    className="flex flex-col md:flex-row gap-4 border p-4 sm:p-4 rounded shadow-sm bg-white"
                   >
-                    {window.innerWidth <= 776 ? <div className="text-3xl hover:no-underline">🗑</div> : "Remove"}
-                  </button>
-                </div>
+                    <div className="w-full md:w-1/4">
+                      <img
+                        src={
+                          item.image?.url || "https://via.placeholder.com/150"
+                        }
+                        alt={item.itemName}
+                        className="w-full h-24 object-cover rounded"
+                      />
+                    </div>
 
-                <div className="mt-2 flex justify-between items-center">
-                  <div className="space-x-2">
-                    {item.offerPrice != null ? (
-                      <>
-                        <span className="line-through text-gray-400">
-                          ₹{item.price * item.quantity}
-                        </span>
-                        <span className="text-green-600 font-semibold">
-                          ₹{item.offerPrice * item.quantity}
-                        </span>
-                        <span className="text-sm text-red-500 font-medium">
-                          {Math.round(
-                            ((item.price - item.offerPrice) / item.price) * 100
+                    <div className="w-full md:w-3/4 flex flex-col justify-between">
+                      <div className="flex justify-between">
+                        <div>
+                          <h3 className="text-lg font-semibold">
+                            {item.itemName}
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            Seller: {item.shopUsername}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => removeFromCart(item._id)}
+                          className="text-red-500 hover:underline text-sm"
+                        >
+                          {window.innerWidth <= 776 ? (
+                            <div className="text-3xl hover:no-underline">🗑</div>
+                          ) : (
+                            "Remove"
                           )}
-                          % Off
-                        </span>
-                      </>
-                    ) : (
-                      <span className="font-semibold">
-                        ₹{item.price * item.quantity}
-                      </span>
-                    )}
-                  </div>
+                        </button>
+                      </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm">Qty</span>
-                    <button
-                      disabled={item.quantity <= 1}
-                      onClick={() => handleQuantityChange(item.itemName, "dec")}
-                      className="p-1 rounded-full border hover:bg-gray-100"
-                    >
-                      ➖
-                    </button>
-                    <span>{item.quantity}</span>
-                    <button
-                      onClick={() => handleQuantityChange(item.itemName, "inc")}
-                      className="p-1 rounded-full border hover:bg-gray-100"
-                    >
-                      ➕
-                    </button>
-                  </div>
-                </div>
+                      <div className="mt-2 flex justify-between items-center">
+                        <div className="space-x-2">
+                          {item.offerPrice != null ? (
+                            <>
+                              <span className="line-through text-gray-400">
+                                ₹{item.price * item.quantity}
+                              </span>
+                              <span className="text-green-600 font-semibold">
+                                ₹{item.offerPrice * item.quantity}
+                              </span>
+                              <span className="text-sm text-red-500 font-medium">
+                                {Math.round(
+                                  ((item.price - item.offerPrice) /
+                                    item.price) *
+                                    100
+                                )}
+                                % Off
+                              </span>
+                            </>
+                          ) : (
+                            <span className="font-semibold">
+                              ₹{item.price * item.quantity}
+                            </span>
+                          )}
+                        </div>
 
-                {isOutOfStock && (
-                  <div className="text-red-600 text-sm mt-1">
-                    ❌ Out of Stock
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm">Qty</span>
+                          <button
+                            disabled={item.quantity <= 1}
+                            onClick={() =>
+                              handleQuantityChange(item.itemName, "dec")
+                            }
+                            className="p-1 rounded-full border hover:bg-gray-100"
+                          >
+                            ➖
+                          </button>
+                          <span>{item.quantity}</span>
+                          <button
+                            onClick={() =>
+                              handleQuantityChange(item.itemName, "inc")
+                            }
+                            className="p-1 rounded-full border hover:bg-gray-100"
+                          >
+                            ➕
+                          </button>
+                        </div>
+                      </div>
+
+                      {isOutOfStock && (
+                        <div className="text-red-600 text-sm mt-1">
+                          ❌ Out of Stock
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
+                );
+              })}
             </div>
-          );
-        })}
+
+            {/* Total Section */}
+            <div className="mt-8 bg-[#2a6853] text-white p-6 rounded-lg shadow-md space-y-2">
+              <div className="flex justify-between text-lg font-semibold">
+                <span>Price ({totalItems}-Item)</span>
+                <span>₹{totalAmount + offerAmount}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Discount</span>
+                <span>- ₹{offerAmount}</span>
+              </div>
+              <div className="flex justify-between font-medium">
+                <span>Sub-Total</span>
+                <span>₹{totalAmount}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>GST {Shop.gst}%</span>
+                <span>₹{Math.floor(gstAmount)}</span>
+              </div>
+              <div className="flex justify-between text-lg font-bold border-t border-white pt-2">
+                <span>Grand Total</span>
+                <span>₹{grandTotal}</span>
+              </div>
+
+              <button
+                disabled={cart.length === 0 || cart.some((i) => i.stock === 0)}
+                className="mt-4 w-full py-2 bg-white text-[#2a6853] font-semibold rounded hover:bg-[#ff6d4c] hover:text-[#fff] disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+                onClick={() => {
+                  setOpenCart(false);
+                  handlePlaceOrder();
+                  setshowBillModal(true);
+                }}
+              >
+                <PiCookingPotFill /> Place Order
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Total Section */}
-      <div className="mt-8 bg-[#2a6853] text-white p-6 rounded-lg shadow-md space-y-2">
-        <div className="flex justify-between text-lg font-semibold">
-          <span>Price ({totalItems}-Item)</span>
-          <span>₹{totalAmount + offerAmount}</span>
-        </div>
-        <div className="flex justify-between">
-          <span>Discount</span>
-          <span>- ₹{offerAmount}</span>
-        </div>
-        <div className="flex justify-between font-medium">
-          <span>Sub-Total</span>
-          <span>₹{totalAmount}</span>
-        </div>
-        <div className="flex justify-between">
-          <span>GST {Shop.gst}%</span>
-          <span>₹{Math.floor(gstAmount)}</span>
-        </div>
-        <div className="flex justify-between text-lg font-bold border-t border-white pt-2">
-          <span>Grand Total</span>
-          <span>₹{grandTotal}</span>
-        </div>
-
-        <button
-          disabled={cart.length === 0 || cart.some((i) => i.stock === 0)}
-          className="mt-4 w-full py-2 bg-white text-[#2a6853] font-semibold rounded hover:bg-[#ff6d4c] hover:text-[#fff] disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
-          onClick={() => {
-            setOpenCart(false);
-            handlePlaceOrder();
-            setshowBillModal(true);
-          }}
-        >
-        <PiCookingPotFill/>  Place Order
-        </button>
-      </div>
-    </>
-  )}
-</div>
-
-
-
-
-{/* //Form */}
+      {/* //Form */}
       {showModal && (
         <div className="form_container">
           <OrderFrom
@@ -282,6 +343,7 @@ const CartDrawer = ({
             offerAmount={offerAmount}
             Shop={Shop}
             totalItems={totalItems}
+            setOpenCart={setOpenCart}
           />
         </div>
       )}
@@ -292,25 +354,61 @@ const CartDrawer = ({
           <h4>Recent Order</h4>
         </div>
 
-        {RecentOrder?.items?.[0]?.length > 0 && (
-          <div style={{ display: "block" }}>
-            <Receipt
-              ref={receiptRef}
-              Shop={Shop}
-              totalItems={totalItems}
-              RecentOrder={RecentOrder}
-              cart={cart}
-            />
+        {RecentOrder != null && (
+          <div className=" sm:flex gap-6  justify-center items-center ">
+            <div className="receipt">
+              <Receipt
+                ref={billRef}
+                Shop={Shop}
+                cart={cart}
+                RecentOrder={RecentOrder}
+                totalItems={totalItems}
+              />
+            </div>
+
+            {/* Download / Print */}
+
+            <div className="actions flex sm:flex-col p-3 gap-5 h-auto justify-center">
+              <div
+                className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                onClick={handleDownloadPDF}
+              >
+                <FiDownload className="text-5xl p-3 rounded-lg border border-green-700 text-black-500 text-green-700" />
+                <button className="text-sm font-bold text-green-700 hover:drop-shadow-2xl">
+                  <small>
+ {isDownloading ? "Downloading..." : "Download PDF"}
+                  </small>
+                 
+                </button>
+              </div>
+                 <div
+                className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                onClick={handlePrintThermal}
+              >
+                <TbInvoice className="text-5xl p-3 rounded-lg border border-gray-600 text-black-500 text-gray-600" />
+                <button className="text-sm font-bold text-gray-600 hover:drop-shadow-2xl flex flex-col">
+                  <small>Print Receipt</small>
+
+                  <small>(Thermal)</small>
+                </button>
+              </div>
+              <div
+                className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                onClick={handleManualPrint}
+              >
+                <TbInvoice className="text-5xl p-3 rounded-lg border bg-red-400 border-red-400 text-black-500 text-white" />
+                <button className="text-sm font-bold text-red-400 hover:drop-shadow-2xl flex flex-col">
+                  <small>Print Receipt</small>
+
+                  <small>(Normal)</small>
+                </button>
+              </div>
+
+          
+            </div>
           </div>
         )}
-        {RecentOrder?.items?.[0]?.length > 0 ? (
-          <>
-            {/* Print Buttons */}
-            <div className="flex justify-center w-full items-center">
-              <BluetoothReceiptPrinter />
-            </div>
-          </>
-        ) : (
+        {RecentOrder == null && (
           <p className="w-full flex items-center justify-start text-green-500 text-sm">
             Order Not Yet Placed!
           </p>

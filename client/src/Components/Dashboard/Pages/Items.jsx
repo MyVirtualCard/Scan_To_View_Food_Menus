@@ -165,12 +165,12 @@ const Items = () => {
                   <div className="preview_link">
                     <p>Preview :</p>
                     <a
-                      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                      href={`${shop[0].customDomain || import.meta.env.VITE_APP_FRONTEND_API_URL}/${
                         selectedCategory?.shopUsername
                       }`}
                       target="_blank"
                     >
-                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {shop[0].customDomain ||import.meta.env.VITE_APP_FRONTEND_API_URL}/
                       {selectedCategory?.shopUsername}
                     </a>
                   </div>

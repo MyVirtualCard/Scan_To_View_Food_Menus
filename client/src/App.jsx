@@ -192,7 +192,7 @@ const App = () => {
         ) : (
           ""
         )}
-    
+    <Route path="/arun-grocery-shop" element={<Template5 />} />
         <Route path={`/menu_card-1`} element={<Template1 />} />
         <Route path={`/menu_card-2`} element={<Template2 />} />
         <Route path={`/menu_card-3`} element={<Template3 />}>

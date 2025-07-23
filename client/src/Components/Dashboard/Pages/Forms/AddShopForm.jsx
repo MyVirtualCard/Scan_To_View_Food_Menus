@@ -217,6 +217,7 @@ const AddShopForm = ({
       swiggy: "",
 
       // Step 4
+      customDomain:import.meta.env.VITE_APP_FRONTEND_API_URL || '',
       shopUsername: "",
       acceptHomeDelivery: false,
       acceptTakeaway: false,
@@ -382,6 +383,7 @@ const AddShopForm = ({
       swiggy: data?.swiggy || "",
 
       // Step 4
+      customDomain:data?.customDomain||'',
       shopUsername: data?.shopUsername || "",
       acceptHomeDelivery: data?.acceptHomeDelivery || false,
       acceptTakeaway: data?.acceptTakeaway || false,
@@ -872,6 +874,28 @@ const AddShopForm = ({
                       htmlFor="shop"
                       className="text-gray-500 text-0.55xl font-medium"
                     >
+                      Custom Domain*
+                    </label>
+                    <input
+                      type="text"
+                      name="customDomain"
+                      placeholder={`Eg: ${import.meta.env.VITE_APP_FRONTEND_API_URL}`}
+                      value={formik.values.customDomain}
+                      onChange={formik.handleChange}
+                      className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                    />
+                    {formik.touched.customDomain &&
+                      formik.errors.customDomain && (
+                        <p className="text-red-500 text-sm mt-1 error">
+                          {formik.errors.customDomain}
+                        </p>
+                      )}
+                  </div>
+                  <div className="form_group">
+                    <label
+                      htmlFor="shop"
+                      className="text-gray-500 text-0.55xl font-medium"
+                    >
                       Shop Username*
                     </label>
                     <input
@@ -892,7 +916,7 @@ const AddShopForm = ({
                   <p className="text-gray-600 text-sm">
                     Shop URL:{" "}
                     <span className="text-blue-500">
-                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {formik.values.customDomain || import.meta.env.VITE_APP_FRONTEND_API_URL}/
                       {formik.values.shopUsername}
                     </span>
                   </p>
@@ -1482,6 +1506,28 @@ const AddShopForm = ({
               )}
               {step === 4 && (
                 <div className="space-y-4 w-2xl ">
+                         <div className="form_group">
+                    <label
+                      htmlFor="shop"
+                      className="text-gray-500 text-0.55xl font-medium"
+                    >
+                      Custom Domain*
+                    </label>
+                    <input
+                      type="text"
+                      name="customDomain"
+                      placeholder={`Eg: ${import.meta.env.VITE_APP_FRONTEND_API_URL}`}
+                      value={updateFormik.values.customDomain}
+                      onChange={updateFormik.handleChange}
+                      className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                    />
+                    {updateFormik.touched.customDomain &&
+                      updateFormik.errors.customDomain && (
+                        <p className="text-red-500 text-sm mt-1 error">
+                          {updateFormik.errors.customDomain}
+                        </p>
+                      )}
+                  </div>
                   <div className="form_group">
                     <label
                       htmlFor="shop"
@@ -1507,7 +1553,7 @@ const AddShopForm = ({
                   <p className="text-gray-600 text-sm">
                     Shop URL:{" "}
                     <span className="text-blue-500">
-                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {updateFormik.values.customDomain || import.meta.env.VITE_APP_FRONTEND_API_URL}/
                       {updateFormik.values.shopUsername}
                     </span>
                   </p>

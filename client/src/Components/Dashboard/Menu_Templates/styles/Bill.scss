@@ -106,4 +106,20 @@ gap: 5px;
 
 
 
+@media print {
+  body * {
+    visibility: hidden;
+  }
+ #print-section {
+  all: unset;
+  background-color: white !important;
+  color: black !important;
+  font-family: "Courier New", monospace !important;
+}
+  #print-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
 

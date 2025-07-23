@@ -22,6 +22,10 @@ export const AppContextProvider = ({ children }) => {
   const [items, setItems] = useState([]);
   const [orders, setOrders] = useState([]);
 
+  //Invoice
+
+  let[InvoiceData,setInvoiceData]=useState()
+
   //Template
   const [SelectedTemplate, setSelectedTemplate] = useState();
   // 🔐 Run once on app load to validate token
@@ -218,6 +222,8 @@ const removeFromCart = (id) => {
     //Template
     SelectedTemplate,
     setSelectedTemplate,
+    //Invoice
+    InvoiceData,setInvoiceData
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

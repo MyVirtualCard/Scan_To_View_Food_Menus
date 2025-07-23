@@ -232,15 +232,15 @@ centerPadding: '10px', // Adds padding on each side when centered
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
+  const handlePrint = useReactToPrint({
+    content: () => billRef.current,
+  });
   const handlePlaceOrder = () => {
     // You can also call your backend here to record the order
     handlePrint();
   };
 
-  const handlePrint = useReactToPrint({
-    content: () => billRef.current,
-  });
+
   const [showBillModal, setshowBillModal] = useState(false);
 
   ///Get Local Storage Value
@@ -473,6 +473,7 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                       setshowModal={setshowModal}
                       setshowBillModal={setshowBillModal}
                       showBillModal={showBillModal}
+                      setOpenCart={setOpenCart}
                     />
                   </div>
                 )}
@@ -842,6 +843,8 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                     handlePlaceOrder={handlePlaceOrder}
                     setshowBillModal={setshowBillModal}
                     setOpenCart={setOpenCart}
+                    billRef={billRef}
+                   
                   />
                 </div>
               </div>

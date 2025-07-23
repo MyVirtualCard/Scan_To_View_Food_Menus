@@ -1,5 +1,12 @@
 // components/Bill.js
-import React, { useContext, useRef, forwardRef, useMemo, useState, useEffect } from "react";
+import React, {
+  useContext,
+  useRef,
+  forwardRef,
+  useMemo,
+  useState,
+  useEffect,
+} from "react";
 import "./styles/Bill.scss";
 import { AppContext } from "../../../../Context/Global_Context";
 import html2pdf from "html2pdf.js";
@@ -9,7 +16,12 @@ import ReactToPrint from "react-to-print";
 import toast from "react-hot-toast";
 import moment from "moment";
 import { IoMdArrowRoundBack } from "react-icons/io";
-const Bill = forwardRef(({ Shop, setshowBillModal, ShowBillModal }, ref) => {
+import { FaWhatsapp, FaPrint, FaDownload } from "react-icons/fa";
+import { MdEmail, MdMessage } from "react-icons/md";
+
+const Bill = forwardRef((props, ref) => {
+  let { Shop, setshowBillModal, ShowBillModal, setOpenCart } = props;
+
   let {
     backendUrl,
     addToCart,
@@ -20,26 +32,17 @@ const Bill = forwardRef(({ Shop, setshowBillModal, ShowBillModal }, ref) => {
     setCart,
     removeFromCart,
     totalPrice,
+    InvoiceData,
+    setInvoiceData,
   } = useContext(AppContext);
 
-  // Generate a unique bill number using timestamp and random digits
-  const billNumber = `BILL  NO -${Math.floor(0 + Math.random() * 100)}`;
-  const billNo = useMemo(() => {
-    return `${Math.floor(0 + Math.random() * 100)}`;
-  }, []);
-
-  let[OrderId,setOrderId]=useState()
-const generateOrderId = () => {
-  const timestamp = Date.now(); // e.g., 1721212123132
-  const random = Math.floor(Math.random() * 1000); // e.g., 739
-  setOrderId(timestamp+ '-' +random)
-  return `${timestamp}-${random}`;
-};
-  // Format current date and time
-  const currentDateTime = new Date().toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  let [OrderId, setOrderId] = useState();
+  const generateOrderId = () => {
+    const timestamp = Date.now(); // e.g., 1721212123132
+    const random = Math.floor(Math.random() * 1000); // e.g., 739
+    setOrderId(timestamp + "-" + random);
+    return `${timestamp}-${random}`;
+  };
 
   const GST_RATE = Number(Shop?.gst || 0); // 5% GST
   const gstAmount = (GST_RATE / 100) * totalAmount;
@@ -122,17 +125,18 @@ const generateOrderId = () => {
     subTotal: totalAmount,
 
     tax: {
-      gst:gstAmount,
-      cgst: gstAmount/2,
-      sgst: gstAmount/2,
+      gst: gstAmount,
+      cgst: gstAmount / 2,
+      sgst: gstAmount / 2,
     },
     totalAmount: grandTotal,
     amountInWords: numberToWords(grandTotal),
     date: moment().format("DD MMM YYYY"),
-    time:moment().format("h:mm a")
+    time: moment().format("h:mm a"),
   };
 
   const printRef = useRef();
+  //Order Food
   const handleOrderFood = async () => {
     try {
       const response = await fetch(`${backendUrl}/api/orders/send-to-owner`, {
@@ -145,6 +149,8 @@ const generateOrderId = () => {
 
       const result = await response.json();
       if (result.success) {
+        setInvoiceData(orderData);
+        setOpenCart(true);
         // Save to local storage (optional: before sending to backend)
         localStorage.setItem("recentOrder", JSON.stringify(orderData));
         const orderHistory =
@@ -154,18 +160,18 @@ const generateOrderId = () => {
         setCart([]);
         toast.success(result.message);
         setshowBillModal(false);
-        console.log("Order sent to shop owner");
+        toast.success("Order sent to shop owner");
       } else {
-        console.error("Failed to send order");
+        toast.error("Failed to send order");
       }
     } catch (error) {
       console.error("Error:", error);
     }
   };
 
-  useEffect(()=>{
-    generateOrderId()
-  },[])
+  useEffect(() => {
+    generateOrderId();
+  }, []);
 
   return (
     <>
@@ -179,7 +185,6 @@ const generateOrderId = () => {
             padding: "10px",
             lineHeight: "1.5",
           }}
-          ref={printRef}
         >
           <div id="print-section">
             <div className="w-[280px] p-0 font-mono text-[12px] mx-auto">
@@ -194,12 +199,13 @@ const generateOrderId = () => {
 
               {/* Bill Meta Info */}
               <div className="flex justify-between text-xs mb-1">
-                <span className="flex  gap-0.2">ORD ID-<p>{OrderId}</p></span>
-                
+                <span className="flex  gap-0.2">
+                  ORD ID-<p>{OrderId}</p>
+                </span>
               </div>
               <div className="text-right text-xs mb-2 flex justify-between text-gray-600">
                 <span>{moment().format("DD MMM YYYY")}</span>
-               <span> {moment().format("h:mm a")}</span>
+                <span> {moment().format("h:mm a")}</span>
               </div>
 
               {/* Items Table */}

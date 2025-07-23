@@ -34,6 +34,13 @@ const shopSchema = new mongoose.Schema(
     swiggy: { type: String },
 
     // Login + Logo
+    customDomain:{
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true, // ✅ This automatically stores it in lowercase
+      trim: true,
+    },
     shopUsername: {
       type: String,
       required: true,
