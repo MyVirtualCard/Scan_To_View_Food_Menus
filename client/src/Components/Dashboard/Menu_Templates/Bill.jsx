@@ -130,6 +130,7 @@ const Bill = forwardRef((props, ref) => {
       sgst: gstAmount / 2,
     },
     totalAmount: grandTotal,
+    logo:Shop?.logo?.url,
     amountInWords: numberToWords(grandTotal),
     date: moment().format("DD MMM YYYY"),
     time: moment().format("h:mm a"),
@@ -186,7 +187,19 @@ const Bill = forwardRef((props, ref) => {
           }}
         >
           <div id="print-section">
-            <div className="w-[280px] p-0 font-mono text-[12px] mx-auto">
+            <div className="w-[280px] p-0 font-mono text-[12px] mx-auto relative">
+              {/* .image */}
+                {/* .image */}
+        <div
+          className="image"
+          style={{ position: "absolute", left: "22", top: "-2" }}
+        >
+          <img
+            src={Shop?.logo?.url}
+            alt="logo"
+            style={{ width: "60px", height: "60px", borderRadius: "50%" }}
+          />
+        </div>
               {/* Header */}
               <div className="text-center mb-2">
                 <p className="font-bold text-sm text-center">
@@ -208,7 +221,7 @@ const Bill = forwardRef((props, ref) => {
               </div>
 
               {/* Items Table */}
-              <table className="w-full border-spacing-y-0">
+              <table className="w-full border-spacing-y-3">
                 <thead className="border-b border-black">
                   <tr className="border-b border-black">
                     <th className="text-left">Sn</th>
@@ -226,11 +239,11 @@ const Bill = forwardRef((props, ref) => {
                         className={index === cart.length - 1 ? "" : ""}
                       >
                         <td>{index + 1}</td>
-                        <td className="text-left">{data.itemName}</td>
+                        <td className="text-left">{data.itemName.slice(0,20)+'..'}</td>
                         <td className="text-center">{data.quantity}</td>
-                        <td className="text-right">{data.price}</td>
+                        <td className="text-right">{Math.floor(data.price)}</td>
                         <td className="text-right">
-                          {data.price * data.quantity}
+                          {Math.floor(data.price * data.quantity)}
                         </td>
                       </tr>
                     ))}
@@ -245,36 +258,36 @@ const Bill = forwardRef((props, ref) => {
                 </div>
                 <div className="flex justify-between">
                   <span>Price ({totalItems}-Item)</span>
-                  <span>₹{totalAmount + offerAmount}</span>
+                  <span>₹{Math.floor(totalAmount + offerAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Discount:</span>
-                  <span>- ₹{offerAmount}</span>
+                  <span>Discount</span>
+                  <span>- ₹{Math.floor(offerAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Sub Total:</span>
+                  <span>Sub Total</span>
                   <span>₹{totalAmount}</span>
                 </div>
 
                 <div className="flex justify-between  border-b border-dotted border-gray-400">
-                  <span>GST({Shop?.gst}%):</span>
+                  <span>GST({Shop?.gst}%)</span>
                   <span>₹{Math.floor(gstAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>CGST:</span>
+                  <span>CGST</span>
                   <span>₹{Math.floor(gstAmount / 2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>SGST:</span>
+                  <span>SGST</span>
                   <span>₹{Math.floor(gstAmount / 2)}</span>
                 </div>
 
                 <div className="flex justify-between font-bold border-t border-dotted border-black pt-1 mt-1">
-                  <span>Total Due:</span>
-                  <span>₹{grandTotal}</span>
+                  <span>Total Amount </span>
+                  <span>₹{grandTotal}.00</span>
                 </div>
 
-                <div className="mt-2">
+                <div className="mt-2   border-b border-dashed border-gray-400">
                   <p className="text-center">
                     Rupees {numberToWords(grandTotal)} Only
                   </p>

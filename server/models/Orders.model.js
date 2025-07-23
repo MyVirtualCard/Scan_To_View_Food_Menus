@@ -26,6 +26,10 @@ const orderSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  logo:{
+   type:String,
+   default:''
+  },
   subTotal: {
     type: Number,
     required: true,

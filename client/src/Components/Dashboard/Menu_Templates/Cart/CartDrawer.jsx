@@ -5,7 +5,6 @@ import { LuBadgeMinus, LuBadgePlus } from "react-icons/lu";
 import "./CartDrawer.scss";
 import OrderFrom from "./OrderFrom";
 import axios from "axios";
-import { useReactToPrint } from "react-to-print";
 import Receipt from "./Receipt";
 import html2pdf from "html2pdf.js"; // for optional PDF export
 import { PiCookingPotFill } from "react-icons/pi";
@@ -15,6 +14,10 @@ import { FiDownload } from "react-icons/fi";
 import { TbInvoice } from "react-icons/tb";
 import { FcPrint } from "react-icons/fc";
 import { IoMdPrint } from "react-icons/io";
+import html2canvas from "html2canvas";
+import { FaWhatsapp } from "react-icons/fa";
+import { IoReceiptSharp } from "react-icons/io5";
+import { BsPrinterFill } from "react-icons/bs";
 const CartDrawer = ({
   Shop,
   showModal,
@@ -148,27 +151,135 @@ const CartDrawer = ({
   `);
     printWindow.document.close();
   };
+  const handlePrint = () => {
+    const content = document.getElementById("print-section");
+
+    if (!content) return alert("Nothing to print!");
+
+    const printWindow = window.open("", "_blank", "width=400,height=600");
+    printWindow.document.write(`
+    <html>
+      <head>
+        <title>Receipt</title>
+        <style>
+          body {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            width: 58mm;
+            margin: 0;
+            padding: 10px;
+            color: black;
+          }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+          }
+          th, td {
+            padding: 2px;
+            text-align: left;
+          }
+          .center { text-align: center; }
+          .right { text-align: right; }
+          .bold { font-weight: bold; }
+          .line { border-top: 1px dashed black; margin: 5px 0; }
+        </style>
+      </head>
+      <body onload="window.print(); window.close();">
+        ${content.innerHTML}
+      </body>
+    </html>
+  `);
+    printWindow.document.close();
+  };
+  const handleThermalPrint = () => {
+    const content = document.getElementById("print-section");
+
+    if (!content) {
+      alert("Nothing to print!");
+      return;
+    }
+
+    const printWindow = window.open(
+      "",
+      "_blank",
+      "width=['100%'],height=['100%']"
+    );
+
+    printWindow.document.write(`
+    <html>s
+      <head>
+        <title>Print Receipt</title>
+        <style>
+          body {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            margin: 0;
+            padding: 5px;
+            width: 58mm;
+            height:max-content;
+          }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { padding: 2px; }
+          .center { text-align: center; }
+          .right { text-align: right; }
+          .bold { font-weight: bold; }
+          .line { border-top: 1px dashed black; margin: 5px 0; }
+        </style>
+      </head>
+      <body  onload="window.focus(); window.print(); window.close();">
+        ${content.innerHTML}
+      </body>
+    </html>
+  `);
+
+    printWindow.document.close();
+  };
 
   const [isDownloading, setIsDownloading] = useState(false);
+const [isSharing, setIsSharing] = useState(false);
+  const convertImageToBase64 = (url) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  };
 
+  //Download PDF
   const handleDownloadPDF = async () => {
     if (!billRef.current) return;
     setIsDownloading(true);
     const toastId = toast.loading("Generating PDF...");
-
+    const logoBase64 = await convertImageToBase64(RecentOrder?.logo);
+    setRecentOrder({ ...RecentOrder, logo: logoBase64 });
     try {
-      await html2pdf()
-        .set({
-          filename: `Invoice-${RecentOrder?.orderId || "ZapDine"}.pdf`,
-          html2canvas: { scale: 2 },
-          jsPDF: { unit: "mm", format: [80, 200], orientation: "portrait" },
-        })
-        .from(billRef.current)
-        .save();
+      setTimeout(() => {
+        const element = document.getElementById("print-section");
+        html2pdf()
+          .set({
+            filename: `Invoice-${RecentOrder?.orderId || "ZapDine"}.pdf`,
+            html2canvas: {
+              scale: 10, // Higher scale = better quality
+              useCORS: true,
+              allowTaint: false,
+            },
+            jsPDF: { unit: "mm", format: [80, 200], orientation: "portrait" },
+          })
+          .from(element)
+          .save();
 
-      toast.dismiss(toastId);
+        toast.dismiss(toastId);
 
-      toast.success("Download Sucessfully!", { id: toastId });
+        toast.success("Download Sucessfully!", { id: toastId });
+      }, 500);
     } catch (err) {
       toast.dismiss(toastId);
       toast.error("Download failed", { id: toastId });
@@ -177,6 +288,75 @@ const CartDrawer = ({
 
     setIsDownloading(false);
   };
+  //Share Image
+// const handleShareImage = async () => {
+//   if (!billRef.current) return;
+
+//   const toastId = toast.loading("Preparing image...");
+//   try {
+//     const canvas = await html2canvas(billRef.current, {
+//       useCORS: true,
+//       scale: 2,
+//     });
+
+//     const dataUrl = canvas.toDataURL("image/png");
+//     const response = await fetch(dataUrl);
+//     const blob = await response.blob();
+
+//     const file = new File([blob], "receipt.png", { type: blob.type });
+
+//     if (navigator.canShare && navigator.canShare({ files: [file] })) {
+//       await navigator.share({
+//         files: [file],
+//         title: "ZapDine Receipt",
+//         text: "Here is your bill receipt.",
+//       });
+
+//       toast.success("Shared via WhatsApp", { id: toastId });
+//     } else {
+//       toast.error("Sharing not supported on this device.", { id: toastId });
+//     }
+//   } catch (err) {
+//     toast.error("Failed to share image", { id: toastId });
+//     console.error(err);
+//   }
+// };
+const handleShareToWhatsApp = async (phoneNumber = `+91${Shop?.phone}`) => {
+  if (!billRef.current) return;
+  const canvas = await html2canvas(billRef.current, { useCORS: true, scale: 2 });
+  const image = canvas.toDataURL("image/png");
+
+  // Create Blob
+  const blob = await (await fetch(image)).blob();
+  const file = new File([blob], "receipt.png", { type: "image/png" });
+
+  // Check if user can share file
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    await navigator.share({
+      files: [file],
+      title: "ZapDine Receipt",
+      text: "Here's your bill.",
+    });
+  } else {
+    // Fallback: download image + open WhatsApp with text
+    const link = document.createElement("a");
+    link.href = image;
+    link.download = "receipt.png";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Open WhatsApp with pre-filled message
+    window.open(
+      `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
+        "Please find the receipt image attached."
+      )}`,
+      "_blank"
+    );
+  }
+};
+
+
 
   return (
     <div className="w-full mx-auto cart_session">
@@ -197,19 +377,19 @@ const CartDrawer = ({
                 return (
                   <div
                     key={index}
-                    className="flex flex-col md:flex-row gap-4 border p-4 sm:p-4 rounded shadow-sm bg-white"
+                    className="flex flex-col md:flex-row gap-4 border p-2 sm:p-2 rounded shadow-sm bg-white"
                   >
-                    <div className="w-full md:w-1/4 justify-center items-center">
+                    <div className="w-20 align-center flex items-center content-center justify-center">
                       <img
                         src={
                           item.image?.url || "https://via.placeholder.com/150"
                         }
                         alt={item.itemName}
-                        className="sm:w-auto sm:h-auto h-50 w-50 object-cover rounded"
+                        className=" h-15 w-15 object-cover rounded-full flex items-center content-center justify-center"
                       />
                     </div>
 
-                    <div className="w-full md:w-3/4 flex flex-col justify-between">
+                    <div className="w-full flex flex-col justify-between">
                       <div className="flex justify-between">
                         <div>
                           <h3 className="text-lg font-semibold">
@@ -373,19 +553,29 @@ const CartDrawer = ({
                 className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
                 onClick={handleDownloadPDF}
               >
-                <FiDownload className="text-5xl p-3 rounded-lg border border-green-700 text-black-500 text-green-700" />
-                <button className="text-sm font-bold text-green-700 hover:drop-shadow-2xl">
+                <FiDownload className="text-5xl p-3 rounded-lg border border-blue-700 text-blue-500 text-blue-700" />
+                <button className="text-sm font-bold text-blue-700 hover:drop-shadow-2xl">
                   <small>
- {isDownloading ? "Downloading..." : "Download PDF"}
+                    {isDownloading ? "Downloading..." : "Download PDF"}
                   </small>
-                 
                 </button>
               </div>
-                 <div
-                className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
-                onClick={handlePrintThermal}
+              <div
+                className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer"
+                onClick={handleShareToWhatsApp} // this should be the image share handler
               >
-                <TbInvoice className="text-5xl p-3 rounded-lg border border-gray-600 text-black-500 text-gray-600" />
+                <FaWhatsapp className="text-5xl p-3 rounded-lg border border-green-600 text-green-700 hover:scale-105 transition duration-200" />
+                <button className="text-sm font-bold text-green-700 hover:drop-shadow-2xl">
+                  <small>
+                    {isSharing ? "Sharing..." : "Share on WhatsApp"}
+                  </small>
+                </button>
+              </div>
+              <div
+                className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                onClick={handleThermalPrint}
+              >
+                <IoReceiptSharp className="text-5xl p-3 rounded-lg border border-gray-600 text-black-500 text-gray-600" />
                 <button className="text-sm font-bold text-gray-600 hover:drop-shadow-2xl flex flex-col">
                   <small>Print Receipt</small>
 
@@ -394,17 +584,15 @@ const CartDrawer = ({
               </div>
               <div
                 className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
-                onClick={handleManualPrint}
+                onClick={handlePrint}
               >
-                <TbInvoice className="text-5xl p-3 rounded-lg border bg-red-400 border-red-400 text-black-500 text-white" />
+                <BsPrinterFill className="text-5xl p-3 rounded-lg border bg-red-400 border-red-400 text-black-500 text-white" />
                 <button className="text-sm font-bold text-red-400 hover:drop-shadow-2xl flex flex-col">
                   <small>Print Receipt</small>
 
                   <small>(Normal)</small>
                 </button>
               </div>
-
-          
             </div>
           </div>
         )}
