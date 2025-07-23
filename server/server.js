@@ -13,21 +13,8 @@ let app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-
-
-// app.use(cors({
-//   origin: function (origin, callback) {
-//     if (!origin || allowedOrigins.includes(origin)) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error('CORS not allowed for this origin'));
-//     }
-//   },
-//   credentials: true // only if using cookies or authorization headers
-// }));
 const allowedOrigins = [
-
-  process.env.FRONTEND_URL
+  process.env.FRONTEND_URL // ✅ Your frontend URL on Rende      
 ];
 
 app.use(cors({
@@ -35,11 +22,12 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("CORS blocked: " + origin));
+      callback(new Error('CORS not allowed for this origin'));
     }
   },
-  credentials: true
+  credentials: true // only if using cookies or authorization headers
 }));
+
 
 let PORT = process.env.PORT || 5000;
 
