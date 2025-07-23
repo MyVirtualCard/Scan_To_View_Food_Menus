@@ -465,6 +465,7 @@ const Template2 = () => {
                       setshowModal={setshowModal}
                       setshowBillModal={setshowBillModal}
                       showBillModal={showBillModal}
+                           setOpenCart={setOpenCart}
                     />
                   </div>
                 )}

@@ -464,6 +464,7 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
                       setshowModal={setshowModal}
                       setshowBillModal={setshowBillModal}
                       showBillModal={showBillModal}
+                      setOpenCart={setOpenCart}
                     />
                   </div>
                 )}
