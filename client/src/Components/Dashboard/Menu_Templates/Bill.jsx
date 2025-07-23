@@ -135,7 +135,6 @@ const Bill = forwardRef((props, ref) => {
     time: moment().format("h:mm a"),
   };
 
-  const printRef = useRef();
   //Order Food
   const handleOrderFood = async () => {
     try {
@@ -160,7 +159,7 @@ const Bill = forwardRef((props, ref) => {
         setCart([]);
         toast.success(result.message);
         setshowBillModal(false);
-        toast.success("Order sent to shop owner");
+       
       } else {
         toast.error("Failed to send order");
       }
