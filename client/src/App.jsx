@@ -167,6 +167,7 @@ const App = () => {
             }
           />
         </Route>
+        <Route path="bill" element={<PrintPage Shop={Shop} />} />
         {shopUsername && SelectedTemplate === 1 ? (
           <Route path="/:shopUsername" element={<Template3 />} />
         ) : (
@@ -182,22 +183,16 @@ const App = () => {
         ) : (
           ""
         )}
-          {shopUsername && SelectedTemplate === 4 ? (
+        {shopUsername && SelectedTemplate === 4 ? (
           <Route path="/:shopUsername" element={<Template2 />} />
         ) : (
           ""
         )}
-          {shopUsername && SelectedTemplate === 5 ? (
+        {shopUsername && SelectedTemplate === 5 ? (
           <Route path="/:shopUsername" element={<Template5 />} />
         ) : (
           ""
         )}
-    <Route path="/arun-grocery-shop" element={<Template5 />} />
-        <Route path={`/menu_card-1`} element={<Template1 />} />
-        <Route path={`/menu_card-2`} element={<Template2 />} />
-        <Route path={`/menu_card-3`} element={<Template3 />}>
-          <Route path="bill" element={<PrintPage Shop={Shop} />} />
-        </Route>
       </Routes>
     </>
   );
