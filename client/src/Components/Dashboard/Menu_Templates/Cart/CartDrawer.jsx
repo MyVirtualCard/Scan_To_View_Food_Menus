@@ -199,13 +199,13 @@ const CartDrawer = ({
                     key={index}
                     className="flex flex-col md:flex-row gap-4 border p-4 sm:p-4 rounded shadow-sm bg-white"
                   >
-                    <div className="w-full md:w-1/4">
+                    <div className="w-full md:w-1/4 justify-center items-center">
                       <img
                         src={
                           item.image?.url || "https://via.placeholder.com/150"
                         }
                         alt={item.itemName}
-                        className="w-full h-24 object-cover rounded"
+                        className="sm:w-auto sm:h-auto h-50 w-50 object-cover rounded"
                       />
                     </div>
 
