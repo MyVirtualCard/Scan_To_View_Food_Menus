@@ -150,7 +150,7 @@ const Bill = forwardRef((props, ref) => {
       const result = await response.json();
       if (result.success) {
         setInvoiceData(orderData);
-        setOpenCart(true);
+        setOpenCart(false);
         // Save to local storage (optional: before sending to backend)
         localStorage.setItem("recentOrder", JSON.stringify(orderData));
         const orderHistory =

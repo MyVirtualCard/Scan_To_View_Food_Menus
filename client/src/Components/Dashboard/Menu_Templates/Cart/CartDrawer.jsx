@@ -62,7 +62,7 @@ const CartDrawer = ({
 
   useEffect(() => {
     FetchRecentOrder();
-  }, [RecentOrder]);
+  }, []);
 
   //Manual Printer
   const handleManualPrint = () => {
