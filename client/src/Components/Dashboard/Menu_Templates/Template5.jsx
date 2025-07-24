@@ -5,6 +5,7 @@ import Slider from "react-slick";
 import { useEffect } from "react";
 import axios from "axios";
 import { useContext } from "react";
+
 import { AppContext } from "../../../../Context/Global_Context";
 import {
   FaArrowLeft,
@@ -24,6 +25,7 @@ import { PiCookingPotFill } from "react-icons/pi";
 import { useReactToPrint } from "react-to-print";
 import { IoMdArrowDropleft, IoMdArrowDropright } from "react-icons/io";
 import Bill from "./Bill";
+import CartSideBar from "./Cart/CartSideBar";
 const Template5 = () => {
   let {
     backendUrl,
@@ -52,7 +54,7 @@ const Template5 = () => {
   //Cart
   let [OpenCart, setOpenCart] = useState(false);
   let [showModal, setshowModal] = useState(false);
-
+let[showAddressInput,setShowAddressInput]=useState(false)
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -101,11 +103,11 @@ const Template5 = () => {
     slidesToShow: Categories?.length <= 4 ? Categories?.length : 5,
     slidesToScroll: 1,
     autoplay: true,
-autoplaySpeed: 3000, // or any delay in ms
-speed: 500, // Ensure smooth transitions
-cssEase: 'ease-in-out',
-centerMode: true,
-centerPadding: '10px', // Adds padding on each side when centered
+    autoplaySpeed: 3000, // or any delay in ms
+    speed: 500, // Ensure smooth transitions
+    cssEase: "ease-in-out",
+    centerMode: true,
+    centerPadding: "10px", // Adds padding on each side when centered
 
     prevArrow: <PrevArrow />,
     nextArrow: <NextArrow />,
@@ -158,7 +160,7 @@ centerPadding: '10px', // Adds padding on each side when centered
       address: Yup.string().required("Address is required!"),
     }),
     onSubmit: (values) => {
-       cart
+      cart
         .map(
           (item) =>
             `🧆 ${item.itemName}\nQty: ${item.quantity}\nPrice: ₹${
@@ -240,7 +242,6 @@ centerPadding: '10px', // Adds padding on each side when centered
     handlePrint();
   };
 
-
   const [showBillModal, setshowBillModal] = useState(false);
 
   ///Get Local Storage Value
@@ -260,7 +261,6 @@ centerPadding: '10px', // Adds padding on each side when centered
     setShuffledItems(shuffled);
   }, [Items]); // reshuffle only when Items changes
 
-
   return (
     <>
       {loading ? (
@@ -271,7 +271,11 @@ centerPadding: '10px', // Adds padding on each side when centered
         <div className="Template5_container">
           {!OpenCart ? (
             <>
-              <div className="menu_box5">
+              <div
+                className="menu_box5"
+                id={`${showBillModal ? "blurMenu" : "unblur"}`}
+            
+              >
                 <div className="top_nav">
                   <div className="left">
                     {Shop?.logo?.url ? (
@@ -296,7 +300,7 @@ centerPadding: '10px', // Adds padding on each side when centered
                     <div className="cart">
                       <button
                         className="cart_icon"
-                        onClick={() => setOpenCart(true)}
+                        onClick={() => setshowBillModal(true)}
                       >
                         <GiBeachBag />
                       </button>
@@ -307,7 +311,7 @@ centerPadding: '10px', // Adds padding on each side when centered
                     </div>
                   </div>
                 </div>
-                <div className="banner_row">
+                <div className="banner_row"     onClick={()=>setshowBillModal(false)}>
                   <div className="banner">
                     <img
                       src="
@@ -317,60 +321,74 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
 
                     {/* SVG Curve Bottom */}
                     <div className="svg">
-         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path  fill-opacity="1" d="M0,0L480,160L960,160L1440,0L1440,320L960,320L480,320L0,320Z"></path></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 1440 320"
+                      >
+                        <path
+                          fill-opacity="1"
+                          d="M0,0L480,160L960,160L1440,0L1440,320L960,320L480,320L0,320Z"
+                        ></path>
+                      </svg>
                     </div>
                   </div>
                 </div>
                 {/* //Price Sticky nav */}
-                <div className="price_detail">
-                  <div className="qty">
-                    <small>Qty</small>
-                    <p>
-                      {totalItems > 1 && totalItems < 10
-                        ? "0" + totalItems
-                        : totalItems}
-                    </p>
+                {!showBillModal && (
+                  <div className="price_detail">
+                    <div className="qty">
+                      <small>Qty</small>
+                      <p>
+                        {totalItems > 1 && totalItems < 10
+                          ? "0" + totalItems
+                          : totalItems}
+                      </p>
+                    </div>
+                    <span>|</span>
+                    <div className="saved">
+                      <small>You Saved</small>
+                      <p>₹ {offerAmount}</p>
+                    </div>
+                    <span>|</span>
+                    <div className="sub">
+                      <small>Sub-Total</small>
+                      <p>₹ {Math.floor(totalAmount)}</p>
+                    </div>
+                    <span>|</span>
+                    <div className="sub">
+                      <small>GST ({Shop?.gst}%)</small>
+                      <p>₹ {Math.floor(gstAmount)}</p>
+                    </div>
+                    <span>|</span>
+                    <div className="total">
+                      <small>Total</small>
+                      <p>₹ {grandTotal}</p>
+                    </div>
                   </div>
-                  <span>|</span>
-                  <div className="saved">
-                    <small>You Saved</small>
-                    <p>₹ {offerAmount}</p>
-                  </div>
-                  <span>|</span>
-                  <div className="sub">
-                    <small>Sub-Total</small>
-                    <p>₹ {Math.floor(totalAmount)}</p>
-                  </div>
-                  <span>|</span>
-                  <div className="sub">
-                    <small>GST ({Shop?.gst}%)</small>
-                    <p>₹ {Math.floor(gstAmount)}</p>
-                  </div>
-                  <span>|</span>
-                  <div className="total">
-                    <small>Total</small>
-                    <p>₹ {grandTotal}</p>
-                  </div>
-                </div>
-                {/* //checkout sticky nav */}
-                <div className={`checkout ${hideMenu ? "hide" : ""}`}>
-                  <div className="total">
-                    <small>Grand Total :</small>
-                    <p>₹ {grandTotal}</p>
-                  </div>
+                )}
 
-                  <div className="order">
-                    {grandTotal > 0 && (
-                      <button
-                        onClick={() => {
-                          handlePlaceOrder(), setshowBillModal(true);
-                        }}
-                      >
-                        <PiCookingPotFill /> Order Now
-                      </button>
-                    )}
+                {/* //checkout sticky nav */}
+                {!showBillModal && (
+                  <div className={`checkout ${hideMenu ? "hide" : ""}`}>
+                    <div className="total">
+                      <small>Grand Total :</small>
+                      <p>₹ {grandTotal}</p>
+                    </div>
+
+                    <div className="order">
+                      {grandTotal > 0 && (
+                        <button
+                          onClick={() => {
+                            handlePlaceOrder(), setshowBillModal(true);
+                          }}
+                        >
+                          <PiCookingPotFill /> Order Now
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
+
                 {/* //Order FormData */}
 
                 {showModal && (
@@ -463,23 +481,9 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                     </div>
                   </div>
                 )}
-                {/* Modal */}
-                {showBillModal && (
-                  <div className="fixed z-50 top-0" id="print-section">
-                    <Bill
-                      ref={billRef}
-                      Shop={Shop}
-                      showModal={showModal}
-                      setshowModal={setshowModal}
-                      setshowBillModal={setshowBillModal}
-                      showBillModal={showBillModal}
-                      setOpenCart={setOpenCart}
-                    />
-                  </div>
-                )}
 
                 {Categories.length > 0 ? (
-                  <div className="category_session">
+                  <div className="category_session" onClick={()=>setshowBillModal(false)}>
                     <div className="category_title">
                       <h4>Choose your Category</h4>
                     </div>
@@ -510,7 +514,7 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                 )}
 
                 {Items.length > 0 ? (
-                  <div className="items_session">
+                  <div className="items_session" onClick={()=>setshowBillModal(false)}>
                     <div className="item_title">
                       <h4>Choose your Items</h4>
                     </div>
@@ -800,6 +804,22 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                     </small>
                   </div>
                 )}
+
+                {/* Cart SideBar */}
+                {/* Modal */}
+                {/* {showBillModal && (
+                  <div className="fixed z-50 top-0" id="print-section">
+                    <Bill
+                      ref={billRef}
+                      Shop={Shop}
+                      showModal={showModal}
+                      setshowModal={setshowModal}
+                      setshowBillModal={setshowBillModal}
+                      showBillModal={showBillModal}
+                      setOpenCart={setOpenCart}
+                    />
+                  </div>
+                )} */}
               </div>
             </>
           ) : (
@@ -844,12 +864,34 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                     setshowBillModal={setshowBillModal}
                     setOpenCart={setOpenCart}
                     billRef={billRef}
-                   
                   />
                 </div>
               </div>
             </>
           )}
+
+          {/* //Cart Sidebar */}
+          <div
+            className={`cart_container ${
+              showBillModal ? "cartOpen" : "cartClose"
+            }`}
+          >
+            <CartSideBar
+              setshowBillModal={setshowBillModal}
+              Shop={Shop}
+              showModal={showModal}
+              setshowModal={setshowModal}
+              RecentOrder={RecentOrder}
+              OrderHistory={OrderHistory}
+              setRecentOrder={setRecentOrder}
+              handlePlaceOrder={handlePlaceOrder}
+           
+              setOpenCart={setOpenCart}
+              billRef={billRef}
+              showAddressInput={showAddressInput}
+              setShowAddressInput={setShowAddressInput}
+            />
+          </div>
         </div>
       )}
     </>

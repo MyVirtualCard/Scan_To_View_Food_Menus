@@ -5,6 +5,19 @@ const orderSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  orderMethod: {
+    type: String,
+  },
+  fullname: {
+    type: String,
+  },
+  address: {
+    type: String,
+    required: true,
+  },
+  mobilenumber: {
+    type: String,
+  },
   shopUsername: {
     type: String,
     required: true,
@@ -26,9 +39,9 @@ const orderSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
-  logo:{
-   type:String,
-   default:''
+  logo: {
+    type: String,
+    default: "",
   },
   subTotal: {
     type: Number,
@@ -57,11 +70,11 @@ const orderSchema = new mongoose.Schema({
   },
   date: {
     type: String,
-    default: '',
+    default: "",
   },
   time: {
     type: String,
-    default:'',
+    default: "",
   },
 });
 

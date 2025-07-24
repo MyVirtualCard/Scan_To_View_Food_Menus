@@ -155,6 +155,7 @@ const Bill = forwardRef((props, ref) => {
         localStorage.setItem("recentOrder", JSON.stringify(orderData));
         const orderHistory =
           JSON.parse(localStorage.getItem("orderHistory")) || [];
+          
         orderHistory.push(orderData);
         localStorage.setItem("orderHistory", JSON.stringify(orderHistory));
         setCart([]);
@@ -168,6 +169,7 @@ const Bill = forwardRef((props, ref) => {
       console.error("Error:", error);
     }
   };
+
 
   useEffect(() => {
     generateOrderId();

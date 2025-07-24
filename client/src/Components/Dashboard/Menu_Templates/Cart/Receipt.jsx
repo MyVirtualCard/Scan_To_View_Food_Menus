@@ -57,7 +57,41 @@ const Receipt = forwardRef((props, ref) => {
           <p style={{ fontWeight: "bold", marginTop: "0.5rem" }}>CASH/BILL</p>
         </div>
 
-        {/* Bill Meta Info */}
+        {/* user info */}
+          <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            fontSize: "12px",
+            marginBottom: "0.15rem",
+            width:'100%'
+          }}
+        >
+          <div className="left">
+             <p>{RecentOrder?.fullname|| ''}</p>
+          </div>
+          <div className="right">
+           <p>{RecentOrder?.mobilenumber || ''}</p>
+          </div>
+        
+        </div>
+
+{/* Date */}
+      
+        <div
+          style={{
+            fontSize: "12px",
+            marginBottom: "0rem",
+            display: "flex",
+            justifyContent: "space-between",
+            color: "#4B5563", // fallback for text-gray-600
+            width:"100%"
+          }}
+        >
+          <span>{RecentOrder?.date}</span>
+          <span>{RecentOrder?.time}</span>
+        </div>
+          {/* Bill Meta Info */}
         <div
           style={{
             display: "flex",
@@ -72,19 +106,6 @@ const Receipt = forwardRef((props, ref) => {
           </span>
         </div>
 
-        <div
-          style={{
-            fontSize: "12px",
-            marginBottom: "0.5rem",
-            display: "flex",
-            justifyContent: "space-between",
-            color: "#4B5563", // fallback for text-gray-600
-            width:"100%"
-          }}
-        >
-          <span>{RecentOrder?.date}</span>
-          <span>{RecentOrder?.time}</span>
-        </div>
 
         {/* Items Table */}
         <table style={{ width: "100%", }}>
