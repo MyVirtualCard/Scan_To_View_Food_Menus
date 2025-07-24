@@ -788,11 +788,11 @@ Total Amount  : ₹${grandTotal}
             </div>
             {orderMethod === "WhatsApp" && (
               <>
-                <div className="title px-5 text-gray-700">
+                <div className="title  text-gray-700 px-5">
                   <h4>Fill Up Your Details!</h4>
                 </div>
 
-                <form className="p-5">
+                <form className="p-5  mx-5">
                   <>
                     <div className="form_group flex flex-col  relative">
                       <label
