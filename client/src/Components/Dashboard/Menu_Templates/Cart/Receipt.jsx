@@ -34,12 +34,12 @@ const Receipt = forwardRef((props, ref) => {
         {/* .image */}
         <div
           className="image"
-          style={{ position: "absolute", left: "-2", top: "-2" }}
+          style={{ position: "absolute", left: "-3%", top: "-2%" }}
         >
           <img
             src={RecentOrder?.logo}
             alt="logo"
-            style={{ width: "50px", height: "50px", borderRadius: "50%" }}
+            style={{ width: "60px", height: "60px", borderRadius: "50%" }}
           />
         </div>
         {/* Header */}
@@ -64,6 +64,7 @@ const Receipt = forwardRef((props, ref) => {
             justifyContent: "space-between",
             fontSize: "12px",
             marginBottom: "0.25rem",
+            width:'100%'
           }}
         >
           <span style={{ display: "flex", gap: "2px" }}>
@@ -78,6 +79,7 @@ const Receipt = forwardRef((props, ref) => {
             display: "flex",
             justifyContent: "space-between",
             color: "#4B5563", // fallback for text-gray-600
+            width:"100%"
           }}
         >
           <span>{RecentOrder?.date}</span>
@@ -85,9 +87,9 @@ const Receipt = forwardRef((props, ref) => {
         </div>
 
         {/* Items Table */}
-        <table style={{ width: "100%", borderSpacing: "10" }}>
+        <table style={{ width: "100%", }}>
           <thead>
-            <tr>
+            <tr style={{fontWeight:700,color:'#000'}}>
               <th style={{ textAlign: "left" }}>Sn</th>
               <th style={{ textAlign: "left" }}>Item</th>
               <th style={{ textAlign: "center" }}>Qty</th>
@@ -168,13 +170,13 @@ const Receipt = forwardRef((props, ref) => {
               marginTop: "0.25rem",
             }}
           >
-            <span>Total Amount:</span>
-            <span>₹{RecentOrder?.totalAmount}</span>
+            <span style={{fontWeight:900,fontSize:"0.9rem"}}>Total Amount:</span>
+            <span style={{fontWeight:900,fontSize:"0.9rem"}}>₹{RecentOrder?.totalAmount}</span>
           </div>
 
           <div style={{ marginTop: "0.5rem", paddingBottom:'8px',   borderBottom: "1px dashed #9CA3AF" }} >
             <p style={{ textAlign: "center", fontSize:'0.7rem' }}>
-              Rupees {RecentOrder?.amountInWords} Only
+              {RecentOrder?.amountInWords}
             </p>
           </div>
         </div>

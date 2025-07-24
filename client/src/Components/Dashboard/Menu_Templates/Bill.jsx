@@ -113,7 +113,7 @@ const Bill = forwardRef((props, ref) => {
       );
     };
 
-    return convert(num) + " Only";
+    return convert(num)+" "+"Rupees"+" Only!";
   }
   const orderData = {
     orderId: OrderId,
@@ -284,12 +284,12 @@ const Bill = forwardRef((props, ref) => {
 
                 <div className="flex justify-between font-bold border-t border-dotted border-black pt-1 mt-1">
                   <span>Total Amount </span>
-                  <span>₹{grandTotal}.00</span>
+                  <span>₹{grandTotal}</span>
                 </div>
 
                 <div className="mt-2   border-b border-dashed border-gray-400">
                   <p className="text-center">
-                    Rupees {numberToWords(grandTotal)} Only
+                    {numberToWords(grandTotal)}
                   </p>
                 </div>
               </div>

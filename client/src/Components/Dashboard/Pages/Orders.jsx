@@ -110,7 +110,26 @@ const Orders = () => {
                             key={index}
                           >
                             <div id="print-section">
-                              <div className="w-[300px]  font-mono text-[11px]  mx-auto p-2">
+                              <div className="w-[300px]  font-mono text-[11px]  mx-auto p-2 relative">
+                                {/* .image */}
+                                <div
+                                  className="image"
+                                  style={{
+                                    position: "absolute",
+                                    left: "1%",
+                                    top: "-2%",
+                                  }}
+                                >
+                                  <img
+                                    src={data?.logo}
+                                    alt="logo"
+                                    style={{
+                                      width: "60px",
+                                      height: "60px",
+                                      borderRadius: "50%",
+                                    }}
+                                  />
+                                </div>
                                 {/* Header */}
                                 <div className="text-center mb-2">
                                   <p className="font-bold text-sm text-center">

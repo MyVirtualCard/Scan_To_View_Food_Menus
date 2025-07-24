@@ -236,7 +236,7 @@ const CartDrawer = ({
   };
 
   const [isDownloading, setIsDownloading] = useState(false);
-const [isSharing, setIsSharing] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const convertImageToBase64 = (url) => {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -289,74 +289,45 @@ const [isSharing, setIsSharing] = useState(false);
     setIsDownloading(false);
   };
   //Share Image
-// const handleShareImage = async () => {
-//   if (!billRef.current) return;
 
-//   const toastId = toast.loading("Preparing image...");
-//   try {
-//     const canvas = await html2canvas(billRef.current, {
-//       useCORS: true,
-//       scale: 2,
-//     });
-
-//     const dataUrl = canvas.toDataURL("image/png");
-//     const response = await fetch(dataUrl);
-//     const blob = await response.blob();
-
-//     const file = new File([blob], "receipt.png", { type: blob.type });
-
-//     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-//       await navigator.share({
-//         files: [file],
-//         title: "ZapDine Receipt",
-//         text: "Here is your bill receipt.",
-//       });
-
-//       toast.success("Shared via WhatsApp", { id: toastId });
-//     } else {
-//       toast.error("Sharing not supported on this device.", { id: toastId });
-//     }
-//   } catch (err) {
-//     toast.error("Failed to share image", { id: toastId });
-//     console.error(err);
-//   }
-// };
-const handleShareToWhatsApp = async (phoneNumber = `+91${Shop?.phone}`) => {
-  if (!billRef.current) return;
-  const canvas = await html2canvas(billRef.current, { useCORS: true, scale: 2 });
-  const image = canvas.toDataURL("image/png");
-
-  // Create Blob
-  const blob = await (await fetch(image)).blob();
-  const file = new File([blob], "receipt.png", { type: "image/png" });
-
-  // Check if user can share file
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    await navigator.share({
-      files: [file],
-      title: "ZapDine Receipt",
-      text: "Here's your bill.",
+  const handleShareToWhatsApp = async (phoneNumber = `+91${Shop?.phone}`) => {
+    if (!billRef.current) return;
+    const canvas = await html2canvas(billRef.current, {
+      useCORS: true,
+      scale: 10,
+      allowTaint: false,
     });
-  } else {
-    // Fallback: download image + open WhatsApp with text
-    const link = document.createElement("a");
-    link.href = image;
-    link.download = "receipt.png";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const image = canvas.toDataURL("image/png");
 
-    // Open WhatsApp with pre-filled message
-    window.open(
-      `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
-        "Please find the receipt image attached."
-      )}`,
-      "_blank"
-    );
-  }
-};
+    // Create Blob
+    const blob = await (await fetch(image)).blob();
+    const file = new File([blob], "receipt.png", { type: "image/png" });
 
+    // Check if user can share file
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "ZapDine Receipt",
+        text: "Here's your bill.",
+      });
+    } else {
+      // Fallback: download image + open WhatsApp with text
+      const link = document.createElement("a");
+      link.href = image;
+      link.download = "receipt.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
 
+      // Open WhatsApp with pre-filled message
+      window.open(
+        `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
+          "Please find the receipt image attached."
+        )}`,
+        "_blank"
+      );
+    }
+  };
 
   return (
     <div className="w-full mx-auto cart_session">
@@ -632,6 +603,25 @@ const handleShareToWhatsApp = async (phoneNumber = `+91${Shop?.phone}`) => {
                   >
                     <div id="print-section">
                       <div className="w-[300px]  font-mono text-[11px]  mx-auto p-2">
+                        {/* .image */}
+                        <div
+                          className="image"
+                          style={{
+                            position: "absolute",
+                            left: "1%",
+                            top: "1%",
+                          }}
+                        >
+                          <img
+                            src={data?.logo || ""}
+                            alt="logo"
+                            style={{
+                              width: "50px",
+                              height: "50px",
+                              borderRadius: "50%",
+                            }}
+                          />
+                        </div>
                         {/* Header */}
                         <div className="text-center mb-2">
                           <p className="font-bold text-sm text-center">
@@ -725,7 +715,7 @@ const handleShareToWhatsApp = async (phoneNumber = `+91${Shop?.phone}`) => {
 
                           <div className="mt-2">
                             <p className="text-center">
-                              Rupees {data?.amountInWords} Only
+                              Rupees {data?.amountInWords}
                             </p>
                           </div>
                         </div>
