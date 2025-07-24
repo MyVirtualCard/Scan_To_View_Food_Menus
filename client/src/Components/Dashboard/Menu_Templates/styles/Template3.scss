@@ -21,8 +21,8 @@ $price_nav_text_color:#2b2b2b;
   // overflow: scroll;
 
   .menu_box {
-    width: 70%;
-    max-width: 1024px;
+    width: 100%;
+ max-width: 1600px;
     height: auto;
     background-color: $menu_box_back_color;
     position: absolute;
@@ -37,8 +37,8 @@ $price_nav_text_color:#2b2b2b;
 
 
     .top_nav {
-      width:70%;
-       max-width: 1024px;
+      width:100%;
+      max-width: 1600px;
       height: 10vh;
       background-color: $nav_back_color;
      border-bottom: 5px solid $menu_box_back_color;
