@@ -6,14 +6,24 @@ import {
   deleteSpecificShopData,
   getShopData,
   getSpecificShopData,
-  UpdateSpecificShopById
+  UpdateSpecificShopById,
 } from "../controllers/Shop.controller.js";
 
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
-import upload from "../multer/upload.js";
+import { upload } from "../multer/upload.js";
+import { bannerUpload } from "../multer/upload.js";
 // POST /api/shop
 router.use(ValidateToken);
-router.route("/", upload.single("logo")).post(createShop).get(getShopData);
+// Route to create shop with logo and multiple banners
+router.post(
+  "/",
+  upload.single("logo"), // for single logo
+  bannerUpload.array("banner", 5), // for multiple banners
+  createShop
+);
+
+// Route to get all shops
+router.get("/", getShopData);
 router.route("/:id").get(getSpecificShopData).delete(deleteSpecificShopData);
-router.route('/:shopName/:id').put(UpdateSpecificShopById)
+router.route("/:shopName/:id").put(UpdateSpecificShopById);
 export default router;

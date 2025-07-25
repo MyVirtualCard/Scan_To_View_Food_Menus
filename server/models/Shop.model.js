@@ -32,15 +32,6 @@ const shopSchema = new mongoose.Schema(
     youtube: { type: String },
     zomato: { type: String },
     swiggy: { type: String },
-
-    // Login + Logo
-    customDomain:{
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true, // ✅ This automatically stores it in lowercase
-      trim: true,
-    },
     shopUsername: {
       type: String,
       required: true,
@@ -62,6 +53,18 @@ const shopSchema = new mongoose.Schema(
         required: true,
       },
     },
+    banner: [
+  {
+    url: {
+      type: String,
+      required: true,
+    },
+    public_id: {
+      type: String,
+      required: true,
+    },
+  }
+],
   },
   { timestamps: true }
 );

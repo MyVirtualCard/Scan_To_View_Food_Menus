@@ -33,13 +33,13 @@ export const createShop = async (req, res) => {
       youtube,
       zomato,
       swiggy,
-      customDomain,
       shopUsername,
       acceptHomeDelivery,
       acceptTakeaway,
       deliveryFee,
       takeawayFee,
       logo,
+      banner
     } = req.body;
 
     // Optional: Check if username already exists
@@ -73,13 +73,13 @@ export const createShop = async (req, res) => {
       youtube,
       zomato,
       swiggy,
-      customDomain: customDomain.toLowerCase().trim(),
       shopUsername: shopUsername.toLowerCase().trim(),
       acceptHomeDelivery,
       acceptTakeaway,
       deliveryFee,
       takeawayFee,
       logo,
+      banner
     });
     await newShop.save();
     res.status(201).json({
@@ -164,12 +164,12 @@ export const UpdateSpecificShopById = async (req, res) => {
     youtube,
     zomato,
     swiggy,
-    customDomain,
     shopUsername,
     acceptHomeDelivery,
     acceptTakeaway,
     deliveryFee,
     takeawayFee,
+    banner,
     logo,
   } = req.body;
   try {
@@ -211,12 +211,13 @@ export const UpdateSpecificShopById = async (req, res) => {
         youtube,
         zomato,
         swiggy,
-        customDomain: customDomain.toLowerCase().trim(),
+
         shopUsername: shopUsername.toLowerCase().trim(),
         acceptHomeDelivery,
         acceptTakeaway,
         deliveryFee,
         takeawayFee,
+        banner,
         logo,
       },
       { new: true } // return updated document

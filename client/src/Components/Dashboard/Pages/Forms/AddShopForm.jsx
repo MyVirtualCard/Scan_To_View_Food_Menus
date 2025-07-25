@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
+import UploadBanners from "./UploadBanners";
 const AddShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -23,19 +24,6 @@ const AddShopForm = ({
   selectedShopId,
 }) => {
   let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
-  const [uploading, setUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState("");
-  const [step, setStep] = useState(1);
-  const [logoFile, setLogoFile] = useState(null);
-  const [formData, setFormData] = useState({
-    acceptHomeDelivery: false,
-    acceptTakeaway: false,
-    logo: null,
-    deliveryFee: "",
-    takeawayFee: "",
-  });
-
-  //Edit States
 
   let [data, setData] = useState([]);
 
@@ -53,7 +41,6 @@ const AddShopForm = ({
         })
         .then((res) => {
           if (toastId) toast.dismiss(toastId);
-          console.log(res.data.data[0]);
           setData(res.data.data[0]);
         })
         .catch((error) => {
@@ -68,6 +55,24 @@ const AddShopForm = ({
   useEffect(() => {
     HandleFetchItem();
   }, []);
+  const [uploading, setUploading] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
+  const [uploadedUrl, setUploadedUrl] = useState("");
+  const [uploadedBannerUrl, setUploadedBannerUrl] = useState("");
+  const [step, setStep] = useState(1);
+  const [logoFile, setLogoFile] = useState(null);
+  const [updatedBannerImages, setUpdatedBannerImages] = useState(
+    data?.banner || []
+  );
+  const [formData, setFormData] = useState({
+    acceptHomeDelivery: false,
+    acceptTakeaway: false,
+    logo: null,
+    deliveryFee: "",
+    takeawayFee: "",
+  });
+
+  //Edit States
 
   const stepFields = {
     1: ["shopName", "type", "themeColor", "description", "currency"],
@@ -97,46 +102,7 @@ const AddShopForm = ({
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
-  // const handleFileChange = async (e) => {
-  //   const file = e.target.files[0];
-  //   if (!file) return;
 
-  //   setUploading(true);
-
-  //   const formData = new FormData();
-  //   formData.append("file", file);
-  //   formData.append("upload_preset", "zap_dine"); // replace with your preset
-  //   formData.append("folder", "items"); // optional
-
-  //   try {
-  //     const res = await fetch(
-  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-  //       {
-  //         method: "POST",
-  //         body: formData,
-  //       }
-  //     );
-
-  //     const data = await res.json();
-
-  //     if (data.secure_url && data.public_id) {
-  //       setUploadedUrl(data.secure_url); // show preview
-
-  //       // ✅ set both in Formik
-  //       formik.setFieldValue("logo", {
-  //         url: data.secure_url,
-  //         public_id: data.public_id,
-  //       });
-  //     } else {
-  //       toast.error("Image upload failed");
-  //     }
-  //   } catch (err) {
-  //     toast.error("Upload failed");
-  //     console.error("Cloudinary error", err);
-  //   } finally {
-  //     setUploading(false);
-  //   }
-  // };
   //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -217,10 +183,10 @@ const AddShopForm = ({
       swiggy: "",
 
       // Step 4
-      customDomain:import.meta.env.VITE_APP_FRONTEND_API_URL || '',
       shopUsername: "",
       acceptHomeDelivery: false,
       acceptTakeaway: false,
+      banner: [],
       logo: {
         url: "",
         public_id: "",
@@ -240,7 +206,7 @@ const AddShopForm = ({
       city: Yup.string().required("City is required!"),
       state: Yup.string().required("State is required!"),
       pincode: Yup.string().required("Pincode is required!"),
-     phone: Yup.string()
+      phone: Yup.string()
         .min(10, "Phone must be in 10-digit1")
         .max(10, "Invalid Phone Number!")
         .required("MobileNumber is required!"),
@@ -383,10 +349,15 @@ const AddShopForm = ({
       swiggy: data?.swiggy || "",
 
       // Step 4
-      customDomain:data?.customDomain||'',
       shopUsername: data?.shopUsername || "",
       acceptHomeDelivery: data?.acceptHomeDelivery || false,
       acceptTakeaway: data?.acceptTakeaway || false,
+      banner: data?.banner || [
+        {
+          url: "",
+          public_id: "",
+        },
+      ],
       logo: data?.logo || {
         url: "",
         public_id: "",
@@ -427,6 +398,7 @@ const AddShopForm = ({
     }),
     onSubmit: async (values) => {
       const toastId = toast.loading("Creating...");
+      values.banner = updatedBannerImages; // 🔄 inject updated banners
       try {
         const response = await axios.put(
           `${backendUrl}/api/shop/${data?.shopName}/${data._id}`,
@@ -519,9 +491,9 @@ const AddShopForm = ({
                       <option value="">Select Type</option>
                       <option value="Vegetarian">Vegetarian</option>
                       <option value="Non-Vegetarian">Non-Vegetarian</option>
-                      <option value="Both">Both</option>
+                      <option value="Both">Both Veg & Non-Veg</option>
                       <option value="Grocery Shop">Grocery Shop</option>
-                        <option value="Garment Shop">Garment Shop</option>
+                      <option value="Garment Shop">Garment Shop</option>
                     </select>
                     {formik.touched.type && formik.errors.type && (
                       <p className="text-red-500 text-sm mt-1 error">
@@ -874,28 +846,6 @@ const AddShopForm = ({
                       htmlFor="shop"
                       className="text-gray-500 text-0.55xl font-medium"
                     >
-                      Custom Domain*
-                    </label>
-                    <input
-                      type="text"
-                      name="customDomain"
-                      placeholder={`Eg: ${import.meta.env.VITE_APP_FRONTEND_API_URL}`}
-                      value={formik.values.customDomain}
-                      onChange={formik.handleChange}
-                      className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                    />
-                    {formik.touched.customDomain &&
-                      formik.errors.customDomain && (
-                        <p className="text-red-500 text-sm mt-1 error">
-                          {formik.errors.customDomain}
-                        </p>
-                      )}
-                  </div>
-                  <div className="form_group">
-                    <label
-                      htmlFor="shop"
-                      className="text-gray-500 text-0.55xl font-medium"
-                    >
                       Shop Username*
                     </label>
                     <input
@@ -916,7 +866,7 @@ const AddShopForm = ({
                   <p className="text-gray-600 text-sm">
                     Shop URL:{" "}
                     <span className="text-blue-500">
-                      {formik.values.customDomain || import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
                       {formik.values.shopUsername}
                     </span>
                   </p>
@@ -997,39 +947,49 @@ const AddShopForm = ({
                       </div>
                     )}
                   </div>
+                  {/* Image */}
+                  <div className="flex flex-col gap-1.5 max-h-max">
+                    <UploadBanners
+                      uploading={uploading}
+                      formik={formik}
+                      setUploading={setUploading}
+                      setUploadedBannerUrl={setUploadedBannerUrl}
+                      setBannerUploading={setBannerUploading}
+                      bannerUploading={bannerUploading}
+                    />
+                    <div className="my-4 flex max-h-max flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+                      {uploading ? (
+                        <div className="text-blue-500 font-medium">
+                          Uploading Image...
+                        </div>
+                      ) : (
+                        <div className="flex w-full items-center justify-between">
+                          <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
+                            <div className="text-4xl mb-2">📷</div>
+                            <span className="block text-sm font-medium">
+                              Upload Logo
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleFileChange}
+                              className="hidden"
+                            />
+                          </label>
 
-                  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-                    {uploading ? (
-                      <div className="text-blue-500 font-medium">
-                        Uploading Image...
-                      </div>
-                    ) : (
-                      <div className="flex w-full items-center justify-between">
-                        <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-                          <div className="text-4xl mb-2">📷</div>
-                          <span className="block text-sm font-medium">
-                            Click to Upload Logo
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleFileChange}
-                            className="hidden"
-                          />
-                        </label>
-
-                        <>
-                          <img
-                            src={
-                              formik.values?.logo?.url ||
-                              "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                            }
-                            alt="image"
-                            className="w-32 h-32 object-cover  shadow rounded-full"
-                          />
-                        </>
-                      </div>
-                    )}
+                          <>
+                            <img
+                              src={
+                                formik.values?.logo?.url ||
+                                "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                              }
+                              alt="image"
+                              className="w-32 h-32 object-cover  shadow rounded-full"
+                            />
+                          </>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1144,9 +1104,9 @@ const AddShopForm = ({
                       <option value="">Select Type</option>
                       <option value="Vegetarian">Vegetarian</option>
                       <option value="Non-Vegetarian">Non-Vegetarian</option>
-                      <option value="Both">Both</option>
+                      <option value="Both">Both Veg & Non-Veg</option>
                       <option value="Grocery Shop">Grocery Shop</option>
-                       <option value="Garment Shop">Garment Shop</option>
+                      <option value="Garment Shop">Garment Shop</option>
                     </select>
                     {updateFormik.touched.type && updateFormik.errors.type && (
                       <p className="text-red-500 text-sm mt-1 error">
@@ -1506,28 +1466,6 @@ const AddShopForm = ({
               )}
               {step === 4 && (
                 <div className="space-y-4 w-2xl ">
-                         <div className="form_group">
-                    <label
-                      htmlFor="shop"
-                      className="text-gray-500 text-0.55xl font-medium"
-                    >
-                      Custom Domain*
-                    </label>
-                    <input
-                      type="text"
-                      name="customDomain"
-                      placeholder={`Eg: ${import.meta.env.VITE_APP_FRONTEND_API_URL}`}
-                      value={updateFormik.values.customDomain}
-                      onChange={updateFormik.handleChange}
-                      className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                    />
-                    {updateFormik.touched.customDomain &&
-                      updateFormik.errors.customDomain && (
-                        <p className="text-red-500 text-sm mt-1 error">
-                          {updateFormik.errors.customDomain}
-                        </p>
-                      )}
-                  </div>
                   <div className="form_group">
                     <label
                       htmlFor="shop"
@@ -1553,7 +1491,7 @@ const AddShopForm = ({
                   <p className="text-gray-600 text-sm">
                     Shop URL:{" "}
                     <span className="text-blue-500">
-                      {updateFormik.values.customDomain || import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
                       {updateFormik.values.shopUsername}
                     </span>
                   </p>
@@ -1634,39 +1572,52 @@ const AddShopForm = ({
                       </div>
                     )}
                   </div>
+                  <div className="flex flex-col gap-1.5 max-h-max">
+                    <UploadBanners
+                      uploading={uploading}
+                      formik={formik}
+                      setUploading={setUploading}
+                      setUploadedBannerUrl={setUploadedBannerUrl}
+                      setBannerUploading={setBannerUploading}
+                      bannerUploading={bannerUploading}
+                      data={data}
+                      ShopEditFormToggle={ShopEditFormToggle}
+                      updatedBannerImages={updatedBannerImages}
+                      setUpdatedBannerImages={setUpdatedBannerImages}
+                    />
+                    <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+                      {uploading ? (
+                        <div className="text-blue-500 font-medium">
+                          Updating Image...
+                        </div>
+                      ) : (
+                        <div className="flex w-full items-center justify-between">
+                          <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
+                            <div className="text-4xl mb-2">📷</div>
+                            <span className="block text-sm font-medium">
+                              Update Logo
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleUpdateFileChange}
+                              className="hidden"
+                            />
+                          </label>
 
-                  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-                    {uploading ? (
-                      <div className="text-blue-500 font-medium">
-                        Updating Image...
-                      </div>
-                    ) : (
-                      <div className="flex w-full items-center justify-between">
-                        <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-                          <div className="text-4xl mb-2">📷</div>
-                          <span className="block text-sm font-medium">
-                            Click to Upload Logo
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUpdateFileChange}
-                            className="hidden"
-                          />
-                        </label>
-
-                        <>
-                          <img
-                            src={
-                              updateFormik.values?.logo?.url ||
-                              "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                            }
-                            alt="image"
-                            className="w-32 h-32 object-cover  shadow rounded-full"
-                          />
-                        </>
-                      </div>
-                    )}
+                          <>
+                            <img
+                              src={
+                                updateFormik.values?.logo?.url ||
+                                "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                              }
+                              alt="image"
+                              className="w-32 h-32 object-cover  shadow rounded-full"
+                            />
+                          </>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}

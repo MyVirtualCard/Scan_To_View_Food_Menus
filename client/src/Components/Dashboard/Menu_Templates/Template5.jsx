@@ -26,6 +26,10 @@ import { useReactToPrint } from "react-to-print";
 import { IoMdArrowDropleft, IoMdArrowDropright } from "react-icons/io";
 import Bill from "./Bill";
 import CartSideBar from "./Cart/CartSideBar";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import BannerSlideshow from "./BannerSlideShow";
+
 const Template5 = () => {
   let {
     backendUrl,
@@ -54,7 +58,7 @@ const Template5 = () => {
   //Cart
   let [OpenCart, setOpenCart] = useState(false);
   let [showModal, setshowModal] = useState(false);
-let[showAddressInput,setShowAddressInput]=useState(false)
+  let [showAddressInput, setShowAddressInput] = useState(false);
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -274,7 +278,6 @@ let[showAddressInput,setShowAddressInput]=useState(false)
               <div
                 className="menu_box5"
                 id={`${showBillModal ? "blurMenu" : "unblur"}`}
-            
               >
                 <div className="top_nav">
                   <div className="left">
@@ -311,28 +314,22 @@ let[showAddressInput,setShowAddressInput]=useState(false)
                     </div>
                   </div>
                 </div>
-                <div className="banner_row"     onClick={()=>setshowBillModal(false)}>
-                  <div className="banner">
-                    <img
-                      src="
-https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store_23-2150871300.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740"
-                      alt="image"
-                    />
+                <div className="w-full banner_row" onClick={() => setshowBillModal(false)} >
+                  <div className="w-full banner ">
+                    {/* Banner Slider */}
+                 
+                      <BannerSlideshow Shop={Shop} />
+                 
+
+                    {/* SVG Wave */}
 
                     {/* SVG Curve Bottom */}
                     <div className="svg">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 1440 320"
-                      >
-                        <path
-                          fill-opacity="1"
-                          d="M0,0L480,160L960,160L1440,0L1440,320L960,320L480,320L0,320Z"
-                        ></path>
-                      </svg>
+               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill-opacity="1" d="M0,224L48,218.7C96,213,192,203,288,213.3C384,224,480,256,576,256C672,256,768,224,864,224C960,224,1056,256,1152,250.7C1248,245,1344,203,1392,181.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>
                     </div>
                   </div>
                 </div>
+
                 {/* //Price Sticky nav */}
                 {!showBillModal && (
                   <div className="price_detail">
@@ -483,7 +480,10 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                 )}
 
                 {Categories.length > 0 ? (
-                  <div className="category_session" onClick={()=>setshowBillModal(false)}>
+                  <div
+                    className="category_session"
+                    onClick={() => setshowBillModal(false)}
+                  >
                     <div className="category_title">
                       <h4>Choose your Category</h4>
                     </div>
@@ -514,7 +514,10 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
                 )}
 
                 {Items.length > 0 ? (
-                  <div className="items_session" onClick={()=>setshowBillModal(false)}>
+                  <div
+                    className="items_session"
+                    onClick={() => setshowBillModal(false)}
+                  >
                     <div className="item_title">
                       <h4>Choose your Items</h4>
                     </div>
@@ -885,7 +888,6 @@ https://img.freepik.com/free-photo/fast-fashion-concept-with-full-clothing-store
               OrderHistory={OrderHistory}
               setRecentOrder={setRecentOrder}
               handlePlaceOrder={handlePlaceOrder}
-           
               setOpenCart={setOpenCart}
               billRef={billRef}
               showAddressInput={showAddressInput}

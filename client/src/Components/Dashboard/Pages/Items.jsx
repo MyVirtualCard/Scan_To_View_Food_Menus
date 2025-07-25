@@ -165,12 +165,12 @@ const Items = () => {
                   <div className="preview_link">
                     <p>Preview :</p>
                     <a
-                      href={`${shop[0].customDomain || import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
                         selectedCategory?.shopUsername
                       }`}
                       target="_blank"
                     >
-                      {shop[0].customDomain ||import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
                       {selectedCategory?.shopUsername}
                     </a>
                   </div>
@@ -210,7 +210,11 @@ const Items = () => {
                       >
                         <div className="image">
                           {data?.image?.url ? (
-                            <img src={data?.image?.url} alt="image"  className="w-auto h-100"/>
+                            <img
+                              src={data?.image?.url}
+                              alt="image"
+                              className="w-auto h-100"
+                            />
                           ) : (
                             ""
                           )}
