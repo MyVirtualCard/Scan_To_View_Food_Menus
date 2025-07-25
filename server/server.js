@@ -1,8 +1,9 @@
 import express from "express";
-import dotenvx from "@dotenvx/dotenvx";
+
+import dotenv from 'dotenv'
 import cors from "cors";
 import cookieParser from "cookie-parser";
-dotenvx.config();
+dotenv.config();
 
 import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
