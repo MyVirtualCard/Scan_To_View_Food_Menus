@@ -178,9 +178,9 @@ const removeBanner = (index) => {
   {bannerUploading ? (
     <div className="text-blue-500 font-medium">Uploading Banner...</div>
   ) : (
-<div className="my-4 w-full border-2 border-dashed border-gray-300 p-4 rounded-md flex items-center justify-between p-5">
+<div className="my-4 w-full border-2 border-dashed border-gray-300  rounded-md flex items-center justify-between p-5 gap-1">
   {/* Upload Button on Left */}
-  <label className="flex flex-col items-center justify-center text-gray-500 hover:text-gray-700 cursor-pointer">
+  <label className="flex flex-col items-center justify-center text-gray-500 hover:text-gray-700 cursor-pointer w-50">
     <div className="text-4xl mb-2">📷</div>
     <span className="block text-sm font-medium">Upload Banner</span>
     <input
@@ -222,13 +222,13 @@ const removeBanner = (index) => {
     </>}
 
     {ShopEditFormToggle && <>
-       <div className=" flex  items-center justify-center   rounded-md">
+       <div className=" flex  items-center justify-center   rounded-md w-full">
   {bannerUploading ? (
     <div className="text-blue-500 font-medium">Updating Banner...</div>
   ) : (
-<div className="my-4 w-full border-2 border-dashed border-gray-300  rounded-md flex items-center justify-between p-5">
+<div className="my-4 w-full border-2 border-dashed border-gray-300  rounded-md flex items-center justify-between p-5 gap-1 ">
   {/* Upload Button on Left */}
-  <label className="flex flex-col items-center justify-center text-gray-500 hover:text-gray-700 cursor-pointer">
+  <label className="flex flex-col items-center justify-center text-gray-500 hover:text-gray-700 cursor-pointer w-50">
     <div className="text-4xl mb-2">📷</div>
     <span className="block text-sm font-medium">Update Banner</span>
     <input

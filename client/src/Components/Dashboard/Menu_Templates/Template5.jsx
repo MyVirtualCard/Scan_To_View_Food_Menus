@@ -81,7 +81,7 @@ const Template5 = () => {
     const { onClick } = props;
     return (
       <div
-        className="absolute right-5 top-33 sm:-right-20 sm:top-1/2  w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
+        className="absolute right-1 top-1 sm:-right-20 sm:top-1/2  w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center"
         onClick={onClick}
       >
         <IoMdArrowDropright className="text-xs sm:text-xl text-gray-700 font-bold" />
@@ -93,7 +93,7 @@ const Template5 = () => {
     const { onClick } = props;
     return (
       <div
-        className="absolute left-5 top-33 sm:-left-20 sm:top-1/2 w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center hover:drop-shadow-amber-50"
+        className="absolute left-1 top-1 sm:-left-20 sm:top-1/2 w-8 h-8 sm:w-10 sm:h-10 transform -translate-y-1/2 z-1 bg-white rounded-full p-2 shadow cursor-pointer flex items-center justify-center hover:drop-shadow-amber-50"
         onClick={onClick}
       >
         {/* <span className="text-xl text-black font-bold">{'<'}</span> */}
@@ -111,8 +111,7 @@ const Template5 = () => {
     speed: 500, // Ensure smooth transitions
     cssEase: "ease-in-out",
     centerMode: true,
-    centerPadding: "10px", // Adds padding on each side when centered
-
+    centerPadding: "0px", // Adds gap between items
     prevArrow: <PrevArrow />,
     nextArrow: <NextArrow />,
 
@@ -314,55 +313,64 @@ const Template5 = () => {
                     </div>
                   </div>
                 </div>
-                <div className="w-full banner_row" onClick={() => setshowBillModal(false)} >
+                <div
+                  className="w-full banner_row"
+                  onClick={() => setshowBillModal(false)}
+                >
                   <div className="w-full banner ">
+                    {/* //Price Sticky nav */}
+                    {!showBillModal && (
+                      <div className="price_detail">
+                        <div className="qty">
+                          <small>Qty</small>
+                          <p>
+                            {totalItems > 1 && totalItems < 10
+                              ? "0" + totalItems
+                              : totalItems}
+                          </p>
+                        </div>
+                        <span>|</span>
+                        <div className="saved">
+                          <small>You Saved</small>
+                          <p>₹ {offerAmount}</p>
+                        </div>
+                        <span>|</span>
+                        <div className="sub">
+                          <small>Sub-Total</small>
+                          <p>₹ {Math.floor(totalAmount)}</p>
+                        </div>
+                        <span>|</span>
+                        <div className="sub">
+                          <small>GST ({Shop?.gst}%)</small>
+                          <p>₹ {Math.floor(gstAmount)}</p>
+                        </div>
+                        <span>|</span>
+                        <div className="total">
+                          <small>Total</small>
+                          <p>₹ {grandTotal}</p>
+                        </div>
+                      </div>
+                    )}
                     {/* Banner Slider */}
-                 
-                      <BannerSlideshow Shop={Shop} />
-                 
+
+                    <BannerSlideshow Shop={Shop} />
 
                     {/* SVG Wave */}
 
                     {/* SVG Curve Bottom */}
                     <div className="svg">
-               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill-opacity="1" d="M0,224L48,218.7C96,213,192,203,288,213.3C384,224,480,256,576,256C672,256,768,224,864,224C960,224,1056,256,1152,250.7C1248,245,1344,203,1392,181.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 1440 320"
+                      >
+                        <path
+                          fill-opacity="1"
+                          d="M0,224L48,218.7C96,213,192,203,288,213.3C384,224,480,256,576,256C672,256,768,224,864,224C960,224,1056,256,1152,250.7C1248,245,1344,203,1392,181.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
+                        ></path>
+                      </svg>
                     </div>
                   </div>
                 </div>
-
-                {/* //Price Sticky nav */}
-                {!showBillModal && (
-                  <div className="price_detail">
-                    <div className="qty">
-                      <small>Qty</small>
-                      <p>
-                        {totalItems > 1 && totalItems < 10
-                          ? "0" + totalItems
-                          : totalItems}
-                      </p>
-                    </div>
-                    <span>|</span>
-                    <div className="saved">
-                      <small>You Saved</small>
-                      <p>₹ {offerAmount}</p>
-                    </div>
-                    <span>|</span>
-                    <div className="sub">
-                      <small>Sub-Total</small>
-                      <p>₹ {Math.floor(totalAmount)}</p>
-                    </div>
-                    <span>|</span>
-                    <div className="sub">
-                      <small>GST ({Shop?.gst}%)</small>
-                      <p>₹ {Math.floor(gstAmount)}</p>
-                    </div>
-                    <span>|</span>
-                    <div className="total">
-                      <small>Total</small>
-                      <p>₹ {grandTotal}</p>
-                    </div>
-                  </div>
-                )}
 
                 {/* //checkout sticky nav */}
                 {!showBillModal && (
@@ -481,7 +489,9 @@ const Template5 = () => {
 
                 {Categories.length > 0 ? (
                   <div
-                    className="category_session"
+                    className={`category_session ${
+                      hideMenu ? "marginadd" : ""
+                    }`}
                     onClick={() => setshowBillModal(false)}
                   >
                     <div className="category_title">
@@ -490,9 +500,9 @@ const Template5 = () => {
                     <div className="slider">
                       <Slider {...settings}>
                         {Categories.map((cat, i) => (
-                          <div key={i} className="px-2 mx-auto">
+                          <div key={i} className="px-0 mx-auto ">
                             <div
-                              className="flex flex-col items-center rounded-md p-4 cursor-pointer list"
+                              className="flex flex-col items-center rounded-md p-2 cursor-pointer list"
                               onClick={() => handleCategoryOnClick(cat)}
                             >
                               <img
@@ -661,7 +671,7 @@ const Template5 = () => {
                         <div className="slider">
                           <Slider {...settings}>
                             {Categories.map((cat, i) => (
-                              <div key={i} className="px-2 mx-auto">
+                              <div key={i} className="px-0 mx-auto">
                                 <div
                                   className="flex flex-col items-center rounded-md p-4 cursor-pointer list"
                                   onClick={() => handleCategoryOnClick(cat)}
