@@ -488,7 +488,9 @@ const Template6 = () => {
 
                 {/* //checkout sticky nav */}
                 {!showBillModal && (
-                  <div className={`checkout ${hideMenu ? "hide" : ""}`}>
+                  <>
+                  {searchQuery.length <=0 ? 
+                    <div className={`checkout ${hideMenu ? "hide" : ""}`}>
                     {window.innerWidth > 776 &&   <div className="left">
                       {/* //Price Sticky nav */}
                       {!showBillModal && (
@@ -544,6 +546,67 @@ const Template6 = () => {
                       </div>
                     </div>
                   </div>
+                  : 
+                       <div className='checkout-2'>
+                    {window.innerWidth > 776 &&   <div className="left">
+                      {/* //Price Sticky nav */}
+                      {!showBillModal && (
+                        <div className="price_detail">
+                          <div className="qty">
+                            <small>Qty</small>
+                            <p>
+                              {totalItems > 1 && totalItems < 10
+                                ? "0" + totalItems
+                                : totalItems}
+                            </p>
+                          </div>
+                          <span>|</span>
+                          <div className="saved">
+                            <small>You Saved</small>
+                            <p>₹ {offerAmount}</p>
+                          </div>
+                          <span>|</span>
+                          <div className="sub">
+                            <small>Sub-Total</small>
+                            <p>₹ {Math.floor(totalAmount)}</p>
+                          </div>
+                          <span>|</span>
+                          <div className="sub">
+                            <small>GST ({Shop?.gst}%)</small>
+                            <p>₹ {Math.floor(gstAmount)}</p>
+                          </div>
+                          {/* <span>|</span> */}
+                          {/* <div className="total">
+                          <small>Total</small>
+                          <p>₹ {grandTotal}</p>
+                        </div> */}
+                        </div>
+                      )}
+                    </div>}
+                  
+                    <div className="right">
+                      <div className="total">
+                        <small>Grand Total :</small>
+                        <p>₹ {grandTotal}</p>
+                      </div>
+
+                      <div className="order">
+                        {grandTotal > 0 && (
+                          <button
+                            onClick={() => {
+                              handlePlaceOrder(), setshowBillModal(true);
+                            }}
+                          >
+                            <PiCookingPotFill /> Order Now
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  }
+                  </>
+                
+                  
                 )}
 
                 {/* //Order FormData */}

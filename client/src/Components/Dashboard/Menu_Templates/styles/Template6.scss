@@ -39,7 +39,7 @@ $root_second_back_color: rgb(202, 230, 202);
     // z-index: 1;
     box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
       rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
-
+z-index: 1;
     .top_nav {
       width: 100%;
       max-width: 1600px;
@@ -262,7 +262,210 @@ $root_second_back_color: rgb(202, 230, 202);
       background-color: $price_nav_color;
       top: 92vh;
       position: sticky;
-      z-index: 10;
+      z-index: 1000;
+      padding: 0px 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+
+      .left {
+        width: 70%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+        padding: 0px 0.5rem;
+        //sticky price
+        .price_detail {
+          width: 100%;
+          height: 100%;
+          max-width: 1600px;
+          //   border-radius: 5px;
+          // padding: 0px 1rem;
+          color: $price_nav_text_color;
+
+          gap: 1rem;
+          // position: fixed;
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          overflow: hidden;
+
+          .qty,
+          .saved,
+          .sub,
+          .total {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            small {
+              font-size: 0.9rem;
+              font-weight: 600;
+              color: $price_nav_text_color;
+
+              @media screen and (max-width: 776px) {
+                font-size: 0.8rem;
+              }
+            }
+            p {
+              font-size: 1rem;
+              font-weight: 600;
+              padding: 0.2rem 0.5rem;
+              border: 1px solid $price_nav_text_color;
+              border-radius: 5px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: $price_nav_text_color;
+
+              @media screen and (max-width: 776px) {
+                font-size: 0.9rem;
+              }
+            }
+
+            @media screen and (max-width: 776px) {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 5px;
+            }
+          }
+          span {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: $price_nav_text_color;
+
+            @media screen and (max-width: 776px) {
+              display: none;
+            }
+          }
+
+          @media screen and (max-width: 776px) {
+            width: 100%;
+            margin: 0rem auto 0rem auto;
+            padding: 0px 0.3rem;
+
+            height: 10vh;
+            position: relative;
+          }
+        }
+      }
+      .right {
+        width: 30%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2rem;
+        height: 100%;
+
+        .total {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 5px;
+
+          height: 100%;
+
+          small {
+            font-size: 1rem;
+            font-weight: 600;
+            color: $price_nav_text_color;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            @media screen and (max-width: 776px) {
+              font-size: 1rem;
+            }
+          }
+          p {
+            font-size: 1.2rem;
+            font-weight: 600;
+
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: $price_nav_text_color;
+            height: 100%;
+
+            @media screen and (max-width: 776px) {
+              font-size: 1.1rem;
+            }
+          }
+
+          @media screen and (max-width: 776px) {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+          }
+        }
+        .order {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 0px;
+
+          height: 100%;
+
+          button {
+            padding: 0.4rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-weight: 600;
+            background-color: $price_nav_text_color;
+            color: $price_nav_color;
+            border-radius: 5px;
+
+            &:hover {
+              box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
+              scale: 1.05;
+            }
+          }
+        }
+        @media screen and (max-width:776px){
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0px 1rem;
+        }
+      }
+
+      @media screen and (max-width: 776px) {
+        width: 100%;
+        margin: 0px auto 0rem auto;
+        padding: 0px 0.5rem;
+        margin: auto;
+      }
+    }
+        .checkout-2 {
+      width: 100%;
+      height: 8vh;
+      max-width: 1600px;
+      //   border-radius: 5px;
+      // padding: 0px 1rem;
+      color: $price_nav_text_color;
+
+      // gap: 1rem;
+
+      margin: auto;
+
+      background-color: $price_nav_color;
+      bottom: 0%;
+      position: fixed;
+      z-index: 1000;
       padding: 0px 0.5rem;
       display: flex;
       align-items: center;
@@ -567,14 +770,16 @@ $root_second_back_color: rgb(202, 230, 202);
     //Item
     .items_session {
       width: 100%;
+  
       color: $primary_text_color;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       margin: auto;
       padding-bottom: 4rem;
       overflow: hidden;
+
 
       .item_title {
         width: 100%;
@@ -822,6 +1027,9 @@ $root_second_back_color: rgb(202, 230, 202);
                 scale: 1.05;
                 transition: scale 0.2s ease-in;
               }
+              @media screen and (max-width:776px){
+                padding: 0.5rem;
+              }
             }
             .outofstock {
               width: 100%;
@@ -849,6 +1057,7 @@ $root_second_back_color: rgb(202, 230, 202);
               &:hover {
                 background-color: tomato;
                 scale: 1;
+                padding: 0.5rem;
               }
             }
             .qty-controls {
@@ -898,7 +1107,7 @@ $root_second_back_color: rgb(202, 230, 202);
           cursor: not-allowed;
         }
         @media screen and (max-width: 776px) {
-          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
           // grid-template-columns: 1fr 1fr;
           gap: 1rem 0.5rem;
 
@@ -909,6 +1118,7 @@ $root_second_back_color: rgb(202, 230, 202);
       }
     }
     .filtered_session {
+   
       @media screen and (max-width: 776px) {
         margin-top: 5rem;
       }
@@ -1262,6 +1472,9 @@ $root_second_back_color: rgb(202, 230, 202);
                 scale: 1.05;
                 transition: scale 0.2s ease-in;
               }
+                 @media screen and (max-width:776px){
+                padding: 0.5rem;
+              }
             }
             .outofstock {
               width: 100%;
@@ -1284,6 +1497,7 @@ $root_second_back_color: rgb(202, 230, 202);
 
               &:hover {
                 background-color: tomato;
+                padding: 0.5rem;
               }
             }
           }
