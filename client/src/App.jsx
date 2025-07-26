@@ -27,6 +27,7 @@ import Template3 from "./Components/Dashboard/Menu_Templates/Template3.jsx";
 import Template from "./Components/Dashboard/Pages/Template.jsx";
 import Template4 from "./Components/Dashboard/Menu_Templates/Template4.jsx";
 import Template5 from "./Components/Dashboard/Menu_Templates/Template5.jsx";
+import Template6 from "./Components/Dashboard/Menu_Templates/Template6.jsx";
 const App = () => {
   let navigate = useNavigate();
   let {
@@ -189,10 +190,11 @@ const App = () => {
           ""
         )}
         {shopUsername && SelectedTemplate === 5 ? (
-          <Route path="/:shopUsername" element={<Template5 />} />
+          <Route path="/:shopUsername" element={<Template6 />} />
         ) : (
           ""
         )}
+        {/* <Route path="/arun-grocery-shop" element={<Template6/>} /> */}
       </Routes>
     </>
   );
