@@ -1,6 +1,6 @@
 import express from "express";
 
-import dotenv from 'dotenv'
+import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 dotenv.config();
@@ -15,20 +15,22 @@ app.use(express.json());
 app.use(cookieParser());
 
 const allowedOrigins = [
-  process.env.FRONTEND_URL // ✅ Your frontend URL on Rende      
+  "https://onlineshop4u.in",
+  process.env.FRONTEND_URL, // ✅ Your frontend URL on Rende
 ];
 
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('CORS not allowed for this origin'));
-    }
-  },
-  credentials: true // only if using cookies or authorization headers
-}));
-
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("CORS not allowed for this origin"));
+      }
+    },
+    credentials: true, // only if using cookies or authorization headers
+  })
+);
 
 let PORT = process.env.PORT || 5000;
 
