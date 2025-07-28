@@ -135,7 +135,7 @@ const LandingPage = () => {
   const [pageData, setPageData] = useState(null);
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_APP_FRONTEND_API_URL}/home/wp-admin/setup-config.php`)
+    fetch('https://onlineshop4u.in/home/wp-json/wp/v2/pages?slug=home')
       .then((res) => res.json())
       .then((data) => {
         if (data.length > 0) {
