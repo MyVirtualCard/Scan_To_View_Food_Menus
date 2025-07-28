@@ -26,7 +26,7 @@ define( 'DB_NAME', 'u542062064_onlineshop' );
 define( 'DB_USER', 'u542062064_onlineshop' );
 
 /** Database password */
-define( 'DB_PASSWORD', '8syzA$T@pW' );
+define( 'DB_PASSWORD', '' );
 
 /** Database hostname */
 define( 'DB_HOST', 'localhost' );
