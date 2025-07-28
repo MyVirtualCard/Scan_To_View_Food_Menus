@@ -308,7 +308,7 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
 
                     {/* SVG Curve Bottom */}
                     {/* <div className="svg">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path  fill-opacity="1" d="M0,256L360,224L720,224L1080,96L1440,32L1440,320L1080,320L720,320L360,320L0,320Z"></path></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path  fillOpacity="1" d="M0,256L360,224L720,224L1080,96L1440,32L1440,320L1080,320L720,320L360,320L0,320Z"></path></svg>
                     </div> */}
                   </div>
                 </div>

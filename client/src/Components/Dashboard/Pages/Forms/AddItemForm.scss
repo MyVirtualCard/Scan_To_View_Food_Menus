@@ -2,7 +2,7 @@ $main-color: #5fbe83;
 $main-color-combo: #fff;
 $primary-text-color: #3f3f3f;
 
-.form_container {
+.Item_form_container {
   width: 50%;
   height: 100% !important;
   min-height: 100% !important;
@@ -85,7 +85,203 @@ $primary-text-color: #3f3f3f;
   .desc{
     grid-column: 1/-1;
   }
+    .banner_type{
+width: 100%;
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 10px;
+// display: flex;
+// flex-direction: column;
+// align-items: center;
+label{
+font-size: 0.8rem;
+font-weight: 580;
+color: rgb(94, 94, 94);
+  @media screen and (max-width:776px){
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 1rem 0px;
+  }
+}
 
+select {
+  outline: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: royalblue;
+  border: 1px solid gray;
+  border-radius: 5px;
+  padding: 8px 1rem;
+  width: 50%;
+  outline: none;
+  border: 1px solid rgb(185, 185, 185);
+  border-radius: 5px;
+  color: rgb(87, 87, 87);
+  font-weight: 500;
+  position: relative;
+  cursor: pointer;
+
+  option {
+    font-weight: 500;
+    color: rgb(83, 83, 83);
+  }
+
+  @media screen and (max-width:776px){
+    width: 100%;
+  }
+}
+    @media screen and (max-width:700px){
+      flex-direction: column;
+      justify-content: flex-start;
+     
+      width: 100%;
+    }
+  }
+    .serviceImage {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    margin-bottom: 1rem;
+    position: relative;
+    label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      position: relative;
+      sup {
+        color: red;
+      }
+
+      img {
+        width: 150px;
+        height: 100px;
+
+        object-fit: cover;
+        object-position: center;
+        border: 1px solid rgb(165, 165, 165);
+        border-radius: 5px;
+        // cursor: pointer;
+        filter: drop-shadow(0px 4px 5px rgba(0, 0, 0, 0.3));
+      }
+      .icon_image{
+        width: 50px;
+        height: 50px;
+
+        object-fit: cover;
+        object-position: center;
+      }
+      i {
+        position: absolute;
+        font-size: 1.6rem;
+        right: 0%;
+        top: -15%;
+        color: #6571ff;
+      }
+    }
+    small {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: gray;
+    }
+    p {
+      font-size: 0.8rem;
+      font-weight: 500;
+      strong {
+        color: red;
+      }
+    }
+    // .p-editor-toolbar{
+    //   border: 1px solid #b9b9b9;
+    //   // border-bottom: none;
+    // }
+    // .ql-editor{
+    //   border: 1px solid #b9b9b9;
+    //   // border-left: 1px solid #b9b9b9;
+    //   // border-right: 1px solid #b9b9b9;
+    //   // border-bottom: 1px solid #b9b9b9;
+    // }
+    .quill{
+     border: none !important;
+     outline: none !important;
+    }
+    input {
+      padding: 10px 1rem;
+      border: 1px solid rgb(165, 165, 165);
+      outline: none;
+      border-radius: 5px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+
+      &::placeholder {
+        font-size: 0.8rem;
+      }
+    }
+    .input_error {
+      border: 1px solid rgb(255, 81, 81) !important;
+      border-radius: 5px;
+    }
+    // .input_success{
+    //   border: 1px solid rgb(110, 110, 110) !important;
+    //   border-radius: 5px;
+    // }
+    .error {
+      position: absolute;
+      bottom: -25%;
+      right: 3%;
+      color: red;
+      font-size: 0.7rem;
+      padding: 5px 0px 0px 0px;
+    }
+    .desc_error{
+      position: absolute;
+      bottom: -10%;
+      right: 3%;
+      color: red;
+      font-size: 0.7rem;
+      padding: 5px 0px 0px 0px;
+    }
+    .profile_error,.banner_error{
+      position: relative;
+      // bottom: -10%;
+     font-weight: 500; 
+      color: red;
+      font-size: 0.7rem;
+      padding: 5px 0px 0px 0px;
+    }
+    input[type=file] {
+
+      border: none;
+      width: 100%;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start !important;
+      font-weight: 550;
+      outline: none;
+      color: #03796f;
+      cursor: pointer;
+
+
+    }
+    textarea {
+      // grid-column: 1/1;
+      padding: 10px 1rem;
+      border: 1px solid rgb(165, 165, 165);
+      outline: none;
+      border-radius: 5px;
+      width: 100%;
+
+      &::placeholder {
+        font-size: 0.8rem;
+      }
+    }
+  }
   .time_group{
     width: 100%;
 

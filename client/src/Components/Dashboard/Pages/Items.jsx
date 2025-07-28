@@ -209,7 +209,7 @@ const Items = () => {
                         }`}
                       >
                         <div className="image">
-                          {data?.image?.url ? (
+                          {/* {data?.image?.url ? (
                             <img
                               src={data?.image?.url}
                               alt="image"
@@ -217,7 +217,34 @@ const Items = () => {
                             />
                           ) : (
                             ""
-                          )}
+                          )} */}
+                               {data.ImageType === "Upload_Image" && (
+                              <>
+                                {data?.image?.url ? (
+                                  <img src={data?.image?.url} alt="image" className="w-auto h-100" />
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
+                            {data.ImageType === "Paste_Image_Address" && (
+                              <>
+                                {data?.ImageAddress.length > 0 ? (
+                                  <img src={data?.ImageAddress} alt="image" className="w-auto h-100" />
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
+                            {data.ImageType === "Icon_Link" && (
+                              <>
+                                {data?.IconLink.length > 0 ? (
+                                  <img src={data?.IconLink} alt="icon"  className="icon" />
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
                         </div>
                         <div className="title">
                           <h3>{data?.categoryName}</h3>
@@ -285,14 +312,41 @@ const Items = () => {
                                       {index + 1}
                                     </td>
                                     <td className="px-2 py-3 text-center">
-                                      <img
+                                      {/* <img
                                         src={
                                           data.image?.url ||
                                           "https://cdn.pixabay.com/photo/2015/10/01/21/57/wallpaper-967837_640.jpg"
                                         }
                                         alt="Item"
                                         className="w-auto h-16 object-cover rounded mx-auto"
-                                      />
+                                      /> */}
+                                            {data.ImageType === "Upload_Image" && (
+                              <>
+                                {data?.image?.url ? (
+                                  <img src={data?.image?.url} alt="image" className="w-auto h-16 object-cover rounded mx-auto"/>
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
+                            {data.ImageType === "Paste_Image_Address" && (
+                              <>
+                                {data?.ImageAddress.length > 0 ? (
+                                  <img src={data?.ImageAddress} alt="image" className="w-auto h-16 object-cover rounded mx-auto"/>
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
+                            {data.ImageType === "Icon_Link" && (
+                              <>
+                                {data?.IconLink.length > 0 ? (
+                                  <img src={data?.IconLink} alt="icon" className=" icon w-auto h-16 object-cover rounded mx-auto"/>
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
                                     </td>
                                     <td className="px-2 py-3 text-center">
                                       {data.itemName}

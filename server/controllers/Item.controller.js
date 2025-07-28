@@ -15,6 +15,9 @@ export const CreateItem = async (req, res) => {
       shopUsername,
       outOfStock,
       image,
+        ImageType,
+      ImageAddress,
+      IconLink,
     } = req.body || {};
     const userId = req.user.id;
 
@@ -57,6 +60,9 @@ export const CreateItem = async (req, res) => {
 
       outOfStock,
       image,
+          ImageType,
+      ImageAddress,
+      IconLink,
     });
 
     res.status(201).json({
@@ -182,6 +188,9 @@ export const UpdateSpecificItemById = async (req, res) => {
       price,
       offerPrice,
       image,
+          ImageType,
+    ImageAddress,
+    IconLink,
       showItem,
       outOfStock,
     } = req.body;
@@ -220,6 +229,9 @@ export const UpdateSpecificItemById = async (req, res) => {
         showItem,
         outOfStock,
         categoryName,
+          ImageType,
+        ImageAddress,
+        IconLink,
       },
       { new: true } // return updated document
     );

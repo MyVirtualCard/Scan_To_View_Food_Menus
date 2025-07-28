@@ -364,7 +364,7 @@ const Template5 = () => {
                         viewBox="0 0 1440 320"
                       >
                         <path
-                          fill-opacity="1"
+                          fillOpacity="1"
                           d="M0,224L48,218.7C96,213,192,203,288,213.3C384,224,480,256,576,256C672,256,768,224,864,224C960,224,1056,256,1152,250.7C1248,245,1344,203,1392,181.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
                         ></path>
                       </svg>
@@ -505,11 +505,50 @@ const Template5 = () => {
                               className="flex flex-col items-center rounded-md p-2 cursor-pointer list"
                               onClick={() => handleCategoryOnClick(cat)}
                             >
-                              <img
+                              {/* <img
                                 src={cat.image?.url}
                                 alt={"image"}
                                 className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15 "
-                              />
+                              /> */}
+                              {cat.ImageType === "Upload_Image" && (
+                                <>
+                                  {cat?.image?.url ? (
+                                    <img
+                                      src={cat?.image?.url}
+                                      alt="image"
+                                      className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15"
+                                    />
+                                  ) : (
+                                    ""
+                                  )}
+                                </>
+                              )}
+                              {cat.ImageType === "Paste_Image_Address" && (
+                                <>
+                                  {cat?.ImageAddress.length > 0 ? (
+                                    <img
+                                      src={cat?.ImageAddress}
+                                      alt="image"
+                                      className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15"
+                                    />
+                                  ) : (
+                                    ""
+                                  )}
+                                </>
+                              )}
+                              {cat.ImageType === "Icon_Link" && (
+                                <>
+                                  {cat?.IconLink.length > 0 ? (
+                                    <img
+                                      src={cat?.IconLink}
+                                      alt="icon"
+                                      className="icon w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15"
+                                    />
+                                  ) : (
+                                    ""
+                                  )}
+                                </>
+                              )}
                               <p className="text-white font-normal ">
                                 {cat.categoryName}
                               </p>

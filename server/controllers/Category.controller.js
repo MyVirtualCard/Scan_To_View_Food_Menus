@@ -15,6 +15,9 @@ export const CreateCategory = async (req, res) => {
       showCategory,
       shopUsername,
       image,
+      ImageType,
+      ImageAddress,
+      IconLink,
     } = req.body || {};
     const userId = req.user.id;
 
@@ -63,6 +66,9 @@ export const CreateCategory = async (req, res) => {
       endTime,
       showCategory,
       image,
+      ImageType,
+      ImageAddress,
+      IconLink,
     });
 
     res.status(201).json({
@@ -135,6 +141,9 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     endTime,
     showCategory,
     image,
+    ImageType,
+    ImageAddress,
+    IconLink,
   } = req.body;
   try {
     // const Category = await ShopModel.findOne({ shopUsername });
@@ -150,14 +159,18 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         .json({ success: false, message: "Category not found!" });
     }
 
-    if (
-      image?.public_id &&
-      selectedItem?.image?.public_id &&
-      image.public_id !== selectedItem.image.public_id
-    ) {
-      await cloudinary.uploader.destroy(selectedItem.image.public_id);
-    };
-    const FinalshowCategory = showCategory === 'on' || showCategory === true;
+  
+    if (selectedItem.ImageType == "Upload_Image") {
+      if (
+        image?.public_id &&
+        selectedItem?.image?.public_id &&
+        image.public_id !== selectedItem.image.public_id
+      ) {
+        await cloudinary.uploader.destroy(selectedItem.image.public_id);
+      }
+    }
+
+    const FinalshowCategory = showCategory === "on" || showCategory === true;
 
     const updatedItem = await CategoryModel.findByIdAndUpdate(
       id,
@@ -167,6 +180,9 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         endTime,
         showCategory,
         image,
+        ImageType,
+        ImageAddress,
+        IconLink,
       },
       { new: true } // return updated document
     );

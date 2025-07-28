@@ -123,10 +123,9 @@ const Category = () => {
                     <div className="right">
                       <h5>{data?.shopName}</h5>
                       <small>
-                      {data?.type === "Both"
-                              && "Both Vegetarian & Non-Vegetarian Hotel"
-                              }
-                              {data?.type}
+                        {data?.type === "Both" &&
+                          "Both Vegetarian & Non-Vegetarian Hotel"}
+                        {data?.type}
                       </small>
                       <p className="place">
                         {data?.city} , {data?.state}
@@ -163,10 +162,32 @@ const Category = () => {
                       return (
                         <div className="category" key={index}>
                           <div className="cat_image">
-                            {data?.image?.url ? (
-                              <img src={data?.image?.url} alt="image" />
-                            ) : (
-                              ""
+                            {data.ImageType === "Upload_Image" && (
+                              <>
+                                {data?.image?.url ? (
+                                  <img src={data?.image?.url} alt="image" />
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
+                            {data.ImageType === "Paste_Image_Address" && (
+                              <>
+                                {data?.ImageAddress.length > 0 ? (
+                                  <img src={data?.ImageAddress} alt="image" />
+                                ) : (
+                                  ""
+                                )}
+                              </>
+                            )}
+                            {data.ImageType === "Icon_Link" && (
+                              <>
+                                {data?.IconLink.length > 0 ? (
+                                  <img src={data?.IconLink} alt="icon" className="icon "/>
+                                ) : (
+                                  ""
+                                )}
+                              </>
                             )}
                           </div>
                           {/* Title & Days */}

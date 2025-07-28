@@ -32,14 +32,24 @@ const ItemSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+      ImageType: {
+      type: String,
+      // default:'ImageUpload'
+    },
+    IconLink: {
+      type: String,
+    },
+    ImageAddress: {
+      type: String,
+    },
   image: {
     url: {
       type: String,
-      required: true
+      required: false
     },
     public_id: {
       type: String,
-      required: true
+      required: false
     }
   },
 },{timestamps:true});

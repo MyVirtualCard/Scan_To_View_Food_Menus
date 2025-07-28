@@ -63,7 +63,6 @@ const Template6 = () => {
   let [showAddressInput, setShowAddressInput] = useState(false);
 
   //Serach Bar states
-  const [searchToggle, setSearchToggle] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
   useEffect(() => {
@@ -104,7 +103,7 @@ const Template6 = () => {
         onClick={onClick}
       >
         {/* <span className="text-xl text-black font-bold">{'<'}</span> */}
-        <IoMdArrowDropleft className="text-4xl sm:text-xl text-amber-50 sm:text-gray-700 font-bold"/>
+        <IoMdArrowDropleft className="text-4xl sm:text-xl text-amber-50 sm:text-gray-700 font-bold" />
       </div>
     );
   };
@@ -265,11 +264,7 @@ const Template6 = () => {
     let OrderHistry = JSON.parse(localStorage.getItem("orderHistory"));
     setOrderHistory(OrderHistry);
   }, [localStorage.getItem("recentOrder")]);
-  useEffect(() => {
-    // Create a copy and shuffle
-    const shuffled = [...Items].sort(() => Math.random() - 0.5);
-    setShuffledItems(shuffled);
-  }, [Items]); // reshuffle only when Items changes
+
 
   const filteredItems = Items.filter((item) =>
     // item.itemName
@@ -330,6 +325,23 @@ const Template6 = () => {
   const removeRecentSearch = (item) => {
     setRecentSearches((prev) => prev.filter((i) => i !== item));
   };
+useEffect(() => {
+  if (Items.length > 0) {
+    const uniqueIds = new Set();
+    const shuffled = [...Items]
+      .sort(() => Math.random() - 0.5)
+      .filter((item) => {
+        if (!uniqueIds.has(item._id)) {
+          uniqueIds.add(item._id);
+          return true;
+        }
+        return false;
+      });
+
+    setShuffledItems(shuffled);
+  }
+}, [Items]);
+console.log(Items)
   return (
     <>
       {loading ? (
@@ -372,8 +384,7 @@ const Template6 = () => {
                           type="text"
                           value={searchQuery}
                           onChange={(e) => {
-                            setSearchQuery(e.target.value),
-                              setSearchToggle(true);
+                            setSearchQuery(e.target.value);
                           }}
                           className="ml-3 w-full outline-none bg-transparent text-sm placeholder:text-gray-400 text-gray-600 space-x-1"
                           placeholder="Search Your Product...."
@@ -433,7 +444,6 @@ const Template6 = () => {
                                 </span>
                               </li>
                             ))}
-
                           </ul>
                         </div>
                       )}
@@ -459,7 +469,7 @@ const Template6 = () => {
                     <div
                       className="w-full banner_row"
                       onClick={() => {
-                        setshowBillModal(false), setSearchToggle(false);
+                        setshowBillModal(false);
                       }}
                     >
                       <div className="w-full banner ">
@@ -476,7 +486,7 @@ const Template6 = () => {
                             viewBox="0 0 1440 320"
                           >
                             <path
-                              fill-opacity="1"
+                              fillOpacity="1"
                               d="M0,224L48,218.7C96,213,192,203,288,213.3C384,224,480,256,576,256C672,256,768,224,864,224C960,224,1056,256,1152,250.7C1248,245,1344,203,1392,181.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
                             ></path>
                           </svg>
@@ -489,124 +499,126 @@ const Template6 = () => {
                 {/* //checkout sticky nav */}
                 {!showBillModal && (
                   <>
-                  {searchQuery.length <=0 ? 
-                    <div className={`checkout ${hideMenu ? "hide" : ""}`}>
-                    {window.innerWidth > 776 &&   <div className="left">
-                      {/* //Price Sticky nav */}
-                      {!showBillModal && (
-                        <div className="price_detail">
-                          <div className="qty">
-                            <small>Qty</small>
-                            <p>
-                              {totalItems > 1 && totalItems < 10
-                                ? "0" + totalItems
-                                : totalItems}
-                            </p>
-                          </div>
-                          <span>|</span>
-                          <div className="saved">
-                            <small>You Saved</small>
-                            <p>₹ {offerAmount}</p>
-                          </div>
-                          <span>|</span>
-                          <div className="sub">
-                            <small>Sub-Total</small>
-                            <p>₹ {Math.floor(totalAmount)}</p>
-                          </div>
-                          <span>|</span>
-                          <div className="sub">
-                            <small>GST ({Shop?.gst}%)</small>
-                            <p>₹ {Math.floor(gstAmount)}</p>
-                          </div>
-                          {/* <span>|</span> */}
-                          {/* <div className="total">
+                    {searchQuery.length <= 0 ? (
+                      <div className={`checkout ${hideMenu ? "hide" : ""}`}>
+                        {window.innerWidth > 776 && (
+                          <div className="left">
+                            {/* //Price Sticky nav */}
+                            {!showBillModal && (
+                              <div className="price_detail">
+                                <div className="qty">
+                                  <small>Qty</small>
+                                  <p>
+                                    {totalItems > 1 && totalItems < 10
+                                      ? "0" + totalItems
+                                      : totalItems}
+                                  </p>
+                                </div>
+                                <span>|</span>
+                                <div className="saved">
+                                  <small>You Saved</small>
+                                  <p>₹ {offerAmount}</p>
+                                </div>
+                                <span>|</span>
+                                <div className="sub">
+                                  <small>Sub-Total</small>
+                                  <p>₹ {Math.floor(totalAmount)}</p>
+                                </div>
+                                <span>|</span>
+                                <div className="sub">
+                                  <small>GST ({Shop?.gst}%)</small>
+                                  <p>₹ {Math.floor(gstAmount)}</p>
+                                </div>
+                                {/* <span>|</span> */}
+                                {/* <div className="total">
                           <small>Total</small>
                           <p>₹ {grandTotal}</p>
                         </div> */}
-                        </div>
-                      )}
-                    </div>}
-                  
-                    <div className="right">
-                      <div className="total">
-                        <small>Grand Total :</small>
-                        <p>₹ {grandTotal}</p>
-                      </div>
-
-                      <div className="order">
-                        {grandTotal > 0 && (
-                          <button
-                            onClick={() => {
-                              handlePlaceOrder(), setshowBillModal(true);
-                            }}
-                          >
-                            <PiCookingPotFill /> Order Now
-                          </button>
+                              </div>
+                            )}
+                          </div>
                         )}
+
+                        <div className="right">
+                          <div className="total">
+                            <small>Grand Total :</small>
+                            <p>₹ {grandTotal}</p>
+                          </div>
+
+                          <div className="order">
+                            {grandTotal > 0 && (
+                              <button
+                                onClick={() => {
+                                  handlePlaceOrder(), setshowBillModal(true);
+                                }}
+                              >
+                                <PiCookingPotFill /> Order Now
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  : 
-                       <div className='checkout-2'>
-                    {window.innerWidth > 776 &&   <div className="left">
-                      {/* //Price Sticky nav */}
-                      {!showBillModal && (
-                        <div className="price_detail">
-                          <div className="qty">
-                            <small>Qty</small>
-                            <p>
-                              {totalItems > 1 && totalItems < 10
-                                ? "0" + totalItems
-                                : totalItems}
-                            </p>
-                          </div>
-                          <span>|</span>
-                          <div className="saved">
-                            <small>You Saved</small>
-                            <p>₹ {offerAmount}</p>
-                          </div>
-                          <span>|</span>
-                          <div className="sub">
-                            <small>Sub-Total</small>
-                            <p>₹ {Math.floor(totalAmount)}</p>
-                          </div>
-                          <span>|</span>
-                          <div className="sub">
-                            <small>GST ({Shop?.gst}%)</small>
-                            <p>₹ {Math.floor(gstAmount)}</p>
-                          </div>
-                          {/* <span>|</span> */}
-                          {/* <div className="total">
+                    ) : (
+                      <div className="checkout-2">
+                        {window.innerWidth > 776 && (
+                          <div className="left">
+                            {/* //Price Sticky nav */}
+                            {!showBillModal && (
+                              <div className="price_detail">
+                                <div className="qty">
+                                  <small>Qty</small>
+                                  <p>
+                                    {totalItems > 1 && totalItems < 10
+                                      ? "0" + totalItems
+                                      : totalItems}
+                                  </p>
+                                </div>
+                                <span>|</span>
+                                <div className="saved">
+                                  <small>You Saved</small>
+                                  <p>₹ {offerAmount}</p>
+                                </div>
+                                <span>|</span>
+                                <div className="sub">
+                                  <small>Sub-Total</small>
+                                  <p>₹ {Math.floor(totalAmount)}</p>
+                                </div>
+                                <span>|</span>
+                                <div className="sub">
+                                  <small>GST ({Shop?.gst}%)</small>
+                                  <p>₹ {Math.floor(gstAmount)}</p>
+                                </div>
+                                {/* <span>|</span> */}
+                                {/* <div className="total">
                           <small>Total</small>
                           <p>₹ {grandTotal}</p>
                         </div> */}
-                        </div>
-                      )}
-                    </div>}
-                  
-                    <div className="right">
-                      <div className="total">
-                        <small>Grand Total :</small>
-                        <p>₹ {grandTotal}</p>
-                      </div>
-
-                      <div className="order">
-                        {grandTotal > 0 && (
-                          <button
-                            onClick={() => {
-                              handlePlaceOrder(), setshowBillModal(true);
-                            }}
-                          >
-                            <PiCookingPotFill /> Order Now
-                          </button>
+                              </div>
+                            )}
+                          </div>
                         )}
+
+                        <div className="right">
+                          <div className="total">
+                            <small>Grand Total :</small>
+                            <p>₹ {grandTotal}</p>
+                          </div>
+
+                          <div className="order">
+                            {grandTotal > 0 && (
+                              <button
+                                onClick={() => {
+                                  handlePlaceOrder(), setshowBillModal(true);
+                                }}
+                              >
+                                <PiCookingPotFill /> Order Now
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  }
+                    )}
                   </>
-                
-                  
                 )}
 
                 {/* //Order FormData */}
@@ -717,16 +729,50 @@ const Template6 = () => {
                         <div className="slider">
                           <Slider {...settings}>
                             {Categories.map((cat, i) => (
-                              <div key={i} className="px-0 mx-auto ">
+                              <div key={i} className="px-0 mx-auto">
                                 <div
                                   className="flex flex-col items-center rounded-md p-2 cursor-pointer list"
                                   onClick={() => handleCategoryOnClick(cat)}
                                 >
-                                  <img
-                                    src={cat.image?.url}
-                                    alt={"image"}
-                                    className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15 "
-                                  />
+                                  {cat.ImageType === "Upload_Image" && (
+                                    <>
+                                      {cat?.image?.url ? (
+                                        <img
+                                          src={cat?.image?.url}
+                                          alt="image"
+                                          className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15"
+                                        />
+                                      ) : (
+                                        ""
+                                      )}
+                                    </>
+                                  )}
+                                  {cat.ImageType === "Paste_Image_Address" && (
+                                    <>
+                                      {cat?.ImageAddress.length > 0 ? (
+                                        <img
+                                          src={cat?.ImageAddress}
+                                          alt="image"
+                                          className="w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15"
+                                        />
+                                      ) : (
+                                        ""
+                                      )}
+                                    </>
+                                  )}
+                                  {cat.ImageType === "Icon_Link" && (
+                                    <>
+                                      {cat?.IconLink.length > 0 ? (
+                                        <img
+                                          src={cat?.IconLink}
+                                          alt="icon"
+                                          className="icon w-20 h-20 object-cover rounded-full mb-2 max-sm:w-15 max-sm:h-15"
+                                        />
+                                      ) : (
+                                        ""
+                                      )}
+                                    </>
+                                  )}
                                   <p className="text-white font-normal ">
                                     {cat.categoryName}
                                   </p>
@@ -744,7 +790,9 @@ const Template6 = () => {
 
                 {Items.length > 0 ? (
                   <div
-                    className={`items_session ${searchQuery.length > 0 ? 'filtered_session':''}`}
+                    className={`items_session ${
+                      searchQuery.length > 0 ? "filtered_session" : ""
+                    }`}
                     onClick={() => setshowBillModal(false)}
                   >
                     {searchQuery.length <= 0 ? (
@@ -762,7 +810,7 @@ const Template6 = () => {
                         <>
                           {filteredItems.map((data, index) => {
                             return (
-                              <>
+                              <React.Fragment key={index}>
                                 {data?.showItem && (
                                   <div
                                     className={`item ${
@@ -771,7 +819,33 @@ const Template6 = () => {
                                     key={index}
                                   >
                                     <div className="image">
-                                      <img src={data?.image?.url} alt="image" />
+                                      {data.ImageType === "Upload_Image" &&
+                                        data?.image?.url && (
+                                          <img
+                                            src={data.image.url}
+                                            alt="uploaded"
+                                            className="w-auto h-100"
+                                          />
+                                        )}
+
+                                      {data.ImageType ===
+                                        "Paste_Image_Address" &&
+                                        data?.ImageAddress?.length > 0 && (
+                                          <img
+                                            src={data.ImageAddress}
+                                            alt="pasted"
+                                            className="w-auto h-100"
+                                          />
+                                        )}
+
+                                      {data.ImageType === "Icon_Link" &&
+                                        data?.IconLink?.length > 0 && (
+                                          <img
+                                            src={data.IconLink}
+                                            alt="icon"
+                                            className="icon"
+                                          />
+                                        )}
                                     </div>
                                     <div className="title">
                                       <h4>{data?.itemName}</h4>
@@ -802,7 +876,6 @@ const Template6 = () => {
                                     </div>
 
                                     <div className="action">
-                                 
                                       {data?.outOfStock ? (
                                         <button className="outofstock">
                                           <FaBan className="icon" /> Out Of
@@ -851,7 +924,7 @@ const Template6 = () => {
                                     </div>
                                   </div>
                                 )}
-                              </>
+                              </React.Fragment>
                             );
                           })}
                         </>
@@ -862,131 +935,122 @@ const Template6 = () => {
                           </p>
                         </div>
                       )}
-                      {searchQuery.length <= 0
-                        ? shuffledItems.map((data, index) => {
-                            return (
-                              <>
-                                {data?.showItem && (
-                                  <div
-                                    className={`item ${
-                                      data?.outOfStock && "dullItem"
-                                    }`}
-                                    key={index}
-                                  >
-                                    <div className="image">
-                                      <img src={data?.image?.url} alt="image" />
-                                    </div>
-                                    <div className="title">
-                                      <h4>{data?.itemName}</h4>
-                                    </div>
-                                    <div className="price">
-                                      <div className="old">
-                                        <p>Base Price</p>
-                                        {data?.offerPrice ? (
-                                          <small className="line">
-                                            ₹ {data?.price}
-                                          </small>
-                                        ) : (
-                                          <small className="active">
-                                            ₹ {data?.price}
-                                          </small>
-                                        )}
-                                      </div>
-                                      <div className="offer">
-                                        <p>Offer Price</p>
-                                        {data?.offerPrice ? (
-                                          <small className="active">
-                                            ₹ {data?.offerPrice}
-                                          </small>
-                                        ) : (
-                                          <small className="line">--</small>
-                                        )}
-                                      </div>
-                                    </div>
 
-                                    <div className="action">
-                                      {/* {data?.outOfStock === false ? (
-                                    <>
-                                      <button
-                                        onClick={() => handleAdd(data)}
-                                        className={`relative flex items-center justify-center gap-2 px-3 py-2 text-white font-semibold rounded transition-all duration-300 overflow-hidden ${
-                                          addedItemId === data._id
-                                            ? "bg-green-800"
-                                            : "bg-green-700 hover:bg-green-800"
-                                        }`}
-                                      >
-                                        {addedItemId === data._id ? (
-                                          <>
-                                            <span className="absolute animate-ping w-full h-full bg-white opacity-10 rounded-full"></span>
-                                            <FaCheck className="z-10" />
-                                            <span className="z-10">Added</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <IoCartOutline />
-                                            Add to Bag
-                                          </>
-                                        )}
-                                      </button>
-                                    </>
-                                  ) : (
-                                    <button className="outofstock">
-                                      <FaBan className="icon" />
-                                      Out Of Stock
-                                    </button>
-                                  )} */}
-                                      {data?.outOfStock ? (
-                                        <button className="outofstock">
-                                          <FaBan className="icon" /> Out Of
-                                          Stock
-                                        </button>
-                                      ) : getItemQuantity(data._id) === 0 ? (
-                                        <button
-                                          onClick={() => addToCart(data)}
-                                          className="add-button"
-                                        >
-                                          <IoCartOutline className="icon" />
-                                          Add to Bag
-                                        </button>
+                      {searchQuery.length <= 0
+                        ? Items.map((data, index) => (
+                            <React.Fragment key={data._id}>
+                              {data?.showItem && (
+                                <div
+                                  className={`item ${
+                                    data?.outOfStock && "dullItem"
+                                  }`}
+                                >
+                                  <div className="image">
+                                    {data.ImageType === "Upload_Image" &&
+                                      data?.image?.url && (
+                                        <img
+                                          src={data.image.url}
+                                          alt="uploaded"
+                                          className="w-auto h-100"
+                                        />
+                                      )}
+
+                                    {data.ImageType === "Paste_Image_Address" &&
+                                      data?.ImageAddress?.length > 0 && (
+                                        <img
+                                          src={data.ImageAddress}
+                                          alt="pasted"
+                                          className="w-auto h-100"
+                                        />
+                                      )}
+
+                                    {data.ImageType === "Icon_Link" &&
+                                      data?.IconLink?.length > 0 && (
+                                        <img
+                                          src={data.IconLink}
+                                          alt="icon"
+                                          className="icon"
+                                        />
+                                      )}
+                                  </div>
+                                  <div className="title">
+                                    <h4>{data?.itemName}</h4>
+                                  </div>
+                                  <div className="price">
+                                    <div className="old">
+                                      <p>Base Price</p>
+                                      {data?.offerPrice ? (
+                                        <small className="line">
+                                          ₹ {data?.price}
+                                        </small>
                                       ) : (
-                                        <div className="qty-controls">
-                                          <button
-                                            onClick={() =>
-                                              getItemQuantity(data._id) > 1
-                                                ? updateQuantity(
-                                                    data._id,
-                                                    getItemQuantity(data._id) -
-                                                      1
-                                                  )
-                                                : removeFromCart(data._id)
-                                            }
-                                            className="qty-btn"
-                                          >
-                                            –
-                                          </button>
-                                          <div className="qty-display">
-                                            {getItemQuantity(data._id)}
-                                          </div>
-                                          <button
-                                            onClick={() =>
-                                              updateQuantity(
-                                                data._id,
-                                                getItemQuantity(data._id) + 1
-                                              )
-                                            }
-                                            className="qty-btn"
-                                          >
-                                            +
-                                          </button>
-                                        </div>
+                                        <small className="active">
+                                          ₹ {data?.price}
+                                        </small>
+                                      )}
+                                    </div>
+                                    <div className="offer">
+                                      <p>Offer Price</p>
+                                      {data?.offerPrice ? (
+                                        <small className="active">
+                                          ₹ {data?.offerPrice}
+                                        </small>
+                                      ) : (
+                                        <small className="line">--</small>
                                       )}
                                     </div>
                                   </div>
-                                )}
-                              </>
-                            );
-                          })
-                        : ""}
+
+                                  <div className="action">
+                                    {data?.outOfStock ? (
+                                      <button className="outofstock">
+                                        <FaBan className="icon" /> Out Of Stock
+                                      </button>
+                                    ) : getItemQuantity(data._id) === 0 ? (
+                                      <button
+                                        onClick={() => addToCart(data)}
+                                        className="add-button"
+                                      >
+                                        <IoCartOutline className="icon" />
+                                        Add to Bag
+                                      </button>
+                                    ) : (
+                                      <div className="qty-controls">
+                                        <button
+                                          onClick={() =>
+                                            getItemQuantity(data._id) > 1
+                                              ? updateQuantity(
+                                                  data._id,
+                                                  getItemQuantity(data._id) - 1
+                                                )
+                                              : removeFromCart(data._id)
+                                          }
+                                          className="qty-btn"
+                                        >
+                                          –
+                                        </button>
+                                        <div className="qty-display">
+                                          {getItemQuantity(data._id)}
+                                        </div>
+                                        <button
+                                          onClick={() =>
+                                            updateQuantity(
+                                              data._id,
+                                              getItemQuantity(data._id) + 1
+                                            )
+                                          }
+                                          className="qty-btn"
+                                        >
+                                          +
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </React.Fragment>
+                          ))
+                        : null}
                     </div>
 
                     {/* //Items Container */}
