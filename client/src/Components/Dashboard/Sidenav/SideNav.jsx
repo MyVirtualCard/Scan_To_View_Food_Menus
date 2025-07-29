@@ -13,7 +13,7 @@ const SideNav = () => {
   const location = useLocation();
   return (
     <div className="sidenav_container">
-      <Link to={"/"} className="logo">
+      <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
         <img src={logo} alt="logo" />
      
       </Link>

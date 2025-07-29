@@ -12,7 +12,7 @@ const EmailNote = () => {
         <div className="icon">
             <FaHome/>
         </div>
-        <Link to={'/'}>Go to Home Page</Link>
+        <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL}>Go to Home Page</Link>
       </small>
     </div>
   );

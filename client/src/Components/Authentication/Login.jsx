@@ -124,7 +124,7 @@ let Login = () => {
 
       {/* Right Form Section */}
       <div className="w-full  flex flex-col align-middle mx-auto items-center p-6 bg-white right_side">
-        <Link to={"/"} className="logo">
+        <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
           <img src={logo} alt="logo" />
       
         </Link>
