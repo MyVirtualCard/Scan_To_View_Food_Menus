@@ -214,6 +214,8 @@ $item_button_hover_text_color:#ffffff;
       align-items: flex-start;
       justify-content: flex-start;
       padding: 0.5rem;
+      overflow-x: scroll;
+      scroll-behavior:smooth;
      
    
 
@@ -322,9 +324,9 @@ $item_button_hover_text_color:#ffffff;
         }
       }
 
-      @media screen and (max-width: 776px) {
-       
-      }
+     &::-webkit-scrollbar{
+      display: none;
+     }
     }
     .banner_row {
     width: 100%;
