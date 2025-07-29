@@ -1254,7 +1254,7 @@ useEffect(() => {
                 ) : (
                   <div className="footer_session">
                     <small>
-                      &copy; Copyright 2025 Zap-Dine. All Rights Reserved.
+                      &copy; Copyright 2025 onlineshop4u.in. All Rights Reserved.
                     </small>
                   </div>
                 )}
