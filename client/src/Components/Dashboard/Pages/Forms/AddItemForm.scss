@@ -11,7 +11,7 @@ $primary-text-color: #3f3f3f;
   padding:0.5rem 1rem;
   position: relative;
   overflow-y: scroll;
-  padding: 1rem;
+  padding: 0.5rem 1rem !important;
 
   .close_form {
     position: absolute;
