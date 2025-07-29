@@ -52,7 +52,7 @@ const Navbar = () => {
           ) : (
             <>
               <div className="login">
-                <Link to={"/uadmin/dashboard"}>
+                <Link to={"/admin/dashboard"}>
                   <MdDashboard />
                   {user?.firstname}
                 </Link>

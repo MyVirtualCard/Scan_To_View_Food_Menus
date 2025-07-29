@@ -74,10 +74,10 @@ const Content = ({ user }) => {
         </div>
         <div className="page_container" onClick={() => setShowLogout(false)}>
           {/* Dashboard page */}
-          {/* {window.location.pathname === '/uadmin/dashboard' ? <Dashboard/> : ''} */}
+          {/* {window.location.pathname === '/admin/dashboard' ? <Dashboard/> : ''} */}
 
           {/* Shop Page */}
-          {/* {window.location.pathname === '/uadmin/My-Shop' ? <Shop/> : ''} */}
+          {/* {window.location.pathname === '/admin/My-Shop' ? <Shop/> : ''} */}
           <Outlet />
         </div>
       </div>

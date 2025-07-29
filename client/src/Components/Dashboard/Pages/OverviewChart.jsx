@@ -28,7 +28,7 @@ const OverviewChart = ({TotalShop,TotalCategory,TotalItems}) => {
           <XAxis dataKey="name" />
           <YAxis allowDecimals={false} />
           <Tooltip />
-          <Bar dataKey="value" fill="green" radius={[10, 10, 0, 0]} />
+          <Bar dataKey="value" fill="#600697" radius={[10, 10, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

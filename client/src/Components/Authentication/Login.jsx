@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./Styles/Login.scss";
-import logo from "../../assets/logo/brand_logo.png";
+import logo from "../../assets/logo/Shop4u.png";
 import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -52,7 +52,7 @@ let Login = () => {
 
         setTimeout(() => {
           // Navigate to admin panel
-          navigate("/uadmin/dashboard");
+          navigate("/admin/My-Shop");
         }, 1000);
       } catch (error) {
         toast.dismiss(toastId); // ✅ remove loading
@@ -116,7 +116,7 @@ let Login = () => {
       {/* Left Image Section */}
       <div className="w-1/1 hidden md:block border-r-cyan-900 left_side">
         <img
-          src="https://img.freepik.com/free-photo/close-up-man-holding-smartphone_23-2149303456.jpg?uid=R128523969&ga=GA1.1.1921029559.1745998632&semt=ais_hybrid&w=740" // replace with your image path
+          src="http://img.freepik.com/free-photo/online-shop-buy-internet-shopping-store-concept_53876-127377.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740&q=80" // replace with your image path
           alt="Rejpgstaurant"
           className="h-full w-full object-cover"
         />
@@ -126,24 +126,15 @@ let Login = () => {
       <div className="w-full  flex flex-col align-middle mx-auto items-center p-6 bg-white right_side">
         <Link to={"/"} className="logo">
           <img src={logo} alt="logo" />
-          <div className="name_one">
-            <p>
-              <span>Z</span>AP
-            </p>
-          </div>
-          <div className="name_second">
-            <p>
-              <span>D</span>INE
-            </p>
-          </div>
+      
         </Link>
 
-        <h1 className="text-3xl font-bold text-center">Welcome to Zap Dine!</h1>
-        <p className="text-sm text-gray-500 mt-2 text-center">
+        <h1 className="text-3xl font-bold text-center">Back to OnlineShop4U!</h1>
+        {/* <p className="text-sm text-gray-500 mt-2 text-center">
           Seamless Dining, One Tap Away🚀
           <br />
           Enter your details to get started.
-        </p>
+        </p> */}
 
         {EmailToggle ? (
           <div className="form_title">
@@ -200,9 +191,9 @@ let Login = () => {
               )}
               <div className="show_pass" onClick={() => handleShow()}>
                 {!show ? (
-                  <FaRegEyeSlash className="text-green-700" />
+                  <FaRegEyeSlash />
                 ) : (
-                  <FaRegEye className="text-green-600" />
+                  <FaRegEye />
                 )}
               </div>
               <div className="icon">
@@ -210,7 +201,7 @@ let Login = () => {
               </div>
             </div>
             {/* Submit Button */}
-            <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition" type="submit">
+            <button className="w-full  text-white mt-6 py-2 rounded-md  transition" type="submit">
               Sign In <MdLogin className="icon" />
             </button>
           </form>

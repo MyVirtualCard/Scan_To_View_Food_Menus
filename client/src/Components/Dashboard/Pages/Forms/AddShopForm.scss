@@ -1,4 +1,7 @@
-
+$main-color:#600697;
+$main-color-combo:#fff;
+$primary_back_color: #600697;
+$primary_hover_color: #6d6d6d;
 .shop_form_container{
   width: 100%;
   height: auto !important;
@@ -29,7 +32,7 @@ position: relative;
   h2{
 
     span{
-      color: #5fbe83;
+      color: $main-color;
     }
 
     &::after{
@@ -38,7 +41,7 @@ position: relative;
       height: 3px;
       border-radius: 5px;
       display: block;
-      background-color: #5fbe83;
+      background-color: $primary_back_color;
    
     }
   }
@@ -49,12 +52,12 @@ position: relative;
     justify-content: flex-end;
     gap: 5px;
     padding: 0.3rem 1rem;
-    background-color:royalblue;
+    background-color:tomato;
     color: #fff;
     border-radius: 5px;
 
     &:hover{
-      background-color: rgb(248, 49, 49);
+      background-color: gray;
     }
   }
 
@@ -71,6 +74,8 @@ position: relative;
 
   .count{
     // color: #424242;s
+    color: #ffffff;
+
   }
   .title{
     font-size: 0.8rem;
@@ -134,12 +139,27 @@ position: relative;
         height: auto;
         align-items: flex-end;
         
+      .back{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          background-color: $primary_hover_color;
 
+          &:hover{
+            background-color: tomato;
+          }
+        }
         button{
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 10px;
+          background-color: $primary_back_color;
+
+          &:hover{
+            background-color: green;
+          }
         }
     }
 

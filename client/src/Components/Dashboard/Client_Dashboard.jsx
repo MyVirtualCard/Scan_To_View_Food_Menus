@@ -26,75 +26,52 @@ const Dashboard = () => {
 
   let navigate=useNavigate()
 
-  // const fetchMyShop = async () => {
-  //   try {
-  //     const response = await axios.get(`${backendUrl}/api/shop`, {
-  //       withCredentials: true, // Needed for cookie-based auth
-  //     });
-  //     setShop(response.data.data);
-  //   } catch (error) {
-  //     // toast.error(error.response?.data?.message || "Failed to load shop");
-  //     console.log(error.response?.data?.message)
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   fetchMyShop();
-  // }, [reload]);
 
 useEffect(() => {
   let isMounted = true;
 
   const fetchData = async () => {
     try {
-      // Fetch shop first
+      // Step 1: Fetch Shop
       const shopResponse = await axios.get(`${backendUrl}/api/shop`, {
         withCredentials: true,
       });
+      const shopData = shopResponse?.data?.data[0];
+      if (!shopData) throw new Error("Shop data not found");
 
-      const shopData = shopResponse?.data.data[0];
       if (isMounted) {
-        setShop(shopResponse?.data.data);
+        setShop(shopResponse?.data?.data);
         setReload(false);
       }
 
-      // Then fetch category using shopUsername
-      const categoryResponse = await axios.get(
-        `${backendUrl}/api/category/${shopData?.shopUsername}`, // make sure it's not shopUserName typo
-        {
-          withCredentials: true,
-        }
+      // Step 2: Fetch Categories
+      const categoryRes = await axios.get(
+        `${backendUrl}/api/category/${shopData.shopUsername}`,
+        { withCredentials: true }
       );
-    
 
       if (isMounted) {
-        setCategory(categoryResponse?.data?.data);
-      }
-        // Then fetch category using shopUsername
-      const itemResponse = await axios.get(
-        `${backendUrl}/api/item/${shopData?.shopUsername}`, // make sure it's not shopUserName typo
-        {
-          withCredentials: true,
-        }
-      );
-    
-
-      if (isMounted) {
-        setItems(itemResponse?.data?.data);
+        setCategory(categoryRes?.data?.data);
       }
 
-             // Then fetch category using shopUsername
-      const orderResponse = await axios.get(
-      `${backendUrl}/api/orders/allOrderShop/${shop[0]?.shopUsername}`, {
-          withCredentials: true,
-        }
-    );
-    
+      // Step 3: Fetch Items
+      const itemRes = await axios.get(
+        `${backendUrl}/api/item/${shopData.shopUsername}`,
+        { withCredentials: true }
+      );
 
       if (isMounted) {
-        setOrders(orderResponse?.data?.data);
+        setItems(itemRes?.data?.data);
+      }
+
+      // Step 4: Fetch Orders
+      const orderRes = await axios.get(
+        `${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`,
+        { withCredentials: true }
+      );
+
+      if (isMounted) {
+        setOrders(orderRes?.data?.data);
       }
 
     } catch (error) {
@@ -109,7 +86,8 @@ useEffect(() => {
   return () => {
     isMounted = false;
   };
-}, [navigate]); // or any other dependency like token
+}, [navigate]); // You can also add `token` or `reload` here if needed
+
 
   return (
     <>

@@ -35,7 +35,6 @@ const Category = () => {
         }
       );
       setReload((prev) => !prev); // 🔁 trigger re-fetch
-      setShop([]);
       setCategoryFormToggle(false);
       toast.success(res.data.message);
     } catch (error) {
@@ -103,7 +102,7 @@ const Category = () => {
               {shop?.map((data, index) => {
                 return (
                   <div
-                    className="shop_detail"
+                    className={`shop_detail`}
                     key={index}
                     id="active-shop"
                     onClick={() => setSelectedShop(data)}
@@ -161,7 +160,8 @@ const Category = () => {
                     {category.map((data, index) => {
                       return (
                         <div className="category" key={index}>
-                          <div className="cat_image">
+                          <div className="head flex items-center justify-between">
+    <div className="cat_image">
                             {data.ImageType === "Upload_Image" && (
                               <>
                                 {data?.image?.url ? (
@@ -194,6 +194,8 @@ const Category = () => {
                           <div className="title">
                             <h3>{data?.categoryName}</h3>
                           </div>
+                          </div>
+                      
                           <div className="days_title">
                             <small>Available Days :</small>
                           </div>

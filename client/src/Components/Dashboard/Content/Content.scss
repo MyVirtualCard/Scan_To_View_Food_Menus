@@ -34,7 +34,10 @@
                         color: rgb(134, 134, 134);
                     }
                     span{
-                        color: #5fbe83;
+                        font-size: 0.9rem;
+                        color: #600697;
+                        font-weight: 600;
+                        letter-spacing: 1px;
                     }
 
                 }
@@ -51,7 +54,7 @@
                 .logo{
                     width: 50px;
                     height: 50px;
-                    background-color:#5fbe83;
+                    background-color:#600697;
                     border-radius: 50%;
                     display: flex;
                     align-items: center;
@@ -75,7 +78,7 @@
                 }
                 .icon{
                     font-size: 1.3rem;
-                    color: #5fbe83;
+                    color: #600697;
                     cursor: pointer;
                 }
 

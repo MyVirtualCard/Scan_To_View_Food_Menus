@@ -1,6 +1,6 @@
 import React from "react";
 import "./SideNav.scss";
-import logo from "../../../assets/logo/brand_logo.png";
+import logo from "../../../assets/logo/Shop4u.png";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { MdCategory, MdSpaceDashboard } from "react-icons/md";
 import { FaShop } from "react-icons/fa6";
@@ -15,16 +15,7 @@ const SideNav = () => {
     <div className="sidenav_container">
       <Link to={"/"} className="logo">
         <img src={logo} alt="logo" />
-        <div className="name_one">
-          <p>
-            <span>Z</span>AP
-          </p>
-        </div>
-        <div className="name_second">
-          <p>
-            <span>D</span>INE
-          </p>
-        </div>
+     
       </Link>
 
       <div className="menu_list">
@@ -32,9 +23,9 @@ const SideNav = () => {
           <small>Menu</small>
         </div>
         <NavLink
-          to={`/uadmin/dashboard`}
+          to={`/admin/dashboard`}
           className={` menu ${
-            location.pathname === "/uadmin/dashboard" ? "activeMenu" : ""
+            location.pathname === "/admin/dashboard" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
@@ -43,9 +34,9 @@ const SideNav = () => {
           Dashboard
         </NavLink>
         <NavLink
-          to={`/uadmin/My-Shop`}
+          to={`/admin/My-Shop`}
           className={` menu ${
-            location.pathname === "/uadmin/My-Shop" ? "activeMenu" : ""
+            location.pathname === "/admin/My-Shop" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
@@ -54,9 +45,9 @@ const SideNav = () => {
           My Shop
         </NavLink>
         <NavLink
-          to={`/uadmin/My-Category`}
+          to={`/admin/My-Category`}
           className={` menu ${
-            location.pathname === "/uadmin/My-Category" ? "activeMenu" : ""
+            location.pathname === "/admin/My-Category" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
@@ -65,9 +56,9 @@ const SideNav = () => {
           Menu Categories
         </NavLink>
         <NavLink
-          to={`/uadmin/My-Items`}
+          to={`/admin/My-Items`}
           className={` menu ${
-            location.pathname === "/uadmin/My-Items" ? "activeMenu" : ""
+            location.pathname === "/admin/My-Items" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
@@ -76,9 +67,9 @@ const SideNav = () => {
           Menu Items
         </NavLink>
            <NavLink
-          to={`/uadmin/Menu-Template`}
+          to={`/admin/Menu-Template`}
           className={` menu ${
-            location.pathname === "/uadmin/Menu-Template" ? "activeMenu" : ""
+            location.pathname === "/admin/Menu-Template" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
@@ -87,9 +78,9 @@ const SideNav = () => {
           Menu Template
         </NavLink>
               <NavLink
-          to={`/uadmin/My-Orders`}
+          to={`/admin/My-Orders`}
           className={` menu ${
-            location.pathname === "/uadmin/My-Orders" ? "activeMenu" : ""
+            location.pathname === "/admin/My-Orders" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">

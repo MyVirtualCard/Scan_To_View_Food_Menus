@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import "./App.css";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useNavigate,Navigate } from "react-router-dom";
 import Login from "../src/Components/Authentication/Login";
 import LandingPage from "./Components/LandingPage/LandingPage";
 import Register from "./Components/Authentication/Register";
@@ -30,6 +30,7 @@ import Template5 from "./Components/Dashboard/Menu_Templates/Template5.jsx";
 import Template6 from "./Components/Dashboard/Menu_Templates/Template6.jsx";
 const App = () => {
   let navigate = useNavigate();
+
   let {
     Shop,
     backendUrl,
@@ -110,64 +111,78 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/email_note" element={<EmailNote />} />
-        <Route
-          path="/uadmin"
-          element={
-            <ProtectedRoute>
-              <Client_Dashboard />
-            </ProtectedRoute>
-          }
-        >
-          <Route
-            path="dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="My-Shop"
-            element={
-              <ProtectedRoute>
-                <Shop_Content />
-              </ProtectedRoute>
-            }
-          />
+     <Route
+  path="/admin"
+  element={
+    <ProtectedRoute>
+      <Client_Dashboard />
+    </ProtectedRoute>
+  }
+>
+  {/* 👇 This route runs when you visit /admin directly */}
+  <Route
+    index
+    element={
+      <ProtectedRoute>
+        <Navigate to="dashboard" />
+      </ProtectedRoute>
+    }
+  />
 
-          <Route
-            path="My-Category"
-            element={
-              <ProtectedRoute>
-                <Category />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="My-Items"
-            element={
-              <ProtectedRoute>
-                <Items />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="Menu-Template"
-            element={
-              <ProtectedRoute>
-                <Template />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="My-Orders"
-            element={
-              <ProtectedRoute>
-                <Orders />
-              </ProtectedRoute>
-            }
-          />
-        </Route>
+  <Route
+    path="dashboard"
+    element={
+      <ProtectedRoute>
+        <Dashboard />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="My-Shop"
+    element={
+      <ProtectedRoute>
+        <Shop_Content />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="My-Category"
+    element={
+      <ProtectedRoute>
+        <Category />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="My-Items"
+    element={
+      <ProtectedRoute>
+        <Items />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="Menu-Template"
+    element={
+      <ProtectedRoute>
+        <Template />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="My-Orders"
+    element={
+      <ProtectedRoute>
+        <Orders />
+      </ProtectedRoute>
+    }
+  />
+</Route>
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
         {shopUsername && SelectedTemplate === 1 ? (
           <Route path="/:shopUsername" element={<Template3 />} />

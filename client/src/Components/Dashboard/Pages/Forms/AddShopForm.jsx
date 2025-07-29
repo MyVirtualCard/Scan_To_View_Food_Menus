@@ -158,7 +158,7 @@ const AddShopForm = ({
       // Step 1
       shopName: "",
       type: "",
-      themeColor: "#5fbe83",
+      themeColor: "#600697",
       description: "",
       currency: "INR (₹)",
       gst: "",
@@ -324,7 +324,7 @@ const AddShopForm = ({
       // Step 1
       shopName: data?.shopName || "",
       type: data?.type || "",
-      themeColor: data?.themeColor || "#5fbe83",
+      themeColor: data?.themeColor || "#600697",
       description: data?.description || "",
       currency: data?.currency || "INR (₹)",
       gst: data?.gst || "",
@@ -440,7 +440,7 @@ const AddShopForm = ({
                 <div key={s} className="flex-1 text-center">
                   <div
                     className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center font-bold count ${
-                      step === s ? "bg-green-600 text-white" : "bg-gray-300"
+                      step === s ? "bg-[#600697] text-white" : "bg-gray-300"
                     }`}
                   >
                     {s}
@@ -1004,7 +1004,7 @@ const AddShopForm = ({
               {step > 1 && (
                 <button
                   onClick={prevStep}
-                  className="bg-gray-500 text-white px-4 py-2 rounded cursor-pointer hover:bg-red-500 hover:text-white"
+                  className="bg-gray-500 text-white px-4 py-2 rounded cursor-pointer hover:bg-red-500 hover:text-white back"
                 >
                   <IoArrowBack />
                   Previous
@@ -1052,7 +1052,7 @@ const AddShopForm = ({
                 <div key={s} className="flex-1 text-center">
                   <div
                     className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center font-bold count ${
-                      step === s ? "bg-green-600 text-white" : "bg-gray-300"
+                      step === s ? "bg-[#600697] text-white" : "bg-gray-300"
                     }`}
                   >
                     {s}
@@ -1632,7 +1632,7 @@ const AddShopForm = ({
               {step > 1 && (
                 <button
                   onClick={updatePrevStep}
-                  className="bg-gray-500 text-white px-4 py-2 rounded cursor-pointer hover:bg-red-500 hover:text-white"
+                  className="bg-gray-500 text-white px-4 py-2 rounded cursor-pointer hover:bg-red-500 hover:text-white back"
                 >
                   <IoArrowBack />
                   Previous

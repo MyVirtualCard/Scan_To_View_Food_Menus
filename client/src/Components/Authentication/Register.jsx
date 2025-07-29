@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import "./Styles/Register.scss";
-import logo from "../../assets/logo/brand_logo.png";
+import logo from "../../assets/logo/Shop4u.png";
 import { Link, useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
@@ -69,7 +69,7 @@ export default function Register() {
       {/* Left Image Section */}
       <div className="w-1/1 hidden md:block border-r-cyan-900 left_side">
         <img
-          src="https://img.freepik.com/free-photo/close-up-man-holding-smartphone_23-2149303456.jpg?uid=R128523969&ga=GA1.1.1921029559.1745998632&semt=ais_hybrid&w=740" // replace with your image path
+          src="https://img.freepik.com/free-photo/shop-online-internet-shopping-store-concept_53876-125430.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740&q=80" // replace with your image path
           alt="Rejpgstaurant"
           className="h-full w-full object-cover"
         />
@@ -79,24 +79,20 @@ export default function Register() {
       <div className="w-full md:w-1/2 flex flex-col align-middle mx-auto items-center bg-white right_side">
         <Link to={"/"} className="logo">
           <img src={logo} alt="logo" />
-          <div className="name_one">
-            <p>
-              <span>Z</span>AP
-            </p>
-          </div>
-          <div className="name_second">
-            <p>
-              <span>D</span>INE
-            </p>
-          </div>
+       
         </Link>
 
-        <h1 className="text-3xl font-bold text-center">Welcome to Zap Dine!</h1>
-        <p className="text-sm text-gray-500 mt-1 text-center">
+        <h1 className="text-3xl font-bold text-center">Welcome to OnlineShop4U!</h1>
+        {/* <p className="text-sm text-gray-500 mt-1 text-center">
           Seamless Dining, One Tap Away🚀
           <br />
           Enter your details to get started.
-        </p>
+        </p> */}
+           <div className="form_title">
+            <h4>
+              Start Your <span>Journey</span>{" "}
+            </h4>
+          </div>
         {/* Mobile Input */}
         <form className="w-full  mt-6" onSubmit={formik.handleSubmit}>
           <div className="form_group ">
@@ -119,7 +115,7 @@ export default function Register() {
               <FaUserAlt />
             </div>
           </div>
-          <div className="form_group ">
+          <div className="form_group  lastname ">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Last Name
             </label>
@@ -197,9 +193,9 @@ export default function Register() {
             )}
             <div className="show_pass" onClick={() => handleShow()}>
               {!show ? (
-                <FaRegEyeSlash className="text-green-700" />
+                <FaRegEyeSlash  />
               ) : (
-                <FaRegEye className="text-green-600" />
+                <FaRegEye  />
               )}
             </div>
             <div className="icon">
