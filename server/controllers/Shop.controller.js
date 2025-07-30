@@ -1,6 +1,9 @@
 import CategoryModel from "../models/Category.model.js";
 import ShopModel from "../models/Shop.model.js";
 import cloudinary from "../config/cloudinary.js";
+import ItemModel from "../models/Item.model.js";
+import Template_Model from "../models/Template.model.js";
+import OrdersModel from "../models/Orders.model.js";
 //Create New Shop
 export const createShop = async (req, res) => {
   try {
@@ -39,7 +42,7 @@ export const createShop = async (req, res) => {
       deliveryFee,
       takeawayFee,
       logo,
-      banner
+      banner,
     } = req.body;
 
     // Optional: Check if username already exists
@@ -79,7 +82,7 @@ export const createShop = async (req, res) => {
       deliveryFee,
       takeawayFee,
       logo,
-      banner
+      banner,
     });
     await newShop.save();
     res.status(201).json({
@@ -120,7 +123,7 @@ export const getShopData = async (req, res) => {
 export const getSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
-    const shop = await ShopModel.findById( id );
+    const shop = await ShopModel.findById(id);
 
     if (!shop) {
       return res
@@ -136,6 +139,111 @@ export const getSpecificShopData = async (req, res) => {
 };
 
 // GET /api/shop/:id
+// export const UpdateSpecificShopById = async (req, res) => {
+//   const { shopName, id } = req.params;
+//   const userId = req.user?.id || req.body.userId;
+
+//   if (!userId) {
+//     return res.status(400).json({ message: "User ID missing or unauthorized" });
+//   }
+//   const {
+//     type,
+//     themeColor,
+//     description,
+//     currency,
+//     gst,
+//     upiId,
+//     addressLine1,
+//     addressLine2,
+//     city,
+//     state,
+//     pincode,
+//     country,
+//     phone,
+//     locationUrl,
+//     instagram,
+//     facebook,
+//     linkedin,
+//     youtube,
+//     zomato,
+//     swiggy,
+//     shopUsername,
+//     acceptHomeDelivery,
+//     acceptTakeaway,
+//     deliveryFee,
+//     takeawayFee,
+//     banner,
+//     logo,
+//   } = req.body;
+//   try {
+//     const ExistShop = await ShopModel.findOne({ shopName });
+//     if (!ExistShop) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop not found!" });
+//     }
+//     if (
+//       logo?.public_id &&
+//       ExistShop?.logo?.public_id &&
+//       logo.public_id !== ExistShop.logo.public_id
+//     ) {
+//       await cloudinary.uploader.destroy(ExistShop.logo.public_id);
+//     }
+
+//     const updatedShop = await ShopModel.findByIdAndUpdate(
+//       id,
+//       {
+//         shopName: req.body.shopName,
+//         type,
+//         themeColor,
+//         description,
+//         currency,
+//         gst,
+//         upiId,
+//         addressLine1,
+//         addressLine2,
+//         city,
+//         state,
+//         pincode,
+//         country,
+//         phone,
+//         locationUrl,
+//         instagram,
+//         facebook,
+//         linkedin,
+//         youtube,
+//         zomato,
+//         swiggy,
+
+//         shopUsername: shopUsername.toLowerCase().trim(),
+//         acceptHomeDelivery,
+//         acceptTakeaway,
+//         deliveryFee,
+//         takeawayFee,
+//         banner,
+//         logo,
+//       },
+//       { new: true } // return updated document
+//     );
+//     if (!updatedShop) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop Updation Failed!" });
+//     }
+
+//     res
+//       .status(200)
+//       .json({ success: true, data: updatedShop, message: "Shop Updated!" });
+//   } catch (err) {
+//     console.error("Update Shop Error:", err.message); // log full error
+
+//     res.status(500).json({
+//       success: false,
+//       message: err?.message || "Internal Server Error",
+//       error: err, // optional: include full error in response (for dev only)
+//     });
+//   }
+// };
 export const UpdateSpecificShopById = async (req, res) => {
   const { shopName, id } = req.params;
   const userId = req.user?.id || req.body.userId;
@@ -143,6 +251,7 @@ export const UpdateSpecificShopById = async (req, res) => {
   if (!userId) {
     return res.status(400).json({ message: "User ID missing or unauthorized" });
   }
+
   const {
     type,
     themeColor,
@@ -172,13 +281,36 @@ export const UpdateSpecificShopById = async (req, res) => {
     banner,
     logo,
   } = req.body;
+
   try {
-    const ExistShop = await ShopModel.findOne({ shopName });
+    const ExistShop = await ShopModel.findById(id);
+
     if (!ExistShop) {
       return res
         .status(404)
         .json({ success: false, message: "Shop not found!" });
     }
+
+    const oldUsername = ExistShop.shopUsername;
+    const newUsername = shopUsername?.toLowerCase().trim();
+
+    // 🛑 Check if new shopUsername already exists in another shop
+    if (newUsername !== oldUsername) {
+      const usernameExists = await ShopModel.findOne({
+        shopUsername: newUsername,
+        _id: { $ne: id }, // Exclude the current shop
+      });
+
+      if (usernameExists) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "Shop Username already exists. Please choose a different one.",
+        });
+      }
+    }
+
+    // 🧹 Remove old logo if replaced
     if (
       logo?.public_id &&
       ExistShop?.logo?.public_id &&
@@ -187,6 +319,7 @@ export const UpdateSpecificShopById = async (req, res) => {
       await cloudinary.uploader.destroy(ExistShop.logo.public_id);
     }
 
+    // 🛠 Update Shop
     const updatedShop = await ShopModel.findByIdAndUpdate(
       id,
       {
@@ -211,8 +344,7 @@ export const UpdateSpecificShopById = async (req, res) => {
         youtube,
         zomato,
         swiggy,
-
-        shopUsername: shopUsername.toLowerCase().trim(),
+        shopUsername: newUsername,
         acceptHomeDelivery,
         acceptTakeaway,
         deliveryFee,
@@ -220,28 +352,49 @@ export const UpdateSpecificShopById = async (req, res) => {
         banner,
         logo,
       },
-      { new: true } // return updated document
+      { new: true }
     );
+
     if (!updatedShop) {
       return res
         .status(404)
-        .json({ success: false, message: "Shop Updation Failed!" });
+        .json({ success: false, message: "Shop update failed!" });
     }
 
-    res
-      .status(200)
-      .json({ success: true, data: updatedShop, message: "Shop Updated!" });
-  } catch (err) {
-    console.error("Update Shop Error:", err.message); // log full error
+    // 🔁 Update shopUsername in related categories/items
+    if (oldUsername !== newUsername) {
+      await CategoryModel.updateMany(
+        { shopUsername: oldUsername },
+        { $set: { shopUsername: newUsername } }
+      );
+      await ItemModel.updateMany(
+        { shopUsername: oldUsername },
+        { $set: { shopUsername: newUsername } }
+      );
+      await Template_Model.updateOne(
+        { shopUsername: oldUsername },
+        { $set: { shopUsername: newUsername } }
+      );
+      await OrdersModel.updateMany(
+        { shopUsername: oldUsername },
+        { $set: { shopUsername: newUsername } }
+      );
+    }
 
-    res.status(500).json({
+    return res.status(200).json({
+      success: true,
+      data: updatedShop,
+      message: "Shop updated successfully!",
+    });
+  } catch (err) {
+    console.error("Update Shop Error:", err);
+    return res.status(500).json({
       success: false,
       message: err?.message || "Internal Server Error",
-      error: err, // optional: include full error in response (for dev only)
+      error: err,
     });
   }
 };
-
 //Delete Specific Shop Data
 export const deleteSpecificShopData = async (req, res) => {
   try {

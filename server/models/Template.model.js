@@ -7,7 +7,7 @@ let TemplateSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    shopUsername: { type: String, required: true }, // For easy filtering
+    shopUsername: { type: String, required: true,  unique: true }, // For easy filtering
     SelectedTemplate: {
       type: Number,
       required: [true, "Select Your VCard Template!"],
