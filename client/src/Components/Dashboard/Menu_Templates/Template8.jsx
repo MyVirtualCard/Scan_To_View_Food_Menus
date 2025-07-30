@@ -289,7 +289,35 @@ const Template8 = () => {
     }
   }, [Items]);
   const [hideTitle, setHideTitle] = useState(false);
+  const scrollRef = useRef(null);
+  const [isHovered, setIsHovered] = useState(false);
+  useEffect(() => {
+    let scrollInterval;
+    let direction = 1; // 1 = right, -1 = left
 
+    const startAutoScroll = () => {
+      scrollInterval = setInterval(() => {
+        if (!isHovered) {
+          const el = scrollRef.current;
+          if (!el) return;
+
+          // Auto scroll by 1px
+          el.scrollLeft += 1 * direction;
+
+          // Change direction at ends
+          if (el.scrollLeft + el.clientWidth >= el.scrollWidth) {
+            direction = -1;
+          } else if (el.scrollLeft <= 0) {
+            direction = 1;
+          }
+        }
+      },50); // smoother
+    };
+
+    startAutoScroll();
+
+    return () => clearInterval(scrollInterval);
+  }, [isHovered]);
   return (
     <>
       {loading ? (
@@ -532,11 +560,15 @@ const Template8 = () => {
                     id={ItemsPopup ? "fixed_at_bottom" : ""}
                   >
                     <div className="category_title">
-                     
                       <h4>Shop Categories</h4> &nbsp;
                       <FaArrowDown />
                     </div>
-                    <div className="category_lists">
+                    <div
+                      className="category_lists"
+                      ref={scrollRef}
+                      onMouseEnter={() => setIsHovered(true)}
+                      onMouseLeave={() => setIsHovered(false)}
+                    >
                       {Categories.map((cat, i) => (
                         <div key={i}>
                           <div
@@ -613,17 +645,15 @@ const Template8 = () => {
                   <>
                     {searchQuery.length <= 0 ? (
                       <div className={`checkout ${hideMenu ? "hide" : ""}`}>
-                    
-                          <div className="left">
-                            <div className="icon">
-                              <BsCartCheck />
-                            </div>
-                            <div className="details">
-                              <p>{totalItems} Item</p>
-                              <p>₹ {grandTotal}</p>
-                            </div>
+                        <div className="left">
+                          <div className="icon">
+                            <BsCartCheck />
                           </div>
-                    
+                          <div className="details">
+                            <p>{totalItems} Item</p>
+                            <p>₹ {grandTotal}</p>
+                          </div>
+                        </div>
 
                         <div className="right">
                           <div className="order">
@@ -860,86 +890,90 @@ const Template8 = () => {
                                     />
                                   )}
                               </div>
-                             
+
                               <div className={`item_content`}>
-                                 <div className="title">
-                                <h4>{data?.itemName.slice(0, 30)}</h4>
-                              </div>
-                              <div className="detail">
- {!data?.outOfStock &&  <div className={`price`}>
-                                  <div className="old">
-                                    {data?.offerPrice ? (
-                                      // <small className="line">
-                                      //   ₹ {data?.price}
-                                      // </small>
-                                      ""
-                                    ) : (
-                                      <small className="active">
-                                        ₹ {data?.price}
-                                      </small>
-                                    )}
-                                  </div>
-
-                                  <div className="offer">
-                                    {data?.offerPrice ? (
-                                      <small className="active">
-                                        ₹ {data?.offerPrice}
-                                      </small>
-                                    ) : (
-                                      // <small className="line">--</small>
-                                      ""
-                                    )}
-                                  </div>
-                                </div>}
-                               
-
-                                <div className={`action ${data?.outOfStock ? 'fullwidth' : ''}`}>
-                                  {data?.outOfStock ? (
-                                    <button className="outofstock">
-                                      <FaBan className="icon" /> Out Of Stock
-                                    </button>
-                                  ) : getItemQuantity(data._id) === 0 ? (
-                                    <button
-                                      onClick={() => addToCart(data)}
-                                      className="add-button"
-                                    >
-                                      <IoCartOutline className="icon" />
-                                      Add
-                                    </button>
-                                  ) : (
-                                    <div className="qty-controls">
-                                      <button
-                                        onClick={() =>
-                                          getItemQuantity(data._id) > 1
-                                            ? updateQuantity(
-                                                data._id,
-                                                getItemQuantity(data._id) - 1
-                                              )
-                                            : removeFromCart(data._id)
-                                        }
-                                        className="qty-btn"
-                                      >
-                                        –
-                                      </button>
-                                      <div className="qty-display">
-                                        {getItemQuantity(data._id)}
+                                <div className="title">
+                                  <h4>{data?.itemName.slice(0, 30)}</h4>
+                                </div>
+                                <div className="detail">
+                                  {!data?.outOfStock && (
+                                    <div className={`price`}>
+                                      <div className="old">
+                                        {data?.offerPrice ? (
+                                          // <small className="line">
+                                          //   ₹ {data?.price}
+                                          // </small>
+                                          ""
+                                        ) : (
+                                          <small className="active">
+                                            ₹ {data?.price}
+                                          </small>
+                                        )}
                                       </div>
-                                      <button
-                                        onClick={() =>
-                                          updateQuantity(
-                                            data._id,
-                                            getItemQuantity(data._id) + 1
-                                          )
-                                        }
-                                        className="qty-btn"
-                                      >
-                                        +
-                                      </button>
+
+                                      <div className="offer">
+                                        {data?.offerPrice ? (
+                                          <small className="active">
+                                            ₹ {data?.offerPrice}
+                                          </small>
+                                        ) : (
+                                          // <small className="line">--</small>
+                                          ""
+                                        )}
+                                      </div>
                                     </div>
                                   )}
+
+                                  <div
+                                    className={`action ${
+                                      data?.outOfStock ? "fullwidth" : ""
+                                    }`}
+                                  >
+                                    {data?.outOfStock ? (
+                                      <button className="outofstock">
+                                        <FaBan className="icon" /> Out Of Stock
+                                      </button>
+                                    ) : getItemQuantity(data._id) === 0 ? (
+                                      <button
+                                        onClick={() => addToCart(data)}
+                                        className="add-button"
+                                      >
+                                        <IoCartOutline className="icon" />
+                                        Add
+                                      </button>
+                                    ) : (
+                                      <div className="qty-controls">
+                                        <button
+                                          onClick={() =>
+                                            getItemQuantity(data._id) > 1
+                                              ? updateQuantity(
+                                                  data._id,
+                                                  getItemQuantity(data._id) - 1
+                                                )
+                                              : removeFromCart(data._id)
+                                          }
+                                          className="qty-btn"
+                                        >
+                                          –
+                                        </button>
+                                        <div className="qty-display">
+                                          {getItemQuantity(data._id)}
+                                        </div>
+                                        <button
+                                          onClick={() =>
+                                            updateQuantity(
+                                              data._id,
+                                              getItemQuantity(data._id) + 1
+                                            )
+                                          }
+                                          className="qty-btn"
+                                        >
+                                          +
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
-                               
                               </div>
                             </div>
                           )}
@@ -1045,121 +1079,147 @@ const Template8 = () => {
                                   return (
                                     <>
                                       {data?.showItem && (
-                                   <div
-                              className={`item ${
-                                data?.outOfStock && "dullItem"
-                              }`}
-                            >
-                              <div className="image">
-                                {data.ImageType === "Upload_Image" &&
-                                  data?.image?.url && (
-                                    <img
-                                      src={data.image.url}
-                                      alt="uploaded"
-                                      className="w-auto h-100"
-                                    />
-                                  )}
+                                        <div
+                                          className={`item ${
+                                            data?.outOfStock && "dullItem"
+                                          }`}
+                                        >
+                                          <div className="image">
+                                            {data.ImageType ===
+                                              "Upload_Image" &&
+                                              data?.image?.url && (
+                                                <img
+                                                  src={data.image.url}
+                                                  alt="uploaded"
+                                                  className="w-auto h-100"
+                                                />
+                                              )}
 
-                                {data.ImageType === "Paste_Image_Address" &&
-                                  data?.ImageAddress?.length > 0 && (
-                                    <img
-                                      src={data.ImageAddress}
-                                      alt="pasted"
-                                      className="w-auto h-100"
-                                    />
-                                  )}
+                                            {data.ImageType ===
+                                              "Paste_Image_Address" &&
+                                              data?.ImageAddress?.length >
+                                                0 && (
+                                                <img
+                                                  src={data.ImageAddress}
+                                                  alt="pasted"
+                                                  className="w-auto h-100"
+                                                />
+                                              )}
 
-                                {data.ImageType === "Icon_Link" &&
-                                  data?.IconLink?.length > 0 && (
-                                    <img
-                                      src={data.IconLink}
-                                      alt="icon"
-                                      className="icon"
-                                    />
-                                  )}
-                              </div>
-                             
-                              <div className={`item_content`}>
-                                 <div className="title">
-                                <h4>{data?.itemName.slice(0, 30)}</h4>
-                              </div>
-                              <div className="detail">
- {!data?.outOfStock &&  <div className={`price`}>
-                                  <div className="old">
-                                    {data?.offerPrice ? (
-                                      // <small className="line">
-                                      //   ₹ {data?.price}
-                                      // </small>
-                                      ""
-                                    ) : (
-                                      <small className="active">
-                                        ₹ {data?.price}
-                                      </small>
-                                    )}
-                                  </div>
+                                            {data.ImageType === "Icon_Link" &&
+                                              data?.IconLink?.length > 0 && (
+                                                <img
+                                                  src={data.IconLink}
+                                                  alt="icon"
+                                                  className="icon"
+                                                />
+                                              )}
+                                          </div>
 
-                                  <div className="offer">
-                                    {data?.offerPrice ? (
-                                      <small className="active">
-                                        ₹ {data?.offerPrice}
-                                      </small>
-                                    ) : (
-                                      // <small className="line">--</small>
-                                      ""
-                                    )}
-                                  </div>
-                                </div>}
-                               
+                                          <div className={`item_content`}>
+                                            <div className="title">
+                                              <h4>
+                                                {data?.itemName.slice(0, 30)}
+                                              </h4>
+                                            </div>
+                                            <div className="detail">
+                                              {!data?.outOfStock && (
+                                                <div className={`price`}>
+                                                  <div className="old">
+                                                    {data?.offerPrice ? (
+                                                      // <small className="line">
+                                                      //   ₹ {data?.price}
+                                                      // </small>
+                                                      ""
+                                                    ) : (
+                                                      <small className="active">
+                                                        ₹ {data?.price}
+                                                      </small>
+                                                    )}
+                                                  </div>
 
-                                <div className={`action ${data?.outOfStock ? 'fullwidth' : ''}`}>
-                                  {data?.outOfStock ? (
-                                    <button className="outofstock">
-                                      <FaBan className="icon" /> Out Of Stock
-                                    </button>
-                                  ) : getItemQuantity(data._id) === 0 ? (
-                                    <button
-                                      onClick={() => addToCart(data)}
-                                      className="add-button"
-                                    >
-                                      <IoCartOutline className="icon" />
-                                      Add
-                                    </button>
-                                  ) : (
-                                    <div className="qty-controls">
-                                      <button
-                                        onClick={() =>
-                                          getItemQuantity(data._id) > 1
-                                            ? updateQuantity(
-                                                data._id,
-                                                getItemQuantity(data._id) - 1
-                                              )
-                                            : removeFromCart(data._id)
-                                        }
-                                        className="qty-btn"
-                                      >
-                                        –
-                                      </button>
-                                      <div className="qty-display">
-                                        {getItemQuantity(data._id)}
-                                      </div>
-                                      <button
-                                        onClick={() =>
-                                          updateQuantity(
-                                            data._id,
-                                            getItemQuantity(data._id) + 1
-                                          )
-                                        }
-                                        className="qty-btn"
-                                      >
-                                        +
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                               
-                              </div>
-                            </div>
+                                                  <div className="offer">
+                                                    {data?.offerPrice ? (
+                                                      <small className="active">
+                                                        ₹ {data?.offerPrice}
+                                                      </small>
+                                                    ) : (
+                                                      // <small className="line">--</small>
+                                                      ""
+                                                    )}
+                                                  </div>
+                                                </div>
+                                              )}
+
+                                              <div
+                                                className={`action ${
+                                                  data?.outOfStock
+                                                    ? "fullwidth"
+                                                    : ""
+                                                }`}
+                                              >
+                                                {data?.outOfStock ? (
+                                                  <button className="outofstock">
+                                                    <FaBan className="icon" />{" "}
+                                                    Out Of Stock
+                                                  </button>
+                                                ) : getItemQuantity(
+                                                    data._id
+                                                  ) === 0 ? (
+                                                  <button
+                                                    onClick={() =>
+                                                      addToCart(data)
+                                                    }
+                                                    className="add-button"
+                                                  >
+                                                    <IoCartOutline className="icon" />
+                                                    Add
+                                                  </button>
+                                                ) : (
+                                                  <div className="qty-controls">
+                                                    <button
+                                                      onClick={() =>
+                                                        getItemQuantity(
+                                                          data._id
+                                                        ) > 1
+                                                          ? updateQuantity(
+                                                              data._id,
+                                                              getItemQuantity(
+                                                                data._id
+                                                              ) - 1
+                                                            )
+                                                          : removeFromCart(
+                                                              data._id
+                                                            )
+                                                      }
+                                                      className="qty-btn"
+                                                    >
+                                                      –
+                                                    </button>
+                                                    <div className="qty-display">
+                                                      {getItemQuantity(
+                                                        data._id
+                                                      )}
+                                                    </div>
+                                                    <button
+                                                      onClick={() =>
+                                                        updateQuantity(
+                                                          data._id,
+                                                          getItemQuantity(
+                                                            data._id
+                                                          ) + 1
+                                                        )
+                                                      }
+                                                      className="qty-btn"
+                                                    >
+                                                      +
+                                                    </button>
+                                                  </div>
+                                                )}
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
                                       )}
                                     </>
                                   );
