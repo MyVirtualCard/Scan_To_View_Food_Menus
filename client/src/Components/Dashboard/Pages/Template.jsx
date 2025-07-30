@@ -7,6 +7,9 @@ import Template4 from "../../../assets/Template_Image/4.png";
 import Template5 from "../../../assets/Template_Image/5.png";
 import Template6 from "../../../assets/Template_Image/6.png";
 import Template7 from "../../../assets/Template_Image/7.png";
+import Template8 from "../../../assets/Template_Image/8.png";
+import Template9 from "../../../assets/Template_Image/9.png";
+import Template10 from "../../../assets/Template_Image/10.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import selected_gif from "../../../assets/emojii/vcard_selected.gif";
@@ -16,54 +19,75 @@ import axios from "axios";
 import { RxUpdate } from "react-icons/rx";
 import { FaRegSave } from "react-icons/fa";
 let Templates = [
-   {
-    id: 1,
-    name: "Template-1",
-    cat: "Hotel",
-    image: Template3,
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-   {
-    id: 2,
-    name: "Template-2",
-    image: Template4,
-    cat: "Grocery",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
+  //  {
+  //   id: 1,
+  //   name: "Template-1",
+  //   cat: "Hotel",
+  //   image: Template3,
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  //  {
+  //   id: 2,
+  //   name: "Template-2",
+  //   image: Template4,
+  //   cat: "Grocery",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
 
-   {
-    id: 3,
-    name: "Template-3",
-    image: Template1,
-    cat: "Hotel",
-    note: "Directly Order Share on Whatsup...",
-  },
+  //  {
+  //   id: 3,
+  //   name: "Template-3",
+  //   image: Template1,
+  //   cat: "Hotel",
+  //   note: "Directly Order Share on Whatsup...",
+  // },
 
-   {
-    id: 4,
-    name: "Template-4",
-    cat: "Hotel",
-    image: Template2,
-    note: "Place the Order to Shop Owner With Bill...",
-  },
+  //  {
+  //   id: 4,
+  //   name: "Template-4",
+  //   cat: "Hotel",
+  //   image: Template2,
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
   {
     id: 5,
-    name: "Template-5",
+    name: "Template-1",
     image: Template5,
     cat: "Garment",
     note: "Place the Order to Shop Owner With Bill...",
   },
    {
     id: 6,
-    name: "Template-6",
-    image: Template6,
+    name: "Template-2",
+    image: Template7,
     cat: "Medical",
     note: "Place the Order to Shop Owner With Bill...",
   },
      {
     id: 7,
-    name: "Template-7",
-    image: Template7,
+    name: "Template-3",
+    image: Template6,
+    cat: "Medical",
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+       {
+    id: 8,
+    name: "Template-4",
+    image: Template8,
+    cat: "Medical",
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+         {
+    id: 9,
+    name: "Template-6",
+    image: Template9,
+    cat: "Medical",
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+           {
+    id: 10,
+    name: "Template-6",
+    image: Template10,
     cat: "Medical",
     note: "Place the Order to Shop Owner With Bill...",
   },

@@ -57,7 +57,7 @@ const NextArrow = ({ onClick }) => (
     className="custom-arrow right "
     onClick={onClick}
   >
-    <ChevronRight size={24} />
+    <ChevronRight size={30} />
   </div>
 );
 
@@ -66,7 +66,7 @@ const PrevArrow = ({ onClick }) => (
     className="custom-arrow left"
     onClick={onClick}
   >
-    <ChevronLeft size={24} />
+    <ChevronLeft size={30}  />
   </div>
 );
 

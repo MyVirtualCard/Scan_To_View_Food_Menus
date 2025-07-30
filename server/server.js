@@ -42,6 +42,72 @@ app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
+import ShopModel from "./models/Shop.model.js";
+app.get("/:shopUsername", async (req, res) => {
+  const userAgent = req.get("User-Agent") || "";
+  const urlAlias = req.params.shopUsername;
+
+  // If not found, fall back to Bussiness_Vcard_URL_model
+  let getSpecificData = await ShopModel.findOne({ shopUsername: urlAlias });
+
+  if (!getSpecificData) {
+    console.log("Data Not Found in both models!");
+    return res.status(400).json({ success: false });
+  }
+
+  const image = getSpecificData?.logo?.url;
+
+  const fullUrl = `${FRONTEND_URL}/${urlAlias}`;
+  const cleanDescription = striptags(
+    getSpecificData?.description || getSpecificData?.type
+  );
+
+  function escapeHtml(text) {
+    if (!text) return "";
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  if (isBot(userAgent)) {
+    res.set("Content-Type", "text/html");
+    return res.send(`
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${escapeHtml(getSpecificData?.shopName)}</title>
+        <meta property="og:title" content="${escapeHtml(
+          getSpecificData?.shopName
+        )}" />
+        <meta property="og:description" content="${escapeHtml(
+          cleanDescription
+        )}" />
+        <meta property="og:image" content="${escapeHtml(image)}" />
+        <meta property="og:url" content="${escapeHtml(fullUrl)}" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </head>
+      <body>
+        <noscript>
+          <meta http-equiv="refresh" content="0;url=/${escapeHtml(urlAlias)}" />
+        </noscript>
+        <script>
+          window.location.href = "/${escapeHtml(urlAlias)}";
+        </script>
+      </body>
+      </html>
+    `);
+  }
+
+  // Serve React app for normal users
+  res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
+});
+
 //Importing middleware routes
 import UserRouter from "./routes/UserAuth.route.js";
 import ShopRouter from "./routes/Shop.route.js";

@@ -31,6 +31,9 @@ import Template6 from "./Components/Dashboard/Menu_Templates/Template6.jsx";
 import Template7 from "./Components/Dashboard/Menu_Templates/Template7.jsx";
 import Template8 from "./Components/Dashboard/Menu_Templates/Template8.jsx";
 import Template9 from "./Components/Dashboard/Menu_Templates/Template9.jsx";
+import Template10 from "./Components/Dashboard/Menu_Templates/Template10.jsx";
+import Template11 from "./Components/Dashboard/Menu_Templates/Template11.jsx";
+import Template12 from "./Components/Dashboard/Menu_Templates/Template12.jsx";
 const App = () => {
   let navigate = useNavigate();
 
@@ -213,12 +216,27 @@ const App = () => {
           ""
         )}
         {shopUsername && SelectedTemplate === 6 ? (
-          <Route path="/:shopUsername" element={<Template8 />} />
+          <Route path="/:shopUsername" element={<Template9 />} />
         ) : (
           ""
         )}
         {shopUsername && SelectedTemplate === 7 ? (
-          <Route path="/:shopUsername" element={<Template9 />} />
+          <Route path="/:shopUsername" element={<Template8 />} />
+        ) : (
+          ""
+        )}
+        {shopUsername && SelectedTemplate === 8 ? (
+          <Route path="/:shopUsername" element={<Template10 />} />
+        ) : (
+          ""
+        )}
+        {shopUsername && SelectedTemplate === 9 ? (
+          <Route path="/:shopUsername" element={<Template11 />} />
+        ) : (
+          ""
+        )}
+        {shopUsername && SelectedTemplate === 10 ? (
+          <Route path="/:shopUsername" element={<Template12 />} />
         ) : (
           ""
         )}
