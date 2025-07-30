@@ -3,10 +3,15 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 dotenv.config();
 
 import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
+import striptags  from 'striptags'
 //Initialize app
 let app = express();
 
@@ -43,13 +48,17 @@ app.get("/api/protected", ValidateToken, (req, res) => {
 });
 
 import ShopModel from "./models/Shop.model.js";
+const isBot = (userAgent) => {
+  return /bot|crawler|spider|crawling|facebookexternalhit|WhatsApp|twitterbot|linkedinbot/i.test(userAgent);
+};
 app.get("/:shopUsername", async (req, res) => {
   const userAgent = req.get("User-Agent") || "";
   const urlAlias = req.params.shopUsername;
 
+
   // If not found, fall back to Bussiness_Vcard_URL_model
   let getSpecificData = await ShopModel.findOne({ shopUsername: urlAlias });
-
+  console.log(getSpecificData)
   if (!getSpecificData) {
     console.log("Data Not Found in both models!");
     return res.status(400).json({ success: false });
@@ -57,7 +66,7 @@ app.get("/:shopUsername", async (req, res) => {
 
   const image = getSpecificData?.logo?.url;
 
-  const fullUrl = `${FRONTEND_URL}/${urlAlias}`;
+  const fullUrl = `${process.env.FRONTEND_URL}/${urlAlias}`;
   const cleanDescription = striptags(
     getSpecificData?.description || getSpecificData?.type
   );
