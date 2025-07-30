@@ -499,14 +499,40 @@ Total Amount  : ₹${grandTotal}
                         >
                           {/* Image */}
                           <div className="w-14 h-14 flex-shrink-0 mr-3">
-                            <img
+                            {/* <img
                               src={
                                 item.image?.url ||
                                 "https://via.placeholder.com/150"
                               }
                               alt={item.itemName}
                               className="w-full h-full object-cover rounded-full"
-                            />
+                            /> */}
+                              {item.ImageType === "Upload_Image" &&
+                                  item?.image?.url && (
+                                    <img
+                                      src={item.image.url}
+                                      alt="uploaded"
+                                      className="w-full h-full object-cover rounded-full"
+                                    />
+                                  )}
+
+                                {item.ImageType === "Paste_Image_Address" &&
+                                  item?.ImageAddress?.length > 0 && (
+                                    <img
+                                      src={item.ImageAddress}
+                                      alt="pasted"
+                                      className="w-full h-full object-cover rounded-full"
+                                    />
+                                  )}
+
+                                {item.ImageType === "Icon_Link" &&
+                                  item?.IconLink?.length > 0 && (
+                                    <img
+                                      src={item.IconLink}
+                                      alt="icon"
+                                        className="w-full h-full object-cover rounded-full"
+                                    />
+                                  )}
                           </div>
 
                           {/* Info Section */}
