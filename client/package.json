@@ -42,6 +42,7 @@
     "recharts": "^3.0.0",
     "sass": "^1.89.2",
     "slick-carousel": "^1.8.1",
+    "swiper": "^11.2.10",
     "tailwindcss": "^4.1.8",
     "uuid": "^11.1.0",
     "yup": "^1.6.1"

@@ -188,7 +188,7 @@ $item_button_hover_text_color:#ffffff;
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
-      padding: 0.5rem;
+     padding: 0.1rem 0rem 0rem 0rem;
       overflow-x: scroll;
       scroll-behavior:smooth;
       border-bottom: 1px solid rgb(180, 180, 180);
@@ -197,12 +197,13 @@ $item_button_hover_text_color:#ffffff;
 
       // overflow: hidden;
 
-      .category_title {
+          .category_title {
         width: 100%;
         display: flex;
         align-items: center;
         justify-content: flex-start;
-       
+       height: auto;
+       padding: 0px 0.5rem;
 
 
         h4 {
@@ -236,19 +237,18 @@ $item_button_hover_text_color:#ffffff;
         
         }
       }
-      .category_lists {
+     .category_lists {
         display: flex;
         align-items: center;
         justify-content: flex-start;
         gap: 0px;
         width: 100%;
         overflow-x: auto;
-        height: 120px;
-        gap: 1rem;
+    height: 90%;
+        gap: 4rem;
         padding: 0px 0.2rem;
-
-  
-
+       
+ 
    
         position: relative;
         overflow-y: hidden;
@@ -256,36 +256,48 @@ $item_button_hover_text_color:#ffffff;
     // Hide scrollbar in Firefox
   scrollbar-width: thin;
   scrollbar-color: #ccc transparent;
+
+
         .list {
                 min-width: 70px;
           width: max-content;
-          height: 120px;
+  height: 100%;
           display: flex;
           flex-direction: column;
           align-items: center;
-          justify-content: center;
-          
-          
+          justify-content: center; 
+  text-align: center;
+
 
           .image {
-            height: 60%;
+            height: 70%;
             display: flex;
             align-items: flex-end;
             justify-content: center;
          
             img {
-              width: 45px;
-              height: 45px;
+              width: 50px;
+              height: 50px;
               object-fit: cover;
               object-position: center;
               border-radius: 0.5rem;
              background-color: transparent;
   background-blend-mode: multiply;
+
+      @media screen and (max-width:776px){
+              height: 35px;
+              width: 35px;
+            }
+            }
+
+            
+            @media screen and (max-width:776px){
+              height: 60%;
             }
           }
 
           .title {
-            height: 40%;
+            height: 30%;
             // p {
             //   font-size: 0.6rem;
             //   text-align: center;
@@ -298,11 +310,18 @@ $item_button_hover_text_color:#ffffff;
               text-align: center;
              font-weight: 500;
             }
+
+            @media screen and (max-width:776px){
+              height: 40%;
+            }
+          }
+             @media screen and (max-width:776px){
+        height: 100px;
           }
         }
           // Hide scrollbar in WebKit
   &::-webkit-scrollbar {
-    height: 8px;
+    height: 4px;
   }
 
   &::-webkit-scrollbar-track {
@@ -326,6 +345,10 @@ $item_button_hover_text_color:#ffffff;
           }
        
         }
+         @media screen and (max-width:776px){
+      height: 100px;
+        gap: 1rem;
+          }
       }
 
      &::-webkit-scrollbar{
@@ -1241,6 +1264,7 @@ right: 0;
       position: absolute;
       top: 0vh;
       left: 0%;
+      padding: 1rem 0px;
    
       @media screen and (max-width: 776px) {
         margin-top: 1rem;
