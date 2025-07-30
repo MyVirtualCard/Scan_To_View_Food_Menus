@@ -21,6 +21,7 @@ app.use(cookieParser());
 
 const allowedOrigins = [
   "https://onlineshop4u.in",
+  process.env.BACKEND_URL,
   process.env.FRONTEND_URL, // ✅ Your frontend URL on Rende
 ];
 
@@ -51,11 +52,13 @@ import ShopModel from "./models/Shop.model.js";
 const isBot = (userAgent) => {
   return /bot|crawler|spider|crawling|facebookexternalhit|WhatsApp|twitterbot|linkedinbot/i.test(userAgent);
 };
+
 app.get("/:shopUsername", async (req, res) => {
   const userAgent = req.get("User-Agent") || "";
   const urlAlias = req.params.shopUsername;
 
-
+console.log("User-Agent:", userAgent);
+console.log("Is bot:", isBot(userAgent));
   // If not found, fall back to Bussiness_Vcard_URL_model
   let getSpecificData = await ShopModel.findOne({ shopUsername: urlAlias });
   console.log(getSpecificData)

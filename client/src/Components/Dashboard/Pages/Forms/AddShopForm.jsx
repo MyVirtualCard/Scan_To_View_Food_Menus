@@ -489,11 +489,48 @@ const AddShopForm = ({
                       className="w-full border rounded p-2.5 border-gray-400 outline-0 text-gray-600 cursor-pointer"
                     >
                       <option value="">Select Type</option>
-                      <option value="Vegetarian">Vegetarian</option>
-                      <option value="Non-Vegetarian">Non-Vegetarian</option>
+                      <option value="Pure Veg Hotels">Pure Veg Hotels</option>
+                      <option value="Non-Veg Specials">Non-Veg Specials</option>
                       <option value="Both">Both Veg & Non-Veg</option>
-                      <option value="Grocery Shop">Grocery Shop</option>
+                      <option value="Grocery & Essentials">
+                        Grocery & Essentials
+                      </option>
                       <option value="Garment Shop">Garment Shop</option>
+
+                      <option value="Fashion & Apparel">
+                        Fashion & Apparel
+                      </option>
+                      <option value="Machinery & equipment">
+                        Machinery & equipment
+                      </option>
+                      <option value="Electronics & Gadgets">
+                        Electronics & Gadgets
+                      </option>
+
+                      <option value="Home & Kitchen">Home & Kitchen</option>
+                      <option value="Health & Wellness">
+                        Health & Wellness
+                      </option>
+                      <option value="Beauty & Personal Care">
+                        Beauty & Personal Care
+                      </option>
+                      <option value="Bakery & Sweets">Bakery & Sweets</option>
+                      <option value="Mobile Accessories">
+                        Mobile Accessories
+                      </option>
+                      <option value="Footwear">Footwear</option>
+                      <option value="Stationery & Books">
+                        Stationery & Books
+                      </option>
+                      <option value="Toys & Baby Care">Toys & Baby Care</option>
+                      <option value="Jewellery & Accessories">
+                        Jewellery & Accessories
+                      </option>
+                      <option value="Pet Supplies">Pet Supplies</option>
+                      <option value="Automobile Accessories">
+                        Automobile Accessories
+                      </option>
+                      <option value="Footwear">Footwear</option>
                     </select>
                     {formik.touched.type && formik.errors.type && (
                       <p className="text-red-500 text-sm mt-1 error">
@@ -1101,12 +1138,49 @@ const AddShopForm = ({
                       onChange={updateFormik.handleChange}
                       className="w-full border rounded p-2.5 border-gray-400 outline-0 text-gray-600 cursor-pointer"
                     >
-                      <option value="">Select Type</option>
-                      <option value="Vegetarian">Vegetarian</option>
-                      <option value="Non-Vegetarian">Non-Vegetarian</option>
+                       <option value="">Select Type</option>
+                      <option value="Pure Veg Hotels">Pure Veg Hotels</option>
+                      <option value="Non-Veg Specials">Non-Veg Specials</option>
                       <option value="Both">Both Veg & Non-Veg</option>
-                      <option value="Grocery Shop">Grocery Shop</option>
+                      <option value="Grocery & Essentials">
+                        Grocery & Essentials
+                      </option>
                       <option value="Garment Shop">Garment Shop</option>
+
+                      <option value="Fashion & Apparel">
+                        Fashion & Apparel
+                      </option>
+                      <option value="Machinery & equipment">
+                        Machinery & equipment
+                      </option>
+                      <option value="Electronics & Gadgets">
+                        Electronics & Gadgets
+                      </option>
+
+                      <option value="Home & Kitchen">Home & Kitchen</option>
+                      <option value="Health & Wellness">
+                        Health & Wellness
+                      </option>
+                      <option value="Beauty & Personal Care">
+                        Beauty & Personal Care
+                      </option>
+                      <option value="Bakery & Sweets">Bakery & Sweets</option>
+                      <option value="Mobile Accessories">
+                        Mobile Accessories
+                      </option>
+                      <option value="Footwear">Footwear</option>
+                      <option value="Stationery & Books">
+                        Stationery & Books
+                      </option>
+                      <option value="Toys & Baby Care">Toys & Baby Care</option>
+                      <option value="Jewellery & Accessories">
+                        Jewellery & Accessories
+                      </option>
+                      <option value="Pet Supplies">Pet Supplies</option>
+                      <option value="Automobile Accessories">
+                        Automobile Accessories
+                      </option>
+                      <option value="Footwear">Footwear</option>
                     </select>
                     {updateFormik.touched.type && updateFormik.errors.type && (
                       <p className="text-red-500 text-sm mt-1 error">
