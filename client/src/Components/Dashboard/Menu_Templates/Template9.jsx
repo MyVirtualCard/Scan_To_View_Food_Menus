@@ -728,7 +728,7 @@ const Template9 = () => {
                     className="w-full flex justify-center items-center bg-white  banner_row"
                     onClick={() => setshowBillModal(false)}
                   >
-                    <div className="w-full mx-1  overflow-hidden ">
+                    <div className="w-full   overflow-hidden ">
                       <BannerSlideshow Shop={Shop} />
                     </div>
                   </div>

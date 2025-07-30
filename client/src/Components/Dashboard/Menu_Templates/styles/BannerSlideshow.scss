@@ -3,16 +3,20 @@
   top: 50%;
   z-index: 10;
   background: rgba(255, 255, 255, 0.85);
-  border-radius: 0.375rem;
-  padding: 0.25rem;
+
+
   transform: translateY(-50%);
   cursor: pointer;
 }
 
 .custom-arrow.left {
+  position: absolute;
   left: 1rem;
+  top: 30%;
 }
 
 .custom-arrow.right {
   right: 1rem;
+  position: absolute;
+  top: 30%;
 }

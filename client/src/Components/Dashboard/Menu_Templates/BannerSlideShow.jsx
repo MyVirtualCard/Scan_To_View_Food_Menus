@@ -54,7 +54,7 @@ import "./styles/BannerSlideshow.scss"; // Optional for extra styling
 
 const NextArrow = ({ onClick }) => (
   <div
-    className="custom-arrow right"
+    className="custom-arrow right "
     onClick={onClick}
   >
     <ChevronRight size={24} />
@@ -94,7 +94,7 @@ const BannerSlideshow = ({ Shop }) => {
             <img
               src={banner.url}
               alt={`banner-${index}`}
-              className="w-full h-[250px]  md:h-[450px] lg:h-[500px] object-cover "
+              className="w-full"
             />
           </div>
         ))}
