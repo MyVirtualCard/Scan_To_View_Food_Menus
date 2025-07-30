@@ -218,7 +218,7 @@ $checkOut_text_color:$primary_text_color;
       position: sticky;
       top: 10vh;
       left: 0;
- height: 12vh;
+ height: 13vh;
       color: $menu_box_text_color;
       background-color: #fff;
       z-index: 20;
@@ -226,7 +226,7 @@ $checkOut_text_color:$primary_text_color;
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
-      padding: 0.3rem 0.5rem;
+      padding: 0.1rem 0rem 0rem 0rem;
       overflow-x: scroll;
       scroll-behavior:smooth;
       border-bottom: 1px solid rgb(216, 216, 216);
@@ -240,7 +240,8 @@ $checkOut_text_color:$primary_text_color;
         display: flex;
         align-items: center;
         justify-content: flex-start;
-       height: 2vh;
+       height: auto;
+       padding: 0px 0.5rem;
 
 
         h4 {
@@ -281,9 +282,10 @@ $checkOut_text_color:$primary_text_color;
         gap: 0px;
         width: 100%;
         overflow-x: auto;
-    height: 10vh;
+    height: 11vh;
         gap: 4rem;
         padding: 0px 0.2rem;
+       
  
    
         position: relative;
@@ -296,17 +298,16 @@ $checkOut_text_color:$primary_text_color;
         .list {
                 min-width: 70px;
           width: max-content;
-      height: 10vh;
+  height: 11vh;
           display: flex;
           flex-direction: column;
           align-items: center;
-          justify-content: center;
-   
-          
+          justify-content: center; 
+  text-align: center;
           
 
           .image {
-            height: 80%;
+            height: 70%;
             display: flex;
             align-items: flex-end;
             justify-content: center;
@@ -357,7 +358,7 @@ $checkOut_text_color:$primary_text_color;
         }
           // Hide scrollbar in WebKit
   &::-webkit-scrollbar {
-    height: 8px;
+    height: 4px;
   }
 
   &::-webkit-scrollbar-track {
