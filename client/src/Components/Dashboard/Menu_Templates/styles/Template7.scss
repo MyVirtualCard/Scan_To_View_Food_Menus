@@ -242,7 +242,7 @@ $item_button_hover_text_color:#ffffff;
         justify-content: flex-start;
         gap: 0px;
         width: 100%;
-        overflow-x: scroll;
+        overflow-x: auto;
         height: 120px;
         gap: 1rem;
         padding: 0px 0.2rem;
@@ -252,7 +252,10 @@ $item_button_hover_text_color:#ffffff;
    
         position: relative;
         overflow-y: hidden;
-
+  -webkit-overflow-scrolling: touch; // for iOS smooth scroll
+    // Hide scrollbar in Firefox
+  scrollbar-width: thin;
+  scrollbar-color: #ccc transparent;
         .list {
                 min-width: 70px;
           width: max-content;
@@ -297,8 +300,31 @@ $item_button_hover_text_color:#ffffff;
             }
           }
         }
+          // Hide scrollbar in WebKit
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #999;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: #666;
+  }
         &::-webkit-scrollbar{
-          display: none;
+
+          @media screen and (max-width:776px){
+         display: none;
+          }
+       
         }
       }
 
