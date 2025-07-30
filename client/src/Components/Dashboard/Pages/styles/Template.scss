@@ -115,9 +115,9 @@ $link_color: royalblue;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem; // Removed space between columns
-  place-items: center;
+  place-items: start;
   align-content: top;
-  align-items: center;
+  align-items: start;
   width: 100%;
   height: 95%;
   overflow-y: scroll;
@@ -125,7 +125,7 @@ $link_color: royalblue;
 
 
   .template {
-    width: 230px; // Take full cell width
+    width: 150px; // Take full cell width
     display: flex;
     flex-direction: column;
     align-items: center;
