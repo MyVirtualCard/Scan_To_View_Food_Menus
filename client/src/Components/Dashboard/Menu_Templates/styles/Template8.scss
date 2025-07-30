@@ -308,24 +308,34 @@ $checkOut_text_color:$primary_text_color;
           
 
           .image {
-            height: 60%;
+            height: 80%;
             display: flex;
             align-items: flex-end;
             justify-content: center;
          
             img {
-              width: 40px;
-              height: 40px;
+              width: 50px;
+              height: 50px;
               object-fit: cover;
               object-position: center;
               border-radius: 0.5rem;
              background-color: transparent;
   background-blend-mode: multiply;
+
+      @media screen and (max-width:776px){
+              height: 35px;
+              width: 35px;
+            }
+            }
+
+            
+            @media screen and (max-width:776px){
+              height: 60%;
             }
           }
 
           .title {
-            height: 40%;
+            height: 30%;
             // p {
             //   font-size: 0.6rem;
             //   text-align: center;
@@ -337,6 +347,10 @@ $checkOut_text_color:$primary_text_color;
             small{
               text-align: center;
              font-weight: 500;
+            }
+
+            @media screen and (max-width:776px){
+              height: 40%;
             }
           }
         }
@@ -1348,7 +1362,7 @@ box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 
 
     .specific_item_container {
    position: fixed;
-  top: 17vh;
+  top: 20vh;
   left: 0;
   width: 100%;
   height: 100vh; // fill remaining viewport
