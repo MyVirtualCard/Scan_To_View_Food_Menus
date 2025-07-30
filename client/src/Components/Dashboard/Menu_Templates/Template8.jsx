@@ -531,11 +531,11 @@ const Template8 = () => {
                     onClick={() => setshowBillModal(false)}
                     id={ItemsPopup ? "fixed_at_bottom" : ""}
                   >
-                    {/* <div className="category_title">
+                    <div className="category_title">
                      
                       <h4>Shop Categories</h4> &nbsp;
                       <FaArrowDown />
-                    </div> */}
+                    </div>
                     <div className="category_lists">
                       {Categories.map((cat, i) => (
                         <div key={i}>
