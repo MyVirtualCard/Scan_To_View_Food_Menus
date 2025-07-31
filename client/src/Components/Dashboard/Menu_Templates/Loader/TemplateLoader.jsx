@@ -1,6 +1,6 @@
 import React from "react";
 import Lottie from "lottie-react";
-import loaderAnime from "../../../../assets/Lottie_Animation/loader.json";
+import loaderAnime from "../../../../assets/Lottie_Animation/loading.json";
 import './TemplateLoader.scss'
 const TemplateLoader = () => {
   return (
@@ -16,7 +16,7 @@ const TemplateLoader = () => {
           loop
           autoplay
         ></Lottie>
-        <small>Loading....</small>
+        {/* <small>Loading....</small> */}
       </div>
     </div>
   );
