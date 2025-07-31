@@ -29,6 +29,7 @@ import CartSideBar from "./Cart/CartSideBar";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import BannerSlideshow from "./BannerSlideShow";
+import MenuCard from "./Helmet/helmet";
 
 const Template5 = () => {
   let {
@@ -271,6 +272,8 @@ const Template5 = () => {
           <TemplateLoader />
         </div>
       ) : (
+        <>
+          <MenuCard getSpecificData={Shop} />
         <div className="Template5_container">
           {!OpenCart ? (
             <>
@@ -944,6 +947,7 @@ const Template5 = () => {
             />
           </div>
         </div>
+        </>
       )}
     </>
   );

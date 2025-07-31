@@ -11,7 +11,7 @@ dotenv.config();
 
 import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
-import striptags  from 'striptags'
+import striptags from "striptags";
 //Initialize app
 let app = express();
 
@@ -50,18 +50,20 @@ app.get("/api/protected", ValidateToken, (req, res) => {
 
 import ShopModel from "./models/Shop.model.js";
 const isBot = (userAgent) => {
-  return /bot|crawler|spider|crawling|facebookexternalhit|WhatsApp|twitterbot|linkedinbot/i.test(userAgent);
+  return /bot|crawler|spider|crawling|facebookexternalhit|WhatsApp|twitterbot|linkedinbot/i.test(
+    userAgent
+  );
 };
 
 app.get("/:shopUsername", async (req, res) => {
   const userAgent = req.get("User-Agent") || "";
   const urlAlias = req.params.shopUsername;
 
-console.log("User-Agent:", userAgent);
-console.log("Is bot:", isBot(userAgent));
+  console.log("User-Agent:", userAgent);
+  console.log("Is bot:", isBot(userAgent));
   // If not found, fall back to Bussiness_Vcard_URL_model
   let getSpecificData = await ShopModel.findOne({ shopUsername: urlAlias });
-  console.log(getSpecificData)
+
   if (!getSpecificData) {
     console.log("Data Not Found in both models!");
     return res.status(400).json({ success: false });
@@ -128,6 +130,9 @@ import ItemRouter from "./routes/Item.route.js";
 import GetAllRoute from "./routes/GetAllData.route.js";
 import OrderRoute from "./routes/Orders.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
+
+// 1️⃣ Serve static files first
+app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 //Creating Middleware Routes
 app.use("/api/auth", UserRouter);
 app.use("/api/shop", ShopRouter);
@@ -136,6 +141,21 @@ app.use("/api/item", ItemRouter);
 app.use("/api/alldata", GetAllRoute);
 app.use("/api/orders", OrderRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
+
+// 3️⃣ Catch-all for React routes (after all specific routes)
+// app.get("*", (req, res) => {
+//   res.sendFile(path.join(__dirname,"..", "client", "dist", "index.html"));
+// });
+
+// app.get("*", (req, res) => {
+//   try {
+//     res.sendFile(path.resolve(__dirname, "..", "client", "dist", "index.html"));
+//   } catch (err) {
+//     console.error("Error serving React frontend:", err);
+//     res.status(500).send("Something went wrong.");
+//   }
+// });
+
 //Application listening PORT
 app.listen(PORT, () => {
   //call mongodb

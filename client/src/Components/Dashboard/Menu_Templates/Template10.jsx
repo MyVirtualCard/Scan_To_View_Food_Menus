@@ -45,6 +45,7 @@ import BannerSlideshow from "./BannerSlideShow";
 import { FcShop } from "react-icons/fc";
 import { FiSearch } from "react-icons/fi";
 import ProductList from "./Template_Containers/ProductList";
+import MenuCard from "./Helmet/helmet";
 
 const Template10 = () => {
   let {
@@ -346,6 +347,8 @@ const Template10 = () => {
           <TemplateLoader />
         </div>
       ) : (
+        <>
+          <MenuCard getSpecificData={Shop} />
         <div className="Template10_container">
           {!OpenCart ? (
             <>
@@ -1307,6 +1310,7 @@ const Template10 = () => {
             />
           </div>
         </div>
+        </>
       )}
     </>
   );

@@ -41,6 +41,7 @@ import { IoMdHeartEmpty } from "react-icons/io";
 import { IoMdHeart } from "react-icons/io";
 import { GiLockedHeart } from "react-icons/gi";
 import { FaWindowClose } from "react-icons/fa";
+import MenuCard from "./Helmet/helmet";
 const Template11 = () => {
   let {
     backendUrl,
@@ -349,6 +350,8 @@ const Template11 = () => {
           <TemplateLoader />
         </div>
       ) : (
+        <>
+          <MenuCard getSpecificData={Shop} />
         <div className="Template11_container">
           {!OpenCart ? (
             <>
@@ -1455,6 +1458,7 @@ const Template11 = () => {
             />
           </div>
         </div>
+        </>
       )}
     </>
   );

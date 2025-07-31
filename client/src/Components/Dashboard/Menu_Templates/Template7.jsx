@@ -35,6 +35,7 @@ import "slick-carousel/slick/slick-theme.css";
 import BannerSlideshow from "./BannerSlideShow";
 import { FcShop } from "react-icons/fc";
 import { FiSearch } from "react-icons/fi";
+import MenuCard from "./Helmet/helmet";
 
 const Template7 = () => {
   let {
@@ -327,6 +328,8 @@ const Template7 = () => {
           <TemplateLoader />
         </div>
       ) : (
+        <>
+          <MenuCard getSpecificData={Shop} />
         <div className="Template7_container">
           {!OpenCart ? (
             <>
@@ -1237,6 +1240,7 @@ const Template7 = () => {
             />
           </div>
         </div>
+        </>
       )}
     </>
   );
