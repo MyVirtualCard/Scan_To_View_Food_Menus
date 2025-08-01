@@ -650,7 +650,7 @@ const Inquiry_Template = () => {
                                 {/* content */}
                                 <div className={`item_content`}>
                                   <div className="title">
-                                    <h4>{data?.itemName}</h4>
+                                    <h4>{data?.itemName.slice(0, 25)}<span className="text-gray-400">...</span></h4>
                                   </div>
                                   <div className="detail">
                                     {/* {!data?.outOfStock && (
@@ -1036,7 +1036,7 @@ const Inquiry_Template = () => {
 
                                 <div className={`item_content`}>
                                   <div className="title">
-                                    <h4>{data?.itemName}</h4>
+                                    <h4>{data?.itemName.slice(0, 25)}<span className="text-gray-400">...</span></h4>
                                   </div>
                                   <div className="detail">
                                     {/* {!data?.outOfStock && (
@@ -1254,7 +1254,7 @@ const Inquiry_Template = () => {
                                             <div className={`item_content`}>
                                               <div className="title">
                                                 <h4>
-                                                  {data?.itemName.slice(0, 30)}
+                                                  {data?.itemName.slice(0, 25)} <span className="text-gray-400">...</span>
                                                 </h4>
                                               </div>
                                               <div className="detail">

@@ -667,14 +667,14 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
               </div>
             </div>
 
-            <div className="title text-md text-gray-700 px-5">
+            {/* <div className="title text-md text-gray-700 px-5">
               <h5>Order Via</h5>
-            </div>
-            <div className="flex gap-3 flex-wrap my-4 px-5">
+            </div> */}
+            {/* <div className="flex gap-3 flex-wrap my-4 px-5">
               <button
                 onClick={() => {
                   setOrderMethod("WhatsApp");
-                  // handleProceed("WhatsApp");
+           
                 }}
                 className={`flex items-center gap-2 border border-gray-500 px-4 py-2 rounded-md text-sm transition-all ${
                   orderMethod === "WhatsApp"
@@ -726,12 +726,12 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                   </small>
                 </>
               )}
-            </div>
+            </div> */}
 
 {/* //Enquiry Form */}
-            <div className="title  text-gray-700 px-2">
+            {/* <div className="title  text-gray-700 px-2">
               <h4>Fill Up Your Details!</h4>
-            </div>
+            </div> */}
 
             <form className="px-1 py-5  mx-1">
               <>
