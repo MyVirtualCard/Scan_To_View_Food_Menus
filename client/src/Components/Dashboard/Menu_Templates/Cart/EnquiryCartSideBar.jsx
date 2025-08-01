@@ -55,7 +55,7 @@ const EnquiryCartSideBar = ({
   const GST_RATE = Number(Shop?.gst || 0); // 5% GST
   const gstAmount = (GST_RATE / 100) * totalAmount;
   const grandTotal = Math.floor(totalAmount + gstAmount);
-
+let inputRef=useRef();
   const handleQuantityChange = (itemName, action) => {
     const updatedItems = cart.map((item) => {
       if (item.itemName === itemName) {
@@ -73,16 +73,20 @@ const EnquiryCartSideBar = ({
     initialValues: {
       fullname: "",
       mobilenumber: "",
-      address: "",
+      companyName:'',
+      street:'',
+      state:'',
+      pin:'',
     },
     validationSchema: Yup.object({
       fullname: Yup.string().required("FullName is required!"),
       mobilenumber: Yup.string()
         .matches(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number!")
         .required("Phone is required"),
-      address: Yup.string().required("Address is required!"),
     }),
-    onSubmit: async () => {},
+    onSubmit: async () => {
+      
+    },
   });
   const generateOrderId = () => {
     const timestamp = Date.now(); // e.g., 1721212123132
@@ -133,7 +137,9 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
   const orderData = {
     enquiryId: OrderId,
     fullname: formik.values.fullname,
-    address: formik.values.address,
+    street: formik.values.street,
+    state:formik.values.state,
+    pin:formik.values.pin,
     mobilenumber: formik.values.mobilenumber,
     enquiryMethod: orderMethod,
     shopUsername: Shop?.shopUsername,
@@ -377,6 +383,12 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
   `);
     printWindow.document.close();
   };
+
+  useEffect(()=>{
+    if(showAddressInput){
+      inputRef.current.focus()
+    }
+  },[showAddressInput])
   return (
     <>
       <div className="Enquiry_side_bar_contents">
@@ -384,10 +396,9 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
           <>
             <div className="header">
               <div className="left">
+                <FaArrowLeft  onClick={() => setshowBillModal(false)} className="cursor-pointer"/>
                 <h4>My Enquiries</h4>
-                {/* <h2 className="">
-                  - {totalItems} Item{totalItems !== 1 ? "s" : ""}🛒
-                </h2> */}
+              
               </div>
               <div className="right">
                 <div
@@ -516,44 +527,7 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                       </div>
                       <span className="font-medium">{totalItems}</span>
                     </div>
-                    {/* Discount row */}
-                    {/* <div className="flex justify-between items-center py-1">
-                      <div className="flex items-center gap-2 text-gray-700">
-                        <span>🎁</span>
-                        <span>Discount</span>
-                      </div>
-                      <span className="text-red-500 font-medium">
-                        − ₹{offerAmount}
-                      </span>
-                    </div> */}
-
-                    {/* Delivery charge */}
-                    {/* <div className="flex justify-between items-center py-1">
-                      <div className="flex items-center gap-2 text-gray-700">
-                        <span>🚚</span>
-                        <span>Sub-Total</span>
-                      </div>
-                      <div>
-                        <span className="  mr-1">₹{Math.floor(totalAmount)}</span>
-                      </div>
-                    </div> */}
-
-                    {/* GST */}
-                    {/* <div className="flex justify-between items-center py-1">
-                      <div className="flex items-center gap-2 text-gray-700">
-                        <span>🧾</span>
-                        <span>GST ({Shop.gst}%)</span>
-                      </div>
-                      <span className="font-medium">
-                        ₹{Math.floor(gstAmount)}
-                      </span>
-                    </div> */}
-
-                    {/* Grand total */}
-                    {/* <div className="border-t border-dashed border-gray-400 mt-3 pt-2 flex justify-between items-center font-semibold text-base text-black">
-                      <span>Grand total</span>
-                      <span>₹{grandTotal}</span>
-                    </div> */}
+                   
                   </div>
                 </>
               ) : (
@@ -632,20 +606,18 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                 </>
               )}
             </div>
-            <div className="fixed bottom-0 left-0 right-0 bg-green-600 text-white px-4 py-3 flex items-center justify-end shadow-md z-50 rounded-tl-2xl rounded-tr-2xl">
-              {/* <div>
-                <p className="text-sm font-semibold">₹{grandTotal}</p>
-                <p className="text-xs text-white/80 uppercase">Total</p>
-              </div> */}
+            {cart.length > 0 &&   <div className="fixed bottom-0 left-0 right-0 bg-green-600 text-white px-4 py-3 flex items-center justify-end shadow-md z-50 rounded-tl-2xl rounded-tr-2xl ">
+         
               {cart.length > 0 && (
                 <button
-                  className="bg-white text-green-600 px-5 py-2 rounded-md text-sm font-semibold hover:bg-gray-100 transition"
+                  className="bg-white text-green-600 px-5 py-2 rounded-md text-sm font-semibold hover:bg-gray-100 transition max-w-max z-50"
                   onClick={() => setShowAddressInput(true)}
                 >
                   Proceed →
                 </button>
               )}
-            </div>
+            </div>}
+          
           </>
         ) : (
           ""
@@ -667,84 +639,19 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
               </div>
             </div>
 
-            {/* <div className="title text-md text-gray-700 px-5">
-              <h5>Order Via</h5>
-            </div> */}
-            {/* <div className="flex gap-3 flex-wrap my-4 px-5">
-              <button
-                onClick={() => {
-                  setOrderMethod("WhatsApp");
-           
-                }}
-                className={`flex items-center gap-2 border border-gray-500 px-4 py-2 rounded-md text-sm transition-all ${
-                  orderMethod === "WhatsApp"
-                    ? "bg-green-600 text-white border-green-600"
-                    : "text-gray-700 hover:border-green-500"
-                }`}
-              >
-                <FaWhatsapp className="text-xl" />
-                WhatsApp
-              </button>
-
-              <button
-                disabled
-                onClick={() => {
-                  setOrderMethod("UPI");
-                }}
-                className={`flex items-center gap-2 border px-4 py-2 rounded-md text-sm transition-all
-    ${
-      orderMethod === "UPI"
-        ? "bg-purple-600 text-white border-purple-600"
-        : "text-gray-700 border-gray-500"
-    }
-    cursor-not-allowed opacity-50
-  `}
-              >
-                <PiContactlessPayment className="text-xl" />
-                UPI
-              </button>
-
-              <button
-                disabled
-                onClick={() => {
-                  setOrderMethod("Email");
-                  // handleProceed("Email");
-                }}
-                className={`flex items-center gap-2 border border-gray-500 px-4 py-2 rounded-md text-sm transition-all ${
-                  orderMethod === "Email"
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "text-gray-700 hover:border-blue-500"
-                }cursor-not-allowed opacity-50`}
-              >
-                <FaEnvelope className="text-xl" />
-                Email
-              </button>
-              {orderMethod == null && (
-                <>
-                  <small className="text-red-500">
-                    Select Your Order Method!
-                  </small>
-                </>
-              )}
-            </div> */}
-
-{/* //Enquiry Form */}
-            {/* <div className="title  text-gray-700 px-2">
-              <h4>Fill Up Your Details!</h4>
-            </div> */}
-
             <form className="px-1 py-5  mx-1">
               <>
                 <div className="form_group flex flex-col  relative">
                   <label htmlFor="fullname" className="text-sm text-gray-500">
-                    Enter Your Name <sup className="text-red-500">*</sup>
+                  FullName <sup className="text-red-500">*</sup>
                   </label>
                   <input
                     type="text"
                     placeholder="Enter Your FullName!"
                     name="fullname"
                     id="fullname"
-                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-orange-500"
+                    ref={inputRef}
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
                     onChange={formik.handleChange}
                     value={formik.values.fullname}
                   />
@@ -754,12 +661,31 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                     </small>
                   )}
                 </div>
+                    <div className="form_group flex flex-col  relative">
+                  <label htmlFor="companyName" className="text-sm text-gray-500">
+                    Company Name <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your CompanyName!"
+                    name="companyName"
+                    id="companyName"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.companyName}
+                  />
+                  {formik.errors.companyName && (
+                    <small className="text-red-500">
+                      {formik.errors.companyName}
+                    </small>
+                  )}
+                </div>
                 <div className="form_group flex flex-col gap-1">
                   <label
                     htmlFor="mobilenumber"
                     className="text-sm text-gray-500"
                   >
-                    Enter Your MobileNumber{" "}
+                    MobileNumber{" "}
                     <sup className="text-red-500">*</sup>
                   </label>
                   <input
@@ -767,7 +693,7 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                     placeholder="+91-"
                     name="mobilenumber"
                     id="mobilenumber"
-                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-orange-500"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
                     onChange={formik.handleChange}
                     value={formik.values.mobilenumber}
                   />
@@ -777,7 +703,64 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                     </small>
                   )}
                 </div>
-                <div className="form_group flex flex-col gap-1">
+                      <div className="form_group flex flex-col  relative">
+                  <label htmlFor="street" className="text-sm text-gray-500">
+                    Street <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your Street!"
+                    name="street"
+                    id="street"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.street}
+                  />
+                  {formik.errors.street && (
+                    <small className="text-red-500">
+                      {formik.errors.street}
+                    </small>
+                  )}
+                </div>
+                           <div className="form_group flex flex-col  relative">
+                  <label htmlFor="state" className="text-sm text-gray-500">
+                    State <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your State!"
+                    name="state"
+                    id="state"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.state}
+                  />
+                  {formik.errors.state && (
+                    <small className="text-red-500">
+                      {formik.errors.state}
+                    </small>
+                  )}
+                </div>
+                               <div className="form_group flex flex-col  relative">
+                  <label htmlFor="pin" className="text-sm text-gray-500">
+                    Pin <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your Pin!"
+                    name="pin"
+                    id="pin"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.pin}
+                  />
+                  {formik.errors.pin && (
+                    <small className="text-red-500">
+                      {formik.errors.pin}
+                    </small>
+                  )}
+                </div>
+                {/* <div className="form_group flex flex-col gap-1">
                   <label
                     htmlFor="mobilenumber"
                     className="text-sm text-gray-500"
@@ -800,15 +783,12 @@ Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
                       {formik.errors.address}
                     </small>
                   )}
-                </div>
+                </div> */}
               </>
             </form>
 
             <div className="fixed bottom-0 left-0 right-0 bg-green-600 text-white px-4 py-3 flex items-center justify-end shadow-md z-50 rounded-tl-2xl rounded-tr-2xl">
-              {/* <div className="flex flex-col justify-center align-center item-center content-center">
-                <p className="text-sm font-semibold ">₹ {grandTotal}</p>
-                <p className="text-xs text-white/80 uppercase">Total Amount</p>
-              </div> */}
+           
               <button
                 onClick={() => handleOrderFood()}
                 type="submit"

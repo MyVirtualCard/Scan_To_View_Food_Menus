@@ -11,12 +11,17 @@ const enquirySchema = new mongoose.Schema({
   fullname: {
     type: String,
   },
-  address: {
+  street: {
     type: String,
-    required: true,
   },
   mobilenumber: {
     type: String,
+  },
+  state:{
+    type:String
+  },
+  pin:{
+    type:String
   },
   shopUsername: {
     type: String,

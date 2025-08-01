@@ -138,7 +138,6 @@ const Enquiry = () => {
                                     {shop[0]?.shopName || ""}
                                   </p>
                                   <p>{shop[0]?.addressLine1 || ""}</p>
-                        
                                 </div>
 
                                 {/* Bill Meta Info */}
@@ -168,18 +167,25 @@ const Enquiry = () => {
                                     <p>{data?.mobilenumber || ""}</p>
                                   </div>
                                 </div>
-                                <div className="location">
-                                  <small>{data?.address}</small>
+                                <div className="location text-center">
+                                  <small>
+                                    {`${data?.street || ""} ,
+              ${data?.state},
+              ${data?.pin}`}
+                                  </small>
                                 </div>
 
                                 {/* Items Table */}
                                 <table className="w-full border-spacing-y-0 mt-5">
                                   <thead className="border-b border-black">
                                     <tr className="border-b border-black">
-                                    <th style={{ textAlign: "left" }}>Sn</th>
-                 <th style={{ textAlign: "left" }}>Image</th>
-              <th style={{ textAlign: "left" }}>Item</th>
-                            
+                                      <th style={{ textAlign: "left" }}>Sn</th>
+                                      <th style={{ textAlign: "left" }}>
+                                        Image
+                                      </th>
+                                      <th style={{ textAlign: "left" }}>
+                                        Item
+                                      </th>
                                     </tr>
                                   </thead>
                                   <tbody>
@@ -192,39 +198,66 @@ const Enquiry = () => {
                                           }
                                         >
                                           <td>{index + 1}</td>
-                                               <td style={{ textAlign: "center", padding: "6px 4px" }}>
-                
-           {data.ImageType === "Upload_Image" &&
-                                    data?.image?.url && (
-                                      <img
-                                        src={data.image.url}
-                                        alt="uploaded"
-                                       style={{ width: "40px", height: "40px", borderRadius: "2px" ,objectFit:'cover',objectPosition:'center'}}
-                                      />
-                                    )}
+                                          <td
+                                            style={{
+                                              textAlign: "center",
+                                              padding: "6px 4px",
+                                            }}
+                                          >
+                                            {data.ImageType ===
+                                              "Upload_Image" &&
+                                              data?.image?.url && (
+                                                <img
+                                                  src={data.image.url}
+                                                  alt="uploaded"
+                                                  style={{
+                                                    width: "40px",
+                                                    height: "40px",
+                                                    borderRadius: "5px",
+                                                      boxShadow:"0px 4px 5px rgba(0,0,0,0.4)",
+                                                    objectFit: "cover",
+                                                    objectPosition: "center",
+                                                  }}
+                                                />
+                                              )}
 
-                                  {data.ImageType === "Paste_Image_Address" &&
-                                    data?.ImageAddress?.length > 0 && (
-                                      <img
-                                        src={data.ImageAddress}
-                                        alt="pasted"
-                                         style={{ width: "40px", height: "40px", borderRadius: "2px" ,objectFit:'cover',objectPosition:'center'}}
-                                      />
-                                    )}
+                                            {data.ImageType ===
+                                              "Paste_Image_Address" &&
+                                              data?.ImageAddress?.length >
+                                                0 && (
+                                                <img
+                                                  src={data.ImageAddress}
+                                                  alt="pasted"
+                                                  style={{
+                                                    width: "40px",
+                                                    height: "40px",
+                                                   borderRadius: "5px",
+                                                    objectFit: "cover",
+                                                      boxShadow:"0px 4px 5px rgba(0,0,0,0.4)",
+                                                    objectPosition: "center",
+                                                  }}
+                                                />
+                                              )}
 
-                                  {data.ImageType === "Icon_Link" &&
-                                    data?.IconLink?.length > 0 && (
-                                      <img
-                                        src={data.IconLink}
-                                        alt="icon"
-                                         style={{ width: "40px", height: "40px", borderRadius: "2px" ,objectFit:'cover',objectPosition:'center'}}
-                                      />
-                                    )}
-                  </td>
+                                            {data.ImageType === "Icon_Link" &&
+                                              data?.IconLink?.length > 0 && (
+                                                <img
+                                                  src={data.IconLink}
+                                                  alt="icon"
+                                                  style={{
+                                                    width: "40px",
+                                                    height: "40px",
+                                                  borderRadius: "5px",
+                                                  boxShadow:"0px 4px 5px rgba(0,0,0,0.4)",
+                                                    objectFit: "cover",
+                                                    objectPosition: "center",
+                                                  }}
+                                                />
+                                              )}
+                                          </td>
                                           <td className="text-left">
                                             {data.itemName}
                                           </td>
-                                         
                                         </tr>
                                       ))}
                                   </tbody>
@@ -232,16 +265,10 @@ const Enquiry = () => {
 
                                 {/* Summary */}
                                 <div className="mt-2 border-t border-dotted border-black pt-1 space-y-[2px]">
-                            
-
-                                 
-
                                   <div className="flex justify-between font-bold  border-black pt-1 mt-1">
                                     <span>Total Enquiry Items:</span>
                                     <span>{data?.items[0]?.length}</span>
                                   </div>
-
-                                
                                 </div>
 
                                 {/* Footer */}

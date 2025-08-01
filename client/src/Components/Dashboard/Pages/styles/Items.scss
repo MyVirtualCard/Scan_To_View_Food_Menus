@@ -281,7 +281,7 @@ height: 100%;
       .view_category_list {
   display: grid;
   width: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(100px,1fr)); // ✅ Better width handling
+  grid-template-columns: repeat(auto-fit, minmax(200px,max-content)); // ✅ Better width handling
   gap: 1rem;
   justify-content: start; // ✅ Aligns cards to left (no large empty right space)
   align-items: start;
@@ -290,7 +290,7 @@ height: 100%;
       .category {
         // width: 200px;
     // width: 100%;
-    max-width: 100%;
+    width: 200px;
         height: 50px;
         display: flex;
         flex-direction: row;
@@ -523,10 +523,12 @@ border-top-right-radius: 5px;
     margin: auto;
     display: flex;
     align-items: flex-start;
-    padding: 1rem 0px;
+
     justify-content: center;
     background-color: rgba(0, 0, 0, 0.301);
+    overflow: hidden;
     z-index: 10;
+
   }
 
   // Custom scrollbar for WebKit browsers

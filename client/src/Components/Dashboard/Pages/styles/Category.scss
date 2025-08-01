@@ -12,8 +12,8 @@ $link_color: royalblue;
   align-items: flex-start;
   justify-content: flex-start;
   gap: 1rem;
-  padding: 1rem 1rem 0rem 1rem;
-  overflow-y: hidden;
+  padding: 0rem 1rem 0rem 1rem;
+  overflow-y: scroll;
   position: relative;
   scroll-behavior: smooth;
 
@@ -622,6 +622,7 @@ $link_color: royalblue;
     justify-content: center;
     background-color: rgba(0, 0, 0, 0.301);
     z-index: 10;
+    padding: 0px;
   }
 
   // Custom scrollbar for WebKit browsers

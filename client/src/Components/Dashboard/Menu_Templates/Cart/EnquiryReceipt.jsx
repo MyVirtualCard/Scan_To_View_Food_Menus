@@ -105,6 +105,12 @@ const EnquiryReceipt = forwardRef((props, ref) => {
           </div>
         
         </div>
+        <div className="address">
+             <p>{`${RecentEnquiry?.street || ''} ,
+              ${RecentEnquiry?.state},
+              ${RecentEnquiry?.pin}`}
+              </p>
+        </div>
 
 
           {/* Bill Meta Info */}

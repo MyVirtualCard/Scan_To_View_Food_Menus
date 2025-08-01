@@ -259,7 +259,7 @@ $like_color:$price_nav_color;
         justify-content: center; // ✅ align items to the left
         gap: 1rem 1.5rem;
 
-        .item {
+      .item {
           // width: 100%;
           // width: 190px;
           width: 100%;
@@ -308,8 +308,7 @@ $like_color:$price_nav_color;
             
               object-fit: cover;
               object-position: top;
-              border-top-left-radius: 0.3rem;
-              border-top-right-radius: 0.3rem;
+             border-radius: 0.5rem;
             }
 
             @media screen and (max-width: 776px) {
@@ -327,6 +326,7 @@ $like_color:$price_nav_color;
             width: 100%;
             height: 40%;
             padding: 0px 0.3rem;
+          
       
 
             .title {
@@ -335,8 +335,9 @@ $like_color:$price_nav_color;
               align-items: center;
               justify-content: flex-start;
               display: inline !important;
-
+height: 100%;
               padding: 0.3rem;
+        
               h4 {
                 color: $item_title_color;
                 font-size: 0.9rem;
@@ -436,11 +437,15 @@ $like_color:$price_nav_color;
 
               .action {
                 display: flex;
-                align-items: center;
+                align-items: flex-end;
                 justify-content: center;
                 margin: auto;
                 width: 100%;
-                height: 100%;
+                height: auto;
+                position: absolute;
+                bottom: 2%;
+                left: 50%;
+                transform: translate(-50%,-2%);
 
                 button {
                   width: 95% !important;
@@ -519,7 +524,7 @@ $like_color:$price_nav_color;
                   gap: 0.5rem !important;
 cursor: not-allowed;
                   font-size: 0.8rem;
-                  background-color: rgb(61, 145, 75);
+                 background-color: rgb(61, 145, 75);
                   border-radius: 0.2rem !important;
                   color: $primary_text_color;
                   transition: scale 0.2s ease-in;
@@ -552,6 +557,7 @@ cursor: not-allowed;
         }
         .dullItem {
           opacity: 0.7;
+          display: none;
           filter: grayscale(0.5);
           cursor: not-allowed;
         }
@@ -560,9 +566,7 @@ cursor: not-allowed;
           // grid-template-columns: 1fr 1fr;
           gap: 1rem 0.5rem;
 
-          .item {
-            // width: 190px;
-          }
+     
         }
       }
     }
@@ -1427,8 +1431,7 @@ cursor: not-allowed;
             
               object-fit: cover;
               object-position: top;
-              border-top-left-radius: 0.3rem;
-              border-top-right-radius: 0.3rem;
+                border-radius: 0.5rem;
             }
 
             @media screen and (max-width: 776px) {
@@ -1446,6 +1449,7 @@ cursor: not-allowed;
             width: 100%;
             height: 40%;
             padding: 0px 0.3rem;
+          
       
 
             .title {
@@ -1454,8 +1458,9 @@ cursor: not-allowed;
               align-items: center;
               justify-content: flex-start;
               display: inline !important;
-
+height: 100%;
               padding: 0.3rem;
+        
               h4 {
                 color: $item_title_color;
                 font-size: 0.9rem;
@@ -1555,11 +1560,15 @@ cursor: not-allowed;
 
               .action {
                 display: flex;
-                align-items: center;
+                align-items: flex-end;
                 justify-content: center;
                 margin: auto;
                 width: 100%;
-                height: 100%;
+                height: auto;
+                position: absolute;
+                bottom: 2%;
+                left: 50%;
+                transform: translate(-50%,-2%);
 
                 button {
                   width: 95% !important;
@@ -1671,6 +1680,7 @@ cursor: not-allowed;
         }
         .dullItem {
           opacity: 0.7;
+          display: none;
           filter: grayscale(0.5);
           cursor: not-allowed;
         }
@@ -1679,9 +1689,7 @@ cursor: not-allowed;
           // grid-template-columns: 1fr 1fr;
           gap: 1rem 0.5rem;
 
-          .item {
-            // width: 190px;
-          }
+         
         }
       }
     }
@@ -1961,7 +1969,7 @@ cursor: not-allowed;
         justify-content: center; // ✅ align items to the left
         gap: 1rem 1.5rem;
 
-        .item {
+       .item {
           // width: 100%;
           // width: 190px;
           width: 100%;
@@ -2010,8 +2018,7 @@ cursor: not-allowed;
             
               object-fit: cover;
               object-position: top;
-              border-top-left-radius: 0.3rem;
-              border-top-right-radius: 0.3rem;
+              border-radius: 0.5rem;
             }
 
             @media screen and (max-width: 776px) {
@@ -2029,6 +2036,7 @@ cursor: not-allowed;
             width: 100%;
             height: 40%;
             padding: 0px 0.3rem;
+          
       
 
             .title {
@@ -2037,8 +2045,9 @@ cursor: not-allowed;
               align-items: center;
               justify-content: flex-start;
               display: inline !important;
-
+height: 100%;
               padding: 0.3rem;
+        
               h4 {
                 color: $item_title_color;
                 font-size: 0.9rem;
@@ -2138,11 +2147,15 @@ cursor: not-allowed;
 
               .action {
                 display: flex;
-                align-items: center;
+                align-items: flex-end;
                 justify-content: center;
                 margin: auto;
                 width: 100%;
-                height: 100%;
+                height: auto;
+                position: absolute;
+                bottom: 2%;
+                left: 50%;
+                transform: translate(-50%,-2%);
 
                 button {
                   width: 95% !important;
@@ -2254,6 +2267,7 @@ cursor: not-allowed;
         }
         .dullItem {
           opacity: 0.7;
+          display: none;
           filter: grayscale(0.5);
           cursor: not-allowed;
         }
