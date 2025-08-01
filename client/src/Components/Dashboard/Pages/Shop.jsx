@@ -99,7 +99,7 @@ const Shop_Content = () => {
 
   return (
     <>
-      {hasActivePlan ? (
+      {!hasActivePlan ? (
         <>
           {/*If No Shop Found Display Add Shop Note */}
           {!OpenForm && shop?.length <= 0 && (

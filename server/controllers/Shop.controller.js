@@ -4,6 +4,7 @@ import cloudinary from "../config/cloudinary.js";
 import ItemModel from "../models/Item.model.js";
 import Template_Model from "../models/Template.model.js";
 import OrdersModel from "../models/Orders.model.js";
+import EnquiryModel from "../models/Enquiry.model.js";
 //Create New Shop
 export const createShop = async (req, res) => {
   try {
