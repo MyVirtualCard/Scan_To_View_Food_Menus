@@ -598,79 +598,93 @@ const Inquiry_Template = () => {
                     <h3 className="text-lg font-semibold mb-3">Liked Items</h3>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items_container">
-    {(searchQuery.length > 0 ? filteredItems : shuffledItems)
-  .filter((data) => likedItems.includes(data._id))
-  .filter((data) => data?.showItem && !data?.outOfStock)
-  .map((data) => (
-    <div key={data._id} className="item relative">
-      {/* Like Icon */}
-      <div
-        className="absolute top-1 left-1 text-xl cursor-pointer z-5"
-        onClick={() => toggleLike(data._id)}
-      >
-        {likedItems.includes(data._id) ? (
-          <IoMdHeart className="fullheart" />
-        ) : (
-          <IoMdHeartEmpty className="emptyheart" />
-        )}
-      </div>
+                      {(searchQuery.length > 0 ? filteredItems : shuffledItems)
+                        .filter((data) => likedItems.includes(data._id))
+                        .filter((data) => data?.showItem && !data?.outOfStock)
+                        .map((data) => (
+                          <div key={data._id} className="item relative">
+                            {/* Like Icon */}
+                            <div
+                              className="absolute top-1 left-1 text-xl cursor-pointer z-5"
+                              onClick={() => toggleLike(data._id)}
+                            >
+                              {likedItems.includes(data._id) ? (
+                                <IoMdHeart className="fullheart" />
+                              ) : (
+                                <IoMdHeartEmpty className="emptyheart" />
+                              )}
+                            </div>
 
-      {/* Image */}
-      <div className="image">
-        {data.ImageType === "Upload_Image" && data?.image?.url && (
-          <img src={data.image.url} alt="uploaded" className="w-auto h-100" />
-        )}
-        {data.ImageType === "Paste_Image_Address" &&
-          data?.ImageAddress?.length > 0 && (
-            <img
-              src={data.ImageAddress}
-              alt="pasted"
-              className="w-auto h-100"
-            />
-          )}
-        {data.ImageType === "Icon_Link" && data?.IconLink?.length > 0 && (
-          <img src={data.IconLink} alt="icon" className="icon" />
-        )}
-      </div>
+                            {/* Image */}
+                            <div className="image">
+                              {data.ImageType === "Upload_Image" &&
+                                data?.image?.url && (
+                                  <img
+                                    src={data.image.url}
+                                    alt="uploaded"
+                                    className="w-auto h-100"
+                                  />
+                                )}
+                              {data.ImageType === "Paste_Image_Address" &&
+                                data?.ImageAddress?.length > 0 && (
+                                  <img
+                                    src={data.ImageAddress}
+                                    alt="pasted"
+                                    className="w-auto h-100"
+                                  />
+                                )}
+                              {data.ImageType === "Icon_Link" &&
+                                data?.IconLink?.length > 0 && (
+                                  <img
+                                    src={data.IconLink}
+                                    alt="icon"
+                                    className="icon"
+                                  />
+                                )}
+                            </div>
 
-      {/* Content */}
-      <div className="item_content">
-        <div className="title">
-          <h4>
-            {data?.itemName.slice(0, 25)}
-            <span className="text-gray-400">...</span>
-          </h4>
-        </div>
+                            {/* Content */}
+                            <div className="item_content">
+                              <div className="title">
+                                <h4>
+                                  {data?.itemName.slice(0, 25)}
+                                  <span className="text-gray-400">...</span>
+                                </h4>
+                              </div>
 
-        <div className="detail">
-          <div className="action">
-            {getItemQuantity(data._id) === 0 ? (
-              <button onClick={() => addToCart(data)} className="add-button">
-                <FaRegCommentDots className="icon" />
-                Add Enquiry
-              </button>
-            ) : (
-              <div className="qty-controls">
-                <button
-                  onClick={() =>
-                    getItemQuantity(data._id) > 1
-                      ? updateQuantity(data._id, getItemQuantity(data._id) - 1)
-                      : removeFromCart(data._id)
-                  }
-                  className="add-button"
-                >
-                  <FaCheck className="icon text-white" />
-                  Enquiry Added
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-))}
-
-
+                              <div className="detail">
+                                <div className="action">
+                                  {getItemQuantity(data._id) === 0 ? (
+                                    <button
+                                      onClick={() => addToCart(data)}
+                                      className="add-button"
+                                    >
+                                      <FaRegCommentDots className="icon" />
+                                      Add Enquiry
+                                    </button>
+                                  ) : (
+                                    <div className="qty-controls">
+                                      <button
+                                        onClick={() =>
+                                          getItemQuantity(data._id) > 1
+                                            ? updateQuantity(
+                                                data._id,
+                                                getItemQuantity(data._id) - 1
+                                              )
+                                            : removeFromCart(data._id)
+                                        }
+                                        className="add-button"
+                                      >
+                                        <FaCheck className="icon text-white" />
+                                        Enquiry Added
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                     </div>
                   </div>
                 )}
@@ -927,78 +941,140 @@ const Inquiry_Template = () => {
                             </div>
                           )}
 
-                  {(searchQuery.length > 0 ? filteredItems : shuffledItems)
-  .filter((data) => likedItems.includes(data._id))
-  .filter((data) => data?.showItem && !data?.outOfStock)
-  .map((data) => (
-    <div key={data._id} className="item relative">
-      {/* Like Icon */}
-      <div
-        className="absolute top-1 left-1 text-xl cursor-pointer z-5"
-        onClick={() => toggleLike(data._id)}
-      >
-        {likedItems.includes(data._id) ? (
-          <IoMdHeart className="fullheart" />
-        ) : (
-          <IoMdHeartEmpty className="emptyheart" />
-        )}
-      </div>
+                 
+                            {(searchQuery.length > 0
+                        ? filteredItems
+                        : shuffledItems
+                      )
+                      .filter((data) => data?.showItem && !data?.outOfStock)
+                        .map((data, index) => (
+                          <div key={index}>
+                            {data?.showItem && (
+                              <div
+                                className={`item relative ${
+                                  data?.outOfStock && "dullItem"
+                                }`}
+                              >
+                                <div
+                                  className="absolute top-1 left-1 text-xl cursor-pointer z-5"
+                                  onClick={() => toggleLike(data._id)}
+                                >
+                                  {likedItems.includes(data._id) ? (
+                                    <IoMdHeart className="fullheart" />
+                                  ) : (
+                                    <IoMdHeartEmpty className="emptyheart" />
+                                  )}
+                                </div>
 
-      {/* Image */}
-      <div className="image">
-        {data.ImageType === "Upload_Image" && data?.image?.url && (
-          <img src={data.image.url} alt="uploaded" className="w-auto h-100" />
-        )}
-        {data.ImageType === "Paste_Image_Address" &&
-          data?.ImageAddress?.length > 0 && (
-            <img
-              src={data.ImageAddress}
-              alt="pasted"
-              className="w-auto h-100"
-            />
-          )}
-        {data.ImageType === "Icon_Link" && data?.IconLink?.length > 0 && (
-          <img src={data.IconLink} alt="icon" className="icon" />
-        )}
-      </div>
+                                {/* image */}
+                                <div className="image">
+                                  {data.ImageType === "Upload_Image" &&
+                                    data?.image?.url && (
+                                      <img
+                                        src={data.image.url}
+                                        alt="uploaded"
+                                        className="w-auto h-100"
+                                      />
+                                    )}
+                                  {data.ImageType === "Paste_Image_Address" &&
+                                    data?.ImageAddress?.length > 0 && (
+                                      <img
+                                        src={data.ImageAddress}
+                                        alt="pasted"
+                                        className="w-auto h-100"
+                                      />
+                                    )}
+                                  {data.ImageType === "Icon_Link" &&
+                                    data?.IconLink?.length > 0 && (
+                                      <img
+                                        src={data.IconLink}
+                                        alt="icon"
+                                        className="icon"
+                                      />
+                                    )}
+                                </div>
 
-      {/* Content */}
-      <div className="item_content">
-        <div className="title">
-          <h4>
-            {data?.itemName.slice(0, 25)}
-            <span className="text-gray-400">...</span>
-          </h4>
-        </div>
+                                {/* content */}
+                                <div className={`item_content`}>
+                                  <div className="title">
+                                    <h4>{data?.itemName.slice(0, 25)}<span className="text-gray-400">...</span></h4>
+                                  </div>
+                                  <div className="detail">
+                                    {/* {!data?.outOfStock && (
+                                    <div className={price}>
+                                      <div className="old">
+                                        {data?.offerPrice ? (
+                                     
+                                          ""
+                                        ) : (
+                                          <small className="active">
+                                            ₹ {data?.price}
+                                          </small>
+                                        )}
+                                      </div>
 
-        <div className="detail">
-          <div className="action">
-            {getItemQuantity(data._id) === 0 ? (
-              <button onClick={() => addToCart(data)} className="add-button">
-                <FaRegCommentDots className="icon" />
-                Add Enquiry
-              </button>
-            ) : (
-              <div className="qty-controls">
-                <button
-                  onClick={() =>
-                    getItemQuantity(data._id) > 1
-                      ? updateQuantity(data._id, getItemQuantity(data._id) - 1)
-                      : removeFromCart(data._id)
-                  }
-                  className="add-button"
-                >
-                  <FaCheck className="icon text-white" />
-                  Enquiry Added
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-))}
+                                      <div className="offer">
+                                        {data?.offerPrice ? (
+                                          <small className="active">
+                                            ₹ {data?.offerPrice}
+                                          </small>
+                                        ) : (
+                                       
+                                          ""
+                                        )}
+                                      </div>
+                                    </div>
+                                  )} */}
 
+                                    <div
+                                      className={`action ${
+                                        data?.outOfStock ? "fullwidth" : ""
+                                      }`}
+                                    >
+                                      {data?.outOfStock ? (
+                                        <button className="outofstock">
+                                          Out Of Stock..{" "}
+                                          <BsEmojiFrown className="icon" />
+                                        </button>
+                                      ) : getItemQuantity(data._id) === 0 ? (
+                                        <button
+                                          onClick={() => addToCart(data)}
+                                          className="add-button"
+                                        >
+                                          <FaRegCommentDots className="icon" />
+                                          Add Enquiry
+                                        </button>
+                                      ) : (
+                                       <div className="qty-controls">
+                                                      <button
+                                                        onClick={() =>
+                                                          getItemQuantity(
+                                                            data._id
+                                                          ) > 1
+                                                            ? updateQuantity(
+                                                                data._id,
+                                                                getItemQuantity(
+                                                                  data._id
+                                                                ) - 1
+                                                              )
+                                                            : removeFromCart(
+                                                                data._id
+                                                              )
+                                                        }
+                                                        className="add-button"
+                                                      >
+                                                        <FaCheck className="icon text-white" />
+                                                       Enquiry Added
+                                                      </button>
+                                                    </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
 
                       {/* //Items Container */}
@@ -1139,7 +1215,10 @@ const Inquiry_Template = () => {
                                             <div className={`item_content`}>
                                               <div className="title">
                                                 <h4>
-                                                  {data?.itemName.slice(0, 25)} <span className="text-gray-400">...</span>
+                                                  {data?.itemName.slice(0, 25)}{" "}
+                                                  <span className="text-gray-400">
+                                                    ...
+                                                  </span>
                                                 </h4>
                                               </div>
                                               <div className="detail">
@@ -1187,10 +1266,9 @@ const Inquiry_Template = () => {
                                                         className="add-button"
                                                       >
                                                         <FaCheck className="icon text-white" />
-                                                       Enquiry Added
+                                                        Enquiry Added
                                                       </button>
                                                     </div>
-                                                    
                                                   )}
                                                 </div>
                                               </div>
