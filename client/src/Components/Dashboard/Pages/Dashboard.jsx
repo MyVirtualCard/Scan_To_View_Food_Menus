@@ -36,7 +36,7 @@ const Dashboard = () => {
               <img src={shopIcon} alt="shop" />
             </div>
             <div className="title">
-              <p>Total Shops</p>
+              <p>Total Store</p>
             </div>
             <div className="count">
               {TotalShop <= 9 ? <p>0{TotalShop}</p> : <p>{TotalShop}</p>}
@@ -62,7 +62,7 @@ const Dashboard = () => {
               <img src={item} alt="shop" />
             </div>
             <div className="title">
-              <p>Total Items</p>
+              <p>Total Products/Items</p>
             </div>
             <div className="count">
               {TotalItems <= 9 ? <p>0{TotalItems}</p> : <p>{TotalItems}</p>}

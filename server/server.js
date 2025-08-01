@@ -129,6 +129,7 @@ import CategoryRouter from "./routes/Category.route.js";
 import ItemRouter from "./routes/Item.route.js";
 import GetAllRoute from "./routes/GetAllData.route.js";
 import OrderRoute from "./routes/Orders.route.js";
+import EnquiryRoute from "./routes/Enquiry.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
 
 // 1️⃣ Serve static files first
@@ -140,6 +141,7 @@ app.use("/api/category", CategoryRouter);
 app.use("/api/item", ItemRouter);
 app.use("/api/alldata", GetAllRoute);
 app.use("/api/orders", OrderRoute);
+app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 
 // 3️⃣ Catch-all for React routes (after all specific routes)

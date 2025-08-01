@@ -11,31 +11,48 @@ let UserShema = new mongoose.Schema(
     lastname: {
       type: String,
       required: [true, "Please add your lastName"],
-  trim: true,
+      trim: true,
     },
     email: {
       type: String,
       required: [true, "Please add the user Email Address"],
       unique: [true, "Email Address already exists!"],
-        lowercase: true, // ✅ This automatically stores it in lowercase
-  trim: true,
+      lowercase: true, // ✅ This automatically stores it in lowercase
+      trim: true,
     },
     mobilenumber: {
       type: Number,
       required: [true, "Please add the user Mobile Number"],
       unique: [true, "Mobile Number already exists!"],
-        
-  trim: true,
+
+      trim: true,
     },
     password: {
       type: String,
       required: [true, "Please add the user password"],
-  trim: true,
+      trim: true,
     },
-     isVerified: {
-    type: Boolean,
-    default: false,
-  },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+    planDetails: {
+      isActive: { type: Boolean, default: false },
+      planName: {
+        type: String,
+        enum: ["Welcome", "Starter", "Business", "Premium"],
+        required: true,
+      },
+      paymentMode: { type: String, enum: ["online", "manual"], required: true },
+      paymentStatus: {
+        type: String,
+        enum: ["pending", "paid"],
+        default: "pending",
+      },
+      transactionId: { type: String }, // Razorpay ID or manual receipt
+      purchasedAt: Date,
+      expiresAt: Date,
+    },
   },
   { timestamps: true }
 );

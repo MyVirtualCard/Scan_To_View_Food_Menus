@@ -14,9 +14,9 @@ import {
 const OverviewChart = ({TotalShop,TotalCategory,TotalItems}) => {
 
     const data = [
-  { name: "Total Shops", value: TotalShop },
+  { name: "Total Stroe", value: TotalShop },
   { name: "Total Categories", value: TotalCategory},
-  { name: "Total Items", value: TotalItems}
+  { name: "Total Products/Items", value: TotalItems}
 ];
 
   return (

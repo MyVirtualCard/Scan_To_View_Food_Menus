@@ -16,6 +16,7 @@ import { BiSolidCategoryAlt } from "react-icons/bi";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import Lottie from "lottie-react";
 import shopAnime from "../../../assets/Lottie_Animation/shop.json";
+import PlanComponent from "./Plan";
 const Shop_Content = () => {
   let {
     backendUrl,
@@ -35,14 +36,17 @@ const Shop_Content = () => {
   let [DeletePopupToggle, setDeletePopupToggle] = useState(false);
   let [DeleteShopId, setDeleteShopId] = useState(null);
 
-    //Edit States:
+  //Edit States:
   const [ShopEditFormToggle, setShopEditFormToggle] = useState(false);
   const [SingleShopId, setSingleShopId] = useState(null);
   const [selectedShopId, setSelectedShopId] = useState(null);
-  if (loading) return <p>Loading your shop...</p>;
 
   let HandleShopDetailFetch = async (ShopId) => {
     setEditToggle(true);
+    if (!ShopId) {
+      console.error("❌ ShopId is undefined");
+      return;
+    }
     try {
       await axios
         .get(`${backendUrl}/api/shop/${ShopId}`, {
@@ -79,255 +83,288 @@ const Shop_Content = () => {
     }
   };
 
+  const [hasActivePlan, setHasActivePlan] = useState(false);
+
+  useEffect(() => {
+    // Fetch user plan status
+    axios.get("/api/auth/plan-status").then((res) => {
+      const { isActive } = res.data;
+      setHasActivePlan(isActive);
+      setLoading(false);
+    });
+    HandleShopDetailFetch();
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+
   return (
     <>
-    {/*If No Shop Found Display Add Shop Note */}
-      {!OpenForm && shop?.length <= 0 && (
-        <div className="shop_container">
-          <div className="icon">
-            <Lottie
-              animationData={shopAnime}
-              background="transparent"
-              speed="1"
-              style={
-                window.innerWidth > 776 ? { width: "25%" } : { width: "50%" }
-              }
-              loop
-              autoplay
-            ></Lottie>
-          </div>
-          <div className="note">
-            <p>
-              Your business journey starts here! 🚀 Ready to add your first
-              shop?
-            </p>
-          </div>
-          <div className="action">
-            <button onClick={() => setOpenForm(true)}>
-              <FaPlus className="icon" /> Add Shop
-            </button>
-          </div>
-        </div>
-      )}
-      {/* //Shop Create Form And Edit Form */}
-      {OpenForm || ShopEditFormToggle ? <>
-            <div className="addshop_container">
-          <AddShopForm setOpenForm={setOpenForm} OpenForm={OpenForm} ShopEditFormToggle={ShopEditFormToggle} setShopEditFormToggle={setShopEditFormToggle} SingleShopId={SingleShopId} setSingleShopId={setSingleShopId} selectedShopId={selectedShopId} />
-        </div>
-      </>:''}
-
-      {/* Created Shop Detail Box page */}
-      {shop?.length > 0 && (
-        <div
-          className={`shop_detail_container ${
-            FullDescription != null ? "shadowback" : ""
-          }`}
-        >
-          {FullDescription != null && (
-            <div className="full_description_container_box">
-              <div className="header">
-                <div className="title">
-                  <h4>Shop Description</h4>
-                </div>
-                <div
-                  className="close"
-                  onClick={() => {
-                    setFullDescription(null);
-                  }}
-                >
-                  <IoIosCloseCircle />
-                </div>
+      {hasActivePlan ? (
+        <>
+          {/*If No Shop Found Display Add Shop Note */}
+          {!OpenForm && shop?.length <= 0 && (
+            <div className="shop_container">
+              <div className="icon">
+                <Lottie
+                  animationData={shopAnime}
+                  background="transparent"
+                  speed="1"
+                  style={
+                    window.innerWidth > 776
+                      ? { width: "25%" }
+                      : { width: "50%" }
+                  }
+                  loop
+                  autoplay
+                ></Lottie>
               </div>
-              <div className="description">
-                <p>{FullDescription}</p>
+              <div className="note">
+                <p>
+                  Your business journey starts here! 🚀 Ready to add your first
+                  shop?
+                </p>
+              </div>
+              <div className="action">
+                <button onClick={() => setOpenForm(true)}>
+                  <FaPlus className="icon" /> Add Shop
+                </button>
               </div>
             </div>
           )}
-
-          {FullDescription === null && (
-            <div className="shop_title">
-              <h3>Your Shops</h3>
-            </div>
+          {/* //Shop Create Form And Edit Form */}
+          {OpenForm || ShopEditFormToggle ? (
+            <>
+              <div className="addshop_container">
+                <AddShopForm
+                  setOpenForm={setOpenForm}
+                  OpenForm={OpenForm}
+                  ShopEditFormToggle={ShopEditFormToggle}
+                  setShopEditFormToggle={setShopEditFormToggle}
+                  SingleShopId={SingleShopId}
+                  setSingleShopId={setSingleShopId}
+                  selectedShopId={selectedShopId}
+                />
+              </div>
+            </>
+          ) : (
+            ""
           )}
 
-          {FullDescription === null && (
-            <div className="all_shops">
-              {shop.map((data, index) => {
-                return (
-                  <div className="shop_box" key={index}>
+          {/* Created Shop Detail Box page */}
+          {shop?.length > 0 && (
+            <div
+              className={`shop_detail_container ${
+                FullDescription != null ? "shadowback" : ""
+              }`}
+            >
+              {FullDescription != null && (
+                <div className="full_description_container_box">
+                  <div className="header">
+                    <div className="title">
+                      <h4>Shop Description</h4>
+                    </div>
                     <div
-                      className="banner"
-                      style={{ backgroundColor: data?.themeColor }}
+                      className="close"
+                      onClick={() => {
+                        setFullDescription(null);
+                      }}
                     >
-                      <div
-                        className="logo"
-                        style={{ backgroundColor: data?.themeColor }}
-                      >
-                        {data.logo?.url == null ? (
-                          <img
-                            src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                            alt="logo"
-                          />
-                        ) : (
-                          <img src={data.logo?.url} alt="logo"></img>
-                        )}
-                      </div>
-                      <div className="content">
-                        <div className="shop_name">
-                          <p>{data?.shopName}</p>
-                        </div>
-                        <div className="category">
-                          <small>
-                            {data?.type === "Both"
-                              && "Both Vegetarian & Non-Vegetarian Hotel"
-                              }
-                              {data?.type}
-                          </small>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shop_details">
-                      <div className="row_1">
-                        <div
-                          className="title"
-                          style={{ color: data?.themeColor }}
-                        >
-                          <div className="first">
-                            Description <MdDescription className="icon" />
-                          </div>
-                          <div
-                            className="second"
-                            onClick={() =>
-                              setFullDescription(data?.description)
-                            }
-                          >
-                            <small>Read More</small>
-                            <MdReadMore className="icon" />
-                          </div>
-                        </div>
-                        <div className="content">
-                          <div className="first_data desc">
-                            <p>{data?.description.slice(0, 107)}</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="row_2">
-                        <div
-                          className="title"
-                          style={{ color: data?.themeColor }}
-                        >
-                          <div className="first">
-                            Location <FaMapLocationDot className="icon" />
-                          </div>
-                          <div className="second">
-                            <small>Contact</small>
-                            <CiPhone className="icon" />
-                          </div>
-                        </div>
-                        <div className="content">
-                          <div className="first_data">
-                            <p>{data?.addressLine1},</p>
-                            <p>
-                              {data?.state},{data?.state},<br />
-                              {data?.country},{data?.pincode}
-                            </p>
-                          </div>
-                          <div className="second_data">
-                            <small>{data?.phone}</small>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="row_3">
-                        <div
-                          className="items_title"
-                          style={{ color: data?.themeColor }}
-                        >
-                          <div className="first">
-                            Categories <BiSolidCategoryAlt className="icon" />
-                          </div>
-                          <div className="second">
-                            Items
-                            <BiSolidFoodMenu className="icon" />
-                          </div>
-                          <div className="third">
-                            Status
-                            <FaUserCheck className="icon" />
-                          </div>
-                        </div>
-                        <div className="items_detail">
-                          <div className="count">
-                            <p>
-                              {category?.length < 10
-                                ? "0" + category?.length
-                                : category?.length}
-                            </p>
-                          </div>
-                          <div className=" count">
-                            <p>
-                              {items?.length < 10
-                                ? "0" + items?.length
-                                : items?.length}
-                            </p>
-                          </div>
-                          <div className=" count">
-                            <p>Active</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="actions">
-                      <div className="delete">
-                        <button
-                          onClick={() => {
-                            setDeletePopupToggle(true),
-                              setDeleteShopId(data._id);
-                          }}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                      <div className="edit">
-                        <button
-                          onClick={() => {
-                            setShopEditFormToggle(true)
-                            setSingleShopId(data._id);
-                            setSelectedShopId(data._id)
-                 
-                          }}
-                        >
-                          Edit
-                        </button>
-                      </div>
+                      <IoIosCloseCircle />
                     </div>
                   </div>
-                );
-              })}
-              {DeletePopupToggle && (
-                <>
-                  <div className="delete_popup">
-                    <small>Are u sure want to Delete this Shop?</small>
+                  <div className="description">
+                    <p>{FullDescription}</p>
+                  </div>
+                </div>
+              )}
 
-                    <div className="actions">
-                      <div className="cancel">
-                        <button onClick={() => setDeletePopupToggle(false)}>
-                          Cancel
-                        </button>
+              {FullDescription === null && (
+                <div className="shop_title">
+                  <h3>Your Shops</h3>
+                </div>
+              )}
+
+              {FullDescription === null && (
+                <div className="all_shops">
+                  {shop.map((data, index) => {
+                    return (
+                      <div className="shop_box" key={index}>
+                        <div
+                          className="banner"
+                          style={{ backgroundColor: data?.themeColor }}
+                        >
+                          <div
+                            className="logo"
+                            style={{ backgroundColor: data?.themeColor }}
+                          >
+                            {data.logo?.url == null ? (
+                              <img
+                                src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+                                alt="logo"
+                              />
+                            ) : (
+                              <img src={data.logo?.url} alt="logo"></img>
+                            )}
+                          </div>
+                          <div className="content">
+                            <div className="shop_name">
+                              <p>{data?.shopName}</p>
+                            </div>
+                            <div className="category">
+                              <small>
+                                {data?.type === "Both" &&
+                                  "Both Vegetarian & Non-Vegetarian Hotel"}
+                                {data?.type}
+                              </small>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="shop_details">
+                          <div className="row_1">
+                            <div
+                              className="title"
+                              style={{ color: data?.themeColor }}
+                            >
+                              <div className="first">
+                                Description <MdDescription className="icon" />
+                              </div>
+                              <div
+                                className="second"
+                                onClick={() =>
+                                  setFullDescription(data?.description)
+                                }
+                              >
+                                <small>Read More</small>
+                                <MdReadMore className="icon" />
+                              </div>
+                            </div>
+                            <div className="content">
+                              <div className="first_data desc">
+                                <p>{data?.description.slice(0, 107)}</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="row_2">
+                            <div
+                              className="title"
+                              style={{ color: data?.themeColor }}
+                            >
+                              <div className="first">
+                                Location <FaMapLocationDot className="icon" />
+                              </div>
+                              <div className="second">
+                                <small>Contact</small>
+                                <CiPhone className="icon" />
+                              </div>
+                            </div>
+                            <div className="content">
+                              <div className="first_data">
+                                <p>{data?.addressLine1},</p>
+                                <p>
+                                  {data?.state},{data?.state},<br />
+                                  {data?.country},{data?.pincode}
+                                </p>
+                              </div>
+                              <div className="second_data">
+                                <small>{data?.phone}</small>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="row_3">
+                            <div
+                              className="items_title"
+                              style={{ color: data?.themeColor }}
+                            >
+                              <div className="first">
+                                Categories{" "}
+                                <BiSolidCategoryAlt className="icon" />
+                              </div>
+                              <div className="second">
+                                Items
+                                <BiSolidFoodMenu className="icon" />
+                              </div>
+                              <div className="third">
+                                Status
+                                <FaUserCheck className="icon" />
+                              </div>
+                            </div>
+                            <div className="items_detail">
+                              <div className="count">
+                                <p>
+                                  {category?.length < 10
+                                    ? "0" + category?.length
+                                    : category?.length}
+                                </p>
+                              </div>
+                              <div className=" count">
+                                <p>
+                                  {items?.length < 10
+                                    ? "0" + items?.length
+                                    : items?.length}
+                                </p>
+                              </div>
+                              <div className=" count">
+                                <p>Active</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="actions">
+                          <div className="delete">
+                            <button
+                              onClick={() => {
+                                setDeletePopupToggle(true),
+                                  setDeleteShopId(data._id);
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          <div className="edit">
+                            <button
+                              onClick={() => {
+                                setShopEditFormToggle(true);
+                                setSingleShopId(data._id);
+                                setSelectedShopId(data._id);
+                              }}
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                      <div className="delete">
-                        <button onClick={() => HandleShopDelete()}>
-                          Delete
-                        </button>
+                    );
+                  })}
+                  {DeletePopupToggle && (
+                    <>
+                      <div className="delete_popup">
+                        <small>Are u sure want to Delete this Shop?</small>
+
+                        <div className="actions">
+                          <div className="cancel">
+                            <button onClick={() => setDeletePopupToggle(false)}>
+                              Cancel
+                            </button>
+                          </div>
+                          <div className="delete">
+                            <button onClick={() => HandleShopDelete()}>
+                              Delete
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </>
+                    </>
+                  )}
+                </div>
               )}
             </div>
           )}
-        </div>
+        </>
+      ) : (
+        <>
+          <PlanComponent />
+        </>
       )}
-
-
     </>
   );
 };

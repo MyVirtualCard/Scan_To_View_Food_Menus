@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useState,useEffect, useContext} from "react";
 import "./SideNav.scss";
 import logo from "../../../assets/logo/Shop4u.png";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -9,8 +9,24 @@ import { BsQrCodeScan } from "react-icons/bs";
 import { FcPrint } from "react-icons/fc";
 import { MdLocalPrintshop } from "react-icons/md";
 import { GrTemplate } from "react-icons/gr";
+import axios from "axios";
+import { AppContext } from "../../../../Context/Global_Context";
 const SideNav = () => {
   const location = useLocation();
+  let {   loading,
+    setLoading}=useContext(AppContext)
+
+    const [hasActivePlan, setHasActivePlan] = useState(false);
+  
+    useEffect(() => {
+      // Fetch user plan status
+      axios.get("/api/auth/plan-status").then((res) => {
+        const { isActive } = res.data;
+        setHasActivePlan(isActive);
+        setLoading(false);
+      });
+   
+    }, []);
   return (
     <div className="sidenav_container">
       <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
@@ -29,7 +45,8 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <MdSpaceDashboard />
+            {/* <MdSpaceDashboard /> */}
+            📊
           </div>
           Dashboard
         </NavLink>
@@ -40,9 +57,10 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <FaShop />
+            {/* <FaShop /> */}
+            🏪
           </div>
-          My Shop
+         My Store
         </NavLink>
         <NavLink
           to={`/admin/My-Category`}
@@ -51,9 +69,10 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <MdCategory />
+            {/* <MdCategory /> */}
+            🗂️
           </div>
-          Menu Categories
+          Product Categories
         </NavLink>
         <NavLink
           to={`/admin/My-Items`}
@@ -62,9 +81,10 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <CgMenuBoxed />
+            {/* <CgMenuBoxed /> */}
+            📦
           </div>
-          Menu Items
+           Products / Items
         </NavLink>
            <NavLink
           to={`/admin/Menu-Template`}
@@ -73,9 +93,10 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <GrTemplate />
+            {/* <GrTemplate /> */}
+            🎨 
           </div>
-          Menu Template
+          Store Themes
         </NavLink>
               <NavLink
           to={`/admin/My-Orders`}
@@ -84,15 +105,29 @@ const SideNav = () => {
           }`}
         >
           <div className="icon">
-            <MdLocalPrintshop />
+            {/* <MdLocalPrintshop /> */}
+            🧾
           </div>
-          My Orders
+          Orders
+        </NavLink>
+                  <NavLink
+          to={`/admin/My-Enquiry`}
+          className={` menu ${
+            location.pathname === "/admin/My-Enquiry" ? "activeMenu" : ""
+          }`}
+        >
+          <div className="icon">
+            {/* <MdLocalPrintshop /> */}
+            📋
+          </div>
+          Enquiries
         </NavLink>
         <div className="menu">
           <div className="icon">
-            <BsQrCodeScan />
+            {/* <BsQrCodeScan /> */}
+            📲
           </div>
-          QR Codes
+           QR / Share Store
         </div>
       </div>
     </div>

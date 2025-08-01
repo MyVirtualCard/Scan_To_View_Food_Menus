@@ -11,6 +11,7 @@ import Template8 from "../../../assets/Template_Image/8.png";
 import Template9 from "../../../assets/Template_Image/9.png";
 import Template10 from "../../../assets/Template_Image/10.png";
 import Template11 from "../../../assets/Template_Image/11.png";
+import Template12 from "../../../assets/Template_Image/12.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import selected_gif from "../../../assets/emojii/vcard_selected.gif";
@@ -96,6 +97,13 @@ let Templates = [
     id: 11,
     name: "Template-7",
     image: Template11,
+    cat: "Medical",
+    note: "Place the Order to Shop Owner With Bill...",
+  },
+               {
+    id: 12,
+    name: "Template-8",
+    image: Template12,
     cat: "Medical",
     note: "Place the Order to Shop Owner With Bill...",
   },

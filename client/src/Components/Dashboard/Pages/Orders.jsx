@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import "./styles/Orders.scss";
 import Lottie from "lottie-react";
 import nodataAnime from "../../../assets/Lottie_Animation/no-data-found.json";
-import categoryIcon from "../../../assets/emojii/category.png";
+import itemIcon from "../../../assets/emojii/item.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import { IoMdAdd } from "react-icons/io";
 import toast from "react-hot-toast";
@@ -41,9 +41,9 @@ const Orders = () => {
             <div className="note">
               <p>
                 <span>
-                  No Categories <img src={categoryIcon} alt="" /> Found!
+                  No Products <img src={itemIcon} alt="" /> Found!
                 </span>{" "}
-                Please Create Category in Menu Category Section....{" "}
+                Please Create Product in Menu Product Section....{" "}
               </p>
             </div>
           </div>

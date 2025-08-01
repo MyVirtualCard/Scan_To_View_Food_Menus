@@ -35,6 +35,8 @@ import Template10 from "./Components/Dashboard/Menu_Templates/Template10.jsx";
 import Template11 from "./Components/Dashboard/Menu_Templates/Template11.jsx";
 import Template12 from "./Components/Dashboard/Menu_Templates/Template12.jsx";
 import Template13 from "./Components/Dashboard/Menu_Templates/Template13.jsx";
+import Inquiry_Template from "./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx";
+import Enquiry from "./Components/Dashboard/Pages/Enquiry.jsx";
 const App = () => {
   let navigate = useNavigate();
 
@@ -189,6 +191,14 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="My-Enquiry"
+            element={
+              <ProtectedRoute>
+                <Enquiry />
+              </ProtectedRoute>
+            }
+          />
         </Route>
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
         {shopUsername && SelectedTemplate === 1 ? (
@@ -243,6 +253,11 @@ const App = () => {
         )}
         {shopUsername && SelectedTemplate === 11 ? (
           <Route path="/:shopUsername" element={<Template13 />} />
+        ) : (
+          ""
+        )}
+        {shopUsername && SelectedTemplate === 12 ? (
+          <Route path="/:shopUsername" element={<Inquiry_Template />} />
         ) : (
           ""
         )}

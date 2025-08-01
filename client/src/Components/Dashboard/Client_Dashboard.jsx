@@ -21,7 +21,9 @@ const Dashboard = () => {
     setCategory,
     setItems,
     items,
-      orders,setOrders
+      orders,setOrders,
+      setEnquiries,
+  
   } = useContext(AppContext);
 
   let navigate=useNavigate()
@@ -72,6 +74,16 @@ useEffect(() => {
 
       if (isMounted) {
         setOrders(orderRes?.data?.data);
+      }
+
+       // Step 4: Fetch Enquiries
+      const enquiryRes = await axios.get(
+        `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
+        { withCredentials: true }
+      );
+
+      if (isMounted) {
+        setEnquiries(enquiryRes?.data?.data);
       }
 
     } catch (error) {

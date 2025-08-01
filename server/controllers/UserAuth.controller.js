@@ -291,3 +291,13 @@ export const CurrentUser = async (req, res) => {
 
   res.status(200).json({ success: true, data: GetExistUserData });
 };
+
+// Middleware to get user from auth token
+export const getUserPlanStatus = async (req, res) => {
+  const user = await UserModel.findById(req.user.id);
+  if (!user) return res.status(404).json({ error: "User not found" });
+
+  const isActive = user.planDetails?.isActive && new Date(user.planDetails.expiresAt) > new Date();
+  res.json({ isActive });
+};
+

@@ -21,7 +21,7 @@ export const AppContextProvider = ({ children }) => {
   const [category, setCategory] = useState([]);
   const [items, setItems] = useState([]);
   const [orders, setOrders] = useState([]);
-
+  const [enquiries, setEnquiries] = useState([]);
   //Invoice
 
   let[InvoiceData,setInvoiceData]=useState()
@@ -219,6 +219,7 @@ const removeFromCart = (id) => {
     // orders
     orders,
     setOrders,
+    enquiries, setEnquiries,
     //Template
     SelectedTemplate,
     setSelectedTemplate,
