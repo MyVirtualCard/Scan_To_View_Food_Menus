@@ -883,7 +883,7 @@ const AddShopForm = ({
                       htmlFor="shop"
                       className="text-gray-500 text-0.55xl font-medium"
                     >
-                      Shop Username*
+                         Shop URL <sup className="text-red-500">*</sup>
                     </label>
                     <input
                       type="text"
@@ -1545,7 +1545,7 @@ const AddShopForm = ({
                       htmlFor="shop"
                       className="text-gray-500 text-0.55xl font-medium"
                     >
-                      Shop Username*
+                      Shop URL <sup className="text-red-500">*</sup>
                     </label>
                     <input
                       type="text"

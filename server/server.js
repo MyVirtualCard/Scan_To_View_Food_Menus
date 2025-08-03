@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "path";
+import morgan from 'morgan'
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,28 +16,65 @@ import striptags from "striptags";
 //Initialize app
 let app = express();
 
-//Middleware
-app.use(express.json());
-app.use(cookieParser());
-
 const allowedOrigins = [
   "https://onlineshop4u.in",
+  "http://localhost:5173", // Add your local development frontend URL
   process.env.BACKEND_URL,
-  process.env.FRONTEND_URL, // ✅ Your frontend URL on Rende
+  process.env.FRONTEND_URL,
+  "https://myvirtualcard.in"
 ];
 
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("CORS not allowed for this origin"));
-      }
-    },
-    credentials: true, // only if using cookies or authorization headers
-  })
-);
+// app.use(
+//   cors({
+//     origin: function (origin, callback) {
+//       if (!origin || allowedOrigins.includes(origin)) {
+//         callback(null, true);
+//       } else {
+//         callback(new Error("CORS not allowed for this origin"));
+//       }
+//     },
+//     credentials: true, // only if using cookies or authorization headers
+//   })
+// );
+// Enable CORS first
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
+}));
+
+
+import { domainMiddleware } from "./controllers/CustomDomain.controller.js";
+//Middleware
+app.use(morgan('dev'));
+// 1. Essential middlewares
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+
+// app.use(
+//   cors({
+//     origin: function (origin, callback) {
+//       // Allow requests with no origin (like mobile apps or curl requests)
+//       if (!origin) return callback(null, true);
+      
+//       // Check if the origin is in the allowed list or is a local development origin
+//       if (
+//         allowedOrigins.includes(origin) ||
+//         origin.includes("http://localhost:") || // Allow all localhost ports
+//         origin.includes("http://127.0.0.1:") // Allow all 127.0.0.1 ports
+//       ) {
+//         return callback(null, true);
+//       }
+      
+//       callback(new Error("CORS not allowed for this origin"));
+//     },
+//     credentials: true,
+//     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+//     allowedHeaders: ['Content-Type', 'Authorization']
+//   })
+// );
 
 let PORT = process.env.PORT || 5000;
 
@@ -58,9 +96,6 @@ const isBot = (userAgent) => {
 app.get("/:shopUsername", async (req, res) => {
   const userAgent = req.get("User-Agent") || "";
   const urlAlias = req.params.shopUsername;
-
-  console.log("User-Agent:", userAgent);
-  console.log("Is bot:", isBot(userAgent));
   // If not found, fall back to Bussiness_Vcard_URL_model
   let getSpecificData = await ShopModel.findOne({ shopUsername: urlAlias });
 
@@ -131,6 +166,8 @@ import GetAllRoute from "./routes/GetAllData.route.js";
 import OrderRoute from "./routes/Orders.route.js";
 import EnquiryRoute from "./routes/Enquiry.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
+import CustomDomainRoute from "./routes/CustomDomain.route.js";
+
 
 // 1️⃣ Serve static files first
 app.use(express.static(path.join(__dirname, "..", "client", "dist")));
@@ -143,6 +180,10 @@ app.use("/api/alldata", GetAllRoute);
 app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
+
+//customDomain route
+
+app.use('/api/custom-domain',CustomDomainRoute)
 
 // 3️⃣ Catch-all for React routes (after all specific routes)
 // app.get("*", (req, res) => {

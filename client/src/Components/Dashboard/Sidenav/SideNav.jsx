@@ -122,6 +122,18 @@ const SideNav = () => {
           </div>
           Enquiries
         </NavLink>
+                     <NavLink
+          to={`/admin/Domain`}
+          className={` menu ${
+            location.pathname === "/admin/Domain" ? "activeMenu" : ""
+          }`}
+        >
+          <div className="icon">
+            {/* <MdLocalPrintshop /> */}
+            🌐
+          </div>
+          Domain SetUp
+        </NavLink>
         <div className="menu">
           <div className="icon">
             {/* <BsQrCodeScan /> */}

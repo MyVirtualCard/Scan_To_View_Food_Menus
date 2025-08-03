@@ -674,7 +674,7 @@ cursor: not-allowed;
           align-items: center;
           justify-content: center;
           text-align: center;
-
+    transition: all 0.3s ease-in-out;
           .image {
             height: 70%;
             display: flex;
@@ -686,10 +686,12 @@ cursor: not-allowed;
               height: 50px;
               object-fit: cover;
               object-position: center;
-              border-radius: 0.5rem;
+              border-radius: 0.2rem;
               background-color: transparent;
               background-blend-mode: multiply;
+       transition: all 0.3s ease-in-out;
 
+          
               @media screen and (max-width: 776px) {
                 height: 35px;
                 width: 35px;
@@ -714,12 +716,29 @@ cursor: not-allowed;
             small {
               text-align: center;
               font-weight: 500;
+                  transition: all 0.3s ease-in-out;
             }
 
             @media screen and (max-width: 776px) {
               height: 40%;
             }
           }
+              &:hover{
+
+                img{
+    scale: 1.05;
+
+                transition: all 0.3s ease-in-out;
+                }
+                .title{
+                  small{
+                    text-shadow: 0px 5px 4px rgba(0,0,0,0.4);
+                    scale: 1.05;
+                        transition: all 0.3s ease-in-out;
+                  }
+                }
+            
+              }
           @media screen and (max-width: 776px) {
             height: 100px;
           }

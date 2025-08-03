@@ -37,6 +37,8 @@ import Template12 from "./Components/Dashboard/Menu_Templates/Template12.jsx";
 import Template13 from "./Components/Dashboard/Menu_Templates/Template13.jsx";
 import Inquiry_Template from "./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx";
 import Enquiry from "./Components/Dashboard/Pages/Enquiry.jsx";
+import DomainManagement from "./Components/Dashboard/Pages/DomainManagement.jsx";
+import CustomDomainSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
 const App = () => {
   let navigate = useNavigate();
 
@@ -196,6 +198,14 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Enquiry />
+              </ProtectedRoute>
+            }
+          />
+            <Route
+            path="Domain"
+            element={
+              <ProtectedRoute>
+                <CustomDomainSettings />
               </ProtectedRoute>
             }
           />
