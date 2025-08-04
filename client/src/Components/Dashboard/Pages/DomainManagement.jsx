@@ -288,7 +288,7 @@ const CustomDomainSettings = () => {
             <li>Add your domain above</li>
             <li>
               Create a CNAME record in your DNS settings pointing to 
-              <code className="bg-blue-100 px-1.5 py-0.5 rounded mx-1 font-mono">onlineshop4u.in</code>
+              <code className="bg-blue-100 px-1.5 py-0.5 rounded mx-1 font-mono">{`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${shop[0]?.shopUsername}`}</code>
             </li>
             <li>Click "Verify" in your domain list</li>
             <li>Wait for SSL certificate to be generated (may take a few minutes)</li>

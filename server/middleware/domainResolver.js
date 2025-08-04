@@ -19,7 +19,7 @@
 import CustomDomainModel from "../models/CustomDomain.model.js";
 export default async function (req, res, next) {
   const host = req.hostname;
-  
+     const subdomain = host.split('.')[0];
   try {
     const mapped = await CustomDomainModel.findOne({ customDomain: host });
     if (mapped) {

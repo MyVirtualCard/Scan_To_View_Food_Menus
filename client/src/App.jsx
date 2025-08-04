@@ -39,7 +39,9 @@ import Inquiry_Template from "./Components/Dashboard/Menu_Templates/Inquiry_Temp
 import Enquiry from "./Components/Dashboard/Pages/Enquiry.jsx";
 import DomainManagement from "./Components/Dashboard/Pages/DomainManagement.jsx";
 import CustomDomainSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
+import useNetworkToast from "./NetworkStatusPopup.jsx";
 const App = () => {
+  useNetworkToast();
   let navigate = useNavigate();
 
   let {
@@ -116,6 +118,7 @@ const App = () => {
           },
         }}
       />
+
       <Routes>
         {/* <Route path="/" element={<LandingPage />} /> */}
         <Route path="/verify-email" element={<VerifyEmail />} />
@@ -201,7 +204,7 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-            <Route
+          <Route
             path="Domain"
             element={
               <ProtectedRoute>
