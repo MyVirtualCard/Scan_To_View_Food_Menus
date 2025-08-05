@@ -86,6 +86,10 @@ const AddItemForm = ({
       const toastId = toast.loading("Creating...");
       try {
         const res = await axios.post(`${backendUrl}/api/item`, values, {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true,
         });
         toast.dismiss(toastId);
@@ -234,6 +238,10 @@ const AddItemForm = ({
           `${backendUrl}/api/item/update-singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,
           payload,
           {
+              headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
             withCredentials: true,
           }
         );

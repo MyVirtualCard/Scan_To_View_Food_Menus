@@ -44,7 +44,6 @@ app.use(cors({
 }));
 
 
-import { domainMiddleware } from "./controllers/CustomDomain.controller.js";
 //Middleware
 app.use(morgan('dev'));
 // 1. Essential middlewares
@@ -183,7 +182,7 @@ app.use("/api/menu_template", MenuTemplateRoute);
 
 //customDomain route
 
-app.use('/api/custom-domain',CustomDomainRoute)
+app.use('/api',CustomDomainRoute)
 
 // 3️⃣ Catch-all for React routes (after all specific routes)
 // app.get("*", (req, res) => {

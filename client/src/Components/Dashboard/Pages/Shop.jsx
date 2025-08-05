@@ -50,6 +50,10 @@ const Shop_Content = () => {
     try {
       await axios
         .get(`${backendUrl}/api/shop/${ShopId}`, {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true, // Needed for cookie-based auth
         })
         .then((res) => {
@@ -69,6 +73,10 @@ const Shop_Content = () => {
     const toastId = toast.loading("Deleting...");
     try {
       const res = await axios.delete(`${backendUrl}/api/shop/${DeleteShopId}`, {
+          headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
         withCredentials: true,
       });
       setReload((prev) => !prev); // 🔁 trigger re-fetch

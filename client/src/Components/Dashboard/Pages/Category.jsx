@@ -31,6 +31,10 @@ const Category = () => {
       const res = await axios.delete(
         `${backendUrl}/api/category/${SeletedCategory?.categoryName}/${DeleteCategoryId}`,
         {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true,
         }
       );

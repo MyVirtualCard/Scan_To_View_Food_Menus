@@ -118,6 +118,10 @@ const Template = () => {
     try {
       await axios
         .get(`${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`, {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true,
         })
         .then((res) => {
@@ -194,6 +198,10 @@ const Template = () => {
           `${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`,
           values,
           {
+              headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
             withCredentials: true,
           }
         )
@@ -220,6 +228,10 @@ const Template = () => {
         `${backendUrl}/api/menu_template/update_with_URL/${shop[0].shopUsername}`,
         data,
         {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true,
         }
       )

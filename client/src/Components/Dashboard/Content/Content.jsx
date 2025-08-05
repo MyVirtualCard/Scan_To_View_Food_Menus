@@ -18,7 +18,10 @@ const Content = ({ user }) => {
     const toastId = toast.loading("Logging Out...");
     try {
       await axios.get(backendUrl + "/api/auth/logout", {
-        withCredentials: true, // ✅ so it sends cookie to backend
+         headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true, // ✅ so it sends cookie to backend
       });
       // Optional: clear global auth state and navigate
       setUser(null);

@@ -36,12 +36,19 @@ let Login = () => {
         const response = await axios.post(
           `${backendUrl}/api/auth/login`,
           values,
-          { withCredentials: true } // Important if backend sets httpOnly cookie
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+            withCredentials: true,
+          } // Important if backend sets httpOnly cookie
         );
 
         // If using httpOnly cookie, token is stored automatically by browser
         // If storing manually (not httpOnly), you can do:
         if (response.data.AccessToken) {
+          localStorage.setItem('token', response.data.AccessToken);
           Cookies.set("AccessToken", response.data.AccessToken, {
             expires: 30,
           });
@@ -77,29 +84,32 @@ let Login = () => {
       email: Yup.string().email("Invalid email").required("Email is Required!"),
     }),
     onSubmit: async (values) => {
-
-   
       const toastId = toast.loading("Submitting...");
       try {
         const response = await axios.post(
           `${backendUrl}/api/auth/resend-verify-email`,
           values,
-          { withCredentials: true } // Important if backend sets httpOnly cookie
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+            withCredentials: true,
+          } // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
-           setEmailToggle(false)
+        setEmailToggle(false);
         setTimeout(() => {
           // Navigate to admin panel
           navigate("/email_note");
         }, 1000);
       } catch (error) {
-      
         toast.dismiss(toastId); // ✅ remove loading
         toast.error(error.response.data.messag || error.messsage); // ✅ remove loading
 
         if (error.response.data.message == "User is already verified!") {
-          setEmailToggle(false)
+          setEmailToggle(false);
           setTimeout(() => {
             navigate("/login");
           }, 1000);
@@ -126,10 +136,11 @@ let Login = () => {
       <div className="w-full  flex flex-col align-middle mx-auto items-center p-6 bg-white right_side">
         <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
           <img src={logo} alt="logo" />
-      
         </Link>
 
-        <h1 className="text-3xl font-bold text-center">Back to OnlineShop4U!</h1>
+        <h1 className="text-3xl font-bold text-center">
+          Back to OnlineShop4U!
+        </h1>
         {/* <p className="text-sm text-gray-500 mt-2 text-center">
           Seamless Dining, One Tap Away🚀
           <br />
@@ -165,7 +176,6 @@ let Login = () => {
                 id="email"
                 onChange={formik.handleChange}
                 value={formik.values.email}
-              
               />
               {formik.errors.email && (
                 <small className="text-red-500">{formik.errors.email}</small>
@@ -190,18 +200,17 @@ let Login = () => {
                 <small className="text-red-500">{formik.errors.password}</small>
               )}
               <div className="show_pass" onClick={() => handleShow()}>
-                {!show ? (
-                  <FaRegEyeSlash />
-                ) : (
-                  <FaRegEye />
-                )}
+                {!show ? <FaRegEyeSlash /> : <FaRegEye />}
               </div>
               <div className="icon">
                 <MdOutlinePassword />
               </div>
             </div>
             {/* Submit Button */}
-            <button className="w-full  text-white mt-6 py-2 rounded-md  transition" type="submit">
+            <button
+              className="w-full  text-white mt-6 py-2 rounded-md  transition"
+              type="submit"
+            >
               Sign In <MdLogin className="icon" />
             </button>
           </form>
@@ -232,7 +241,10 @@ let Login = () => {
               </div>
             </div>
             {/* Submit Button */}
-            <button className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition" type="submit">
+            <button
+              className="w-full bg-green-600 text-white mt-6 py-2 rounded-md hover:bg-green-700 transition"
+              type="submit"
+            >
               Send Verify Email <SiMinutemailer className="icon" />
             </button>
           </form>

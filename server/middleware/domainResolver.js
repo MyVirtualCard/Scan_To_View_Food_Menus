@@ -1,33 +1,31 @@
-// import CustomDomainModel from "../models/CustomDomain.model.js";
+// middleware/domainMiddleware.js
 
-// export const domainResolver = async (req, res, next) => {
-//   const host = req.headers.host?.split(':')[0]; // remove port if any
-
-//   const customDomain = await CustomDomainModel.findOne({ customDomain: `http://${host}` });
+import CustomDomainModel from '../models/CustomDomain.model.js';
+export const resolveDomain = async (req, res, next) => {
+  const host = req.headers.host;
   
-//   if (customDomain?.status !== 'active') {
-//     return res.status(404).json({ error: 'Domain not active' });
-//   }
-
-//   req.shopId = customDomain.shopId;
-//   req.shopUsername = customDomain.shopUsername;
-
-//   next();
-// };
-
-
-import CustomDomainModel from "../models/CustomDomain.model.js";
-export default async function (req, res, next) {
-  const host = req.hostname;
-     const subdomain = host.split('.')[0];
   try {
-    const mapped = await CustomDomainModel.findOne({ customDomain: host });
-    if (mapped) {
-      req.shopUsername = mapped.shopUsername;
+    // Skip if it's the main domain
+    if (host === 'onlineshop4u.in' || host === 'www.onlineshop4u.in') {
+      return next();
     }
+
+    // Find active domain mapping
+    const domainMapping = await CustomDomainModel.findOne({
+      customDomain: host,
+      status: 'active',
+      sslStatus: 'active'
+    }).populate('shopId');
+
+    if (domainMapping) {
+      req.shop = domainMapping.shopId;
+      req.shopUsername = domainMapping.shopUsername;
+      req.isCustomDomain = !host.endsWith('onlineshop4u.in');
+    }
+
     next();
   } catch (err) {
-    console.error("Domain check error", err);
+    console.error('Domain resolution error:', err);
     next();
   }
-}
+};

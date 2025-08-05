@@ -36,6 +36,10 @@ useEffect(() => {
     try {
       // Step 1: Fetch Shop
       const shopResponse = await axios.get(`${backendUrl}/api/shop`, {
+          headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
         withCredentials: true,
       });
       const shopData = shopResponse?.data?.data[0];
@@ -49,7 +53,10 @@ useEffect(() => {
       // Step 2: Fetch Categories
       const categoryRes = await axios.get(
         `${backendUrl}/api/category/${shopData.shopUsername}`,
-        { withCredentials: true }
+        {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true }
       );
 
       if (isMounted) {
@@ -59,7 +66,10 @@ useEffect(() => {
       // Step 3: Fetch Items
       const itemRes = await axios.get(
         `${backendUrl}/api/item/${shopData.shopUsername}`,
-        { withCredentials: true }
+        {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true }
       );
 
       if (isMounted) {
@@ -69,7 +79,10 @@ useEffect(() => {
       // Step 4: Fetch Orders
       const orderRes = await axios.get(
         `${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`,
-        { withCredentials: true }
+        {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true }
       );
 
       if (isMounted) {
@@ -79,7 +92,10 @@ useEffect(() => {
        // Step 4: Fetch Enquiries
       const enquiryRes = await axios.get(
         `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
-        { withCredentials: true }
+        {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true }
       );
 
       if (isMounted) {

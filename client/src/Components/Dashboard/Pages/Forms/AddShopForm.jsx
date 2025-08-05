@@ -37,6 +37,10 @@ const AddShopForm = ({
     try {
       await axios
         .get(`${backendUrl}/api/shop/${SingleShopId}`, {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true,
         })
         .then((res) => {
@@ -234,7 +238,10 @@ const AddShopForm = ({
         const response = await axios.post(
           `${backendUrl}/api/shop`,
           values,
-          { withCredentials: true } // Important if backend sets httpOnly cookie
+          {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true } // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
@@ -403,7 +410,10 @@ const AddShopForm = ({
         const response = await axios.put(
           `${backendUrl}/api/shop/${data?.shopName}/${data._id}`,
           values,
-          { withCredentials: true } // Important if backend sets httpOnly cookie
+          {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true } // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);

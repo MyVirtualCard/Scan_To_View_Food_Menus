@@ -1,298 +1,849 @@
-// components/CustomDomainSettings.js
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useContext } from 'react';
-import { AppContext } from '../../../../Context/Global_Context';
-import { FiExternalLink, FiTrash2, FiRefreshCw, FiCheckCircle, FiAlertCircle, FiClock } from 'react-icons/fi';
+// // components/CustomDomainSettings.js
+// import React, { useState, useEffect } from 'react';
+// import axios from 'axios';
+// import { useContext } from 'react';
+// import { AppContext } from '../../../../Context/Global_Context';
+// import { FiExternalLink, FiTrash2, FiRefreshCw, FiCheckCircle, FiAlertCircle, FiClock } from 'react-icons/fi';
 
+// const CustomDomainSettings = () => {
+//   const { shop, backendUrl } = useContext(AppContext);
+//   const [domain, setDomain] = useState('');
+//   const [customDomains, setCustomDomains] = useState([]);
+//   const [loading, setLoading] = useState({
+//     add: false,
+//     verify: null,
+//     delete: null
+//   });
+//   const [error, setError] = useState('');
+//   const [success, setSuccess] = useState('');
+
+//  const fetchCustomDomains = async () => {
+//   try {
+//     const res = await axios.get(`${backendUrl}/api/custom-domain/${shop[0]?._id}`);
+//     if (res.data) {
+//       setCustomDomains(res.data);
+//     } else {
+//       setCustomDomains([]); // Set empty array if no data
+//       setError('No domains found for this shop');
+//       setTimeout(() => setError(''), 5000);
+//     }
+//   } catch (err) {
+//     console.error('Fetch domains error:', err);
+//     setError(err.response?.data?.message || 'Failed to fetch domains');
+//     setTimeout(() => setError(''), 5000);
+//   }
+// };
+//   useEffect(() => {
+//     fetchCustomDomains();
+//   }, [shop[0]?._id]);
+//   const addDomain = async (e) => {
+//     e.preventDefault();
+//     if (!domain) return;
+
+//     setLoading({ ...loading, add: true });
+//     setError('');
+//     setSuccess('');
+
+//     try {
+//       const data = {
+//         shopId: shop[0]?._id,
+//         shopUsername: shop[0]?.shopUsername,
+//         customDomain: domain
+//       };
+
+//       const res = await axios.post(`${backendUrl}/api/custom-domain`, data);
+//       setCustomDomains([...customDomains, res.data]);
+//       setDomain('');
+//       setSuccess('Domain added successfully!');
+//       setTimeout(() => setSuccess(''), 5000);
+//     } catch (err) {
+//       setError(err.response?.data?.message || 'Failed to add domain');
+//       setTimeout(() => setError(''), 5000);
+//     } finally {
+//       setLoading({ ...loading, add: false });
+//     }
+//   };
+
+//   const verifyDomain = async (domainId) => {
+//     try {
+//       setLoading({ ...loading, verify: domainId });
+//       setError('');
+
+//       await axios.post(`${backendUrl}/api/custom-domain/${domainId}/verify`);
+//       await fetchCustomDomains();
+
+//       setSuccess('DNS verification initiated! This may take a few minutes.');
+//       setTimeout(() => setSuccess(''), 5000);
+//     } catch (err) {
+//       setError(err.response?.data?.error || 'Verification failed');
+//       setTimeout(() => setError(''), 5000);
+//     } finally {
+//       setLoading({ ...loading, verify: null });
+//     }
+//   };
+
+//   const deleteDomain = async (domainId) => {
+//     try {
+//       setLoading({ ...loading, delete: domainId });
+//       setError('');
+
+//       await axios.delete(`${backendUrl}/api/custom-domain/${domainId}`);
+//       setCustomDomains(customDomains.filter(d => d._id !== domainId));
+
+//       setSuccess('Domain removed successfully!');
+//       setTimeout(() => setSuccess(''), 5000);
+//     } catch (err) {
+//       setError(err.response?.data?.error || 'Failed to delete domain');
+//       setTimeout(() => setError(''), 5000);
+//     } finally {
+//       setLoading({ ...loading, delete: null });
+//     }
+//   };
+
+//   const getStatusIcon = (status) => {
+//     switch (status) {
+//       case 'active':
+//         return <FiCheckCircle className="text-green-500" />;
+//       case 'failed':
+//         return <FiAlertCircle className="text-red-500" />;
+//       default:
+//         return <FiClock className="text-yellow-500" />;
+//     }
+//   };
+
+//   const openDomainLink = (domain) => {
+//     window.open(`https://${domain}`, '_blank');
+//   };
+
+//   return (
+//     <div className="max-w-4xl mx-auto p-4 sm:p-6">
+//       <div className="bg-white rounded-lg shadow-md overflow-hidden">
+//         {/* Header */}
+//         <div className="px-6 py-4 border-b border-gray-200">
+//           <h2 className="text-xl font-semibold text-gray-800">Custom Domain Setup</h2>
+//           <p className="text-sm text-gray-600 mt-1">
+//             Connect your own domain to your shop: <span className="font-medium">{shop[0]?.shopUsername}</span>
+//           </p>
+//         </div>
+
+//         {/* Add Domain Form */}
+//         <div className="px-6 py-4 border-b border-gray-200">
+//           <form onSubmit={addDomain} className="space-y-4">
+//             <div>
+//               <label htmlFor="domain" className="block text-sm font-medium text-gray-700 mb-1">
+//                 Add your custom domain
+//               </label>
+//               <div className="flex gap-2">
+//                 <input
+//                   type="text"
+//                   id="domain"
+//                   value={domain}
+//                   onChange={(e) => setDomain(e.target.value)}
+//                   placeholder="example.com"
+//                   className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+//                   required
+//                 />
+//                 <button
+//                   type="submit"
+//                   disabled={loading.add}
+//                   className={`px-4 py-2 rounded-md text-white ${loading.add ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'} transition-colors flex items-center`}
+//                 >
+//                   {loading.add ? (
+//                     <>
+//                       <FiRefreshCw className="animate-spin mr-2" />
+//                       Adding...
+//                     </>
+//                   ) : (
+//                     'Add Domain'
+//                   )}
+//                 </button>
+//               </div>
+//             </div>
+//           </form>
+//         </div>
+
+//         {/* Status Messages */}
+//         <div className="px-6 py-2">
+//           {error && (
+//             <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+//               <div className="flex items-center">
+//                 <FiAlertCircle className="text-red-500 mr-2" />
+//                 <p className="text-sm text-red-700">{error}</p>
+//               </div>
+//             </div>
+//           )}
+//           {success && (
+//             <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-4">
+//               <div className="flex items-center">
+//                 <FiCheckCircle className="text-green-500 mr-2" />
+//                 <p className="text-sm text-green-700">{success}</p>
+//               </div>
+//             </div>
+//           )}
+//         </div>
+
+//         {/* Domain List */}
+//         <div className="px-6 py-4">
+//           <h3 className="text-lg font-medium text-gray-800 mb-4">Your Domains</h3>
+
+//           {customDomains.length > 0 ? (
+//             <div className="overflow-hidden border border-gray-200 rounded-lg">
+//               <table className="min-w-full divide-y divide-gray-200">
+//                 <thead className="bg-gray-50">
+//                   <tr>
+//                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+//                       Domain
+//                     </th>
+//                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+//                       Status
+//                     </th>
+//                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+//                       SSL
+//                     </th>
+//                     <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+//                       Actions
+//                     </th>
+//                   </tr>
+//                 </thead>
+//                 <tbody className="bg-white divide-y divide-gray-200">
+//                   {customDomains.map((d) => (
+//                     <tr key={d._id}>
+//                       <td className="px-6 py-4 whitespace-nowrap">
+//                         <div className="flex items-center">
+//                           <span className="text-sm font-medium text-gray-900">{d.customDomain}</span>
+//                           <button
+//                             onClick={() => openDomainLink(d.customDomain)}
+//                             className="ml-2 text-gray-400 hover:text-blue-500"
+//                             title="Visit domain"
+//                           >
+//                             <FiExternalLink size={14} />
+//                           </button>
+//                         </div>
+//                       </td>
+//                       <td className="px-6 py-4 whitespace-nowrap">
+//                         <div className="flex items-center">
+//                           {getStatusIcon(d.status)}
+//                           <span className="ml-2 text-sm text-gray-500 capitalize">{d.status}</span>
+//                         </div>
+//                       </td>
+//                       <td className="px-6 py-4 whitespace-nowrap">
+//                         <div className="flex items-center">
+//                           {getStatusIcon(d.sslStatus)}
+//                           <span className="ml-2 text-sm text-gray-500 capitalize">{d.sslStatus}</span>
+//                         </div>
+//                       </td>
+//                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+//                         <div className="flex justify-end space-x-2">
+//                           {d.status === 'pending' && (
+//                             <button
+//                               onClick={() => verifyDomain(d._id)}
+//                               disabled={loading.verify === d._id}
+//                               className="text-blue-600 hover:text-blue-900 flex items-center"
+//                             >
+//                               {loading.verify === d._id ? (
+//                                 <FiRefreshCw className="animate-spin mr-1" />
+//                               ) : (
+//                                 <FiCheckCircle className="mr-1" />
+//                               )}
+//                               Verify
+//                             </button>
+//                           )}
+//                           <button
+//                             onClick={() => deleteDomain(d._id)}
+//                             disabled={loading.delete === d._id}
+//                             className="text-red-600 hover:text-red-900 flex items-center"
+//                           >
+//                             {loading.delete === d._id ? (
+//                               <FiRefreshCw className="animate-spin mr-1" />
+//                             ) : (
+//                               <FiTrash2 className="mr-1" />
+//                             )}
+//                             Remove
+//                           </button>
+//                         </div>
+//                       </td>
+//                     </tr>
+//                   ))}
+//                 </tbody>
+//               </table>
+//             </div>
+//           ) : (
+//             <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 text-center">
+//               <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+//                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+//               </svg>
+//               <h3 className="mt-2 text-sm font-medium text-gray-900">No domains added</h3>
+//               <p className="mt-1 text-sm text-gray-500">Add your first domain to get started.</p>
+//             </div>
+//           )}
+//         </div>
+
+//         {/* Setup Instructions */}
+//         <div className="bg-blue-50 px-6 py-4 border-t border-gray-200">
+//           <h4 className="text-sm font-medium text-blue-800 mb-2">Setup Instructions</h4>
+//           <ol className="list-decimal pl-5 space-y-1 text-sm text-blue-700">
+//             <li>Add your domain above</li>
+//             <li>
+//               Create a CNAME record in your DNS settings pointing to
+//               <code className="bg-blue-100 px-1.5 py-0.5 rounded mx-1 font-mono">{`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${shop[0]?.shopUsername}`}</code>
+//             </li>
+//             <li>Click "Verify" in your domain list</li>
+//             <li>Wait for SSL certificate to be generated (may take a few minutes)</li>
+//           </ol>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default CustomDomainSettings;
+
+import React, { useState, useEffect, useContext } from "react";
+import axios from "axios";
+import { AppContext } from "../../../../Context/Global_Context";
+import {
+  FiExternalLink,
+  FiTrash2,
+  FiRefreshCw,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiClock,
+  FiPlus,
+  FiInfo,
+} from "react-icons/fi";
+import { toast } from "react-hot-toast";
 const CustomDomainSettings = () => {
   const { shop, backendUrl } = useContext(AppContext);
-  const [domain, setDomain] = useState('');
+  const [domain, setDomain] = useState("");
   const [customDomains, setCustomDomains] = useState([]);
   const [loading, setLoading] = useState({
     add: false,
     verify: null,
-    delete: null
+    delete: null,
+    refresh: false,
   });
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [dnsInstructions, setDnsInstructions] = useState(null);
+  const [activeTab, setActiveTab] = useState("domains");
 
-
-
-
- const fetchCustomDomains = async () => {
-  try {
-    const res = await axios.get(`${backendUrl}/api/custom-domain/${shop[0]?._id}`);
-    if (res.data) {
-      setCustomDomains(res.data);
-    } else {
-      setCustomDomains([]); // Set empty array if no data
-      setError('No domains found for this shop');
-      setTimeout(() => setError(''), 5000);
+  // Fetch domains with error handling
+  const fetchCustomDomains = async () => {
+    setLoading((prev) => ({ ...prev, refresh: true }));
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/shops/${shop[0]?._id}/domains`,
+        {
+          withCredentials: true, // Needed for cookie-based auth
+        }
+      );
+      console.log(res)
+      setCustomDomains(res.data.data || []);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to fetch domains");
+    } finally {
+      setLoading((prev) => ({ ...prev, refresh: false }));
     }
-  } catch (err) {
-    console.error('Fetch domains error:', err);
-    setError(err.response?.data?.message || 'Failed to fetch domains');
-    setTimeout(() => setError(''), 5000);
-  }
-};
+  };
   useEffect(() => {
-    fetchCustomDomains();
+    if (shop[0]?._id) {
+      fetchCustomDomains();
+    }
   }, [shop[0]?._id]);
+
+  // Add new domain
   const addDomain = async (e) => {
     e.preventDefault();
     if (!domain) return;
-    
+
     setLoading({ ...loading, add: true });
-    setError('');
-    setSuccess('');
-    
+
     try {
-      const data = {
-        shopId: shop[0]?._id,
-        shopUsername: shop[0]?.shopUsername,
-        customDomain: domain
-      };
-      
-      const res = await axios.post(`${backendUrl}/api/custom-domain`, data);
-      setCustomDomains([...customDomains, res.data]);
-      setDomain('');
-      setSuccess('Domain added successfully!');
-      setTimeout(() => setSuccess(''), 5000);
+      const res = await axios.post(
+        `${backendUrl}/api/shops/${shop[0]?._id}/domains`,
+        {
+          customDomain: domain,
+          shopUsername: shop[0].shopUsername,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+          withCredentials: true, // Needed for cookie-based auth
+        }
+      );
+
+      console.log(res.data.data);
+
+      setCustomDomains(res.data.data);
+      setDomain("");
+      toast.success("Domain added successfully!");
+
+      // Show DNS instructions for custom domains (not subdomains)
+      if (!domain.endsWith("onlineshop4u.in")) {
+        setDnsInstructions({
+          domain: domain,
+          records: res.data.dnsRecords || [
+            { type: "CNAME", name: domain, value: "onlineshop4u.in" },
+            {
+              type: "TXT",
+              name: `_acme-challenge.${domain}`,
+              value: res.data.verificationData?.token || "verification_token",
+            },
+          ],
+        });
+        setActiveTab("instructions");
+      }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to add domain');
-      setTimeout(() => setError(''), 5000);
+      toast.error(err.response?.data?.message || "Failed to add domain");
+      console.log(err);
     } finally {
       setLoading({ ...loading, add: false });
     }
   };
 
+  // Verify domain DNS records
   const verifyDomain = async (domainId) => {
+    console.log(domainId)
+    setLoading({ ...loading, verify: domainId });
+
     try {
-      setLoading({ ...loading, verify: domainId });
-      setError('');
-      
-      await axios.post(`${backendUrl}/api/custom-domain/${domainId}/verify`);
+      await axios.post(`${backendUrl}/api/domains/${domainId}/verify`, {},
+    {
+        withCredentials: true,  // 🔥 Must send cookies!
+      }
+    );
       await fetchCustomDomains();
-      
-      setSuccess('DNS verification initiated! This may take a few minutes.');
-      setTimeout(() => setSuccess(''), 5000);
+      toast.success("Verification initiated! This may take a few minutes.");
     } catch (err) {
-      setError(err.response?.data?.error || 'Verification failed');
-      setTimeout(() => setError(''), 5000);
+      toast.error(err.response?.data?.error || "Verification failed");
+      console.log(err)
+      console.log(err);
     } finally {
       setLoading({ ...loading, verify: null });
     }
   };
 
+  // Delete domain
   const deleteDomain = async (domainId) => {
+    if (!window.confirm("Are you sure you want to delete this domain?")) return;
+
+    setLoading({ ...loading, delete: domainId });
+
     try {
-      setLoading({ ...loading, delete: domainId });
-      setError('');
-      
-      await axios.delete(`${backendUrl}/api/custom-domain/${domainId}`);
-      setCustomDomains(customDomains.filter(d => d._id !== domainId));
-      
-      setSuccess('Domain removed successfully!');
-      setTimeout(() => setSuccess(''), 5000);
+      await axios.delete(`${backendUrl}/api/domains/${domainId}`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+        withCredentials: true, // Needed for cookie-based auth
+      });
+      setCustomDomains(customDomains.filter((d) => d._id !== domainId));
+      toast.success("Domain removed successfully!");
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to delete domain');
-      setTimeout(() => setError(''), 5000);
+      toast.error(err.response?.data?.error || "Failed to delete domain");
     } finally {
       setLoading({ ...loading, delete: null });
     }
   };
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'active':
-        return <FiCheckCircle className="text-green-500" />;
-      case 'failed':
-        return <FiAlertCircle className="text-red-500" />;
-      default:
-        return <FiClock className="text-yellow-500" />;
+  // Set primary domain
+  const setPrimaryDomain = async (domainId) => {
+    try {
+      await axios.put(`${backendUrl}/api/domains/${domainId}/primary`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+        withCredentials: true, // Needed for cookie-based auth
+      });
+      await fetchCustomDomains();
+      toast.success("Primary domain updated successfully!");
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Failed to set primary domain");
     }
   };
 
+  // Status icon component
+  const StatusIcon = ({ status, text }) => {
+    const getIcon = () => {
+      switch (status) {
+        case "active":
+          return <FiCheckCircle className="text-green-500" />;
+        case "failed":
+          return <FiAlertCircle className="text-red-500" />;
+        default:
+          return <FiClock className="text-yellow-500" />;
+      }
+    };
+
+    return (
+      <div className="flex items-center">
+        {getIcon()}
+        <span className="ml-2 text-sm capitalize">{text || status}</span>
+      </div>
+    );
+  };
+
+  // Open domain in new tab
   const openDomainLink = (domain) => {
-    window.open(`https://${domain}`, '_blank');
+    window.open(`https://${domain}`, "_blank");
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6">
+    <div className="max-w-6xl mx-auto p-4 sm:p-6">
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-800">Custom Domain Setup</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            Connect your own domain to your shop: <span className="font-medium">{shop[0]?.shopUsername}</span>
-          </p>
-        </div>
-
-        {/* Add Domain Form */}
-        <div className="px-6 py-4 border-b border-gray-200">
-          <form onSubmit={addDomain} className="space-y-4">
+        <div className="px-6 py-5 border-b border-gray-200">
+          <div className="flex items-center justify-between">
             <div>
-              <label htmlFor="domain" className="block text-sm font-medium text-gray-700 mb-1">
-                Add your custom domain
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  id="domain"
-                  value={domain}
-                  onChange={(e) => setDomain(e.target.value)}
-                  placeholder="example.com"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  required
-                />
-                <button
-                  type="submit"
-                  disabled={loading.add}
-                  className={`px-4 py-2 rounded-md text-white ${loading.add ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'} transition-colors flex items-center`}
-                >
-                  {loading.add ? (
-                    <>
-                      <FiRefreshCw className="animate-spin mr-2" />
-                      Adding...
-                    </>
-                  ) : (
-                    'Add Domain'
-                  )}
-                </button>
-              </div>
+              <h2 className="text-2xl font-semibold text-gray-800">
+                Custom Domains
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Manage domains for your shop:{" "}
+                <span className="font-medium">{shop[0]?.shopUsername}</span>
+              </p>
             </div>
-          </form>
+            <button
+              onClick={fetchCustomDomains}
+              disabled={loading.refresh}
+              className="flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              <FiRefreshCw
+                className={`mr-2 ${loading.refresh ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </button>
+          </div>
         </div>
 
-        {/* Status Messages */}
-        <div className="px-6 py-2">
-          {error && (
-            <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
-              <div className="flex items-center">
-                <FiAlertCircle className="text-red-500 mr-2" />
-                <p className="text-sm text-red-700">{error}</p>
-              </div>
-            </div>
-          )}
-          {success && (
-            <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-4">
-              <div className="flex items-center">
-                <FiCheckCircle className="text-green-500 mr-2" />
-                <p className="text-sm text-green-700">{success}</p>
-              </div>
-            </div>
-          )}
+        {/* Tabs */}
+        <div className="border-b border-gray-200">
+          <nav className="flex -mb-px">
+            <button
+              onClick={() => setActiveTab("domains")}
+              className={`py-4 px-6 text-center border-b-2 font-medium text-sm ${
+                activeTab === "domains"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              }`}
+            >
+              Your Domains
+            </button>
+            <button
+              onClick={() => setActiveTab("add")}
+              className={`py-4 px-6 text-center border-b-2 font-medium text-sm ${
+                activeTab === "add"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              }`}
+            >
+              Add Domain
+            </button>
+            {dnsInstructions && (
+              <button
+                onClick={() => setActiveTab("instructions")}
+                className={`py-4 px-6 text-center border-b-2 font-medium text-sm ${
+                  activeTab === "instructions"
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                }`}
+              >
+                Setup Instructions
+              </button>
+            )}
+          </nav>
         </div>
 
-        {/* Domain List */}
-        <div className="px-6 py-4">
-          <h3 className="text-lg font-medium text-gray-800 mb-4">Your Domains</h3>
-          
-          {customDomains.length > 0 ? (
-            <div className="overflow-hidden border border-gray-200 rounded-lg">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Domain
-                    </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      SSL
-                    </th>
-                    <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {customDomains.map((d) => (
-                    <tr key={d._id}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <span className="text-sm font-medium text-gray-900">{d.customDomain}</span>
-                          <button 
-                            onClick={() => openDomainLink(d.customDomain)}
-                            className="ml-2 text-gray-400 hover:text-blue-500"
-                            title="Visit domain"
-                          >
-                            <FiExternalLink size={14} />
-                          </button>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          {getStatusIcon(d.status)}
-                          <span className="ml-2 text-sm text-gray-500 capitalize">{d.status}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          {getStatusIcon(d.sslStatus)}
-                          <span className="ml-2 text-sm text-gray-500 capitalize">{d.sslStatus}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex justify-end space-x-2">
-                          {d.status === 'pending' && (
-                            <button
-                              onClick={() => verifyDomain(d._id)}
-                              disabled={loading.verify === d._id}
-                              className="text-blue-600 hover:text-blue-900 flex items-center"
-                            >
-                              {loading.verify === d._id ? (
-                                <FiRefreshCw className="animate-spin mr-1" />
-                              ) : (
-                                <FiCheckCircle className="mr-1" />
+        {/* Tab Content */}
+        <div className="p-6">
+          {/* Domains Tab */}
+          {activeTab === "domains" && (
+            <div className="space-y-6">
+              {customDomains.length > 0 ? (
+                <div className="overflow-hidden border border-gray-200 rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Domain
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Status
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          SSL
+                        </th>
+                        {/* <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Primary
+                        </th> */}
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {customDomains.map((d) => (
+                        <tr key={d._id}>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <span className="text-sm font-medium text-gray-900">
+                                {d.customDomain}
+                              </span>
+                              <button
+                                onClick={() => openDomainLink(d.customDomain)}
+                                className="ml-2 text-gray-400 hover:text-blue-500"
+                                title="Visit domain"
+                              >
+                                <FiExternalLink size={14} />
+                              </button>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <StatusIcon status={d.status} />
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <StatusIcon status={d.sslStatus} />
+                          </td>
+                        
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                            <div className="flex justify-center space-x-3">
+                              {d.status === "pending" && (
+                                <button
+                                  onClick={() => verifyDomain(d.shopId)}
+                                  disabled={loading.verify === d.shopId}
+                                  className="text-blue-600 hover:text-blue-900 flex items-center"
+                                >
+                                  {loading.verify === d.shopId ? (
+                                    <FiRefreshCw className="animate-spin mr-1" />
+                                  ) : (
+                                    <FiCheckCircle className="mr-1" />
+                                  )}
+                                  Verify
+                                </button>
                               )}
-                              Verify
-                            </button>
-                          )}
-                          <button
-                            onClick={() => deleteDomain(d._id)}
-                            disabled={loading.delete === d._id}
-                            className="text-red-600 hover:text-red-900 flex items-center"
-                          >
-                            {loading.delete === d._id ? (
-                              <FiRefreshCw className="animate-spin mr-1" />
-                            ) : (
-                              <FiTrash2 className="mr-1" />
-                            )}
-                            Remove
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 text-center">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-              </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No domains added</h3>
-              <p className="mt-1 text-sm text-gray-500">Add your first domain to get started.</p>
+                              {!d.isPrimary && (
+                                <button
+                                  onClick={() => deleteDomain(d._id)}
+                                  disabled={loading.delete === d._id}
+                                  className="text-red-600 hover:text-red-900 flex items-center"
+                                >
+                                  {loading.delete === d._id ? (
+                                    <FiRefreshCw className="animate-spin mr-1" />
+                                  ) : (
+                                    <FiTrash2 className="mr-1" />
+                                  )}
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <FiInfo className="mx-auto h-12 w-12 text-gray-400" />
+                  <h3 className="mt-2 text-lg font-medium text-gray-900">
+                    No domains added yet
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Get started by adding your first domain.
+                  </p>
+                  <div className="mt-6">
+                    <button
+                      onClick={() => setActiveTab("add")}
+                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    >
+                      <FiPlus className="-ml-1 mr-2 h-5 w-5" />
+                      Add Domain
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
-        </div>
 
-        {/* Setup Instructions */}
-        <div className="bg-blue-50 px-6 py-4 border-t border-gray-200">
-          <h4 className="text-sm font-medium text-blue-800 mb-2">Setup Instructions</h4>
-          <ol className="list-decimal pl-5 space-y-1 text-sm text-blue-700">
-            <li>Add your domain above</li>
-            <li>
-              Create a CNAME record in your DNS settings pointing to 
-              <code className="bg-blue-100 px-1.5 py-0.5 rounded mx-1 font-mono">{`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${shop[0]?.shopUsername}`}</code>
-            </li>
-            <li>Click "Verify" in your domain list</li>
-            <li>Wait for SSL certificate to be generated (may take a few minutes)</li>
-          </ol>
+          {/* Add Domain Tab */}
+          {activeTab === "add" && (
+            <div className="max-w-md mx-auto">
+              <div className="bg-white py-6 px-4 sm:p-6">
+                <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  Add Custom Domain
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  Connect your own domain to your shop.
+                </p>
+
+                <form onSubmit={addDomain} className="mt-6 space-y-6">
+                  <div>
+                    <label
+                      htmlFor="domain"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Domain Name
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        id="domain"
+                        value={domain}
+                        onChange={(e) =>
+                          setDomain(e.target.value.toLowerCase())
+                        }
+                        placeholder="example.com"
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        required
+                      />
+                    </div>
+                    <p className="mt-2 text-sm text-gray-500">
+                      Enter your full domain (e.g., shop.yourdomain.com)
+                    </p>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={loading.add}
+                      className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    >
+                      {loading.add ? (
+                        <>
+                          <FiRefreshCw className="animate-spin mr-2" />
+                          Adding...
+                        </>
+                      ) : (
+                        <>
+                          <FiPlus className="-ml-1 mr-2 h-5 w-5" />
+                          Add Domain
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* DNS Instructions Tab */}
+          {activeTab === "instructions" && dnsInstructions && (
+            <div className="max-w-3xl mx-auto">
+              <div className="bg-white py-6 px-4 sm:p-6">
+                <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  DNS Setup Instructions for {dnsInstructions.domain}
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  Follow these steps to verify your domain ownership and enable
+                  HTTPS.
+                </p>
+
+                <div className="mt-6 bg-blue-50 p-4 rounded-md">
+                  <h4 className="text-sm font-medium text-blue-800 mb-3">
+                    Required DNS Records
+                  </h4>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-blue-200">
+                      <thead className="bg-blue-100">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-blue-800 uppercase tracking-wider"
+                          >
+                            Type
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-blue-800 uppercase tracking-wider"
+                          >
+                            Name/Host
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-blue-800 uppercase tracking-wider"
+                          >
+                            Value/Content
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-blue-50 divide-y divide-blue-200">
+                        {dnsInstructions.records.map((record, idx) => (
+                          <tr key={idx}>
+                            <td className="px-4 py-2 whitespace-nowrap text-sm font-mono text-blue-900">
+                              {record.type}
+                            </td>
+                            <td className="px-4 py-2 whitespace-nowrap text-sm font-mono text-blue-900">
+                              {record.name || "@"}
+                            </td>
+                            <td className="px-4 py-2 text-sm font-mono text-blue-900 break-all">
+                              {record.value}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="mt-8 space-y-4">
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900">
+                      Step 1: Add DNS Records
+                    </h4>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Log in to your domain registrar or DNS hosting provider
+                      and add the records shown above.
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900">
+                      Step 2: Verify Domain
+                    </h4>
+                    <p className="mt-1 text-sm text-gray-500">
+                      After adding the DNS records, return to the "Your Domains"
+                      tab and click "Verify".
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900">
+                      Step 3: Wait for SSL
+                    </h4>
+                    <p className="mt-1 text-sm text-gray-500">
+                      SSL certificates are automatically provisioned after
+                      verification (may take a few minutes).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex justify-end">
+                  <button
+                    onClick={() => setActiveTab("domains")}
+                    className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  >
+                    Back to Domains
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,20 +1,35 @@
-// routes/customDomainRoutes.js
-import express from 'express'
+import express from 'express';
+import {
+  getDomains,
+  addCustomDomain,
+  verifyDomain,
+  setPrimaryDomain,
+  deleteDomain,
+  checkDomainAvailability
+} from '../controllers/CustomDomain.controller.js';
+import { protect, shopOwner, domainOwner, domainShopOwner, customDomainOwner } from '../middleware/authMiddleware.js';
+import { ValidateToken } from '../middleware/ValidateTokenHandler.js';
 const router = express.Router();
 
+// Public endpoint (if truly needed)
+router.get('/domains/check', checkDomainAvailability);
 
+// Apply protection to all following routes
+router.use(protect);
 
-import { addDomain,verifyDomain,getDomains,deleteDomain } from '../controllers/CustomDomain.controller.js';
-// Add custom domain
-router.post('/', addDomain);
+// Shop domains - must be shop owner
+router.route('/shops/:shopId/domains')
+  .get(shopOwner, getDomains)          // GET /shops/:shopId/domains
+  .post(shopOwner, addCustomDomain);   // POST /shops/:shopId/domains
 
-// Verify DNS configuration
-router.post('/:id/verify', verifyDomain);
+// Domain operations - must own both shop and domain
+router.route('/domains/:shopId/verify')
+  .post(domainShopOwner, customDomainOwner, verifyDomain);  // POST /domains/:domainId/verify
 
-// Get domains for shop
-router.get('/:id', getDomains);
+router.route('/domains/:domainId/primary')
+  .put(shopOwner, domainOwner, setPrimaryDomain); // PUT /domains/:domainId/primary
 
-// Delete domain
-router.delete('/:id', deleteDomain);
+router.route('/domains/:domainId')
+  .delete(shopOwner, domainOwner, deleteDomain);  // DELETE /domains/:domainId
 
 export default router;

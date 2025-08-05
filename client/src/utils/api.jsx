@@ -13,6 +13,10 @@ if (hostname === "localhost") {
 
 const api = axios.create({
   baseURL: backendURL,
+    headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
   withCredentials: true, // only if your backend uses cookies (e.g. JWT)
 });
 

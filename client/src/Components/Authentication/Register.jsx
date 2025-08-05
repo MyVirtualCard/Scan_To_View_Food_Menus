@@ -42,7 +42,10 @@ export default function Register() {
         const response = await axios.post(
           `${backendUrl}/api/auth/register`,
           values,
-          { withCredentials: true }
+          {  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  }, withCredentials: true }
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);

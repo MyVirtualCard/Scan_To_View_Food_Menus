@@ -24,6 +24,10 @@ const Items = () => {
     const itemResponse = await axios.get(
       `${backendUrl}/api/item/${selectedCategory?.shopUsername}`, // make sure it's not shopUserName typo
       {
+          headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
         withCredentials: true,
       }
     );

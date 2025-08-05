@@ -106,6 +106,10 @@ const AddCategoryForm = ({
       };
       try {
         const res = await axios.post(`${backendUrl}/api/category`, dataToSend, {
+            headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
           withCredentials: true,
         });
         toast.dismiss(toastId); // ✅ remove loading
@@ -276,6 +280,10 @@ const AddCategoryForm = ({
           `${backendUrl}/api/category/update-singleCategory/${SingleCategoryId}`,
           payload,
           {
+              headers: {
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    'Content-Type': 'application/json'
+  },
             withCredentials: true,
           }
         );
