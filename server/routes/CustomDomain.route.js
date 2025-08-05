@@ -5,7 +5,8 @@ import {
   verifyDomain,
   setPrimaryDomain,
   deleteDomain,
-  checkDomainAvailability
+  checkDomainAvailability,
+  getShopDataByCustomDomain
 } from '../controllers/CustomDomain.controller.js';
 import { protect, shopOwner, domainOwner, domainShopOwner, customDomainOwner,loadDomainById, deleteShopOwner, deleteDomainOwner } from '../middleware/authMiddleware.js';
 import { ValidateToken } from '../middleware/ValidateTokenHandler.js';
@@ -13,7 +14,7 @@ const router = express.Router();
 
 // Public endpoint (if truly needed)
 router.get('/domains/check', checkDomainAvailability);
-
+router.get("/custom-domain/shopdata", getShopDataByCustomDomain);
 // Apply protection to all following routes
 router.use(protect);
 
@@ -31,5 +32,8 @@ router.route('/domains/:domainId/primary')
 
 router.route('/domains/:domainId')
   .delete(loadDomainById,deleteDomainOwner);  // DELETE /domains/:domainId
+
+
+
 
 export default router;

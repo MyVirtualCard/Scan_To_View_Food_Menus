@@ -96,16 +96,16 @@ const Inquiry_Template = () => {
       }
     };
 
-    fetchData();
+    // fetchData();
   }, []);
   useEffect(() => {
   const fetchData = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/alldata/custom-domain/shopdata`);
+      const res = await axios.get(`${backendUrl}/api/custom-domain/shopdata`);
       setShop(res.data.shop);
       setItems(res.data.allItems);
       setCategories(res.data.categories);
-      console.log("hello"+ res)
+      console.log(res)
     } catch (err) {
       console.error("Fetch error:", err);
     } finally {
