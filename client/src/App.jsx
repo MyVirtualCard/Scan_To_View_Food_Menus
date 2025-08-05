@@ -76,6 +76,19 @@ const App = () => {
     }
   }, [navigate]);
 
+useEffect(()=>{
+  const fetchCustomDomainData = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/custom-domain/shopdata`);
+  
+      console.log(res)
+    } catch (err) {
+      console.error("Fetch error:", err);
+    }
+  };
+
+  fetchCustomDomainData();
+},[])
 
 
 

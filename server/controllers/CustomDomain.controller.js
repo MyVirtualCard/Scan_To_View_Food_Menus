@@ -272,40 +272,92 @@ export const deleteDomain = async (req, res) => {
 
 
 // ✅ GET shop data via custom domain (e.g. glamkart.onlineshop4u.in)
+// export const getShopDataByCustomDomain = async (req, res) => {
+//   try {
+//     const host = req.headers.host?.toLowerCase(); // glamkart.onlineshop4u.in
+//     if (!host) {
+//       return res.status(400).json({ message: 'Host header missing' });
+//     }
+
+//     const shop = await ShopModel.findOne({ customDomain: host, isCustomDomainEnabled: true });
+// console.log(host)
+//     if (!shop) {
+//       return res.status(404).json({ message: 'Shop not found for this domain' });
+//     }
+
+//     const categories = await CategoryModel.find({ shopId: shop._id });
+//     const categoryNames = categories.map((cat) => cat.categoryName);
+
+//     const allItems = await ItemModel.find({
+//       categoryName: { $in: categoryNames },
+//       shopUsername: shop.shopUsername,
+//     });
+
+//     const categorizedItems = categories.map((cat) => ({
+//       ...cat.toObject(),
+//       items: allItems.filter((item) => item.categoryName === cat.categoryName),
+//     }));
+
+//     res.json({
+//       shop,
+//       categories: categorizedItems,
+//       allItems,
+//     });
+
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: 'Internal server error' });
+//   }
+// };
 export const getShopDataByCustomDomain = async (req, res) => {
   try {
-    const host = req.headers.host?.toLowerCase(); // glamkart.onlineshop4u.in
+    // Extract the Host header (e.g., glamkart.onlineshop4u.in)
+    let host = req.headers.host?.toLowerCase();
     if (!host) {
       return res.status(400).json({ message: 'Host header missing' });
     }
 
-    const shop = await ShopModel.findOne({ customDomain: host, isCustomDomainEnabled: true });
+    // Optional: Remove 'www.' prefix if present
+    host = host.replace(/^www\./, '');
+
+    console.log("🔍 Incoming host:", host);
+
+    // Find the shop by custom domain
+    const shop = await ShopModel.findOne({
+      customDomain: host,
+      isCustomDomainEnabled: true,
+    });
 
     if (!shop) {
+      console.log("❌ No shop found for custom domain:", host);
       return res.status(404).json({ message: 'Shop not found for this domain' });
     }
 
+    // Get all categories for this shop
     const categories = await CategoryModel.find({ shopId: shop._id });
-    const categoryNames = categories.map((cat) => cat.categoryName);
+    const categoryNames = categories.map(cat => cat.categoryName);
 
+    // Get all items under these categories
     const allItems = await ItemModel.find({
       categoryName: { $in: categoryNames },
       shopUsername: shop.shopUsername,
     });
 
-    const categorizedItems = categories.map((cat) => ({
+    // Merge items into their respective categories
+    const categorizedItems = categories.map(cat => ({
       ...cat.toObject(),
-      items: allItems.filter((item) => item.categoryName === cat.categoryName),
+      items: allItems.filter(item => item.categoryName === cat.categoryName),
     }));
 
-    res.json({
+    // Send the full shop data
+    return res.json({
       shop,
       categories: categorizedItems,
       allItems,
     });
 
   } catch (err) {
-    console.error(err);
+    console.error("❌ Internal server error:", err);
     res.status(500).json({ message: 'Internal server error' });
   }
 };

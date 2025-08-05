@@ -96,10 +96,10 @@ const Inquiry_Template = () => {
       }
     };
 
-    // fetchData();
+    fetchData();
   }, []);
   useEffect(() => {
-  const fetchData = async () => {
+  const fetchCustomDomainData = async () => {
     try {
       const res = await axios.get(`${backendUrl}/api/custom-domain/shopdata`);
       setShop(res.data.shop);
@@ -113,7 +113,7 @@ const Inquiry_Template = () => {
     }
   };
 
-  fetchData();
+  fetchCustomDomainData();
 }, []);
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
