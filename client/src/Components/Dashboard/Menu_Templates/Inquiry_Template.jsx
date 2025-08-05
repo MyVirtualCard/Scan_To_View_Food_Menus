@@ -98,7 +98,23 @@ const Inquiry_Template = () => {
 
     fetchData();
   }, []);
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/alldata/custom-domain/shopdata`);
+      setShop(res.data.shop);
+      setItems(res.data.allItems);
+      setCategories(res.data.categories);
+      console.log("hello"+ res)
+    } catch (err) {
+      console.error("Fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  fetchData();
+}, []);
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
     setSpecificCategoryItems(data);

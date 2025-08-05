@@ -13,6 +13,7 @@ dotenv.config();
 import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
 import striptags from "striptags";
+import ShopModel from "./models/Shop.model.js";
 //Initialize app
 let app = express();
 
@@ -24,18 +25,7 @@ const allowedOrigins = [
   "https://myvirtualcard.in"
 ];
 
-// app.use(
-//   cors({
-//     origin: function (origin, callback) {
-//       if (!origin || allowedOrigins.includes(origin)) {
-//         callback(null, true);
-//       } else {
-//         callback(new Error("CORS not allowed for this origin"));
-//       }
-//     },
-//     credentials: true, // only if using cookies or authorization headers
-//   })
-// );
+
 // Enable CORS first
 app.use(cors({
   origin: allowedOrigins,
@@ -50,6 +40,25 @@ app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+app.use(async (req, res, next) => {
+  const host = req.headers.host;
+
+  // Case 1: Subdomain (like glamkart.onlineshop4u.in)
+  if (host.endsWith(".onlineshop4u.in")) {
+    const subdomain = host.split(".")[0];
+    req.shopUsername = subdomain;
+  }
+  // Case 2: Custom domain (like streetstore.com)
+  else {
+    const shop = await ShopModel.findOne({ customDomain: host });
+    if (shop) {
+      req.shopUsername = shop.shopUsername;
+    }
+  }
+
+  next();
+});
 
 
 // app.use(
@@ -85,7 +94,6 @@ app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-import ShopModel from "./models/Shop.model.js";
 const isBot = (userAgent) => {
   return /bot|crawler|spider|crawling|facebookexternalhit|WhatsApp|twitterbot|linkedinbot/i.test(
     userAgent

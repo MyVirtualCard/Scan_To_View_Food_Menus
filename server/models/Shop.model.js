@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { type } from "os";
 
 const shopSchema = new mongoose.Schema(
   {
@@ -54,17 +55,25 @@ const shopSchema = new mongoose.Schema(
       },
     },
     banner: [
-  {
-    url: {
+      {
+        url: {
+          type: String,
+          required: true,
+        },
+        public_id: {
+          type: String,
+          required: true,
+        },
+      },
+    ],
+    customDomain: {
       type: String,
-      required: true,
+      default: null,
     },
-    public_id: {
-      type: String,
-      required: true,
+    isCustomDomainEnabled: {
+      type: Boolean,
+      default: false,
     },
-  }
-],
   },
   { timestamps: true }
 );

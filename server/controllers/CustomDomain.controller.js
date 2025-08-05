@@ -32,14 +32,54 @@ export const getDomains = async (req, res) => {
 };
 
 // Add custom domain
+// export const addCustomDomain = async (req, res) => {
+//   try {
+//     const { customDomain,shopUsername } = req.body;
+//     const shopId = req.params.shopId;
+
+//     // Validate domain format
+//     if (!/^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/.test(customDomain)) {
+//       return res.status(400).json({ 
+//         success: false, 
+//         message: 'Invalid domain format' 
+//       });
+//     }
+
+//     // Check for existing domain
+//     const exists = await CustomDomainModel.findOne({ customDomain }).lean();
+//     if (exists) {
+//       return res.status(409).json({ 
+//         success: false, 
+//         message: 'Domain already in use' 
+//       });
+//     }
+
+//     const newDomain = await CustomDomainModel.create({
+//       shopId,
+//       customDomain,
+//       shopUsername,
+//       status: 'pending',
+
+//     });
+
+//     res.status(201).json({ 
+//       success: true, 
+//       data: newDomain ,
+//               message: 'Domain Added SuccessFully!' 
+//     });
+//   } catch (err) {
+//     res.status(500).json({ 
+//       success: false, 
+//       message: 'Error adding domain' 
+//     });
+//   }
+// };
 export const addCustomDomain = async (req, res) => {
   try {
-    const { customDomain,shopUsername } = req.body;
+    const { customDomain, shopUsername } = req.body;
     const shopId = req.params.shopId;
 
-    console.log(req.body)
-
-    // Validate domain format
+    // ✅ Validate domain format
     if (!/^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/.test(customDomain)) {
       return res.status(400).json({ 
         success: false, 
@@ -47,7 +87,7 @@ export const addCustomDomain = async (req, res) => {
       });
     }
 
-    // Check for existing domain
+    // ✅ Check for existing domain
     const exists = await CustomDomainModel.findOne({ customDomain }).lean();
     if (exists) {
       return res.status(409).json({ 
@@ -56,20 +96,29 @@ export const addCustomDomain = async (req, res) => {
       });
     }
 
+    // ✅ Create CustomDomain entry
     const newDomain = await CustomDomainModel.create({
       shopId,
       customDomain,
       shopUsername,
-      status: 'pending',
-
+      status: 'pending', // You can update it later to "approved"
     });
 
+    // ✅ Update the shop with customDomain
+    await ShopModel.findByIdAndUpdate(shopId, {
+      customDomain,
+      isCustomDomainEnabled: true, // optional field
+    });
+
+    // ✅ Return response
     res.status(201).json({ 
       success: true, 
-      data: newDomain ,
-              message: 'Domain Added SuccessFully!' 
+      data: newDomain,
+      message: 'Domain Added Successfully!' 
     });
+
   } catch (err) {
+    console.error("Error adding custom domain:", err);
     res.status(500).json({ 
       success: false, 
       message: 'Error adding domain' 
