@@ -7,7 +7,7 @@ import {
   deleteDomain,
   checkDomainAvailability
 } from '../controllers/CustomDomain.controller.js';
-import { protect, shopOwner, domainOwner, domainShopOwner, customDomainOwner } from '../middleware/authMiddleware.js';
+import { protect, shopOwner, domainOwner, domainShopOwner, customDomainOwner,loadDomainById, deleteShopOwner, deleteDomainOwner } from '../middleware/authMiddleware.js';
 import { ValidateToken } from '../middleware/ValidateTokenHandler.js';
 const router = express.Router();
 
@@ -30,6 +30,6 @@ router.route('/domains/:domainId/primary')
   .put(shopOwner, domainOwner, setPrimaryDomain); // PUT /domains/:domainId/primary
 
 router.route('/domains/:domainId')
-  .delete(shopOwner, domainOwner, deleteDomain);  // DELETE /domains/:domainId
+  .delete(loadDomainById,deleteDomainOwner);  // DELETE /domains/:domainId
 
 export default router;

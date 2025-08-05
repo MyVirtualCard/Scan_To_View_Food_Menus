@@ -182,21 +182,38 @@ export const setPrimaryDomain = async (req, res) => {
 // Delete domain
 export const deleteDomain = async (req, res) => {
   try {
+    if (!req.domain) {
+      return res.status(404).json({
+        success: false,
+        message: 'Domain not found'
+      });
+    }
+
     if (req.domain.isPrimary) {
       return res.status(400).json({ 
         success: false, 
         message: 'Cannot delete primary domain' 
       });
     }
-    
-    await cleanupSSLCertificate(req.domain.customDomain);
+
+    // Cleanup SSL Certificate (handle failure gracefully)
+    try {
+      await cleanupSSLCertificate(req.domain.customDomain);
+    } catch (sslError) {
+      console.error(`SSL Cleanup failed for ${req.domain.customDomain}:`, sslError);
+      // Not blocking deletion due to SSL cleanup failure
+    }
+
+    // Delete domain from DB
     await req.domain.remove();
-    
+
     res.json({ 
       success: true, 
       message: 'Domain deleted successfully' 
     });
+
   } catch (err) {
+    console.error("Error deleting domain:", err);
     res.status(500).json({ 
       success: false, 
       message: 'Error deleting domain' 

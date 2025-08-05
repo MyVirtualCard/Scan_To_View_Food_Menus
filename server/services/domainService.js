@@ -58,14 +58,15 @@ export const provisionSSL = async (domain) => {
   }
 };
 
-export const cleanupSSLCertificate = async (domain) => {
-  try {
-    await execAsync(`certbot delete --cert-name ${domain} --non-interactive`);
-    return true;
-  } catch (err) {
-    console.error(`Failed to delete SSL for ${domain}:`, err);
-    return false;
-  }
+export const cleanupSSLCertificate = (domain) => {
+  return new Promise((resolve, reject) => {
+    exec(`certbot delete --cert-name ${domain} --non-interactive`, (error, stdout, stderr) => {
+      if (error) {
+        return reject(new Error(stderr || stdout || error.message));
+      }
+      resolve(stdout);
+    });
+  });
 };
 
 // Helper functions

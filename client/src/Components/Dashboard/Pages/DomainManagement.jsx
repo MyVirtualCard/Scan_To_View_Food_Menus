@@ -440,7 +440,7 @@ const CustomDomainSettings = () => {
       setCustomDomains(customDomains.filter((d) => d._id !== domainId));
       toast.success("Domain removed successfully!");
     } catch (err) {
-      toast.error(err.response?.data?.error || "Failed to delete domain");
+      toast.error(err.response?.data?.message || "Failed to delete domain");
     } finally {
       setLoading({ ...loading, delete: null });
     }
