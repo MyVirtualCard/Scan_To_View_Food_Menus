@@ -17,6 +17,7 @@ import axios from "axios";
 import { NavLink, useParams, useLocation, useNavigate } from "react-router-dom";
 import MenuCard from "../Helmet/helmet";
 import CartSideBar from "../Cart/CartSideBar";
+import TemplateLoader from "../Loader/TemplateLoader";
 
 
 const SingleProduct = () => {
@@ -76,6 +77,9 @@ const SingleProduct = () => {
     } catch (error) {
       console.log(error);
     }
+     finally {
+        setLoading(false); // stop loader after fetch (success or fail)
+      }
   };
   let FetchRecomendedProducts = async () => {
     try {
@@ -92,6 +96,9 @@ const SingleProduct = () => {
     } catch (error) {
       console.log(error);
     }
+     finally {
+        setLoading(false); // stop loader after fetch (success or fail)
+      }
   };
   useEffect(() => {
     FetchSingleProduct();
@@ -347,7 +354,13 @@ const SingleProduct = () => {
   
   return (
     <>
-      <MenuCard getSpecificData={Shop} />
+    {loading ? 
+      <div className="loader ">
+          <TemplateLoader />
+        </div>
+    : 
+    <>
+   <MenuCard getSpecificData={Shop} />
       <div className="single_product_session">
         {/* Fixed Nav */}
         <div className="top_nav13">
@@ -535,7 +548,9 @@ const SingleProduct = () => {
           </div>
         </div>
 
-        <div className="product_content">
+{singleProduct.length > 0 ? 
+
+   <div className="product_content">
           {singleProduct.map((data) => {
             return (
               <div className="product" key={data._id}>
@@ -664,6 +679,8 @@ const SingleProduct = () => {
             );
           })}
         </div>
+:' '}
+     
 
         {/*Recommended Items */}
         <div className="recommended_products">
@@ -845,6 +862,9 @@ const SingleProduct = () => {
           />
         </div>
       </div>
+    </>
+    }
+   
     </>
   );
 };
