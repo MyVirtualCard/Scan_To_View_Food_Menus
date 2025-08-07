@@ -21,9 +21,11 @@ const AddCategoryForm = ({
   SingleCategoryId,
   setSingleCategoryId,
   CategoryFormToggle,
+  shop,
 }) => {
   let { backendUrl, setReload } = useContext(AppContext);
   const [uploading, setUploading] = useState(false);
+    const [bannerUploading, setBannerUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState("");
   let [data, setData] = useState();
 
@@ -71,20 +73,22 @@ const AddCategoryForm = ({
       endTime: "11:59 PM",
       showCategory: true,
       ImageType: "Upload_Image",
+      BannerImageType:"Upload_Image",
+      BannerImageAddress:'',
       ImageAddress: "",
       IconLink: "",
+      description:"",
       image: {
+        url: "",
+        public_id: "",
+      },
+      banner: {
         url: "",
         public_id: "",
       },
     },
     validationSchema: Yup.object({
-      categoryName: Yup.string().required("Category name is required"),
-      availableDays: Yup.array()
-        .of(Yup.string())
-        .min(1, "Select at least one day"),
-      startTime: Yup.string().required("Start time is required"),
-      endTime: Yup.string().required("End time is required"),
+      categoryName: Yup.string().required("CategoryName is required!"),
     }),
     onSubmit: async (values, { resetForm }) => {
       const toastId = toast.loading("Creating...");
@@ -106,10 +110,10 @@ const AddCategoryForm = ({
       };
       try {
         const res = await axios.post(`${backendUrl}/api/category`, dataToSend, {
-            headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
           withCredentials: true,
         });
         toast.dismiss(toastId); // ✅ remove loading
@@ -130,7 +134,7 @@ const AddCategoryForm = ({
       }
     },
   });
- 
+
   //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -179,6 +183,54 @@ const AddCategoryForm = ({
       setUploading(false);
     }
   };
+    //Upload Banner
+  const handleBannerFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error("Image size should be under 2MB");
+      return;
+    }
+
+    setBannerUploading(true);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine"); // replace with your preset
+    formData.append("folder", "items"); // optional
+
+    try {
+      const res = await fetch(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      const data = await res.json();
+
+      if (data.secure_url && data.public_id) {
+        setUploadedUrl(data.secure_url); // show preview
+
+        // ✅ set both in Formik
+        formik.setFieldValue("banner", {
+          url: data.secure_url,
+          public_id: data.public_id,
+        });
+      } else {
+        toast.error("Banner Image upload failed");
+      }
+    } catch (err) {
+      toast.error("Upload failed");
+      console.error("Cloudinary error", err);
+    } finally {
+      setBannerUploading(false);
+    }
+  };
   //Update Form
   //Update Session
   const handleUpdateFileChange = async (e) => {
@@ -218,6 +270,43 @@ const AddCategoryForm = ({
       setUploading(false);
     }
   };
+    const handleBannerUpdateFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
+    formData.append("folder", "items"); // Optional: upload to specific folder
+
+    try {
+      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+      const maxSize = 2 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast.error("Image size should be under 2MB");
+        return;
+      }
+
+      setBannerUploading(true);
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
+        formData
+      );
+
+      const uploadedImage = {
+        url: response.data.secure_url,
+        public_id: response.data.public_id,
+      };
+
+      setUploadedUrl(uploadedImage.url); // preview
+      Updateformik.setFieldValue("banner", uploadedImage); // full object
+    } catch (err) {
+      console.error("Banner Image upload failed", err);
+      toast.error("Banner Image upload failed");
+    } finally {
+      setBannerUploading(false);
+    }
+  };
   const Updateformik = useFormik({
     initialValues: {
       shopUsername: data?.shopUsername || "",
@@ -233,13 +322,19 @@ const AddCategoryForm = ({
       endTime: data?.endTime || "",
       showCategory: data?.showCategory || "",
       ImageType: data?.ImageType || "",
-
+  BannerImageType:data?.BannerImageType || "",
+      BannerImageAddress:data?.BannerImageAddress || "",
       image: {
         url: data?.image?.url || "",
         public_id: data?.image?.public_id || "",
       },
+        banner: {
+        url: data?.banner?.url || "",
+        public_id: data?.banner?.public_id || "",
+      },
       ImageAddress: data?.ImageAddress || "",
       IconLink: data?.IconLink || "",
+      description:data?.description || ''
     },
     enableReinitialize: true, // <- This is mandatory for edit mode
 
@@ -280,10 +375,10 @@ const AddCategoryForm = ({
           `${backendUrl}/api/category/update-singleCategory/${SingleCategoryId}`,
           payload,
           {
-              headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
             withCredentials: true,
           }
         );
@@ -324,7 +419,7 @@ const AddCategoryForm = ({
               </div>
 
               <div className="form_group">
-                <label>Category Name</label>
+                <label>Product Category Name <sup className="text-red-500">*</sup></label>
                 <input
                   type="text"
                   name="categoryName"
@@ -338,127 +433,248 @@ const AddCategoryForm = ({
                 )}
               </div>
 
-              <div className="form_group">
-                <label>Available Days</label>
-                <div className="flex gap-3 flex-wrap">
-                  {availableDaysList.map((day) => (
-                    <label key={day} className="flex gap-1 text-gray-800">
-                      <input
-                        type="checkbox"
-                        name="availableDays"
-                        value={day}
-                        checked={formik.values.availableDays.includes(day)}
-                        onChange={formik.handleChange}
-                      />
-                      {day}
-                    </label>
-                  ))}
-                </div>
-                {formik.touched.availableDays &&
-                  formik.errors.availableDays && (
-                    <div className="text-red-500 text-sm ">
-                      {formik.errors.availableDays}
+              {shop[0]?.type == "Pure Veg Hotels" ||
+              shop[0].type == "Non-Veg Specials" ||
+              shop[0].type == "Both" ? (
+                <>
+                  <div className="form_group">
+                    <label>Available Days</label>
+                    <div className="flex gap-3 flex-wrap">
+                      {availableDaysList.map((day) => (
+                        <label key={day} className="flex gap-1 text-gray-800">
+                          <input
+                            type="checkbox"
+                            name="availableDays"
+                            value={day}
+                            checked={formik.values.availableDays.includes(day)}
+                            onChange={formik.handleChange}
+                          />
+                          {day}
+                        </label>
+                      ))}
+                    </div>
+                    {formik.touched.availableDays &&
+                      formik.errors.availableDays && (
+                        <div className="text-red-500 text-sm ">
+                          {formik.errors.availableDays}
+                        </div>
+                      )}
+                  </div>
+
+                  <div className="flex time_group">
+                    <div className="flex gap-1 flex-col form_group">
+                      <label htmlFor="startTime">Start Time</label>
+                      <div className="flex gap-1 text-gray-700">
+                        <select
+                          name="startHour"
+                          value={formik.values.startHour}
+                          onChange={formik.handleChange}
+                        >
+                          {Array.from({ length: 12 }, (_, i) => {
+                            const hour = (i + 1).toString().padStart(2, "0");
+                            return (
+                              <option key={hour} value={hour}>
+                                {hour}
+                              </option>
+                            );
+                          })}
+                        </select>
+
+                        <select
+                          name="startMinute"
+                          value={formik.values.startMinute}
+                          onChange={formik.handleChange}
+                        >
+                          {["00", "15", "30", "45"].map((min) => (
+                            <option key={min} value={min}>
+                              {min}
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          name="startPeriod"
+                          value={formik.values.startPeriod}
+                          onChange={formik.handleChange}
+                        >
+                          <option value="AM">AM</option>
+                          <option value="PM">PM</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* End Time */}
+                    <div className="flex gap-1 flex-col  items-start ">
+                      <label htmlFor="endTime" className="text-gray-500">
+                        End Time
+                      </label>
+                      <div className="flex gap-1 border-gray-500 text-gray-700">
+                        <select
+                          name="endHour"
+                          value={formik.values.endHour}
+                          onChange={formik.handleChange}
+                        >
+                          {Array.from({ length: 12 }, (_, i) => {
+                            const hour = (i + 1).toString().padStart(2, "0");
+                            return (
+                              <option key={hour} value={hour}>
+                                {hour}
+                              </option>
+                            );
+                          })}
+                        </select>
+
+                        <select
+                          name="endMinute"
+                          value={formik.values.endMinute}
+                          onChange={formik.handleChange}
+                        >
+                          {["00", "15", "30", "45"].map((min) => (
+                            <option key={min} value={min}>
+                              {min}
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          name="endPeriod"
+                          value={formik.values.endPeriod}
+                          onChange={formik.handleChange}
+                        >
+                          <option value="AM">AM</option>
+                          <option value="PM">PM</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="form_group">
+                  <label>Category Description</label>
+
+                  <textarea
+                    name="description"
+                    id=""
+                    cols="30"
+                    rows="5"
+                    placeholder="Write something about this category!"
+                    className="w-full border p-2"
+                    {...formik.getFieldProps("description")}
+                  ></textarea>
+                  {formik.touched.description && formik.errors.description && (
+                    <div className="text-red-500 text-sm">
+                      {formik.errors.description}
                     </div>
                   )}
-              </div>
-
-              <div className="flex time_group">
-                <div className="flex gap-1 flex-col form_group">
-                  <label htmlFor="startTime">Start Time</label>
-                  <div className="flex gap-1 text-gray-700">
-                    <select
-                      name="startHour"
-                      value={formik.values.startHour}
-                      onChange={formik.handleChange}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => {
-                        const hour = (i + 1).toString().padStart(2, "0");
-                        return (
-                          <option key={hour} value={hour}>
-                            {hour}
-                          </option>
-                        );
-                      })}
-                    </select>
-
-                    <select
-                      name="startMinute"
-                      value={formik.values.startMinute}
-                      onChange={formik.handleChange}
-                    >
-                      {["00", "15", "30", "45"].map((min) => (
-                        <option key={min} value={min}>
-                          {min}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      name="startPeriod"
-                      value={formik.values.startPeriod}
-                      onChange={formik.handleChange}
-                    >
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
-                  </div>
                 </div>
-
-                {/* End Time */}
-                <div className="flex gap-1 flex-col  items-start ">
-                  <label htmlFor="endTime" className="text-gray-500">
-                    End Time
-                  </label>
-                  <div className="flex gap-1 border-gray-500 text-gray-700">
-                    <select
-                      name="endHour"
-                      value={formik.values.endHour}
-                      onChange={formik.handleChange}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => {
-                        const hour = (i + 1).toString().padStart(2, "0");
-                        return (
-                          <option key={hour} value={hour}>
-                            {hour}
-                          </option>
-                        );
-                      })}
-                    </select>
-
-                    <select
-                      name="endMinute"
-                      value={formik.values.endMinute}
-                      onChange={formik.handleChange}
-                    >
-                      {["00", "15", "30", "45"].map((min) => (
-                        <option key={min} value={min}>
-                          {min}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      name="endPeriod"
-                      value={formik.values.endPeriod}
-                      onChange={formik.handleChange}
-                    >
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <div className="form_group ">
-                <label className="flex gap-1.5">
-                  <input
-                    type="checkbox"
-                    name="showCategory"
-                    checked={formik.values.showCategory}
+              )}
+   <label htmlFor="image" className="text-gray-600">
+                Category Banner
+              </label>
+              <div className="image_type">
+                <div className="banner_type">
+                  <label htmlFor="BannerImageType">Image Type</label>
+                  <select
+                    name="BannerImageType"
+                    onBlur={formik.handleBlur}
                     onChange={formik.handleChange}
-                  />
-                  Show Category to Customers
-                </label>
+                    value={formik.values.BannerImageType}
+                  >
+                    <option value="Upload_Image">Upload_Image</option>
+
+                    <option value="Paste_Image_Address">
+                      Paste_Image_Address
+                    </option>
+                
+                  </select>
+                </div>
               </div>
+              {/* //Image Upload */}
+              {formik.values.BannerImageType == "Upload_Image" ? (
+                <div className="my-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+                  {bannerUploading ? (
+                    <div className="text-blue-500 font-medium">
+                      Uploading Banner...
+                    </div>
+                  ) : (
+                    <div className="flex w-full items-center justify-between">
+                      <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
+                        <div className="text-4xl mb-2">📷</div>
+                        <span className="block text-sm font-medium">
+                          Click to Upload Category Banner
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleBannerFileChange}
+                          className="hidden"
+                        />
+                      </label>
+
+                      <div className="flex flex-col justify-center items-center gap-1">
+                        <img
+                          src={
+                            formik.values?.banner?.url ||
+                            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                          }
+                          alt="banner"
+                          className="w-40 h-32 object-cover  shadow rounded-sm"
+                        />
+                        <p className="text-xs text-gray-500">
+                          <sup className="text-red-500">*</sup>Only files up to{" "}
+                          <strong>2MB</strong> are allowed.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                ""
+              )}
+              {/* //ImageAddress Upload */}
+              {formik.values.BannerImageType == "Paste_Image_Address" ? (
+                <div className="form_group serviceImage">
+                  {/* <label htmlFor="ServiceImage">Service Icon</label> */}
+
+                  <label htmlFor="BannerImageType">
+                    <img
+                      src={
+                        formik.values.BannerImageAddress != null &&
+                        formik.values.BannerImageAddress != undefined &&
+                        formik.values.BannerImageAddress.length > 0
+                          ? formik.values.BannerImageAddress
+                          : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?t=st=1723314357~exp=1723317957~hmac=c0048a06d35bbbc842bf16e401a16913a6c3237aa9c0fce7bed26b10f401c942&w=996"
+                      }
+                      alt=""
+                    />
+
+                    {/* <i className="bx bxs-edit-location"></i> */}
+                  </label>
+                  <div className="form_group url_link_input_group">
+                    <label htmlFor="BannerImageAddress">Paste Image Address</label>
+                    <input
+                      type="text"
+                      placeholder="Eg :https://img.asistostech.com/free-photo/"
+                      name="BannerImageAddress"
+                      id="BannerImageAddress"
+                      onBlur={formik.handleBlur}
+                      onChange={formik.handleChange}
+                      value={formik.values.BannerImageAddress}
+                      className={
+                        formik.errors.BannerImageAddress &&
+                        formik.touched.BannerImageAddress
+                          ? "input_error"
+                          : "input_success"
+                      }
+                    />
+
+                    <div className="error">{formik.errors.BannerImageAddress}</div>
+                  </div>
+                </div>
+              ) : (
+                ""
+              )}
+           
               <label htmlFor="image" className="text-gray-600">
                 Category Image
               </label>
@@ -605,8 +821,20 @@ const AddCategoryForm = ({
               ) : (
                 ""
               )}
+           
 
-              <div className="actions flex justify-end gap-4 w-full mt-6">
+              <div className="form_group pt-3">
+                <label className="flex gap-1.5">
+                  <input
+                    type="checkbox"
+                    name="showCategory"
+                    checked={formik.values.showCategory}
+                    onChange={formik.handleChange}
+                  />
+                  Show Category to Customers
+                </label>
+              </div>
+              <div className="actions flex justify-end gap-4 w-full mt-6 ">
                 {/* Save Button */}
                 <button
                   type="button"
@@ -668,6 +896,13 @@ const AddCategoryForm = ({
                 )}
               </div>
 
+
+
+                            {shop[0]?.type == "Pure Veg Hotels" ||
+              shop[0].type == "Non-Veg Specials" ||
+              shop[0].type == "Both" ? (
+                <>
+                
               <div className="form_group">
                 <label>Available Days</label>
                 <div className="flex gap-3 flex-wrap">
@@ -780,58 +1015,134 @@ const AddCategoryForm = ({
                   </div>
                 </div>
               </div>
-              <div className="form_group ">
-                <label className="flex gap-1.5">
-                  <input
-                    type="checkbox"
-                    name="showCategory"
-                    checked={Updateformik.values.showCategory}
-                    onChange={(e) =>
-                      Updateformik.setFieldValue(
-                        "showCategory",
-                        e.target.checked
-                      )
-                    }
-                  />
-                  Show Category to Customers
-                </label>
-              </div>
-              {/* <label htmlFor="image" className="text-gray-600">
-                Category Image
-              </label>
-              <div className="my-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-                {uploading ? (
-                  <div className="text-blue-500 font-medium">
-                    Uploading Image...
-                  </div>
-                ) : (
-                  <div className="flex w-full items-center justify-between">
-                    <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-                      <div className="text-4xl mb-2">📷</div>
-                      <span className="block text-sm font-medium">
-                        Click to Update Category Image
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleUpdateFileChange}
-                        className="hidden"
-                      />
-                    </label>
+                </>
+              ) : (
+                <div className="form_group">
+                  <label>Category Description</label>
 
-                    <>
-                      <img
-                        src={
-                          Updateformik.values?.image?.url ||
-                          "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                        }
-                        alt="image"
-                        className="w-32 h-32 object-cover  shadow rounded-full"
-                      />
-                    </>
+                  <textarea
+                    name="description"
+                    id=""
+                    cols="30"
+                    rows="5"
+                    placeholder="Write something about this category!"
+                    className="w-full border p-2"
+                    {...Updateformik.getFieldProps("description")}
+                  ></textarea>
+                  {Updateformik.touched.description && Updateformik.errors.description && (
+                    <div className="text-red-500 text-sm">
+                      {Updateformik.errors.description}
+                    </div>
+                  )}
+                </div>
+              )}
+   <label htmlFor="image" className="text-gray-600">
+                Category Banner
+              </label>
+              <div className="image_type">
+                <div className="banner_type">
+                  <label htmlFor="BannerImageType">Image Type</label>
+                  <select
+                    name="BannerImageType"
+                    onBlur={Updateformik.handleBlur}
+                    onChange={Updateformik.handleChange}
+                    value={Updateformik.values.BannerImageType}
+                  >
+                    <option value="Upload_Image">Upload_Image</option>
+
+                    <option value="Paste_Image_Address">
+                      Paste_Image_Address
+                    </option>
+                
+                  </select>
+                </div>
+              </div>
+              {/* //Image Upload */}
+              {Updateformik.values.BannerImageType == "Upload_Image" ? (
+                <div className="my-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+                  {bannerUploading ? (
+                    <div className="text-blue-500 font-medium">
+                      Uploading Banner...
+                    </div>
+                  ) : (
+                    <div className="flex w-full items-center justify-between">
+                      <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
+                        <div className="text-4xl mb-2">📷</div>
+                        <span className="block text-sm font-medium">
+                          Click to Update Category Banner
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleBannerUpdateFileChange}
+                          className="hidden"
+                        />
+                      </label>
+
+                      <div className="flex flex-col justify-center items-center gap-1">
+                        <img
+                          src={
+                            Updateformik.values?.banner?.url ||
+                            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                          }
+                          alt="banner"
+                          className="w-40 h-32 object-cover  shadow rounded-sm"
+                        />
+                        <p className="text-xs text-gray-500">
+                          <sup className="text-red-500">*</sup>Only files up to{" "}
+                          <strong>2MB</strong> are allowed.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                ""
+              )}
+              {/* //ImageAddress Upload */}
+              {Updateformik.values.BannerImageType == "Paste_Image_Address" ? (
+                <div className="form_group serviceImage">
+                  {/* <label htmlFor="ServiceImage">Service Icon</label> */}
+
+                  <label htmlFor="BannerImageType">
+                    <img
+                      src={
+                        Updateformik.values.BannerImageAddress != null &&
+                        Updateformik.values.BannerImageAddress != undefined &&
+                        Updateformik.values.BannerImageAddress.length > 0
+                          ? Updateformik.values.BannerImageAddress
+                          : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?t=st=1723314357~exp=1723317957~hmac=c0048a06d35bbbc842bf16e401a16913a6c3237aa9c0fce7bed26b10f401c942&w=996"
+                      }
+                      alt=""
+                    />
+
+                    {/* <i className="bx bxs-edit-location"></i> */}
+                  </label>
+                  <div className="form_group url_link_input_group">
+                    <label htmlFor="BannerImageAddress">Paste Image Address</label>
+                    <input
+                      type="text"
+                      placeholder="Eg :https://img.asistostech.com/free-photo/"
+                      name="BannerImageAddress"
+                      id="BannerImageAddress"
+                      onBlur={Updateformik.handleBlur}
+                      onChange={Updateformik.handleChange}
+                      value={Updateformik.values.BannerImageAddress}
+                      className={
+                        Updateformik.errors.BannerImageAddress &&
+                        Updateformik.touched.BannerImageAddress
+                          ? "input_error"
+                          : "input_success"
+                      }
+                    />
+
+                    <div className="error">{Updateformik.errors.BannerImageAddress}</div>
                   </div>
-                )}
-              </div> */}
+                </div>
+              ) : (
+                ""
+              )}
+             
               <label htmlFor="image" className="text-gray-600">
                 Category Image
               </label>
@@ -981,7 +1292,22 @@ const AddCategoryForm = ({
               ) : (
                 ""
               )}
-
+              <div className="form_group ">
+                <label className="flex gap-1.5">
+                  <input
+                    type="checkbox"
+                    name="showCategory"
+                    checked={Updateformik.values.showCategory}
+                    onChange={(e) =>
+                      Updateformik.setFieldValue(
+                        "showCategory",
+                        e.target.checked
+                      )
+                    }
+                  />
+                  Show Category to Customers
+                </label>
+              </div>
               <div className="actions flex justify-end gap-4 w-full mt-6">
                 {/* Save Button */}
                 <button

@@ -95,6 +95,22 @@ const ProductList = ({
                   <div className={`item_content`}>
                     <div className="title">
                       <h4>{data?.itemName.slice(0, 30)}</h4>
+                                                                                         {Shop?.type == "Pure Veg Hotels" ||
+                                    Shop.type == "Non-Veg Specials" ||
+                                    Shop.type == "Both" ? (
+                                      ""
+                                    ) : (
+                                      <>
+                                      {data.qty > 0 ? 
+                                           <div className="quantity_detail">
+                                        {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                          <small className="text-gray-600">{data.packOf || ''} x {data.qty || ''} {data.unit || ''}</small>
+                                      </div>
+                                      
+                                      : ''}
+                                      </>
+                                 
+                                    )}
                     </div>
                     <div className="detail">
                       {!data?.outOfStock && (

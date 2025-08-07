@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./Client_Dashboard.scss";
 import SideNav from "./Sidenav/SideNav";
 import Content from "./Content/Content";
-import { Outlet,useNavigate } from "react-router-dom";
+import { Outlet,useNavigate,useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AppContext } from "../../../Context/Global_Context";
 import toast from "react-hot-toast";
@@ -26,7 +26,8 @@ const Dashboard = () => {
   
   } = useContext(AppContext);
 
-  let navigate=useNavigate()
+  let navigate=useNavigate();
+  let location=useLocation();
 
 
 useEffect(() => {
@@ -114,7 +115,7 @@ useEffect(() => {
   return () => {
     isMounted = false;
   };
-}, [navigate]); // You can also add `token` or `reload` here if needed
+}, [location]); // You can also add `token` or `reload` here if needed
 
 
   return (

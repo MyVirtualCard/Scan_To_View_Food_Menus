@@ -13,6 +13,7 @@ const CategorySchema = new mongoose.Schema(
       required: true,
     },
     shopUsername: { type: String, required: true }, // For easy filtering
+    description: { type: String, required: false }, // For easy filtering
     categoryName: {
       type: String,
       required: true,
@@ -38,13 +39,30 @@ const CategorySchema = new mongoose.Schema(
       type: String,
       // default:'ImageUpload'
     },
+    BannerImageType: {
+      type: String,
+      // default:'ImageUpload'
+    },
     IconLink: {
       type: String,
     },
     ImageAddress: {
       type: String,
     },
+    BannerImageAddress: {
+      type: String,
+    },
     image: {
+      url: {
+        type: String,
+        required: false,
+      },
+      public_id: {
+        type: String,
+        required: false,
+      },
+    },
+    banner: {
       url: {
         type: String,
         required: false,

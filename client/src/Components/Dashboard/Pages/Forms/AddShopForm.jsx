@@ -37,10 +37,10 @@ const AddShopForm = ({
     try {
       await axios
         .get(`${backendUrl}/api/shop/${SingleShopId}`, {
-            headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
           withCredentials: true,
         })
         .then((res) => {
@@ -238,10 +238,13 @@ const AddShopForm = ({
         const response = await axios.post(
           `${backendUrl}/api/shop`,
           values,
-          {  headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true } // Important if backend sets httpOnly cookie
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+            withCredentials: true,
+          } // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
@@ -410,10 +413,13 @@ const AddShopForm = ({
         const response = await axios.put(
           `${backendUrl}/api/shop/${data?.shopName}/${data._id}`,
           values,
-          {  headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true } // Important if backend sets httpOnly cookie
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+            withCredentials: true,
+          } // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
@@ -893,7 +899,7 @@ const AddShopForm = ({
                       htmlFor="shop"
                       className="text-gray-500 text-0.55xl font-medium"
                     >
-                         Shop URL <sup className="text-red-500">*</sup>
+                      Shop URL <sup className="text-red-500">*</sup>
                     </label>
                     <input
                       type="text"
@@ -995,7 +1001,8 @@ const AddShopForm = ({
                     )}
                   </div>
                   {/* Image */}
-                  <div className="flex flex-col gap-1.5 max-h-max">
+                  <div className="flex flex-col gap-0.3 max-h-max">
+                    <h4 className="text-gray-500 text-md" >Upload Shop Banner <sup className="text-red-500">*</sup></h4>
                     <UploadBanners
                       uploading={uploading}
                       formik={formik}
@@ -1004,7 +1011,9 @@ const AddShopForm = ({
                       setBannerUploading={setBannerUploading}
                       bannerUploading={bannerUploading}
                     />
+                     <h4 className="text-gray-500 text-md" >Upload Shop Logo <sup className="text-red-500">*</sup></h4>
                     <div className="my-4 flex max-h-max flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
+                        
                       {uploading ? (
                         <div className="text-blue-500 font-medium">
                           Uploading Image...
@@ -1148,7 +1157,7 @@ const AddShopForm = ({
                       onChange={updateFormik.handleChange}
                       className="w-full border rounded p-2.5 border-gray-400 outline-0 text-gray-600 cursor-pointer"
                     >
-                       <option value="">Select Type</option>
+                      <option value="">Select Type</option>
                       <option value="Pure Veg Hotels">Pure Veg Hotels</option>
                       <option value="Non-Veg Specials">Non-Veg Specials</option>
                       <option value="Both">Both Veg & Non-Veg</option>

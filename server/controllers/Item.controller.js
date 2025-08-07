@@ -11,18 +11,28 @@ export const CreateItem = async (req, res) => {
       description,
       price,
       offerPrice,
+      qty,
+      unit,
+      packOf,
       showItem,
       shopUsername,
       outOfStock,
       image,
-        ImageType,
+      ImageType,
       ImageAddress,
       IconLink,
     } = req.body || {};
     const userId = req.user.id;
 
     // Validation
-    if (!categoryName || !itemName || !description || !price || !shopUsername) {
+    if (
+      !categoryName ||
+      !itemName ||
+      !description ||
+      !price ||
+      !shopUsername ||
+      !qty
+    ) {
       return res.status(400).json({
         success: false,
         message: "All fields including shopUsername are mandatory!",
@@ -56,11 +66,14 @@ export const CreateItem = async (req, res) => {
       description,
       price,
       offerPrice,
+      qty,
+      unit,
+      packOf,
       showItem,
 
       outOfStock,
       image,
-          ImageType,
+      ImageType,
       ImageAddress,
       IconLink,
     });
@@ -152,23 +165,28 @@ export const GetItemByCategoryName = async (req, res) => {
 export const GetSpecificItemById = async (req, res) => {
   const { categoryName, id } = req.params;
 
-
   try {
     // Check if category exists
     const category = await CategoryModel.findOne({ categoryName });
     if (!category) {
-      return res.status(404).json({ success: false, message: "Category not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
     }
 
     // Validate if ID is a valid MongoDB ObjectId
     if (!id || id === "null") {
-      return res.status(400).json({ success: false, message: "Invalid item ID!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid item ID!" });
     }
 
     // Use findById instead of find with _id
-    const item = await ItemModel.findById({_id:id});
+    const item = await ItemModel.findById({ _id: id });
     if (!item) {
-      return res.status(404).json({ success: false, message: "Item not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found!" });
     }
 
     res.status(200).json({ success: true, data: item });
@@ -181,19 +199,22 @@ export const GetSpecificItemById = async (req, res) => {
 // GET /api/item/:id
 export const UpdateSpecificItemById = async (req, res) => {
   const { categoryName, id } = req.params;
-   // Extract fields you want to allow to update (recommended)
-    const {
-      itemName,
-      description,
-      price,
-      offerPrice,
-      image,
-          ImageType,
+  // Extract fields you want to allow to update (recommended)
+  const {
+    itemName,
+    description,
+    price,
+    offerPrice,
+    image,
+    qty,
+    unit,
+    packOf,
+    ImageType,
     ImageAddress,
     IconLink,
-      showItem,
-      outOfStock,
-    } = req.body;
+    showItem,
+    outOfStock,
+  } = req.body;
   try {
     const Category = await CategoryModel.findOne({ categoryName });
     if (!Category) {
@@ -214,9 +235,7 @@ export const UpdateSpecificItemById = async (req, res) => {
       image.public_id !== selectedItem.image.public_id
     ) {
       await cloudinary.uploader.destroy(selectedItem.image.public_id);
-    };
-
- 
+    }
 
     const updatedItem = await ItemModel.findByIdAndUpdate(
       id,
@@ -225,11 +244,14 @@ export const UpdateSpecificItemById = async (req, res) => {
         description,
         price,
         offerPrice,
+        qty,
+        unit,
+        packOf,
         image,
         showItem,
         outOfStock,
         categoryName,
-          ImageType,
+        ImageType,
         ImageAddress,
         IconLink,
       },
@@ -245,13 +267,13 @@ export const UpdateSpecificItemById = async (req, res) => {
       .status(200)
       .json({ success: true, data: updatedItem, message: "Item Updated!" });
   } catch (err) {
-     console.error("Update Item Error:", err); // log full error
+    console.error("Update Item Error:", err); // log full error
 
-  res.status(500).json({
-    success: false,
-    message: err?.message || "Internal Server Error",
-    error: err, // optional: include full error in response (for dev only)
-  });
+    res.status(500).json({
+      success: false,
+      message: err?.message || "Internal Server Error",
+      error: err, // optional: include full error in response (for dev only)
+    });
   }
 };
 
@@ -268,19 +290,24 @@ export const DeleteItemByCategoryName = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Category not found!" });
-    };
-
+    }
 
     // Now try to delete the item from that category
-    const deletedItem = await ItemModel.findOneAndDelete({
+    const deletedItem = await ItemModel.findOne({
       _id: itemId,
       categoryName,
     });
-        // ✅ Delete Cloudinary image if public_id exists
-    if (deletedItem.image?.public_id) {
-      await cloudinary.uploader.destroy(deletedItem.image.public_id);
-    }
-    if (!deletedItem) {
+
+    if (deletedItem) {
+      // ✅ Delete Cloudinary image if public_id exists
+      if (deletedItem.image?.public_id) {
+        await cloudinary.uploader.destroy(deletedItem.image.public_id);
+        await ItemModel.findOneAndDelete({
+          _id: itemId,
+          categoryName,
+        });
+      }
+    } else {
       return res
         .status(404)
         .json({ success: false, message: "Item not found in this category!" });
@@ -297,23 +324,26 @@ export const DeleteItemByCategoryName = async (req, res) => {
   }
 };
 
-
 //Get Single Product By Id
 
-export const GetSpecificProductById=async(req,res)=>{
-  const {id}=req.params;
+export const GetSpecificProductById = async (req, res) => {
+  const { id } = req.params;
 
-    try {
+  try {
     // Validate if ID is a valid MongoDB ObjectId
 
     if (!id || id === "null") {
-      return res.status(400).json({ success: false, message: "Invalid Product Id!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid Product Id!" });
     }
 
     // Use findById instead of find with _id
     const item = await ItemModel.findById(id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Product not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not found!" });
     }
 
     res.status(200).json({ success: true, data: item });
@@ -321,70 +351,24 @@ export const GetSpecificProductById=async(req,res)=>{
     console.error("GetSpecificItemById Error:", err.message);
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
-}
+};
 
-
-//Specific Category Items Display
-// export const GetSpecificCategoryProducts = async (req, res) => {
-//   const { id } = req.params;
-
-//   try {
-//     if (!id || id === "null") {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid Product Id!",
-//       });
-//     }
-
-//     // ✅ Get the clicked item first
-//     const item = await ItemModel.findById(id);
-
-//     if (!item) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Product not found!",
-//       });
-//     }
-
-//     // ✅ Normalize category name to avoid space/case issues
-//     const categoryName = item.categoryName;
-
-//     // ✅ Get all products from the same category (excluding the current product optionally)
-//     const items = await ItemModel.find({
-//       categoryName: { $regex: new RegExp(`^${categoryName}$`, "i") },
-//     });
-
-//     if (!items || items.length === 0) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Recommended products not found!",
-//       });
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       data: items,
-//     });
-//   } catch (err) {
-//     console.error("GetSpecificCategoryProducts Error:", err.message);
-//     res.status(500).json({
-//       success: false,
-//       message: "Internal Server Error",
-//     });
-//   }
-// };
 export const GetSpecificCategoryProducts = async (req, res) => {
   const { id } = req.params;
 
   try {
     if (!id || id === "null") {
-      return res.status(400).json({ success: false, message: "Invalid Product ID!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid Product ID!" });
     }
 
     // Get the current product
     const currentItem = await ItemModel.findById(id);
     if (!currentItem) {
-      return res.status(404).json({ success: false, message: "Product not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not found!" });
     }
 
     // Find all items in the same category (excluding the current one)
@@ -403,5 +387,3 @@ export const GetSpecificCategoryProducts = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
-
-

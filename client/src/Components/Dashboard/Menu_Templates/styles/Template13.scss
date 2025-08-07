@@ -210,7 +210,7 @@ $like_color:$price_nav_color;
     z-index: 15;
   }
       //Liked Popup
-    .liked_container{
+    .liked13_container{
       position: fixed;
       top: 10vh;
       left: 0%;
@@ -342,6 +342,14 @@ $like_color:$price_nav_color;
             
               text-align: start;
             }
+
+           .quantity_detail{
+            color: $title_color !important;
+            small{
+    color: $title_color !important;
+            }
+
+            }
           }
           .detail{
             display: flex;
@@ -372,7 +380,7 @@ $like_color:$price_nav_color;
 
               p {
                 font-size: 0.9rem;
-                color: #4e4e4e;
+                color: #4e4e4e !important;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -383,7 +391,7 @@ $like_color:$price_nav_color;
                 justify-content: center;
                 font-size: 0.9rem;
                 font-weight: 600;
-
+       color: #4e4e4e !important;
                 @media screen and (max-width: 776px) {
                   font-size: 1rem;
                 }
@@ -412,7 +420,7 @@ $like_color:$price_nav_color;
 
               p {
                 font-size: 0.9rem;
-                color: #4e4e4e;
+                color: #4e4e4e !important;
               }
               small {
                 display: flex;
@@ -420,7 +428,7 @@ $like_color:$price_nav_color;
                 justify-content: center;
                font-size: 0.9rem;
                 font-weight: 600;
-
+       color: #4e4e4e !important;
                 @media screen and (max-width: 776px) {
                   font-size: 1rem;
                 }

@@ -138,7 +138,7 @@ $checkOut_text_color:$primary_text_color;
 
         display: grid;
         grid-template-columns: repeat(
-          auto-fill,
+          auto-fit,
           190px
         ); // ✅ fixed width per item
         justify-content: center; // ✅ align items to the left

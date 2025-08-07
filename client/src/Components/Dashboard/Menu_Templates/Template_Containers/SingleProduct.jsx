@@ -48,23 +48,23 @@ const SingleProduct = () => {
   let [ItemsPopup, setItemPopup] = useState(false);
   let [singleProduct, setSingleProduct] = useState([]);
   let [recomendedProducts, setRecomendedProducts] = useState([]);
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const pathname = window.location.pathname.split("/")[1];
-  //       const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
-  //       setItems(res.data.allItems);
-  //       setShop(res.data.shop);
-  //       setCategories(res.data?.categories);
-  //     } catch (err) {
-  //       console.error("Fetch error:", err);
-  //     } finally {
-  //       setLoading(false); // stop loader after fetch (success or fail)
-  //     }
-  //   };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const pathname = window.location.pathname.split("/")[1];
+        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+        setItems(res.data.allItems);
+        setShop(res.data.shop);
+        setCategories(res.data?.categories);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      } finally {
+        setLoading(false); // stop loader after fetch (success or fail)
+      }
+    };
 
-  //   fetchData();
-  // }, [navigate]);
+    fetchData();
+  }, [navigate]);
   let FetchSingleProduct = async () => {
     try {
       let res = await axios.get(`${backendUrl}/api/item/singleProduct/${id}`);
@@ -644,7 +644,24 @@ const SingleProduct = () => {
                 <div className="right">
                   <div className="title">
                     <h4>{data?.itemName}</h4>
+                                                {Shop?.type == "Pure Veg Hotels" ||
+                                    Shop.type == "Non-Veg Specials" ||
+                                    Shop.type == "Both" ? (
+                                      ""
+                                    ) : (
+                                      <>
+                                      {data.qty > 0 ? 
+                                           <div className="quantity_detail">
+                                        {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                       (   <small className="text-gray-800">{data.packOf || ''} x {data.qty || ''} {data.unit || ''}</small> )
+                                      </div>
+                                      
+                                      : ''}
+                                      </>
+                                 
+                                    )}
                   </div>
+                  
                   <div className="category">
                     <p>Product_Category : {data?.categoryName}</p>
                   </div>
@@ -736,6 +753,22 @@ const SingleProduct = () => {
                           <div className={`item_content`}>
                             <div className="title">
                               <h4>{data?.itemName.slice(0, 30)}</h4>
+                                               {Shop?.type == "Pure Veg Hotels" ||
+                                    Shop.type == "Non-Veg Specials" ||
+                                    Shop.type == "Both" ? (
+                                      ""
+                                    ) : (
+                                      <>
+                                      {data.qty > 0 ? 
+                                           <div className="quantity_detail">
+                                        {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                      <small className="text-gray-600">{data.packOf || ''} x {data.qty || ''} {data.unit || ''}</small>
+                                      </div>
+                                      
+                                      : ''}
+                                      </>
+                                 
+                                    )}
                             </div>
                             <div className="detail">
                               {!data?.outOfStock && (

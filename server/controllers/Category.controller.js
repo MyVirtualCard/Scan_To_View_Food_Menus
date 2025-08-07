@@ -17,6 +17,10 @@ export const CreateCategory = async (req, res) => {
       image,
       ImageType,
       ImageAddress,
+      banner,
+      BannerImageType,
+      BannerImageAddress,
+      description,
       IconLink,
     } = req.body || {};
     const userId = req.user.id;
@@ -24,9 +28,9 @@ export const CreateCategory = async (req, res) => {
     // Validation
     if (
       !categoryName ||
-      !availableDays ||
-      !startTime ||
-      !endTime ||
+      // !availableDays ||
+      // !startTime ||
+      // !endTime ||
       !shopUsername
     ) {
       return res.status(400).json({
@@ -69,6 +73,10 @@ export const CreateCategory = async (req, res) => {
       ImageType,
       ImageAddress,
       IconLink,
+      banner,
+      BannerImageType,
+      BannerImageAddress,
+      description,
     });
 
     res.status(201).json({
@@ -144,6 +152,10 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     ImageType,
     ImageAddress,
     IconLink,
+    banner,
+    BannerImageType,
+    BannerImageAddress,
+    description,
   } = req.body;
   try {
     // const Category = await ShopModel.findOne({ shopUsername });
@@ -159,7 +171,6 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         .json({ success: false, message: "Category not found!" });
     }
 
-  
     if (selectedItem.ImageType == "Upload_Image") {
       if (
         image?.public_id &&
@@ -167,6 +178,16 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         image.public_id !== selectedItem.image.public_id
       ) {
         await cloudinary.uploader.destroy(selectedItem.image.public_id);
+      }
+    }
+
+    if (selectedItem.BannerImageType == "Upload_Image") {
+      if (
+        banner?.public_id &&
+        selectedItem?.banner?.public_id &&
+        banner.public_id !== selectedItem.banner.public_id
+      ) {
+        await cloudinary.uploader.destroy(selectedItem.banner.public_id);
       }
     }
 
@@ -183,6 +204,10 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         ImageType,
         ImageAddress,
         IconLink,
+        banner,
+        BannerImageType,
+        BannerImageAddress,
+        description,
       },
       { new: true } // return updated document
     );
@@ -220,9 +245,30 @@ export const deleteSpecificCategoryData = async (req, res) => {
     }
 
     // Delete the category
-    const Category = await CategoryModel.findByIdAndDelete(id); // ✅ FIXED
+    const Category = await CategoryModel.findById(id); // ✅ FIXED
 
-    if (!Category) {
+    if(Category){
+        if (Category.ImageType == "Upload_Image") {
+      if (
+    
+        Category?.image?.public_id
+ 
+      ) {
+        await cloudinary.uploader.destroy(Category.image.public_id);
+      }
+    }
+
+    if (Category.BannerImageType == "Upload_Image") {
+      if (
+ 
+        Category?.banner?.public_id 
+     
+      ) {
+        await cloudinary.uploader.destroy(Category.banner.public_id);
+      }
+    };
+ await CategoryModel.findByIdAndDelete(id); // ✅ FIXED
+    }else{
       return res
         .status(404)
         .json({ success: false, message: "Category not yet created!" });
@@ -240,6 +286,3 @@ export const deleteSpecificCategoryData = async (req, res) => {
     });
   }
 };
-
-
-

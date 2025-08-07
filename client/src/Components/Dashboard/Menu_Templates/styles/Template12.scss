@@ -468,9 +468,9 @@ $like_color:green;
               gap: 0.2rem !important;
 
               font-size: 0.8rem;
-              background-color: $item_button_color;
+              background-color: $checkOut_Back_color;
               border-radius:0.3rem !important;
-              color: $primary_text_color;
+              color: $checkOut_text_color;
               transition: scale 0.2s ease-in;
               .icon {
                 font-size: 1rem;
@@ -524,7 +524,7 @@ $like_color:green;
               display: flex;
               align-items: center;
               justify-content: center;
-              gap: 0px;
+              gap: 5px;
 
               .qty-btn {
                 width: 20px !important;
@@ -542,10 +542,10 @@ $like_color:green;
               }
 
               .qty-display {
-                width: 35px;
-                height: 35px;
-                background-color: $primary_text_color;
-                color: $nav_back_color;
+                width: 25px;
+                height: 25px;
+                background-color: $checkOut_Back_color;
+                color: $checkOut_text_color;
                 border: 2px solid $item_back_color;
                 border-radius: 50%;
                 display: flex;
@@ -2208,9 +2208,9 @@ box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 
               gap: 0.1rem;
 
               font-size: 0.8rem;
-              background-color: $item_button_color;
+              background-color: $checkOut_Back_color;
               border-radius:0.3rem;
-              color: $primary_text_color;
+              color: $checkOut_text_color;
               transition: scale 0.2s ease-in;
               .icon {
                 font-size: 1rem;
@@ -2259,7 +2259,7 @@ box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 
               display: flex;
               align-items: center;
               justify-content: center;
-              gap: 0px;
+              gap: 5px;
 
               .qty-btn {
                 width: 25px;
@@ -2277,9 +2277,9 @@ box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 
               }
 
               .qty-display {
-                width: 35px;
-                height: 35px;
-                background-color: $primary_text_color;
+                width: 30px;
+                height: 30px;
+                background-color: $checkOut_Back_color;
                 color: $nav_back_color;
                 border: 2px solid $item_back_color;
                 border-radius: 50%;
