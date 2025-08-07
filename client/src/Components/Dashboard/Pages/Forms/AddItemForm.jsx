@@ -281,7 +281,7 @@ const AddItemForm = ({
             </div>
 
             <div className="form_group">
-              <label>Item Name*</label>
+              <label>Product Name*</label>
               <input
                 type="text"
                 name="itemName"
@@ -564,7 +564,7 @@ const AddItemForm = ({
 
             {/* Item Name */}
             <div className="form_group">
-              <label>Item Name*</label>
+              <label>Product Name*</label>
               <input
                 type="text"
                 name="itemName"

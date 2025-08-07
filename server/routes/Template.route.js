@@ -13,12 +13,14 @@ import {
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 let router = express.Router();
 
-router.get("/:shopUsername", getSpecificUserAllData);
-router.post("/:shopUsername", ValidateToken, postTemplateData);
 //Read Specific user all Data:
 router.get("/specificAll", ValidateToken, getTemplateData);
 //Read Specific ID Data:
 router.get("/specific/:userName", ValidateToken, getSpecificUserNameData);
+router.get("/:shopUsername", getSpecificUserAllData);
+router.post("/:shopUsername", ValidateToken, postTemplateData);
+
+
 //Update Specific user Single Data:
 router.put(
   "/update_with_URL/:shopUsername",

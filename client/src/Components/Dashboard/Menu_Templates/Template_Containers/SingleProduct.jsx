@@ -1,0 +1,437 @@
+import React, { useContext, useEffect, useState } from "react";
+import "./SingleProduct.scss";
+import { IoCartOutline } from "react-icons/io5";
+import { Search } from "lucide-react"; // or any icon from react-icons
+import { GoArrowRight } from "react-icons/go";
+import { BsEmojiDizzy, BsEmojiFrown } from "react-icons/bs";
+import { IoMdHeartEmpty } from "react-icons/io";
+import { IoMdHeart } from "react-icons/io";
+import { GiLockedHeart } from "react-icons/gi";
+import { BsEmojiAstonished } from "react-icons/bs";
+import { FaWindowClose } from "react-icons/fa";
+import { AppContext } from "../../../../../Context/Global_Context";
+import axios from "axios";
+import { NavLink, useParams } from "react-router-dom";
+import MenuCard from "../Helmet/helmet";
+const SingleProduct = () => {
+  let { id } = useParams();
+
+  let {
+    backendUrl,
+    addToCart,
+    totalItems,
+    offerAmount,
+    totalAmount,
+    cart,
+    setCart,
+    addedItemId,
+    setAddedItemId,
+    handleAdd,
+    getItemQuantity,
+    updateQuantity,
+    removeFromCart,
+  } = useContext(AppContext);
+  const [loading, setLoading] = useState(true); // loader state
+  let [Categories, setCategories] = useState([]);
+  let [Items, setItems] = useState([]);
+  let [Shop, setShop] = useState([]);
+  const [shuffledItems, setShuffledItems] = useState([]);
+  let [SpecificCategoryItems, setSpecificCategoryItems] = useState([]);
+  let [ItemsPopup, setItemPopup] = useState(false);
+  let [singleProduct, setSingleProduct] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const pathname = window.location.pathname.split("/")[1];
+        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+        setItems(res.data.allItems);
+        setShop(res.data.shop);
+        setCategories(res.data?.categories);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      } finally {
+        setLoading(false); // stop loader after fetch (success or fail)
+      }
+    };
+
+    fetchData();
+  }, []);
+  let FetchSingleProduct = async () => {
+    try {
+      let res = await axios.get(`${backendUrl}/api/item/singleProduct/${id}`);
+
+      if (res?.data?.data) {
+        setSingleProduct([res.data.data]);
+      } else {
+        setSingleProduct([]);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    FetchSingleProduct();
+  }, []);
+
+  //Liked actions
+  const [likedItems, setLikedItems] = useState([]);
+  const toggleLike = (itemId) => {
+    let updatedLikes = [...likedItems];
+
+    if (likedItems.includes(itemId)) {
+      updatedLikes = updatedLikes.filter((id) => id !== itemId);
+    } else {
+      updatedLikes.push(itemId);
+    }
+
+    setLikedItems(updatedLikes);
+    localStorage.setItem("likedItems", JSON.stringify(updatedLikes));
+  };
+  useEffect(() => {
+    const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
+    setLikedItems(storedLikes);
+  }, []);
+
+  console.log(Categories)
+  return (
+    <>
+      <MenuCard getSpecificData={Shop} />
+      <div className="single_product_session">
+        {/* Fixed Nav */}
+        <div className="top_nav13">
+          <div className="left ">
+            <NavLink to={`/${Shop?.shopUsername}`}>
+              {Shop?.logo?.url ? (
+                <img src={Shop?.logo?.url} className="cursor-pointer" />
+              ) : (
+                <img
+                  src="data:image/png;base64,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"
+                  alt=""
+                />
+              )}
+            </NavLink>
+
+            {window.innerWidth < 767 ? (
+              !hideTitle && (
+                <div className="title">
+                  <h4>{Shop?.shopName}</h4>
+                  <small>
+                    {Shop?.type == "Both"
+                      ? "Both Veg & Non-Veg Hotel"
+                      : Shop?.type}
+                  </small>
+                </div>
+              )
+            ) : (
+              <div className="title">
+                <h4>{Shop?.shopName}</h4>
+                <small>
+                  {Shop?.type == "Both"
+                    ? "Both Veg & Non-Veg Hotel"
+                    : Shop?.type}
+                </small>
+              </div>
+            )}
+          </div>
+
+          {/* {window.innerWidth > 767 && (
+                    <div className="middle">
+                      <div className="relative w-full  mx-auto">
+                        <div className="flex items-center bg-white border border-gray-300 rounded-md px-4 py-2 shadow-sm transition-all focus-within:ring-1 focus-within:ring-white">
+                          <Search className="text-gray-400  h-full text-2xl" />
+                          <input
+                            onFocus={() => setHideTitle(true)}
+                            onBlur={() => setHideTitle(false)}
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => {
+                              setSearchQuery(e.target.value);
+                            }}
+                            className="ml-3 w-full outline-none bg-transparent text-sm placeholder:text-gray-400 text-gray-600 space-x-1"
+                            placeholder="Search Your Product...."
+                          />
+                        </div>
+                        {showSuggestions && (
+                          <div className="absolute top-12 left-0 w-full bg-white rounded-md shadow-lg border z-50 text-gray-600">
+                            <ul className="divide-y divide-gray-100 text-sm">
+                              <li
+                                onClick={() => handleSearchClick(searchQuery)}
+                                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                              >
+                                🔍 Search "{searchQuery}"
+                              </li>
+
+                              <li className="px-4 py-2 text-xs text-gray-400">
+                                Recent Searches
+                              </li>
+                              {recentSearches.map((item, idx) => (
+                                <li
+                                  key={idx}
+                                  className="px-4 py-2 hover:bg-gray-100 flex justify-between items-center"
+                                >
+                                  <span
+                                    onClick={() => handleSearchClick(item)}
+                                    className="cursor-pointer flex-1"
+                                  >
+                                    {item}
+                                  </span>
+                                  <span
+                                    onClick={() => removeRecentSearch(item)}
+                                    className="ml-2 text-gray-400 hover:text-red-500 cursor-pointer"
+                                  >
+                                    ❌
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )} */}
+          {/* {window.innerWidth < 767 && hideTitle && (
+                    <>
+                      <div className="middle">
+                        <div className="relative w-full  mx-auto">
+                          <div className="flex items-center bg-white border border-gray-300 rounded-md px-4 py-2 shadow-sm transition-all focus-within:ring-1 focus-within:ring-white">
+                            <Search className="text-gray-400  h-full text-2xl" />
+                            <input
+                              onFocus={() => setHideTitle(true)}
+                              onBlur={() => setHideTitle(false)}
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => {
+                                setSearchQuery(e.target.value);
+                              }}
+                              className="ml-3 w-full outline-none bg-transparent text-sm placeholder:text-gray-400 text-gray-600 space-x-1"
+                              placeholder="Search Your Product...."
+                            />
+                          </div>
+
+                       
+                          {showSuggestions && (
+                            <div className="absolute top-12 left-0 w-full bg-white rounded-md shadow-lg border z-50 text-gray-600">
+                              <ul className="divide-y divide-gray-100 text-sm">
+                                <li
+                                  onClick={() => handleSearchClick(searchQuery)}
+                                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                >
+                                  🔍 Search "{searchQuery}"
+                                </li>
+
+                                <li className="px-4 py-2 text-xs text-gray-400">
+                                  Recent Searches
+                                </li>
+                                {recentSearches.map((item, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="px-4 py-2 hover:bg-gray-100 flex justify-between items-center"
+                                  >
+                                    <span
+                                      onClick={() => handleSearchClick(item)}
+                                      className="cursor-pointer flex-1"
+                                    >
+                                      {item}
+                                    </span>
+                                    <span
+                                      onClick={() => removeRecentSearch(item)}
+                                      className="ml-2 text-gray-400 hover:text-red-500 cursor-pointer"
+                                    >
+                                      ❌
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )} */}
+
+          <div className="right">
+            {window.innerWidth < 767 && !hideTitle && (
+              <Search
+                className="  h-full text-2xl"
+                onClick={() => setHideTitle(true)}
+              />
+            )}
+            {/* {likedItems.length > 0 && (
+                      <div className="liked relative">
+                        <GiLockedHeart
+                          onClick={() => setShowLikedPopup(!showLikedPopup)}
+                        />
+                        {likedItems.length > 0 && (
+                          <span className="absolute top-5 -right-1 bg-red-500 text-white text-xs rounded-full px-1">
+                            {likedItems.length}
+                          </span>
+                        )}
+                      </div>
+                    )} */}
+            <div className="cart">
+              <button
+                className="cart_icon"
+                onClick={() => setshowBillModal(true)}
+              >
+                <IoCartOutline />
+              </button>
+
+              <div className="count">
+                <small className="select-none">{totalItems || 0}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="product_content">
+          {singleProduct.map((data) => {
+            return (
+              <div className="product" key={data._id}>
+                <div className="left relative">
+                  <div
+                    className="absolute top-5 right-5 text-xl cursor-pointer z-5"
+                    onClick={() => toggleLike(data._id)}
+                  >
+                    {likedItems.includes(data._id) ? (
+                      <IoMdHeart className="fullheart text-green-700" />
+                    ) : (
+                      <IoMdHeartEmpty className="emptyheart text-green-700" />
+                    )}
+                  </div>
+                  <div className="image">
+                    {data.ImageType === "Upload_Image" && data?.image?.url && (
+                      <img
+                        src={data.image.url}
+                        alt="uploaded"
+                        className="w-auto h-100"
+                      />
+                    )}
+
+                    {data.ImageType === "Paste_Image_Address" &&
+                      data?.ImageAddress?.length > 0 && (
+                        <img
+                          src={data.ImageAddress}
+                          alt="pasted"
+                          className="w-auto h-100"
+                        />
+                      )}
+
+                    {data.ImageType === "Icon_Link" &&
+                      data?.IconLink?.length > 0 && (
+                        <img src={data.IconLink} alt="icon" className="icon" />
+                      )}
+                  </div>
+
+                  <div className="cart_row">
+                    <div
+                      className={`action ${
+                        data?.outOfStock ? "fullwidth" : ""
+                      }`}
+                    >
+                      {data?.outOfStock ? (
+                        <button className="outofstock">
+                          Out Of Stock.. <BsEmojiFrown className="icon" />
+                        </button>
+                      ) : getItemQuantity(data._id) === 0 ? (
+                        <button
+                          onClick={() => addToCart(data)}
+                          className="add-button"
+                        >
+                          <IoCartOutline className="icon" />
+                          Add to Cart
+                        </button>
+                      ) : (
+                        <div className="qty-controls">
+                          <button
+                            onClick={() =>
+                              getItemQuantity(data._id) > 1
+                                ? updateQuantity(
+                                    data._id,
+                                    getItemQuantity(data._id) - 1
+                                  )
+                                : removeFromCart(data._id)
+                            }
+                            className="qty-btn"
+                          >
+                            –
+                          </button>
+                          <div className="qty-display">
+                            {getItemQuantity(data._id)}
+                          </div>
+                          <button
+                            onClick={() =>
+                              updateQuantity(
+                                data._id,
+                                getItemQuantity(data._id) + 1
+                              )
+                            }
+                            className="qty-btn"
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="right">
+                  <div className="title">
+                    <h4>{data?.itemName}</h4>
+                  </div>
+                  <div className="category">
+                    <p>Product_Category : {data?.categoryName}</p>
+                  </div>
+                  <div className="product_price">
+                    <div className="old_price">
+                      <p>Base Price</p>
+                      {data?.offerPrice ? (
+                        <small className="line">₹ {data?.price}</small>
+                      ) : (
+                        <small className="active">₹ {data?.price}</small>
+                      )}
+                    </div>
+                    <div className="offer_price">
+                      <p>Offer Price</p>
+                      {data?.offerPrice ? (
+                        <small className="active">₹ {data?.offerPrice}</small>
+                      ) : (
+                        <small className="line">--</small>
+                      )}
+                    </div>
+                  </div>
+                  <div className="description">
+                    <div className="desc_title">
+                      <h4>Description</h4>
+                    </div>
+                    <div className="desc_content">
+                      <p>{data?.description}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+{/*Recommended Items */}
+        <div className="recommended_products">
+          <div className="title">
+            <h4>Recommended Products</h4>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="footer_session">
+          <small>
+            &copy; Copyright 2025 onlineshop4u.in.
+            {window.innerWidth < 767 ? <br /> : ""} All Rights Reserved.
+          </small>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default SingleProduct;

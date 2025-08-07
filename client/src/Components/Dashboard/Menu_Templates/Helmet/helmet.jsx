@@ -1,7 +1,6 @@
 import { Helmet } from "react-helmet";
 
 const MenuCard = ({ getSpecificData }) => {
-  console.log(getSpecificData);
 
   const name = getSpecificData?.shopName || "Default Title";
   const image = getSpecificData?.logo?.url || "https://your-default-image-url.com/default.jpg";

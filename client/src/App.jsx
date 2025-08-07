@@ -40,6 +40,7 @@ import Enquiry from "./Components/Dashboard/Pages/Enquiry.jsx";
 import DomainManagement from "./Components/Dashboard/Pages/DomainManagement.jsx";
 import CustomDomainSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
+import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx";
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
@@ -76,19 +77,7 @@ const App = () => {
     }
   }, [navigate]);
 
-useEffect(()=>{
-  const fetchCustomDomainData = async () => {
-    try {
-      const res = await axios.get(`${backendUrl}/api/custom-domain/shopdata`);
-  
-      console.log(res)
-    } catch (err) {
-      console.error("Fetch error:", err);
-    }
-  };
 
-  fetchCustomDomainData();
-},[])
 
 
 
@@ -281,11 +270,15 @@ useEffect(()=>{
         ) : (
           ""
         )}
+
         {shopUsername && SelectedTemplate === 11 ? (
-          <Route path="/:shopUsername" element={<Template13 />} />
+          <Route path="/:shopUsername" element={<Template13 />}>
+         
+          </Route>
         ) : (
           ""
         )}
+   <Route path="/:shopUsername/:id/:productName" element={<SingleProduct/>}/>
         {shopUsername && SelectedTemplate === 12 ? (
           <Route path="/:shopUsername" element={<Inquiry_Template />} />
         ) : (

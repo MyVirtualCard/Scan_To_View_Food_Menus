@@ -4,7 +4,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import dotenv from "dotenv";
 
-dotenv.config(); // ensure environment variables are loaded
+dotenv.config({ debug: false }); // ensure environment variables are loaded
 
 cloudinary.config({
   cloud_name: process.env.Cloud_Name,

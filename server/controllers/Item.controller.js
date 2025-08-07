@@ -296,3 +296,29 @@ export const DeleteItemByCategoryName = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
+
+
+//Get Single Product By Id
+
+export const GetSpecificProductById=async(req,res)=>{
+  const {id}=req.params;
+
+    try {
+    // Validate if ID is a valid MongoDB ObjectId
+
+    if (!id || id === "null") {
+      return res.status(400).json({ success: false, message: "Invalid Product Id!" });
+    }
+
+    // Use findById instead of find with _id
+    const item = await ItemModel.findById({_id:id});
+    if (!item) {
+      return res.status(404).json({ success: false, message: "Product not found!" });
+    }
+
+    res.status(200).json({ success: true, data: item });
+  } catch (err) {
+    console.error("GetSpecificItemById Error:", err.message);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+}
