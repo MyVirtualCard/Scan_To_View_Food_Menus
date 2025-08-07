@@ -46,6 +46,7 @@ import { FcShop } from "react-icons/fc";
 import { FiSearch } from "react-icons/fi";
 import ProductList from "./Template_Containers/ProductList";
 import MenuCard from "./Helmet/helmet";
+import { NavLink } from "react-router-dom";
 
 const Template9 = () => {
   let {
@@ -612,7 +613,7 @@ const Template9 = () => {
                               </div>
 
                               {/* image */}
-                              <div className="image">
+                              <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                 {data.ImageType === "Upload_Image" &&
                                   data?.image?.url && (
                                     <img
@@ -637,7 +638,7 @@ const Template9 = () => {
                                       className="icon"
                                     />
                                   )}
-                              </div>
+                              </NavLink>
 
                               {/* content */}
                               <div className={`item_content`}>
@@ -954,6 +955,7 @@ const Template9 = () => {
                       setshowBillModal={setshowBillModal}
                       handleCategoryOnClick={handleCategoryOnClick}
                       likedItems={likedItems}
+                      Shop={Shop}
                       setLikedItems={setLikedItems}
                       toggleLike={toggleLike}
                     />
@@ -1052,7 +1054,7 @@ const Template9 = () => {
                             </div>
                             <div className="items_container">
                               {SpecificCategoryItems?.items?.map(
-                                (data, index) => {
+                                (data) => {
                                   return (
                                     <>
                                       {data?.showItem && (
@@ -1060,8 +1062,10 @@ const Template9 = () => {
                                           className={`item ${
                                             data?.outOfStock && "dullItem"
                                           }`}
+
+                                          key={data._id}
                                         >
-                                          <div className="image">
+                                          <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                             {data.ImageType ===
                                               "Upload_Image" &&
                                               data?.image?.url && (
@@ -1091,7 +1095,7 @@ const Template9 = () => {
                                                   className="icon"
                                                 />
                                               )}
-                                          </div>
+                                          </NavLink>
 
                                           <div className={`item_content`}>
                                             <div className="title">

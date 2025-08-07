@@ -1224,7 +1224,7 @@ const Template13 = () => {
                               </div>
                               <div className="items_container">
                                 {SpecificCategoryItems?.items?.map(
-                                  (data, index) => {
+                                  (data) => {
                                     return (
                                       <>
                                         {data?.showItem && (
@@ -1232,8 +1232,10 @@ const Template13 = () => {
                                             className={`item ${
                                               data?.outOfStock && "dullItem"
                                             }`}
+
+                                            key={data._id}
                                           >
-                                            <div className="image">
+                                            <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                               {data.ImageType ===
                                                 "Upload_Image" &&
                                                 data?.image?.url && (
@@ -1263,7 +1265,7 @@ const Template13 = () => {
                                                     className="icon"
                                                   />
                                                 )}
-                                            </div>
+                                            </NavLink>
 
                                             <div className={`item_content`}>
                                               <div className="title">

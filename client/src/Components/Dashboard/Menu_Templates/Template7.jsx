@@ -36,6 +36,7 @@ import BannerSlideshow from "./BannerSlideShow";
 import { FcShop } from "react-icons/fc";
 import { FiSearch } from "react-icons/fi";
 import MenuCard from "./Helmet/helmet";
+import { NavLink } from "react-router-dom";
 
 const Template7 = () => {
   let {
@@ -843,7 +844,7 @@ const Template7 = () => {
                                 data?.outOfStock && "dullItem"
                               }`}
                             >
-                              <div className="image">
+                              <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                 {data.ImageType === "Upload_Image" &&
                                   data?.image?.url && (
                                     <img
@@ -870,7 +871,7 @@ const Template7 = () => {
                                       className="icon"
                                     />
                                   )}
-                              </div>
+                              </NavLink>
                               <div className="title">
                                 <h4>{data?.itemName}</h4>
                               </div>
@@ -1033,7 +1034,7 @@ const Template7 = () => {
                                           }`}
                                           key={index}
                                         >
-                                          <div className="image">
+                                          <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                             {data.ImageType ===
                                               "Upload_Image" &&
                                               data?.image?.url && (
@@ -1063,7 +1064,7 @@ const Template7 = () => {
                                                   className="icon"
                                                 />
                                               )}
-                                          </div>
+                                          </NavLink>
                                           <div className="title">
                                             <h4>{data?.itemName}</h4>
                                           </div>

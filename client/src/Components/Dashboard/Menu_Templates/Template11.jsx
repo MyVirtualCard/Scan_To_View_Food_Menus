@@ -42,6 +42,7 @@ import { IoMdHeart } from "react-icons/io";
 import { GiLockedHeart } from "react-icons/gi";
 import { FaWindowClose } from "react-icons/fa";
 import MenuCard from "./Helmet/helmet";
+import { NavLink } from "react-router-dom";
 const Template11 = () => {
   let {
     backendUrl,
@@ -614,7 +615,7 @@ const Template11 = () => {
                               </div>
 
                               {/* image */}
-                              <div className="image">
+                              <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                 {data.ImageType === "Upload_Image" &&
                                   data?.image?.url && (
                                     <img
@@ -639,7 +640,7 @@ const Template11 = () => {
                                       className="icon"
                                     />
                                   )}
-                              </div>
+                              </NavLink>
 
                               {/* content */}
                               <div className={`item_content`}>
@@ -987,7 +988,7 @@ const Template11 = () => {
                                                 >
                                                   {likedItems.includes(data._id) ? <IoMdHeart className="fullheart"/> : <IoMdHeartEmpty className="emptyheart"/>}
                                                 </div>
-                              <div className="image">
+                              <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                 {data.ImageType === "Upload_Image" &&
                                   data?.image?.url && (
                                     <img
@@ -1014,7 +1015,7 @@ const Template11 = () => {
                                       className="icon"
                                     />
                                   )}
-                              </div>
+                              </NavLink>
 
                               <div className={`item_content`}>
                                 <div className="title">
@@ -1208,8 +1209,9 @@ const Template11 = () => {
                                           className={`item ${
                                             data?.outOfStock && "dullItem"
                                           }`}
+                                          key={data._id}
                                         >
-                                          <div className="image">
+                                          <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                                             {data.ImageType ===
                                               "Upload_Image" &&
                                               data?.image?.url && (
@@ -1239,7 +1241,7 @@ const Template11 = () => {
                                                   className="icon"
                                                 />
                                               )}
-                                          </div>
+                                          </NavLink>
 
                                           <div className={`item_content`}>
                                             <div className="title">

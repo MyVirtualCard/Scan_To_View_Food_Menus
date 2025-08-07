@@ -5,6 +5,7 @@ import "./ProductList.scss";
 import { BsEmojiAstonished } from "react-icons/bs";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { IoMdHeart } from "react-icons/io";
+import { NavLink } from "react-router-dom";
 const ProductList = ({
   Items,
   searchQuery,
@@ -20,7 +21,8 @@ const ProductList = ({
   setshowBillModal,
   handleCategoryOnClick,
   likedItems, setLikedItems,
-  toggleLike
+  toggleLike,
+  Shop
 }) => {
 
  
@@ -66,7 +68,7 @@ const ProductList = ({
                   >
                     {likedItems.includes(data._id) ? <IoMdHeart className="fullheart"/> : <IoMdHeartEmpty className="emptyheart"/>}
                   </div>
-                  <div className="image">
+                  <NavLink className="image" to={`/${Shop?.shopUsername}/${data._id}/${data?.itemName.replace(/\s+/g, "_")}`}>
                     {data.ImageType === "Upload_Image" && data?.image?.url && (
                       <img
                         src={data.image.url}
@@ -88,7 +90,7 @@ const ProductList = ({
                       data?.IconLink?.length > 0 && (
                         <img src={data.IconLink} alt="icon" className="icon" />
                       )}
-                  </div>
+                  </NavLink>
 
                   <div className={`item_content`}>
                     <div className="title">

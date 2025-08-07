@@ -311,7 +311,7 @@ export const GetSpecificProductById=async(req,res)=>{
     }
 
     // Use findById instead of find with _id
-    const item = await ItemModel.findById({_id:id});
+    const item = await ItemModel.findById(id);
     if (!item) {
       return res.status(404).json({ success: false, message: "Product not found!" });
     }
@@ -322,3 +322,56 @@ export const GetSpecificProductById=async(req,res)=>{
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 }
+
+
+//Specific Category Items Display
+export const GetSpecificCategoryProducts = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    if (!id || id === "null") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Product Id!",
+      });
+    }
+
+    // ✅ Get the clicked item first
+    const item = await ItemModel.findById(id);
+
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found!",
+      });
+    }
+
+    // ✅ Normalize category name to avoid space/case issues
+    const categoryName = item.categoryName;
+
+    // ✅ Get all products from the same category (excluding the current product optionally)
+    const items = await ItemModel.find({
+      categoryName: { $regex: new RegExp(`^${categoryName}$`, "i") },
+    });
+
+    if (!items || items.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Recommended products not found!",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: items,
+    });
+  } catch (err) {
+    console.error("GetSpecificCategoryProducts Error:", err.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+

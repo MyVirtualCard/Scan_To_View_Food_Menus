@@ -88,7 +88,7 @@ const CartSideBar = ({
   };
 
   const generateWhatsAppBill = () => {
-    if (!RecentOrder?.items[0] || RecentOrder?.items[0].length === 0) return "";
+    if (!RecentOrder?.items || RecentOrder?.items[0]?.length === 0) return "";
 
     let table = "-------------------------------\n";
     table += "Sn Item           Qty Rate Total\n";
@@ -124,7 +124,7 @@ ${generateWhatsAppBill()}
 
 Payment via: CASH
 
-Price ({${RecentOrder?.items[0]?.length}-Item): ₹${totalAmount + offerAmount} 
+
 Discount      : ₹-${offerAmount} 
 Sub Total     : ₹${totalAmount}
 GST           : ₹${Math.floor(gstAmount)}
@@ -629,7 +629,7 @@ Total Amount  : ₹${grandTotal}
                     <div className="flex justify-between items-center py-1">
                       <div className="flex items-center gap-2 text-gray-700">
                         <span>🧾</span>
-                        <span>GST ({Shop.gst}%)</span>
+                        <span>GST ({Shop?.gst}%)</span>
                       </div>
                       <span className="font-medium">
                         ₹{Math.floor(gstAmount)}

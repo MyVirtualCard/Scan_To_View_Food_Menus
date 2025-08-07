@@ -1,20 +1,27 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState, useRef } from "react";
 import "./SingleProduct.scss";
 import { IoCartOutline } from "react-icons/io5";
 import { Search } from "lucide-react"; // or any icon from react-icons
 import { GoArrowRight } from "react-icons/go";
 import { BsEmojiDizzy, BsEmojiFrown } from "react-icons/bs";
+import { useReactToPrint } from "react-to-print";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { IoMdHeart } from "react-icons/io";
 import { GiLockedHeart } from "react-icons/gi";
 import { BsEmojiAstonished } from "react-icons/bs";
 import { FaWindowClose } from "react-icons/fa";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import { AppContext } from "../../../../../Context/Global_Context";
 import axios from "axios";
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useParams, useLocation, useNavigate } from "react-router-dom";
 import MenuCard from "../Helmet/helmet";
+import CartSideBar from "../Cart/CartSideBar";
+
+
 const SingleProduct = () => {
   let { id } = useParams();
+  let navigate = useNavigate();
 
   let {
     backendUrl,
@@ -39,7 +46,7 @@ const SingleProduct = () => {
   let [SpecificCategoryItems, setSpecificCategoryItems] = useState([]);
   let [ItemsPopup, setItemPopup] = useState(false);
   let [singleProduct, setSingleProduct] = useState([]);
-
+  let [recomendedProducts, setRecomendedProducts] = useState([]);
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -56,7 +63,7 @@ const SingleProduct = () => {
     };
 
     fetchData();
-  }, []);
+  }, [navigate]);
   let FetchSingleProduct = async () => {
     try {
       let res = await axios.get(`${backendUrl}/api/item/singleProduct/${id}`);
@@ -70,10 +77,26 @@ const SingleProduct = () => {
       console.log(error);
     }
   };
+  let FetchRecomendedProducts = async () => {
+    try {
+      let res = await axios.get(
+        `${backendUrl}/api/item/recomendedProducts/${id}`
+      );
 
+      if (res?.data?.data) {
+        setRecomendedProducts(res.data.data);
+        console.log(res.data.data);
+      } else {
+        setRecomendedProducts([]);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
   useEffect(() => {
     FetchSingleProduct();
-  }, []);
+    FetchRecomendedProducts();
+  }, [navigate]);
 
   //Liked actions
   const [likedItems, setLikedItems] = useState([]);
@@ -93,8 +116,235 @@ const SingleProduct = () => {
     const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
     setLikedItems(storedLikes);
   }, []);
+  //Cart Sidebar
 
-  console.log(Categories)
+  const [showBillModal, setshowBillModal] = useState(false);
+
+  ///Get Local Storage Value
+
+  let [RecentOrder, setRecentOrder] = useState([]);
+  let [OrderHistory, setOrderHistory] = useState([]);
+  let [showModal, setshowModal] = useState(false);
+  let [OpenCart, setOpenCart] = useState(false);
+  let [showAddressInput, setShowAddressInput] = useState(false);
+  const [hideTitle, setHideTitle] = useState(false);
+
+    useEffect(() => {
+      let recentOrder = JSON.parse(localStorage.getItem("recentOrder"));
+      setRecentOrder(recentOrder);
+      let OrderHistry = JSON.parse(localStorage.getItem("orderHistory"));
+      setOrderHistory(OrderHistry);
+    }, [localStorage.getItem("recentOrder")]);
+
+    const billRef = useRef();
+
+
+  
+    //Cart
+
+  
+    //Serach Bar states
+    const [searchQuery, setSearchQuery] = useState("");
+    useEffect(() => {
+      const fetchData = async () => {
+        try {
+          const pathname = window.location.pathname.split("/")[1];
+          const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+          setItems(res.data.allItems);
+          setShop(res.data.shop);
+          setCategories(res.data?.categories);
+        } catch (err) {
+          console.error("Fetch error:", err);
+        } finally {
+          setLoading(false); // stop loader after fetch (success or fail)
+        }
+      };
+  
+      fetchData();
+    }, []);
+  
+    const popupRef = useRef(null);
+  
+    useEffect(() => {
+      if (ItemsPopup && popupRef.current) {
+        popupRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, [ItemsPopup]);
+  
+    const GST_RATE = Number(Shop?.gst || 0); // 5% GST
+    const gstAmount = (GST_RATE / 100) * totalAmount;
+    const grandTotal = Math.floor(totalAmount + gstAmount);
+  
+    const formik = useFormik({
+      initialValues: {
+        name: "",
+        whatsapp: "",
+        address: "",
+      },
+      validationSchema: Yup.object({
+        name: Yup.string().required("Name is required!"),
+        whatsapp: Yup.string()
+          .matches(/^\d{10}$/, "Enter a valid 10-digit number!")
+          .required("WhatsApp number is required!"),
+        address: Yup.string().required("Address is required!"),
+      }),
+      onSubmit: (values) => {
+        cart
+          .map(
+            (item) =>
+              `🧆 ${item.itemName}\nQty: ${item.quantity}\nPrice: ₹${
+                item.offerPrice != null
+                  ? item.offerPrice * item.quantity
+                  : item.price * item.quantity
+              }\n`
+          )
+          .join("\n");
+        const message = `*🛒 New Order*
+    
+    👤*Name:* ${values.name}
+    📞*WhatsApp:* ${values.whatsapp}
+    🏠*Address:* ${values.address}
+    
+    🧾*Order Details:*
+    ${cart
+      .map(
+        (item) =>
+          `🍽️ ${item.itemName}\n Qty: ${item.quantity}    Price: ₹${
+            item.price * item.quantity
+          } | ${
+            item.offerPrice != null
+              ? `Offer Price: ₹ ${item.offerPrice * item.quantity}`
+              : ""
+          }`
+      )
+      .join("\n\n")}
+    
+    ----------------------------
+    🧮 *Price (${totalItems}-Item):* ₹${totalAmount + offerAmount}
+    💸 *Discount:* -₹${offerAmount}
+    🧮 *Subtotal:* ₹${totalAmount}
+    📊 *GST (${Shop?.gst}%):* ₹${Math.floor(gstAmount).toFixed(2)}
+    
+    🟩 *Grand Total: ₹${grandTotal.toFixed(0)}*`;
+  
+        const encodedMessage = encodeURIComponent(message);
+        window.open(
+          `https://wa.me/+91${Shop?.phone}?text=${encodedMessage}`,
+          "_blank"
+        );
+        // ✅ Clear cart
+        setCart([]);
+  
+        // ✅ Close modal
+        setshowModal(false);
+  
+        // ✅ Reset form
+        formik.resetForm();
+      },
+    });
+  
+    const [hideMenu, setHideMenu] = useState(false);
+    const [hideFooter, setHideFooter] = useState(false);
+    useEffect(() => {
+      const handleScroll = () => {
+        const isBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight;
+        const isTop = window.scrollY === 0;
+        setHideMenu(isBottom || isTop); // hide menu at top or bottom
+        setHideFooter(isTop); // hide menu at top or bottom
+        // setHideMenu(isBottom);
+      };
+  
+      // Delay initial scroll check until DOM is ready
+      setTimeout(() => {
+        handleScroll(); // run once on load
+      }, 100);
+      window.addEventListener("scroll", handleScroll);
+      return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+    const handlePrint = useReactToPrint({
+      content: () => billRef.current,
+    });
+    const handlePlaceOrder = () => {
+      // You can also call your backend here to record the order
+      handlePrint();
+    };
+  
+  
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const timerRef = useRef(null);
+  
+    // Show suggestions when typing
+    useEffect(() => {
+      if (searchQuery.length > 0) {
+        setShowSuggestions(true);
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+          setShowSuggestions(false);
+        }, 500);
+      } else {
+        setShowSuggestions(false);
+      }
+    }, [searchQuery]);
+  
+
+
+
+
+  
+    useEffect(() => {
+      if (Items.length > 0) {
+        const uniqueIds = new Set();
+  
+        const shuffled = [...Items]
+          .sort(() => Math.random() - 0.5)
+          .filter((item) => {
+            if (!uniqueIds.has(item._id)) {
+              uniqueIds.add(item._id);
+              return true;
+            }
+            return false;
+          });
+  
+        setShuffledItems(shuffled);
+      }
+    }, [Items]);
+    const scrollRef = useRef(null);
+    const [isHovered, setIsHovered] = useState(false);
+    useEffect(() => {
+      let scrollInterval;
+      let direction = 1; // 1 = right, -1 = left
+  
+      const startAutoScroll = () => {
+        scrollInterval = setInterval(() => {
+          if (!isHovered) {
+            const el = scrollRef.current;
+            if (!el) return;
+  
+            // Auto scroll by 1px
+            el.scrollLeft += 1 * direction;
+  
+            // Change direction at ends
+            if (el.scrollLeft + el.clientWidth >= el.scrollWidth) {
+              direction = -1;
+            } else if (el.scrollLeft <= 0) {
+              direction = 1;
+            }
+          }
+        }, 50); // smoother
+      };
+  
+      startAutoScroll();
+  
+      return () => clearInterval(scrollInterval);
+    }, [isHovered]);
+
+    useEffect(() => {
+      const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
+      setLikedItems(storedLikes);
+    }, []);
+  
   return (
     <>
       <MenuCard getSpecificData={Shop} />
@@ -415,11 +665,154 @@ const SingleProduct = () => {
           })}
         </div>
 
-{/*Recommended Items */}
+        {/*Recommended Items */}
         <div className="recommended_products">
           <div className="title">
             <h4>Recommended Products</h4>
           </div>
+
+          {recomendedProducts.length > 0 ? (
+            <>
+              <div className="recomended_items_container">
+                {recomendedProducts?.map((data) => {
+                  return (
+                    <>
+                      {data?.showItem && (
+                        <div
+                          className={`item ${data?.outOfStock && "dullItem"}`}
+                          key={data._id}
+                        >
+                          <NavLink
+                            className="image"
+                            to={`/${Shop?.shopUsername}/${
+                              data._id
+                            }/${data?.itemName.replace(/\s+/g, "_")}`}
+                          >
+                            {data.ImageType === "Upload_Image" &&
+                              data?.image?.url && (
+                                <img
+                                  src={data.image.url}
+                                  alt="uploaded"
+                                  className="w-auto h-100"
+                                />
+                              )}
+
+                            {data.ImageType === "Paste_Image_Address" &&
+                              data?.ImageAddress?.length > 0 && (
+                                <img
+                                  src={data.ImageAddress}
+                                  alt="pasted"
+                                  className="w-auto h-100"
+                                />
+                              )}
+
+                            {data.ImageType === "Icon_Link" &&
+                              data?.IconLink?.length > 0 && (
+                                <img
+                                  src={data.IconLink}
+                                  alt="icon"
+                                  className="icon"
+                                />
+                              )}
+                          </NavLink>
+
+                          <div className={`item_content`}>
+                            <div className="title">
+                              <h4>{data?.itemName.slice(0, 30)}</h4>
+                            </div>
+                            <div className="detail">
+                              {!data?.outOfStock && (
+                                <div className={`price`}>
+                                  <div className="old">
+                                    {data?.offerPrice ? (
+                                      // <small className="line">
+                                      //   ₹ {data?.price}
+                                      // </small>
+                                      ""
+                                    ) : (
+                                      <small className="active">
+                                        ₹ {data?.price}
+                                      </small>
+                                    )}
+                                  </div>
+
+                                  <div className="offer">
+                                    {data?.offerPrice ? (
+                                      <small className="active">
+                                        ₹ {data?.offerPrice}
+                                      </small>
+                                    ) : (
+                                      // <small className="line">--</small>
+                                      ""
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              <div
+                                className={`action ${
+                                  data?.outOfStock ? "fullwidth" : ""
+                                }`}
+                              >
+                                {data?.outOfStock ? (
+                                  <button className="outofstock">
+                                    Out Of Stock..{" "}
+                                    <BsEmojiFrown className="icon" />
+                                  </button>
+                                ) : getItemQuantity(data._id) === 0 ? (
+                                  <button
+                                    onClick={() => addToCart(data)}
+                                    className="add-button"
+                                  >
+                                    <IoCartOutline className="icon" />
+                                    Add
+                                  </button>
+                                ) : (
+                                  <div className="qty-controls">
+                                    <button
+                                      onClick={() =>
+                                        getItemQuantity(data._id) > 1
+                                          ? updateQuantity(
+                                              data._id,
+                                              getItemQuantity(data._id) - 1
+                                            )
+                                          : removeFromCart(data._id)
+                                      }
+                                      className="qty-btn"
+                                    >
+                                      –
+                                    </button>
+                                    <div className="qty-display">
+                                      {getItemQuantity(data._id)}
+                                    </div>
+                                    <button
+                                      onClick={() =>
+                                        updateQuantity(
+                                          data._id,
+                                          getItemQuantity(data._id) + 1
+                                        )
+                                      }
+                                      className="qty-btn"
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <p></p>
+            </>
+          )}
         </div>
 
         {/* Footer */}
@@ -428,6 +821,28 @@ const SingleProduct = () => {
             &copy; Copyright 2025 onlineshop4u.in.
             {window.innerWidth < 767 ? <br /> : ""} All Rights Reserved.
           </small>
+        </div>
+
+        {/* //Cart Sidebar */}
+        <div
+          className={`cart_container ${
+            showBillModal ? "cartOpen" : "cartClose"
+          }`}
+        >
+          <CartSideBar
+            setshowBillModal={setshowBillModal}
+            Shop={Shop}
+            showModal={showModal}
+            setshowModal={setshowModal}
+            RecentOrder={RecentOrder}
+            OrderHistory={OrderHistory}
+            setRecentOrder={setRecentOrder}
+            handlePlaceOrder={handlePlaceOrder}
+            setOpenCart={setOpenCart}
+            billRef={billRef}
+            showAddressInput={showAddressInput}
+            setShowAddressInput={setShowAddressInput}
+          />
         </div>
       </div>
     </>
