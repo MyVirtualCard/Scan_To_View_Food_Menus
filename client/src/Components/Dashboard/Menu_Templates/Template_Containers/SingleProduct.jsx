@@ -47,23 +47,23 @@ const SingleProduct = () => {
   let [ItemsPopup, setItemPopup] = useState(false);
   let [singleProduct, setSingleProduct] = useState([]);
   let [recomendedProducts, setRecomendedProducts] = useState([]);
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const pathname = window.location.pathname.split("/")[1];
-        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
-        setItems(res.data.allItems);
-        setShop(res.data.shop);
-        setCategories(res.data?.categories);
-      } catch (err) {
-        console.error("Fetch error:", err);
-      } finally {
-        setLoading(false); // stop loader after fetch (success or fail)
-      }
-    };
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const pathname = window.location.pathname.split("/")[1];
+  //       const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+  //       setItems(res.data.allItems);
+  //       setShop(res.data.shop);
+  //       setCategories(res.data?.categories);
+  //     } catch (err) {
+  //       console.error("Fetch error:", err);
+  //     } finally {
+  //       setLoading(false); // stop loader after fetch (success or fail)
+  //     }
+  //   };
 
-    fetchData();
-  }, [navigate]);
+  //   fetchData();
+  // }, [navigate]);
   let FetchSingleProduct = async () => {
     try {
       let res = await axios.get(`${backendUrl}/api/item/singleProduct/${id}`);
@@ -83,9 +83,9 @@ const SingleProduct = () => {
         `${backendUrl}/api/item/recomendedProducts/${id}`
       );
 
-      if (res?.data?.data) {
-        setRecomendedProducts(res.data.data);
-        console.log(res.data.data);
+      if (res?.data?.relatedItems) {
+        setRecomendedProducts(res.data.relatedItems);
+   
       } else {
         setRecomendedProducts([]);
       }
@@ -553,7 +553,7 @@ const SingleProduct = () => {
                   <div className="image">
                     {data.ImageType === "Upload_Image" && data?.image?.url && (
                       <img
-                        src={data.image.url}
+                        src={data?.image?.url || ''}
                         alt="uploaded"
                         className="w-auto h-100"
                       />
@@ -562,7 +562,7 @@ const SingleProduct = () => {
                     {data.ImageType === "Paste_Image_Address" &&
                       data?.ImageAddress?.length > 0 && (
                         <img
-                          src={data.ImageAddress}
+                          src={data?.ImageAddress || ''}
                           alt="pasted"
                           className="w-auto h-100"
                         />
@@ -570,7 +570,7 @@ const SingleProduct = () => {
 
                     {data.ImageType === "Icon_Link" &&
                       data?.IconLink?.length > 0 && (
-                        <img src={data.IconLink} alt="icon" className="icon" />
+                        <img src={data.IconLink|| ''} alt="icon" className="icon" />
                       )}
                   </div>
 
@@ -691,7 +691,7 @@ const SingleProduct = () => {
                             {data.ImageType === "Upload_Image" &&
                               data?.image?.url && (
                                 <img
-                                  src={data.image.url}
+                                  src={data.image?.url || ''}
                                   alt="uploaded"
                                   className="w-auto h-100"
                                 />
@@ -700,7 +700,7 @@ const SingleProduct = () => {
                             {data.ImageType === "Paste_Image_Address" &&
                               data?.ImageAddress?.length > 0 && (
                                 <img
-                                  src={data.ImageAddress}
+                                  src={data.ImageAddress || ''}
                                   alt="pasted"
                                   className="w-auto h-100"
                                 />
@@ -709,7 +709,7 @@ const SingleProduct = () => {
                             {data.ImageType === "Icon_Link" &&
                               data?.IconLink?.length > 0 && (
                                 <img
-                                  src={data.IconLink}
+                                  src={data.IconLink || ''}
                                   alt="icon"
                                   className="icon"
                                 />
@@ -810,7 +810,7 @@ const SingleProduct = () => {
             </>
           ) : (
             <>
-              <p></p>
+           <p>No related products found!.</p>
             </>
           )}
         </div>

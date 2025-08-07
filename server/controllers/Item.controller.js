@@ -325,52 +325,82 @@ export const GetSpecificProductById=async(req,res)=>{
 
 
 //Specific Category Items Display
+// export const GetSpecificCategoryProducts = async (req, res) => {
+//   const { id } = req.params;
+
+//   try {
+//     if (!id || id === "null") {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid Product Id!",
+//       });
+//     }
+
+//     // ✅ Get the clicked item first
+//     const item = await ItemModel.findById(id);
+
+//     if (!item) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Product not found!",
+//       });
+//     }
+
+//     // ✅ Normalize category name to avoid space/case issues
+//     const categoryName = item.categoryName;
+
+//     // ✅ Get all products from the same category (excluding the current product optionally)
+//     const items = await ItemModel.find({
+//       categoryName: { $regex: new RegExp(`^${categoryName}$`, "i") },
+//     });
+
+//     if (!items || items.length === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Recommended products not found!",
+//       });
+//     }
+
+//     res.status(200).json({
+//       success: true,
+//       data: items,
+//     });
+//   } catch (err) {
+//     console.error("GetSpecificCategoryProducts Error:", err.message);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal Server Error",
+//     });
+//   }
+// };
 export const GetSpecificCategoryProducts = async (req, res) => {
   const { id } = req.params;
 
   try {
     if (!id || id === "null") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Product Id!",
-      });
+      return res.status(400).json({ success: false, message: "Invalid Product ID!" });
     }
 
-    // ✅ Get the clicked item first
-    const item = await ItemModel.findById(id);
-
-    if (!item) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found!",
-      });
+    // Get the current product
+    const currentItem = await ItemModel.findById(id);
+    if (!currentItem) {
+      return res.status(404).json({ success: false, message: "Product not found!" });
     }
 
-    // ✅ Normalize category name to avoid space/case issues
-    const categoryName = item.categoryName;
-
-    // ✅ Get all products from the same category (excluding the current product optionally)
-    const items = await ItemModel.find({
-      categoryName: { $regex: new RegExp(`^${categoryName}$`, "i") },
+    // Find all items in the same category (excluding the current one)
+    const relatedItems = await ItemModel.find({
+      categoryName: currentItem.categoryName,
+      _id: { $ne: id },
     });
-
-    if (!items || items.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Recommended products not found!",
-      });
-    }
 
     res.status(200).json({
       success: true,
-      data: items,
+      item: currentItem,
+      relatedItems: relatedItems || [],
     });
   } catch (err) {
     console.error("GetSpecificCategoryProducts Error:", err.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
 
