@@ -1,13 +1,9 @@
-import express from 'express'
+import express from "express";
+import { initiatePayment, paymentCallback } from "../controllers/Payment.controller.js";
 
 const router = express.Router();
 
-import { initiatePayment,paymentCallback } from '../controllers/Payment.controller.js';
-
-// Initiate Payment
-router.post('/ccavenue/initiate', initiatePayment);
-
-// Callback from CCAvenue after payment
-router.post('/ccavenue/callback', paymentCallback);
+router.post("/initiate", initiatePayment);
+router.post("/callback", paymentCallback);
 
 export default router;

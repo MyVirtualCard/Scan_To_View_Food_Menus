@@ -1,4 +1,3 @@
-
 // import { CheckCircle } from "lucide-react";
 // import axios from "axios";
 // import { useContext } from "react";
@@ -300,56 +299,71 @@ export default function PlanComponent() {
   const [loadingPlan, setLoadingPlan] = useState(null);
 
   const user = {
-    id: "686c6d4774086e1d3f5c294a", // Replace with real user data
-    name: "John Doe",
-    email: "john@example.com",
+    id: "68884c658eba87fb7fa6da47", // Replace with real user data
+    name: "Kodiyarasu",
+    email: "akodi92@gmail.com",
     phone: "8825457794",
   };
 
   const handleSubscribe = async (plan) => {
     setLoadingPlan(plan.name);
     try {
+      // Call your backend to get the encrypted request
       const res = await axios.post(
         `${backendUrl}/api/payment/ccavenue/initiate`,
         {
           plan: plan.name,
           amount: plan.amount,
-          user: user,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+          },
         },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
           withCredentials: true,
         }
       );
 
       const { encRequest, access_code, payment_url } = res.data;
 
-      // Create form dynamically
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = payment_url;
+      if (!encRequest || !access_code || !payment_url) {
+        throw new Error("Invalid payment initiation response.");
+      }
 
+      // Remove any old form if needed
+      const oldForm = document.getElementById("ccavenue-payment-form");
+      if (oldForm) oldForm.remove();
+
+      // Create a form dynamically
+      const form = document.createElement("form");
+      form.setAttribute("method", "POST");
+      form.setAttribute("action", payment_url);
+      form.setAttribute("id", "ccavenue-payment-form");
+
+      // encRequest field
       const encInput = document.createElement("input");
-      encInput.type = "hidden";
-      encInput.name = "encRequest";
-      encInput.value = encRequest;
+      encInput.setAttribute("type", "hidden");
+      encInput.setAttribute("name", "encRequest");
+      encInput.setAttribute("value", encRequest);
       form.appendChild(encInput);
 
+      // access_code field
       const accessInput = document.createElement("input");
-      accessInput.type = "hidden";
-      accessInput.name = "access_code";
-      accessInput.value = access_code;
+      accessInput.setAttribute("type", "hidden");
+      accessInput.setAttribute("name", "access_code");
+      accessInput.setAttribute("value", access_code);
       form.appendChild(accessInput);
 
+      // Append to body and submit
       document.body.appendChild(form);
       form.submit();
     } catch (error) {
-      console.error("Payment Error:", error);
+      console.error("Payment initiation error:", error);
       alert(
         error.response?.data?.message ||
+          error.message ||
           "Failed to initiate payment. Please try again."
       );
     } finally {
@@ -381,9 +395,7 @@ export default function PlanComponent() {
               <h3 className={`text-xl font-bold mb-1 ${plan.textColor}`}>
                 {plan.name}
               </h3>
-              <p className="text-sm text-gray-600 mb-4">
-                {plan.note}
-              </p>
+              <p className="text-sm text-gray-600 mb-4">{plan.note}</p>
               <div className="text-2xl font-bold mb-1">{plan.price}</div>
               <div className="text-sm text-gray-600 mb-4">{plan.tag}</div>
               <ul className="space-y-2 mb-4">
