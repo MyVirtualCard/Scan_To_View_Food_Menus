@@ -168,14 +168,18 @@ import axios from "axios";
 
 // CCAvenue credentials from environment variables
 const CCAVENUE_MERCHANT_ID = process.env.CCAVENUE_MERCHANT_ID || "4397663";
-const CCAVENUE_ACCESS_CODE = process.env.CCAVENUE_ACCESS_CODE || "AVQY82MH91AL84YQLA";
-const CCAVENUE_WORKING_KEY = process.env.CCAVENUE_WORKING_KEY || "DDD75D6709DFF69FACE6E920DC8DBCC2";
-const CCAVENUE_REDIRECT_URL = process.env.CCAVENUE_REDIRECT_URL || "https://onlineshop4u.in/api/payment/ccavenue/callback";
+const CCAVENUE_ACCESS_CODE =
+  process.env.CCAVENUE_ACCESS_CODE || "AVQY82MH91AL84YQLA";
+const CCAVENUE_WORKING_KEY =
+  process.env.CCAVENUE_WORKING_KEY || "DDD75D6709DFF69FACE6E920DC8DBCC2";
+const CCAVENUE_REDIRECT_URL =
+  process.env.CCAVENUE_REDIRECT_URL ||
+  "https://onlineshop4u.in/api/payment/ccavenue/callback";
 
 // Function to properly format the working key for CCAvenue
 const formatWorkingKey = (workingKey) => {
   if (!workingKey) {
-    throw new Error('CCAVENUE_WORKING_KEY is missing');
+    throw new Error("CCAVENUE_WORKING_KEY is missing");
   }
 
   // CCAvenue expects exactly 16 bytes for AES-128
@@ -183,12 +187,14 @@ const formatWorkingKey = (workingKey) => {
   try {
     // If key is in hex format (32 characters), convert to 16-byte Buffer
     if (workingKey.length === 32 && /^[0-9A-Fa-f]+$/.test(workingKey)) {
-      return Buffer.from(workingKey, 'hex');
+      return Buffer.from(workingKey, "hex");
     }
     // If key is not in hex format, use the first 16 characters
     else {
-      console.warn('CCAVENUE_WORKING_KEY should be a 32-character hex string. Using first 16 bytes of the provided key.');
-      return Buffer.from(workingKey.substring(0, 16), 'binary');
+      console.warn(
+        "CCAVENUE_WORKING_KEY should be a 32-character hex string. Using first 16 bytes of the provided key."
+      );
+      return Buffer.from(workingKey.substring(0, 16), "binary");
     }
   } catch (error) {
     throw new Error(`Failed to format working key: ${error.message}`);
@@ -200,17 +206,17 @@ const encrypt = (plainText, workingKey) => {
   try {
     const key = formatWorkingKey(workingKey);
     const iv = Buffer.from([
-      0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 
-      0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
+      0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b,
+      0x0c, 0x0d, 0x0e, 0x0f,
     ]);
-    
-    const cipher = crypto.createCipheriv('aes-128-cbc', key, iv);
-    let encrypted = cipher.update(plainText, 'utf8', 'hex');
-    encrypted += cipher.final('hex');
+
+    const cipher = crypto.createCipheriv("aes-128-cbc", key, iv);
+    let encrypted = cipher.update(plainText, "utf8", "hex");
+    encrypted += cipher.final("hex");
     return encrypted;
   } catch (error) {
-    console.error('Encryption failed:', error);
-    throw new Error('Payment processing error. Please try again later.');
+    console.error("Encryption failed:", error);
+    throw new Error("Payment processing error. Please try again later.");
   }
 };
 
@@ -219,17 +225,17 @@ const decrypt = (encryptedText, workingKey) => {
   try {
     const key = formatWorkingKey(workingKey);
     const iv = Buffer.from([
-      0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 
-      0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
+      0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b,
+      0x0c, 0x0d, 0x0e, 0x0f,
     ]);
-    
-    const decipher = crypto.createDecipheriv('aes-128-cbc', key, iv);
-    let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
+
+    const decipher = crypto.createDecipheriv("aes-128-cbc", key, iv);
+    let decrypted = decipher.update(encryptedText, "hex", "utf8");
+    decrypted += decipher.final("utf8");
     return decrypted;
   } catch (error) {
-    console.error('Decryption failed:', error);
-    throw new Error('Payment processing error. Please contact support.');
+    console.error("Decryption failed:", error);
+    throw new Error("Payment processing error. Please contact support.");
   }
 };
 
@@ -302,21 +308,39 @@ export const initiatePayment = async (req, res) => {
     };
 
     // Encrypt the data
-    const encryptedData = encrypt(JSON.stringify(merchantData), CCAVENUE_WORKING_KEY);
+    const encryptedData = encrypt(
+      JSON.stringify(merchantData),
+      CCAVENUE_WORKING_KEY
+    );
+
+    // Critical Fix 1: Double-encode the encrypted data
+    const encodedData = encodeURIComponent(encodeURIComponent(encryptedData));
+
+    // Critical Fix 2: Validate URL components
+    if (!CCAVENUE_ACCESS_CODE || !encodedData) {
+      throw new Error("Missing required payment parameters");
+    }
 
     // Return payment URL to frontend
     res.status(200).json({
       success: true,
-      paymentUrl: `https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction&encRequest=${encryptedData}&access_code=${CCAVENUE_ACCESS_CODE}`,
+      paymentUrl: `https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction&encRequest=${encodedData}&access_code=${CCAVENUE_ACCESS_CODE}`,
       orderId,
       paymentId: payment._id,
+      _debug:
+        process.env.NODE_ENV === "development"
+          ? {
+              encRequestLength: encryptedData.length,
+              encodedLength: encodedData.length,
+            }
+          : undefined,
     });
   } catch (error) {
     console.error("Payment initiation error:", error);
     res.status(500).json({
       success: false,
       message: error.message || "Payment initiation failed",
-      error: process.env.NODE_ENV === 'development' ? error.stack : undefined,
+      error: process.env.NODE_ENV === "development" ? error.stack : undefined,
     });
   }
 };
@@ -376,7 +400,9 @@ export const paymentCallback = async (req, res) => {
 
       // Generate shop username if this is the first successful payment
       if (!payment.shopUsername) {
-        const shopUsername = await generateShopUsername(user.firstname || "shop");
+        const shopUsername = await generateShopUsername(
+          user.firstname || "shop"
+        );
         payment.shopUsername = shopUsername;
         await payment.save();
 
