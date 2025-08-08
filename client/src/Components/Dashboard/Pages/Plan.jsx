@@ -2,6 +2,7 @@ import { CheckCircle } from "lucide-react";
 import axios from "axios";
 import { useContext, useState } from "react";
 import { AppContext } from "../../../../Context/Global_Context";
+import toast from "react-hot-toast";
 
 const plans = [
   {
@@ -24,79 +25,158 @@ const plans = [
     ],
     note: "* Great for Growing Brands",
   },
-  // ... other plans
+  {
+    name: "Starter Plan",
+    price: "₹7,999/-",
+    amount: 7999,
+    tag: "1 YEAR",
+    color: "bg-violet-100",
+    textColor: "text-violet-700",
+    btnColor: "bg-violet-500",
+    label: null,
+    features: [
+      "Sub Domain",
+      "1 Online Store",
+      "75 Products",
+      "10 Categories",
+      "Email / WhatsApp Enquiry",
+      "Full Product Management",
+      "Fixed Templates",
+    ],
+    note: "* Great for Startups",
+  },
+  {
+    name: "Business",
+    price: "₹14,999/-",
+    amount: 14999,
+    tag: "1 YEAR",
+    color: "bg-lime-100",
+    textColor: "text-lime-700",
+    btnColor: "bg-lime-500",
+    label: "POPULAR",
+    features: [
+      "Custom Domain",
+      "1 Online Store",
+      "150 Products",
+      "15 Categories",
+      "Full Product Management",
+      "WhatsApp Integration",
+      "Advanced Custom Template",
+      "Payment Gateway (T&C)",
+    ],
+    note: "* Best for Small Businesses",
+  },
+  {
+    name: "Premium",
+    price: "₹24,999/-",
+    amount: 24999,
+    tag: "1 YEAR",
+    color: "bg-cyan-100",
+    textColor: "text-cyan-700",
+    btnColor: "bg-cyan-500",
+    label: "LIMITED",
+    features: [
+      "Custom Domain",
+      "1 Online Store",
+      "300 Products",
+      "25 Categories",
+      "Full Product Management",
+      "WhatsApp Integration",
+      "Advanced Custom Template",
+      "Payment Gateway (T&C)",
+    ],
+    note: "* Built for Scaling Businesses",
+  },
 ];
 
 export default function PlanComponent() {
-  const { backendUrl } = useContext(AppContext);
+  const { backendUrl, user } = useContext(AppContext);
   const [loadingPlan, setLoadingPlan] = useState(null);
 
-  const user = {
-    id: "68884c658eba87fb7fa6da47", // TODO: Replace with real user session
-    name: "Kodiyarasu",
-    email: "akodi92@gmail.com",
-    phone: "8825457794",
-  };
-
-  const handleSubscribe = async (plan) => {
-    setLoadingPlan(plan.name);
-
-    try {
-      // 1️⃣ Request encRequest & access_code from backend
-      const res = await axios.post(
-        `${backendUrl}/api/payment/ccavenue/initiate`,
-        {
-          plan: plan.name,
-          amount: plan.amount,
-          user: user,
-        },
-        { withCredentials: true }
-      );
-
-      const { encRequest, access_code, payment_url } = res.data;
-
-      if (!encRequest || !access_code || !payment_url) {
-        throw new Error("Invalid payment initiation response.");
-      }
-
-      // 2️⃣ Remove old form
-      const oldForm = document.getElementById("ccavenue-payment-form");
-      if (oldForm) oldForm.remove();
-
-      // 3️⃣ Create form
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = payment_url;
-      form.id = "ccavenue-payment-form";
-
-      const encInput = document.createElement("input");
-      encInput.type = "hidden";
-      encInput.name = "encRequest";
-      encInput.value = encRequest;
-
-      const accessInput = document.createElement("input");
-      accessInput.type = "hidden";
-      accessInput.name = "access_code";
-      accessInput.value = access_code;
-
-      form.appendChild(encInput);
-      form.appendChild(accessInput);
-
-      document.body.appendChild(form);
-
-      // 4️⃣ Submit
-      form.submit();
-    } catch (error) {
-      console.error("Payment initiation error:", error);
-      alert(
-        error.response?.data?.message ||
-          error.message ||
-          "Failed to initiate payment. Please try again."
-      );
-    } finally {
-      setLoadingPlan(null);
+const handleSubscribe = async (plan) => {
+  setLoadingPlan(plan.name);
+  try {
+    // Validate user data before proceeding
+    if (!user?.id || !user?.email || !user?.mobilenumber) {
+      throw new Error("User information is incomplete");
     }
+
+    const res = await axios.post(
+      `${backendUrl}/api/payment/ccavenue/initiate`,
+      {
+        plan: plan.name,
+        amount: plan.amount,
+        user: {
+          id: user.id,
+          name: `${user.firstname} ${user.lastname || ""}`.trim(),
+          email: user.email,
+          phone: user.mobilenumber,
+        },
+      },
+      {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      }
+    );
+
+    const { encRequest, access_code, payment_url, orderId } = res.data;
+
+    // Validate response more thoroughly
+    if (!encRequest || !access_code || !payment_url || !orderId) {
+      throw new Error("Invalid payment initiation response from server");
+    }
+
+    // Submit to CCAvenue
+    submitToCCAvenue(encRequest, access_code, payment_url);
+
+    // Store order ID for later verification
+    localStorage.setItem("lastPaymentOrderId", orderId);
+
+  } catch (error) {
+    console.error("Payment initiation error:", error);
+    toast.error(
+      error.response?.data?.message ||
+        error.message ||
+        "Payment initialization failed. Please try again or contact support."
+    );
+  } finally {
+    setLoadingPlan(null);
+  }
+};
+
+// Separate function for form submission
+const submitToCCAvenue = (encRequest, access_code, payment_url) => {
+  // Clean up any existing forms
+  const existingForm = document.getElementById("ccavenue-payment-form");
+  if (existingForm) document.body.removeChild(existingForm);
+
+  // Create new form
+  const form = document.createElement("form");
+  form.id = "ccavenue-payment-form";
+  form.method = "POST";
+  form.action = payment_url;
+  form.style.display = "none";
+
+  // Add hidden fields (MUST BE IN THIS ORDER)
+  const addHiddenField = (name, value) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
   };
+
+  // CCAvenue expects these EXACT field names
+  addHiddenField("encRequest", encRequest);
+  addHiddenField("access_code", access_code);
+
+  // Append and submit
+  document.body.appendChild(form);
+  form.submit();
+};
 
   return (
     <section className="px-4 pb-2 pt-5 lg:px-20">
@@ -144,6 +224,9 @@ export default function PlanComponent() {
               >
                 {loadingPlan === plan.name ? "Processing..." : "Get Started"}
               </button>
+              <p className="text-xs text-center mt-2 text-gray-600">
+                {plan.note}
+              </p>
             </div>
           </div>
         ))}

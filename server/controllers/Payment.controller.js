@@ -1,101 +1,169 @@
+
 import PaymentModel from "../models/Payment.model.js";
+import UserModel from "../models/UserAuth.model.js";
 import { encrypt, decrypt } from "../utils/ccavenue.js";
+import { sendPaymentConfirmationEmail } from "../services/emailService.js";
 
 const ACCESS_CODE = process.env.CCAVENUE_ACCESS_CODE;
 const MERCHANT_ID = process.env.CCAVENUE_MERCHANT_ID;
 const REDIRECT_URL = process.env.CCAVENUE_REDIRECT_URL;
-const CANCEL_URL = process.env.CCAVENUE_CANCEL_URL || REDIRECT_URL;
+const WORKING_KEY = process.env.CCAVENUE_WORKING_KEY;
 
-/**
- * POST /api/payment/ccavenue/initiate
- */
 export const initiatePayment = async (req, res) => {
   try {
     const { plan, amount, user } = req.body;
 
-    // Validate required fields
-    if (!user || !user.id || !user.name || !user.email || !user.phone || !amount) {
-      return res.status(400).json({ message: "Missing required payment data." });
+    console.log(user)
+    // Validate input data
+    if (!user?.id || !user?.name || !user?.email || !user?.phone || !amount) {
+      return res.status(400).json({ message: "Missing required payment data" });
     }
 
-    // Create unique order ID
+    // Validate amount matches plan
+    const planAmount = getPlanAmount(plan);
+
+    if (planAmount !== amount) {
+      return res.status(400).json({ message: "Amount doesn't match selected plan" });
+    }
+
+    // Check for existing active subscription
+    const existingSubscription = await PaymentModel.findOne({
+      userId: user.id,
+      status: "Success",
+      createdAt: { $gt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) } // 1 year
+    });
+    
+
+    if (existingSubscription) {
+      return res.status(400).json({ message: "User already has an active subscription" });
+    }
+
     const orderId = `ORD_${Date.now()}`;
 
-    // Store pending payment record
+    // Create payment record
     await PaymentModel.create({
-      orderId,
       userId: user.id,
       plan,
       amount,
+      orderId,
       status: "Pending",
     });
 
-    // Build CCAvenue parameters
-    const params = new URLSearchParams({
+    // Prepare CCAvenue request data
+    const paymentData = {
       merchant_id: MERCHANT_ID,
       order_id: orderId,
       currency: "INR",
       amount: amount.toString(),
       redirect_url: REDIRECT_URL,
-      cancel_url: CANCEL_URL,
+      cancel_url: REDIRECT_URL,
       language: "EN",
       billing_name: user.name,
       billing_email: user.email,
       billing_tel: user.phone,
-    });
+      merchant_param1: user.id, // Additional user reference
+    };
 
-    // Encrypt the request
-    const encRequest = encrypt(params.toString());
-
-    // Send back response
+    const encRequest = encrypt(new URLSearchParams(paymentData).toString(), WORKING_KEY);
+  
+    const paymentUrl = `https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction&encRequest=${encRequest}&access_code=${process.env.CCAVENUE_ACCESS_CODE}`;
     return res.json({
       encRequest,
       access_code: ACCESS_CODE,
-      payment_url: "https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction",
+      payment_url: paymentUrl,
       orderId,
     });
-  } catch (error) {
-    console.error("initiatePayment error:", error);
-    res.status(500).json({ message: "Failed to initiate payment." });
+
+  } catch (err) {
+    console.error("Error initiating payment:", err);
+    return res.status(500).json({ 
+      message: "Error initiating payment",
+      error: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
   }
 };
 
-/**
- * POST /api/payment/ccavenue/callback
- * (Set this URL in your CCAvenue account as Redirect URL)
- */
 export const paymentCallback = async (req, res) => {
   try {
     const { encResp } = req.body;
 
     if (!encResp) {
-      return res.status(400).send("Missing encResp");
+      console.error('Missing encResp in callback');
+      return res.status(400).redirect(`${process.env.FRONTEND_URL}/payment-status?status=error`);
     }
 
-    const decrypted = decrypt(encResp);
-    const params = new URLSearchParams(decrypted);
+    // Decrypt and validate response
+    const decryptedResponse = decrypt(encResp, WORKING_KEY);
+    if (!decryptedResponse) {
+      console.error('Failed to decrypt response');
+      return res.status(400).redirect(`${process.env.FRONTEND_URL}/payment-status?status=error`);
+    }
 
-    const orderId = params.get("order_id");
-    const orderStatus = params.get("order_status");
-    const trackingId = params.get("tracking_id") || null;
+    const responseParams = new URLSearchParams(decryptedResponse);
+    const responseData = Object.fromEntries(responseParams.entries());
 
-    const payment = await PaymentModel.findOne({ orderId });
+    // Validate critical fields
+    if (!responseData.order_id || !responseData.order_status || !responseData.tracking_id) {
+      console.error('Invalid response from CCAvenue', responseData);
+      return res.status(400).redirect(`${process.env.FRONTEND_URL}/payment-status?status=error`);
+    }
+
+    // Find and update payment record
+    const payment = await PaymentModel.findOne({ orderId: responseData.order_id });
     if (!payment) {
-      return res.status(404).send("Payment record not found");
+      console.error('Payment record not found for order:', responseData.order_id);
+      return res.status(404).redirect(`${process.env.FRONTEND_URL}/payment-status?status=error`);
     }
 
-    payment.status = orderStatus === "Success" ? "Success" : "Failed";
-    payment.transactionId = trackingId;
-    payment.paymentData = Object.fromEntries(params.entries());
+    // Verify amount matches
+    if (parseFloat(responseData.amount) !== payment.amount) {
+      console.error('Amount mismatch in callback', {
+        expected: payment.amount,
+        received: responseData.amount
+      });
+      payment.status = "Failed";
+      payment.paymentData = responseData;
+      await payment.save();
+      return res.status(400).redirect(`${process.env.FRONTEND_URL}/payment-status?status=error`);
+    }
 
+    // Update payment status
+    payment.status = responseData.order_status === "Success" ? "Success" : "Failed";
+    payment.transactionId = responseData.tracking_id;
+    payment.paymentData = responseData;
     await payment.save();
 
-    // Redirect back to frontend with payment status
-    res.redirect(
-      `${process.env.FRONTEND_URL}/payment-status?status=${orderStatus}&order=${orderId}`
+    // Handle successful payment
+    if (payment.status === "Success") {
+      // Update user subscription
+      await UserModel.findByIdAndUpdate(payment.userId, {
+        subscriptionPlan: payment.plan,
+        subscriptionExpiry: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
+        isActive: true
+      });
+
+      // Send confirmation email
+      await sendPaymentConfirmationEmail(payment.userId, payment);
+    }
+
+    // Redirect to frontend with status
+    return res.redirect(
+      `${process.env.FRONTEND_URL}/payment-status?status=${payment.status}&order=${payment.orderId}`
     );
-  } catch (error) {
-    console.error("paymentCallback error:", error);
-    res.status(500).send("Payment callback error");
+
+  } catch (err) {
+    console.error("Payment callback error:", err);
+    return res.status(500).redirect(`${process.env.FRONTEND_URL}/payment-status?status=error`);
   }
 };
+
+// Helper function
+function getPlanAmount(planName) {
+  const plans = {
+    "Welcome Plan": 4999,
+    "Starter Plan": 7999,
+    "Business": 14999,
+    "Premium": 24999
+  };
+  return plans[planName];
+}
