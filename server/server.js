@@ -83,7 +83,7 @@ app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api", CustomDomainRoute);
-app.use('/api/payment', PaymentRoute);
+app.use('/api/payment/ccavenue', PaymentRoute);
 
 // ✅ Auth test route
 app.get("/api/protected", ValidateToken, (req, res) => {
