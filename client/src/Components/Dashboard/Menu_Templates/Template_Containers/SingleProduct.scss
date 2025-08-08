@@ -382,6 +382,10 @@ $like_color: $price_nav_color;
           h4 {
             font-size: 1.5rem;
             font-weight: 600;
+
+            @media screen and (max-width:776px){
+              font-size: 1.1rem;
+            }
           }
 
          .quantity_detail{
@@ -506,6 +510,7 @@ $like_color: $price_nav_color;
         align-items: flex-start;
         justify-content: flex-start;
         gap: 10px;
+        width: 100%;
       }
     }
   }
