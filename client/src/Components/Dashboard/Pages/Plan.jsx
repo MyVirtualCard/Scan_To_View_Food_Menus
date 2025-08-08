@@ -1,9 +1,14 @@
+
 // import { CheckCircle } from "lucide-react";
+// import axios from "axios";
+// import { useContext } from "react";
+// import { AppContext } from "../../../../Context/Global_Context";
 
 // const plans = [
 //   {
 //     name: "Welcome Plan",
 //     price: "₹4,999/-",
+//     amount: 4999,
 //     tag: "1 YEAR",
 //     color: "bg-orange-100",
 //     textColor: "text-orange-700",
@@ -23,6 +28,7 @@
 //   {
 //     name: "Starter Plan",
 //     price: "₹7,999/-",
+//     amount: 7999,
 //     tag: "1 YEAR",
 //     color: "bg-violet-100",
 //     textColor: "text-violet-700",
@@ -42,6 +48,7 @@
 //   {
 //     name: "Business",
 //     price: "₹14,999/-",
+//     amount: 14999,
 //     tag: "1 YEAR",
 //     color: "bg-lime-100",
 //     textColor: "text-lime-700",
@@ -62,6 +69,7 @@
 //   {
 //     name: "Premium",
 //     price: "₹24,999/-",
+//     amount: 24999,
 //     tag: "1 YEAR",
 //     color: "bg-cyan-100",
 //     textColor: "text-cyan-700",
@@ -82,6 +90,59 @@
 // ];
 
 // export default function PlanComponent() {
+//   let { backendUrl } = useContext(AppContext);
+//   const user = {
+//     id: "686c6d4774086e1d3f5c294a", // Replace with actual logged-in user ID
+//     name: "John Doe",
+//     email: "john@kodiyarasu01@gmail.com",
+//     phone: "8825457794",
+//   };
+
+//   const handleSubscribe = async (plan) => {
+//     try {
+//       const res = await axios.post(
+//         `${backendUrl}/api/payment/ccavenue/initiate`,
+//         {
+//           plan: plan.name,
+//           amount: plan.amount,
+//           user: user,
+//         },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${localStorage.getItem("token")}`,
+//             "Content-Type": "application/json",
+//           },
+//           withCredentials: true,
+//         }
+//       );
+
+//       const { encRequest, access_code, payment_url } = res.data;
+
+//       // Dynamically create & submit form to CCAvenue
+//       const form = document.createElement("form");
+//       form.method = "POST";
+//       form.action = payment_url;
+
+//       const encInput = document.createElement("input");
+//       encInput.type = "hidden";
+//       encInput.name = "encRequest";
+//       encInput.value = encRequest;
+//       form.appendChild(encInput);
+
+//       const accessInput = document.createElement("input");
+//       accessInput.type = "hidden";
+//       accessInput.name = "access_code";
+//       accessInput.value = access_code;
+//       form.appendChild(accessInput);
+
+//       document.body.appendChild(form);
+//       form.submit();
+//     } catch (error) {
+//       console.error("Payment Error:", error);
+//       alert("Failed to initiate payment. Try again.");
+//     }
+//   };
+
 //   return (
 //     <section className="px-4 pb-2 pt-5 lg:px-20">
 //       <h2 className="text-3xl md:text-4xl font-bold text-center mb-3 text-gray-800">
@@ -129,6 +190,7 @@
 
 //             <div className="mt-auto">
 //               <button
+//                 onClick={() => handleSubscribe(plan)}
 //                 className={`w-full ${plan.btnColor} text-white py-2 rounded-sm font-semibold hover:opacity-90 transition`}
 //               >
 //                 Get Started
@@ -143,10 +205,9 @@
 //     </section>
 //   );
 // }
-
 import { CheckCircle } from "lucide-react";
 import axios from "axios";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from "../../../../Context/Global_Context";
 
 const plans = [
@@ -235,15 +296,18 @@ const plans = [
 ];
 
 export default function PlanComponent() {
-  let { backendUrl } = useContext(AppContext);
+  const { backendUrl } = useContext(AppContext);
+  const [loadingPlan, setLoadingPlan] = useState(null);
+
   const user = {
-    id: "686c6d4774086e1d3f5c294a", // Replace with actual logged-in user ID
+    id: "686c6d4774086e1d3f5c294a", // Replace with real user data
     name: "John Doe",
-    email: "john@kodiyarasu01@gmail.com",
+    email: "john@example.com",
     phone: "8825457794",
   };
 
   const handleSubscribe = async (plan) => {
+    setLoadingPlan(plan.name);
     try {
       const res = await axios.post(
         `${backendUrl}/api/payment/ccavenue/initiate`,
@@ -263,7 +327,7 @@ export default function PlanComponent() {
 
       const { encRequest, access_code, payment_url } = res.data;
 
-      // Dynamically create & submit form to CCAvenue
+      // Create form dynamically
       const form = document.createElement("form");
       form.method = "POST";
       form.action = payment_url;
@@ -284,7 +348,12 @@ export default function PlanComponent() {
       form.submit();
     } catch (error) {
       console.error("Payment Error:", error);
-      alert("Failed to initiate payment. Try again.");
+      alert(
+        error.response?.data?.message ||
+          "Failed to initiate payment. Please try again."
+      );
+    } finally {
+      setLoadingPlan(null);
     }
   };
 
@@ -297,7 +366,7 @@ export default function PlanComponent() {
         Start, grow, or scale your online business with the perfect fit.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 ">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {plans.map((plan, i) => (
           <div
             key={i}
@@ -313,13 +382,7 @@ export default function PlanComponent() {
                 {plan.name}
               </h3>
               <p className="text-sm text-gray-600 mb-4">
-                {plan.name === "Welcome Plan"
-                  ? "Start your dream online store for just ₹199/month."
-                  : plan.name === "Starter Plan"
-                  ? "Start Your E-commerce with this Starter Plan."
-                  : plan.name === "Business"
-                  ? "Best for Small Business Owners."
-                  : "Kickstart Your E-commerce Business.."}
+                {plan.note}
               </p>
               <div className="text-2xl font-bold mb-1">{plan.price}</div>
               <div className="text-sm text-gray-600 mb-4">{plan.tag}</div>
@@ -332,13 +395,15 @@ export default function PlanComponent() {
                 ))}
               </ul>
             </div>
-
             <div className="mt-auto">
               <button
                 onClick={() => handleSubscribe(plan)}
-                className={`w-full ${plan.btnColor} text-white py-2 rounded-sm font-semibold hover:opacity-90 transition`}
+                disabled={loadingPlan === plan.name}
+                className={`w-full ${
+                  loadingPlan === plan.name ? "bg-gray-400" : plan.btnColor
+                } text-white py-2 rounded-sm font-semibold hover:opacity-90 transition`}
               >
-                Get Started
+                {loadingPlan === plan.name ? "Processing..." : "Get Started"}
               </button>
               <p className="text-xs text-center mt-2 text-gray-600">
                 {plan.note}

@@ -536,7 +536,8 @@ const SingleProduct = () => {
             </div>
 
             {singleProduct.length > 0 ? (
-              <div className="product_content">
+              <>
+                  <div className="product_content">
                 {singleProduct.map((data) => {
                   return (
                     <div className="product" key={data._id}>
@@ -699,11 +700,7 @@ const SingleProduct = () => {
                   );
                 })}
               </div>
-            ) : (
-              " "
-            )}
-
-            {/*Recommended Items */}
+               {/*Recommended Items */}
             <div className="recommended_products">
               <div className="title">
                 <h4>Recommended Products</h4>
@@ -873,9 +870,16 @@ const SingleProduct = () => {
                 </>
               )}
             </div>
+              </>
+          
+            ) : (
+              " "
+            )}
+
+           
 
             {/* Footer */}
-            <div className="footer_session">
+            <div className="single_product_footer_session">
               <small>
                 &copy; Copyright 2025 onlineshop4u.in.
                 {window.innerWidth < 767 ? <br /> : ""} All Rights Reserved.
