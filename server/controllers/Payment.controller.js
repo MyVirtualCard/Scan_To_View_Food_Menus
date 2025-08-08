@@ -9,80 +9,122 @@ const MERCHANT_ID = process.env.CCAVENUE_MERCHANT_ID;
 const REDIRECT_URL = process.env.CCAVENUE_REDIRECT_URL;
 const WORKING_KEY = process.env.CCAVENUE_WORKING_KEY;
 
+// export const initiatePayment = async (req, res) => {
+//   try {
+//     const { plan, amount, user } = req.body;
+
+//     console.log(user)
+//     // Validate input data
+//     if (!user?.id || !user?.name || !user?.email || !user?.phone || !amount) {
+//       return res.status(400).json({ message: "Missing required payment data" });
+//     }
+
+//     // Validate amount matches plan
+//     const planAmount = getPlanAmount(plan);
+
+//     if (planAmount !== amount) {
+//       return res.status(400).json({ message: "Amount doesn't match selected plan" });
+//     }
+
+//     // Check for existing active subscription
+//     const existingSubscription = await PaymentModel.findOne({
+//       userId: user.id,
+//       status: "Success",
+//       createdAt: { $gt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) } // 1 year
+//     });
+    
+
+//     if (existingSubscription) {
+//       return res.status(400).json({ message: "User already has an active subscription" });
+//     }
+
+//     const orderId = `ORD_${Date.now()}`;
+
+//     // Create payment record
+//     await PaymentModel.create({
+//       userId: user.id,
+//       plan,
+//       amount,
+//       orderId,
+//       status: "Pending",
+//     });
+
+//     // Prepare CCAvenue request data
+//     const paymentData = {
+//       merchant_id: MERCHANT_ID,
+//       order_id: orderId,
+//       currency: "INR",
+//       amount: amount.toString(),
+//       redirect_url: REDIRECT_URL,
+//       cancel_url: REDIRECT_URL,
+//       language: "EN",
+//       billing_name: user.name,
+//       billing_email: user.email,
+//       billing_tel: user.phone,
+//       merchant_param1: user.id, // Additional user reference
+//     };
+
+//     const encRequest = encrypt(new URLSearchParams(paymentData).toString(), WORKING_KEY);
+  
+//     const paymentUrl = `https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction&encRequest=${encRequest}&access_code=${process.env.CCAVENUE_ACCESS_CODE}`;
+//     return res.json({
+//       encRequest,
+//       access_code: ACCESS_CODE,
+//       payment_url: paymentUrl,
+//       orderId,
+//     });
+
+//   } catch (err) {
+//     console.error("Error initiating payment:", err);
+//     return res.status(500).json({ 
+//       message: "Error initiating payment",
+//       error: process.env.NODE_ENV === 'development' ? err.message : undefined
+//     });
+//   }
+// };
 export const initiatePayment = async (req, res) => {
   try {
     const { plan, amount, user } = req.body;
 
-    console.log(user)
-    // Validate input data
-    if (!user?.id || !user?.name || !user?.email || !user?.phone || !amount) {
-      return res.status(400).json({ message: "Missing required payment data" });
+    // Validate input
+    if (!plan || !amount || !user?.id) {
+      return res.status(400).json({ error: "Missing required fields" });
     }
 
-    // Validate amount matches plan
-    const planAmount = getPlanAmount(plan);
-
-    if (planAmount !== amount) {
-      return res.status(400).json({ message: "Amount doesn't match selected plan" });
-    }
-
-    // Check for existing active subscription
-    const existingSubscription = await PaymentModel.findOne({
-      userId: user.id,
-      status: "Success",
-      createdAt: { $gt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) } // 1 year
-    });
+    // Create order ID
+    const orderId = `ORD${Date.now()}${Math.floor(Math.random() * 1000)}`;
     
+    // Prepare payload (MUST use URLSearchParams)
+    const payload = new URLSearchParams();
+    payload.append('merchant_id', process.env.CCAVENUE_MERCHANT_ID);
+    payload.append('order_id', orderId);
+    payload.append('amount', amount.toFixed(2));
+    payload.append('currency', 'INR');
+    payload.append('redirect_url', process.env.CCAVENUE_REDIRECT_URL);
+    payload.append('cancel_url', process.env.CCAVENUE_REDIRECT_URL);
+    payload.append('language', 'EN');
+    payload.append('billing_name', user.name || 'Customer');
+    payload.append('billing_email', user.email);
+    payload.append('billing_tel', user.phone || '0000000000');
+    
+    // Encrypt
+    const encRequest = encrypt(payload.toString());
 
-    if (existingSubscription) {
-      return res.status(400).json({ message: "User already has an active subscription" });
-    }
-
-    const orderId = `ORD_${Date.now()}`;
-
-    // Create payment record
-    await PaymentModel.create({
-      userId: user.id,
-      plan,
-      amount,
-      orderId,
-      status: "Pending",
-    });
-
-    // Prepare CCAvenue request data
-    const paymentData = {
-      merchant_id: MERCHANT_ID,
-      order_id: orderId,
-      currency: "INR",
-      amount: amount.toString(),
-      redirect_url: REDIRECT_URL,
-      cancel_url: REDIRECT_URL,
-      language: "EN",
-      billing_name: user.name,
-      billing_email: user.email,
-      billing_tel: user.phone,
-      merchant_param1: user.id, // Additional user reference
-    };
-
-    const encRequest = encrypt(new URLSearchParams(paymentData).toString(), WORKING_KEY);
-  
-    const paymentUrl = `https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction&encRequest=${encRequest}&access_code=${process.env.CCAVENUE_ACCESS_CODE}`;
     return res.json({
       encRequest,
-      access_code: ACCESS_CODE,
-      payment_url: paymentUrl,
-      orderId,
+      access_code: process.env.CCAVENUE_ACCESS_CODE,
+      payment_url: 'https://secure.ccavenue.com/transaction/transaction.do',
+      orderId
     });
 
-  } catch (err) {
-    console.error("Error initiating payment:", err);
+  } catch (error) {
+    console.error('Payment initiation error:', error);
     return res.status(500).json({ 
-      message: "Error initiating payment",
-      error: process.env.NODE_ENV === 'development' ? err.message : undefined
+      error: 'Payment processing failed',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 };
-
 export const paymentCallback = async (req, res) => {
   try {
     const { encResp } = req.body;

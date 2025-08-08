@@ -25,26 +25,33 @@
 // utils/ccavenue.js
 import crypto from 'crypto';
 
+
 const WORKING_KEY = process.env.CCAVENUE_WORKING_KEY;
+const IV = Buffer.alloc(16, 0); // 16-byte zero-filled IV
 
 if (!WORKING_KEY || WORKING_KEY.length !== 32) {
   throw new Error('CCAvenue WORKING_KEY must be 32 characters long.');
 }
 
-// CCAvenue requires a 16-byte IV filled with zeros
-const IV = Buffer.alloc(16, 0); 
 
 export function encrypt(plainText) {
   try {
-    if (!plainText) throw new Error('Plain text cannot be empty.');
+    // Validate input
+    if (!plainText || typeof plainText !== 'string') {
+      throw new Error('Plain text must be a non-empty string');
+    }
 
+    // Create cipher
     const cipher = crypto.createCipheriv('aes-256-cbc', WORKING_KEY, IV);
+    
+    // Encrypt and return hex
     let encrypted = cipher.update(plainText, 'utf8', 'hex');
     encrypted += cipher.final('hex');
+    
     return encrypted;
   } catch (error) {
-    console.error('Encryption failed:', error);
-    throw new Error('Failed to encrypt data for CCAvenue.');
+    console.error('Encryption error:', error);
+    throw new Error('Payment processing failed - encryption error');
   }
 }
 
