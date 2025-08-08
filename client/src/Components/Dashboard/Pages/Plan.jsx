@@ -97,85 +97,136 @@ const handleSubscribe = async (plan) => {
   setLoadingPlan(plan.name);
   try {
     // Validate user data before proceeding
-    if (!user?.id || !user?.email || !user?.mobilenumber) {
-      throw new Error("User information is incomplete");
+    if (!user?.id) {
+      throw new Error("User not authenticated");
+    }
+    if (!user?.email) {
+      throw new Error("Email address is required");
+    }
+    if (!user?.mobilenumber) {
+      throw new Error("Mobile number is required");
     }
 
-    const res = await axios.post(
-      `${backendUrl}/api/payment/ccavenue/initiate`,
-      {
-        plan: plan.name,
-        amount: plan.amount,
-        user: {
-          id: user.id,
-          name: `${user.firstname} ${user.lastname || ""}`.trim(),
-          email: user.email,
-          phone: user.mobilenumber,
-        },
+    // Prepare the payment request data
+    const paymentRequest = {
+      plan: plan.name,
+      amount: plan.amount, // Changed from plan.amount to plan.price for consistency
+      userId: user.id,
+      user: {
+        id: user.id,
+        firstname: user.firstname,
+        lastname: user.lastname || "",
+        email: user.email,
+        mobilenumber: user.mobilenumber,
       },
+    };
+
+    // Make the API call to initiate payment
+    const response = await axios.post(
+      `${backendUrl}/api/payment/ccavenue/initiate`,
+      paymentRequest,
       {
         withCredentials: true,
         headers: {
           "Content-Type": "application/json",
-          "X-Requested-With": "XMLHttpRequest",
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Added auth token
         },
       }
     );
 
-    const { encRequest, access_code, payment_url, orderId } = res.data;
-
-    // Validate response more thoroughly
-    if (!encRequest || !access_code || !payment_url || !orderId) {
-      throw new Error("Invalid payment initiation response from server");
+    // Validate the response structure
+    if (!response.data || !response.data.success) {
+      throw new Error(response.data?.message || "Invalid response from server");
     }
 
-    // Submit to CCAvenue
-    submitToCCAvenue(encRequest, access_code, payment_url);
+    const { paymentUrl, orderId, paymentId } = response.data;
 
-    // Store order ID for later verification
-    localStorage.setItem("lastPaymentOrderId", orderId);
+    // Validate response data
+    if (!paymentUrl || !orderId || !paymentId) {
+      throw new Error("Incomplete payment initiation data received");
+    }
+
+    // Store payment details for later verification
+    localStorage.setItem("currentPayment", JSON.stringify({
+      orderId,
+      paymentId,
+      plan: plan.name,
+      amount: plan.price,
+      timestamp: Date.now(),
+    }));
+
+    // Redirect to CCAvenue payment page
+    window.location.href = paymentUrl;
 
   } catch (error) {
     console.error("Payment initiation error:", error);
-    toast.error(
-      error.response?.data?.message ||
-        error.message ||
-        "Payment initialization failed. Please try again or contact support."
-    );
+    
+    // Enhanced error handling
+    let errorMessage = "Payment initialization failed";
+    if (error.response) {
+      // Server responded with error status
+      errorMessage = error.response.data?.message || 
+                    error.response.statusText || 
+                    `Server error (${error.response.status})`;
+    } else if (error.request) {
+      // Request was made but no response received
+      errorMessage = "No response from server. Please check your connection.";
+    } else {
+      // Something happened in setting up the request
+      errorMessage = error.message || "Error setting up payment request";
+    }
+
+    toast.error(errorMessage);
+    
+    // Log the error for debugging
+    if (process.env.NODE_ENV === "development") {
+      console.error("Full error details:", error);
+    }
   } finally {
     setLoadingPlan(null);
   }
 };
 
-// Separate function for form submission
-const submitToCCAvenue = (encRequest, access_code, payment_url) => {
-  // Clean up any existing forms
-  const existingForm = document.getElementById("ccavenue-payment-form");
-  if (existingForm) document.body.removeChild(existingForm);
+// Alternative version using form submission if needed
+const submitToCCAvenueViaForm = (paymentData) => {
+  try {
+    // Clean up any existing forms
+    const existingForm = document.getElementById("ccavenue-payment-form");
+    if (existingForm) {
+      document.body.removeChild(existingForm);
+    }
 
-  // Create new form
-  const form = document.createElement("form");
-  form.id = "ccavenue-payment-form";
-  form.method = "POST";
-  form.action = payment_url;
-  form.style.display = "none";
+    // Create new form
+    const form = document.createElement("form");
+    form.id = "ccavenue-payment-form";
+    form.method = "POST";
+    form.action = paymentData.paymentUrl;
+    form.style.display = "none";
 
-  // Add hidden fields (MUST BE IN THIS ORDER)
-  const addHiddenField = (name, value) => {
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
-  };
+    // Add hidden fields (in the exact order CCAvenue expects)
+    const addHiddenField = (name, value) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    };
 
-  // CCAvenue expects these EXACT field names
-  addHiddenField("encRequest", encRequest);
-  addHiddenField("access_code", access_code);
+    // Add required fields
+    addHiddenField("encRequest", paymentData.encRequest);
+    addHiddenField("access_code", paymentData.access_code);
+    addHiddenField("merchant_id", paymentData.merchant_id);
+    addHiddenField("order_id", paymentData.order_id);
 
-  // Append and submit
-  document.body.appendChild(form);
-  form.submit();
+    // Append and submit the form
+    document.body.appendChild(form);
+    form.submit();
+
+  } catch (error) {
+    console.error("Form submission error:", error);
+    toast.error("Failed to redirect to payment gateway");
+    throw error;
+  }
 };
 
   return (

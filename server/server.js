@@ -69,7 +69,6 @@ app.use(async (req, res, next) => {
 
   next();
 });
-
 // ✅ Serve static React files
 app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 
