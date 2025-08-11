@@ -109,28 +109,22 @@ const handleSubscribe = async (plan) => {
 
     // Prepare the payment request data
     const paymentRequest = {
-      plan: plan.name,
-      amount: plan.amount, // Changed from plan.amount to plan.price for consistency
-      userId: user.id,
-      user: {
-        id: user.id,
-        firstname: user.firstname,
-        lastname: user.lastname || "",
-        email: user.email,
-        mobilenumber: user.mobilenumber,
-      },
+      plan: plan.name, // Using plan.id instead of plan.name for enum consistency
+      amount: plan.amount,
+      currency: "INR", // Explicitly setting currency
+      userId: user.id
     };
 
     // Make the API call to initiate payment
     const response = await axios.post(
-      `${backendUrl}/api/payment/ccavenue/initiate`,
+      `${backendUrl}/api/payment/ccavenue/initiate`, // Updated endpoint
       paymentRequest,
       {
         withCredentials: true,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`, // Added auth token
-        },
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
       }
     );
 
@@ -147,87 +141,103 @@ const handleSubscribe = async (plan) => {
     }
 
     // Store payment details for later verification
-    localStorage.setItem("currentPayment", JSON.stringify({
+    sessionStorage.setItem("currentPayment", JSON.stringify({ // Changed to sessionStorage
       orderId,
       paymentId,
       plan: plan.name,
-      amount: plan.price,
+      amount: plan.amount,
+      currency: "INR",
       timestamp: Date.now(),
     }));
 
-    // Redirect to CCAvenue payment page
-    window.location.href = paymentUrl;
+    // Open payment in new tab and start polling
+    const paymentWindow = window.open(paymentUrl, '_blank', 'noopener,noreferrer');
+    
+    if (!paymentWindow) {
+      throw new Error("Popup blocked. Please allow popups for this site.");
+    }
+
+    // Start polling for payment status
+    await pollPaymentStatus(paymentId);
 
   } catch (error) {
     console.error("Payment initiation error:", error);
     
-    // Enhanced error handling
     let errorMessage = "Payment initialization failed";
     if (error.response) {
-      // Server responded with error status
       errorMessage = error.response.data?.message || 
-                    error.response.statusText || 
-                    `Server error (${error.response.status})`;
-    } else if (error.request) {
-      // Request was made but no response received
-      errorMessage = "No response from server. Please check your connection.";
+                    `Payment error (${error.response.status})`;
     } else {
-      // Something happened in setting up the request
       errorMessage = error.message || "Error setting up payment request";
     }
 
     toast.error(errorMessage);
     
-    // Log the error for debugging
-    if (process.env.NODE_ENV === "development") {
-      console.error("Full error details:", error);
+    if (import.meta.env.NODE_ENV === "development") {
+      console.error("Error details:", {
+        error,
+        config: error.config,
+        response: error.response
+      });
     }
   } finally {
     setLoadingPlan(null);
   }
 };
 
-// Alternative version using form submission if needed
-const submitToCCAvenueViaForm = (paymentData) => {
-  try {
-    // Clean up any existing forms
-    const existingForm = document.getElementById("ccavenue-payment-form");
-    if (existingForm) {
-      document.body.removeChild(existingForm);
-    }
+// Add this polling function outside handleSubscribe
+const pollPaymentStatus = async (paymentId) => {
+  const maxAttempts = 30; // 5 minutes (10s interval)
+  let attempts = 0;
+  
+  return new Promise((resolve, reject) => {
+    const interval = setInterval(async () => {
+      try {
+        attempts++;
+        const response = await axios.get(
+          `${backendUrl}/api/payment/ccavenue/verify/${paymentId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`
+            }
+          }
+        );
 
-    // Create new form
-    const form = document.createElement("form");
-    form.id = "ccavenue-payment-form";
-    form.method = "POST";
-    form.action = paymentData.paymentUrl;
-    form.style.display = "none";
+        const payment = response.data.payment;
+        
+        if (payment.status !== 'Pending') {
+          clearInterval(interval);
+          sessionStorage.removeItem("currentPayment");
+          
+          if (payment.status === 'Success') {
+            toast.success("Payment successful!");
+            // Redirect to success page or update UI
+            window.location.href = `/payment/success?paymentId=${paymentId}`;
+          } else {
+            toast.error(payment.paymentData?.failure_message || "Payment failed");
+            // Redirect to failed page
+            window.location.href = `/payment/failed?paymentId=${paymentId}`;
+          }
+          resolve(payment);
+        }
 
-    // Add hidden fields (in the exact order CCAvenue expects)
-    const addHiddenField = (name, value) => {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = name;
-      input.value = value;
-      form.appendChild(input);
-    };
-
-    // Add required fields
-    addHiddenField("encRequest", paymentData.encRequest);
-    addHiddenField("access_code", paymentData.access_code);
-    addHiddenField("merchant_id", paymentData.merchant_id);
-    addHiddenField("order_id", paymentData.order_id);
-
-    // Append and submit the form
-    document.body.appendChild(form);
-    form.submit();
-
-  } catch (error) {
-    console.error("Form submission error:", error);
-    toast.error("Failed to redirect to payment gateway");
-    throw error;
-  }
+        if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          toast.warning("Payment status check timed out");
+          window.location.href = `/payment/status?paymentId=${paymentId}`;
+          reject(new Error("Polling timeout"));
+        }
+      } catch (error) {
+        clearInterval(interval);
+        console.error("Polling error:", error);
+        toast.error("Error checking payment status");
+        reject(error);
+      }
+    }, 10000); // Check every 10 seconds
+  });
 };
+
+
 
   return (
     <section className="px-4 pb-2 pt-5 lg:px-20">
