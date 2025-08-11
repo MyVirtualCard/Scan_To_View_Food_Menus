@@ -7,6 +7,12 @@ const paymentSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    shopUsername: {
+      type: String,
+      default: null,
+      unique: true,
+      sparse: true,
+    },
     plan: {
       type: String,
       required: true,

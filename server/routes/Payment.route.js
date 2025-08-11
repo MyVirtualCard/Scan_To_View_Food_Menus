@@ -1,27 +1,33 @@
-import express from "express";
-import {
-  initiatePayment,
-  paymentCallback,
-  verifyPayment,
-  getPaymentHistory,
-  testing,
-} from "../controllers/Payment.controller.js";
-import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
+import express from 'express';
+import { 
+  initiatePayment, 
+  paymentCallback 
+} from '../controllers/Payment.controller.js';
+import { ValidateToken } from '../middleware/ValidateTokenHandler.js';
 
 const router = express.Router();
 
-// Initiate payment (protected)
-router.post("/initiate", ValidateToken, initiatePayment);
+// Protected routes
+router.post('/initiate', ValidateToken, initiatePayment);
 
-// CCAvenue callback URL (public)
-router.post("/callback", paymentCallback);
+// Public callback (CCAvenue hits this)
+router.post('/callback', paymentCallback);
 
-// Verify payment status (protected)
-router.get("/verify/:paymentId", ValidateToken, verifyPayment);
-
-// Get payment history (protected)
-router.get("/history", ValidateToken, getPaymentHistory);
-
-router.get('/test-encrypt',ValidateToken,testing);
+// Add this temporary route
+router.get('/test-encrypt', (req, res) => {
+  const testData = {
+    merchant_id: process.env.CCAVENUE_MERCHANT_ID,
+    amount: "1.00"
+  };
+  
+  const encrypted = encryptCCAvenueData(JSON.stringify(testData));
+  
+  res.json({
+    success: true,
+    original: testData,
+    encrypted: encrypted,
+    isValid: encrypted.startsWith('%25') && encrypted.length > 100
+  });
+});
 
 export default router;

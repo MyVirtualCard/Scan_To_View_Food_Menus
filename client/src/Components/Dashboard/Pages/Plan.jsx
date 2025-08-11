@@ -117,7 +117,7 @@ const handleSubscribe = async (plan) => {
 
     // Make the API call to initiate payment
     const response = await axios.post(
-      `${backendUrl}/api/payment/ccavenue/initiate`, // Updated endpoint
+      `${backendUrl}/api/payments/initiate`, // Updated endpoint
       paymentRequest,
       {
         withCredentials: true,

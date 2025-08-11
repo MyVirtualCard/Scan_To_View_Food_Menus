@@ -29,11 +29,6 @@ const CCAVENUE_CONFIG = {
       : "https://test.ccavenue.com",
 };
 
-console.log("Loaded CCAVENUE Config:", {
-  merchantId: process.env.CCAVENUE_MERCHANT_ID,
-  accessCode: process.env.CCAVENUE_ACCESS_CODE,
-  workingKey: process.env.CCAVENUE_WORKING_KEY?.length // Should be 32
-});
 
 // Crypto configuration for CCAvenue
 const cryptoConfig = {
@@ -59,10 +54,12 @@ const encryptData = (plainText) => {
     const key = formatKey(CCAVENUE_CONFIG.workingKey);
     const cipher = crypto.createCipheriv("aes-128-cbc", key, cryptoConfig.iv);
     let encrypted = cipher.update(plainText, "utf8", "hex");
+
     encrypted += cipher.final("hex");
-    return encrypted; // Remove the double encoding
+    console.log("Encrypted Data:", encrypted); // Should be double-encoded
+    return encodeURIComponent(encodeURIComponent(encrypted)); // Double encoding
   } catch (error) {
-    console.error("Encryption failed:", error);
+    console.error("🔒 Encryption failed:", error);
     throw new Error("Payment processing error");
   }
 };
@@ -156,8 +153,8 @@ export const initiatePayment = async (req, res) => {
 
     res.json({
       success: true,
+ paymentUrl : `${CCAVENUE_CONFIG.apiUrl}/transaction/transaction.do?command=initiateTransaction`,
 
-      paymentUrl: `${CCAVENUE_CONFIG.apiUrl}/transaction/transaction.do?command=initiateTransaction&encRequest=${encryptedData}&access_code=${CCAVENUE_CONFIG.accessCode}`,
       orderId,
       paymentId: payment._id,
     });
