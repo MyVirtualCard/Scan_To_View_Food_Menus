@@ -111,7 +111,7 @@ const App = () => {
         );
 
         console.log(shopUsername);
-
+        console.log(res.data);
         if (res.data?.data?.length > 0) {
           setShopUsername(res.data.data[0].shopUsername);
           setSelectedTemplate(res.data.data[0].SelectedTemplate);
