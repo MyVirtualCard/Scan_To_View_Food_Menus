@@ -1,35 +1,47 @@
 import CustomDomainModel from "../models/CustomDomain.model.js";
 
-/**
- * Middleware to resolve shopUsername from URL param or custom domain.
- * Sets req.shopUsername for downstream handlers.
- */
-export const resolveShopUsername = async (req, res, next) => {
-  try {
-    let shopUsername = req.params.shopUsername;
+// middleware/shopResolver.middleware.js
+export const resolveShopUsername = (req, res, next) => {
+  let shopUsername = null;
 
-    // Fallback to domain lookup if not in params
-    if (!shopUsername) {
-      const rawHost = req.headers.host.split(':')[0].toLowerCase(); // remove port
-      const domainEntry = await CustomDomainModel.findOne({
-        customDomain: rawHost,
-      });
+  // 1. If path param is present
+  if (req.params.shopUsername) {
+    shopUsername = req.params.shopUsername;
+  }
 
-      if (domainEntry) {
-        shopUsername = domainEntry.shopUsername;
+  // 2. If no path param, try from hostname
+  if (!shopUsername) {
+    const host = req.hostname; // e.g., glamkart.onlineshop4u.in or bazzaroffers.com
+
+    // If using subdomains
+    if (host.endsWith("onlineshop4u.in")) {
+      const subdomain = host.split(".")[0];
+      if (subdomain && subdomain !== "www" && subdomain !== "onlineshop4u") {
+        shopUsername = subdomain;
+      }
+    } else {
+      // Custom domain mapping — here you'd check your DB for domain → shopUsername mapping
+      const mappedShop = getShopByCustomDomain(host); // Your DB lookup function
+      if (mappedShop) {
+        shopUsername = mappedShop.username;
       }
     }
-
-    if (!shopUsername) {
-      return res.status(404).json({ message: 'Shop not found' });
-    }
-
-    // Attach to req for downstream use
-    req.shopUsername = shopUsername;
-
-    next();
-  } catch (err) {
-    console.error('Error resolving shopUsername:', err);
-    res.status(500).json({ message: 'Internal server error' });
   }
+
+  if (!shopUsername) {
+    return res.status(404).json({ message: "Shop not found" });
+  }
+
+  req.shopUsername = shopUsername;
+  next();
 };
+
+// Example DB lookup (replace with real DB query)
+function getShopByCustomDomain(domain) {
+  const domainMappings = {
+    "bazzaroffers.com": { username: "supermarket" },
+    "glamkart.com": { username: "glamkart" }
+  };
+  return domainMappings[domain] || null;
+}
+

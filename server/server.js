@@ -81,65 +81,58 @@ app.use(
   })
 );
 
+// ✅ Middleware to detect shop for custom domains
+const detectShopDomain = async (req, res, next) => {
+  try {
+    const host = req.hostname.replace(/^www\./, ""); // normalize
 
+    if (host === "onlineshop4u.in") {
+      return next();
+    }
+
+    // 1️⃣ Check custom domain mapping
+    const customDomainEntry = await CustomDomainModel.findOne({ customDomain: host });
+    if (customDomainEntry) {
+      req.shopUsername = customDomainEntry.shopUsername;
+      return next();
+    }
+
+    // 2️⃣ Check subdomain pattern
+    if (host.endsWith(".onlineshop4u.in")) {
+      req.shopUsername = host.split(".")[0];
+    }
+
+    next();
+  } catch (err) {
+    console.error("Error in detectShopDomain middleware:", err);
+    next();
+  }
+};
 // ✅ Essential middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// ✅ Middleware: Detect shop domain
-async function detectShopDomain(req, res, next) {
-  try {
-    const host = req.hostname.toLowerCase();
+app.use(async (req, res, next) => {
+  const host = req.hostname.toLowerCase();
 
-    // If main domain or its subdomain
-    if (host === "onlineshop4u.in" || host.endsWith(".onlineshop4u.in")) {
-      return next(); // Continue to normal routing
-    }
-
-    // If custom domain
-    const shop = await ShopModel.findOne({ customDomain: host });
-    if (shop) {
-      req.shopUsername = shop.shopUsername; // Attach shop username to request
-      return next();
-    }
-
-    next();
-  } catch (err) {
-    console.error("Domain detection error:", err);
-    next();
+  // If it matches main domain
+  if (host === 'onlineshop4u.in' || host.endsWith('.onlineshop4u.in')) {
+    return next(); // Continue normal routing
   }
-}
 
-app.use(detectShopDomain);
-
-// ✅ Catch-all for frontend + shop rendering
-app.get(/^\/(?!api).*/, async (req, res) => {
-  try {
-    // If detected via custom domain
-    if (req.shopUsername) {
-      return shopStoreHandler(req, res);
-    }
-
-    // If detected via path (main domain /username)
-    const username = req.path.split("/")[1];
-    if (username && username !== "favicon.ico") {
-      req.shopUsername = username;
-      return shopStoreHandler(req, res);
-    }
-
-    // Else: serve main React app
-    res.sendFile(path.join(__dirname,'..', "client", "dist", "index.html"));
-  } catch (err) {
-    console.error("Catch-all route error:", err);
-    res.status(500).send("Server Error");
+  // If it's a custom domain
+  const shop = await ShopModel.findOne({ customDomain: host });
+  if (shop) {
+    req.params.shopUsername = shop.shopUsername; // Inject into request
+    return shopStoreHandler(req, res); // Serve the store page
   }
+
+  next();
 });
 
-// ✅ Serve static files for React
-app.use(express.static(path.join(__dirname,'..', "client", "dist")));
-
-
+// ✅ Serve static React files
+app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 
 // ✅ API Routes
 app.use("/api/auth", UserRouter);
@@ -158,6 +151,19 @@ app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
+// ✅ Catch-all for React & shop pages
+app.get(/^\/(?!api).*/, detectShopDomain, async (req, res) => {
+  if (req.shopUsername) {
+    return res.send(`Serving shop: ${req.shopUsername}`);
+  }
+
+  const username = req.path.split("/")[1];
+  if (username && username !== "favicon.ico") {
+    return res.send(`Serving shop: ${username}`);
+  }
+
+  res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
+});
 
 // ✅ Start server
 app.listen(PORT, () => {
