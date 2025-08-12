@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "./App.css";
-import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { Routes, Route, useNavigate, Navigate,useLocation } from "react-router-dom";
 import Login from "../src/Components/Authentication/Login";
 import LandingPage from "./Components/LandingPage/LandingPage";
 import Register from "./Components/Authentication/Register";
@@ -43,6 +43,7 @@ import CustomDomainMappingSettings from "./Components/Dashboard/Pages/DomainMana
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
+  const location = useLocation();
 
   let {
     Shop,
@@ -76,47 +77,89 @@ const App = () => {
   //   }
   // }, [navigate]);
 
+  useEffect(() => {
+    const fetchMenuTemplate = async () => {
+      try {
+        // 1️⃣ Get hostname without port, lowercase
+        const hostname = window.location.hostname.toLowerCase();
 
+        // 2️⃣ Try to get shopUsername from custom domain or subdomain
+        let shopUsername = null;
 
-useEffect(() => {
-  const fetchMenuTemplate = async () => {
-    try {
-      // 1️⃣ Get hostname without port, lowercase
-      const hostname = window.location.hostname.toLowerCase();
+        // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
+        if (hostname.endsWith(".onlineshop4u.in")) {
+          shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
+        } else {
+          // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
+          shopUsername = window.location.pathname.split("/")[1];
+        }
 
-      // 2️⃣ Try to get shopUsername from custom domain or subdomain
-      let shopUsername = null;
+        if (!shopUsername) {
+          console.error(
+            "Shop username could not be determined from host or path"
+          );
+          return;
+        }
 
-      // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
-      if (hostname.endsWith(".onlineshop4u.in")) {
-        shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
-      } else {
-        // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
-        shopUsername = window.location.pathname.split("/")[1];
+        // 4️⃣ Fetch menu template for this shopUsername
+        const res = await axios.get(
+          `${backendUrl}/api/menu_template/${shopUsername}`
+        );
+
+        if (res.data?.data?.length > 0) {
+          setShopUsername(res.data.data[0].shopUsername);
+          setSelectedTemplate(res.data.data[0].SelectedTemplate);
+        }
+      } catch (error) {
+        console.error("Error fetching menu template:", error);
+        // Optionally show toast or fallback UI here
       }
+    };
 
-      if (!shopUsername) {
-        console.error("Shop username could not be determined from host or path");
-        return;
-      }
+    fetchMenuTemplate();
+  }, [location.pathname]); // or [] if you don't want to refetch on navigation
+  const host = window.location.hostname.toLowerCase();
 
-      // 4️⃣ Fetch menu template for this shopUsername
-      const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
+  // Define main domain for landing page
+  const mainDomain = "onlineshop4u.in";
 
-      if (res.data?.data?.length > 0) {
-        setShopUsername(res.data.data[0].shopUsername);
-        setSelectedTemplate(res.data.data[0].SelectedTemplate);
-      }
-    } catch (error) {
-      console.error("Error fetching menu template:", error);
-      // Optionally show toast or fallback UI here
+  const isMainDomain = host === mainDomain || host === `www.${mainDomain}`;
+  function ShopWrapper() {
+    // Logic to fetch and set shopUsername and SelectedTemplate...
+
+    if (!shopUsername || SelectedTemplate === null) {
+      return <div>Loading...</div>;
     }
-  };
 
-  fetchMenuTemplate();
-}, [navigate]); // or [] if you don't want to refetch on navigation
-
-
+    switch (SelectedTemplate) {
+      case 1:
+        return <Template3 shopUsername={shopUsername} />;
+      case 2:
+        return <Template4 shopUsername={shopUsername} />;
+      case 3:
+        return <Template1 shopUsername={shopUsername} />;
+      case 4:
+        return <Template2 shopUsername={shopUsername} />;
+      case 5:
+        return <Template7 shopUsername={shopUsername} />;
+      case 6:
+        return <Template9 shopUsername={shopUsername} />;
+      case 7:
+        return <Template8 shopUsername={shopUsername} />;
+      case 8:
+        return <Template10 shopUsername={shopUsername} />;
+      case 9:
+        return <Template11 shopUsername={shopUsername} />;
+      case 10:
+        return <Template12 shopUsername={shopUsername} />;
+      case 11:
+        return <Template13 shopUsername={shopUsername} />;
+      case 12:
+        return <Inquiry_Template shopUsername={shopUsername} />;
+      default:
+        return <div>Invalid Template Selected</div>;
+    }
+  }
   return (
     <>
       <Toaster
@@ -162,7 +205,8 @@ useEffect(() => {
       />
 
       <Routes>
-        {/* <Route path="/" element={<LandingPage />} /> */}
+        {/* Landing page at root ONLY if on main domain */}
+        {isMainDomain && <Route path="/" element={<LandingPage />} />}
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -256,70 +300,14 @@ useEffect(() => {
           />
         </Route>
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
-        {shopUsername && SelectedTemplate === 1 ? (
-          <Route path="/:shopUsername" element={<Template3 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 2 ? (
-          <Route path="/:shopUsername" element={<Template4 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 3 ? (
-          <Route path="/:shopUsername" element={<Template1 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 4 ? (
-          <Route path="/:shopUsername" element={<Template2 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 5 ? (
-          <Route path="/:shopUsername" element={<Template7 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 6 ? (
-          <Route path="/:shopUsername" element={<Template9 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 7 ? (
-          <Route path="/:shopUsername" element={<Template8 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 8 ? (
-          <Route path="/:shopUsername" element={<Template10 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 9 ? (
-          <Route path="/:shopUsername" element={<Template11 />} />
-        ) : (
-          ""
-        )}
-        {shopUsername && SelectedTemplate === 10 ? (
-          <Route path="/:shopUsername" element={<Template12 />} />
-        ) : (
-          ""
-        )}
+        <Route path="/:shopUsername" element={<ShopWrapper />} />
 
-        {shopUsername && SelectedTemplate === 11 ? (
-          <Route path="/:shopUsername" element={<Template13 />}>
-         
-          </Route>
-        ) : (
-          ""
-        )}
-   <Route path="/:shopUsername/:id/:productName" element={<SingleProduct/>}/>
-        {shopUsername && SelectedTemplate === 12 ? (
-          <Route path="/:shopUsername" element={<Inquiry_Template />} />
-        ) : (
-          ""
-        )}
+        {/* Custom domain / subdomain shops served at root "/" */}
+        {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
+        <Route
+          path="/:shopUsername/:id/:productName"
+          element={<SingleProduct />}
+        />
         {/* <Route path="/arun-grocery-shop" element={<Template6/>} /> */}
       </Routes>
     </>
