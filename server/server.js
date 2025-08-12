@@ -129,7 +129,7 @@ app.get(/^\/(?!api).*/, async (req, res) => {
     }
 
     // Else: serve main React app
-    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
+    res.sendFile(path.join(__dirname,'..', "client", "dist", "index.html"));
   } catch (err) {
     console.error("Catch-all route error:", err);
     res.status(500).send("Server Error");
@@ -137,7 +137,7 @@ app.get(/^\/(?!api).*/, async (req, res) => {
 });
 
 // ✅ Serve static files for React
-app.use(express.static(path.join(__dirname, "client", "dist")));
+app.use(express.static(path.join(__dirname,'..', "client", "dist")));
 
 
 

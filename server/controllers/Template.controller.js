@@ -1,36 +1,32 @@
+
 import Template_Model from "../models/Template.model.js";
 //Post basic detail data to database:
 
 export const postTemplateData = async (req, res) => {
-  const userId = req.user.id;
+        const userId = req.user.id;
   try {
     if (req.body.currentTemplate === null) {
-      return res
-        .status(401)
-        .json({ success: false, message: "Select Your Menu Template!" });
-    }
+      return res.status(401).json({success:false, message: "Select Your Menu Template!" });
+    } 
 
-    let checkVardActive = await Template_Model.find({
-      shopUsername: req.params.shopUsername,
-    });
+    let checkVardActive=await Template_Model.find({shopUsername:req.params.shopUsername});
 
-    if (checkVardActive.length > 0) {
-      return res
-        .status(401)
-        .json({ success: false, message: "Template already Selected!" });
-    } else {
+    if(checkVardActive.length > 0){
+      return res.status(401).json({success:false, message: "Template already Selected!" });  
+    }else{
       let data = {
-        userId,
-        shopUsername: req.body.shopUsername,
+       userId,
+        shopUsername:req.body.shopUsername,
         SelectedTemplate: req.body.SelectedTemplate,
       };
 
+
       const result = await Template_Model.create(data);
 
-      return res
-        .status(201)
-        .json({ success: true, message: "Menu Selected!", data: result });
+      return res.status(201).json({success:true, message: "Menu Selected!", data: result });
     }
+
+
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -58,19 +54,16 @@ export const getTemplateData = async (req, res) => {
 //   // //Read or get Specific User all Data  :
 export const getSpecificUserAllData = async (req, res) => {
   try {
-    const shopUsername = req.params.shopUsername;
-    console.log("Requested shopUsername:", shopUsername);
+    const shopUsername = req.params.shopUsername.toLowerCase();
 
-    const getSpecificData = await Template_Model.find({
-      shopUsername: { $regex: new RegExp(`^${shopUsername}$`, "i") },
-    });
-
-    console.log("Found templates count:", getSpecificData.length);
+    const getSpecificData = await Template_Model.find({ shopUsername });
 
     if (!getSpecificData || getSpecificData.length === 0) {
+      // No data found - return 200 with empty array and message
       return res.status(200).json({ message: "0 - Template selected!", data: [] });
     }
 
+    // Data found - return 200 OK with data and count
     return res.status(200).json({
       message: "Template data fetched successfully!",
       length: getSpecificData.length,
@@ -83,12 +76,11 @@ export const getSpecificUserAllData = async (req, res) => {
   }
 };
 
-
 // //Read or get Specific User all Data  :
 export const getSpecificUserNameData = async (req, res) => {
   try {
     let { id } = req.params;
-    let getSpecificData = await Template_Model.find({ userId: req.user.id });
+    let getSpecificData = await Template_Model.find({userId:req.user.id});
 
     if (!getSpecificData) {
       res.status(400).json({ message: "Data Not Found!" });
@@ -105,14 +97,14 @@ export const updateSpecificUserData = async (req, res) => {
   try {
     let data = req.body;
     let updateSpecificData = await Template_Model.findOneAndUpdate(
-      { shopUsername: req.params.shopUsername },
+      {  shopUsername: req.params.shopUsername},
       data
     );
 
     if (!updateSpecificData) {
       let data = {
         userId: req.user.id,
-        shopUsername: req.body.shopUsername,
+        shopUsername:req.body.shopUsername,
         SelectedTemplate: req.body.SelectedTemplate,
       };
 
@@ -134,7 +126,10 @@ export const updateSpecificUserData_id = async (req, res) => {
   try {
     let { id } = req.params;
     let data = req.body;
-    let updateSpecificData = await Template_Model.findByIdAndUpdate(id, data);
+    let updateSpecificData = await Template_Model.findByIdAndUpdate(
+      id,
+      data
+    );
 
     if (!updateSpecificData) {
       res.status(400).json({ message: "Data Not Found!" });
@@ -158,11 +153,13 @@ export const deleteSpecificUserAllData = async (req, res) => {
     if (!deleteSpecificData) {
       res.status(400).json({ message: "Data Not Found" });
     } else {
-      res.status(201).json({
-        message: "All Card Selection Removed!",
-        length: deleteSpecificData.length,
-        data: deleteSpecificData,
-      });
+      res
+        .status(201)
+        .json({
+          message: "All Card Selection Removed!",
+          length: deleteSpecificData.length,
+          data: deleteSpecificData,
+        });
     }
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -180,10 +177,12 @@ export const deleteSpecificUserData = async (req, res) => {
     if (!deleteSpecificData) {
       res.status(400).json({ message: "Data Not Found!" });
     } else {
-      res.status(201).json({
-        message: "Current Card Selection Removed !",
-        data: deleteSpecificData,
-      });
+      res
+        .status(201)
+        .json({
+          message: "Current Card Selection Removed !",
+          data: deleteSpecificData,
+        });
     }
   } catch (error) {
     res.status(400).json({ error: error.message });
