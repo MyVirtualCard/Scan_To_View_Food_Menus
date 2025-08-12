@@ -3,7 +3,6 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "path";
-import morgan from "morgan";
 import { fileURLToPath } from "url";
 
 import connectDB from "./Database/db.js";
@@ -20,7 +19,9 @@ import OrderRoute from "./routes/Orders.route.js";
 import EnquiryRoute from "./routes/Enquiry.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
 import CustomDomainRoute from "./routes/CustomDomain.route.js";
-import PaymentRoute from './routes/Payment.route.js'
+import PaymentRoute from "./routes/Payment.route.js";
+import CustomDomainModel from "./models/CustomDomain.model.js";
+
 // Required to resolve __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,36 +40,64 @@ const allowedOrigins = [
   process.env.BACKEND_URL,
   process.env.FRONTEND_URL,
   "https://myvirtualcard.in",
+  "https://glamkart.onlineshop4u.in",
 ];
 
-app.use(cors({
-  origin: allowedOrigins,
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
-}));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true);
 
+      // ✅ Check if origin is in our list or matches our dynamic domain rules
+      if (
+        allowedOrigins.includes(origin) ||
+        /\.onlineshop4u\.in$/.test(new URL(origin).hostname) || // allow subdomains
+        checkIfCustomDomainExistsInDB(origin) // <- your DB check
+      ) {
+        return callback(null, true);
+      } else {
+        return callback(new Error("CORS not allowed for this domain"), false);
+      }
+    },
+    credentials: true,
+  })
+);
+
+// ✅ Middleware to detect shop for custom domains
+const detectShopDomain = async (req, res, next) => {
+  try {
+    const host = req.hostname.replace(/^www\./, ""); // normalize
+
+    if (host === "onlineshop4u.in") {
+      return next();
+    }
+
+    // 1️⃣ Check custom domain mapping
+    const customDomainEntry = await CustomDomainModel.findOne({ customDomain: host });
+    if (customDomainEntry) {
+      req.shopUsername = customDomainEntry.shopUsername;
+      return next();
+    }
+
+    // 2️⃣ Check subdomain pattern
+    if (host.endsWith(".onlineshop4u.in")) {
+      req.shopUsername = host.split(".")[0];
+    }
+
+    next();
+  } catch (err) {
+    console.error("Error in detectShopDomain middleware:", err);
+    next();
+  }
+};
 // ✅ Essential middlewares
-// app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(detectShopDomain)
 
-// ✅ Subdomain or Custom Domain Middleware
-app.use(async (req, res, next) => {
-  const host = req.headers.host;
 
-  if (host.endsWith(".onlineshop4u.in")) {
-    const subdomain = host.split(".")[0];
-    req.shopUsername = subdomain;
-  } else {
-    const shop = await ShopModel.findOne({ customDomain: host });
-    if (shop) {
-      req.shopUsername = shop.shopUsername;
-    }
-  }
-
-  next();
-});
 // ✅ Serve static React files
 app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 
@@ -82,22 +111,26 @@ app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api", CustomDomainRoute);
-app.use('/api/payments', PaymentRoute);
+app.use("/api/payments", PaymentRoute);
 
 // ✅ Auth test route
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-// // ✅ Catch-all fallback for React SPA (MUST BE LAST)
-// app.get("*", (req, res) => {
-//   try {
-//     res.sendFile(path.resolve(__dirname, "..", "client", "dist", "index.html"));
-//   } catch (err) {
-//     console.error("Error serving React frontend:", err);
-//     res.status(500).send("Something went wrong.");
-//   }
-// });
+// ✅ Catch-all for React & shop pages
+app.get(/^\/(?!api).*/, detectShopDomain, async (req, res) => {
+  if (req.shopUsername) {
+    return res.send(`Serving shop: ${req.shopUsername}`);
+  }
+
+  const username = req.path.split("/")[1];
+  if (username && username !== "favicon.ico") {
+    return res.send(`Serving shop: ${username}`);
+  }
+
+  res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
+});
 
 // ✅ Start server
 app.listen(PORT, () => {

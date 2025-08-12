@@ -10,13 +10,13 @@ const paymentSchema = new mongoose.Schema(
     shopUsername: {
       type: String,
       default: null,
-      unique: true,
-      sparse: true,
+      // Removed unique to avoid conflicts for multiple payments by same shop
+      index: true,
     },
     plan: {
       type: String,
       required: true,
-      enum: ["Welcome Plan", "Starter Plan", "Business","Premium"], // example plans
+      enum: ["Welcome Plan", "Starter Plan", "Business", "Premium"],
     },
     amount: {
       type: Number,
@@ -38,12 +38,12 @@ const paymentSchema = new mongoose.Schema(
     currency: {
       type: String,
       default: "INR",
-      enum: ["INR", "USD"], // supported currencies
+      enum: ["INR", "USD"],
     },
     paymentData: { type: Object },
     expiryAt: {
       type: Date,
-      default: () => new Date(Date.now() + 30 * 60 * 1000), // 30 minutes expiry
+      default: () => new Date(Date.now() + 30 * 60 * 1000), // 30 min from creation
     },
   },
   {
@@ -53,7 +53,7 @@ const paymentSchema = new mongoose.Schema(
   }
 );
 
-// Indexes for faster queries
+// Indexes
 paymentSchema.index({ orderId: 1 });
 paymentSchema.index({ userId: 1 });
 paymentSchema.index({ status: 1 });
