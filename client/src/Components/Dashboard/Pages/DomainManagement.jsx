@@ -5,7 +5,7 @@
 // import { AppContext } from '../../../../Context/Global_Context';
 // import { FiExternalLink, FiTrash2, FiRefreshCw, FiCheckCircle, FiAlertCircle, FiClock } from 'react-icons/fi';
 
-// const CustomDomainSettings = () => {
+// const CustomDomainMappingSettings = () => {
 //   const { shop, backendUrl } = useContext(AppContext);
 //   const [domain, setDomain] = useState('');
 //   const [customDomains, setCustomDomains] = useState([]);
@@ -131,7 +131,7 @@
 //           <form onSubmit={addDomain} className="space-y-4">
 //             <div>
 //               <label htmlFor="domain" className="block text-sm font-medium text-gray-700 mb-1">
-//                 Add your custom domain
+//                Request Your Custom domain
 //               </label>
 //               <div className="flex gap-2">
 //                 <input
@@ -139,7 +139,7 @@
 //                   id="domain"
 //                   value={domain}
 //                   onChange={(e) => setDomain(e.target.value)}
-//                   placeholder="example.com"
+//                   placeholder="mystore.com"
 //                   className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
 //                   required
 //                 />
@@ -151,10 +151,10 @@
 //                   {loading.add ? (
 //                     <>
 //                       <FiRefreshCw className="animate-spin mr-2" />
-//                       Adding...
+//                       Requesting...
 //                     </>
 //                   ) : (
-//                     'Add Domain'
+//                     'Send Request'
 //                   )}
 //                 </button>
 //               </div>
@@ -296,7 +296,7 @@
 //   );
 // };
 
-// export default CustomDomainSettings;
+// export default CustomDomainMappingSettings;
 
 import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
@@ -415,7 +415,7 @@ const CustomDomainSettings = () => {
       await fetchCustomDomains();
       toast.success("Verification initiated! This may take a few minutes.");
     } catch (err) {
-      toast.error(err.response?.data?.error || "Verification failed");
+      toast.error(err.response?.data?.message || "Verification failed");
       console.log(err)
       console.log(err);
     } finally {

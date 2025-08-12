@@ -51,7 +51,6 @@ export const CreateCategory = async (req, res) => {
     const checkCategoryNameExist = await CategoryModel.find({
       categoryName: categoryName,
     });
-    console.log(checkCategoryNameExist);
     if (checkCategoryNameExist.length > 0) {
       return res.status(404).json({
         success: false,

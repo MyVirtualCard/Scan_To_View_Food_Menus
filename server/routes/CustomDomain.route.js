@@ -3,7 +3,6 @@ import {
   getDomains,
   addCustomDomain,
   verifyDomain,
-  setPrimaryDomain,
   deleteDomain,
   checkDomainAvailability,
   getShopDataByCustomDomain
@@ -26,9 +25,6 @@ router.route('/shops/:shopId/domains')
 // Domain operations - must own both shop and domain
 router.route('/domains/:shopId/verify')
   .post(domainShopOwner, customDomainOwner, verifyDomain);  // POST /domains/:domainId/verify
-
-router.route('/domains/:domainId/primary')
-  .put(shopOwner, domainOwner, setPrimaryDomain); // PUT /domains/:domainId/primary
 
 router.route('/domains/:domainId')
   .delete(loadDomainById,deleteDomainOwner);  // DELETE /domains/:domainId

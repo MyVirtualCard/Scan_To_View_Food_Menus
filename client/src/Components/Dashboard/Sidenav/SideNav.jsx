@@ -132,7 +132,7 @@ const SideNav = () => {
             {/* <MdLocalPrintshop /> */}
             🌐
           </div>
-          Domain SetUp
+          Domain Mapping
         </NavLink>
         <div className="menu">
           <div className="icon">

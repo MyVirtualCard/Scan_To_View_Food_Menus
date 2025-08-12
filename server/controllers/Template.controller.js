@@ -20,7 +20,7 @@ export const postTemplateData = async (req, res) => {
         SelectedTemplate: req.body.SelectedTemplate,
       };
 
-      console.log(data)
+
       const result = await Template_Model.create(data);
 
       return res.status(201).json({success:true, message: "Menu Selected!", data: result });

@@ -13,7 +13,7 @@ const CustomDomainSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
     validate: {
-      validator: function(v) {
+  validator: function(v) {
         // Basic domain format validation
         return /^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/.test(v);
       },
@@ -59,10 +59,6 @@ const CustomDomainSchema = new mongoose.Schema({
     renewAt: Date,
     certificatePath: String,
     keyPath: String
-  },
-  isPrimary: {
-    type: Boolean,
-    default: false
   },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

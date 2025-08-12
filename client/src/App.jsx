@@ -37,10 +37,9 @@ import Template12 from "./Components/Dashboard/Menu_Templates/Template12.jsx";
 import Template13 from "./Components/Dashboard/Menu_Templates/Template13.jsx";
 import Inquiry_Template from "./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx";
 import Enquiry from "./Components/Dashboard/Pages/Enquiry.jsx";
-import DomainManagement from "./Components/Dashboard/Pages/DomainManagement.jsx";
-import CustomDomainSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
 import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx";
+import CustomDomainMappingSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
@@ -216,7 +215,7 @@ const App = () => {
             path="Domain"
             element={
               <ProtectedRoute>
-                <CustomDomainSettings />
+                <CustomDomainMappingSettings />
               </ProtectedRoute>
             }
           />

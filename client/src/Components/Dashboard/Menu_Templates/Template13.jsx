@@ -81,23 +81,67 @@ const Template13 = () => {
   //Serach Bar states
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const pathname = window.location.pathname.split("/")[1];
-        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
-        setItems(res.data.allItems);
-        setShop(res.data.shop);
-        setCategories(res.data?.categories);
-      } catch (err) {
-        console.error("Fetch error:", err);
-      } finally {
-        setLoading(false); // stop loader after fetch (success or fail)
-      }
-    };
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const pathname = window.location.pathname.split("/")[1];
+  //       const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+  //       setItems(res.data.allItems);
+  //       setShop(res.data.shop);
+  //       setCategories(res.data?.categories);
+  //     } catch (err) {
+  //       console.error("Fetch error:", err);
+  //     } finally {
+  //       setLoading(false); // stop loader after fetch (success or fail)
+  //     }
+  //   };
 
-    fetchData();
-  }, []);
+  //   fetchData();
+  // }, []);
+
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      // Detect shop identifier:
+      let shopIdentifier = null;
+
+      // 1. Try subdomain or custom domain from hostname
+      const hostname = window.location.hostname.toLowerCase();
+
+      // If using your main domain with subdomain pattern
+      if (hostname.endsWith(".onlineshop4u.in")) {
+        shopIdentifier = hostname.split(".")[0]; // subdomain as shopUsername
+      } else {
+        // If custom domain or direct domain, fallback to pathname first segment
+        const pathSegment = window.location.pathname.split("/")[1];
+        shopIdentifier = pathSegment || null;
+      }
+
+      if (!shopIdentifier) {
+        console.error("Could not determine shop identifier");
+        setLoading(false);
+        return;
+      }
+
+      // Fetch shop data from backend
+      const res = await axios.get(`${backendUrl}/api/alldata/${shopIdentifier}`);
+
+      console.log(res)
+
+      setItems(res.data.allItems);
+      setShop(res.data.shop);
+      setCategories(res.data.categories);
+
+    } catch (err) {
+      console.error("Fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, []);
+
 
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
@@ -651,21 +695,24 @@ const Template13 = () => {
                                 <div className={`item_content`}>
                                   <div className="title">
                                     <h4>{data?.itemName.slice(0, 30)}</h4>
-                                                                     {Shop?.type == "Pure Veg Hotels" ||
+                                    {Shop?.type == "Pure Veg Hotels" ||
                                     Shop.type == "Non-Veg Specials" ||
                                     Shop.type == "Both" ? (
                                       ""
                                     ) : (
                                       <>
-                                      {data.qty > 0 ? 
-                                           <div className="quantity_detail">
-                                        {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
-                                          <small className="text-gray-600">{data.packOf || ''} x {data.qty || ''} {data.unit || ''}</small>
-                                      </div>
-                                      
-                                      : ''}
+                                        {data.qty > 0 ? (
+                                          <div className="quantity_detail">
+                                            {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                            <small className="text-gray-600">
+                                              {data.packOf || ""} x{" "}
+                                              {data.qty || ""} {data.unit || ""}
+                                            </small>
+                                          </div>
+                                        ) : (
+                                          ""
+                                        )}
                                       </>
-                                 
                                     )}
                                   </div>
 
@@ -1055,21 +1102,24 @@ const Template13 = () => {
                                 <div className={`item_content`}>
                                   <div className="title">
                                     <h4>{data?.itemName.slice(0, 30)}...</h4>
-                                                             {Shop?.type == "Pure Veg Hotels" ||
+                                    {Shop?.type == "Pure Veg Hotels" ||
                                     Shop.type == "Non-Veg Specials" ||
                                     Shop.type == "Both" ? (
                                       ""
                                     ) : (
                                       <>
-                                      {data.qty > 0 ? 
-                                           <div className="quantity_detail">
-                                        {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
-                                          <small className="text-gray-600">{data.packOf || ''} x {data.qty || ''} {data.unit || ''}</small>
-                                      </div>
-                                      
-                                      : ''}
+                                        {data.qty > 0 ? (
+                                          <div className="quantity_detail">
+                                            {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                            <small className="text-gray-600">
+                                              {data.packOf || ""} x{" "}
+                                              {data.qty || ""} {data.unit || ""}
+                                            </small>
+                                          </div>
+                                        ) : (
+                                          ""
+                                        )}
                                       </>
-                                 
                                     )}
                                   </div>
                                   <div className="detail">
@@ -1100,8 +1150,6 @@ const Template13 = () => {
                                         </div>
                                       </div>
                                     )}
-
-                           
 
                                     <div
                                       className={`action ${
@@ -1310,22 +1358,27 @@ const Template13 = () => {
                                               <h4>
                                                 {data?.itemName.slice(0, 30)}
                                               </h4>
-                                                             {Shop?.type == "Pure Veg Hotels" ||
-                                    Shop.type == "Non-Veg Specials" ||
-                                    Shop.type == "Both" ? (
-                                      ""
-                                    ) : (
-                                      <>
-                                      {data.qty > 0 ? 
-                                           <div className="quantity_detail">
-                                        {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
-                                          <small className="text-gray-600">{data.packOf || ''} x {data.qty || ''} {data.unit || ''}</small>
-                                      </div>
-                                      
-                                      : ''}
-                                      </>
-                                 
-                                    )}
+                                              {Shop?.type ==
+                                                "Pure Veg Hotels" ||
+                                              Shop.type == "Non-Veg Specials" ||
+                                              Shop.type == "Both" ? (
+                                                ""
+                                              ) : (
+                                                <>
+                                                  {data.qty > 0 ? (
+                                                    <div className="quantity_detail">
+                                                      {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                                      <small className="text-gray-600">
+                                                        {data.packOf || ""} x{" "}
+                                                        {data.qty || ""}{" "}
+                                                        {data.unit || ""}
+                                                      </small>
+                                                    </div>
+                                                  ) : (
+                                                    ""
+                                                  )}
+                                                </>
+                                              )}
                                             </div>
                                             <div className="detail">
                                               {!data?.outOfStock && (

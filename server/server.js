@@ -95,8 +95,24 @@ const detectShopDomain = async (req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(detectShopDomain)
+// app.use(detectShopDomain)
+app.use(async (req, res, next) => {
+  const host = req.hostname.toLowerCase();
 
+  // If it matches main domain
+  if (host === 'onlineshop4u.in' || host.endsWith('.onlineshop4u.in')) {
+    return next(); // Continue normal routing
+  }
+
+  // If it's a custom domain
+  const shop = await ShopModel.findOne({ customDomain: host });
+  if (shop) {
+    req.params.shopUsername = shop.shopUsername; // Inject into request
+    return shopStoreHandler(req, res); // Serve the store page
+  }
+
+  next();
+});
 
 // ✅ Serve static React files
 app.use(express.static(path.join(__dirname, "..", "client", "dist")));

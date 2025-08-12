@@ -160,6 +160,7 @@ export const deleteShopOwner = async (req, res, next) => {
     });
   }
 };
+
 // export const deleteDomainOwner = async (req, res, next) => {
 //   try {
 //     const domain = await CustomDomainModel.findOne({
@@ -183,6 +184,7 @@ export const deleteShopOwner = async (req, res, next) => {
 //     });
 //   }
 // };
+
 // Middleware to load domain by ID and attach it to req.domain
 
 export const loadDomainById = async (req, res, next) => {

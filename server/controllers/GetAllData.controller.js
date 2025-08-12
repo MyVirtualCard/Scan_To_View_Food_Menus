@@ -284,20 +284,16 @@ export const GetMenuDataByDomain = async (req, res) => {
 
 export const GetShopDataByShopUsername = async (req, res) => {
   try {
-    let shopUsername = req.shopUsername; // set by middleware if present
+    let shopUsername = req.shopUsername;
 
     if (!shopUsername) {
-      let host = req.headers.host?.toLowerCase().split(":")[0]; // remove port
-
-      // Check custom domain
+      let host = req.headers.host?.toLowerCase().split(":")[0];
       const customDomain = await CustomDomainModel.findOne({ customDomain: host });
       if (customDomain) {
         shopUsername = customDomain.shopUsername;
       }
-
-      // Fallback: subdomain pattern
       if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
-        shopUsername = host.split(".")[0]; // subdomain = shopUsername
+        shopUsername = host.split(".")[0];
       }
     }
 
@@ -310,16 +306,21 @@ export const GetShopDataByShopUsername = async (req, res) => {
       return res.status(404).json({ message: "Shop not found" });
     }
 
-    // Fetch categories & items in parallel
+    // Fetch categories & items
     const [categories, allItems] = await Promise.all([
       CategoryModel.find({ shopId: shop._id }),
-      ItemModel.find({ shopUsername })
+      ItemModel.find({ shopUsername: shop.shopUsername }) // use shopUsername if shopId not in item schema
     ]);
 
-    // Group items by category
+    console.log("Categories:", categories.map(c => c.categoryName));
+    console.log("All Items:", allItems.map(i => ({name: i.name, categoryName: i.categoryName})));
+
+    // Group items by category with safe string compare
     const categorizedItems = categories.map((cat) => ({
       ...cat.toObject(),
-      items: allItems.filter(item => item.categoryName === cat.categoryName),
+      items: allItems.filter(item => 
+        item.categoryName?.trim().toLowerCase() === cat.categoryName?.trim().toLowerCase()
+      ),
     }));
 
     res.json({
@@ -333,6 +334,8 @@ export const GetShopDataByShopUsername = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+
 
 
 
