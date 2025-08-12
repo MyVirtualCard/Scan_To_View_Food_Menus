@@ -42,22 +42,39 @@ const allowedOrigins = [
   "https://myvirtualcard.in",
   "https://glamkart.onlineshop4u.in",
 ];
+let allowedCustomDomains = new Set();
+
+// Function to refresh cache from DB every 5 minutes
+async function refreshAllowedDomains() {
+  const domains = await CustomDomainModel.find({ status: "active" }).select('customDomain').lean();
+  allowedCustomDomains = new Set(domains.map(d => d.customDomain.toLowerCase()));
+}
+
+// Initial load
+refreshAllowedDomains();
+
+// Refresh every 5 minutes
+setInterval(refreshAllowedDomains, 5 * 60 * 1000);
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps or curl)
-      if (!origin) return callback(null, true);
+      if (!origin) return callback(null, true); // Allow no-origin requests
 
-      // ✅ Check if origin is in our list or matches our dynamic domain rules
-      if (
-        allowedOrigins.includes(origin) ||
-        /\.onlineshop4u\.in$/.test(new URL(origin).hostname) || // allow subdomains
-        checkIfCustomDomainExistsInDB(origin) // <- your DB check
-      ) {
-        return callback(null, true);
-      } else {
-        return callback(new Error("CORS not allowed for this domain"), false);
+      try {
+        const hostname = new URL(origin).hostname.toLowerCase();
+
+        if (
+          allowedOrigins.includes(origin) ||
+          /\.onlineshop4u\.in$/.test(hostname) ||
+          allowedCustomDomains.has(hostname)
+        ) {
+          callback(null, true);
+        } else {
+          callback(new Error("CORS not allowed for this domain"), false);
+        }
+      } catch {
+        callback(new Error("Invalid origin format"), false);
       }
     },
     credentials: true,
