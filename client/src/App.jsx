@@ -53,33 +53,68 @@ const App = () => {
     setSelectedTemplate,
   } = useContext(AppContext);
 
-  useEffect(() => {
+  // useEffect(() => {
+  //   try {
+  //     axios
+  //       .get(
+  //         backendUrl +
+  //           `/api/menu_template/${window.location.pathname?.split("/")[1]}`,
+  //       )
+  //       .then((res) => {
+  //         if (res.data?.data?.length > 0) {
+  //           setShopUsername(res.data?.data[0].shopUsername);
+  //           setSelectedTemplate(res.data?.data[0].SelectedTemplate);
+  //           // console.log(res.data?.data[0])
+  //         }
+  //       })
+  //       .catch((error) => {
+  //         console.log(error);
+  //         // toast.error(error.response.data.message);
+  //       });
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }, [navigate]);
+
+
+
+useEffect(() => {
+  const fetchMenuTemplate = async () => {
     try {
-      axios
-        .get(
-          backendUrl +
-            `/api/menu_template/${window.location.pathname?.split("/")[1]}`,{
-              withCredentials:true
-            }
-        )
-        .then((res) => {
-          if (res.data?.data?.length > 0) {
-            setShopUsername(res.data?.data[0].shopUsername);
-            setSelectedTemplate(res.data?.data[0].SelectedTemplate);
-            // console.log(res.data?.data[0])
-          }
-        })
-        .catch((error) => {
-          console.log(error);
-          // toast.error(error.response.data.message);
-        });
+      // 1️⃣ Get hostname without port, lowercase
+      const hostname = window.location.hostname.toLowerCase();
+
+      // 2️⃣ Try to get shopUsername from custom domain or subdomain
+      let shopUsername = null;
+
+      // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
+      if (hostname.endsWith(".onlineshop4u.in")) {
+        shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
+      } else {
+        // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
+        shopUsername = window.location.pathname.split("/")[1];
+      }
+
+      if (!shopUsername) {
+        console.error("Shop username could not be determined from host or path");
+        return;
+      }
+
+      // 4️⃣ Fetch menu template for this shopUsername
+      const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
+
+      if (res.data?.data?.length > 0) {
+        setShopUsername(res.data.data[0].shopUsername);
+        setSelectedTemplate(res.data.data[0].SelectedTemplate);
+      }
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching menu template:", error);
+      // Optionally show toast or fallback UI here
     }
-  }, [navigate]);
+  };
 
-
-
+  fetchMenuTemplate();
+}, [navigate]); // or [] if you don't want to refetch on navigation
 
 
   return (
