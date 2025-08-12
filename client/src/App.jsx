@@ -59,7 +59,9 @@ const App = () => {
       axios
         .get(
           backendUrl +
-            `/api/menu_template/${window.location.pathname?.split("/")[1]}`
+            `/api/menu_template/${window.location.pathname?.split("/")[1]}`,{
+              withCredentials:true
+            }
         )
         .then((res) => {
           if (res.data?.data?.length > 0) {
