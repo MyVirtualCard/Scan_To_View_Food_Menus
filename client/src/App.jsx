@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
-import { Routes, Route, useNavigate, Navigate,useLocation } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  useNavigate,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import Login from "../src/Components/Authentication/Login";
 import LandingPage from "./Components/LandingPage/LandingPage";
 import Register from "./Components/Authentication/Register";
@@ -94,10 +100,8 @@ const App = () => {
           shopUsername = window.location.pathname.split("/")[1];
         }
 
-        if (!shopUsername) {
-          console.error(
-            "Shop username could not be determined from host or path"
-          );
+        if (!shopUsername || shopUsername.trim() === "") {
+          console.error("Shop username could not be determined from path");
           return;
         }
 
@@ -105,6 +109,8 @@ const App = () => {
         const res = await axios.get(
           `${backendUrl}/api/menu_template/${shopUsername}`
         );
+
+        console.log(res);
 
         if (res.data?.data?.length > 0) {
           setShopUsername(res.data.data[0].shopUsername);
@@ -117,7 +123,7 @@ const App = () => {
     };
 
     fetchMenuTemplate();
-  }, [location.pathname]); // or [] if you don't want to refetch on navigation
+  }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]); // or [] if you don't want to refetch on navigation
   const host = window.location.hostname.toLowerCase();
 
   // Define main domain for landing page

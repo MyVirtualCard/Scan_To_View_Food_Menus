@@ -37,10 +37,6 @@ useEffect(() => {
     try {
       // Step 1: Fetch Shop
       const shopResponse = await axios.get(`${backendUrl}/api/shop`, {
-          headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
         withCredentials: true,
       });
       const shopData = shopResponse?.data?.data[0];
