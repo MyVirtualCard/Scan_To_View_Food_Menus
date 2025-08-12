@@ -110,7 +110,7 @@ const App = () => {
           `${backendUrl}/api/menu_template/${shopUsername}`
         );
 
-        console.log(res);
+        console.log(shopUsername);
 
         if (res.data?.data?.length > 0) {
           setShopUsername(res.data.data[0].shopUsername);

@@ -54,28 +54,28 @@ export const getTemplateData = async (req, res) => {
 //   // //Read or get Specific User all Data  :
 export const getSpecificUserAllData = async (req, res) => {
   try {
-    let getSpecificData = await Template_Model.find({
-      shopUsername: req.params.shopUsername,
+    const shopUsername = req.params.shopUsername.toLowerCase();
+
+    const getSpecificData = await Template_Model.find({ shopUsername });
+
+    if (!getSpecificData || getSpecificData.length === 0) {
+      // No data found - return 200 with empty array and message
+      return res.status(200).json({ message: "0 - Template selected!", data: [] });
+    }
+
+    // Data found - return 200 OK with data and count
+    return res.status(200).json({
+      message: "Template data fetched successfully!",
+      length: getSpecificData.length,
+      data: getSpecificData,
     });
 
-    if (!getSpecificData) {
-      res.status(401).json({ message: "Data Not Found!" });
-    }   
-    else if(getSpecificData.length <=0){
-      res.status(200).json({ message: "0 - Template selected! " , data:getSpecificData});
-    } else {
-      res
-        .status(201)
-        .json({
-          message: "Total Card fetched!",
-          length: getSpecificData.length,
-          data: getSpecificData,
-        });
-    }
   } catch (error) {
-    res.status(401).json({ error: error.message });
+    console.error("Error fetching template data:", error);
+    return res.status(500).json({ message: "Internal Server Error", error: error.message });
   }
 };
+
 // //Read or get Specific User all Data  :
 export const getSpecificUserNameData = async (req, res) => {
   try {
