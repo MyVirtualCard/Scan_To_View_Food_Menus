@@ -46,8 +46,12 @@ let allowedCustomDomains = new Set();
 
 // Function to refresh cache from DB every 5 minutes
 async function refreshAllowedDomains() {
-  const domains = await CustomDomainModel.find({ status: "active" }).select('customDomain').lean();
-  allowedCustomDomains = new Set(domains.map(d => d.customDomain.toLowerCase()));
+  const domains = await CustomDomainModel.find({ status: "active" })
+    .select("customDomain")
+    .lean();
+  allowedCustomDomains = new Set(
+    domains.map((d) => d.customDomain.toLowerCase())
+  );
 }
 
 // Initial load
@@ -81,33 +85,6 @@ app.use(
   })
 );
 
-// ✅ Middleware to detect shop for custom domains
-const detectShopDomain = async (req, res, next) => {
-  try {
-    const host = req.hostname.replace(/^www\./, ""); // normalize
-
-    if (host === "onlineshop4u.in") {
-      return next();
-    }
-
-    // 1️⃣ Check custom domain mapping
-    const customDomainEntry = await CustomDomainModel.findOne({ customDomain: host });
-    if (customDomainEntry) {
-      req.shopUsername = customDomainEntry.shopUsername;
-      return next();
-    }
-
-    // 2️⃣ Check subdomain pattern
-    if (host.endsWith(".onlineshop4u.in")) {
-      req.shopUsername = host.split(".")[0];
-    }
-
-    next();
-  } catch (err) {
-    console.error("Error in detectShopDomain middleware:", err);
-    next();
-  }
-};
 // ✅ Essential middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -117,7 +94,7 @@ app.use(async (req, res, next) => {
   const host = req.hostname.toLowerCase();
 
   // If it matches main domain
-  if (host === 'onlineshop4u.in' || host.endsWith('.onlineshop4u.in')) {
+  if (host === "onlineshop4u.in" || host.endsWith(".onlineshop4u.in")) {
     return next(); // Continue normal routing
   }
 
@@ -130,9 +107,6 @@ app.use(async (req, res, next) => {
 
   next();
 });
-
-// ✅ Serve static React files
-app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 
 // ✅ API Routes
 app.use("/api/auth", UserRouter);
@@ -151,17 +125,47 @@ app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-// ✅ Catch-all for React & shop pages
-app.get(/^\/(?!api).*/, detectShopDomain, async (req, res) => {
+// Middleware to detect shop by domain
+const detectShopDomain = async (req, res, next) => {
+  try {
+    const host = req.hostname.replace(/^www\./, "").toLowerCase();
+
+    if (host === "onlineshop4u.in") {
+      return next(); // Main site
+    }
+
+    // 1️⃣ Check custom domain mapping
+    const customDomainEntry = await CustomDomainModel.findOne({
+      customDomain: host,
+    });
+    if (customDomainEntry) {
+      req.shopUsername = customDomainEntry.shopUsername;
+      return next();
+    }
+
+    // 2️⃣ Check subdomain pattern
+    if (host.endsWith(".onlineshop4u.in")) {
+      req.shopUsername = host.split(".")[0];
+    }
+
+    next();
+  } catch (err) {
+    console.error("Error in detectShopDomain middleware:", err);
+    next();
+  }
+};
+
+// Serve static files
+app.use(express.static(path.join(__dirname, "..", "client", "dist")));
+
+// Catch-all: Serve shop or main site
+app.get(/^\/(?!api).*/, detectShopDomain, (req, res) => {
   if (req.shopUsername) {
-    return res.send(`Serving shop: ${req.shopUsername}`);
+    // Serve the shop's frontend (React build)
+    return res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
   }
 
-  const username = req.path.split("/")[1];
-  if (username && username !== "favicon.ico") {
-    return res.send(`Serving shop: ${username}`);
-  }
-
+  // Serve main landing page
   res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
 });
 
