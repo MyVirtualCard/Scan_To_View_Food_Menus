@@ -335,7 +335,7 @@ const CustomDomainSettings = () => {
           withCredentials: true, // Needed for cookie-based auth
         }
       );
-      console.log(res)
+
       setCustomDomains(res.data.data || []);
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to fetch domains");
@@ -358,16 +358,13 @@ const CustomDomainSettings = () => {
 
     try {
       const res = await axios.post(
-        `${backendUrl}/api/shops/${shop[0]?._id}/domains`,
+        `${backendUrl}/api/custom-domain/add`,
         {
+          shopId:shop[0]._id,
           customDomain: domain,
           shopUsername: shop[0].shopUsername,
         },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
           withCredentials: true, // Needed for cookie-based auth
         }
       );
@@ -378,21 +375,6 @@ const CustomDomainSettings = () => {
       setDomain("");
       toast.success("Domain added successfully!");
 
-      // Show DNS instructions for custom domains (not subdomains)
-      if (!domain.endsWith("onlineshop4u.in")) {
-        setDnsInstructions({
-          domain: domain,
-          records: res.data.dnsRecords || [
-            { type: "CNAME", name: domain, value: "onlineshop4u.in" },
-            {
-              type: "TXT",
-              name: `_acme-challenge.${domain}`,
-              value: res.data.verificationData?.token || "verification_token",
-            },
-          ],
-        });
-        setActiveTab("instructions");
-      }
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to add domain");
       console.log(err);
@@ -402,12 +384,12 @@ const CustomDomainSettings = () => {
   };
 
   // Verify domain DNS records
-  const verifyDomain = async (domainId) => {
-    console.log(domainId)
-    setLoading({ ...loading, verify: domainId });
+  const verifyDomain = async (shopId) => {
+   
+    setLoading({ ...loading, verify: shopId });
 
     try {
-      await axios.post(`${backendUrl}/api/domains/${domainId}/verify`, {},
+      await axios.post(`${backendUrl}/api/domains/domain/${shopId}/activate`, {},
     {
         withCredentials: true,  // 🔥 Must send cookies!
       }
@@ -422,6 +404,14 @@ const CustomDomainSettings = () => {
       setLoading({ ...loading, verify: null });
     }
   };
+//   async function verifyAndActivate(domainId) {
+//   const res = await fetch(`/api/domains/${domainId}/activate`, {
+//     method: "POST"
+//   });
+//   const data = await res.json();
+//   alert(data.message);
+// }
+
 
   // Delete domain
   const deleteDomain = async (domainId) => {

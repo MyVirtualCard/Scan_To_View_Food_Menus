@@ -18,9 +18,7 @@ import GetAllRoute from "./routes/GetAllData.route.js";
 import OrderRoute from "./routes/Orders.route.js";
 import EnquiryRoute from "./routes/Enquiry.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
-import CustomDomainRoute from "./routes/CustomDomain.route.js";
-import PaymentRoute from "./routes/Payment.route.js";
-import CustomDomainModel from "./models/CustomDomain.model.js";
+import CustomDomainRoutes from "./routes/CustomDomain.route.js";
 
 // Required to resolve __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -39,26 +37,7 @@ const allowedOrigins = [
   "http://localhost:5173",
   process.env.BACKEND_URL,
   process.env.FRONTEND_URL,
-  "https://myvirtualcard.in",
-  "https://glamkart.onlineshop4u.in",
 ];
-let allowedCustomDomains = new Set();
-
-// Function to refresh cache from DB every 5 minutes
-async function refreshAllowedDomains() {
-  const domains = await CustomDomainModel.find({ status: "active" })
-    .select("customDomain")
-    .lean();
-  allowedCustomDomains = new Set(
-    domains.map((d) => d.customDomain.toLowerCase())
-  );
-}
-
-// Initial load
-refreshAllowedDomains();
-
-// Refresh every 5 minutes
-setInterval(refreshAllowedDomains, 5 * 60 * 1000);
 
 app.use(
   cors({
@@ -90,23 +69,34 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+function shopStoreHandler(req, res) {
+  const indexFile = path.join(__dirname, "..", "client", "dist", "index.html");
+  res.sendFile(indexFile);
+}
+
 app.use(async (req, res, next) => {
-  const host = req.hostname.toLowerCase();
+  try {
+    const host = req.hostname.toLowerCase();
 
-  // If it matches main domain
-  if (host === "onlineshop4u.in" || host.endsWith(".onlineshop4u.in")) {
-    return next(); // Continue normal routing
+    if (host === "onlineshop4u.in" || host.endsWith(".onlineshop4u.in")) {
+      return next();
+    }
+
+    const shop = await ShopModel.findOne({ customDomain: host });
+
+    if (shop) {
+      req.shopUsername = shop.shopUsername;
+      return shopStoreHandler(req, res);
+    }
+
+    next();
+  } catch (err) {
+    console.error("Domain mapping error:", err);
+    next(err);
   }
-
-  // If it's a custom domain
-  const shop = await ShopModel.findOne({ customDomain: host });
-  if (shop) {
-    req.params.shopUsername = shop.shopUsername; // Inject into request
-    return shopStoreHandler(req, res); // Serve the store page
-  }
-
-  next();
 });
+
+
 
 // ✅ API Routes
 app.use("/api/auth", UserRouter);
@@ -117,57 +107,21 @@ app.use("/api/alldata", GetAllRoute);
 app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
-app.use("/api", CustomDomainRoute);
-app.use("/api/payments", PaymentRoute);
+app.use("/api/custom-domain", CustomDomainRoutes);
 
 // ✅ Auth test route
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-// Middleware to detect shop by domain
-const detectShopDomain = async (req, res, next) => {
-  try {
-    const host = req.hostname.replace(/^www\./, "").toLowerCase();
 
-    if (host === "onlineshop4u.in") {
-      return next(); // Main site
-    }
-
-    // 1️⃣ Check custom domain mapping
-    const customDomainEntry = await CustomDomainModel.findOne({
-      customDomain: host,
-    });
-    if (customDomainEntry) {
-      req.shopUsername = customDomainEntry.shopUsername;
-      return next();
-    }
-
-    // 2️⃣ Check subdomain pattern
-    if (host.endsWith(".onlineshop4u.in")) {
-      req.shopUsername = host.split(".")[0];
-    }
-
-    next();
-  } catch (err) {
-    console.error("Error in detectShopDomain middleware:", err);
-    next();
-  }
-};
 
 // Serve static files
 app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 
-// Catch-all: Serve shop or main site
-app.get(/^\/(?!api).*/, detectShopDomain, (req, res) => {
-  if (req.shopUsername) {
-    // Serve the shop's frontend (React build)
-    return res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
-  }
 
-  // Serve main landing page
-  res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
-});
+
+
 
 // ✅ Start server
 app.listen(PORT, () => {
