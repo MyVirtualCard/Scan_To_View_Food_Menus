@@ -254,3 +254,70 @@ export const GetShopData = async (req, res) => {
   }
 };
 
+// export const GetShopData = async (req, res) => {
+//   try {
+//     let { shopUsername } = req.params;
+//     const host = req.headers.host?.split(":")[0].toLowerCase(); // strip port if present
+
+//     // If no shopUsername param → try custom domain
+//     if (!shopUsername) {
+//       const customDomainDoc = await CustomDomainModel.findOne({
+//         customDomain: host,
+//         status: "active"
+//       }).lean();
+
+//       if (customDomainDoc) {
+//         shopUsername = customDomainDoc.shopUsername;
+//       }
+//     }
+
+//     // If still no shopUsername → check subdomain format
+//     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
+//       const subdomain = host.split(".onlineshop4u.in")[0];
+//       if (subdomain && subdomain !== "www") {
+//         shopUsername = subdomain;
+//       }
+//     }
+
+//     // If still no shopUsername → error
+//     if (!shopUsername) {
+//       return res.status(404).json({ success: false, message: "Shop not found" });
+//     }
+
+//     // Fetch shop data
+//     const shop = await ShopModel.findOne({ shopUsername }).lean();
+//     if (!shop) {
+//       return res.status(404).json({ success: false, message: "Shop not found" });
+//     }
+
+//     // Fetch categories
+//     const categories = await CategoryModel.find({ shopId: shop._id }).lean();
+
+//     // Fetch items in those categories
+//     const categoryNames = categories.map(c => c.categoryName?.trim().toLowerCase());
+//     const allItems = await ItemModel.find({
+//       shopUsername,
+//       categoryName: { $in: categoryNames }
+//     }).lean();
+
+//     // Group items under categories
+//     const categorizedItems = categories.map(cat => ({
+//       ...cat,
+//       items: allItems.filter(
+//         item => item.categoryName?.trim().toLowerCase() === cat.categoryName?.trim().toLowerCase()
+//       )
+//     }));
+
+//     // Final response
+//     res.status(200).json({
+//       success: true,
+//       shop,
+//       categories: categorizedItems,
+//       allItems
+//     });
+
+//   } catch (error) {
+//     console.error("❌ Error fetching shop data:", error);
+//     res.status(500).json({ success: false, message: "Internal server error" });
+//   }
+// };
