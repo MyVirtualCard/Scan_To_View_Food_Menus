@@ -6,5 +6,6 @@ const router = express.Router();
 
 // Handles BOTH: custom domain + default domain with path
 router.get('/:shopUsername', resolveShopUsername, GetShopData);
-
+// Handles BOTH: custom domain + default domain with path
+router.get('/', resolveShopUsername, GetShopData);
 export default router;

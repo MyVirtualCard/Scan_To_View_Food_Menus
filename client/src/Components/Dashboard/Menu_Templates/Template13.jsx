@@ -98,49 +98,74 @@ const Template13 = () => {
 
   //   fetchData();
   // }, []);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const pathname = window.location.pathname.split("/")[1]; // shopUsername if in URL
+        let url;
+        if (pathname) {
+          // Default subdomain or path-based
+          url = `${backendUrl}/api/alldata/${pathname}`;
+        } else {
+          // Custom domain → backend will detect shop
+          url = `${backendUrl}/api/alldata`;
+        }
 
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      // Detect shop identifier:
-      let shopIdentifier = null;
-
-      // 1. Try subdomain or custom domain from hostname
-      const hostname = window.location.hostname.toLowerCase();
-
-      // If using your main domain with subdomain pattern
-      if (hostname.endsWith(".onlineshop4u.in")) {
-        shopIdentifier = hostname.split(".")[0]; // subdomain as shopUsername
-      } else {
-        // If custom domain or direct domain, fallback to pathname first segment
-        const pathSegment = window.location.pathname.split("/")[1];
-        shopIdentifier = pathSegment || null;
-      }
-
-      if (!shopIdentifier) {
-        console.error("Could not determine shop identifier");
+        const res = await axios.get(url);
+        setItems(res.data.allItems);
+        setShop(res.data.shop);
+        setCategories(res.data.categories);
+      } catch (err) {
+        console.error("❌ Fetch error:", err);
+      } finally {
         setLoading(false);
-        return;
       }
+    };
 
-      // Fetch shop data from backend
-      const res = await axios.get(`${backendUrl}/api/alldata/${shopIdentifier}`);
+    fetchData();
+  }, []);
+// useEffect(() => {
+//   const fetchData = async () => {
+//     try {
+//       // Detect shop identifier:
+//       let shopIdentifier = null;
 
-      console.log(res)
+//       // 1. Try subdomain or custom domain from hostname
+//       const hostname = window.location.hostname.toLowerCase();
 
-      setItems(res.data.allItems);
-      setShop(res.data.shop);
-      setCategories(res.data.categories);
+//       // If using your main domain with subdomain pattern
+//       if (hostname.endsWith(".onlineshop4u.in")) {
+//         shopIdentifier = hostname.split(".")[0]; // subdomain as shopUsername
+//       } else {
+//         // If custom domain or direct domain, fallback to pathname first segment
+//         const pathSegment = window.location.pathname.split("/")[1];
+//         shopIdentifier = pathSegment || null;
+//       }
 
-    } catch (err) {
-      console.error("Fetch error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+//       if (!shopIdentifier) {
+//         console.error("Could not determine shop identifier");
+//         setLoading(false);
+//         return;
+//       }
 
-  fetchData();
-}, []);
+//       // Fetch shop data from backend
+//       const res = await axios.get(`${backendUrl}/api/alldata/${shopIdentifier}`);
+
+//       console.log(res)
+
+//       setItems(res.data.allItems);
+//       setShop(res.data.shop);
+//       setCategories(res.data.categories);
+
+//     } catch (err) {
+//       console.error("Fetch error:", err);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   fetchData();
+// }, []);
 
 
   let handleCategoryOnClick = (data) => {

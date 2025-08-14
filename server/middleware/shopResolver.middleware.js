@@ -3,39 +3,40 @@ import CustomDomainModel from "../models/CustomDomain.model.js";
 export const resolveShopUsername = async (req, res, next) => {
   try {
     let shopUsername = null;
-    const host = req.hostname.toLowerCase(); // safe lowercase
+    const host = (req.headers["x-forwarded-host"] || req.headers.host)
+      .toLowerCase()
+      .split(":")[0]; // Remove port
 
-    // 1️⃣ Check URL param
+    // 1️⃣ Path param
     if (req.params.shopUsername) {
       shopUsername = req.params.shopUsername;
     }
 
-    // 2️⃣ If no path param, try subdomain logic
+    // 2️⃣ Subdomain
     if (!shopUsername && host.endsWith("onlineshop4u.in")) {
       const subdomain = host.split(".")[0];
-      if (subdomain && subdomain !== "www" && subdomain !== "onlineshop4u") {
+      if (subdomain && !["www", "onlineshop4u"].includes(subdomain)) {
         shopUsername = subdomain;
       }
     }
 
-    // 3️⃣ If still no match, check custom domain mapping from DB
+    // 3️⃣ Custom domain mapping
     if (!shopUsername) {
       const customDomainEntry = await CustomDomainModel.findOne({
         customDomain: host,
         status: "active",
-      });
+      }).lean();
 
       if (customDomainEntry) {
         shopUsername = customDomainEntry.shopUsername;
       }
     }
 
-    // 4️⃣ If no shop found
+    // 4️⃣ No match
     if (!shopUsername) {
       return res.status(404).json({ message: "Shop not found" });
     }
 
-    // 5️⃣ Attach to request for next handler
     req.shopUsername = shopUsername;
     next();
   } catch (err) {
