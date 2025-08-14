@@ -131,8 +131,6 @@
 
 
 
-
-
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -155,21 +153,19 @@ import EnquiryRoute from "./routes/Enquiry.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
 import CustomDomainRoutes from "./routes/CustomDomain.route.js";
 
-// Required to resolve __dirname in ES modules
+// === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load env variables
-dotenv.config({ debug: false });
-
-// Initialize app
-const app = express();
+// === Load environment ===
+dotenv.config();
 const PORT = process.env.PORT || 5000;
 
-// Connect DB first
+// === Init app ===
+const app = express();
 connectDB();
 
-// ======== Config ========
+// ======== Allowed Origins ========
 const allowedOrigins = new Set([
   "https://onlineshop4u.in",
   "http://localhost:5173",
@@ -177,16 +173,14 @@ const allowedOrigins = new Set([
   process.env.FRONTEND_URL,
 ]);
 
-// Keep track of dynamic custom domains
+// Custom domains loaded from DB
 const allowedCustomDomains = new Set();
 
-// Preload all custom domains from DB at startup
+// Load domains at startup
 (async () => {
   try {
     const shops = await ShopModel.find({ customDomain: { $ne: null } });
-    shops.forEach((shop) => {
-      allowedCustomDomains.add(shop.customDomain.toLowerCase());
-    });
+    shops.forEach((shop) => allowedCustomDomains.add(shop.customDomain.toLowerCase()));
     console.log("✅ Loaded allowed custom domains:", [...allowedCustomDomains]);
   } catch (err) {
     console.error("Error loading custom domains:", err);
@@ -198,11 +192,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// CORS dynamic handling
+// ======== CORS (Dynamic) ========
 app.use(
   cors({
-    origin: function (origin, callback) {
-      if (!origin) return callback(null, true);
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true); // allow server-to-server
+
       try {
         const hostname = new URL(origin).hostname.toLowerCase();
         if (
@@ -212,41 +207,39 @@ app.use(
         ) {
           return callback(null, true);
         }
-        return callback(new Error("CORS not allowed for this domain"), false);
+        return callback(new Error("CORS not allowed"), false);
       } catch {
-        return callback(new Error("Invalid origin format"), false);
+        return callback(new Error("Invalid origin"), false);
       }
     },
     credentials: true,
   })
 );
 
-// Serve static client build
+// ======== Serve Frontend ========
 const clientDist = path.join(__dirname, "..", "client", "dist");
 
-// Helper: Serve shop frontend
-function serveShopFrontend(req, res) {
+function serveShopFrontend(res) {
   res.sendFile(path.join(clientDist, "index.html"));
 }
 
-// ======== Domain Mapping Middleware ========
+// ======== Domain Mapping ========
 app.use(async (req, res, next) => {
   try {
     const host = req.hostname.toLowerCase();
 
-    // Main site & subdomains pass through
+    // Main site or subdomain
     if (host === "onlineshop4u.in" || /\.onlineshop4u\.in$/.test(host)) {
       return next();
     }
 
-    // Check if custom domain is in DB
-    let shop = await ShopModel.findOne({ customDomain: host });
+    // Check if it's a custom domain
+    const shop = await ShopModel.findOne({ customDomain: host });
     if (shop) {
       req.shopUsername = shop.shopUsername;
-      return serveShopFrontend(req, res);
+      return serveShopFrontend(res);
     }
 
-    // Not a known shop domain — continue
     next();
   } catch (err) {
     console.error("Domain mapping error:", err);
@@ -265,20 +258,20 @@ app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
 
-// Test route for authentication
+// Protected route example
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-// Static files (main frontend)
+// Static frontend
 app.use(express.static(clientDist));
 
-// Fallback for SPA routes
-app.get(/^\/(?!api).*/, (req, res) => {
-  serveShopFrontend(req, res);
-});
+// Fallback for SPA
+app.get(/^\/(?!api).*/, (req, res) => serveShopFrontend(res));
 
 // ======== Start Server ========
 app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
 });
+
+

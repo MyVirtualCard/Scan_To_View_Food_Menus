@@ -105,8 +105,6 @@ export const createShop = async (req, res) => {
 export const getShopData = async (req, res) => {
   try {
     const userId = req.user.id;
-
-    console.log(req.user.id)
     const shop = await ShopModel.findOne({ userId });
 
     if (!shop) {

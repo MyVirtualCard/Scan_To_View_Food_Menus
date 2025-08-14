@@ -1,49 +1,70 @@
 import CustomDomainModel from "../models/CustomDomain.model.js";
 import ShopModel from "../models/Shop.model.js";
+import { setupCustomDomain } from "./Auto_proxy.js";
 
 export const addCustomDomain = async (req, res) => {
   try {
     const { shopId, customDomain, shopUsername } = req.body;
 
+    // 1️⃣ Validate inputs
     if (!shopId || !customDomain || !shopUsername) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    // Check if shop exists
+    const domainLower = customDomain.toLowerCase().trim();
+
+    // 2️⃣ Check if shop exists
     const shop = await ShopModel.findById(shopId);
     if (!shop) {
       return res.status(404).json({ message: "Shop not found" });
     }
 
-    // Check if custom domain is already taken
-    const exists = await CustomDomainModel.findOne({ customDomain });
+    // 3️⃣ Check if domain already in use
+    const exists = await CustomDomainModel.findOne({ customDomain: domainLower });
     if (exists) {
       return res.status(400).json({ message: "Domain already in use" });
     }
 
-    // Save to CustomDomainModel
+    // 4️⃣ Save domain record with pending status
     const domainData = await CustomDomainModel.create({
       shopId,
       shopUsername,
-      customDomain,
-      sslStatus: "pending", // You can change this later
+      customDomain: domainLower,
+      sslStatus: "pending",
+      status: "pending",
     });
 
-    // Update ShopModel
-    shop.customDomain = customDomain;
+    // 5️⃣ Update shop record
+    shop.customDomain = domainLower;
     shop.isCustomDomainEnabled = true;
     await shop.save();
 
-    res.json({
-      message: "Custom domain saved and shop updated",
+    // 6️⃣ Trigger automated reverse proxy + SSL setup
+    setupCustomDomain(domainLower)
+      .then(async (success) => {
+        domainData.sslStatus = success ? "active" : "failed";
+        domainData.status = success ? "active" : "error";
+        await domainData.save();
+      })
+      .catch(async (err) => {
+        console.error(`❌ Domain setup failed for ${domainLower}:`, err);
+        domainData.sslStatus = "failed";
+        domainData.status = "error";
+        await domainData.save();
+      });
+
+    // 7️⃣ Respond immediately (async setup continues in background)
+    return res.json({
+      message: "Custom domain saved. Setup in progress.",
       data: domainData,
     });
 
   } catch (err) {
-    console.error("Error adding custom domain:", err);
-    res.status(500).json({ message: "Server error", error: err.message });
+    console.error("❌ Error adding custom domain:", err);
+    return res.status(500).json({ message: "Server error", error: err.message });
   }
 };
+
 // Fetch by Shop ID
 export const getCustomDomainByShop = async (req, res) => {
   try {
