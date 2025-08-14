@@ -5,8 +5,9 @@ import { CreateEnquiry,GetEnquiry, GetEnquiryFormShop } from '../controllers/Enq
 let router=express.Router();
 
 router.post('/send-to-owner',CreateEnquiry);
-router.get('/:enquiryId',GetEnquiry);
 router.get('/allEnquiryShop/:shopUsername',GetEnquiryFormShop)
+router.get('/:enquiryId',GetEnquiry);
+
 
 
 export default router;

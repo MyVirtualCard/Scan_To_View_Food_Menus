@@ -4,8 +4,13 @@ import { CreateOrder,GetOrder, GetOrderFormShop } from '../controllers/Orders.co
 let router=express.Router();
 
 router.post('/send-to-owner',CreateOrder);
+router.get('/allOrderShop/:shopUsername',GetOrderFormShop);
+
+
+
+
 router.get('/:orderId',GetOrder);
-router.get('/allOrderShop/:shopUsername',GetOrderFormShop)
+
 
 
 export default router;

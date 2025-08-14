@@ -4,11 +4,10 @@ import { resolveShopUsername } from '../middleware/shopResolver.middleware.js';
 
 const router = express.Router();
 
-// Case 2: Access via custom domain without /:shopUsername in path
+// Case 1: Custom domain - no :shopUsername
 router.get('/', resolveShopUsername, GetShopData);
-// Case 1: Access via /:shopUsername
+
+// Case 2: Default domain with /:shopUsername
 router.get('/:shopUsername', resolveShopUsername, GetShopData);
-
-
 
 export default router;
