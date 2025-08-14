@@ -330,7 +330,7 @@ const CustomDomainSettings = () => {
     setLoading((prev) => ({ ...prev, refresh: true }));
     try {
       const res = await axios.get(
-        `${backendUrl}/api/shops/${shop[0]?._id}/domains`,
+        `${backendUrl}/api/custom-domain/${shop[0]._id}`,
         {
           withCredentials: true, // Needed for cookie-based auth
         }
