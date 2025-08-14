@@ -50,11 +50,8 @@ const Shop_Content = () => {
     try {
       await axios
         .get(`${backendUrl}/api/shop/${ShopId}`, {
-            headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
-          withCredentials: true, // Needed for cookie-based auth
+
+          // withCredentials: true, // Needed for cookie-based auth
         })
         .then((res) => {
           if (res.data?.success) {
