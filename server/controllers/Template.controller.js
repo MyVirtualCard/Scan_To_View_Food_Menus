@@ -155,27 +155,87 @@ export const getSpecificUserAllData = async (req, res) => {
 // };
 
 // //Read or get Specific User all Data  :
+// export const getSpecificTemplateData = async (req, res) => {
+//   try {
+//     let shopUsername = req.params.shopUsername || null;
+//     const host = req.headers.host?.toLowerCase().split(":")[0]; // no port
+
+//     console.log("Incoming Host:", host);
+//     console.log("Path Param Username:", shopUsername);
+
+//     // 1️⃣ Custom domain check if shopUsername is not given
+//     if (!shopUsername) {
+//       const customDomain = await CustomDomainModel.findOne({
+//         customDomain: host,
+//         status: "active",
+//       });
+
+//       if (customDomain) {
+//         shopUsername = customDomain.shopUsername;
+//       }
+//     }
+
+//     // 2️⃣ Subdomain check
+//     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
+//       const subdomain = host.replace(".onlineshop4u.in", "");
+//       if (subdomain && subdomain !== "www") {
+//         shopUsername = subdomain;
+//       }
+//     }
+
+//     // 3️⃣ No shop found
+//     if (!shopUsername) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found for host/path",
+//       });
+//     }
+
+//     // 4️⃣ Fetch template data for shopUsername
+//     const getSpecificData = await Template_Model.findOne({ shopUsername });
+
+//     if (!getSpecificData) {
+//       return res.status(200).json({
+//         message: "0 - Template selected!",
+//         data: [],
+//       });
+//     }
+
+//     return res.status(200).json({
+//       message: "Template data fetched successfully!",
+//       // data: getSpecificData,
+//         data: {
+//     shopUsername: getSpecificData.shopUsername,
+//     SelectedTemplate: getSpecificData.SelectedTemplate
+//   }
+//     });
+
+//   } catch (error) {
+//     console.error("Error fetching template data:", error);
+//     return res.status(500).json({
+//       message: "Internal Server Error",
+//       error: error.message,
+//     });
+//   }
+// };
 export const getSpecificTemplateData = async (req, res) => {
   try {
     let shopUsername = req.params.shopUsername || null;
-    const host = req.headers.host?.toLowerCase().split(":")[0]; // no port
+    const host = req.headers.host?.toLowerCase().split(":")[0]; // remove port
 
     console.log("Incoming Host:", host);
     console.log("Path Param Username:", shopUsername);
 
-    // 1️⃣ Custom domain check if shopUsername is not given
-    if (!shopUsername) {
-      const customDomain = await CustomDomainModel.findOne({
-        customDomain: host,
-        status: "active",
-      });
+    // 1️⃣ If a custom domain matches current host → fetch by that
+    const customDomainRecord = await Template_Model.findOne({
+      customDomain: host,
+    });
 
-      if (customDomain) {
-        shopUsername = customDomain.shopUsername;
-      }
+    if (customDomainRecord) {
+      shopUsername = customDomainRecord.shopUsername;
     }
 
-    // 2️⃣ Subdomain check
+    // 2️⃣ If no match on custom domain → fetch by subdomain
     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
       const subdomain = host.replace(".onlineshop4u.in", "");
       if (subdomain && subdomain !== "www") {
@@ -183,7 +243,15 @@ export const getSpecificTemplateData = async (req, res) => {
       }
     }
 
-    // 3️⃣ No shop found
+    // 3️⃣ If still not found → check path
+    if (!shopUsername) {
+      const pathSegments = req.path.split("/").filter(Boolean);
+      if (pathSegments.length > 0) {
+        shopUsername = pathSegments[0];
+      }
+    }
+
+    // 4️⃣ No shop found
     if (!shopUsername) {
       return res.status(404).json({
         success: false,
@@ -191,7 +259,7 @@ export const getSpecificTemplateData = async (req, res) => {
       });
     }
 
-    // 4️⃣ Fetch template data for shopUsername
+    // 5️⃣ Fetch template data for determined shopUsername
     const getSpecificData = await Template_Model.findOne({ shopUsername });
 
     if (!getSpecificData) {
@@ -203,11 +271,10 @@ export const getSpecificTemplateData = async (req, res) => {
 
     return res.status(200).json({
       message: "Template data fetched successfully!",
-      // data: getSpecificData,
-        data: {
-    shopUsername: getSpecificData.shopUsername,
-    SelectedTemplate: getSpecificData.SelectedTemplate
-  }
+      data: {
+        shopUsername: getSpecificData.shopUsername,
+        SelectedTemplate: getSpecificData.SelectedTemplate,
+      },
     });
 
   } catch (error) {

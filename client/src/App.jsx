@@ -124,7 +124,8 @@ const App = () => {
 //     };
 
 //     fetchMenuTemplate();
-//   }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]); // or [] if you don't want to refetch on navigation
+//   }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]);
+
 useEffect(() => {
   const fetchMenuTemplate = async () => {
     try {
@@ -133,54 +134,44 @@ useEffect(() => {
 
       let shopUsername = null;
 
-      // 1️⃣ First: Check if shopUsername is in path segment
-      if (pathSegments.length > 0) {
-        shopUsername = pathSegments[0];
-      }
-
-      // 2️⃣ If not found, check subdomain on your main domain
-      if (!shopUsername && hostname.endsWith(".onlineshop4u.in")) {
+      // 1️⃣ If subdomain like glamkart.onlineshop4u.in
+      if (hostname.endsWith(".onlineshop4u.in") && hostname.split(".").length > 2) {
         shopUsername = hostname.split(".")[0];
       }
 
-      // 3️⃣ If still not found, treat it as custom domain → map hostname to shopUsername
+      // 2️⃣ If development mode or main domain path based: localhost:3000/globalkart
+      if (!shopUsername && pathSegments.length > 0) {
+        shopUsername = pathSegments[0];
+      }
+
+      // 3️⃣ If custom domain → fetch mapping first
       if (!shopUsername) {
-        // You can fetch mapping from backend
-        const mapRes = await axios.get(`${backendUrl}/api/menu_template/${hostname}`);
+        const mapRes = await axios.get(`${backendUrl}/api/custom-domain/${hostname}`);
         if (mapRes.data?.shopUsername) {
           shopUsername = mapRes.data.shopUsername;
         }
       }
 
-      if (!shopUsername || shopUsername.trim() === "") {
-        console.error("❌ Shop username could not be determined.");
+      if (!shopUsername) {
+        console.error("❌ Could not determine shopUsername");
         return;
       }
 
-      console.log(`✅ shopUsername: ${shopUsername}`);
+      console.log(`✅ Detected shopUsername: ${shopUsername}`);
 
-      // 4️⃣ Fetch menu template for this shopUsername
+      // 4️⃣ Fetch template data by shopUsername
       const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
-      // if (res.data?.data) {
-      //   setShopUsername(res.data.data.shopUsername);
-      //   setSelectedTemplate(res.data.data.SelectedTemplate);
-      // }
       if (res.data?.data) {
-  const templateData = Array.isArray(res.data.data) ? res.data.data[0] : res.data.data;
-  console.log(templateData)
-  if (templateData) {
-    setShopUsername(templateData.shopUsername);
-    setSelectedTemplate(templateData.SelectedTemplate);
-  }
-}
-
+        setShopUsername(res.data.data.shopUsername);
+        setSelectedTemplate(res.data.data.SelectedTemplate);
+      }
     } catch (error) {
       console.error("Error fetching menu template:", error);
     }
   };
 
   fetchMenuTemplate();
-}, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]);
+}, [backendUrl, setShopUsername, setSelectedTemplate]);
 
   const host = window.location.hostname.toLowerCase();
 
