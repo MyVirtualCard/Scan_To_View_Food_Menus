@@ -180,8 +180,6 @@ const allowedCustomDomains = new Set();
 (async () => {
   try {
     const shops = await ShopModel.find({ customDomain: { $ne: null } });
-    console.log(shops)
-    console.log(shops[0].customDomain.toLowerCase())
     shops.forEach((shop) => allowedCustomDomains.add(shop.customDomain.toLowerCase()));
     console.log("✅ Loaded allowed custom domains:", [...allowedCustomDomains]);
   } catch (err) {

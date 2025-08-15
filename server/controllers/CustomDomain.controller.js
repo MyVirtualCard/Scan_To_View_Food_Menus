@@ -1,5 +1,6 @@
 import CustomDomainModel from "../models/CustomDomain.model.js";
 import ShopModel from "../models/Shop.model.js";
+import Template_Model from "../models/Template.model.js";
 import { setupCustomDomain } from "./Auto_proxy.js";
 
 export const addCustomDomain = async (req, res) => {
@@ -15,10 +16,13 @@ export const addCustomDomain = async (req, res) => {
 
     // 2️⃣ Check if shop exists
     const shop = await ShopModel.findById(shopId);
+        const TemplateExits = await Template_Model.findOne(shopUsername);
     if (!shop) {
       return res.status(404).json({ message: "Shop not found" });
     }
-
+  if (!TemplateExits) {
+      return res.status(404).json({ message: "Template Data not found" });
+    }
     // 3️⃣ Check if domain already in use
     const exists = await CustomDomainModel.findOne({ customDomain: domainLower });
     if (exists) {
@@ -37,6 +41,8 @@ export const addCustomDomain = async (req, res) => {
     // 5️⃣ Update shop record
     shop.customDomain = domainLower;
     shop.isCustomDomainEnabled = true;
+       // 5️⃣ Update shop record
+    TemplateExits.customDomain = domainLower;
     await shop.save();
 
     // 6️⃣ Trigger automated reverse proxy + SSL setup
