@@ -22,17 +22,27 @@ const CustomDomainSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "active", "error"],
-      default: "pending", // Reverse proxy/Nginx setup status
+      enum: [
+        "pending_verification", // User requested, awaiting admin approval
+        "pending",              // Approved, waiting for Nginx setup
+        "active",               // Fully live
+        "error",                // Setup failed
+      ],
+      default: "pending_verification",
     },
     sslStatus: {
       type: String,
-      enum: ["pending", "active", "failed"],
-      default: "pending", // SSL certificate status
+      enum: [
+        "not_started", // SSL not yet requested
+        "pending",     // SSL setup in progress
+        "active",      // SSL certificate active
+        "failed",      // SSL setup failed
+      ],
+      default: "not_started",
     },
   },
   {
-    timestamps: true, // Automatically adds createdAt & updatedAt
+    timestamps: true, // createdAt & updatedAt
   }
 );
 

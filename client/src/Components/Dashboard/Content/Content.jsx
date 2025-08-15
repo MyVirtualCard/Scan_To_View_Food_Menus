@@ -9,19 +9,20 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { FiLogOut } from "react-icons/fi";
 import { AppContext } from "../../../../Context/Global_Context";
-const Content = ({ user }) => {
+import { RiMenu2Line } from "react-icons/ri";
+const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
-  let { backendUrl,setUser } = useContext(AppContext);
+  let { backendUrl, setUser } = useContext(AppContext);
   const logout = async () => {
-
     const toastId = toast.loading("Logging Out...");
     try {
       await axios.get(backendUrl + "/api/auth/logout", {
-         headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true, // ✅ so it sends cookie to backend
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+        withCredentials: true, // ✅ so it sends cookie to backend
       });
       // Optional: clear global auth state and navigate
       setUser(null);
@@ -39,8 +40,11 @@ const Content = ({ user }) => {
   return (
     <>
       <div className="content_container">
-        <div className="top_nav">
-          <div className="left_side">
+        <div className={`top_nav ${sideMenuclose ? 'expand' : ''}`}>
+          <div className="left_side flex gap-2 justify-start place-content-center my-auto">
+            <div className="menu_icon" onClick={()=>setsideMenuclose(!sideMenuclose)}>
+              {sideMenuclose ? <RiMenu2Line /> : <RiMenu2Line />}
+            </div>
             <h3>
               <Link to={"/"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
@@ -59,7 +63,9 @@ const Content = ({ user }) => {
             </div>
             <div className="user_details">
               <h5>
-                {user?.firstname.charAt(0).toUpperCase()+user?.firstname.slice(1,30).toLowerCase()} {user?.lastname.toUpperCase()}
+                {user?.firstname.charAt(0).toUpperCase() +
+                  user?.firstname.slice(1, 30).toLowerCase()}{" "}
+                {user?.lastname.toUpperCase()}
               </h5>
               <small>{user?.email.toLowerCase()}</small>
             </div>

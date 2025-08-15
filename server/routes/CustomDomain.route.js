@@ -2,45 +2,49 @@ import express from "express";
 import {
   addCustomDomain,
   getCustomDomainByShop,
-  removeCustomDomain,
+  approveCustomDomain,
+  deleteCustomDomain,
 } from "../controllers/CustomDomain.controller.js";
 import CustomDomainModel from "../models/CustomDomain.model.js";
 
 const router = express.Router();
 
 router.post("/add", addCustomDomain);
+router.post("/verify/:domainId", approveCustomDomain);
 router.get("/:shopId", getCustomDomainByShop);
-router.delete("/:domainId", removeCustomDomain);
+router.delete("/:domainId", deleteCustomDomain);
 
-router.get("/:hostname", async (req, res) => {
-try {
-    const hostname = (req.params.hostname || "").toLowerCase();
+// router.get("/:hostname", async (req, res) => {
+// try {
+//     const hostname = (req.params.hostname || "").toLowerCase();
 
-    if (!hostname) {
-      return res.status(400).json({ success: false, message: "Hostname is required" });
-    }
+//     if (!hostname) {
+//       return res.status(400).json({ success: false, message: "Hostname is required" });
+//     }
 
-    const domainRecord = await CustomDomainModel.findOne({
-      customDomain: hostname,
-      status: "active"
-    });
+//     const domainRecord = await CustomDomainModel.findOne({
+//       customDomain: hostname,
+//       status: "active"
+//     });
 
-    if (!domainRecord) {
-      return res.status(404).json({ success: false, message: "Domain not found" });
-    }
+//     if (!domainRecord) {
+//       return res.status(404).json({ success: false, message: "Domain not found" });
+//     }
 
-    res.json({
-      success: true,
-      shopUsername: domainRecord.shopUsername
-    });
+//     res.json({
+//       success: true,
+//       shopUsername: domainRecord.shopUsername
+//     });
 
-  } catch (error) {
-    console.error("Error fetching custom domain mapping:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-      error: error.message
-    });
-  }
-});
+//   } catch (error) {
+//     console.error("Error fetching custom domain mapping:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal Server Error",
+//       error: error.message
+//     });
+//   }
+// });
+
+
 export default router;

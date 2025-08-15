@@ -29,6 +29,8 @@ const Dashboard = () => {
   let navigate=useNavigate();
   let location=useLocation();
 
+  let[sideMenuclose,setsideMenuclose]=useState(false)
+
 
 useEffect(() => {
   let isMounted = true;
@@ -117,11 +119,11 @@ useEffect(() => {
   return (
     <>
       <div className="dashboard_container">
-        <div className="left_sidenav">
-          <SideNav user={user} />
+        <div className={`left_sidenav ${sideMenuclose ? 'close' : ''}`}>
+          <SideNav user={user} sideMenuclose={sideMenuclose} setsideMenuclose={setsideMenuclose}/>
         </div>
-        <div className="right_content">
-          <Content user={user} />
+        <div className={`right_content ${sideMenuclose ? 'expandContent' : ''}`}>
+          <Content user={user} sideMenuclose={sideMenuclose} setsideMenuclose={setsideMenuclose}/>
         </div>
       </div>
     </>

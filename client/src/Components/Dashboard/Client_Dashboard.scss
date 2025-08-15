@@ -12,14 +12,21 @@
         width: 15%;
         height: 100%;
         background-color: #fff !important;
-        
+        //   transition: min-width 0.5s ease-in-out;
+    }
+    .close{
+        min-width: 5%;
+        width: 5%;
+        height: 100%;
+        background-color: #fff !important; 
+        // transition: min-width 0.5s ease-in-out;
     }
     .right_content{
         min-width: 85%;
         width: 85%;
         height: 100%;
         overflow-y: hidden;
-
+//   transition: min-width 0.5s ease-in-out;
 
         &::-webkit-scrollbar{
             content: '';
@@ -30,5 +37,13 @@
         
         }
        
+    }
+
+    .expandContent{
+          min-width: 95%;
+        width: 95%;
+        height: 100%;
+        overflow-y: hidden; 
+        //   transition: min-width 0.5s ease-in-out;
     }
 }
