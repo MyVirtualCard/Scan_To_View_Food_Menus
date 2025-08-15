@@ -69,6 +69,7 @@ router.delete("/deleteAll/:shopUsername", ValidateToken, deleteSpecificUserAllDa
 router.delete("/delete/:id", ValidateToken, deleteSpecificUserData);
 
 // Generic shopUsername routes (placed last)
+router.get("/", getSpecificTemplateData);
 router.get("/specific/:shopUsername", getSpecificUserAllData);
 router.get("/:shopUsername", getSpecificTemplateData);
 router.post("/:shopUsername", ValidateToken, postTemplateData);

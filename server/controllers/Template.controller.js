@@ -221,37 +221,34 @@ export const getSpecificUserAllData = async (req, res) => {
 export const getSpecificTemplateData = async (req, res) => {
   try {
     let shopUsername = req.params.shopUsername || null;
-    const host = req.headers.host?.toLowerCase().split(":")[0]; // remove port
+    const host = req.headers.host?.toLowerCase().split(":")[0]; // strip port
 
     console.log("Incoming Host:", host);
     console.log("Path Param Username:", shopUsername);
 
-    // 1️⃣ If a custom domain matches current host → fetch by that
-    const customDomainRecord = await Template_Model.findOne({
-      customDomain: host,
-    });
+    // 1️⃣ If no shopUsername in params → check custom domain mapping
+    if (!shopUsername) {
+      const customDomain = await CustomDomainModel.findOne({
+        customDomain: host,
+        status: "active",
+      });
 
-    if (customDomainRecord) {
-      shopUsername = customDomainRecord.shopUsername;
+      if (customDomain) {
+        shopUsername = customDomain.shopUsername;
+        console.log(`✅ Mapped custom domain ${host} → ${shopUsername}`);
+      }
     }
 
-    // 2️⃣ If no match on custom domain → fetch by subdomain
+    // 2️⃣ If still no shopUsername → check if it's a subdomain of onlineshop4u.in
     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
       const subdomain = host.replace(".onlineshop4u.in", "");
       if (subdomain && subdomain !== "www") {
         shopUsername = subdomain;
+        console.log(`✅ Subdomain detected: ${shopUsername}`);
       }
     }
 
-    // 3️⃣ If still not found → check path
-    if (!shopUsername) {
-      const pathSegments = req.path.split("/").filter(Boolean);
-      if (pathSegments.length > 0) {
-        shopUsername = pathSegments[0];
-      }
-    }
-
-    // 4️⃣ No shop found
+    // 3️⃣ If still no shop found
     if (!shopUsername) {
       return res.status(404).json({
         success: false,
@@ -259,7 +256,7 @@ export const getSpecificTemplateData = async (req, res) => {
       });
     }
 
-    // 5️⃣ Fetch template data for determined shopUsername
+    // 4️⃣ Fetch template data
     const getSpecificData = await Template_Model.findOne({ shopUsername });
 
     if (!getSpecificData) {
@@ -269,6 +266,7 @@ export const getSpecificTemplateData = async (req, res) => {
       });
     }
 
+    // 5️⃣ Return only needed fields
     return res.status(200).json({
       message: "Template data fetched successfully!",
       data: {
@@ -285,6 +283,7 @@ export const getSpecificTemplateData = async (req, res) => {
     });
   }
 };
+
 
 export const getSpecificUserNameData = async (req, res) => {
   try {

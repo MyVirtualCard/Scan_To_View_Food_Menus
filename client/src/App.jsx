@@ -126,47 +126,80 @@ const App = () => {
 //     fetchMenuTemplate();
 //   }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]);
 
+// useEffect(() => {
+//   const fetchMenuTemplate = async () => {
+//     try {
+//       const hostname = window.location.hostname.toLowerCase();
+//       const pathSegments = window.location.pathname.split("/").filter(Boolean);
+
+//       let shopUsername = null;
+
+//       // 1️⃣ If subdomain like glamkart.onlineshop4u.in
+//       if (hostname.endsWith(".onlineshop4u.in") && hostname.split(".").length > 2) {
+//         shopUsername = hostname.split(".")[0];
+//       }
+
+//       // 2️⃣ If development mode or main domain path based: localhost:3000/globalkart
+//       if (!shopUsername && pathSegments.length > 0) {
+//         shopUsername = pathSegments[0];
+//       }
+
+//       // 3️⃣ If custom domain → fetch mapping first
+//       if (!shopUsername) {
+//         const mapRes = await axios.get(`${backendUrl}/api/custom-domain/${hostname}`);
+//         console.log(mapRes)
+//         if (mapRes.data?.shopUsername) {
+//           shopUsername = mapRes.data.shopUsername;
+//         }
+//       }
+
+//       if (!shopUsername) {
+//         console.error("❌ Could not determine shopUsername");
+//         return;
+//       }
+
+//       console.log(`✅ Detected shopUsername: ${shopUsername}`);
+
+//       // 4️⃣ Fetch template data by shopUsername
+//       const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
+//       if (res.data?.data) {
+//         setShopUsername(res.data.data.shopUsername);
+//         setSelectedTemplate(res.data.data.SelectedTemplate);
+//       }
+//     } catch (error) {
+//       console.error("Error fetching menu template:", error);
+//     }
+//   };
+
+//   fetchMenuTemplate();
+// }, [backendUrl, setShopUsername, setSelectedTemplate]);
 useEffect(() => {
   const fetchMenuTemplate = async () => {
     try {
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
 
-      let shopUsername = null;
+      let apiUrl = "";
 
-      // 1️⃣ If subdomain like glamkart.onlineshop4u.in
-      if (hostname.endsWith(".onlineshop4u.in") && hostname.split(".").length > 2) {
-        shopUsername = hostname.split(".")[0];
+      // 🟢 If first path segment exists, send it as :shopUsername param
+      if (pathSegments.length > 0) {
+        apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
+      } else {
+        // 🟢 No path param → let backend detect from custom domain or subdomain
+        apiUrl = `${backendUrl}/api/menu_template`;
       }
 
-      // 2️⃣ If development mode or main domain path based: localhost:3000/globalkart
-      if (!shopUsername && pathSegments.length > 0) {
-        shopUsername = pathSegments[0];
-      }
+      const res = await axios.get(apiUrl);
 
-      // 3️⃣ If custom domain → fetch mapping first
-      if (!shopUsername) {
-        const mapRes = await axios.get(`${backendUrl}/api/custom-domain/${hostname}`);
-        if (mapRes.data?.shopUsername) {
-          shopUsername = mapRes.data.shopUsername;
-        }
-      }
-
-      if (!shopUsername) {
-        console.error("❌ Could not determine shopUsername");
-        return;
-      }
-
-      console.log(`✅ Detected shopUsername: ${shopUsername}`);
-
-      // 4️⃣ Fetch template data by shopUsername
-      const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
       if (res.data?.data) {
+        console.log("✅ Template Data:", res.data.data);
         setShopUsername(res.data.data.shopUsername);
         setSelectedTemplate(res.data.data.SelectedTemplate);
+      } else {
+        console.warn("⚠ No template data found.");
       }
     } catch (error) {
-      console.error("Error fetching menu template:", error);
+      console.error("❌ Error fetching menu template:", error);
     }
   };
 
