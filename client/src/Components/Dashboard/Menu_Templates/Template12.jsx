@@ -78,51 +78,66 @@ const Template12 = () => {
   //Serach Bar states
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const pathname = window.location.pathname.split("/")[1];
-  //       const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
-  //       console.log(res)
-  //       setItems(res.data.allItems);
-  //       setShop(res.data.shop);
-  //       setCategories(res.data?.categories);
-  //     } catch (err) {
-  //       console.error("Fetch error:", err);
-  //     } finally {
-  //       setLoading(false); // stop loader after fetch (success or fail)
-  //     }
-  //   };
+useEffect(() => {
+  const fetchShopData = async () => {
+    try {
+      const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+      const pathnameSegments = window.location.pathname.split("/").filter(Boolean);
 
-  //   fetchData();
-  // }, []);
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const pathname = window.location.pathname.split("/")[1]; // shopUsername if in URL
-        let url;
-console.log(pathname)
-        if (pathname) {
-          // Default subdomain or path-based
-          url = `${backendUrl}/api/alldata/${pathname}`;
+      let apiUrl = "";
+
+      // ------------------------
+      // 1️⃣ Localhost / dev
+      // ------------------------
+      if (hostname === "localhost") {
+        if (pathnameSegments.length > 0) {
+          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
         } else {
-          // Custom domain → backend will detect shop
-          url = `${backendUrl}/api/alldata`;
+          console.error("❌ Localhost requires shop path");
+          return;
         }
-
-        const res = await axios.get(url);
-        setItems(res.data.allItems);
-        setShop(res.data.shop);
-        setCategories(res.data.categories);
-      } catch (err) {
-        console.error("❌ Fetch error:", err);
-      } finally {
-        setLoading(false);
       }
-    };
+      // ------------------------
+      // 2️⃣ Main domain path (onlineshop4u.in/arun)
+      // ------------------------
+      else if (hostname === "onlineshop4u.in") {
+        if (pathnameSegments.length > 0) {
+          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
+        } else {
+          // fallback: root path → resolve subdomain not applicable
+          console.error("❌ Shop path not provided on main domain");
+          return;
+        }
+      }
+      // ------------------------
+      // 3️⃣ Subdomain shop (globalkart.onlineshop4u.in)
+      // ------------------------
+      else if (hostname.endsWith(".onlineshop4u.in")) {
+        apiUrl = `${backendUrl}/api/alldata/`; // backend will detect via resolveShopUsername
+      }
+      // ------------------------
+      // 4️⃣ Custom domain (bazzaroffers.com)
+      // ------------------------
+      else {
+        apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+      }
 
-    fetchData();
-  }, []);
+      console.log("🆔 Fetching from API:", apiUrl);
+
+      const res = await axios.get(apiUrl);
+
+      setItems(res.data.allItems || []);
+      setShop(res.data.shop || null);
+      setCategories(res.data.categories || []);
+    } catch (err) {
+      console.error("❌ Fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchShopData();
+}, [backendUrl]);
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
     setSpecificCategoryItems(data);
