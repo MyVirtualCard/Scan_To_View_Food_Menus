@@ -161,10 +161,18 @@ useEffect(() => {
 
       // 4️⃣ Fetch menu template for this shopUsername
       const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
+      // if (res.data?.data) {
+      //   setShopUsername(res.data.data.shopUsername);
+      //   setSelectedTemplate(res.data.data.SelectedTemplate);
+      // }
       if (res.data?.data) {
-        setShopUsername(res.data.data.shopUsername);
-        setSelectedTemplate(res.data.data.SelectedTemplate);
-      }
+  const templateData = Array.isArray(res.data.data) ? res.data.data[0] : res.data.data;
+  if (templateData) {
+    setShopUsername(templateData.shopUsername);
+    setSelectedTemplate(templateData.SelectedTemplate);
+  }
+}
+
     } catch (error) {
       console.error("Error fetching menu template:", error);
     }

@@ -203,7 +203,11 @@ export const getSpecificTemplateData = async (req, res) => {
 
     return res.status(200).json({
       message: "Template data fetched successfully!",
-      data: getSpecificData,
+      // data: getSpecificData,
+        data: {
+    shopUsername: getSpecificData.shopUsername,
+    SelectedTemplate: getSpecificData.SelectedTemplate
+  }
     });
 
   } catch (error) {
