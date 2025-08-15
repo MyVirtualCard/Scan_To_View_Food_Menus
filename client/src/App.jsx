@@ -146,7 +146,7 @@ useEffect(() => {
       // 3️⃣ If still not found, treat it as custom domain → map hostname to shopUsername
       if (!shopUsername) {
         // You can fetch mapping from backend
-        const mapRes = await axios.get(`${backendUrl}/api/domain_mapping/${hostname}`);
+        const mapRes = await axios.get(`${backendUrl}/api/menu_template/${hostname}`);
         if (mapRes.data?.shopUsername) {
           shopUsername = mapRes.data.shopUsername;
         }
