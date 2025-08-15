@@ -221,68 +221,71 @@ export const getSpecificUserAllData = async (req, res) => {
 export const getSpecificTemplateData = async (req, res) => {
   try {
     let shopUsername = req.params.shopUsername || null;
-    const host = req.headers.host?.toLowerCase().split(":")[0]; // strip port
+    const host = req.headers.host?.toLowerCase().split(":")[0]; // strip port if present
 
     console.log("Incoming Host:", host);
     console.log("Path Param Username:", shopUsername);
 
-    // 1️⃣ If no shopUsername in params → check custom domain mapping
-    if (!shopUsername) {
-      const customDomain = await CustomDomainModel.findOne({
-        customDomain: host,
-        status: "active",
-      });
+    // 1️⃣ Priority: custom domain check
+    const customDomainDoc = await CustomDomainModel.findOne({
+      customDomain: host,
+      status: "active"
+    });
 
-      if (customDomain) {
-        shopUsername = customDomain.shopUsername;
-        console.log(`✅ Mapped custom domain ${host} → ${shopUsername}`);
-      }
+    if (customDomainDoc) {
+      shopUsername = customDomainDoc.shopUsername;
+      console.log(`✅ Found shop by custom domain: ${shopUsername}`);
     }
 
-    // 2️⃣ If still no shopUsername → check if it's a subdomain of onlineshop4u.in
+    // 2️⃣ If still no shopUsername → check if host is subdomain of onlineshop4u.in
     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
       const subdomain = host.replace(".onlineshop4u.in", "");
       if (subdomain && subdomain !== "www") {
         shopUsername = subdomain;
-        console.log(`✅ Subdomain detected: ${shopUsername}`);
+        console.log(`✅ Found shop by subdomain: ${shopUsername}`);
       }
     }
 
-    // 3️⃣ If still no shop found
+    // 3️⃣ If still not found → fallback to path param
     if (!shopUsername) {
-      return res.status(404).json({
-        success: false,
-        message: "Shop not found for host/path",
+      shopUsername = req.params.shopUsername || null;
+    }
+
+    // 4️⃣ No match → return empty but no 404
+    if (!shopUsername) {
+      return res.status(200).json({
+        message: "No shop found for this request",
+        data: null
       });
     }
 
-    // 4️⃣ Fetch template data
-    const getSpecificData = await Template_Model.findOne({ shopUsername });
+    // 5️⃣ Fetch template data
+    const templateData = await Template_Model.findOne({ shopUsername });
 
-    if (!getSpecificData) {
+    if (!templateData) {
       return res.status(200).json({
         message: "0 - Template selected!",
-        data: [],
+        data: null
       });
     }
 
-    // 5️⃣ Return only needed fields
     return res.status(200).json({
       message: "Template data fetched successfully!",
       data: {
-        shopUsername: getSpecificData.shopUsername,
-        SelectedTemplate: getSpecificData.SelectedTemplate,
-      },
+        shopUsername: templateData.shopUsername,
+        SelectedTemplate: templateData.SelectedTemplate
+      }
     });
 
   } catch (error) {
     console.error("Error fetching template data:", error);
     return res.status(500).json({
       message: "Internal Server Error",
-      error: error.message,
+      error: error.message
     });
   }
 };
+
 
 
 export const getSpecificUserNameData = async (req, res) => {

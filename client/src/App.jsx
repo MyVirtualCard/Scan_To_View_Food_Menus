@@ -178,7 +178,7 @@ useEffect(() => {
     try {
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
-
+console.log(pathSegments)
       let apiUrl = "";
 
       // 🟢 If first path segment exists, send it as :shopUsername param
@@ -190,6 +190,7 @@ useEffect(() => {
       }
 
       const res = await axios.get(apiUrl);
+      console.log(res)
 
       if (res.data?.data) {
         console.log("✅ Template Data:", res.data.data);
