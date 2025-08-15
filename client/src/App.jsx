@@ -173,31 +173,67 @@ const App = () => {
 
 //   fetchMenuTemplate();
 // }, [backendUrl, setShopUsername, setSelectedTemplate]);
+// useEffect(() => {
+//   const fetchMenuTemplate = async () => {
+//     try {
+//       const hostname = window.location.hostname.toLowerCase();
+//       const pathSegments = window.location.pathname.split("/").filter(Boolean);
+// console.log(pathSegments)
+//       let apiUrl = "";
+
+//       // 🟢 If first path segment exists, send it as :shopUsername param
+//       if (pathSegments.length > 0) {
+//         apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
+//       } else {
+//         // 🟢 No path param → let backend detect from custom domain or subdomain
+//         apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
+//       }
+
+//       const res = await axios.get(apiUrl);
+//       console.log(res)
+
+//       if (res.data?.data) {
+//         console.log("✅ Template Data:", res.data.data);
+//         setShopUsername(res.data.data.shopUsername);
+//         setSelectedTemplate(res.data.data.SelectedTemplate);
+//       } else {
+//         console.warn("⚠ No template data found.");
+//       }
+//     } catch (error) {
+//       console.error("❌ Error fetching menu template:", error);
+//     }
+//   };
+
+//   fetchMenuTemplate();
+// }, [backendUrl, setShopUsername, setSelectedTemplate]);
 useEffect(() => {
   const fetchMenuTemplate = async () => {
     try {
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
-console.log(pathSegments)
+
+      console.log(hostname,pathSegments)
+
       let apiUrl = "";
 
-      // 🟢 If first path segment exists, send it as :shopUsername param
+      // 🟢 If first path segment exists → username route
       if (pathSegments.length > 0) {
         apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
       } else {
-        // 🟢 No path param → let backend detect from custom domain or subdomain
-        apiUrl = `${backendUrl}/api/menu_template`;
+        // 🟢 No path param → custom domain route
+        apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
       }
 
+      console.log("Fetching template from:", apiUrl);
+
       const res = await axios.get(apiUrl);
-      console.log(res)
 
       if (res.data?.data) {
         console.log("✅ Template Data:", res.data.data);
         setShopUsername(res.data.data.shopUsername);
         setSelectedTemplate(res.data.data.SelectedTemplate);
       } else {
-        console.warn("⚠ No template data found.");
+        console.warn("⚠ No template data found:", res.data?.message);
       }
     } catch (error) {
       console.error("❌ Error fetching menu template:", error);
@@ -206,6 +242,7 @@ console.log(pathSegments)
 
   fetchMenuTemplate();
 }, [backendUrl, setShopUsername, setSelectedTemplate]);
+
 
   const host = window.location.hostname.toLowerCase();
 
