@@ -80,6 +80,8 @@ export const getSpecificTemplateData= async (req, res) => {
   try {
         let shopUsername = req.params.shopUsername || null;
         const host = req.headers.host?.toLowerCase().split(":")[0]; // host without port
+
+        console.log(host)
     
         // 1️⃣ Match custom domain
         if (!shopUsername) {
@@ -87,6 +89,7 @@ export const getSpecificTemplateData= async (req, res) => {
             customDomain: host,
             status: "active",
           });
+          console.log(customDomain)
           if (customDomain) {
             shopUsername = customDomain.shopUsername;
           }

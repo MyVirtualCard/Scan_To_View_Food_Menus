@@ -86,45 +86,93 @@ const App = () => {
   //   }
   // }, [navigate]);
 
-  useEffect(() => {
-    const fetchMenuTemplate = async () => {
-      try {
-        // 1️⃣ Get hostname without port, lowercase
-        const hostname = window.location.hostname.toLowerCase();
+//   useEffect(() => {
+//     const fetchMenuTemplate = async () => {
+//       try {
+//         // 1️⃣ Get hostname without port, lowercase
+//         const hostname = window.location.hostname.toLowerCase();
 
-        // 2️⃣ Try to get shopUsername from custom domain or subdomain
-        let shopUsername = null;
+//         // 2️⃣ Try to get shopUsername from custom domain or subdomain
+//         let shopUsername = null;
 
-        // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
-        if (hostname.endsWith(".onlineshop4u.in")) {
-          shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
-        } else {
-          // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
-          shopUsername = window.location.pathname.split("/")[1];
-        }
+//         // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
+//         if (hostname.endsWith(".onlineshop4u.in")) {
+//           shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
+//         } else {
+//           // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
+//           shopUsername = window.location.pathname.split("/")[1];
+//         }
 
-        if (!shopUsername || shopUsername.trim() === "") {
-          console.error("Shop username could not be determined from path");
-          return;
-        }
-console.log(`shopUsername :${shopUsername}`)
-        // 4️⃣ Fetch menu template for this shopUsername
-        const res = await axios.get(
-          `${backendUrl}/api/menu_template/${shopUsername}`
-        );
-        if (res.data?.data) {
-          console.log(res)
-          setShopUsername(res.data.data.shopUsername);
-          setSelectedTemplate(res.data.data.SelectedTemplate);
-        }
-      } catch (error) {
-        console.error("Error fetching menu template:", error);
-        // Optionally show toast or fallback UI here
+//         if (!shopUsername || shopUsername.trim() === "") {
+//           console.error("Shop username could not be determined from path");
+//           return;
+//         }
+// console.log(`shopUsername :${shopUsername}`)
+//         // 4️⃣ Fetch menu template for this shopUsername
+//         const res = await axios.get(
+//           `${backendUrl}/api/menu_template/${shopUsername}`
+//         );
+//         if (res.data?.data) {
+//           console.log(res)
+//           setShopUsername(res.data.data.shopUsername);
+//           setSelectedTemplate(res.data.data.SelectedTemplate);
+//         }
+//       } catch (error) {
+//         console.error("Error fetching menu template:", error);
+//         // Optionally show toast or fallback UI here
+//       }
+//     };
+
+//     fetchMenuTemplate();
+//   }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]); // or [] if you don't want to refetch on navigation
+useEffect(() => {
+  const fetchMenuTemplate = async () => {
+    try {
+      const hostname = window.location.hostname.toLowerCase();
+      const pathSegments = window.location.pathname.split("/").filter(Boolean);
+
+      let shopUsername = null;
+
+      // 1️⃣ First: Check if shopUsername is in path segment
+      if (pathSegments.length > 0) {
+        shopUsername = pathSegments[0];
       }
-    };
 
-    fetchMenuTemplate();
-  }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]); // or [] if you don't want to refetch on navigation
+      // 2️⃣ If not found, check subdomain on your main domain
+      if (!shopUsername && hostname.endsWith(".onlineshop4u.in")) {
+        shopUsername = hostname.split(".")[0];
+      }
+
+      // 3️⃣ If still not found, treat it as custom domain → map hostname to shopUsername
+      if (!shopUsername) {
+        // You can fetch mapping from backend
+        const mapRes = await axios.get(`${backendUrl}/api/domain_mapping/${hostname}`);
+        if (mapRes.data?.shopUsername) {
+          shopUsername = mapRes.data.shopUsername;
+        }
+      }
+
+      if (!shopUsername || shopUsername.trim() === "") {
+        console.error("❌ Shop username could not be determined.");
+        return;
+      }
+
+      console.log(`✅ shopUsername: ${shopUsername}`);
+
+      // 4️⃣ Fetch menu template for this shopUsername
+      const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
+      if (res.data?.data) {
+        setShopUsername(res.data.data.shopUsername);
+        setSelectedTemplate(res.data.data.SelectedTemplate);
+      }
+    } catch (error) {
+      console.error("Error fetching menu template:", error);
+    }
+  };
+
+  fetchMenuTemplate();
+}, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]);
+
   const host = window.location.hostname.toLowerCase();
 
   // Define main domain for landing page
