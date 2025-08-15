@@ -167,6 +167,7 @@ useEffect(() => {
       // }
       if (res.data?.data) {
   const templateData = Array.isArray(res.data.data) ? res.data.data[0] : res.data.data;
+  console.log(templateData)
   if (templateData) {
     setShopUsername(templateData.shopUsername);
     setSelectedTemplate(templateData.SelectedTemplate);
