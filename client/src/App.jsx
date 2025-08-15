@@ -212,8 +212,6 @@ useEffect(() => {
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
 
-      console.log(hostname,pathSegments)
-
       let apiUrl = "";
 
       // 🟢 If first path segment exists → username route
@@ -224,12 +222,9 @@ useEffect(() => {
         apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
       }
 
-      console.log("Fetching template from:", apiUrl);
-
       const res = await axios.get(apiUrl);
 
       if (res.data?.data) {
-        console.log("✅ Template Data:", res.data.data);
         setShopUsername(res.data.data.shopUsername);
         setSelectedTemplate(res.data.data.SelectedTemplate);
       } else {
@@ -252,8 +247,6 @@ useEffect(() => {
   const isMainDomain = host === mainDomain || host === `www.${mainDomain}`;
   function ShopWrapper() {
     // Logic to fetch and set shopUsername and SelectedTemplate...
-
-    console.log(shopUsername,SelectedTemplate)
     if (!shopUsername || SelectedTemplate === null) {
       return <div>Loading...</div>;
     }

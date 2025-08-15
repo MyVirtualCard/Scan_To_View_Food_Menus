@@ -104,26 +104,35 @@ useEffect(() => {
     try {
       let shopIdentifier;
       const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-      const pathname = window.location.pathname.split("/")[1]; // first path segment
-console.log(shopIdentifier)
+      const pathname = window.location.pathname.split("/")[1] || ""; // first path segment
+
+      // 🛠 Dev mode (localhost:3000/arun)
       if (hostname === "localhost") {
-        // Dev mode — use path for shop name
         shopIdentifier = pathname;
-      } else if (hostname === "onlineshop4u.in") {
-        // Main domain — shop name comes from path
+      }
+      // 🛠 Main domain path (onlineshop4u.in/arun)
+      else if (hostname === "onlineshop4u.in") {
         shopIdentifier = pathname;
-      } else {
-        // Custom domain — use full domain for lookup
+      }
+      // 🛠 Subdomain shop (globalkart.onlineshop4u.in)
+      else if (hostname.endsWith(".onlineshop4u.in")) {
+        shopIdentifier = hostname.replace(".onlineshop4u.in", "");
+      }
+      // 🛠 Custom domain (bazzaroffers.com → lookup by domain)
+      else {
         shopIdentifier = hostname;
       }
 
+      console.log("🆔 Resolved shopIdentifier:", shopIdentifier);
+
       if (!shopIdentifier) {
-        console.error("❌ Shop username could not be determined from path or domain");
+        console.error("❌ Could not determine shopIdentifier");
         return;
       }
 
       const res = await axios.get(`${backendUrl}/api/alldata/${shopIdentifier}`);
-      console.log(res)
+      console.log(res);
+
       setItems(res.data.allItems || []);
       setShop(res.data.shop || null);
       setCategories(res.data.categories || []);
@@ -135,7 +144,8 @@ console.log(shopIdentifier)
   };
 
   fetchShopData();
-}, []);
+}, [backendUrl]);
+
 
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
