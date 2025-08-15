@@ -50,6 +50,7 @@ import {
   updateSpecificUserData,
   deleteSpecificUserAllData,
   deleteSpecificUserData,
+  getSpecificTemplateData
 } from "../controllers/Template.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -68,7 +69,8 @@ router.delete("/deleteAll/:shopUsername", ValidateToken, deleteSpecificUserAllDa
 router.delete("/delete/:id", ValidateToken, deleteSpecificUserData);
 
 // Generic shopUsername routes (placed last)
-router.get("/:shopUsername", getSpecificUserAllData);
+router.get("/specific/:shopUsername", getSpecificUserAllData);
+router.get("/:shopUsername", getSpecificTemplateData);
 router.post("/:shopUsername", ValidateToken, postTemplateData);
 
 export default router;

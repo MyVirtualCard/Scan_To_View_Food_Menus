@@ -129,7 +129,7 @@ const Template = () => {
           if (res.data.data.length <= 0) {
             setSelectedTemplate(null);
           } else {
-            setSelectedTemplate(res.data.data[0].SelectedTemplate);
+            setSelectedTemplate(res.data.data.SelectedTemplate);
           }
         })
         .catch((error) => {
@@ -195,7 +195,7 @@ const Template = () => {
       values.shopUsername = shop[0]?.shopUsername;
       await axios
         .post(
-          `${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`,
+          `${backendUrl}/api/menu_template/specific/${shop[0]?.shopUsername}`,
           values,
           {
               headers: {

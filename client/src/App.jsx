@@ -68,9 +68,10 @@ const App = () => {
   //           `/api/menu_template/${window.location.pathname?.split("/")[1]}`,
   //       )
   //       .then((res) => {
-  //         if (res.data?.data?.length > 0) {
-  //           setShopUsername(res.data?.data[0].shopUsername);
-  //           setSelectedTemplate(res.data?.data[0].SelectedTemplate);
+  //         console.log(res.data.data)
+  //         if (res.data?.data) {
+  //           setShopUsername(res.data?.data.shopUsername);
+  //           setSelectedTemplate(res.data?.data.SelectedTemplate);
   //           // console.log(res.data?.data[0])
   //         }
   //       })
@@ -109,12 +110,9 @@ const App = () => {
         const res = await axios.get(
           `${backendUrl}/api/menu_template/${shopUsername}`
         );
-
-        console.log(shopUsername);
-        console.log(res.data);
-        if (res.data?.data?.length > 0) {
-          setShopUsername(res.data.data[0].shopUsername);
-          setSelectedTemplate(res.data.data[0].SelectedTemplate);
+        if (res.data?.data) {
+          setShopUsername(res.data.data.shopUsername);
+          setSelectedTemplate(res.data.data.SelectedTemplate);
         }
       } catch (error) {
         console.error("Error fetching menu template:", error);
@@ -133,6 +131,7 @@ const App = () => {
   function ShopWrapper() {
     // Logic to fetch and set shopUsername and SelectedTemplate...
 
+    console.log(shopUsername,SelectedTemplate)
     if (!shopUsername || SelectedTemplate === null) {
       return <div>Loading...</div>;
     }
