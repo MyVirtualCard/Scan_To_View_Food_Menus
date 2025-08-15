@@ -83,77 +83,138 @@ export const getSpecificUserAllData = async (req, res) => {
       .json({ message: "Internal Server Error", error: error.message });
   }
 };
+// export const getSpecificTemplateData = async (req, res) => {
+
+//   try {
+//     let shopUsername = req.params.shopUsername || null;
+//     const host = req.headers.host?.toLowerCase().split(":")[0]; // host without port
+
+//     console.log(host);
+
+//     // 1️⃣ Match custom domain
+//     if (!shopUsername) {
+//       const customDomain = await CustomDomainModel.findOne({
+//         customDomain: host,
+//         status: "active",
+//       });
+//       if (customDomain) {
+//         shopUsername = customDomain.shopUsername;
+//         const getSpecificData = await Template_Model.findOne({
+//           customDomain: shopUsername,
+//         });
+//         if (!getSpecificData || getSpecificData.length === 0) {
+//           // No data found - return 200 with empty array and message
+//           return res
+//             .status(200)
+//             .json({ message: "0 - Template selected!", data: [] });
+//         }
+
+//         return res.status(200).json({
+//           message: "Template data fetched successfully!",
+//           length: getSpecificData.length,
+//           data: getSpecificData,
+//         });
+//       }
+//     } else {
+//       const getSpecificData = await Template_Model.findOne({shopUsername});
+//       if (!getSpecificData || getSpecificData.length === 0) {
+//         // No data found - return 200 with empty array and message
+//         return res
+//           .status(200)
+//           .json({ message: "0 - Template selected!", data: [] });
+//       }
+
+//       return res.status(200).json({
+//         message: "Template data fetched successfully!",
+//         length: getSpecificData.length,
+//         data: getSpecificData,
+//       });
+//     }
+
+//     // // 2️⃣ Match subdomain
+//     // if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
+//     //   const subdomain = host.replace(".onlineshop4u.in", "");
+//     //   if (subdomain && subdomain !== "www") {
+//     //     shopUsername = subdomain;
+//     //   }
+//     // }
+
+//     // // 3️⃣ No shop found
+//     // if (!shopUsername) {
+//     //   return res.status(404).json({ success: false, message: "Shop not found" });
+//     // }
+
+//     // 4️⃣ Fetch shop
+//     // const getSpecificData = await Template_Model.findOne({ customDomain:shopUsername});
+//   } catch (error) {
+//     console.error("Error fetching template data:", error);
+//     return res
+//       .status(500)
+//       .json({ message: "Internal Server Error", error: error.message });
+//   }
+// };
+
+// //Read or get Specific User all Data  :
 export const getSpecificTemplateData = async (req, res) => {
   try {
     let shopUsername = req.params.shopUsername || null;
-    const host = req.headers.host?.toLowerCase().split(":")[0]; // host without port
+    const host = req.headers.host?.toLowerCase().split(":")[0]; // no port
 
-    console.log(host);
+    console.log("Incoming Host:", host);
+    console.log("Path Param Username:", shopUsername);
 
-    // 1️⃣ Match custom domain
+    // 1️⃣ Custom domain check if shopUsername is not given
     if (!shopUsername) {
       const customDomain = await CustomDomainModel.findOne({
         customDomain: host,
         status: "active",
       });
+
       if (customDomain) {
         shopUsername = customDomain.shopUsername;
-        const getSpecificData = await Template_Model.findOne({
-          customDomain: shopUsername,
-        });
-        if (!getSpecificData || getSpecificData.length === 0) {
-          // No data found - return 200 with empty array and message
-          return res
-            .status(200)
-            .json({ message: "0 - Template selected!", data: [] });
-        }
-
-        return res.status(200).json({
-          message: "Template data fetched successfully!",
-          length: getSpecificData.length,
-          data: getSpecificData,
-        });
       }
-    } else {
-      const getSpecificData = await Template_Model.findOne({shopUsername});
-      if (!getSpecificData || getSpecificData.length === 0) {
-        // No data found - return 200 with empty array and message
-        return res
-          .status(200)
-          .json({ message: "0 - Template selected!", data: [] });
-      }
+    }
 
-      return res.status(200).json({
-        message: "Template data fetched successfully!",
-        length: getSpecificData.length,
-        data: getSpecificData,
+    // 2️⃣ Subdomain check
+    if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
+      const subdomain = host.replace(".onlineshop4u.in", "");
+      if (subdomain && subdomain !== "www") {
+        shopUsername = subdomain;
+      }
+    }
+
+    // 3️⃣ No shop found
+    if (!shopUsername) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found for host/path",
       });
     }
 
-    // // 2️⃣ Match subdomain
-    // if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
-    //   const subdomain = host.replace(".onlineshop4u.in", "");
-    //   if (subdomain && subdomain !== "www") {
-    //     shopUsername = subdomain;
-    //   }
-    // }
+    // 4️⃣ Fetch template data for shopUsername
+    const getSpecificData = await Template_Model.findOne({ shopUsername });
 
-    // // 3️⃣ No shop found
-    // if (!shopUsername) {
-    //   return res.status(404).json({ success: false, message: "Shop not found" });
-    // }
+    if (!getSpecificData) {
+      return res.status(200).json({
+        message: "0 - Template selected!",
+        data: [],
+      });
+    }
 
-    // 4️⃣ Fetch shop
-    // const getSpecificData = await Template_Model.findOne({ customDomain:shopUsername});
+    return res.status(200).json({
+      message: "Template data fetched successfully!",
+      data: getSpecificData,
+    });
+
   } catch (error) {
     console.error("Error fetching template data:", error);
-    return res
-      .status(500)
-      .json({ message: "Internal Server Error", error: error.message });
+    return res.status(500).json({
+      message: "Internal Server Error",
+      error: error.message,
+    });
   }
 };
 
-// //Read or get Specific User all Data  :
 export const getSpecificUserNameData = async (req, res) => {
   try {
     let { id } = req.params;
