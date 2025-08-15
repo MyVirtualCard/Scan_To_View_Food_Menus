@@ -99,53 +99,60 @@ const Template13 = () => {
   //   fetchData();
   // }, []);
 
-useEffect(() => {
-  const fetchShopData = async () => {
-    try {
-      let shopIdentifier;
-      const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-      const pathname = window.location.pathname.split("/")[1] || ""; // first path segment
+  useEffect(() => {
+    const fetchShopData = async () => {
+      try {
+        let shopIdentifier;
+        const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+        const pathname = window.location.pathname.split("/").filter(Boolean); // first path segment
+        let apiUrl = "";
 
-      // 🛠 Dev mode (localhost:3000/arun)
-      if (hostname === "localhost") {
-        shopIdentifier = pathname;
+        // 🛠 Dev mode (localhost:3000/arun)
+        if (hostname === "localhost") {
+          shopIdentifier = pathname;
+        }
+        // 🛠 Main domain path (onlineshop4u.in/arun)
+        else if (hostname === "onlineshop4u.in") {
+          shopIdentifier = pathname;
+        }
+        // 🛠 Subdomain shop (globalkart.onlineshop4u.in)
+        else if (hostname.endsWith(".onlineshop4u.in")) {
+          shopIdentifier = hostname.replace(".onlineshop4u.in", "");
+        }
+        // 🛠 Custom domain (bazzaroffers.com → lookup by domain)
+        else {
+          shopIdentifier = hostname;
+        }
+
+        console.log("🆔 Resolved shopIdentifier:", shopIdentifier);
+
+        if (!shopIdentifier) {
+          console.error("❌ Could not determine shopIdentifier");
+          return;
+        }
+
+        if (pathname.length > 0) {
+          apiUrl = `${backendUrl}/api/alldata/${pathname[0]}`;
+        } else {
+          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+        }
+
+        const res = await axios.get(apiUrl);
+
+        setItems(res.data.allItems || []);
+        setShop(res.data.shop || null);
+        setCategories(res.data.categories || []);
+      } catch (err) {
+        console.error("❌ Fetch error:", err);
+      } finally {
+        setLoading(false);
       }
-      // 🛠 Main domain path (onlineshop4u.in/arun)
-      else if (hostname === "onlineshop4u.in") {
-        shopIdentifier = pathname;
-      }
-      // 🛠 Subdomain shop (globalkart.onlineshop4u.in)
-      else if (hostname.endsWith(".onlineshop4u.in")) {
-        shopIdentifier = hostname.replace(".onlineshop4u.in", "");
-      }
-      // 🛠 Custom domain (bazzaroffers.com → lookup by domain)
-      else {
-        shopIdentifier = hostname;
-      }
+    };
 
-      console.log("🆔 Resolved shopIdentifier:", shopIdentifier);
-
-      if (!shopIdentifier) {
-        console.error("❌ Could not determine shopIdentifier");
-        return;
-      }
-
-      const res = await axios.get(`${backendUrl}/api/alldata/${shopIdentifier}`);
-      console.log(res);
-
-      setItems(res.data.allItems || []);
-      setShop(res.data.shop || null);
-      setCategories(res.data.categories || []);
-    } catch (err) {
-      console.error("❌ Fetch error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchShopData();
-}, [backendUrl]);
-
+    fetchShopData();
+  }, [backendUrl]);
 
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
