@@ -346,120 +346,208 @@ import CustomDomainModel from "../models/CustomDomain.model.js";
 //   }
 // };
 
+// export const GetShopData = async (req, res) => {
+//   try {
+//         let { shopUsername, hostname } = req.params;
+
+//     const host = req.headers.host?.toLowerCase().split(":")[0]; // Strip     // 🟢 If hostname param present → treat it as custom domain
+//         if (hostname) {
+//           const customDomainDoc = await CustomDomainModel.findOne({
+//             customDomain: hostname,
+//             status: "active",
+//           });
+    
+//           if (!customDomainDoc) {
+//             return res.status(200).json({
+//               message: "No active custom domain found",
+//               data: null,
+//             });
+//           }
+    
+//           const customShopData = await ShopModel.findOne({
+//             shopUsername: customDomainDoc.shopUsername,
+//           });
+//           if(customShopData){
+           
+//     /**
+//      * 5️⃣ Fetch categories
+//      */
+//     const categories = await CategoryModel.find({ shopId: customShopData._id }).lean();
+//     const categoryNames = categories.map(cat => cat.categoryName);
+
+//     /**
+//      * 6️⃣ Fetch items
+//      */
+//     const allItems = await ItemModel.find({
+//       categoryName: { $in: categoryNames },
+//       shopUsername: customShopData.shopUsername,
+//     }).lean();
+
+//     /**
+//      * 7️⃣ Group items by category
+//      */
+//     const categorizedItems = categories.map(cat => ({
+//       ...cat,
+//       items: allItems.filter(
+//         item =>
+//           item.categoryName?.trim().toLowerCase() ===
+//           cat.categoryName?.trim().toLowerCase()
+//       ),
+//     }));
+
+//     /**
+//      * 8️⃣ Send response
+//      */
+//     res.status(200).json({
+//       success: true,
+//       customShopData,
+//       categories: categorizedItems,
+//       allItems,
+//     });
+
+
+//           }
+
+
+//         }
+//         if(shopUsername){
+//             try {
+//     let shopUsername = req.params.shopUsername || null;
+
+
+
+//     /**
+//      * 2️⃣ Detect shop from subdomain
+//      * Example: https://globalkart.onlineshop4u.in
+//      */
+//     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
+//       const subdomain = host.replace(".onlineshop4u.in", "");
+//       if (subdomain && subdomain !== "www") {
+//         shopUsername = subdomain;
+//         console.log("Matched via subdomain:", shopUsername);
+//       }
+//     }
+
+//     /**
+//      * 3️⃣ No shop detected → return 404
+//      */
+//     if (!shopUsername) {
+//       return res.status(404).json({ success: false, message: "Shop not found" });
+//     }
+
+//     /**
+//      * 4️⃣ Fetch shop
+//      */
+//     const shop = await ShopModel.findOne({ shopUsername }).lean();
+//     if (!shop) {
+//       return res.status(404).json({ success: false, message: "Shop not found" });
+//     }
+
+//     /**
+//      * 5️⃣ Fetch categories
+//      */
+//     const categories = await CategoryModel.find({ shopId: shop._id }).lean();
+//     const categoryNames = categories.map(cat => cat.categoryName);
+
+//     /**
+//      * 6️⃣ Fetch items
+//      */
+//     const allItems = await ItemModel.find({
+//       categoryName: { $in: categoryNames },
+//       shopUsername: shop.shopUsername,
+//     }).lean();
+
+//     /**
+//      * 7️⃣ Group items by category
+//      */
+//     const categorizedItems = categories.map(cat => ({
+//       ...cat,
+//       items: allItems.filter(
+//         item =>
+//           item.categoryName?.trim().toLowerCase() ===
+//           cat.categoryName?.trim().toLowerCase()
+//       ),
+//     }));
+
+//     /**
+//      * 8️⃣ Send response
+//      */
+//     res.status(200).json({
+//       success: true,
+//       shop,
+//       categories: categorizedItems,
+//       allItems,
+//     });
+
+//   } catch (err) {
+//     console.error("❌ Error fetching shop data:", err);
+//     res.status(500).json({ success: false, message: "Internal server error" });
+//   }
+//         }
+
+//   } catch (err) {
+//     console.error("❌ Error fetching shop data:", err);
+//     res.status(500).json({ success: false, message: "Internal server error" });
+//   }
+// };
 export const GetShopData = async (req, res) => {
   try {
-        let { shopUsername, hostname } = req.params;
+    let { shopUsername, hostname } = req.params;
+    const host = req.headers.host?.toLowerCase().split(":")[0]; // Remove port
 
-    const host = req.headers.host?.toLowerCase().split(":")[0]; // Strip     // 🟢 If hostname param present → treat it as custom domain
-        if (hostname) {
-          const customDomainDoc = await CustomDomainModel.findOne({
-            customDomain: hostname,
-            status: "active",
-          });
-    
-          if (!customDomainDoc) {
-            return res.status(200).json({
-              message: "No active custom domain found",
-              data: null,
-            });
-          }
-    
-          const customShopData = await ShopModel.findOne({
-            shopUsername: customDomainDoc.shopUsername,
-          });
-          if(customShopData){
-           
-    /**
-     * 5️⃣ Fetch categories
-     */
-    const categories = await CategoryModel.find({ shopId: customShopData._id }).lean();
-    const categoryNames = categories.map(cat => cat.categoryName);
+    // ----------------------
+    // 1️⃣ Custom domain route
+    // ----------------------
+    if (hostname) {
+      const customDomainDoc = await CustomDomainModel.findOne({
+        customDomain: hostname,
+        status: "active",
+      }).lean();
 
-    /**
-     * 6️⃣ Fetch items
-     */
-    const allItems = await ItemModel.find({
-      categoryName: { $in: categoryNames },
-      shopUsername: customShopData.shopUsername,
-    }).lean();
-
-    /**
-     * 7️⃣ Group items by category
-     */
-    const categorizedItems = categories.map(cat => ({
-      ...cat,
-      items: allItems.filter(
-        item =>
-          item.categoryName?.trim().toLowerCase() ===
-          cat.categoryName?.trim().toLowerCase()
-      ),
-    }));
-
-    /**
-     * 8️⃣ Send response
-     */
-    res.status(200).json({
-      success: true,
-      customShopData,
-      categories: categorizedItems,
-      allItems,
-    });
-
-
-          }
-
-
-        }
-        if(shopUsername){
-            try {
-    let shopUsername = req.params.shopUsername || null;
-
-
-
-    /**
-     * 2️⃣ Detect shop from subdomain
-     * Example: https://globalkart.onlineshop4u.in
-     */
-    if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
-      const subdomain = host.replace(".onlineshop4u.in", "");
-      if (subdomain && subdomain !== "www") {
-        shopUsername = subdomain;
-        console.log("Matched via subdomain:", shopUsername);
+      if (!customDomainDoc) {
+        return res.status(404).json({
+          success: false,
+          message: "No active custom domain found",
+        });
       }
+
+      shopUsername = customDomainDoc.shopUsername;
     }
 
-    /**
-     * 3️⃣ No shop detected → return 404
-     */
+    // ----------------------
+    // 2️⃣ Subdomain detection (default domain)
+    // ----------------------
+    if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
+      const subdomain = host.replace(".onlineshop4u.in", "");
+      if (subdomain && subdomain !== "www") shopUsername = subdomain;
+    }
+
+    // ----------------------
+    // 3️⃣ No shop detected
+    // ----------------------
     if (!shopUsername) {
       return res.status(404).json({ success: false, message: "Shop not found" });
     }
 
-    /**
-     * 4️⃣ Fetch shop
-     */
+    // ----------------------
+    // 4️⃣ Fetch shop
+    // ----------------------
     const shop = await ShopModel.findOne({ shopUsername }).lean();
     if (!shop) {
       return res.status(404).json({ success: false, message: "Shop not found" });
     }
 
-    /**
-     * 5️⃣ Fetch categories
-     */
+    // ----------------------
+    // 5️⃣ Fetch categories & items
+    // ----------------------
     const categories = await CategoryModel.find({ shopId: shop._id }).lean();
     const categoryNames = categories.map(cat => cat.categoryName);
 
-    /**
-     * 6️⃣ Fetch items
-     */
     const allItems = await ItemModel.find({
       categoryName: { $in: categoryNames },
       shopUsername: shop.shopUsername,
     }).lean();
 
-    /**
-     * 7️⃣ Group items by category
-     */
     const categorizedItems = categories.map(cat => ({
       ...cat,
       items: allItems.filter(
@@ -469,22 +557,15 @@ export const GetShopData = async (req, res) => {
       ),
     }));
 
-    /**
-     * 8️⃣ Send response
-     */
+    // ----------------------
+    // 6️⃣ Send unified response
+    // ----------------------
     res.status(200).json({
       success: true,
       shop,
       categories: categorizedItems,
       allItems,
     });
-
-  } catch (err) {
-    console.error("❌ Error fetching shop data:", err);
-    res.status(500).json({ success: false, message: "Internal server error" });
-  }
-        }
-
   } catch (err) {
     console.error("❌ Error fetching shop data:", err);
     res.status(500).json({ success: false, message: "Internal server error" });
