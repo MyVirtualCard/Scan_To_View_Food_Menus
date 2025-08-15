@@ -60,6 +60,8 @@ const App = () => {
     setSelectedTemplate,
   } = useContext(AppContext);
 
+  console.log(backendUrl)
+
   // useEffect(() => {
   //   try {
   //     axios
@@ -105,12 +107,13 @@ const App = () => {
           console.error("Shop username could not be determined from path");
           return;
         }
-
+console.log(`shopUsername :${shopUsername}`)
         // 4️⃣ Fetch menu template for this shopUsername
         const res = await axios.get(
           `${backendUrl}/api/menu_template/${shopUsername}`
         );
         if (res.data?.data) {
+          console.log(res)
           setShopUsername(res.data.data.shopUsername);
           setSelectedTemplate(res.data.data.SelectedTemplate);
         }
