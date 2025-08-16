@@ -325,7 +325,7 @@ const VPS_IPV6 = "2a02:4780:12:2f38::1"; // from your zone file
 //   }
 // }
 
-export async function setupCustomDomain(domain, targetUrl) {
+export async function setupCustomDomain(domain, targetUrl, sslReady = false) {
   try {
     const urlObj = new URL(targetUrl);
     const backendHost = urlObj.host;
@@ -334,8 +334,11 @@ export async function setupCustomDomain(domain, targetUrl) {
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // Generate SSL Nginx config
-    const nginxConfig = `
+    let nginxConfig = "";
+
+    if (sslReady) {
+      // HTTPS config exactly like your working example
+      nginxConfig = `
 server {
     listen 443 ssl;
     server_name ${domain} www.${domain};
@@ -360,25 +363,49 @@ server {
         proxy_set_header Host ${backendHost};
         proxy_ssl_server_name on;
         proxy_redirect off;
-        access_log off;
-        expires 7d;
-        add_header Cache-Control "public";
     }
 }
 `;
+    } else {
+      // HTTP fallback if SSL not ready
+      nginxConfig = `
+server {
+    listen 80;
+    server_name ${domain} www.${domain};
 
-    // Write config
+    location / {
+        proxy_pass ${backendProtocol}//${backendHost}${urlObj.pathname};
+        proxy_http_version 1.1;
+        proxy_set_header Host ${backendHost};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Static files (JS, CSS, images)
+    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+        proxy_pass ${backendProtocol}//${backendHost};
+        proxy_http_version 1.1;
+        proxy_set_header Host ${backendHost};
+        proxy_redirect off;
+    }
+}
+`;
+    }
+
+    // Write config safely
     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+
     if (!fs.existsSync(enabledPath)) {
       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
-    // Test and reload Nginx
+    // Test and reload Nginx safely
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
 
-    console.log(`✅ SSL-enabled Nginx config created for ${domain}`);
+    console.log(`✅ Nginx config created for ${domain} (${sslReady ? "HTTPS" : "HTTP-only"})`);
     return { success: true };
   } catch (err) {
     console.error(`❌ Failed to setup domain ${domain}:`, err.message);
