@@ -495,6 +495,7 @@ export const getCustomDomainByShop = async (req, res) => {
 //     return res.status(500).json({ message: "Server error", error: err.message });
 //   }
 // };
+
 export const approveCustomDomain = async (req, res) => {
   try {
     const { domainId } = req.params;
@@ -506,24 +507,20 @@ export const approveCustomDomain = async (req, res) => {
 
     // 2️⃣ Fetch domain record
     const domainRecord = await CustomDomainModel.findById(domainId);
-    if (!domainRecord)
-      return res.status(404).json({ message: "❌ Custom domain not found" });
+    if (!domainRecord) return res.status(404).json({ message: "❌ Custom domain not found" });
 
     // 3️⃣ Fetch shop
     const shop = await ShopModel.findById(domainRecord.shopId);
     if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
 
     // 4️⃣ Fetch template
-    const template = await Template_Model.findOne({
-      shopUsername: shop.shopUsername,
-    });
-    if (!template)
-      return res.status(404).json({ message: "❌ Template not found" });
+    const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
+    if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
     // 5️⃣ Get VPS public IP
     const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
 
-    // 6️⃣ Create DNS Zone (auto)
+    // 6️⃣ Create DNS Zone (BIND)
     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
 
     // 7️⃣ Setup Nginx + SSL
@@ -562,7 +559,6 @@ export const approveCustomDomain = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: err.message });
   }
 };
-
 
 
 

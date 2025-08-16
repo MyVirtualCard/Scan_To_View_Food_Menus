@@ -133,6 +133,7 @@ import {publicIp} from 'public-ip';
 //     return false;
 //   }
 // }
+
 export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
   try {
     // 1️⃣ Get VPS public IP
@@ -182,7 +183,7 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
-        proxy_set_header Host ${backendHost};
+        proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -192,21 +193,18 @@ server {
 }
 `;
 
-    // 6️⃣ Log config for debugging
-    console.log(`Generated Nginx config for ${domain}:\n`, nginxConfig);
-
-    // 7️⃣ Write Nginx config safely
+    // 6️⃣ Write Nginx config safely
     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
     if (!fs.existsSync(enabledPath)) {
       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
-    // 8️⃣ Test and reload Nginx
+    // 7️⃣ Test and reload Nginx
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
 
-    // 9️⃣ Run Certbot for SSL
+    // 8️⃣ Run Certbot for SSL
     try {
       execSync(
         `sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
@@ -220,7 +218,7 @@ server {
   } catch (err) {
     console.error(`❌ Failed to set up ${domain}:`, err.message);
 
-    // 10️⃣ Update DB as failed
+    // 9️⃣ Update DB as failed
     await CustomDomainModel.findOneAndUpdate(
       { customDomain: domain },
       { status: "error", sslStatus: "failed", lastError: err.message }
