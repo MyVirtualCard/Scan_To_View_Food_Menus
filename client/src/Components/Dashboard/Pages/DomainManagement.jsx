@@ -220,7 +220,7 @@ const handleDelete = async () => {
             <div className="fixed inset-0 bg-black bg-opacity-25" />
           </Transition.Child>
 
-          <div className="fixed inset-0 overflow-y-auto">
+          <div className="fixed top-0 left-0 inset-0 overflow-y-auto z-50">
             <div className="flex min-h-full items-center justify-center p-4 text-center">
               <Transition.Child
                 as={Fragment}
@@ -249,7 +249,7 @@ const handleDelete = async () => {
                       type="button"
                       className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
                       onClick={closeModal}
-                      disabled={loading}
+                      disabled={loadingDelete}
                     >
                       Cancel
                     </button>
@@ -257,9 +257,9 @@ const handleDelete = async () => {
                       type="button"
                       className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
                       onClick={handleDelete}
-                      disabled={loading}
+                      disabled={loadingDelete}
                     >
-                      {loading ? "Deleting..." : "Delete"}
+                      {loadingDelete ? "Deleting..." : "Delete"}
                     </button>
                   </div>
                 </Dialog.Panel>
