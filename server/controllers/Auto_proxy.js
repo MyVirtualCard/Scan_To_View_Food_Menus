@@ -219,42 +219,53 @@ import dns from "dns/promises";
 //   }
 // }
 
+const VPS_IPV6 = "2a02:4780:12:2f38::1"; // from your zone file
+
 export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
-  const domainLower = domain.toLowerCase().trim();
-
   try {
-    // 1️⃣ Get VPS public IP
-    const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
-
-    // 2️⃣ Check DNS
+    // 1️⃣ Check A and AAAA records
+    let dnsOk = false;
     try {
-      const dnsRecords = await dns.resolve4(domainLower);
-      if (!dnsRecords.includes(serverIp)) {
-        console.warn(`⚠️ DNS mismatch: ${domainLower} points to ${dnsRecords.join(", ")}, expected ${serverIp}`);
+      const aRecords = await dns.resolve4(domain).catch(() => []);
+      const aaaaRecords = await dns.resolve6(domain).catch(() => []);
+
+      if ([...aRecords, ...aaaaRecords].includes(VPS_IPV6)) {
+        dnsOk = true;
+        console.log(`✅ DNS points correctly to ${VPS_IPV6}`);
+      } else {
+        console.warn(`⚠️ DNS mismatch: ${domain} points to ${[...aRecords, ...aaaaRecords].join(", ")}, expected ${VPS_IPV6}`);
       }
     } catch {
-      console.warn(`⚠️ DNS not found for ${domainLower}, proceeding anyway`);
+      console.warn(`⚠️ DNS not found for ${domain}, proceeding with HTTP only`);
     }
 
-    // 3️⃣ Parse backend URL safely
     const urlObj = new URL(targetUrl);
     const backendProtocol = urlObj.protocol || "http:";
     const backendHost = urlObj.host || "localhost:5001";
     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
 
-    // 4️⃣ Nginx config paths
-    const configPath = `/etc/nginx/sites-available/${domainLower}`;
-    const enabledPath = `/etc/nginx/sites-enabled/${domainLower}`;
+    const configPath = `/etc/nginx/sites-available/${domain}`;
+    const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // 5️⃣ Write HTTP-only Nginx config first
-    const nginxConfigHTTP = `
+    // 2️⃣ Generate Nginx config
+    const nginxConfig = dnsOk ? `
 server {
     listen 80;
-    server_name ${domainLower} www.${domainLower};
+    server_name ${domain} www.${domain};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name ${domain} www.${domain};
+
+    ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
 
     location / {
         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
-        proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -262,47 +273,51 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_cache_bypass $http_upgrade;
-        proxy_ssl_server_name on;
+    }
+}
+` : `
+server {
+    listen 80;
+    server_name ${domain} www.${domain};
+
+    location / {
+        proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+        proxy_set_header Host ${backendHost};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_cache_bypass $http_upgrade;
     }
 }
 `;
 
-    fs.writeFileSync(`/tmp/${domainLower}.conf`, nginxConfigHTTP, "utf-8");
-    execSync(`sudo mv /tmp/${domainLower}.conf ${configPath}`);
+    fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
+    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
     if (!fs.existsSync(enabledPath)) {
       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
-    // 6️⃣ Test and reload Nginx HTTP
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
-    console.log(`✅ Nginx HTTP config for ${domainLower} deployed`);
 
-    // 7️⃣ Run Certbot for SSL (https)
-    try {
-      execSync(
-        `sudo certbot --nginx -d ${domainLower} -d www.${domainLower} --non-interactive --agree-tos -m admin@${domainLower}`
-      );
-      console.log(`✅ SSL issued successfully for ${domainLower}`);
-      await CustomDomainModel.findOneAndUpdate(
-        { customDomain: domainLower },
-        { sslStatus: "active", status: "active", lastError: null }
-      );
-    } catch (certErr) {
-      console.warn(`⚠️ Certbot failed: ${certErr.message}`);
-      await CustomDomainModel.findOneAndUpdate(
-        { customDomain: domainLower },
-        { sslStatus: "failed", lastError: certErr.message }
-      );
+    // 3️⃣ Issue SSL only if DNS matches
+    if (dnsOk) {
+      try {
+        execSync(`sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`);
+      } catch (sslErr) {
+        console.warn(`⚠️ Certbot may have failed: ${sslErr.message}`);
+      }
     }
 
-    return { success: true, message: "Domain setup complete (HTTP first, HTTPS attempted)" };
+    console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
+    return { success: true, message: "Domain setup complete" };
   } catch (err) {
-    console.error(`❌ Failed to set up ${domainLower}:`, err.message);
+    console.error(`❌ Failed to set up ${domain}:`, err.message);
 
-    // 8️⃣ Update DB as failed
     await CustomDomainModel.findOneAndUpdate(
-      { customDomain: domainLower },
+      { customDomain: domain },
       { status: "error", sslStatus: "failed", lastError: err.message }
     );
 
