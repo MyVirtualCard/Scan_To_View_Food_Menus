@@ -1102,8 +1102,7 @@ export default function CustomDomainMappingSettings() {
     setLoading((p) => ({ ...p, approve: domainId }));
     try {
       await axios.post(
-        `${backendUrl}/api/custom-domain/approve/${domainId}`,
-        {},
+        `${backendUrl}/api/custom-domain/verify/${domainId}`,
         { withCredentials: true }
       );
       toast.success("Verification/approval initiated!");
