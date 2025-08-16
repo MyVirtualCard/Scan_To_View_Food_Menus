@@ -248,26 +248,26 @@ server {
     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
-    location / {
-        proxy_pass https://${backendHost}/${targetPath}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_ssl_server_name on;
-    }
+location / {
+    proxy_pass https://onlineshop4u.in/${targetPath}/;
+    proxy_http_version 1.1;
+    proxy_set_header Host onlineshop4u.in;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_ssl_server_name on;
+}
 
-    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_ssl_server_name on;
-        proxy_redirect off;
-        access_log off;
-        expires 7d;
-        add_header Cache-Control "public";
-    }
+ location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+    proxy_pass https://onlineshop4u.in;
+    proxy_http_version 1.1;
+    proxy_set_header Host onlineshop4u.in;
+    proxy_ssl_server_name on;
+    proxy_redirect off;
+    access_log off;
+    expires 7d;
+    add_header Cache-Control "public";
+}
 }
       `;
     } else {
@@ -277,21 +277,25 @@ server {
     listen 80;
     server_name ${domain} www.${domain};
 
-    location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_redirect off;
-    }
+location / {
+    proxy_pass https://onlineshop4u.in/${targetPath}/;
+    proxy_http_version 1.1;
+    proxy_set_header Host onlineshop4u.in;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_ssl_server_name on;
+}
+ location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+    proxy_pass https://onlineshop4u.in;
+    proxy_http_version 1.1;
+    proxy_set_header Host onlineshop4u.in;
+    proxy_ssl_server_name on;
+    proxy_redirect off;
+    access_log off;
+    expires 7d;
+    add_header Cache-Control "public";
+}
 }
       `;
     }
