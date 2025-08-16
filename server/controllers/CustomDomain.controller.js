@@ -247,80 +247,80 @@ export const getCustomDomainByShop = async (req, res) => {
 //   }
 // };
 
-export const approveCustomDomain = async (req, res) => {
-  try {
-    const { domainId } = req.params;
+// export const approveCustomDomain = async (req, res) => {
+//   try {
+//     const { domainId } = req.params;
 
-    // 1️⃣ Validate domainId
-    if (!domainId || domainId.length !== 24) {
-      return res.status(400).json({ message: "❌ Invalid domain ID" });
-    }
+//     // 1️⃣ Validate domainId
+//     if (!domainId || domainId.length !== 24) {
+//       return res.status(400).json({ message: "❌ Invalid domain ID" });
+//     }
 
-    // 2️⃣ Fetch domain record
-    const domainRecord = await CustomDomainModel.findById(domainId);
-    if (!domainRecord)
-      return res.status(404).json({ message: "❌ Custom domain not found" });
+//     // 2️⃣ Fetch domain record
+//     const domainRecord = await CustomDomainModel.findById(domainId);
+//     if (!domainRecord)
+//       return res.status(404).json({ message: "❌ Custom domain not found" });
 
-    // 3️⃣ Fetch shop
-    const shop = await ShopModel.findById(domainRecord.shopId);
-    if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
+//     // 3️⃣ Fetch shop
+//     const shop = await ShopModel.findById(domainRecord.shopId);
+//     if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
 
-    // 4️⃣ Fetch template
-    const template = await Template_Model.findOne({
-      shopUsername: shop.shopUsername,
-    });
-    if (!template)
-      return res.status(404).json({ message: "❌ Template not found" });
+//     // 4️⃣ Fetch template
+//     const template = await Template_Model.findOne({
+//       shopUsername: shop.shopUsername,
+//     });
+//     if (!template)
+//       return res.status(404).json({ message: "❌ Template not found" });
 
-    // 5️⃣ Get VPS public IP
-    const serverIp = await publicIp({
-      fallbackUrls: ["https://ifconfig.me/ip"],
-    });
+//     // 5️⃣ Get VPS public IP
+//     const serverIp = await publicIp({
+//       fallbackUrls: ["https://ifconfig.me/ip"],
+//     });
 
-    // 6️⃣ Create DNS Zone (BIND)
-    const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
+//     // 6️⃣ Create DNS Zone (BIND)
+//     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
 
-    // 7️⃣ Setup Nginx + SSL
-    const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-    const setupResult = await setupCustomDomain(
-      domainRecord.customDomain,
-      targetUrl
-    );
-    const success = setupResult.success;
+//     // 7️⃣ Setup Nginx + SSL
+//     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
+//     const setupResult = await setupCustomDomain(
+//       domainRecord.customDomain,
+//       targetUrl
+//     );
+//     const success = setupResult.success;
 
-    // 8️⃣ Update domain record
-    domainRecord.sslStatus = success ? "active" : "failed";
-    domainRecord.status = success ? "active" : "error";
-    domainRecord.lastError = success ? null : setupResult.message;
-    await domainRecord.save();
+//     // 8️⃣ Update domain record
+//     domainRecord.sslStatus = success ? "active" : "failed";
+//     domainRecord.status = success ? "active" : "error";
+//     domainRecord.lastError = success ? null : setupResult.message;
+//     await domainRecord.save();
 
-    // 9️⃣ Update shop and template if success
-    if (success) {
-      shop.customDomain = domainRecord.customDomain;
-      shop.isCustomDomainEnabled = true;
-      await shop.save();
+//     // 9️⃣ Update shop and template if success
+//     if (success) {
+//       shop.customDomain = domainRecord.customDomain;
+//       shop.isCustomDomainEnabled = true;
+//       await shop.save();
 
-      template.customDomain = domainRecord.customDomain;
-      await template.save();
-    }
+//       template.customDomain = domainRecord.customDomain;
+//       await template.save();
+//     }
 
-    // 10️⃣ Send response
-    return res.json({
-      message:
-        zoneStatus === "exists"
-          ? `⚠️ Zone already existed. Domain ${domainRecord.customDomain} approved.`
-          : success
-          ? `✅ Domain ${domainRecord.customDomain} approved, DNS created, SSL active.`
-          : `❌ Domain setup failed: ${setupResult.message}`,
-      data: domainRecord,
-    });
-  } catch (err) {
-    console.error("❌ Error approving custom domain:", err);
-    return res
-      .status(500)
-      .json({ message: "Server error", error: err.message });
-  }
-};
+//     // 10️⃣ Send response
+//     return res.json({
+//       message:
+//         zoneStatus === "exists"
+//           ? `⚠️ Zone already existed. Domain ${domainRecord.customDomain} approved.`
+//           : success
+//           ? `✅ Domain ${domainRecord.customDomain} approved, DNS created, SSL active.`
+//           : `❌ Domain setup failed: ${setupResult.message}`,
+//       data: domainRecord,
+//     });
+//   } catch (err) {
+//     console.error("❌ Error approving custom domain:", err);
+//     return res
+//       .status(500)
+//       .json({ message: "Server error", error: err.message });
+//   }
+// };
 
 // export const deleteCustomDomain = async (req, res) => {
 //   try {
@@ -404,6 +404,72 @@ export const approveCustomDomain = async (req, res) => {
 // };
 
 
+export const approveCustomDomain = async (req, res) => {
+  try {
+    const { domainId } = req.params;
+
+    // 1️⃣ Validate domainId
+    if (!domainId || domainId.length !== 24)
+      return res.status(400).json({ message: "❌ Invalid domain ID" });
+
+    // 2️⃣ Fetch domain record
+    const domainRecord = await CustomDomainModel.findById(domainId);
+    if (!domainRecord)
+      return res.status(404).json({ message: "❌ Custom domain not found" });
+
+    if (domainRecord.status === "active")
+      return res.status(400).json({ message: "⚠️ Domain already active" });
+
+    // 3️⃣ Fetch shop
+    const shop = await ShopModel.findById(domainRecord.shopId);
+    if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
+
+    // 4️⃣ Fetch template
+    const template = await Template_Model.findOne({
+      shopUsername: shop.shopUsername,
+    });
+    if (!template)
+      return res.status(404).json({ message: "❌ Template not found" });
+
+    // 5️⃣ Get VPS public IP
+    const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
+
+    // 6️⃣ Create DNS Zone (BIND)
+    const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
+
+    // 7️⃣ Setup Nginx + SSL
+    const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
+    const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl);
+
+    // 8️⃣ Update domain record
+    domainRecord.sslStatus = setupResult.success ? "active" : "failed";
+    domainRecord.status = setupResult.success ? "active" : "error";
+    domainRecord.lastError = setupResult.success ? null : setupResult.message;
+    await domainRecord.save();
+
+    // 9️⃣ Update shop and template if SSL/Nginx setup succeeded
+    if (setupResult.success) {
+      shop.customDomain = domainRecord.customDomain;
+      shop.isCustomDomainEnabled = true;
+      await shop.save();
+
+      template.customDomain = domainRecord.customDomain;
+      await template.save();
+    }
+
+    // 10️⃣ Send response
+    const message = setupResult.success
+      ? `✅ Domain ${domainRecord.customDomain} approved, DNS ${
+          zoneStatus === "exists" ? "already existed" : "created"
+        }, SSL active.`
+      : `❌ Domain setup failed: ${setupResult.message}`;
+
+    return res.json({ message, data: domainRecord });
+  } catch (err) {
+    console.error("❌ Error approving custom domain:", err);
+    return res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
 export const deleteCustomDomain = async (req, res) => {
   try {
     const { shopId } = req.params;

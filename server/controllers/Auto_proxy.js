@@ -221,106 +221,167 @@ import dns from "dns/promises";
 
 const VPS_IPV6 = "2a02:4780:12:2f38::1"; // from your zone file
 
-export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
+// export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
+//   try {
+//     // 1️⃣ Check A and AAAA records
+//     let dnsOk = false;
+//     try {
+//       const aRecords = await dns.resolve4(domain).catch(() => []);
+//       const aaaaRecords = await dns.resolve6(domain).catch(() => []);
+
+//       if ([...aRecords, ...aaaaRecords].includes(VPS_IPV6)) {
+//         dnsOk = true;
+//         console.log(`✅ DNS points correctly to ${VPS_IPV6}`);
+//       } else {
+//         console.warn(`⚠️ DNS mismatch: ${domain} points to ${[...aRecords, ...aaaaRecords].join(", ")}, expected ${VPS_IPV6}`);
+//       }
+//     } catch {
+//       console.warn(`⚠️ DNS not found for ${domain}, proceeding with HTTP only`);
+//     }
+
+//     const urlObj = new URL(targetUrl);
+//     const backendProtocol = urlObj.protocol || "http:";
+//     const backendHost = urlObj.host || "localhost:5001";
+//     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
+
+//     const configPath = `/etc/nginx/sites-available/${domain}`;
+//     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
+
+//     // 2️⃣ Generate Nginx config
+//     const nginxConfig = dnsOk ? `
+// server {
+//     listen 80;
+//     server_name ${domain} www.${domain};
+//     return 301 https://$host$request_uri;
+// }
+
+// server {
+//     listen 443 ssl http2;
+//     server_name ${domain} www.${domain};
+
+//     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
+//     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+//     ssl_protocols TLSv1.2 TLSv1.3;
+//     ssl_ciphers HIGH:!aNULL:!MD5;
+
+//     location / {
+//         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+//         proxy_set_header Host ${backendHost};
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
+//         proxy_set_header Upgrade $http_upgrade;
+//         proxy_set_header Connection "upgrade";
+//         proxy_cache_bypass $http_upgrade;
+//     }
+// }
+// ` : `
+// server {
+//     listen 80;
+//     server_name ${domain} www.${domain};
+
+//     location / {
+//         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+//         proxy_set_header Host ${backendHost};
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
+//         proxy_set_header Upgrade $http_upgrade;
+//         proxy_set_header Connection "upgrade";
+//         proxy_cache_bypass $http_upgrade;
+//     }
+// }
+// `;
+
+//     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
+//     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+//     if (!fs.existsSync(enabledPath)) {
+//       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
+//     }
+
+//     execSync("sudo nginx -t");
+//     execSync("sudo systemctl reload nginx");
+
+//     // 3️⃣ Issue SSL only if DNS matches
+//     if (dnsOk) {
+//       try {
+//         execSync(`sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`);
+//       } catch (sslErr) {
+//         console.warn(`⚠️ Certbot may have failed: ${sslErr.message}`);
+//       }
+//     }
+
+//     console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
+//     return { success: true, message: "Domain setup complete" };
+//   } catch (err) {
+//     console.error(`❌ Failed to set up ${domain}:`, err.message);
+
+//     await CustomDomainModel.findOneAndUpdate(
+//       { customDomain: domain },
+//       { status: "error", sslStatus: "failed", lastError: err.message }
+//     );
+
+//     return { success: false, message: err.message };
+//   }
+// }
+
+export async function setupCustomDomain(domain, targetUrl) {
   try {
-    // 1️⃣ Check A and AAAA records
-    let dnsOk = false;
-    try {
-      const aRecords = await dns.resolve4(domain).catch(() => []);
-      const aaaaRecords = await dns.resolve6(domain).catch(() => []);
-
-      if ([...aRecords, ...aaaaRecords].includes(VPS_IPV6)) {
-        dnsOk = true;
-        console.log(`✅ DNS points correctly to ${VPS_IPV6}`);
-      } else {
-        console.warn(`⚠️ DNS mismatch: ${domain} points to ${[...aRecords, ...aaaaRecords].join(", ")}, expected ${VPS_IPV6}`);
-      }
-    } catch {
-      console.warn(`⚠️ DNS not found for ${domain}, proceeding with HTTP only`);
-    }
-
     const urlObj = new URL(targetUrl);
-    const backendProtocol = urlObj.protocol || "http:";
-    const backendHost = urlObj.host || "localhost:5001";
-    const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
+    const backendHost = urlObj.host;
+    const backendProtocol = urlObj.protocol;
 
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // 2️⃣ Generate Nginx config
-    const nginxConfig = dnsOk ? `
+    // Generate SSL Nginx config
+    const nginxConfig = `
 server {
-    listen 80;
-    server_name ${domain} www.${domain};
-    return 301 https://$host$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
+    listen 443 ssl;
     server_name ${domain} www.${domain};
 
     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
 
     location / {
-        proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+        proxy_pass ${backendProtocol}//${backendHost}${urlObj.pathname};
+        proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_cache_bypass $http_upgrade;
+        proxy_ssl_server_name on;
     }
-}
-` : `
-server {
-    listen 80;
-    server_name ${domain} www.${domain};
 
-    location / {
-        proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+    # Static files (JS, CSS, images)
+    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+        proxy_pass ${backendProtocol}//${backendHost};
+        proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_cache_bypass $http_upgrade;
+        proxy_ssl_server_name on;
+        proxy_redirect off;
+        access_log off;
+        expires 7d;
+        add_header Cache-Control "public";
     }
 }
 `;
 
+    // Write config
     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
     if (!fs.existsSync(enabledPath)) {
       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
+    // Test and reload Nginx
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
 
-    // 3️⃣ Issue SSL only if DNS matches
-    if (dnsOk) {
-      try {
-        execSync(`sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`);
-      } catch (sslErr) {
-        console.warn(`⚠️ Certbot may have failed: ${sslErr.message}`);
-      }
-    }
-
-    console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
-    return { success: true, message: "Domain setup complete" };
+    console.log(`✅ SSL-enabled Nginx config created for ${domain}`);
+    return { success: true };
   } catch (err) {
-    console.error(`❌ Failed to set up ${domain}:`, err.message);
-
-    await CustomDomainModel.findOneAndUpdate(
-      { customDomain: domain },
-      { status: "error", sslStatus: "failed", lastError: err.message }
-    );
-
+    console.error(`❌ Failed to setup domain ${domain}:`, err.message);
     return { success: false, message: err.message };
   }
 }
