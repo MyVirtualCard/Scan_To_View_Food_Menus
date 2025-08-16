@@ -5,7 +5,10 @@ import Template_Model from "../models/Template.model.js";
 import cron from "node-cron";
 import { setupCustomDomain,removeCustomDomain} from "./Auto_proxy.js";
 import { createDNSZone } from "./createDNSZone.js";
-import * as publicIp from 'public-ip';
+// import * as publicIp from 'public-ip';
+import {publicIp} from 'public-ip';
+
+
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // export const addCustomDomain = async (req, res) => {
 //   try {
@@ -507,8 +510,8 @@ export const approveCustomDomain = async (req, res) => {
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
     if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
-    const serverIp = await publicIp.v4(); // ✅ now works correctly
-
+    // const serverIp = await publicIp.v4(); // ✅ now works correctly
+    const serverIp = await publicIp({ fallbackUrls: ['https://ifconfig.me/ip'] });
     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
     const success = await setupCustomDomain(domainRecord.customDomain, targetUrl);
