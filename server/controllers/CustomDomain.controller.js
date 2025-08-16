@@ -3,11 +3,11 @@ import CustomDomainModel from "../models/CustomDomain.model.js";
 import ShopModel from "../models/Shop.model.js";
 import Template_Model from "../models/Template.model.js";
 import cron from "node-cron";
-import { setupCustomDomain,removeCustomDomain} from "./Auto_proxy.js";
+import { setupCustomDomain, removeCustomDomain } from "./Auto_proxy.js";
 import { createDNSZone } from "./createDNSZone.js";
 // import * as publicIp from 'public-ip';
-import {publicIp} from 'public-ip';
-
+import { publicIp } from "public-ip";
+import { execSync } from "child_process";
 
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // export const addCustomDomain = async (req, res) => {
@@ -77,9 +77,6 @@ const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 //     return res.status(500).json({ message: "Server error", error: err.message });
 //   }
 // };
-
-
-
 
 // Fetch by Shop ID
 
@@ -326,8 +323,6 @@ const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 //   }
 // };
 
-
-
 export const addCustomDomain = async (req, res) => {
   try {
     const { shopId, customDomain, shopUsername } = req.body;
@@ -342,22 +337,28 @@ export const addCustomDomain = async (req, res) => {
     let nsRecordsLower = [];
     try {
       const nsRecords = await dns.resolveNs(domainLower);
-      nsRecordsLower = nsRecords.map(ns => ns.toLowerCase().replace(/\.$/, ""));
+      nsRecordsLower = nsRecords.map((ns) =>
+        ns.toLowerCase().replace(/\.$/, "")
+      );
     } catch (dnsErr) {
       return res.status(400).json({
-        message: `DNS lookup failed for ${domainLower}. Please ensure the domain is registered and nameservers are set to: ${REQUIRED_NAMESERVERS.join(", ")}`,
-        error: dnsErr.code
+        message: `DNS lookup failed for ${domainLower}. Please ensure the domain is registered and nameservers are set to: ${REQUIRED_NAMESERVERS.join(
+          ", "
+        )}`,
+        error: dnsErr.code,
       });
     }
 
-    const allNsMatch = REQUIRED_NAMESERVERS.every(reqNs =>
+    const allNsMatch = REQUIRED_NAMESERVERS.every((reqNs) =>
       nsRecordsLower.includes(reqNs)
     );
 
     if (!allNsMatch) {
       return res.status(400).json({
-        message: `Nameservers not set correctly. Please update to: ${REQUIRED_NAMESERVERS.join(", ")}`,
-        current: nsRecordsLower
+        message: `Nameservers not set correctly. Please update to: ${REQUIRED_NAMESERVERS.join(
+          ", "
+        )}`,
+        current: nsRecordsLower,
       });
     }
 
@@ -374,7 +375,9 @@ export const addCustomDomain = async (req, res) => {
     }
 
     // 4️⃣ Check if domain already in use
-    const exists = await CustomDomainModel.findOne({ customDomain: domainLower });
+    const exists = await CustomDomainModel.findOne({
+      customDomain: domainLower,
+    });
     if (exists) {
       return res.status(400).json({ message: "Domain already in use" });
     }
@@ -386,18 +389,19 @@ export const addCustomDomain = async (req, res) => {
       customDomain: domainLower,
       sslStatus: "not_started",
       status: "pending_verification", // Wait for super admin approval
-      verificationDate: new Date()
+      verificationDate: new Date(),
     });
 
     // 6️⃣ Don't update shop/template until approved
     return res.json({
       message: "Custom domain request submitted. Awaiting admin verification.",
-      data: domainData
+      data: domainData,
     });
-
   } catch (err) {
     console.error("❌ Error adding custom domain:", err);
-    return res.status(500).json({ message: "Server error", error: err.message });
+    return res
+      .status(500)
+      .json({ message: "Server error", error: err.message });
   }
 };
 
@@ -436,7 +440,6 @@ export const getCustomDomainByShop = async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 };
-
 
 // export const approveCustomDomain = async (req, res) => {
 //   try {
@@ -507,25 +510,34 @@ export const approveCustomDomain = async (req, res) => {
 
     // 2️⃣ Fetch domain record
     const domainRecord = await CustomDomainModel.findById(domainId);
-    if (!domainRecord) return res.status(404).json({ message: "❌ Custom domain not found" });
+    if (!domainRecord)
+      return res.status(404).json({ message: "❌ Custom domain not found" });
 
     // 3️⃣ Fetch shop
     const shop = await ShopModel.findById(domainRecord.shopId);
     if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
 
     // 4️⃣ Fetch template
-    const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
-    if (!template) return res.status(404).json({ message: "❌ Template not found" });
+    const template = await Template_Model.findOne({
+      shopUsername: shop.shopUsername,
+    });
+    if (!template)
+      return res.status(404).json({ message: "❌ Template not found" });
 
     // 5️⃣ Get VPS public IP
-    const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
+    const serverIp = await publicIp({
+      fallbackUrls: ["https://ifconfig.me/ip"],
+    });
 
     // 6️⃣ Create DNS Zone (BIND)
     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
 
     // 7️⃣ Setup Nginx + SSL
     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-    const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl);
+    const setupResult = await setupCustomDomain(
+      domainRecord.customDomain,
+      targetUrl
+    );
     const success = setupResult.success;
 
     // 8️⃣ Update domain record
@@ -556,40 +568,144 @@ export const approveCustomDomain = async (req, res) => {
     });
   } catch (err) {
     console.error("❌ Error approving custom domain:", err);
-    return res.status(500).json({ message: "Server error", error: err.message });
+    return res
+      .status(500)
+      .json({ message: "Server error", error: err.message });
   }
 };
 
+// export const deleteCustomDomain = async (req, res) => {
+//   try {
+//     const { shopId, customDomain } = req.body;
+
+//     if (!shopId || !customDomain) {
+//       return res.status(400).json({ message: "Missing required fields" });
+//     }
+
+//     const domainLower = customDomain.toLowerCase().trim();
+
+//     // 1️⃣ Find domain record
+//     const domainRecord = await CustomDomainModel.findOne({
+//       shopId,
+//       customDomain: domainLower,
+//     });
+
+//     if (!domainRecord) {
+//       return res.status(404).json({ message: "Custom domain Data not found!" });
+//     }
+
+//     // 2️⃣ Remove Nginx + SSL
+//     const nginxRemoved = removeCustomDomain(domainLower);
+//     if (!nginxRemoved) {
+//       return res
+//         .status(500)
+//         .json({ message: "Failed to remove Nginx config for this domain" });
+//     }
+//     // 3️⃣ Test & reload Nginx to apply removal
+//     try {
+//       execSync("sudo nginx -t"); // test syntax
+//       execSync("sudo systemctl reload nginx"); // reload
+//     } catch (nginxErr) {
+//       console.warn(`⚠️ Failed to reload Nginx: ${nginxErr.message}`);
+//     }
+
+//     // 4️⃣ Remove BIND zone file
+//     const zoneFile = `/etc/bind/zones/db.${domainLower}`;
+//     let bindRemoved = false;
+//     if (fs.existsSync(zoneFile)) {
+//       fs.unlinkSync(zoneFile);
+//       try {
+//         execSync("sudo rndc reload"); // reload BIND safely
+//         bindRemoved = true;
+//       } catch (bindErr) {
+//         console.warn(`⚠️ Failed to reload BIND: ${bindErr.message}`);
+//       }
+//     }
+
+//     // 5️⃣ Delete domain record from DB
+//     await CustomDomainModel.deleteOne({ _id: domainRecord._id });
+
+//     // 6️⃣ Update shop record
+//     const shop = await ShopModel.findById(shopId);
+//     if (shop) {
+//       shop.customDomain = null;
+//       shop.isCustomDomainEnabled = false;
+//       await shop.save();
+//     }
+
+//     // 7️⃣ Update template record
+//     const template = await Template_Model.findOne({
+//       shopUsername: shop?.shopUsername,
+//     });
+//     if (template) {
+//       template.customDomain = null;
+//       await template.save();
+//     }
+
+//     return res.json({
+//       message: `Custom domain ${domainLower} deleted successfully`,
+//       nginxRemoved,
+//       bindRemoved,
+//     });
+//   } catch (err) {
+//     console.error("❌ Error deleting custom domain:", err);
+//     return res
+//       .status(500)
+//       .json({ message: "Server error", error: err.message });
+//   }
+// };
 
 
 export const deleteCustomDomain = async (req, res) => {
   try {
-    const { shopId, customDomain } = req.body;
+    const { domainId } = req.params;
 
-    if (!shopId || !customDomain) {
-      return res.status(400).json({ message: "Missing required fields" });
+    if (!domainId || domainId.length !== 24) {
+      return res.status(400).json({ message: "❌ Invalid domain ID" });
     }
 
-    const domainLower = customDomain.toLowerCase().trim();
-
     // 1️⃣ Find domain record
-    const domainRecord = await CustomDomainModel.findOne({
-      shopId,
-      customDomain: domainLower,
-    });
-
+    const domainRecord = await CustomDomainModel.findById(domainId);
     if (!domainRecord) {
       return res.status(404).json({ message: "Custom domain not found" });
     }
 
+    const domainLower = domainRecord.customDomain.toLowerCase().trim();
+
     // 2️⃣ Remove Nginx + SSL
-    const nginxRemoved = removeCustomDomain(domainLower);
+    const configPath = `/etc/nginx/sites-available/${domainLower}`;
+    const enabledPath = `/etc/nginx/sites-enabled/${domainLower}`;
+
+    if (fs.existsSync(enabledPath)) fs.unlinkSync(enabledPath);
+    if (fs.existsSync(configPath)) fs.unlinkSync(configPath);
+
+    // Remove SSL cert
+    try {
+      execSync(`sudo certbot delete --cert-name ${domainLower} -n`);
+    } catch (sslErr) {
+      console.warn(`⚠ Failed to delete SSL cert for ${domainLower}:`, sslErr.message);
+    }
+
+    // Remove BIND zone file
+    const zoneFile = `/etc/bind/zones/db.${domainLower}`;
+    if (fs.existsSync(zoneFile)) fs.unlinkSync(zoneFile);
+
+    // Reload Nginx
+    execSync("sudo nginx -t");
+    execSync("sudo systemctl reload nginx");
+
+    // Reload BIND
+    try {
+      execSync("sudo rndc reload");
+    } catch (bindErr) {
+      console.warn(`⚠ Failed to reload BIND: ${bindErr.message}`);
+    }
 
     // 3️⃣ Delete domain record from DB
-    await CustomDomainModel.deleteOne({ _id: domainRecord._id });
+    await CustomDomainModel.deleteOne({ _id: domainId });
 
     // 4️⃣ Update shop record
-    const shop = await ShopModel.findById(shopId);
+    const shop = await ShopModel.findById(domainRecord.shopId);
     if (shop) {
       shop.customDomain = null;
       shop.isCustomDomainEnabled = false;
@@ -605,7 +721,6 @@ export const deleteCustomDomain = async (req, res) => {
 
     return res.json({
       message: `Custom domain ${domainLower} deleted successfully`,
-      nginxRemoved,
     });
 
   } catch (err) {
