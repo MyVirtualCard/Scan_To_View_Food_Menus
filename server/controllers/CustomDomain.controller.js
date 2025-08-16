@@ -6,9 +6,13 @@ import cron from "node-cron";
 import { setupCustomDomain, removeCustomDomain } from "./Auto_proxy.js";
 import { createDNSZone } from "./createDNSZone.js";
 // import * as publicIp from 'public-ip';
-import { publicIp } from "public-ip";
+
 import fs from "fs";
 import { execSync } from "child_process"; // if using execSync in removeCustomDomain
+import {publicIp} from "public-ip";
+
+const ipv4 = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"], family: 4 });
+const ipv6 = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"], family: 6 }).catch(() => null);
 
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 
@@ -190,9 +194,6 @@ export const approveCustomDomain = async (req, res) => {
 
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
     if (!template) return res.status(404).json({ message: "❌ Template not found" });
-
-    const ipv4 = await publicIp.v4({ fallbackUrls: ["https://ifconfig.me/ip"] });
-    const ipv6 = await publicIp.v6({ fallbackUrls: ["https://ifconfig.me/ip"] }).catch(() => null);
 
     await createDNSZone(domainRecord.customDomain, ipv4, ipv6);
     const targetPath = shop.shopUsername;
