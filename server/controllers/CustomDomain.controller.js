@@ -372,7 +372,7 @@ export const approveCustomDomain = async (req, res) => {
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
     if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
-    // 1️⃣ Create DNS zone
+    // 1️⃣ Create or update DNS zone
     await createDNSZone(domainRecord.customDomain);
     const targetPath = shop.shopUsername;
 
@@ -421,7 +421,7 @@ export const approveCustomDomain = async (req, res) => {
           console.warn(`⚠️ SSL generation failed: ${err.message}`);
         }
 
-        // 3️⃣ Setup Nginx with HTTPS only if SSL ready
+        // 3️⃣ Setup Nginx for HTTP + HTTPS
         const setupResult = await setupCustomDomain(domainRecord.customDomain, targetPath, sslReady);
 
         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
@@ -439,7 +439,7 @@ export const approveCustomDomain = async (req, res) => {
           template.customDomain = domainRecord.customDomain;
           await template.save();
 
-          console.log(`✅ Domain ${domainRecord.customDomain} active with SSL`);
+          console.log(`✅ Domain ${domainRecord.customDomain} active (HTTP + HTTPS)`);
         } else if (retryCount < MAX_RETRIES) {
           console.log(`⚠️ SSL not ready. Retrying...`);
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
@@ -454,7 +454,7 @@ export const approveCustomDomain = async (req, res) => {
     checkDnsAndRetry();
 
     return res.json({
-      message: "⚠️ Domain approved. DNS/SSL setup is running in background.",
+      message: "⚠️ Domain approved. DNS/SSL setup is running in background (HTTP + HTTPS supported).",
       data: domainRecord,
     });
 

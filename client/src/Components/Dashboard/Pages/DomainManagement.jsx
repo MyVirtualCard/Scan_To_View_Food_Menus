@@ -320,7 +320,7 @@ const handleDelete = async () => {
       </div>
 
       {/* Add Domain Form (only when no domain yet) */}
-      {!hasDomain && (
+      {domains.length <=0 && (
         <div className="mt-1 bg-white shadow rounded-xl p-6">
           <h2 className="text-xl font-bold text-gray-800 mb-4">
             Request Custom Domain
@@ -384,7 +384,7 @@ const handleDelete = async () => {
           <div className="flex items-center text-gray-500">
             <FiRefreshCw className="animate-spin mr-2" /> Loading…
           </div>
-        ) : hasDomain ? (
+        ) : domains.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white rounded-lg border border-gray-200">
               <thead>
