@@ -499,7 +499,9 @@ export const getCustomDomainByShop = async (req, res) => {
 export const approveCustomDomain = async (req, res) => {
   try {
     const { domainId } = req.params;
-
+  if (!domainId || domainId.length !== 24) {
+    return res.status(400).json({ message: '❌ Invalid shop ID' });
+  }
     const domainRecord = await CustomDomainModel.findById(domainId);
     if (!domainRecord)
       return res.status(404).json({ message: "❌ Custom domain not found" });
