@@ -476,7 +476,503 @@
 
 // export default CustomDomainMappingSettings;
 
-import React, { useContext, useEffect, useState } from "react";
+// import React, { useContext, useEffect, useState } from "react";
+// import axios from "axios";
+// import toast from "react-hot-toast";
+// import { AppContext } from "../../../../Context/Global_Context";
+// import {
+//   FiExternalLink,
+//   FiTrash2,
+//   FiRefreshCw,
+//   FiCheckCircle,
+//   FiAlertCircle,
+//   FiClock,
+// } from "react-icons/fi";
+// export default function CustomDomainMappingSettings() {
+//   const { shop, backendUrl } = useContext(AppContext);
+//   const [domain, setDomain] = useState("");
+//   const [domains, setDomains] = useState([]);
+//   const [newDomain, setNewDomain] = useState("");
+//   const [domainValid, setDomainValid] = useState(null); // null, true, false
+//   const [customDomains, setCustomDomains] = useState([]);
+//   const [loading, setLoading] = useState({
+//     add: false,
+//     verify: null,
+//     delete: null,
+//   });
+//   const [validationMsg, setValidationMsg] = useState({ type: "", text: "" });
+//   const [error, setError] = useState("");
+//   const [success, setSuccess] = useState("");
+
+//   useEffect(() => {
+//     const fetchDomainData = async () => {
+//       try {
+//         const res = await axios.get(
+//           `${backendUrl}/api/custom-domain/${shop[0]?._id}`
+//         );
+
+//         setDomains([res.data]);
+//       } catch (err) {
+//         console.error("Failed to fetch domain:", err);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+
+//     if (shop[0]?._id) {
+//       fetchDomainData();
+//     }
+//   }, [shop[0]?._id]);
+
+//   const validateDomain = (value) => {
+//     // Basic domain regex: allows subdomains and TLDs
+//     const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)+[a-zA-Z]{2,}$/;
+//     return domainRegex.test(value.trim());
+//   };
+//   const handleDomainChange = (value) => {
+//     setDomain(value);
+
+//     if (!value.trim()) {
+//       setValidationMsg({ type: "", text: "" });
+//       return;
+//     }
+
+//     if (validateDomain(value)) {
+//       setValidationMsg({
+//         type: "success",
+//         text: "✅ Domain format looks good!",
+//       });
+//     } else {
+//       setValidationMsg({
+//         type: "error",
+//         text: "❌ Invalid domain format (e.g., example.com)",
+//       });
+//     }
+//   };
+//   const addDomain = async (e) => {
+//     e.preventDefault();
+
+//     if (!domain) {
+//       toast.error("Please enter a domain name");
+//       return;
+//     }
+
+//     if (!validateDomain(domain)) {
+//       toast.error("Please enter a valid domain name (e.g., example.com)");
+//       return;
+//     }
+
+//     setLoading((prev) => ({ ...prev, add: true }));
+
+//     try {
+//       const res = await axios.post(
+//         `${backendUrl}/api/custom-domain/add`,
+//         {
+//           shopId: shop[0]._id,
+//           customDomain: domain.trim(),
+//           shopUsername: shop[0].shopUsername,
+//         },
+//         { withCredentials: true } // Needed for cookie-based auth
+//       );
+
+//       // Append new domain to the list instead of replacing
+//       setCustomDomains((prev) => [...prev, res.data.data]);
+
+//       setDomain("");
+//       toast.success("Domain request submitted. Awaiting admin approval.");
+//     } catch (err) {
+//       toast.error(err.response?.data?.message || "Failed to add domain");
+//       console.error(err);
+//     } finally {
+//       setLoading((prev) => ({ ...prev, add: false }));
+//     }
+//   };
+
+//   // Verify domain DNS records
+
+//   // const verifyDomain = async (shopId) => {
+//   //   setLoading({ ...loading, verify: shopId });
+
+//   //   try {
+//   //     await axios.post(
+//   //       `${backendUrl}/api/custom-domain/verify/${shopId}`,
+//   //       {},
+//   //       {
+//   //         withCredentials: true, // 🔥 Must send cookies!
+//   //       }
+//   //     );
+//   //     toast.success("Verification initiated! This may take a few minutes.");
+//   //   } catch (err) {
+//   //     toast.error(err.response?.data?.message || "Verification failed");
+//   //     console.log(err);
+//   //     console.log(err);
+//   //   } finally {
+//   //     setLoading({ ...loading, verify: null });
+//   //   }
+//   // };
+//   const approveCustomDomain = async (shopId) => {
+//     setLoading((prev) => ({ ...prev, approve: shopId }));
+
+//     try {
+//       await axios.post(
+//         `${backendUrl}/api/custom-domain/approve/${shopId}`,
+//         {},
+//         {
+//           withCredentials: true, // send cookies for authentication
+//         }
+//       );
+
+//       toast.success("Domain approved successfully!");
+//     } catch (err) {
+//       toast.error(err.response?.data?.message || "Domain approval failed");
+//       console.error("Approval error:", err);
+//     } finally {
+//       setLoading((prev) => ({ ...prev, approve: null }));
+//     }
+//   };
+
+//   // Delete domain
+//   const deleteDomain = async (domainId) => {
+//     if (!window.confirm("Are you sure you want to delete this domain?")) return;
+
+//     setLoading({ ...loading, delete: domainId });
+
+//     try {
+//       await axios.delete(`${backendUrl}/api/custom-domain/${domainId}`, {
+//         headers: {
+//           Authorization: `Bearer ${localStorage.getItem("token")}`,
+//           "Content-Type": "application/json",
+//         },
+//         withCredentials: true, // Needed for cookie-based auth
+//       });
+//       setCustomDomains(customDomains.filter((d) => d._id !== domainId));
+//       toast.success("Domain removed successfully!");
+//     } catch (err) {
+//       toast.error(err.response?.data?.message || "Failed to delete domain");
+//     } finally {
+//       setLoading({ ...loading, delete: null });
+//     }
+//   };
+
+//   // Status icon component
+//   const StatusIcon = ({ status, text }) => {
+//     const getIcon = () => {
+//       switch (status) {
+//         case "active":
+//           return <FiCheckCircle className="text-green-500" />;
+//         case "failed":
+//           return <FiAlertCircle className="text-red-500" />;
+//         default:
+//           return <FiClock className="text-yellow-500" />;
+//       }
+//     };
+
+//     return (
+//       <div className="flex items-center">
+//         {getIcon()}
+//         <span className="ml-2 text-sm capitalize">{text || status}</span>
+//       </div>
+//     );
+//   };
+//   const getStatusIcon = (status) => {
+//     switch (status) {
+//       case "active":
+//         return <FiCheckCircle className="text-green-500" />;
+//       case "failed":
+//         return <FiAlertCircle className="text-red-500" />;
+//       default:
+//         return <FiClock className="text-yellow-500" />;
+//     }
+//   };
+
+//   const openDomainLink = (domain) => {
+//     window.open(`https://${domain}`, "_blank");
+//   };
+
+//   return (
+//     <div className="max-w-[100%] mx-auto p-0 md:p-0 h-auto">
+//       {/* Header */}
+//       <div className="bg-white shadow rounded-xl p-6 space-y-4">
+//         <h1 className="text-2xl font-bold text-gray-800">
+//           Read Before Sending Custom Domain Request
+//         </h1>
+//         <p className="text-gray-600">
+//           Before we can set up your custom domain, you'll need to add some
+//           nameservers to your domain registrar account. This will allow your
+//           custom domain to point to our website so we can display your site.
+//         </p>
+
+//         <p className="text-gray-600">
+//           Different registrars like GoDaddy and Namecheap have different
+//           interfaces for adding nameservers. If you’re having trouble, contact
+//           their support for assistance.
+//         </p>
+
+//         {/* Nameserver list */}
+//         <div className="bg-gray-50 rounded-lg p-4">
+//           <h2 className="font-semibold text-gray-800 mb-2">
+//             Nameservers to add:
+//           </h2>
+//           <ul className="list-disc pl-6 text-blue-600 space-y-1">
+//             <li>
+//               <a
+//                 href="https://ns1.onlineshop4u.in"
+//                 target="_blank"
+//                 rel="noreferrer"
+//               >
+//                 ns1.onlineshop4u.in
+//               </a>
+//             </li>
+//             <li>
+//               <a
+//                 href="https://ns2.onlineshop4u.in"
+//                 target="_blank"
+//                 rel="noreferrer"
+//               >
+//                 ns1.onlineshop4u.in
+//               </a>
+//             </li>
+//           </ul>
+//         </div>
+
+//         {/* Help Links */}
+//         <div className="space-y-2">
+//           <a href="#" className="text-blue-500 hover:underline">
+//             How to Change Nameservers in Namecheap
+//           </a>
+//           <br />
+//           <a href="#" className="text-blue-500 hover:underline">
+//             How to Change Nameservers in GoDaddy
+//           </a>
+//         </div>
+
+//         <p className="text-gray-600">
+//           Once you've added these nameservers, send the request so we can
+//           proceed with setting up your custom domain.
+//         </p>
+//       </div>
+
+//       {/* Domain request form */}
+//       <div className="mt-6 bg-white shadow rounded-xl p-6">
+
+//         {domains.length <=0 && <>
+//                 <h2 className="text-xl font-bold text-gray-800 mb-4">
+//           Request Custom Domain
+//         </h2>
+//         {/* Add Domain Form */}
+//         <div className="px-0 py-4 border-b border-gray-200">
+//           <form
+//             onSubmit={addDomain}
+//             className="flex flex-col sm:flex-row gap-3"
+//           >
+//             <div className="relative w-[50%]">
+//               <input
+//                 type="text"
+//                 placeholder="yourdomain.com"
+//                 value={domain}
+//                 onChange={(e) => handleDomainChange(e.target.value)}
+//                 className={`w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 ${
+//                   validationMsg.type === "error"
+//                     ? "border-red-500 focus:ring-red-300"
+//                     : validationMsg.type === "success"
+//                     ? "border-green-500 focus:ring-green-300"
+//                     : "border-gray-300 focus:ring-blue-500"
+//                 }`}
+//                 disabled={loading.add}
+//               />
+//               {validationMsg.text && (
+//                 <p
+//                   className={`text-sm mt-1 w-[100%] block absolute ${
+//                     validationMsg.type === "error"
+//                       ? "text-red-500"
+//                       : "text-green-600"
+//                   }`}
+//                 >
+//                   {validationMsg.text}
+//                 </p>
+//               )}
+//             </div>
+
+//             <button
+//               type="submit"
+//               disabled={loading.add}
+//               className={`${
+//                 loading.add ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+//               } text-white px-6 py-2 rounded-lg transition`}
+//             >
+//               {loading.add ? "Submitting..." : "Send Request"}
+//             </button>
+//           </form>
+//           <p className="text-sm text-gray-500 mt-9">
+//             After submitting, our team will verify your domain settings and
+//             approve it for connection. Please make sure you have set the correct
+//             nameservers before requesting.
+//           </p>
+//         </div>
+
+//         {/* Status Messages */}
+//         <div className="px-0 py-0">
+//           {error && (
+//             <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+//               <div className="flex items-center">
+//                 <FiAlertCircle className="text-red-500 mr-2" />
+//                 <p className="text-sm text-red-700">{error}</p>
+//               </div>
+//             </div>
+//           )}
+//           {success && (
+//             <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-4">
+//               <div className="flex items-center">
+//                 <FiCheckCircle className="text-green-500 mr-2" />
+//                 <p className="text-sm text-green-700">{success}</p>
+//               </div>
+//             </div>
+//           )}
+//         </div>
+        
+//         </>}
+
+
+//         {/* Domain List */}
+//         <div className="px-6 py-4">
+//           <h3 className="text-lg font-medium text-gray-800 mb-4">
+//             Your Domain
+//           </h3>
+
+//           {domains.length > 0 ? (
+//             <div className="overflow-hidden border border-gray-200 rounded-lg">
+//               <table className="min-w-full divide-y divide-gray-200">
+//                 <thead className="bg-gray-50">
+//                   <tr>
+//                     <th
+//                       scope="col"
+//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+//                     >
+//                       Domain
+//                     </th>
+//                     <th
+//                       scope="col"
+//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+//                     >
+//                       Status
+//                     </th>
+//                     <th
+//                       scope="col"
+//                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+//                     >
+//                       SSL
+//                     </th>
+//                     <th
+//                       scope="col"
+//                       className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+//                     >
+//                       Actions
+//                     </th>
+//                   </tr>
+//                 </thead>
+//                 <tbody className="bg-white divide-y divide-gray-200">
+//                   {domains.map((d) => (
+//                     <>
+//                       <tr key={d._id}>
+//                         <td className="px-6 py-4 whitespace-nowrap">
+//                           <div className="flex items-center">
+//                             <span className="text-sm font-medium text-gray-900">
+//                               {d.customDomain}
+//                             </span>
+//                             <button
+//                               onClick={() => openDomainLink(d.customDomain)}
+//                               className="ml-2 text-gray-400 hover:text-blue-500"
+//                               title="Visit domain"
+//                             >
+//                               <FiExternalLink size={14} />
+//                             </button>
+//                           </div>
+//                         </td>
+//                         <td className="px-6 py-4 whitespace-nowrap">
+//                           <div className="flex items-center">
+//                             {getStatusIcon(d.status)}
+//                             <span className="ml-2 text-sm text-gray-500 capitalize">
+//                               {d.status}
+//                             </span>
+//                           </div>
+//                         </td>
+//                         <td className="px-6 py-4 whitespace-nowrap">
+//                           <div className="flex items-center">
+//                             {getStatusIcon(d.sslStatus)}
+//                             <span className="ml-2 text-sm text-gray-500 capitalize">
+//                               {d.sslStatus}
+//                             </span>
+//                           </div>
+//                         </td>
+//                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+//                           <div className="flex justify-end space-x-2">
+//                             {d.status == "pending_verification" && (
+//                               <button
+//                                 onClick={() => approveCustomDomain(d._id)}
+//                                 disabled={loading.verify === d._id}
+//                                 className="text-blue-600 hover:text-blue-900 flex items-center"
+//                               >
+//                                 {loading.verify === d._id ? (
+//                                   <FiRefreshCw className="animate-spin mr-1" />
+//                                 ) : (
+//                                   <FiCheckCircle className="mr-1" />
+//                                 )}
+//                                 Verify
+//                               </button>
+//                             )}
+//                             <button
+//                               onClick={() => deleteDomain(d._id)}
+//                               disabled={loading.delete === d._id}
+//                               className="text-red-600 hover:text-red-900 flex items-center"
+//                             >
+//                               {loading.delete === d._id ? (
+//                                 <FiRefreshCw className="animate-spin mr-1" />
+//                               ) : (
+//                                 <FiTrash2 className="mr-1" />
+//                               )}
+//                               Remove
+//                             </button>
+//                           </div>
+//                         </td>
+//                       </tr>
+//                     </>
+//                   ))}
+//                 </tbody>
+//               </table>
+//             </div>
+//           ) : (
+//             <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 text-center">
+//               <svg
+//                 className="mx-auto h-12 w-12 text-gray-400"
+//                 fill="none"
+//                 viewBox="0 0 24 24"
+//                 stroke="currentColor"
+//               >
+//                 <path
+//                   strokeLinecap="round"
+//                   strokeLinejoin="round"
+//                   strokeWidth={2}
+//                   d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"
+//                 />
+//               </svg>
+//               <h3 className="mt-2 text-sm font-medium text-gray-900">
+//                 No domains added
+//               </h3>
+//               <p className="mt-1 text-sm text-gray-500">
+//                 Add your first domain to get started.
+//               </p>
+//             </div>
+//           )}
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+
+
+
+
+import React, { useContext, useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { AppContext } from "../../../../Context/Global_Context";
@@ -488,49 +984,30 @@ import {
   FiAlertCircle,
   FiClock,
 } from "react-icons/fi";
+import { IoSend } from "react-icons/io5";
 export default function CustomDomainMappingSettings() {
   const { shop, backendUrl } = useContext(AppContext);
-  const [domain, setDomain] = useState("");
-  const [domains, setDomains] = useState([]);
-  const [newDomain, setNewDomain] = useState("");
-  const [domainValid, setDomainValid] = useState(null); // null, true, false
-  const [customDomains, setCustomDomains] = useState([]);
-  const [loading, setLoading] = useState({
-    add: false,
-    verify: null,
-    delete: null,
-  });
+
+  const [domainInput, setDomainInput] = useState("");
   const [validationMsg, setValidationMsg] = useState({ type: "", text: "" });
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  useEffect(() => {
-    const fetchDomainData = async () => {
-      try {
-        const res = await axios.get(
-          `${backendUrl}/api/custom-domain/${shop[0]?._id}`
-        );
+  // We expect at most one custom domain per shop, but keep an array for easy table rendering.
+  const [domains, setDomains] = useState([]);
 
-        setDomains([res.data]);
-      } catch (err) {
-        console.error("Failed to fetch domain:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (shop[0]?._id) {
-      fetchDomainData();
-    }
-  }, [shop[0]?._id]);
+  const [loading, setLoading] = useState({
+    fetch: false,
+    add: false,
+    approve: null, // domainId
+    delete: null,  // domainId
+  });
 
   const validateDomain = (value) => {
-    // Basic domain regex: allows subdomains and TLDs
-    const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)+[a-zA-Z]{2,}$/;
+    const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/; // simple, robust
     return domainRegex.test(value.trim());
   };
+
   const handleDomainChange = (value) => {
-    setDomain(value);
+    setDomainInput(value);
 
     if (!value.trim()) {
       setValidationMsg({ type: "", text: "" });
@@ -538,10 +1015,7 @@ export default function CustomDomainMappingSettings() {
     }
 
     if (validateDomain(value)) {
-      setValidationMsg({
-        type: "success",
-        text: "✅ Domain format looks good!",
-      });
+      setValidationMsg({ type: "success", text: "✅ Domain format looks good!" });
     } else {
       setValidationMsg({
         type: "error",
@@ -549,229 +1023,201 @@ export default function CustomDomainMappingSettings() {
       });
     }
   };
+
+  const normalizeToArray = (payload) => {
+    // payload can be: null | domainDoc | {data: domainDoc}
+    if (!payload) return [];
+    const doc = payload?.data ?? payload;
+    if (!doc || !doc.customDomain) return [];
+    return [doc];
+  };
+
+  const fetchDomainData = useCallback(async () => {
+    if (!shop?.[0]?._id) return;
+    setLoading((p) => ({ ...p, fetch: true }));
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/custom-domain/${shop[0]?._id}`,
+        { withCredentials: true }
+      );
+      setDomains(normalizeToArray(res.data));
+    } catch (err) {
+      console.error("Failed to fetch domain:", err);
+      toast.error(err.response?.data?.message || "Failed to fetch domain");
+      setDomains([]);
+    } finally {
+      setLoading((p) => ({ ...p, fetch: false }));
+    }
+  }, [backendUrl, shop]);
+
+  useEffect(() => {
+    fetchDomainData();
+  }, [fetchDomainData]);
+
   const addDomain = async (e) => {
     e.preventDefault();
 
-    if (!domain) {
+    if (!domainInput) {
       toast.error("Please enter a domain name");
       return;
     }
-
-    if (!validateDomain(domain)) {
+    if (!validateDomain(domainInput)) {
       toast.error("Please enter a valid domain name (e.g., example.com)");
       return;
     }
 
-    setLoading((prev) => ({ ...prev, add: true }));
-
+    setLoading((p) => ({ ...p, add: true }));
     try {
       const res = await axios.post(
         `${backendUrl}/api/custom-domain/add`,
         {
           shopId: shop[0]._id,
-          customDomain: domain.trim(),
+          customDomain: domainInput.trim().toLowerCase(),
           shopUsername: shop[0].shopUsername,
         },
-        { withCredentials: true } // Needed for cookie-based auth
+        { withCredentials: true }
       );
 
-      // Append new domain to the list instead of replacing
-      setCustomDomains((prev) => [...prev, res.data.data]);
+      // backend returns created doc in res.data.data
+      const created = res?.data?.data || res?.data;
+      if (created?.customDomain) {
+        setDomains([created]);
+      } else {
+        // fallback: re-fetch if shape unknown
+        await fetchDomainData();
+      }
 
-      setDomain("");
+      setDomainInput("");
+      setValidationMsg({ type: "", text: "" });
       toast.success("Domain request submitted. Awaiting admin approval.");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to add domain");
       console.error(err);
+      toast.error(err.response?.data?.message || "Failed to add domain");
     } finally {
-      setLoading((prev) => ({ ...prev, add: false }));
+      setLoading((p) => ({ ...p, add: false }));
     }
   };
 
-  // Verify domain DNS records
-
-  // const verifyDomain = async (shopId) => {
-  //   setLoading({ ...loading, verify: shopId });
-
-  //   try {
-  //     await axios.post(
-  //       `${backendUrl}/api/custom-domain/verify/${shopId}`,
-  //       {},
-  //       {
-  //         withCredentials: true, // 🔥 Must send cookies!
-  //       }
-  //     );
-  //     toast.success("Verification initiated! This may take a few minutes.");
-  //   } catch (err) {
-  //     toast.error(err.response?.data?.message || "Verification failed");
-  //     console.log(err);
-  //     console.log(err);
-  //   } finally {
-  //     setLoading({ ...loading, verify: null });
-  //   }
-  // };
-  const approveCustomDomain = async (shopId) => {
-    setLoading((prev) => ({ ...prev, approve: shopId }));
-
+  const approveCustomDomain = async (domainId) => {
+    setLoading((p) => ({ ...p, approve: domainId }));
     try {
       await axios.post(
-        `${backendUrl}/api/custom-domain/approve/${shopId}`,
+        `${backendUrl}/api/custom-domain/approve/${domainId}`,
         {},
-        {
-          withCredentials: true, // send cookies for authentication
-        }
+        { withCredentials: true }
       );
-
-      toast.success("Domain approved successfully!");
+      toast.success("Verification/approval initiated!");
+      await fetchDomainData();
     } catch (err) {
-      toast.error(err.response?.data?.message || "Domain approval failed");
       console.error("Approval error:", err);
+      toast.error(err.response?.data?.message || "Approval failed");
     } finally {
-      setLoading((prev) => ({ ...prev, approve: null }));
+      setLoading((p) => ({ ...p, approve: null }));
     }
   };
 
-  // Delete domain
   const deleteDomain = async (domainId) => {
     if (!window.confirm("Are you sure you want to delete this domain?")) return;
 
-    setLoading({ ...loading, delete: domainId });
-
+    setLoading((p) => ({ ...p, delete: domainId }));
     try {
       await axios.delete(`${backendUrl}/api/custom-domain/${domainId}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-        withCredentials: true, // Needed for cookie-based auth
+        withCredentials: true,
       });
-      setCustomDomains(customDomains.filter((d) => d._id !== domainId));
+      setDomains([]);
       toast.success("Domain removed successfully!");
     } catch (err) {
+      console.error(err);
       toast.error(err.response?.data?.message || "Failed to delete domain");
     } finally {
-      setLoading({ ...loading, delete: null });
+      setLoading((p) => ({ ...p, delete: null }));
     }
   };
 
-  // Status icon component
-  const StatusIcon = ({ status, text }) => {
-    const getIcon = () => {
-      switch (status) {
-        case "active":
-          return <FiCheckCircle className="text-green-500" />;
-        case "failed":
-          return <FiAlertCircle className="text-red-500" />;
-        default:
-          return <FiClock className="text-yellow-500" />;
-      }
-    };
+  const StatusPill = ({ status }) => {
+    const cls =
+      status === "active"
+        ? "text-green-600"
+        : status === "failed" || status === "error"
+        ? "text-red-500"
+        : "text-yellow-500";
+
+    const Icon =
+      status === "active"
+        ? FiCheckCircle
+        : status === "failed" || status === "error"
+        ? FiAlertCircle
+        : FiClock;
 
     return (
-      <div className="flex items-center">
-        {getIcon()}
-        <span className="ml-2 text-sm capitalize">{text || status}</span>
-      </div>
+      <span className={`inline-flex items-center gap-1 ${cls}`}>
+        <Icon className="w-4 h-4" />
+        <span className="capitalize">{status || "pending"}</span>
+      </span>
     );
-  };
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "active":
-        return <FiCheckCircle className="text-green-500" />;
-      case "failed":
-        return <FiAlertCircle className="text-red-500" />;
-      default:
-        return <FiClock className="text-yellow-500" />;
-    }
   };
 
   const openDomainLink = (domain) => {
-    window.open(`https://${domain}`, "_blank");
+    if (!domain) return;
+    window.open(`https://${domain}`, "_blank", "noopener,noreferrer");
   };
 
+  const hasDomain = domains.length > 0;
+  const domainDoc = hasDomain ? domains[0] : null;
+
   return (
-    <div className="max-w-[100%] mx-auto p-0 md:p-0 h-auto">
-      {/* Header */}
+    <div className="max-w-[100%] mx-auto p-0">
+      {/* Info / Help Card */}
       <div className="bg-white shadow rounded-xl p-6 space-y-4">
         <h1 className="text-2xl font-bold text-gray-800">
           Read Before Sending Custom Domain Request
         </h1>
         <p className="text-gray-600">
-          Before we can set up your custom domain, you'll need to add some
-          nameservers to your domain registrar account. This will allow your
-          custom domain to point to our website so we can display your site.
+          Before we can set up your custom domain, add our nameservers at your
+          registrar so your domain can point to our platform.
         </p>
-
-        <p className="text-gray-600">
-          Different registrars like GoDaddy and Namecheap have different
-          interfaces for adding nameservers. If you’re having trouble, contact
-          their support for assistance.
-        </p>
-
-        {/* Nameserver list */}
         <div className="bg-gray-50 rounded-lg p-4">
-          <h2 className="font-semibold text-gray-800 mb-2">
-            Nameservers to add:
-          </h2>
+          <h2 className="font-semibold text-gray-800 mb-2">Nameservers to add:</h2>
           <ul className="list-disc pl-6 text-blue-600 space-y-1">
             <li>
-              <a
-                href="https://ns1.onlineshop4u.in"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href="https://ns1.onlineshop4u.in" target="_blank" rel="noreferrer">
                 ns1.onlineshop4u.in
               </a>
             </li>
             <li>
-              <a
-                href="https://ns2.onlineshop4u.in"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ns1.onlineshop4u.in
+              <a href="https://ns2.onlineshop4u.in" target="_blank" rel="noreferrer">
+                ns2.onlineshop4u.in
               </a>
             </li>
           </ul>
         </div>
-
-        {/* Help Links */}
-        <div className="space-y-2">
+        <div className="space-y-1">
           <a href="#" className="text-blue-500 hover:underline">
-            How to Change Nameservers in Namecheap
+            How to change nameservers in Namecheap
           </a>
           <br />
           <a href="#" className="text-blue-500 hover:underline">
-            How to Change Nameservers in GoDaddy
+            How to change nameservers in GoDaddy
           </a>
         </div>
-
         <p className="text-gray-600">
-          Once you've added these nameservers, send the request so we can
-          proceed with setting up your custom domain.
+          Once you’ve added these nameservers, send a request below. We’ll verify
+          and approve it.
         </p>
       </div>
 
-      {/* Domain request form */}
-      <div className="mt-6 bg-white shadow rounded-xl p-6">
-
-        {domains.length <=0 && <>
-                <h2 className="text-xl font-bold text-gray-800 mb-4">
-          Request Custom Domain
-        </h2>
-        {/* Add Domain Form */}
-        <div className="px-0 py-4 border-b border-gray-200">
-          <form
-            onSubmit={addDomain}
-            className="flex flex-col sm:flex-row gap-3"
-          >
-            <div className="relative w-[50%]">
+      {/* Add Domain Form (only when no domain yet) */}
+      {!hasDomain && (
+        <div className="mt-1 bg-white shadow rounded-xl p-6">
+          <h2 className="text-xl font-bold text-gray-800 mb-4">Request Custom Domain</h2>
+          <form onSubmit={addDomain} className="flex flex-col sm:flex-row gap-3">
+            <div className=" relative">
               <input
                 type="text"
                 placeholder="yourdomain.com"
-                value={domain}
+                value={domainInput}
                 onChange={(e) => handleDomainChange(e.target.value)}
-                className={`w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 ${
+                className={`w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-1 ${
                   validationMsg.type === "error"
                     ? "border-red-500 focus:ring-red-300"
                     : validationMsg.type === "success"
@@ -782,192 +1228,148 @@ export default function CustomDomainMappingSettings() {
               />
               {validationMsg.text && (
                 <p
-                  className={`text-sm mt-1 w-[100%] block absolute ${
-                    validationMsg.type === "error"
-                      ? "text-red-500"
-                      : "text-green-600"
+                  className={`text-sm absolute mt-1 ${
+                    validationMsg.type === "error" ? "text-red-500" : "text-green-600"
                   }`}
                 >
                   {validationMsg.text}
                 </p>
               )}
             </div>
-
             <button
               type="submit"
               disabled={loading.add}
               className={`${
                 loading.add ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
-              } text-white px-6 py-2 rounded-lg transition`}
+              } text-white px-4 py-2 rounded-md transition flex place-content-start gap-2 place-items-center my-auto`}
             >
+              <IoSend/>
               {loading.add ? "Submitting..." : "Send Request"}
             </button>
           </form>
-          <p className="text-sm text-gray-500 mt-9">
-            After submitting, our team will verify your domain settings and
-            approve it for connection. Please make sure you have set the correct
-            nameservers before requesting.
+          <p className="text-sm text-gray-500 mt-8">
+            After submitting, our team will verify your domain settings and approve it.
           </p>
         </div>
+      )}
 
-        {/* Status Messages */}
-        <div className="px-0 py-0">
-          {error && (
-            <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
-              <div className="flex items-center">
-                <FiAlertCircle className="text-red-500 mr-2" />
-                <p className="text-sm text-red-700">{error}</p>
-              </div>
-            </div>
-          )}
-          {success && (
-            <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-4">
-              <div className="flex items-center">
-                <FiCheckCircle className="text-green-500 mr-2" />
-                <p className="text-sm text-green-700">{success}</p>
-              </div>
-            </div>
-          )}
-        </div>
-        
-        </>}
+      {/* Domain Table */}
+      <div className="mt-1 bg-white shadow rounded-xl p-6">
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">Your Domain</h3>
 
-
-        {/* Domain List */}
-        <div className="px-6 py-4">
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Your Domain
-          </h3>
-
-          {domains.length > 0 ? (
-            <div className="overflow-hidden border border-gray-200 rounded-lg">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Domain
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Status
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      SSL
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {domains.map((d) => (
-                    <>
-                      <tr key={d._id}>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <span className="text-sm font-medium text-gray-900">
-                              {d.customDomain}
-                            </span>
+        {loading.fetch ? (
+          <div className="flex items-center text-gray-500">
+            <FiRefreshCw className="animate-spin mr-2" /> Loading…
+          </div>
+        ) : hasDomain ? (
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white rounded-lg border border-gray-200">
+              <thead>
+                <tr className="bg-gray-50 text-gray-600 text-xs uppercase">
+                  <th className="px-6 py-3 text-left">Domain</th>
+                  <th className="px-6 py-3 text-left">Status</th>
+                  <th className="px-6 py-3 text-left">SSL</th>
+                  <th className="px-6 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {domains.map((d) => {
+                  const domainId = d._id || d.domainId; // support either field name
+                  const status = d.status || "pending_verification";
+                  const sslStatus = d.sslStatus || "unknown";
+                  return (
+                    <tr key={domainId}>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-gray-900">
+                            {d.customDomain}
+                          </span>
+                          {d.customDomain && (
                             <button
                               onClick={() => openDomainLink(d.customDomain)}
-                              className="ml-2 text-gray-400 hover:text-blue-500"
-                              title="Visit domain"
+                              className="text-gray-400 hover:text-blue-500"
+                              title="Open domain"
                             >
-                              <FiExternalLink size={14} />
+                              <FiExternalLink className="w-4 h-4" />
                             </button>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            {getStatusIcon(d.status)}
-                            <span className="ml-2 text-sm text-gray-500 capitalize">
-                              {d.status}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            {getStatusIcon(d.sslStatus)}
-                            <span className="ml-2 text-sm text-gray-500 capitalize">
-                              {d.sslStatus}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <div className="flex justify-end space-x-2">
-                            {d.status == "pending_verification" && (
-                              <button
-                                onClick={() => approveCustomDomain(d._id)}
-                                disabled={loading.verify === d._id}
-                                className="text-blue-600 hover:text-blue-900 flex items-center"
-                              >
-                                {loading.verify === d._id ? (
-                                  <FiRefreshCw className="animate-spin mr-1" />
-                                ) : (
-                                  <FiCheckCircle className="mr-1" />
-                                )}
-                                Verify
-                              </button>
-                            )}
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <StatusPill status={status} />
+                      </td>
+                      <td className="px-6 py-4">
+                        <StatusPill status={sslStatus} />
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex justify-end gap-4">
+                          {status === "pending_verification" && (
                             <button
-                              onClick={() => deleteDomain(d._id)}
-                              disabled={loading.delete === d._id}
-                              className="text-red-600 hover:text-red-900 flex items-center"
+                              onClick={() => approveCustomDomain(domainId)}
+                              disabled={loading.approve === domainId}
+                              className="text-blue-600 hover:underline flex items-center gap-1 disabled:opacity-60"
                             >
-                              {loading.delete === d._id ? (
-                                <FiRefreshCw className="animate-spin mr-1" />
+                              {loading.approve === domainId ? (
+                                <>
+                                  <FiRefreshCw className="animate-spin" /> Verifying…
+                                </>
                               ) : (
-                                <FiTrash2 className="mr-1" />
+                                <>
+                                  <FiCheckCircle /> Verify
+                                </>
                               )}
-                              Remove
                             </button>
-                          </div>
-                        </td>
-                      </tr>
-                    </>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 text-center">
-              <svg
-                className="mx-auto h-12 w-12 text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"
-                />
-              </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">
-                No domains added
-              </h3>
-              <p className="mt-1 text-sm text-gray-500">
-                Add your first domain to get started.
-              </p>
-            </div>
-          )}
-        </div>
+                          )}
+
+                          <button
+                            onClick={() => deleteDomain(domainId)}
+                            disabled={loading.delete === domainId}
+                            className="text-red-600 hover:underline flex items-center gap-1 disabled:opacity-60"
+                          >
+                            {loading.delete === domainId ? (
+                              <>
+                                <FiRefreshCw className="animate-spin" /> Removing…
+                              </>
+                            ) : (
+                              <>
+                                <FiTrash2 /> Remove
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 text-center">
+            <svg
+              className="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"
+              />
+            </svg>
+            <h4 className="mt-2 text-sm font-medium text-gray-900">No domains added</h4>
+            <p className="mt-1 text-sm text-gray-500">
+              Add your first domain to get started.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
 }
+
 
 // import React, { useState, useEffect, useContext } from "react";
 // import axios from "axios";

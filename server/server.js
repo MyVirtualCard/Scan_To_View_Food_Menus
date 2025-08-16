@@ -177,15 +177,15 @@ const allowedOrigins = new Set([
 const allowedCustomDomains = new Set();
 
 // Load domains at startup
-(async () => {
-  try {
-    const shops = await ShopModel.find({ customDomain: { $ne: null } });
-    shops.forEach((shop) => allowedCustomDomains.add(shop.customDomain.toLowerCase()));
-    console.log("✅ Loaded allowed custom domains:", [...allowedCustomDomains]);
-  } catch (err) {
-    console.error("Error loading custom domains:", err);
-  }
-})();
+// (async () => {
+//   try {
+//     const shops = await ShopModel.find({ customDomain: { $ne: null } });
+//     shops.forEach((shop) => allowedCustomDomains.add(shop.customDomain.toLowerCase()));
+//     console.log("✅ Loaded allowed custom domains:", [...allowedCustomDomains]);
+//   } catch (err) {
+//     console.error("Error loading custom domains:", err);
+//   }
+// })();
 
 // ======== Middlewares ========
 app.use(express.json());
@@ -224,28 +224,28 @@ function serveShopFrontend(res) {
 }
 
 // ======== Domain Mapping ========
-app.use(async (req, res, next) => {
-  try {
-    const host = req.hostname.toLowerCase();
+// app.use(async (req, res, next) => {
+//   try {
+//     const host = req.hostname.toLowerCase();
 
-    // Main site or subdomain
-    if (host === "onlineshop4u.in" || /\.onlineshop4u\.in$/.test(host)) {
-      return next();
-    }
+//     // Main site or subdomain
+//     if (host === "onlineshop4u.in" || /\.onlineshop4u\.in$/.test(host)) {
+//       return next();
+//     }
 
-    // Check if it's a custom domain
-    const shop = await ShopModel.findOne({ customDomain: host });
-    if (shop) {
-      req.shopUsername = shop.shopUsername;
-      return serveShopFrontend(res);
-    }
+//     // Check if it's a custom domain
+//     const shop = await ShopModel.findOne({ customDomain: host });
+//     if (shop) {
+//       req.shopUsername = shop.shopUsername;
+//       return serveShopFrontend(res);
+//     }
 
-    next();
-  } catch (err) {
-    console.error("Domain mapping error:", err);
-    next(err);
-  }
-});
+//     next();
+//   } catch (err) {
+//     console.error("Domain mapping error:", err);
+//     next(err);
+//   }
+// });
 
 // ======== API Routes ========
 app.use("/api/auth", UserRouter);

@@ -150,7 +150,7 @@ $primary_hover_color: #6d6d6d;
       }
     }
         .activeMenu {
-      background-color: $primary_back_color;
+      background-color: rgb(253, 251, 245)  !important;
       color: #fff;
       border: none;
       scale: 1.05;
