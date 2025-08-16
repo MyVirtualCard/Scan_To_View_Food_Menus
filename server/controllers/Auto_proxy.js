@@ -143,18 +143,16 @@ export async function setupCustomDomain(domain, targetUrl = "http://localhost:50
       const dnsRecords = await dns.resolve4(domain);
       if (!dnsRecords.includes(serverIp)) {
         console.warn(
-          `⚠️ DNS mismatch: ${domain} points to ${dnsRecords.join(
-            ", "
-          )}, expected ${serverIp}`
+          `⚠️ DNS mismatch: ${domain} points to ${dnsRecords.join(", ")}, expected ${serverIp}`
         );
       }
     } catch {
       console.warn(`⚠️ DNS not found for ${domain}, proceeding anyway`);
     }
 
-    // 3️⃣ Parse backend URL
+    // 3️⃣ Parse backend URL safely
     const urlObj = new URL(targetUrl);
-    const backendProtocol = urlObj.protocol;
+    const backendProtocol = urlObj.protocol || "http:";
     const backendHost = urlObj.host || "localhost:5001";
     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
 
