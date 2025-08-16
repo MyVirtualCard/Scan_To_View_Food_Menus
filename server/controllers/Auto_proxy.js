@@ -219,21 +219,19 @@ import dns from "dns/promises";
 //   }
 // }
 const VPS_IPV4 = "185.199.53.125"; // from your zone file
+
 // export async function setupCustomDomain(domain, targetPath, sslReady = false) {
 //   try {
-//     const backendHost = "onlineshop4u.in";
+//     const backendHost = "onlineshop4u.in"; // main backend
 //     const backendProtocol = "https";
 
 //     const configPath = `/etc/nginx/sites-available/${domain}`;
 //     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-//     // Ensure targetPath does not start with a slash
-//     if (targetPath.startsWith("/")) targetPath = targetPath.slice(1);
-
 //     let nginxConfig = "";
 
 //     if (sslReady) {
-//       // HTTPS ready → redirect HTTP → HTTPS + HTTPS block
+//       // HTTPS ready → redirect HTTP to HTTPS + HTTPS server block
 //       nginxConfig = `
 // server {
 //     listen 80;
@@ -242,34 +240,36 @@ const VPS_IPV4 = "185.199.53.125"; // from your zone file
 // }
 
 // server {
-//     listen 443 ssl;
+//     listen 443 ssl http2;
 //     server_name ${domain} www.${domain};
 
 //     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
 //     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
-// location / {
-//     proxy_pass https://onlineshop4u.in/${targetPath}/;
-//     proxy_http_version 1.1;
-//     proxy_set_header Host onlineshop4u.in;
-//     proxy_set_header X-Real-IP $remote_addr;
-//     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-//     proxy_set_header X-Forwarded-Proto $scheme;
-//     proxy_ssl_server_name on;
-// }
+//     # Reverse proxy all requests to backend /globalkart
+//     location / {
+//         proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+//         proxy_http_version 1.1;
+//         proxy_set_header Host ${backendHost};
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
+//         proxy_ssl_server_name on;
+//     }
 
-//  location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-//     proxy_pass https://onlineshop4u.in;
-//     proxy_http_version 1.1;
-//     proxy_set_header Host onlineshop4u.in;
-//     proxy_ssl_server_name on;
-//     proxy_redirect off;
-//     access_log off;
-//     expires 7d;
-//     add_header Cache-Control "public";
+//     # Serve static assets efficiently
+//     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+//         proxy_pass ${backendProtocol}://${backendHost};
+//         proxy_http_version 1.1;
+//         proxy_set_header Host ${backendHost};
+//         proxy_ssl_server_name on;
+//         proxy_redirect off;
+//         access_log off;
+//         expires 7d;
+//         add_header Cache-Control "public";
+//     }
 // }
-// }
-//       `;
+// `;
 //     } else {
 //       // SSL not ready → HTTP only
 //       nginxConfig = `
@@ -277,49 +277,42 @@ const VPS_IPV4 = "185.199.53.125"; // from your zone file
 //     listen 80;
 //     server_name ${domain} www.${domain};
 
-// location / {
-//     proxy_pass https://onlineshop4u.in/${targetPath}/;
-//     proxy_http_version 1.1;
-//     proxy_set_header Host onlineshop4u.in;
-//     proxy_set_header X-Real-IP $remote_addr;
-//     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-//     proxy_set_header X-Forwarded-Proto $scheme;
-//     proxy_ssl_server_name on;
-// }
-//  location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-//     proxy_pass https://onlineshop4u.in;
-//     proxy_http_version 1.1;
-//     proxy_set_header Host onlineshop4u.in;
-//     proxy_ssl_server_name on;
-//     proxy_redirect off;
-//     access_log off;
-//     expires 7d;
-//     add_header Cache-Control "public";
-// }
-// }
-//       `;
+//     location / {
+//         proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+//         proxy_http_version 1.1;
+//         proxy_set_header Host ${backendHost};
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
 //     }
 
-//     // Write temp config
+//     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+//         proxy_pass ${backendProtocol}://${backendHost};
+//         proxy_http_version 1.1;
+//         proxy_set_header Host ${backendHost};
+//         proxy_redirect off;
+//         access_log off;
+//         expires 7d;
+//         add_header Cache-Control "public";
+//     }
+// }
+// `;
+//     }
+
+//     // Write temporary config
 //     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
 
 //     // Move to sites-available
-//     try { execSync(`sudo mv /tmp/${domain}.conf ${configPath}`); } 
-//     catch(err) { throw new Error(`Failed to move Nginx config: ${err.message}`); }
+//     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
 
 //     // Enable site if not already
 //     if (!fs.existsSync(enabledPath)) {
-//       try { execSync(`sudo ln -s ${configPath} ${enabledPath}`); }
-//       catch(err) { throw new Error(`Failed to enable site: ${err.message}`); }
+//       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
 //     }
 
-//     // Only reload Nginx if syntax is ok
-//     try {
-//       execSync("sudo nginx -t");
-//       execSync("sudo systemctl reload nginx");
-//     } catch(err) {
-//       throw new Error(`Nginx test/reload failed: ${err.message}`);
-//     }
+//     // Test and reload Nginx
+//     execSync("sudo nginx -t");
+//     execSync("sudo systemctl reload nginx");
 
 //     console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS + redirect" : "HTTP-only"})`);
 //     return { success: true };
@@ -328,105 +321,89 @@ const VPS_IPV4 = "185.199.53.125"; // from your zone file
 //     return { success: false, message: err.message };
 //   }
 // }
-export async function setupCustomDomain(domain, targetPath, sslReady = false) {
+const NGINX_AVAILABLE = "/etc/nginx/sites-available";
+const NGINX_ENABLED = "/etc/nginx/sites-enabled";
+// utils/setupCustomDomain.js
+export function setupCustomDomain(domain, shopPath) {
   try {
-    const backendHost = "onlineshop4u.in"; // main backend
-    const backendProtocol = "https";
+    const configPath = `${NGINX_AVAILABLE}/${domain}`;
+    const enabledPath = `${NGINX_ENABLED}/${domain}`;
 
-    const configPath = `/etc/nginx/sites-available/${domain}`;
-    const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
-
-    let nginxConfig = "";
-
-    if (sslReady) {
-      // HTTPS ready → redirect HTTP to HTTPS + HTTPS server block
-      nginxConfig = `
+    // 1️⃣ Temporary Nginx config (without SSL) so Certbot can run
+    const tempConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
-    return 301 https://$host$request_uri;
-}
 
+    location / {
+        proxy_pass https://onlineshop4u.in/${shopPath}/;
+        proxy_http_version 1.1;
+        proxy_set_header Host onlineshop4u.in;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+`;
+
+    fs.writeFileSync(configPath, tempConfig, "utf-8");
+    if (!fs.existsSync(enabledPath)) {
+      fs.symlinkSync(configPath, enabledPath);
+    }
+
+    execSync("sudo nginx -t && sudo systemctl reload nginx", { stdio: "inherit" });
+    console.log(`🌐 Temporary HTTP config applied for ${domain}`);
+
+    // 2️⃣ Run Certbot to issue certificate
+    execSync(
+      `sudo certbot certonly --nginx --non-interactive --agree-tos -m admin@${domain} -d ${domain} -d www.${domain}`,
+      { stdio: "inherit" }
+    );
+    console.log(`🔐 SSL certificate issued for ${domain}`);
+
+    // 3️⃣ Replace config with full SSL reverse proxy
+    const finalConfig = `
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
     server_name ${domain} www.${domain};
 
     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
-    # Reverse proxy all requests to backend /globalkart
     location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+        proxy_pass https://onlineshop4u.in/${shopPath}/;
         proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
+        proxy_set_header Host onlineshop4u.in;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_ssl_server_name on;
     }
 
-    # Serve static assets efficiently
-    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost};
+    location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+        proxy_pass https://onlineshop4u.in;
         proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
+        proxy_set_header Host onlineshop4u.in;
         proxy_ssl_server_name on;
         proxy_redirect off;
-        access_log off;
-        expires 7d;
-        add_header Cache-Control "public";
     }
 }
-`;
-    } else {
-      // SSL not ready → HTTP only
-      nginxConfig = `
+
 server {
     listen 80;
     server_name ${domain} www.${domain};
-
-    location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost};
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_redirect off;
-        access_log off;
-        expires 7d;
-        add_header Cache-Control "public";
-    }
+    return 301 https://$host$request_uri;
 }
 `;
-    }
 
-    // Write temporary config
-    fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
+    fs.writeFileSync(configPath, finalConfig, "utf-8");
 
-    // Move to sites-available
-    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
-
-    // Enable site if not already
-    if (!fs.existsSync(enabledPath)) {
-      execSync(`sudo ln -s ${configPath} ${enabledPath}`);
-    }
-
-    // Test and reload Nginx
-    execSync("sudo nginx -t");
-    execSync("sudo systemctl reload nginx");
-
-    console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS + redirect" : "HTTP-only"})`);
-    return { success: true };
+    // 4️⃣ Reload Nginx with SSL
+    execSync("sudo nginx -t && sudo systemctl reload nginx", { stdio: "inherit" });
+    console.log(`✅ Custom domain ${domain} fully configured with SSL`);
   } catch (err) {
-    console.error(`❌ Failed to setup domain ${domain}:`, err.message);
-    return { success: false, message: err.message };
+    console.error(`❌ Failed to setup custom domain ${domain}:`, err.message);
+    throw err;
   }
 }
 

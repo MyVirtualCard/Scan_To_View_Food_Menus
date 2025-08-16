@@ -4,27 +4,35 @@ import path from "path";
 
 const ZONE_PATH = "/etc/bind/zones";
 const NAMED_CONF = "/etc/bind/named.conf.local";
-
 const VPS_IPV4 = "185.199.53.125";
-const VPS_IPV6 = "2a02:4780:12:2f38::1";
 
 export async function createDNSZone(domain) {
   try {
     const zoneFile = path.join(ZONE_PATH, `db.${domain}`);
-    let serial = new Date().toISOString().replace(/[-T:]/g, "").slice(0, 10) + "01";
 
-    // ✅ If zone exists, read current serial and increment
+    // 🔹 Serial number YYYYMMDDNN
+    let today = new Date().toISOString().slice(0, 10).replace(/-/g, ""); // YYYYMMDD
+    let serial = today + "01";
+
     if (fs.existsSync(zoneFile)) {
       const content = fs.readFileSync(zoneFile, "utf-8");
-      const match = content.match(/(\d{10})(\d{2}) ; Serial/);
+      const match = content.match(/(\d{8})(\d{2})\s*; Serial/);
+
       if (match) {
-        const newSerial = parseInt(match[1] + match[2], 10) + 1;
-        serial = newSerial.toString();
+        const fileDate = match[1];
+        let counter = parseInt(match[2], 10);
+
+        if (fileDate === today) {
+          counter++;
+        } else {
+          counter = 1;
+        }
+        serial = today + String(counter).padStart(2, "0");
       }
-      console.log(`⚠️ Zone file exists. Updating serial to ${serial}`);
+      console.log(`⚠️ Zone exists. Updating serial to ${serial}`);
     }
 
-    // Generate zone content
+    // 🔹 Zone content
     const zoneConfig = `$TTL 3600
 @   IN  SOA ns1.onlineshop4u.in. admin.onlineshop4u.in. (
         ${serial} ; Serial
@@ -34,27 +42,23 @@ export async function createDNSZone(domain) {
         86400     ; Negative Cache TTL
 )
 
-; Nameservers
+; Delegated Nameservers
 @   IN  NS  ns1.onlineshop4u.in.
 @   IN  NS  ns2.onlineshop4u.in.
 
-; A / AAAA records for nameservers
-${VPS_IPV4 ? `ns1 IN  A    ${VPS_IPV4}\nns2 IN  A    ${VPS_IPV4}` : ""}
-${VPS_IPV6 ? `ns1 IN  AAAA ${VPS_IPV6}\nns2 IN  AAAA ${VPS_IPV6}` : ""}
-
-; A / AAAA records for domain
-${VPS_IPV4 ? `@    IN  A    ${VPS_IPV4}\nwww  IN  A    ${VPS_IPV4}` : ""}
-${VPS_IPV6 ? `@    IN  AAAA ${VPS_IPV6}\nwww  IN  AAAA ${VPS_IPV6}` : ""}
+; A records
+@    IN  A    ${VPS_IPV4}
+www  IN  A    ${VPS_IPV4}
 `;
 
-    // Write or overwrite zone file
+    // 🔹 Write zone file
     fs.writeFileSync(zoneFile, zoneConfig, "utf-8");
     console.log(`✅ Zone file created/updated for ${domain}`);
 
-    // Update named.conf.local: remove old entry first
+    // 🔹 Update named.conf.local
     let conf = fs.readFileSync(NAMED_CONF, "utf-8");
     const zoneRegex = new RegExp(`zone "${domain}" {[^}]*};\\s*`, "g");
-    conf = conf.replace(zoneRegex, ""); // Remove old entry if exists
+    conf = conf.replace(zoneRegex, ""); // remove old entry
 
     const confEntry = `zone "${domain}" {
     type master;
@@ -64,9 +68,9 @@ ${VPS_IPV6 ? `@    IN  AAAA ${VPS_IPV6}\nwww  IN  AAAA ${VPS_IPV6}` : ""}
     fs.writeFileSync(NAMED_CONF, conf + confEntry, "utf-8");
     console.log(`✅ named.conf.local updated for ${domain}`);
 
-    // Reload BIND
-    execSync("sudo rndc reload");
-    console.log(`✅ Zone for ${domain} loaded & BIND reloaded.`);
+    // 🔹 Reload only this zone
+    execSync(`sudo rndc reload ${domain}`);
+    console.log(`✅ Zone for ${domain} reloaded.`);
 
     return "created/updated";
   } catch (err) {
@@ -74,7 +78,6 @@ ${VPS_IPV6 ? `@    IN  AAAA ${VPS_IPV6}\nwww  IN  AAAA ${VPS_IPV6}` : ""}
     throw err;
   }
 }
-
 
 
 
