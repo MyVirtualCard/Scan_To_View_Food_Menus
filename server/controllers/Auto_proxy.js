@@ -7,6 +7,141 @@ import path from "path";
 import {publicIp} from 'public-ip';
 
 
+// export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
+//   try {
+//     // 1️⃣ Get VPS public IP
+//     const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
+
+//     // 2️⃣ Check DNS (warn only if mismatch)
+//     try {
+//       const dnsRecords = await dns.resolve4(domain);
+//       if (!dnsRecords.includes(serverIp)) {
+//         console.warn(
+//           `⚠️ DNS mismatch: ${domain} points to ${dnsRecords.join(", ")}, expected ${serverIp}`
+//         );
+//       }
+//     } catch {
+//       console.warn(`⚠️ DNS not found for ${domain}, proceeding anyway`);
+//     }
+
+//     // 3️⃣ Parse backend URL safely
+//     const urlObj = new URL(targetUrl);
+//     const backendProtocol = urlObj.protocol || "http:";
+//     const backendHost = urlObj.host || "localhost:5001";
+//     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
+
+//     // 4️⃣ Nginx config paths
+//     const configPath = `/etc/nginx/sites-available/${domain}`;
+//     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
+
+//     // 5️⃣ Generate Nginx config
+// //     const nginxConfig = `
+// // server {
+// //     listen 80;
+// //     server_name ${domain} www.${domain};
+// //     return 301 https://$host$request_uri;
+// // }
+
+// // server {
+// //     listen 443 ssl http2;
+// //     server_name ${domain} www.${domain};
+
+// //     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
+// //     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+// //     ssl_protocols TLSv1.2 TLSv1.3;
+// //     ssl_ciphers HIGH:!aNULL:!MD5;
+
+// //     location / {
+// //         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+// //         proxy_http_version 1.1;
+// //         proxy_set_header Upgrade $http_upgrade;
+// //         proxy_set_header Connection "upgrade";
+// //         proxy_set_header Host $host;
+// //         proxy_set_header X-Real-IP $remote_addr;
+// //         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+// //         proxy_set_header X-Forwarded-Proto $scheme;
+// //         proxy_cache_bypass $http_upgrade;
+// //         proxy_ssl_server_name on;
+// //     }
+// // }
+// // `;
+// const nginxConfig = `
+// server {
+//     listen 80;
+//     server_name ${domain} www.${domain};
+//     return 301 https://$host$request_uri;
+// }
+
+// server {
+//     listen 443 ssl http2;
+//     server_name ${domain} www.${domain};
+
+//     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
+//     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+//     ssl_protocols TLSv1.2 TLSv1.3;
+//     ssl_ciphers HIGH:!aNULL:!MD5;
+
+//     # Proxy to backend
+//     location / {
+//         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+//         proxy_http_version 1.1;
+//         proxy_set_header Host ${backendHost};
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
+//         proxy_set_header Upgrade $http_upgrade;
+//         proxy_set_header Connection "upgrade";
+//         proxy_cache_bypass $http_upgrade;
+//         proxy_ssl_server_name on;
+//     }
+
+//     # Static files
+//     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+//         proxy_pass ${backendProtocol}//${backendHost};
+//         proxy_http_version 1.1;
+//         proxy_set_header Host ${backendHost};
+//         proxy_ssl_server_name on;
+//         proxy_redirect off;
+//         access_log off;
+//         expires 7d;
+//         add_header Cache-Control "public";
+//     }
+// }
+// `;
+//     // 6️⃣ Write Nginx config safely
+//     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
+//     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+//     if (!fs.existsSync(enabledPath)) {
+//       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
+//     }
+
+//     // 7️⃣ Test and reload Nginx
+//     execSync("sudo nginx -t");
+//     execSync("sudo systemctl reload nginx");
+
+//     // 8️⃣ Run Certbot for SSL
+//     try {
+//       execSync(
+//         `sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
+//       );
+//     } catch (certErr) {
+//       console.warn(`⚠️ Certbot may have failed: ${certErr.message}`);
+//     }
+
+//     console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
+//     return { success: true, message: "Domain setup complete" };
+//   } catch (err) {
+//     console.error(`❌ Failed to set up ${domain}:`, err.message);
+
+//     // 9️⃣ Update DB as failed
+//     await CustomDomainModel.findOneAndUpdate(
+//       { customDomain: domain },
+//       { status: "error", sslStatus: "failed", lastError: err.message }
+//     );
+
+//     return { success: false, message: err.message };
+//   }
+// }
 export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
   try {
     // 1️⃣ Get VPS public IP
@@ -34,96 +169,37 @@ export async function setupCustomDomain(domain, targetUrl = "http://localhost:50
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // 5️⃣ Generate Nginx config
-//     const nginxConfig = `
-// server {
-//     listen 80;
-//     server_name ${domain} www.${domain};
-//     return 301 https://$host$request_uri;
-// }
-
-// server {
-//     listen 443 ssl http2;
-//     server_name ${domain} www.${domain};
-
-//     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
-//     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
-//     ssl_protocols TLSv1.2 TLSv1.3;
-//     ssl_ciphers HIGH:!aNULL:!MD5;
-
-//     location / {
-//         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
-//         proxy_http_version 1.1;
-//         proxy_set_header Upgrade $http_upgrade;
-//         proxy_set_header Connection "upgrade";
-//         proxy_set_header Host $host;
-//         proxy_set_header X-Real-IP $remote_addr;
-//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-//         proxy_set_header X-Forwarded-Proto $scheme;
-//         proxy_cache_bypass $http_upgrade;
-//         proxy_ssl_server_name on;
-//     }
-// }
-// `;
-const nginxConfig = `
+    // 5️⃣ Step 1: Write HTTP-only Nginx config
+    const nginxConfigHTTP = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
-    return 301 https://$host$request_uri;
-}
 
-server {
-    listen 443 ssl http2;
-    server_name ${domain} www.${domain};
-
-    ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-
-    # Proxy to backend
     location / {
         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
-        proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_cache_bypass $http_upgrade;
-        proxy_ssl_server_name on;
-    }
-
-    # Static files
-    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}//${backendHost};
-        proxy_http_version 1.1;
-        proxy_set_header Host ${backendHost};
-        proxy_ssl_server_name on;
-        proxy_redirect off;
-        access_log off;
-        expires 7d;
-        add_header Cache-Control "public";
     }
 }
 `;
-    // 6️⃣ Write Nginx config safely
-    fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
+    fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfigHTTP, "utf-8");
     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
     if (!fs.existsSync(enabledPath)) {
       execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
-    // 7️⃣ Test and reload Nginx
+    // Test & reload Nginx
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
 
-    // 8️⃣ Run Certbot for SSL
+    // 6️⃣ Step 2: Run Certbot (automatically converts to HTTPS)
     try {
       execSync(
         `sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
       );
+      console.log(`✅ SSL issued for ${domain}`);
     } catch (certErr) {
       console.warn(`⚠️ Certbot may have failed: ${certErr.message}`);
     }
@@ -133,7 +209,7 @@ server {
   } catch (err) {
     console.error(`❌ Failed to set up ${domain}:`, err.message);
 
-    // 9️⃣ Update DB as failed
+    // 7️⃣ Update DB as failed
     await CustomDomainModel.findOneAndUpdate(
       { customDomain: domain },
       { status: "error", sslStatus: "failed", lastError: err.message }
@@ -142,7 +218,6 @@ server {
     return { success: false, message: err.message };
   }
 }
-
 export function removeCustomDomain(domain) {
   try {
     const configPath = `/etc/nginx/sites-available/${domain}`;
