@@ -219,7 +219,7 @@ import dns from "dns/promises";
 //   }
 // }
 
-const VPS_IPV6 = "2a02:4780:12:2f38::1"; // from your zone file
+const VPS_IPV4 = "185.199.53.125"; // from your zone file
 
 // export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
 //   try {
@@ -229,11 +229,11 @@ const VPS_IPV6 = "2a02:4780:12:2f38::1"; // from your zone file
 //       const aRecords = await dns.resolve4(domain).catch(() => []);
 //       const aaaaRecords = await dns.resolve6(domain).catch(() => []);
 
-//       if ([...aRecords, ...aaaaRecords].includes(VPS_IPV6)) {
+//       if ([...aRecords, ...aaaaRecords].includes(VPS_IPV4)) {
 //         dnsOk = true;
-//         console.log(`✅ DNS points correctly to ${VPS_IPV6}`);
+//         console.log(`✅ DNS points correctly to ${VPS_IPV4}`);
 //       } else {
-//         console.warn(`⚠️ DNS mismatch: ${domain} points to ${[...aRecords, ...aaaaRecords].join(", ")}, expected ${VPS_IPV6}`);
+//         console.warn(`⚠️ DNS mismatch: ${domain} points to ${[...aRecords, ...aaaaRecords].join(", ")}, expected ${VPS_IPV4}`);
 //       }
 //     } catch {
 //       console.warn(`⚠️ DNS not found for ${domain}, proceeding with HTTP only`);
@@ -334,10 +334,11 @@ export async function setupCustomDomain(domain, targetUrl, sslReady = false) {
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
+    // Generate Nginx config dynamically
     let nginxConfig = "";
 
     if (sslReady) {
-      // HTTPS config (only applied if SSL certificate exists)
+      // HTTPS config
       nginxConfig = `
 server {
     listen 443 ssl;
@@ -356,21 +357,21 @@ server {
         proxy_ssl_server_name on;
     }
 
-    # Static files
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
         proxy_pass ${backendProtocol}//${backendHost};
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_ssl_server_name on;
         proxy_redirect off;
+        access_log off;
+        expires 7d;
+        add_header Cache-Control "public";
     }
 }
 `;
     } else {
-      // HTTP fallback (keep site live until SSL is ready)
-      // Only overwrite existing config if none exists
-      if (!fs.existsSync(configPath)) {
-        nginxConfig = `
+      // HTTP fallback if SSL not ready
+      nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
@@ -384,7 +385,6 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Static files
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
         proxy_pass ${backendProtocol}//${backendHost};
         proxy_http_version 1.1;
@@ -393,27 +393,24 @@ server {
     }
 }
 `;
-      } else {
-        console.log(`⚠️ Existing config for ${domain} kept. HTTP fallback preserved until SSL is ready.`);
-      }
     }
 
-    // Write config if new content generated
-    if (nginxConfig) {
-      fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
-      execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+    // Write temporary config
+    fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
 
-      if (!fs.existsSync(enabledPath)) {
-        execSync(`sudo ln -s ${configPath} ${enabledPath}`);
-      }
+    // Move to sites-available
+    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
 
-      // Test and reload Nginx safely
-      execSync("sudo nginx -t");
-      execSync("sudo systemctl reload nginx");
-
-      console.log(`✅ Nginx config created for ${domain} (${sslReady ? "HTTPS" : "HTTP-only"})`);
+    // Enable site if not already
+    if (!fs.existsSync(enabledPath)) {
+      execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
+    // Test and reload Nginx
+    execSync("sudo nginx -t");
+    execSync("sudo systemctl reload nginx");
+
+    console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS" : "HTTP-only"})`);
     return { success: true };
   } catch (err) {
     console.error(`❌ Failed to setup domain ${domain}:`, err.message);
