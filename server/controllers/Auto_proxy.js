@@ -55,6 +55,7 @@
 
 import { execSync } from "child_process";
 import fs from "fs";
+import CustomDomainModel from "../models/CustomDomain.model.js";
 import path from "path";
 
 // export async function setupCustomDomain(
