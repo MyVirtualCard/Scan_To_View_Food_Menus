@@ -243,7 +243,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
     location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+        proxy_pass ${targetPath};
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -272,7 +272,7 @@ server {
     server_name ${domain} www.${domain};
 
     location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+        proxy_pass ${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
