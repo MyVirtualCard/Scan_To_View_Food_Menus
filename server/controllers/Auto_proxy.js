@@ -162,7 +162,37 @@ export async function setupCustomDomain(domain, targetUrl = "http://localhost:50
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
     // 5️⃣ Generate Nginx config
-    const nginxConfig = `
+//     const nginxConfig = `
+// server {
+//     listen 80;
+//     server_name ${domain} www.${domain};
+//     return 301 https://$host$request_uri;
+// }
+
+// server {
+//     listen 443 ssl http2;
+//     server_name ${domain} www.${domain};
+
+//     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
+//     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+//     ssl_protocols TLSv1.2 TLSv1.3;
+//     ssl_ciphers HIGH:!aNULL:!MD5;
+
+//     location / {
+//         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+//         proxy_http_version 1.1;
+//         proxy_set_header Upgrade $http_upgrade;
+//         proxy_set_header Connection "upgrade";
+//         proxy_set_header Host $host;
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
+//         proxy_cache_bypass $http_upgrade;
+//         proxy_ssl_server_name on;
+//     }
+// }
+// `;
+const nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
@@ -178,21 +208,33 @@ server {
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
 
+    # Proxy to backend
     location / {
         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
+        proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
         proxy_cache_bypass $http_upgrade;
         proxy_ssl_server_name on;
     }
+
+    # Static files
+    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+        proxy_pass ${backendProtocol}//${backendHost};
+        proxy_http_version 1.1;
+        proxy_set_header Host ${backendHost};
+        proxy_ssl_server_name on;
+        proxy_redirect off;
+        access_log off;
+        expires 7d;
+        add_header Cache-Control "public";
+    }
 }
 `;
-
     // 6️⃣ Write Nginx config safely
     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
     execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
