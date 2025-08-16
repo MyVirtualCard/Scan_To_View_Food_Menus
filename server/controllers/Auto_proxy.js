@@ -1,12 +1,4 @@
 
-//New configuration
-import { execSync } from "child_process";
-import fs from "fs";
-import CustomDomainModel from "../models/CustomDomain.model.js";
-import path from "path";
-import {publicIp} from 'public-ip';
-import dns from "dns/promises";
-
 // export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
 //   try {
 //     // 1️⃣ Get VPS public IP
@@ -324,54 +316,26 @@ const VPS_IPV4 = "185.199.53.125"; // from your zone file
 const NGINX_AVAILABLE = "/etc/nginx/sites-available";
 const NGINX_ENABLED = "/etc/nginx/sites-enabled";
 // utils/setupCustomDomain.js
-export function setupCustomDomain(domain, shopPath) {
+import fs from "fs";
+import { execSync } from "child_process";
+
+export async function setupCustomDomain(domain, shopUsername, sslReady) {
   try {
-    const configPath = `${NGINX_AVAILABLE}/${domain}`;
-    const enabledPath = `${NGINX_ENABLED}/${domain}`;
+    const configPath = `/etc/nginx/sites-available/${domain}`;
+    const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // 1️⃣ Temporary Nginx config (without SSL) so Certbot can run
-    const tempConfig = `
-server {
-    listen 80;
-    server_name ${domain} www.${domain};
-
-    location / {
-        proxy_pass https://onlineshop4u.in/${shopPath}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host onlineshop4u.in;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-`;
-
-    fs.writeFileSync(configPath, tempConfig, "utf-8");
-    if (!fs.existsSync(enabledPath)) {
-      fs.symlinkSync(configPath, enabledPath);
-    }
-
-    execSync("sudo nginx -t && sudo systemctl reload nginx", { stdio: "inherit" });
-    console.log(`🌐 Temporary HTTP config applied for ${domain}`);
-
-    // 2️⃣ Run Certbot to issue certificate
-    execSync(
-      `sudo certbot certonly --nginx --non-interactive --agree-tos -m admin@${domain} -d ${domain} -d www.${domain}`,
-      { stdio: "inherit" }
-    );
-    console.log(`🔐 SSL certificate issued for ${domain}`);
-
-    // 3️⃣ Replace config with full SSL reverse proxy
-    const finalConfig = `
+    const nginxConfig = `
 server {
     listen 443 ssl;
     server_name ${domain} www.${domain};
 
+    ${sslReady ? `
     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+    ` : ""}
 
     location / {
-        proxy_pass https://onlineshop4u.in/${shopPath}/;
+        proxy_pass https://onlineshop4u.in/${shopUsername}/;
         proxy_http_version 1.1;
         proxy_set_header Host onlineshop4u.in;
         proxy_set_header X-Real-IP $remote_addr;
@@ -380,7 +344,7 @@ server {
         proxy_ssl_server_name on;
     }
 
-    location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
         proxy_pass https://onlineshop4u.in;
         proxy_http_version 1.1;
         proxy_set_header Host onlineshop4u.in;
@@ -388,24 +352,23 @@ server {
         proxy_redirect off;
     }
 }
-
-server {
-    listen 80;
-    server_name ${domain} www.${domain};
-    return 301 https://$host$request_uri;
-}
 `;
 
-    fs.writeFileSync(configPath, finalConfig, "utf-8");
+    fs.writeFileSync(configPath, nginxConfig, "utf-8");
 
-    // 4️⃣ Reload Nginx with SSL
-    execSync("sudo nginx -t && sudo systemctl reload nginx", { stdio: "inherit" });
-    console.log(`✅ Custom domain ${domain} fully configured with SSL`);
+    if (!fs.existsSync(enabledPath)) {
+      fs.symlinkSync(configPath, enabledPath);
+    }
+
+    execSync("sudo nginx -t");
+
+    return { success: true, message: `✅ Nginx config set for ${domain}` };
   } catch (err) {
-    console.error(`❌ Failed to setup custom domain ${domain}:`, err.message);
-    throw err;
+    console.error(`❌ Nginx setup failed for ${domain}:`, err.message);
+    return { success: false, message: err.message };
   }
 }
+
 
 export function removeCustomDomain(domain) {
   try {

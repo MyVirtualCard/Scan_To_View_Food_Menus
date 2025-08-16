@@ -438,9 +438,9 @@ export const approveCustomDomain = async (req, res) => {
           sslReady
         );
 
-        if (setupResult.success) {
-          execSync("sudo systemctl reload nginx");
-        }
+  if (setupResult && setupResult.success) {
+  execSync("sudo systemctl reload nginx");
+}
 
         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
         domainRecord.status = setupResult.success ? "active" : "error";
