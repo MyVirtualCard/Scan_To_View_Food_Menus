@@ -187,7 +187,7 @@ const openDeleteModal = (domainId) => {
 const handleDelete = async () => {
   setLoadingDelete(true);
   try {
-    await axios.delete(`${backendUrl}/api/custom-domain/${selectedDomainId}`, {
+    await axios.delete(`${backendUrl}/api/custom-domain/delete/${selectedDomainId}`, {
       withCredentials: true,
     });
     toast.success("Domain removed successfully!");
@@ -207,7 +207,7 @@ const handleDelete = async () => {
   return (
     <div className="max-w-[100%] mx-auto p-0">
           <Transition appear show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={closeModal}>
+        <Dialog as="div" className="relative z-100" onClose={closeModal}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -217,10 +217,10 @@ const handleDelete = async () => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-black bg-opacity-25" />
+            <div className="fixed top-0 left-0 inset-0 bg-black bg-opacity-25" />
           </Transition.Child>
 
-          <div className="fixed top-0 left-0 inset-0 overflow-y-auto z-50">
+          <div className="fixed  inset-0 overflow-y-auto">
             <div className="flex min-h-full items-center justify-center p-4 text-center">
               <Transition.Child
                 as={Fragment}
