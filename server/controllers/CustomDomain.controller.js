@@ -452,7 +452,11 @@ export const approveCustomDomain = async (req, res) => {
     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
     const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl, sslReady);
 
-    domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "not_ready";
+    domainRecord.sslStatus = sslReady
+  ? setupResult.success
+    ? "active"   // SSL ready and Nginx configured
+    : "failed"   // SSL generation succeeded but Nginx setup failed
+  : "pending";   // SSL still in progress / not ready yet
     domainRecord.status = setupResult.success ? "active" : "error";
     domainRecord.lastError = setupResult.success ? null : setupResult.message;
     await domainRecord.save();
