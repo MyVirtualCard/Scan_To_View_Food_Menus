@@ -17,23 +17,22 @@ const VPS_IPV6 = "2a02:4780:12:2f38::1";
 export async function createDNSZone(domain) {
   try {
     const zoneFile = path.join(ZONE_PATH, `db.${domain}`);
-    let serial = new Date().toISOString().replace(/[-T:]/g, "").slice(0, 10) + "01";
+    let serial = new Date().toISOString().replace(/[-T:]/g, "").slice(0, 8) + "01";
 
-    // ✅ If zone exists, parse serial and update
-    if (fs.existsSync(zoneFile)) {
-      let content = fs.readFileSync(zoneFile, "utf-8");
+    let existingZone = fs.existsSync(zoneFile) ? fs.readFileSync(zoneFile, "utf-8") : "";
 
-      // Try to extract existing serial
-      const match = content.match(/(\d{10})(\d{2}) ; Serial/);
+    if (existingZone) {
+      // Increment serial if exists
+      const match = existingZone.match(/(\d{10})(\d{2}) ; Serial/);
       if (match) {
         const newSerial = parseInt(match[1] + match[2], 10) + 1;
         serial = newSerial.toString();
       }
-      console.log(`⚠️ Zone file exists. Updating serial to ${serial}`);
+      console.log(`⚠️ Zone file exists. Replacing with new serial: ${serial}`);
     }
 
-    // Generate updated zone content
-    const zoneConfig = `$TTL 3600
+    // Build zone file content
+    const zoneContent = `$TTL 3600
 @   IN  SOA ns1.onlineshop4u.in. admin.onlineshop4u.in. (
         ${serial} ; Serial
         3600      ; Refresh
@@ -47,46 +46,41 @@ export async function createDNSZone(domain) {
 @   IN  NS  ns2.onlineshop4u.in.
 
 ; A / AAAA records for nameservers
-ns1 IN  A    ${VPS_IPV4}
-ns2 IN  A    ${VPS_IPV4}
-ns1 IN  AAAA ${VPS_IPV6}
-ns2 IN  AAAA ${VPS_IPV6}
+${VPS_IPV4 ? `ns1 IN  A    ${VPS_IPV4}\nns2 IN  A    ${VPS_IPV4}` : ""}
+${VPS_IPV6 ? `ns1 IN  AAAA ${VPS_IPV6}\nns2 IN  AAAA ${VPS_IPV6}` : ""}
 
 ; A / AAAA records for domain
-@    IN  A    ${VPS_IPV4}
-www  IN  A    ${VPS_IPV4}
-@    IN  AAAA ${VPS_IPV6}
-www  IN  AAAA ${VPS_IPV6}
+${VPS_IPV4 ? `@    IN  A    ${VPS_IPV4}\nwww  IN  A    ${VPS_IPV4}` : ""}
+${VPS_IPV6 ? `@    IN  AAAA ${VPS_IPV6}\nwww  IN  AAAA ${VPS_IPV6}` : ""}
 `;
 
-    // ✅ Write (overwrite) zone file
-    fs.writeFileSync(zoneFile, zoneConfig, "utf-8");
-    console.log(`✅ Zone file created/updated at ${zoneFile}`);
+    // Write or replace zone file
+    fs.writeFileSync(zoneFile, zoneContent, "utf-8");
+    console.log(`✅ Zone file written for ${domain}`);
 
-    // Update named.conf.local entry if missing
+    // Update named.conf.local
     const confEntry = `zone "${domain}" {\n\ttype master;\n\tfile "${zoneFile}";\n};\n`;
-    let conf = fs.readFileSync(NAMED_CONF, "utf-8");
-
-    if (!conf.includes(`zone "${domain}"`)) {
-      fs.appendFileSync(NAMED_CONF, confEntry);
-      console.log(`✅ Added zone entry for ${domain} to named.conf.local`);
-    } else {
-      // If entry exists, optionally replace it (overwrite)
-      conf = conf.replace(
-        new RegExp(`zone "${domain}" {[^}]*};`, "s"),
+    let namedConf = fs.readFileSync(NAMED_CONF, "utf-8");
+    if (namedConf.includes(`zone "${domain}"`)) {
+      // Replace existing entry
+      namedConf = namedConf.replace(
+        new RegExp(`zone "${domain}" {[^}]+};`, "g"),
         confEntry.trim()
       );
-      fs.writeFileSync(NAMED_CONF, conf, "utf-8");
-      console.log(`⚠️ Updated existing zone entry for ${domain} in named.conf.local`);
+      fs.writeFileSync(NAMED_CONF, namedConf, "utf-8");
+      console.log(`⚠️ Updated zone entry in named.conf.local for ${domain}`);
+    } else {
+      fs.appendFileSync(NAMED_CONF, confEntry);
+      console.log(`✅ Added new zone entry to named.conf.local for ${domain}`);
     }
 
     // Reload BIND
     execSync("sudo rndc reload");
-    console.log(`✅ Zone for ${domain} created/updated & BIND reloaded.`);
+    console.log(`✅ BIND reloaded successfully for ${domain}`);
+    return { success: true, message: "Zone created/updated successfully" };
 
-    return "created";
   } catch (err) {
-    console.error(`❌ Error creating zone for ${domain}:`, err.message);
-    throw err;
+    console.error(`❌ Error creating/updating zone for ${domain}:`, err.message);
+    return { success: false, message: err.message };
   }
 }

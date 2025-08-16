@@ -374,16 +374,14 @@ export const approveCustomDomain = async (req, res) => {
 
     // 1️⃣ Create or update DNS zone
     await createDNSZone(domainRecord.customDomain);
-    const targetPath = shop.shopUsername;
+    const targetPath = shop.shopUsername; // e.g., "globalkart"
 
     if (!domainRecord.sslRetry) domainRecord.sslRetry = {};
 
     const checkDnsAndRetry = async (retryCount = 0) => {
       try {
         const addresses = await dns.lookup(domainRecord.customDomain, { all: true });
-        const dnsOk = addresses.some(
-          a => a.address === VPS_IPV4 || a.address === VPS_IPV6
-        );
+        const dnsOk = addresses.some(a => a.address === VPS_IPV4 || a.address === VPS_IPV6);
 
         domainRecord.sslRetry = {
           inProgress: !dnsOk,
@@ -421,7 +419,7 @@ export const approveCustomDomain = async (req, res) => {
           console.warn(`⚠️ SSL generation failed: ${err.message}`);
         }
 
-        // 3️⃣ Setup Nginx for HTTP + HTTPS
+        // 3️⃣ Setup Nginx with reverse proxy to backend path
         const setupResult = await setupCustomDomain(domainRecord.customDomain, targetPath, sslReady);
 
         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
@@ -439,7 +437,7 @@ export const approveCustomDomain = async (req, res) => {
           template.customDomain = domainRecord.customDomain;
           await template.save();
 
-          console.log(`✅ Domain ${domainRecord.customDomain} active (HTTP + HTTPS)`);
+          console.log(`✅ Domain ${domainRecord.customDomain} active with SSL and reverse proxy`);
         } else if (retryCount < MAX_RETRIES) {
           console.log(`⚠️ SSL not ready. Retrying...`);
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
@@ -450,11 +448,11 @@ export const approveCustomDomain = async (req, res) => {
       }
     };
 
-    // Start async DNS + SSL loop
+    // Start async DNS + SSL + Nginx loop
     checkDnsAndRetry();
 
     return res.json({
-      message: "⚠️ Domain approved. DNS/SSL setup is running in background (HTTP + HTTPS supported).",
+      message: "⚠️ Domain approved. DNS/SSL/reverse proxy setup is running in background.",
       data: domainRecord,
     });
 

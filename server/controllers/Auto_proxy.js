@@ -330,8 +330,8 @@ const VPS_IPV4 = "185.199.53.125"; // from your zone file
 // }
 export async function setupCustomDomain(domain, targetPath, sslReady = false) {
   try {
-    const backendHost = "onlineshop4u.in"; 
-    const backendProtocol = "https"; // your main backend
+    const backendHost = "onlineshop4u.in"; // main backend
+    const backendProtocol = "https";
 
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
@@ -339,45 +339,38 @@ export async function setupCustomDomain(domain, targetPath, sslReady = false) {
     let nginxConfig = "";
 
     if (sslReady) {
-      // Both HTTP + HTTPS without forced redirect
+      // HTTPS ready → redirect HTTP to HTTPS + HTTPS server block
       nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
-
-    location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_ssl_server_name on;
-    }
+    return 301 https://$host$request_uri;
 }
 
 server {
-    listen 443 ssl;
+    listen 443 ssl http2;
     server_name ${domain} www.${domain};
 
     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
+    # Reverse proxy all requests to your backend path
     location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+        rewrite ^/(.*)$ /${targetPath}/$1 break;
+        proxy_pass https://${backendHost};
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
+        proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_ssl_server_name on;
     }
 
+    # Serve static assets efficiently
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost};
+        proxy_pass https://${backendHost};
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_ssl_server_name on;
+        proxy_set_header Host ${backendHost};
         proxy_redirect off;
         access_log off;
         expires 7d;
@@ -386,47 +379,55 @@ server {
 }
 `;
     } else {
-      // HTTP only
+      // HTTP only → reverse proxy
       nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
 
     location / {
-        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
+        rewrite ^/(.*)$ /${targetPath}/$1 break;
+        proxy_pass https://${backendHost};
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
+        proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost};
+        proxy_pass https://${backendHost};
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
+        proxy_set_header Host ${backendHost};
         proxy_redirect off;
     }
 }
 `;
     }
 
-    // Write and enable config
+    // Write temporary config
     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
-    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
-    if (!fs.existsSync(enabledPath)) execSync(`sudo ln -s ${configPath} ${enabledPath}`);
 
-    // Test + reload Nginx
+    // Move to sites-available
+    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+
+    // Enable site if not already
+    if (!fs.existsSync(enabledPath)) {
+      execSync(`sudo ln -s ${configPath} ${enabledPath}`);
+    }
+
+    // Test and reload Nginx
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
 
-    console.log(`✅ Nginx configured for ${domain} (HTTP + HTTPS: ${sslReady})`);
+    console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS + redirect" : "HTTP-only"})`);
     return { success: true };
   } catch (err) {
     console.error(`❌ Failed to setup domain ${domain}:`, err.message);
     return { success: false, message: err.message };
   }
 }
+
 
 export function removeCustomDomain(domain) {
   try {
