@@ -4,8 +4,8 @@ import ShopModel from "../models/Shop.model.js";
 import Template_Model from "../models/Template.model.js";
 import cron from "node-cron";
 import { setupCustomDomain,removeCustomDomain} from "./Auto_proxy.js";
-import {publicIp} from "public-ip";
 import { createDNSZone } from "./createDNSZone.js";
+import * as publicIp from 'public-ip';
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // export const addCustomDomain = async (req, res) => {
 //   try {
@@ -493,37 +493,23 @@ export const getCustomDomainByShop = async (req, res) => {
 //   }
 // };
 
-
 export const approveCustomDomain = async (req, res) => {
   try {
     const { domainId } = req.params;
 
     const domainRecord = await CustomDomainModel.findById(domainId);
-    if (!domainRecord) {
+    if (!domainRecord)
       return res.status(404).json({ message: "❌ Custom domain not found" });
-    }
-
-    if (domainRecord.status === "active") {
-      return res.status(400).json({ message: "⚠️ Domain already active" });
-    }
 
     const shop = await ShopModel.findById(domainRecord.shopId);
-    if (!shop) {
-      return res.status(404).json({ message: "❌ Shop not found" });
-    }
+    if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
 
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
-    if (!template) {
-      return res.status(404).json({ message: "❌ Template not found" });
-    }
+    if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
-    // ✅ VPS IP
-    const serverIp = await publicIp.v4();
+    const serverIp = await publicIp.v4(); // ✅ now works correctly
 
-    // ✅ Create DNS Zone (auto)
     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
-
-    // ✅ Setup Nginx + SSL
     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
     const success = await setupCustomDomain(domainRecord.customDomain, targetUrl);
 
@@ -555,6 +541,8 @@ export const approveCustomDomain = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: err.message });
   }
 };
+
+
 
 
 export const deleteCustomDomain = async (req, res) => {
