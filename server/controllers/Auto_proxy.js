@@ -219,19 +219,21 @@ import dns from "dns/promises";
 //   }
 // }
 const VPS_IPV4 = "185.199.53.125"; // from your zone file
-
 export async function setupCustomDomain(domain, targetPath, sslReady = false) {
   try {
-    const backendHost = "onlineshop4u.in"; // main backend
+    const backendHost = "onlineshop4u.in";
     const backendProtocol = "https";
 
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
+    // Ensure targetPath does not start with a slash
+    if (targetPath.startsWith("/")) targetPath = targetPath.slice(1);
+
     let nginxConfig = "";
 
     if (sslReady) {
-      // HTTPS ready → redirect HTTP to HTTPS + HTTPS server block
+      // HTTPS ready → redirect HTTP → HTTPS + HTTPS block
       nginxConfig = `
 server {
     listen 80;
@@ -257,7 +259,7 @@ server {
     }
 
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_ssl_server_name on;
@@ -267,7 +269,7 @@ server {
         add_header Cache-Control "public";
     }
 }
-`;
+      `;
     } else {
       // SSL not ready → HTTP only
       nginxConfig = `
@@ -285,29 +287,35 @@ server {
     }
 
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}://${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_redirect off;
     }
 }
-`;
+      `;
     }
 
-    // Write temporary config
+    // Write temp config
     fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
 
     // Move to sites-available
-    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+    try { execSync(`sudo mv /tmp/${domain}.conf ${configPath}`); } 
+    catch(err) { throw new Error(`Failed to move Nginx config: ${err.message}`); }
 
     // Enable site if not already
     if (!fs.existsSync(enabledPath)) {
-      execSync(`sudo ln -s ${configPath} ${enabledPath}`);
+      try { execSync(`sudo ln -s ${configPath} ${enabledPath}`); }
+      catch(err) { throw new Error(`Failed to enable site: ${err.message}`); }
     }
 
-    // Test and reload Nginx
-    execSync("sudo nginx -t");
-    execSync("sudo systemctl reload nginx");
+    // Only reload Nginx if syntax is ok
+    try {
+      execSync("sudo nginx -t");
+      execSync("sudo systemctl reload nginx");
+    } catch(err) {
+      throw new Error(`Nginx test/reload failed: ${err.message}`);
+    }
 
     console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS + redirect" : "HTTP-only"})`);
     return { success: true };
@@ -316,7 +324,6 @@ server {
     return { success: false, message: err.message };
   }
 }
-
 export function removeCustomDomain(domain) {
   try {
     const configPath = `/etc/nginx/sites-available/${domain}`;
