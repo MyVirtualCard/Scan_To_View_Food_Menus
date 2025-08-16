@@ -222,19 +222,23 @@ const VPS_IPV4 = "185.199.53.125"; // from your zone file
 
 export async function setupCustomDomain(domain, targetPath, sslReady = false) {
   try {
-    // The backend URL: always your main domain
-    const backendHost = "onlineshop4u.in"; // your main backend
+    const backendHost = "onlineshop4u.in"; // main backend
     const backendProtocol = "https";
 
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // Dynamic Nginx config
     let nginxConfig = "";
 
     if (sslReady) {
-      // HTTPS configuration
+      // HTTPS ready → redirect HTTP to HTTPS + HTTPS server block
       nginxConfig = `
+server {
+    listen 80;
+    server_name ${domain} www.${domain};
+    return 301 https://$host$request_uri;
+}
+
 server {
     listen 443 ssl;
     server_name ${domain} www.${domain};
@@ -243,7 +247,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
     location / {
-        proxy_pass ${targetPath};
+        proxy_pass https://${backendHost}/${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -263,16 +267,16 @@ server {
         add_header Cache-Control "public";
     }
 }
-      `;
+`;
     } else {
-      // HTTP fallback if SSL not ready
+      // SSL not ready → HTTP only
       nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
 
     location / {
-        proxy_pass ${targetPath}/;
+        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -287,7 +291,7 @@ server {
         proxy_redirect off;
     }
 }
-      `;
+`;
     }
 
     // Write temporary config
@@ -305,7 +309,7 @@ server {
     execSync("sudo nginx -t");
     execSync("sudo systemctl reload nginx");
 
-    console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS" : "HTTP-only"})`);
+    console.log(`✅ Nginx config applied for ${domain} (${sslReady ? "HTTPS + redirect" : "HTTP-only"})`);
     return { success: true };
   } catch (err) {
     console.error(`❌ Failed to setup domain ${domain}:`, err.message);

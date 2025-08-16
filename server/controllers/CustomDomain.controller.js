@@ -73,7 +73,8 @@ const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // controllers/CustomDomain.controller.js
 const VPS_IPV4 = "185.199.53.125"; // Your server IPv4
 const VPS_IPV6 = "2a02:4780:12:2f38::1"; // Your server IPv6
-
+const RETRY_INTERVAL_MS = 5 * 60 * 1000; // 5 min
+const MAX_RETRIES = 12;
 
 export const addCustomDomain = async (req, res) => {
   try {
@@ -173,8 +174,7 @@ export const getCustomDomainByShop = async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 };
-const RETRY_INTERVAL_MS = 5 * 60 * 1000; // 5 min
-const MAX_RETRIES = 12;
+
 
 export const approveCustomDomain = async (req, res) => {
   try {
@@ -195,7 +195,8 @@ export const approveCustomDomain = async (req, res) => {
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
     if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
-    await createDNSZone(domainRecord.customDomain, ipv4, ipv6);
+    // Create DNS zone
+    await createDNSZone(domainRecord.customDomain);
     const targetPath = shop.shopUsername;
 
     if (!domainRecord.sslRetry) domainRecord.sslRetry = {};
@@ -225,7 +226,7 @@ export const approveCustomDomain = async (req, res) => {
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
         }
 
-        // DNS ok → generate SSL
+        // DNS OK → generate SSL
         let sslReady = false;
         try {
           execSync(
@@ -240,6 +241,7 @@ export const approveCustomDomain = async (req, res) => {
           console.warn(`⚠️ SSL generation failed: ${err.message}`);
         }
 
+        // Setup Nginx automatically with HTTPS redirect if SSL ready
         const setupResult = await setupCustomDomain(domainRecord.customDomain, targetPath, sslReady);
 
         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
@@ -260,6 +262,7 @@ export const approveCustomDomain = async (req, res) => {
           console.log(`⚠️ SSL not ready. Retrying in 5 min (Attempt ${retryCount + 1})`);
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
         }
+
       } catch (err) {
         console.error("❌ Error during DNS/SSL retry:", err);
       }
@@ -272,6 +275,7 @@ export const approveCustomDomain = async (req, res) => {
       message: "⚠️ Domain approved. DNS/SSL setup is in progress, automatic retries scheduled.",
       data: domainRecord,
     });
+
   } catch (err) {
     console.error("❌ Error approving custom domain:", err);
     return res.status(500).json({ message: "Server error", error: err.message });

@@ -10,10 +10,14 @@ const NAMED_CONF = "/etc/bind/named.conf.local";
  * Supports both IPv4 and IPv6
  *
  * @param {string} domain - Domain name (e.g., bazzaroffers.com)
- * @param {string|null} ipv4 - IPv4 address of VPS (or null)
- * @param {string|null} ipv6 - IPv6 address of VPS (or null)
+ * @param {string|null} VPS_IPV4 - IPv4 address of VPS (or null)
+ * @param {string|null} VPS_IPV6 - IPv6 address of VPS (or null)
  */
-export async function createDNSZone(domain, ipv4 = null, ipv6 = null) {
+const VPS_IPV4 = "185.199.53.125";
+const VPS_IPV6 = "2a02:4780:12:2f38::1";
+
+
+export async function createDNSZone(domain) {
   try {
     const zoneFile = path.join(ZONE_PATH, `db.${domain}`);
     let serial = new Date().toISOString().replace(/[-T:]/g, "").slice(0, 10) + "01";
@@ -30,7 +34,7 @@ export async function createDNSZone(domain, ipv4 = null, ipv6 = null) {
     }
 
     // Generate zone content
-    const zoneConfig = `$TTL 3600
+const zoneConfig = `$TTL 3600
 @   IN  SOA ns1.onlineshop4u.in. admin.onlineshop4u.in. (
         ${serial} ; Serial
         3600      ; Refresh
@@ -44,16 +48,12 @@ export async function createDNSZone(domain, ipv4 = null, ipv6 = null) {
 @   IN  NS  ns2.onlineshop4u.in.
 
 ; A / AAAA records for nameservers
-${ipv4 ? `ns1 IN  A    ${ipv4}` : ""}
-${ipv6 ? `ns1 IN  AAAA ${ipv6}` : ""}
-${ipv4 ? `ns2 IN  A    ${ipv4}` : ""}
-${ipv6 ? `ns2 IN  AAAA ${ipv6}` : ""}
+${VPS_IPV4 ? `ns1 IN  A    ${VPS_IPV4}\nns2 IN  A    ${VPS_IPV4}` : ""}
+${VPS_IPV6 ? `ns1 IN  AAAA ${VPS_IPV6}\nns2 IN  AAAA ${VPS_IPV6}` : ""}
 
 ; A / AAAA records for domain
-${ipv4 ? `@    IN  A    ${ipv4}` : ""}
-${ipv6 ? `@    IN  AAAA ${ipv6}` : ""}
-${ipv4 ? `www  IN  A    ${ipv4}` : ""}
-${ipv6 ? `www  IN  AAAA ${ipv6}` : ""}
+${VPS_IPV4 ? `@    IN  A    ${VPS_IPV4}\nwww  IN  A    ${VPS_IPV4}` : ""}
+${VPS_IPV6 ? `@    IN  AAAA ${VPS_IPV6}\nwww  IN  AAAA ${VPS_IPV6}` : ""}
 `;
 
     // Write zone file
