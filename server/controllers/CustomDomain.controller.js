@@ -493,6 +493,12 @@ export const getCustomDomainByShop = async (req, res) => {
 //     return res.status(500).json({ message: "Server error", error: err.message });
 //   }
 // };
+
+
+
+const RETRY_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const MAX_RETRIES = 12; // ~1 hour max retries
+
 export const approveCustomDomain = async (req, res) => {
   try {
     const { domainId } = req.params;
@@ -516,8 +522,9 @@ export const approveCustomDomain = async (req, res) => {
     const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
 
-    let sslReady = false;
+    const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
 
+    // Attempt SSL issuance
     const attemptSSL = async () => {
       try {
         execSync(
@@ -527,61 +534,96 @@ export const approveCustomDomain = async (req, res) => {
 
         const fullchainPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/fullchain.pem`;
         const privkeyPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/privkey.pem`;
-
-        if (fs.existsSync(fullchainPath) && fs.existsSync(privkeyPath)) sslReady = true;
+        return fs.existsSync(fullchainPath) && fs.existsSync(privkeyPath);
       } catch (err) {
-        console.warn("⚠️ SSL certificate generation failed:", err.message);
-      }
-    };
-
-    const checkDNSAndIssueSSL = async () => {
-      try {
-        const addresses = await dns.lookup(domainRecord.customDomain, { all: true });
-        const dnsMatches = addresses.some(a => a.address === serverIp);
-
-        if (!dnsMatches) {
-          console.warn(`⚠️ DNS mismatch for ${domainRecord.customDomain}. Retrying in 5 minutes...`);
-          setTimeout(checkDNSAndIssueSSL, 5 * 60 * 1000); // retry in 5 minutes
-          return false;
-        }
-
-        await attemptSSL();
-        return true;
-      } catch (err) {
-        console.warn("⚠️ DNS lookup failed, retrying in 5 minutes:", err.message);
-        setTimeout(checkDNSAndIssueSSL, 5 * 60 * 1000); // retry in 5 minutes
+        console.warn(`⚠️ SSL generation failed for ${domainRecord.customDomain}: ${err.message}`);
         return false;
       }
     };
 
-    await checkDNSAndIssueSSL(); // initial attempt
+    // Recursive DNS + SSL retry
+    const retrySSLSetup = async (retryCount = 0) => {
+      try {
+        const addresses = await dns.lookup(domainRecord.customDomain, { all: true });
+        const dnsMatches = addresses.some(a => a.address === serverIp);
 
-    const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-    const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl, sslReady);
+        domainRecord.sslRetry = {
+          inProgress: true,
+          lastAttempt: new Date(),
+          nextAttempt: new Date(Date.now() + RETRY_INTERVAL_MS),
+          retryCount: retryCount,
+        };
+        await domainRecord.save();
 
-    domainRecord.sslStatus = sslReady
-      ? setupResult.success
-        ? "active"
-        : "failed"
-      : "pending";
-    domainRecord.status = setupResult.success ? "active" : "error";
-    domainRecord.lastError = setupResult.success ? null : setupResult.message;
-    await domainRecord.save();
+        if (!dnsMatches) {
+          if (retryCount >= MAX_RETRIES) {
+            domainRecord.sslRetry.inProgress = false;
+            domainRecord.sslStatus = "failed";
+            await domainRecord.save();
+            console.warn(`❌ DNS never resolved for ${domainRecord.customDomain}. Max retries reached.`);
+            return false;
+          }
+          console.log(`⚠️ DNS mismatch. Retrying in 5 minutes (Attempt ${retryCount + 1})`);
+          setTimeout(() => retrySSLSetup(retryCount + 1), RETRY_INTERVAL_MS);
+          return false;
+        }
 
-    if (setupResult.success) {
-      shop.customDomain = domainRecord.customDomain;
-      shop.isCustomDomainEnabled = true;
-      await shop.save();
+        const sslReady = await attemptSSL();
 
-      template.customDomain = domainRecord.customDomain;
-      await template.save();
-    }
+        // If SSL ready, update Nginx automatically
+        if (sslReady) {
+          const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl, true);
+          domainRecord.sslStatus = setupResult.success ? "active" : "failed";
+          domainRecord.status = setupResult.success ? "active" : "error";
+          domainRecord.lastError = setupResult.success ? null : setupResult.message;
 
-    const message = setupResult.success
-      ? `✅ Domain ${domainRecord.customDomain} approved, DNS ${
-          zoneStatus === "exists" ? "already existed" : "created"
-        }, SSL ${sslReady ? "active" : "pending"} (auto-retry will continue if DNS not ready).`
-      : `❌ Domain setup failed: ${setupResult.message}`;
+          // Update shop and template if Nginx setup succeeded
+          if (setupResult.success) {
+            shop.customDomain = domainRecord.customDomain;
+            shop.isCustomDomainEnabled = true;
+            await shop.save();
+
+            template.customDomain = domainRecord.customDomain;
+            await template.save();
+          }
+
+          domainRecord.sslRetry.inProgress = false;
+          domainRecord.sslRetry.nextAttempt = null;
+          await domainRecord.save();
+
+          return setupResult.success;
+        } else {
+          if (retryCount >= MAX_RETRIES) {
+            domainRecord.sslRetry.inProgress = false;
+            domainRecord.sslStatus = "failed";
+            await domainRecord.save();
+            console.warn(`❌ SSL failed for ${domainRecord.customDomain} after max retries.`);
+            return false;
+          }
+
+          console.log(`⚠️ SSL not ready. Retrying in 5 minutes (Attempt ${retryCount + 1})`);
+          setTimeout(() => retrySSLSetup(retryCount + 1), RETRY_INTERVAL_MS);
+          return false;
+        }
+      } catch (err) {
+        console.warn(`⚠️ Retry failed: ${err.message}`);
+        if (retryCount >= MAX_RETRIES) {
+          domainRecord.sslRetry.inProgress = false;
+          domainRecord.sslStatus = "failed";
+          await domainRecord.save();
+          return false;
+        }
+        setTimeout(() => retrySSLSetup(retryCount + 1), RETRY_INTERVAL_MS);
+        return false;
+      }
+    };
+
+    // Start the retry loop
+    const initialSSLReady = await retrySSLSetup();
+
+    const message = initialSSLReady
+      ? `✅ Domain ${domainRecord.customDomain} approved, DNS ${zoneStatus === "exists" ? "already existed" : "created"}, SSL active.`
+      : `⚠️ DNS or SSL pending. Retry will continue automatically.`;
 
     return res.json({ message, data: domainRecord });
   } catch (err) {

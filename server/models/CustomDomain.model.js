@@ -1,5 +1,13 @@
 import mongoose from "mongoose";
-
+const SSLSchema = new mongoose.Schema(
+  {
+    inProgress: { type: Boolean, default: false },
+    lastAttempt: { type: Date, default: null },
+    nextAttempt: { type: Date, default: null },
+    retryCount: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
 const CustomDomainSchema = new mongoose.Schema(
   {
     shopId: {
@@ -40,6 +48,11 @@ const CustomDomainSchema = new mongoose.Schema(
       ],
       default: "not_started",
     },
+    sslRetry: {
+      type: SSLSchema,
+      default: () => ({}),
+    },
+    lastError: { type: String, default: null },
   },
   {
     timestamps: true, // createdAt & updatedAt

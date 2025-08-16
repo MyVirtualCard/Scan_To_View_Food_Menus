@@ -337,7 +337,7 @@ export async function setupCustomDomain(domain, targetUrl, sslReady = false) {
     let nginxConfig = "";
 
     if (sslReady) {
-      // HTTPS config exactly like your working example
+      // HTTPS config (only applied if SSL certificate exists)
       nginxConfig = `
 server {
     listen 443 ssl;
@@ -356,7 +356,7 @@ server {
         proxy_ssl_server_name on;
     }
 
-    # Static files (JS, CSS, images)
+    # Static files
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
         proxy_pass ${backendProtocol}//${backendHost};
         proxy_http_version 1.1;
@@ -367,8 +367,10 @@ server {
 }
 `;
     } else {
-      // HTTP fallback if SSL not ready
-      nginxConfig = `
+      // HTTP fallback (keep site live until SSL is ready)
+      // Only overwrite existing config if none exists
+      if (!fs.existsSync(configPath)) {
+        nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
@@ -382,7 +384,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Static files (JS, CSS, images)
+    # Static files
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
         proxy_pass ${backendProtocol}//${backendHost};
         proxy_http_version 1.1;
@@ -391,21 +393,27 @@ server {
     }
 }
 `;
+      } else {
+        console.log(`⚠️ Existing config for ${domain} kept. HTTP fallback preserved until SSL is ready.`);
+      }
     }
 
-    // Write config safely
-    fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
-    execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
+    // Write config if new content generated
+    if (nginxConfig) {
+      fs.writeFileSync(`/tmp/${domain}.conf`, nginxConfig, "utf-8");
+      execSync(`sudo mv /tmp/${domain}.conf ${configPath}`);
 
-    if (!fs.existsSync(enabledPath)) {
-      execSync(`sudo ln -s ${configPath} ${enabledPath}`);
+      if (!fs.existsSync(enabledPath)) {
+        execSync(`sudo ln -s ${configPath} ${enabledPath}`);
+      }
+
+      // Test and reload Nginx safely
+      execSync("sudo nginx -t");
+      execSync("sudo systemctl reload nginx");
+
+      console.log(`✅ Nginx config created for ${domain} (${sslReady ? "HTTPS" : "HTTP-only"})`);
     }
 
-    // Test and reload Nginx safely
-    execSync("sudo nginx -t");
-    execSync("sudo systemctl reload nginx");
-
-    console.log(`✅ Nginx config created for ${domain} (${sslReady ? "HTTPS" : "HTTP-only"})`);
     return { success: true };
   } catch (err) {
     console.error(`❌ Failed to setup domain ${domain}:`, err.message);
