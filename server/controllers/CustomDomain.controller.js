@@ -70,38 +70,29 @@ const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 const VPS_IPV4 = "185.199.53.125"; // Your server IPv4
 const VPS_IPV6 = "2a02:4780:12:2f38::1"; // Your server IPv6
 
+
 export const addCustomDomain = async (req, res) => {
   try {
     const { shopId, customDomain, shopUsername } = req.body;
-
     if (!shopId || !customDomain || !shopUsername) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
     const domainLower = customDomain.toLowerCase().trim();
 
-    // 1️⃣ Optional: Check nameservers
-    let nsRecordsLower = [];
-    try {
-      const nsRecords = await dns.resolveNs(domainLower);
-      nsRecordsLower = nsRecords.map(ns => ns.toLowerCase().replace(/\.$/, ""));
-    } catch (dnsErr) {
-      console.warn(`⚠️ DNS NS lookup failed: ${dnsErr.message}`);
-    }
-
-    // 2️⃣ Check shop exists
+    // 1️⃣ Shop check
     const shop = await ShopModel.findById(shopId);
     if (!shop) return res.status(404).json({ message: "Shop not found" });
 
-    // 3️⃣ Check template exists
+    // 2️⃣ Template check
     const templateExists = await Template_Model.findOne({ shopUsername });
-    if (!templateExists) return res.status(404).json({ message: "Template data not found" });
+    if (!templateExists) return res.status(404).json({ message: "Template not found" });
 
-    // 4️⃣ Check if domain already in use
+    // 3️⃣ Check if domain already exists
     const exists = await CustomDomainModel.findOne({ customDomain: domainLower });
     if (exists) return res.status(400).json({ message: "Domain already in use" });
 
-    // 5️⃣ Save domain record with "pending_verification"
+    // 4️⃣ Save domain record with pending status
     const domainData = await CustomDomainModel.create({
       shopId,
       shopUsername,
@@ -111,41 +102,34 @@ export const addCustomDomain = async (req, res) => {
       verificationDate: new Date(),
     });
 
-    // 6️⃣ Check DNS A (IPv4) and AAAA (IPv6) records
+    // 5️⃣ Check DNS A & AAAA
     let dnsOk = false;
     try {
       const aRecords = await dns.resolve4(domainLower).catch(() => []);
       const aaaaRecords = await dns.resolve6(domainLower).catch(() => []);
-
-      if (aRecords.includes(VPS_IPV4) || aaaaRecords.includes(VPS_IPV6)) {
-        dnsOk = true;
-      } else {
-        console.warn(
-          `⚠️ DNS mismatch: ${domainLower} points to ${[...aRecords, ...aaaaRecords].join(", ")}, expected ${VPS_IPV4} or ${VPS_IPV6}`
-        );
-      }
+      dnsOk = aRecords.includes(VPS_IPV4) || aaaaRecords.includes(VPS_IPV6);
     } catch {
       console.warn(`⚠️ DNS not found for ${domainLower}`);
     }
 
-    // 7️⃣ Automatically setup domain if DNS correct
+    // 6️⃣ Automatically approve if DNS matches
     if (dnsOk) {
-      const setupResult = await setupCustomDomain(domainLower, `http://${shopUsername}.onlineshop4u.in`);
-      await CustomDomainModel.findByIdAndUpdate(domainData._id, {
-        status: "active",
-        sslStatus: setupResult.success ? "active" : "failed",
-        lastError: setupResult.success ? null : setupResult.message,
-      });
+      console.log(`✅ DNS points correctly for ${domainLower}. Auto-approving...`);
+      // Call approval flow directly
+      await approveCustomDomain({ params: { domainId: domainData._id } }, { 
+        status: () => ({ json: () => {} }) 
+      }); // dummy res object to suppress output
     } else {
-      console.log("⚠️ Domain added but DNS mismatch. Waiting for correct DNS to issue SSL.");
+      console.log(`⚠️ DNS mismatch for ${domainLower}. Waiting for correct DNS.`);
     }
 
     return res.json({
       message: dnsOk
-        ? "✅ Custom domain setup complete."
-        : "⚠️ Custom domain request submitted. Awaiting correct DNS to issue SSL.",
+        ? "✅ Domain added and approval triggered automatically."
+        : "⚠️ Domain added. Awaiting correct DNS to trigger SSL and Nginx setup.",
       data: domainData,
     });
+
   } catch (err) {
     console.error("❌ Error adding custom domain:", err);
     return res.status(500).json({ message: "Server error", error: err.message });
@@ -185,8 +169,8 @@ export const getCustomDomainByShop = async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 };
-const RETRY_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
-const MAX_RETRIES = 12; // Retry up to 1 hour
+const RETRY_INTERVAL_MS = 5 * 60 * 1000; // 5 min
+const MAX_RETRIES = 12;
 
 export const approveCustomDomain = async (req, res) => {
   try {
@@ -210,22 +194,15 @@ export const approveCustomDomain = async (req, res) => {
     const ipv4 = await publicIp.v4({ fallbackUrls: ["https://ifconfig.me/ip"] });
     const ipv6 = await publicIp.v6({ fallbackUrls: ["https://ifconfig.me/ip"] }).catch(() => null);
 
-    // Create DNS zone supporting IPv4 & IPv6
     await createDNSZone(domainRecord.customDomain, ipv4, ipv6);
-
-    const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
+    const targetPath = shop.shopUsername;
 
     if (!domainRecord.sslRetry) domainRecord.sslRetry = {};
 
-    // Retry loop function
     const checkDnsAndRetry = async (retryCount = 0) => {
       try {
         const addresses = await dns.lookup(domainRecord.customDomain, { all: true });
-
-        // ✅ Require both IPv4 & IPv6 to exist
-        const ipv4Found = addresses.some(a => a.address === ipv4);
-        const ipv6Found = ipv6 ? addresses.some(a => a.address === ipv6) : true;
-        const dnsOk = ipv4Found && ipv6Found;
+        const dnsOk = addresses.some(a => a.address === VPS_IPV4 || a.address === VPS_IPV6);
 
         domainRecord.sslRetry = {
           inProgress: !dnsOk,
@@ -240,20 +217,21 @@ export const approveCustomDomain = async (req, res) => {
             domainRecord.sslRetry.inProgress = false;
             domainRecord.sslStatus = "failed";
             await domainRecord.save();
-            console.warn(`❌ DNS never resolved to VPS IPs for ${domainRecord.customDomain}.`);
+            console.warn(`❌ DNS never resolved to VPS IP for ${domainRecord.customDomain}.`);
             return;
           }
           console.log(`⚠️ DNS mismatch for ${domainRecord.customDomain}. Retrying in 5 min (Attempt ${retryCount + 1})`);
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
         }
 
-        // DNS correct → attempt SSL
+        // DNS ok → generate SSL
         let sslReady = false;
         try {
           execSync(
             `sudo certbot certonly --non-interactive --agree-tos --email admin@${domainRecord.customDomain} --nginx -d ${domainRecord.customDomain} -d www.${domainRecord.customDomain}`,
             { stdio: "ignore" }
           );
+
           const fullchainPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/fullchain.pem`;
           const privkeyPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/privkey.pem`;
           sslReady = fs.existsSync(fullchainPath) && fs.existsSync(privkeyPath);
@@ -261,7 +239,7 @@ export const approveCustomDomain = async (req, res) => {
           console.warn(`⚠️ SSL generation failed: ${err.message}`);
         }
 
-        const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl, sslReady);
+        const setupResult = await setupCustomDomain(domainRecord.customDomain, targetPath, sslReady);
 
         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
         domainRecord.status = setupResult.success ? "active" : "error";
@@ -286,10 +264,11 @@ export const approveCustomDomain = async (req, res) => {
       }
     };
 
+    // Trigger the async retry loop
     checkDnsAndRetry();
 
     return res.json({
-      message: "⚠️ Domain approved. DNS and SSL automatic retries started.",
+      message: "⚠️ Domain approved. DNS/SSL setup is in progress, automatic retries scheduled.",
       data: domainRecord,
     });
   } catch (err) {

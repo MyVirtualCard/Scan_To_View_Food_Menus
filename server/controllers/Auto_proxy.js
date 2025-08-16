@@ -220,20 +220,20 @@ import dns from "dns/promises";
 // }
 const VPS_IPV4 = "185.199.53.125"; // from your zone file
 
-export async function setupCustomDomain(domain, targetUrl, sslReady = false) {
+export async function setupCustomDomain(domain, targetPath, sslReady = false) {
   try {
-    const urlObj = new URL(targetUrl);
-    const backendHost = urlObj.host;
-    const backendProtocol = urlObj.protocol;
+    // The backend URL: always your main domain
+    const backendHost = "onlineshop4u.in"; // your main backend
+    const backendProtocol = "https";
 
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
-    // Generate Nginx config dynamically
+    // Dynamic Nginx config
     let nginxConfig = "";
 
     if (sslReady) {
-      // HTTPS config
+      // HTTPS configuration
       nginxConfig = `
 server {
     listen 443 ssl;
@@ -243,7 +243,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
     location / {
-        proxy_pass ${backendProtocol}//${backendHost}${urlObj.pathname};
+        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -253,7 +253,7 @@ server {
     }
 
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}//${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost};
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_ssl_server_name on;
@@ -263,7 +263,7 @@ server {
         add_header Cache-Control "public";
     }
 }
-`;
+      `;
     } else {
       // HTTP fallback if SSL not ready
       nginxConfig = `
@@ -272,7 +272,7 @@ server {
     server_name ${domain} www.${domain};
 
     location / {
-        proxy_pass ${backendProtocol}//${backendHost}${urlObj.pathname};
+        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -281,13 +281,13 @@ server {
     }
 
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}//${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost};
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_redirect off;
     }
 }
-`;
+      `;
     }
 
     // Write temporary config
@@ -312,6 +312,7 @@ server {
     return { success: false, message: err.message };
   }
 }
+
 export function removeCustomDomain(domain) {
   try {
     const configPath = `/etc/nginx/sites-available/${domain}`;
