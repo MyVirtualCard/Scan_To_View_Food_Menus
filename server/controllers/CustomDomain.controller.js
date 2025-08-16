@@ -2,7 +2,10 @@ import dns from "dns/promises";
 import CustomDomainModel from "../models/CustomDomain.model.js";
 import ShopModel from "../models/Shop.model.js";
 import Template_Model from "../models/Template.model.js";
+import cron from "node-cron";
 import { setupCustomDomain,removeCustomDomain} from "./Auto_proxy.js";
+import {publicIp} from "public-ip";
+import { createDNSZone } from "./createDNSZone.js";
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // export const addCustomDomain = async (req, res) => {
 //   try {
@@ -432,55 +435,118 @@ export const getCustomDomainByShop = async (req, res) => {
 };
 
 
+// export const approveCustomDomain = async (req, res) => {
+//   try {
+//     const { domainId } = req.params;
+
+//     const domainRecord = await CustomDomainModel.findById(domainId);
+//     if (!domainRecord) {
+//       return res.status(404).json({ message: "Custom domain not found" });
+//     }
+
+//     if (domainRecord.status === "active") {
+//       return res.status(400).json({ message: "Domain already active" });
+//     }
+
+//     const shop = await ShopModel.findById(domainRecord.shopId);
+//     if (!shop) {
+//       return res.status(404).json({ message: "Shop not found" });
+//     }
+
+//     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
+//     if (!template) {
+//       return res.status(404).json({ message: "Template not found" });
+//     }
+
+//     // 🔹 Trigger Nginx + SSL setup
+//     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
+//     setupCustomDomain(domainRecord.customDomain, targetUrl)
+//       .then(async (success) => {
+//         domainRecord.sslStatus = success ? "active" : "failed";
+//         domainRecord.status = success ? "active" : "error";
+//         await domainRecord.save();
+
+//         if (success) {
+//           shop.customDomain = domainRecord.customDomain;
+//           shop.isCustomDomainEnabled = true;
+//           await shop.save();
+
+//           template.customDomain = domainRecord.customDomain;
+//           await template.save();
+//         }
+//       })
+//       .catch(async (err) => {
+//         console.error(`❌ Domain setup failed for ${domainRecord.customDomain}:`, err);
+//         domainRecord.sslStatus = "failed";
+//         domainRecord.status = "error";
+//         await domainRecord.save();
+//       });
+
+//     return res.json({
+//       message: "Domain approval started. Setup running in background.",
+//       data: domainRecord
+//     });
+
+//   } catch (err) {
+//     console.error("❌ Error approving custom domain:", err);
+//     return res.status(500).json({ message: "Server error", error: err.message });
+//   }
+// };
+
+
 export const approveCustomDomain = async (req, res) => {
   try {
     const { domainId } = req.params;
 
     const domainRecord = await CustomDomainModel.findById(domainId);
     if (!domainRecord) {
-      return res.status(404).json({ message: "Custom domain not found" });
+      return res.status(404).json({ message: "❌ Custom domain not found" });
     }
 
     if (domainRecord.status === "active") {
-      return res.status(400).json({ message: "Domain already active" });
+      return res.status(400).json({ message: "⚠️ Domain already active" });
     }
 
     const shop = await ShopModel.findById(domainRecord.shopId);
     if (!shop) {
-      return res.status(404).json({ message: "Shop not found" });
+      return res.status(404).json({ message: "❌ Shop not found" });
     }
 
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
     if (!template) {
-      return res.status(404).json({ message: "Template not found" });
+      return res.status(404).json({ message: "❌ Template not found" });
     }
 
-    // 🔹 Trigger Nginx + SSL setup
+    // ✅ VPS IP
+    const serverIp = await publicIp.v4();
+
+    // ✅ Create DNS Zone (auto)
+    const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
+
+    // ✅ Setup Nginx + SSL
     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-    setupCustomDomain(domainRecord.customDomain, targetUrl)
-      .then(async (success) => {
-        domainRecord.sslStatus = success ? "active" : "failed";
-        domainRecord.status = success ? "active" : "error";
-        await domainRecord.save();
+    const success = await setupCustomDomain(domainRecord.customDomain, targetUrl);
 
-        if (success) {
-          shop.customDomain = domainRecord.customDomain;
-          shop.isCustomDomainEnabled = true;
-          await shop.save();
+    domainRecord.sslStatus = success ? "active" : "failed";
+    domainRecord.status = success ? "active" : "error";
+    await domainRecord.save();
 
-          template.customDomain = domainRecord.customDomain;
-          await template.save();
-        }
-      })
-      .catch(async (err) => {
-        console.error(`❌ Domain setup failed for ${domainRecord.customDomain}:`, err);
-        domainRecord.sslStatus = "failed";
-        domainRecord.status = "error";
-        await domainRecord.save();
-      });
+    if (success) {
+      shop.customDomain = domainRecord.customDomain;
+      shop.isCustomDomainEnabled = true;
+      await shop.save();
+
+      template.customDomain = domainRecord.customDomain;
+      await template.save();
+    }
 
     return res.json({
-      message: "Domain approval started. Setup running in background.",
+      message:
+        zoneStatus === "exists"
+          ? `⚠️ Zone already existed. Domain ${domainRecord.customDomain} approved.`
+          : success
+          ? `✅ Domain ${domainRecord.customDomain} approved, DNS created, SSL active.`
+          : `❌ Domain setup failed. Check logs.`,
       data: domainRecord
     });
 

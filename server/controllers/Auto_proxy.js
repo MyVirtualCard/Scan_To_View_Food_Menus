@@ -57,18 +57,104 @@ import { execSync } from "child_process";
 import fs from "fs";
 import path from "path";
 
-export async function setupCustomDomain(
-  domain,
-  targetUrl = "http://localhost:5001"
-) {
-  try {
-    const configPath = `/etc/nginx/sites-available/${domain}`;
-    const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
+// export async function setupCustomDomain(
+//   domain,
+//   targetUrl = "http://localhost:5001"
+// ) {
+//   try {
+//     const configPath = `/etc/nginx/sites-available/${domain}`;
+//     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
+//     const urlObj = new URL(targetUrl);
+//     const backendProtocol = urlObj.protocol;
+//     const backendHost = urlObj.host;
+//     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
+
+//     const nginxConfig = `
+// server {
+//     listen 80;
+//     server_name ${domain} www.${domain};
+//     return 301 https://$host$request_uri;
+// }
+
+// server {
+//     listen 443 ssl http2;
+//     server_name ${domain} www.${domain};
+
+//     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
+//     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
+//     ssl_protocols TLSv1.2 TLSv1.3;
+//     ssl_ciphers HIGH:!aNULL:!MD5;
+
+//     location / {
+//         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
+//         proxy_http_version 1.1;
+//         proxy_set_header Upgrade $http_upgrade;
+//         proxy_set_header Connection "upgrade";
+//         proxy_set_header Host ${backendHost};
+//         proxy_set_header X-Real-IP $remote_addr;
+//         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//         proxy_set_header X-Forwarded-Proto $scheme;
+//         proxy_ssl_server_name on;
+//         proxy_cache_bypass $http_upgrade;
+//     }
+
+//     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
+//         proxy_pass ${backendProtocol}//${backendHost};
+//         proxy_set_header Host ${backendHost};
+//         proxy_ssl_server_name on;
+//         proxy_redirect off;
+//         access_log off;
+//         expires 7d;
+//         add_header Cache-Control "public";
+//     }
+// }
+// `;
+
+//     fs.writeFileSync(configPath, nginxConfig, "utf-8");
+
+//     if (!fs.existsSync(enabledPath)) {
+//       execSync(`ln -s ${configPath} ${enabledPath}`);
+//     }
+
+//     execSync("nginx -t");
+//     execSync("systemctl reload nginx");
+
+//     execSync(
+//       `certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
+//     );
+
+//     console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
+//     return true;
+//   } catch (err) {
+//     console.error(`❌ Failed to set up ${domain}:`, err.message);
+//     return false;
+//   }
+// }
+export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
+  try {
+    // 1️⃣ Verify DNS first
+    const serverIp = await publicIp.v4();
+    let dnsRecords;
+    try {
+      dnsRecords = await dns.resolve4(domain);
+    } catch {
+      throw new Error(`DNS for ${domain} not found`);
+    }
+
+    if (!dnsRecords.includes(serverIp)) {
+      throw new Error(`DNS mismatch: ${domain} points to ${dnsRecords.join(", ")}, expected ${serverIp}`);
+    }
+
+    // 2️⃣ Parse backend URL
     const urlObj = new URL(targetUrl);
     const backendProtocol = urlObj.protocol;
     const backendHost = urlObj.host;
     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
+
+    // 3️⃣ Write Nginx config
+    const configPath = `/etc/nginx/sites-available/${domain}`;
+    const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
     const nginxConfig = `
 server {
@@ -112,7 +198,6 @@ server {
 `;
 
     fs.writeFileSync(configPath, nginxConfig, "utf-8");
-
     if (!fs.existsSync(enabledPath)) {
       execSync(`ln -s ${configPath} ${enabledPath}`);
     }
@@ -120,15 +205,24 @@ server {
     execSync("nginx -t");
     execSync("systemctl reload nginx");
 
+    // 4️⃣ Run Certbot (auto-renew handled by systemd/cron)
     execSync(
       `certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
     );
 
     console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
-    return true;
+    return { success: true, message: "Domain setup complete" };
+
   } catch (err) {
     console.error(`❌ Failed to set up ${domain}:`, err.message);
-    return false;
+
+    // Optional: mark in DB as failed
+    await CustomDomainModel.findOneAndUpdate(
+      { customDomain: domain },
+      { status: "error", sslStatus: "failed", lastError: err.message }
+    );
+
+    return { success: false, message: err.message };
   }
 }
 export function removeCustomDomain(domain) {
