@@ -7,7 +7,8 @@ import { setupCustomDomain, removeCustomDomain } from "./Auto_proxy.js";
 import { createDNSZone } from "./createDNSZone.js";
 // import * as publicIp from 'public-ip';
 import { publicIp } from "public-ip";
-import { execSync } from "child_process";
+import fs from "fs";
+import { execSync } from "child_process"; // if using execSync in removeCustomDomain
 
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // export const addCustomDomain = async (req, res) => {
@@ -666,6 +667,7 @@ export const deleteCustomDomain = async (req, res) => {
 
     // 1️⃣ Find domain record
     const domainRecord = await CustomDomainModel.findOne({shopId:shopId});
+    console.log(domainRecord)
     if (!domainRecord) {
       return res.status(404).json({ message: "Custom domain not found" });
     }
