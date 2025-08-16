@@ -57,6 +57,7 @@ import { execSync } from "child_process";
 import fs from "fs";
 import CustomDomainModel from "../models/CustomDomain.model.js";
 import path from "path";
+import {publicIp} from 'public-ip';
 
 // export async function setupCustomDomain(
 //   domain,
@@ -135,7 +136,7 @@ import path from "path";
 export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
   try {
     // 1️⃣ Verify DNS first
-    const serverIp = await publicIp.v4();
+     const serverIp = await publicIp({ fallbackUrls: ['https://ifconfig.me/ip'] });
     let dnsRecords;
     try {
       dnsRecords = await dns.resolve4(domain);
