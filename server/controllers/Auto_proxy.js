@@ -354,10 +354,9 @@ server {
     ssl_certificate /etc/letsencrypt/live/${domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${domain}/privkey.pem;
 
-    # Reverse proxy all requests to your backend path
+    # Reverse proxy all requests to backend /globalkart
     location / {
-        rewrite ^/(.*)$ /${targetPath}/$1 break;
-        proxy_pass https://${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -368,9 +367,10 @@ server {
 
     # Serve static assets efficiently
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass https://${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost};
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
+        proxy_ssl_server_name on;
         proxy_redirect off;
         access_log off;
         expires 7d;
@@ -379,15 +379,14 @@ server {
 }
 `;
     } else {
-      // HTTP only → reverse proxy
+      // SSL not ready → HTTP only
       nginxConfig = `
 server {
     listen 80;
     server_name ${domain} www.${domain};
 
     location / {
-        rewrite ^/(.*)$ /${targetPath}/$1 break;
-        proxy_pass https://${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost}/${targetPath}/;
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_set_header X-Real-IP $remote_addr;
@@ -396,10 +395,13 @@ server {
     }
 
     location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass https://${backendHost};
+        proxy_pass ${backendProtocol}://${backendHost};
         proxy_http_version 1.1;
         proxy_set_header Host ${backendHost};
         proxy_redirect off;
+        access_log off;
+        expires 7d;
+        add_header Cache-Control "public";
     }
 }
 `;
@@ -427,7 +429,6 @@ server {
     return { success: false, message: err.message };
   }
 }
-
 
 export function removeCustomDomain(domain) {
   try {

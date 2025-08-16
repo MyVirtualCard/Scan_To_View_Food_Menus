@@ -248,6 +248,7 @@ export const getCustomDomainByShop = async (req, res) => {
 };
 
 
+
 // export const approveCustomDomain = async (req, res) => {
 //   try {
 //     const { domainId } = req.params;
@@ -267,9 +268,9 @@ export const getCustomDomainByShop = async (req, res) => {
 //     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
 //     if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
-//     // Create DNS zone
+//     // 1️⃣ Create or update DNS zone
 //     await createDNSZone(domainRecord.customDomain);
-//     const targetPath = shop.shopUsername;
+//     const targetPath = shop.shopUsername; // e.g., "globalkart"
 
 //     if (!domainRecord.sslRetry) domainRecord.sslRetry = {};
 
@@ -290,15 +291,16 @@ export const getCustomDomainByShop = async (req, res) => {
 //           if (retryCount >= MAX_RETRIES) {
 //             domainRecord.sslRetry.inProgress = false;
 //             domainRecord.sslStatus = "failed";
+//             domainRecord.status = "error";
 //             await domainRecord.save();
-//             console.warn(`❌ DNS never resolved to VPS IP for ${domainRecord.customDomain}.`);
+//             console.warn(`❌ DNS never resolved to VPS IP for ${domainRecord.customDomain}`);
 //             return;
 //           }
-//           console.log(`⚠️ DNS mismatch for ${domainRecord.customDomain}. Retrying in 5 min (Attempt ${retryCount + 1})`);
+//           console.log(`⚠️ DNS mismatch for ${domainRecord.customDomain}. Retrying...`);
 //           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
 //         }
 
-//         // DNS OK → generate SSL
+//         // 2️⃣ DNS OK → Generate SSL
 //         let sslReady = false;
 //         try {
 //           execSync(
@@ -306,14 +308,14 @@ export const getCustomDomainByShop = async (req, res) => {
 //             { stdio: "ignore" }
 //           );
 
-//           const fullchainPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/fullchain.pem`;
-//           const privkeyPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/privkey.pem`;
-//           sslReady = fs.existsSync(fullchainPath) && fs.existsSync(privkeyPath);
+//           const fullchain = `/etc/letsencrypt/live/${domainRecord.customDomain}/fullchain.pem`;
+//           const privkey = `/etc/letsencrypt/live/${domainRecord.customDomain}/privkey.pem`;
+//           sslReady = fs.existsSync(fullchain) && fs.existsSync(privkey);
 //         } catch (err) {
 //           console.warn(`⚠️ SSL generation failed: ${err.message}`);
 //         }
 
-//         // Setup Nginx automatically with HTTPS redirect if SSL ready
+//         // 3️⃣ Setup Nginx with reverse proxy to backend path
 //         const setupResult = await setupCustomDomain(domainRecord.customDomain, targetPath, sslReady);
 
 //         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
@@ -330,21 +332,23 @@ export const getCustomDomainByShop = async (req, res) => {
 
 //           template.customDomain = domainRecord.customDomain;
 //           await template.save();
+
+//           console.log(`✅ Domain ${domainRecord.customDomain} active with SSL and reverse proxy`);
 //         } else if (retryCount < MAX_RETRIES) {
-//           console.log(`⚠️ SSL not ready. Retrying in 5 min (Attempt ${retryCount + 1})`);
+//           console.log(`⚠️ SSL not ready. Retrying...`);
 //           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
 //         }
 
 //       } catch (err) {
-//         console.error("❌ Error during DNS/SSL retry:", err);
+//         console.error("❌ Error during DNS/SSL setup:", err);
 //       }
 //     };
 
-//     // Trigger the async retry loop
+//     // Start async DNS + SSL + Nginx loop
 //     checkDnsAndRetry();
 
 //     return res.json({
-//       message: "⚠️ Domain approved. DNS/SSL setup is in progress, automatic retries scheduled.",
+//       message: "⚠️ Domain approved. DNS/SSL/reverse proxy setup is running in background.",
 //       data: domainRecord,
 //     });
 
@@ -353,6 +357,7 @@ export const getCustomDomainByShop = async (req, res) => {
 //     return res.status(500).json({ message: "Server error", error: err.message });
 //   }
 // };
+
 export const approveCustomDomain = async (req, res) => {
   try {
     const { domainId } = req.params;
@@ -360,9 +365,7 @@ export const approveCustomDomain = async (req, res) => {
       return res.status(400).json({ message: "❌ Invalid domain ID" });
 
     const domainRecord = await CustomDomainModel.findById(domainId);
-    if (!domainRecord)
-      return res.status(404).json({ message: "❌ Custom domain not found" });
-
+    if (!domainRecord) return res.status(404).json({ message: "❌ Domain not found" });
     if (domainRecord.status === "active")
       return res.status(400).json({ message: "⚠️ Domain already active" });
 
@@ -372,9 +375,8 @@ export const approveCustomDomain = async (req, res) => {
     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
     if (!template) return res.status(404).json({ message: "❌ Template not found" });
 
-    // 1️⃣ Create or update DNS zone
+    // 1️⃣ Create / update DNS zone
     await createDNSZone(domainRecord.customDomain);
-    const targetPath = shop.shopUsername; // e.g., "globalkart"
 
     if (!domainRecord.sslRetry) domainRecord.sslRetry = {};
 
@@ -397,10 +399,10 @@ export const approveCustomDomain = async (req, res) => {
             domainRecord.sslStatus = "failed";
             domainRecord.status = "error";
             await domainRecord.save();
-            console.warn(`❌ DNS never resolved to VPS IP for ${domainRecord.customDomain}`);
+            console.warn(`❌ DNS never resolved for ${domainRecord.customDomain}`);
             return;
           }
-          console.log(`⚠️ DNS mismatch for ${domainRecord.customDomain}. Retrying...`);
+          console.log(`⚠️ DNS not ready for ${domainRecord.customDomain}. Retrying...`);
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
         }
 
@@ -419,8 +421,12 @@ export const approveCustomDomain = async (req, res) => {
           console.warn(`⚠️ SSL generation failed: ${err.message}`);
         }
 
-        // 3️⃣ Setup Nginx with reverse proxy to backend path
-        const setupResult = await setupCustomDomain(domainRecord.customDomain, targetPath, sslReady);
+        // 3️⃣ Setup Nginx (HTTP or HTTPS) with reverse proxy to /globalkart
+        const setupResult = await setupCustomDomain(
+          domainRecord.customDomain,
+          "globalkart",
+          sslReady
+        );
 
         domainRecord.sslStatus = sslReady ? (setupResult.success ? "active" : "failed") : "pending";
         domainRecord.status = setupResult.success ? "active" : "error";
@@ -437,7 +443,7 @@ export const approveCustomDomain = async (req, res) => {
           template.customDomain = domainRecord.customDomain;
           await template.save();
 
-          console.log(`✅ Domain ${domainRecord.customDomain} active with SSL and reverse proxy`);
+          console.log(`✅ Domain ${domainRecord.customDomain} is live with SSL`);
         } else if (retryCount < MAX_RETRIES) {
           console.log(`⚠️ SSL not ready. Retrying...`);
           return setTimeout(() => checkDnsAndRetry(retryCount + 1), RETRY_INTERVAL_MS);
@@ -448,11 +454,11 @@ export const approveCustomDomain = async (req, res) => {
       }
     };
 
-    // Start async DNS + SSL + Nginx loop
+    // Start the async DNS + SSL loop
     checkDnsAndRetry();
 
     return res.json({
-      message: "⚠️ Domain approved. DNS/SSL/reverse proxy setup is running in background.",
+      message: "⚠️ Domain approved. Setup running in background (DNS + SSL).",
       data: domainRecord,
     });
 
@@ -536,309 +542,3 @@ export const deleteCustomDomain = async (req, res) => {
 };
 
 
-
-
-// export const approveCustomDomain = async (req, res) => {
-//   try {
-//     const { domainId } = req.params;
-
-//     const domainRecord = await CustomDomainModel.findById(domainId);
-//     if (!domainRecord) {
-//       return res.status(404).json({ message: "Custom domain not found" });
-//     }
-
-//     if (domainRecord.status === "active") {
-//       return res.status(400).json({ message: "Domain already active" });
-//     }
-
-//     const shop = await ShopModel.findById(domainRecord.shopId);
-//     if (!shop) {
-//       return res.status(404).json({ message: "Shop not found" });
-//     }
-
-//     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
-//     if (!template) {
-//       return res.status(404).json({ message: "Template not found" });
-//     }
-
-//     // 🔹 Trigger Nginx + SSL setup
-//     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-//     setupCustomDomain(domainRecord.customDomain, targetUrl)
-//       .then(async (success) => {
-//         domainRecord.sslStatus = success ? "active" : "failed";
-//         domainRecord.status = success ? "active" : "error";
-//         await domainRecord.save();
-
-//         if (success) {
-//           shop.customDomain = domainRecord.customDomain;
-//           shop.isCustomDomainEnabled = true;
-//           await shop.save();
-
-//           template.customDomain = domainRecord.customDomain;
-//           await template.save();
-//         }
-//       })
-//       .catch(async (err) => {
-//         console.error(`❌ Domain setup failed for ${domainRecord.customDomain}:`, err);
-//         domainRecord.sslStatus = "failed";
-//         domainRecord.status = "error";
-//         await domainRecord.save();
-//       });
-
-//     return res.json({
-//       message: "Domain approval started. Setup running in background.",
-//       data: domainRecord
-//     });
-
-//   } catch (err) {
-//     console.error("❌ Error approving custom domain:", err);
-//     return res.status(500).json({ message: "Server error", error: err.message });
-//   }
-// };
-
-// export const approveCustomDomain = async (req, res) => {
-//   try {
-//     const { domainId } = req.params;
-
-//     // 1️⃣ Validate domainId
-//     if (!domainId || domainId.length !== 24) {
-//       return res.status(400).json({ message: "❌ Invalid domain ID" });
-//     }
-
-//     // 2️⃣ Fetch domain record
-//     const domainRecord = await CustomDomainModel.findById(domainId);
-//     if (!domainRecord)
-//       return res.status(404).json({ message: "❌ Custom domain not found" });
-
-//     // 3️⃣ Fetch shop
-//     const shop = await ShopModel.findById(domainRecord.shopId);
-//     if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
-
-//     // 4️⃣ Fetch template
-//     const template = await Template_Model.findOne({
-//       shopUsername: shop.shopUsername,
-//     });
-//     if (!template)
-//       return res.status(404).json({ message: "❌ Template not found" });
-
-//     // 5️⃣ Get VPS public IP
-//     const serverIp = await publicIp({
-//       fallbackUrls: ["https://ifconfig.me/ip"],
-//     });
-
-//     // 6️⃣ Create DNS Zone (BIND)
-//     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
-
-//     // 7️⃣ Setup Nginx + SSL
-//     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-//     const setupResult = await setupCustomDomain(
-//       domainRecord.customDomain,
-//       targetUrl
-//     );
-//     const success = setupResult.success;
-
-//     // 8️⃣ Update domain record
-//     domainRecord.sslStatus = success ? "active" : "failed";
-//     domainRecord.status = success ? "active" : "error";
-//     domainRecord.lastError = success ? null : setupResult.message;
-//     await domainRecord.save();
-
-//     // 9️⃣ Update shop and template if success
-//     if (success) {
-//       shop.customDomain = domainRecord.customDomain;
-//       shop.isCustomDomainEnabled = true;
-//       await shop.save();
-
-//       template.customDomain = domainRecord.customDomain;
-//       await template.save();
-//     }
-
-//     // 10️⃣ Send response
-//     return res.json({
-//       message:
-//         zoneStatus === "exists"
-//           ? `⚠️ Zone already existed. Domain ${domainRecord.customDomain} approved.`
-//           : success
-//           ? `✅ Domain ${domainRecord.customDomain} approved, DNS created, SSL active.`
-//           : `❌ Domain setup failed: ${setupResult.message}`,
-//       data: domainRecord,
-//     });
-//   } catch (err) {
-//     console.error("❌ Error approving custom domain:", err);
-//     return res
-//       .status(500)
-//       .json({ message: "Server error", error: err.message });
-//   }
-// };
-
-// export const deleteCustomDomain = async (req, res) => {
-//   try {
-//     const { shopId, customDomain } = req.body;
-
-//     if (!shopId || !customDomain) {
-//       return res.status(400).json({ message: "Missing required fields" });
-//     }
-
-//     const domainLower = customDomain.toLowerCase().trim();
-
-//     // 1️⃣ Find domain record
-//     const domainRecord = await CustomDomainModel.findOne({
-//       shopId,
-//       customDomain: domainLower,
-//     });
-
-//     if (!domainRecord) {
-//       return res.status(404).json({ message: "Custom domain Data not found!" });
-//     }
-
-//     // 2️⃣ Remove Nginx + SSL
-//     const nginxRemoved = removeCustomDomain(domainLower);
-//     if (!nginxRemoved) {
-//       return res
-//         .status(500)
-//         .json({ message: "Failed to remove Nginx config for this domain" });
-//     }
-//     // 3️⃣ Test & reload Nginx to apply removal
-//     try {
-//       execSync("sudo nginx -t"); // test syntax
-//       execSync("sudo systemctl reload nginx"); // reload
-//     } catch (nginxErr) {
-//       console.warn(`⚠️ Failed to reload Nginx: ${nginxErr.message}`);
-//     }
-
-//     // 4️⃣ Remove BIND zone file
-//     const zoneFile = `/etc/bind/zones/db.${domainLower}`;
-//     let bindRemoved = false;
-//     if (fs.existsSync(zoneFile)) {
-//       fs.unlinkSync(zoneFile);
-//       try {
-//         execSync("sudo rndc reload"); // reload BIND safely
-//         bindRemoved = true;
-//       } catch (bindErr) {
-//         console.warn(`⚠️ Failed to reload BIND: ${bindErr.message}`);
-//       }
-//     }
-
-//     // 5️⃣ Delete domain record from DB
-//     await CustomDomainModel.deleteOne({ _id: domainRecord._id });
-
-//     // 6️⃣ Update shop record
-//     const shop = await ShopModel.findById(shopId);
-//     if (shop) {
-//       shop.customDomain = null;
-//       shop.isCustomDomainEnabled = false;
-//       await shop.save();
-//     }
-
-//     // 7️⃣ Update template record
-//     const template = await Template_Model.findOne({
-//       shopUsername: shop?.shopUsername,
-//     });
-//     if (template) {
-//       template.customDomain = null;
-//       await template.save();
-//     }
-
-//     return res.json({
-//       message: `Custom domain ${domainLower} deleted successfully`,
-//       nginxRemoved,
-//       bindRemoved,
-//     });
-//   } catch (err) {
-//     console.error("❌ Error deleting custom domain:", err);
-//     return res
-//       .status(500)
-//       .json({ message: "Server error", error: err.message });
-//   }
-// };
-
-
-// export const approveCustomDomain = async (req, res) => {
-//   try {
-//     const { domainId } = req.params;
-
-//     if (!domainId || domainId.length !== 24)
-//       return res.status(400).json({ message: "❌ Invalid domain ID" });
-
-//     const domainRecord = await CustomDomainModel.findById(domainId);
-//     if (!domainRecord)
-//       return res.status(404).json({ message: "❌ Custom domain not found" });
-
-//     if (domainRecord.status === "active")
-//       return res.status(400).json({ message: "⚠️ Domain already active" });
-
-//     const shop = await ShopModel.findById(domainRecord.shopId);
-//     if (!shop) return res.status(404).json({ message: "❌ Shop not found" });
-
-//     const template = await Template_Model.findOne({ shopUsername: shop.shopUsername });
-//     if (!template) return res.status(404).json({ message: "❌ Template not found" });
-
-//     const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
-//     const zoneStatus = await createDNSZone(domainRecord.customDomain, serverIp);
-
-//     // ✅ Check if DNS points to your VPS
-//     let dnsMatches = false;
-//     try {
-//       const addresses = await dns.lookup(domainRecord.customDomain, { all: true });
-//       dnsMatches = addresses.some(a => a.address === serverIp);
-//       if (!dnsMatches) {
-//         console.warn(`⚠️ DNS mismatch: ${domainRecord.customDomain} does not point to ${serverIp}`);
-//       }
-//     } catch (err) {
-//       console.warn("⚠️ DNS lookup failed:", err.message);
-//     }
-
-//     let sslReady = false;
-
-//     if (dnsMatches) {
-//       try {
-//         execSync(
-//           `sudo certbot certonly --non-interactive --agree-tos --email admin@${domainRecord.customDomain} --nginx -d ${domainRecord.customDomain} -d www.${domainRecord.customDomain}`,
-//           { stdio: "ignore" }
-//         );
-
-//         const fullchainPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/fullchain.pem`;
-//         const privkeyPath = `/etc/letsencrypt/live/${domainRecord.customDomain}/privkey.pem`;
-
-//         if (fs.existsSync(fullchainPath) && fs.existsSync(privkeyPath)) sslReady = true;
-//       } catch (err) {
-//         console.warn("⚠️ SSL certificate generation failed:", err.message);
-//       }
-//     }
-
-//     const targetUrl = `https://onlineshop4u.in/${shop.shopUsername}`;
-//     const setupResult = await setupCustomDomain(domainRecord.customDomain, targetUrl, sslReady);
-
-//     // ✅ Enum-safe assignment
-//     domainRecord.sslStatus = sslReady
-//       ? setupResult.success
-//         ? "active"
-//         : "failed"
-//       : "pending";
-//     domainRecord.status = setupResult.success ? "active" : "error";
-//     domainRecord.lastError = setupResult.success ? null : setupResult.message;
-//     await domainRecord.save();
-
-//     if (setupResult.success) {
-//       shop.customDomain = domainRecord.customDomain;
-//       shop.isCustomDomainEnabled = true;
-//       await shop.save();
-
-//       template.customDomain = domainRecord.customDomain;
-//       await template.save();
-//     }
-
-//     const message = !dnsMatches
-//       ? `⚠️ DNS mismatch: ${domainRecord.customDomain} is not pointing to the server IP. Waiting for correct DNS.`
-//       : setupResult.success
-//       ? `✅ Domain ${domainRecord.customDomain} approved, DNS ${
-//           zoneStatus === "exists" ? "already existed" : "created"
-//         }, SSL ${sslReady ? "active" : "pending"}.`
-//       : `❌ Domain setup failed: ${setupResult.message}`;
-
-//     return res.json({ message, data: domainRecord });
-//   } catch (err) {
-//     console.error("❌ Error approving custom domain:", err);
-//     return res.status(500).json({ message: "Server error", error: err.message });
-//   }
-// };
