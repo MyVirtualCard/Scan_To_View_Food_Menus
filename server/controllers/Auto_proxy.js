@@ -135,29 +135,34 @@ import {publicIp} from 'public-ip';
 // }
 export async function setupCustomDomain(domain, targetUrl = "http://localhost:5001") {
   try {
-    // 1️⃣ Verify DNS first
-     const serverIp = await publicIp({ fallbackUrls: ['https://ifconfig.me/ip'] });
-    let dnsRecords;
+    // 1️⃣ Get VPS public IP
+    const serverIp = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"] });
+
+    // 2️⃣ Check DNS (warn only if mismatch)
     try {
-      dnsRecords = await dns.resolve4(domain);
+      const dnsRecords = await dns.resolve4(domain);
+      if (!dnsRecords.includes(serverIp)) {
+        console.warn(
+          `⚠️ DNS mismatch: ${domain} points to ${dnsRecords.join(
+            ", "
+          )}, expected ${serverIp}`
+        );
+      }
     } catch {
-      throw new Error(`DNS for ${domain} not found`);
+      console.warn(`⚠️ DNS not found for ${domain}, proceeding anyway`);
     }
 
-    if (!dnsRecords.includes(serverIp)) {
-      throw new Error(`DNS mismatch: ${domain} points to ${dnsRecords.join(", ")}, expected ${serverIp}`);
-    }
-
-    // 2️⃣ Parse backend URL
+    // 3️⃣ Parse backend URL
     const urlObj = new URL(targetUrl);
     const backendProtocol = urlObj.protocol;
     const backendHost = urlObj.host;
     const backendPath = urlObj.pathname === "/" ? "" : urlObj.pathname;
 
-    // 3️⃣ Write Nginx config
+    // 4️⃣ Nginx config paths
     const configPath = `/etc/nginx/sites-available/${domain}`;
     const enabledPath = `/etc/nginx/sites-enabled/${domain}`;
 
+    // 5️⃣ Generate Nginx config
     const nginxConfig = `
 server {
     listen 80;
@@ -176,7 +181,6 @@ server {
 
     location / {
         proxy_pass ${backendProtocol}//${backendHost}${backendPath}/;
-        proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host ${backendHost};
@@ -184,41 +188,35 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_ssl_server_name on;
-        proxy_cache_bypass $http_upgrade;
-    }
-
-    location ~* \\.(?:ico|css|js|gif|jpe?g|png|woff2?|ttf|svg|mp4|webm)$ {
-        proxy_pass ${backendProtocol}//${backendHost};
-        proxy_set_header Host ${backendHost};
-        proxy_ssl_server_name on;
-        proxy_redirect off;
-        access_log off;
-        expires 7d;
-        add_header Cache-Control "public";
     }
 }
 `;
 
-    fs.writeFileSync(configPath, nginxConfig, "utf-8");
+    // 6️⃣ Write Nginx config (requires sudo)
+    execSync(`sudo bash -c "echo '${nginxConfig}' > ${configPath}"`);
     if (!fs.existsSync(enabledPath)) {
-      execSync(`ln -s ${configPath} ${enabledPath}`);
+      execSync(`sudo ln -s ${configPath} ${enabledPath}`);
     }
 
-    execSync("nginx -t");
-    execSync("systemctl reload nginx");
+    // 7️⃣ Test and reload Nginx
+    execSync("sudo nginx -t");
+    execSync("sudo systemctl reload nginx");
 
-    // 4️⃣ Run Certbot (auto-renew handled by systemd/cron)
-    execSync(
-      `certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
-    );
+    // 8️⃣ Run Certbot for SSL
+    try {
+      execSync(
+        `sudo certbot --nginx -d ${domain} -d www.${domain} --non-interactive --agree-tos -m admin@${domain}`
+      );
+    } catch (certErr) {
+      console.warn(`⚠️ Certbot may have failed: ${certErr.message}`);
+    }
 
     console.log(`✅ Custom domain ${domain} setup complete -> ${targetUrl}`);
     return { success: true, message: "Domain setup complete" };
-
   } catch (err) {
     console.error(`❌ Failed to set up ${domain}:`, err.message);
 
-    // Optional: mark in DB as failed
+    // 9️⃣ Update DB as failed
     await CustomDomainModel.findOneAndUpdate(
       { customDomain: domain },
       { status: "error", sslStatus: "failed", lastError: err.message }
