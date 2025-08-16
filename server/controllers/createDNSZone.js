@@ -1,27 +1,36 @@
 import fs from "fs";
-import { exec } from "child_process";
+import { execSync } from "child_process";
+import path from "path";
 
 const ZONE_PATH = "/etc/bind/zones";
 const NAMED_CONF = "/etc/bind/named.conf.local";
 
-// Utility: Create DNS zone for new domain
-export async function createDNSZone(domain, vpsIp) {
-  return new Promise((resolve, reject) => {
-    try {
-      const zoneFile = `${ZONE_PATH}/db.${domain}`;
+/**
+ * Create or update a DNS zone for a custom domain
+ * Supports both IPv4 and IPv6
+ *
+ * @param {string} domain - Domain name (e.g., bazzaroffers.com)
+ * @param {string|null} ipv4 - IPv4 address of VPS (or null)
+ * @param {string|null} ipv6 - IPv6 address of VPS (or null)
+ */
+export async function createDNSZone(domain, ipv4 = null, ipv6 = null) {
+  try {
+    const zoneFile = path.join(ZONE_PATH, `db.${domain}`);
+    let serial = new Date().toISOString().replace(/[-T:]/g, "").slice(0, 10) + "01";
 
-      // ✅ Check if zone file already exists
-      if (fs.existsSync(zoneFile)) {
-        console.log(`⚠️ Zone file already exists for ${domain}`);
-        return resolve("exists");
+    // ✅ If zone exists, increment serial
+    if (fs.existsSync(zoneFile)) {
+      const content = fs.readFileSync(zoneFile, "utf-8");
+      const match = content.match(/(\d{10})(\d{2}) ; Serial/);
+      if (match) {
+        const newSerial = parseInt(match[1] + match[2], 10) + 1;
+        serial = newSerial.toString();
       }
+      console.log(`⚠️ Zone file exists. Updating serial to ${serial}`);
+    }
 
-      const serial = new Date()
-        .toISOString()
-        .replace(/[-T:]/g, "")
-        .slice(0, 10) + "01"; // e.g., 2025081301
-
-      const zoneConfig = `$TTL 3600
+    // Generate zone content
+    const zoneConfig = `$TTL 3600
 @   IN  SOA ns1.onlineshop4u.in. admin.onlineshop4u.in. (
         ${serial} ; Serial
         3600      ; Refresh
@@ -34,39 +43,38 @@ export async function createDNSZone(domain, vpsIp) {
 @   IN  NS  ns1.onlineshop4u.in.
 @   IN  NS  ns2.onlineshop4u.in.
 
-; A records for nameservers
-ns1 IN  A   ${vpsIp}
-ns2 IN  A   ${vpsIp}
+; A / AAAA records for nameservers
+${ipv4 ? `ns1 IN  A    ${ipv4}` : ""}
+${ipv6 ? `ns1 IN  AAAA ${ipv6}` : ""}
+${ipv4 ? `ns2 IN  A    ${ipv4}` : ""}
+${ipv6 ? `ns2 IN  AAAA ${ipv6}` : ""}
 
-; A record for domain
-@    IN  A   ${vpsIp}
-www  IN  A   ${vpsIp}
+; A / AAAA records for domain
+${ipv4 ? `@    IN  A    ${ipv4}` : ""}
+${ipv6 ? `@    IN  AAAA ${ipv6}` : ""}
+${ipv4 ? `www  IN  A    ${ipv4}` : ""}
+${ipv6 ? `www  IN  AAAA ${ipv6}` : ""}
 `;
 
-      // 1️⃣ Write zone file
-      fs.writeFileSync(zoneFile, zoneConfig, "utf-8");
+    // Write zone file
+    fs.writeFileSync(zoneFile, zoneConfig, "utf-8");
 
-      // 2️⃣ Add to named.conf.local if not already present
-      const confEntry = `zone "${domain}" {\n\ttype master;\n\tfile "${zoneFile}";\n};\n`;
-      let conf = fs.readFileSync(NAMED_CONF, "utf-8");
-      if (!conf.includes(`zone "${domain}"`)) {
-        fs.appendFileSync(NAMED_CONF, confEntry);
-      } else {
-        console.log(`⚠️ Zone entry already exists in named.conf.local for ${domain}`);
-      }
-
-      // 3️⃣ Reload BIND
-      exec("sudo rndc reload", (err, stdout, stderr) => {
-        if (err) {
-          console.error(`❌ BIND reload failed: ${stderr}`);
-          return reject(stderr);
-        }
-        console.log(`✅ Zone for ${domain} created & BIND reloaded.`);
-        resolve("created");
-      });
-    } catch (err) {
-      console.error(`❌ Error creating zone for ${domain}:`, err.message);
-      reject(err.message);
+    // Add to named.conf.local if not present
+    const confEntry = `zone "${domain}" {\n\ttype master;\n\tfile "${zoneFile}";\n};\n`;
+    let conf = fs.readFileSync(NAMED_CONF, "utf-8");
+    if (!conf.includes(`zone "${domain}"`)) {
+      fs.appendFileSync(NAMED_CONF, confEntry);
+      console.log(`✅ Added zone entry for ${domain} to named.conf.local`);
+    } else {
+      console.log(`⚠️ Zone entry already exists in named.conf.local for ${domain}`);
     }
-  });
+
+    // Reload BIND
+    execSync("sudo rndc reload");
+    console.log(`✅ Zone for ${domain} created/updated & BIND reloaded.`);
+    return "created";
+  } catch (err) {
+    console.error(`❌ Error creating zone for ${domain}:`, err.message);
+    throw err;
+  }
 }
