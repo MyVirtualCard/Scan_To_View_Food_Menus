@@ -665,7 +665,7 @@ export const deleteCustomDomain = async (req, res) => {
     }
 
     // 1️⃣ Find domain record
-    const domainRecord = await CustomDomainModel.findById(domainId);
+    const domainRecord = await CustomDomainModel.findById({shopId:domainId});
     if (!domainRecord) {
       return res.status(404).json({ message: "Custom domain not found" });
     }
@@ -702,7 +702,7 @@ export const deleteCustomDomain = async (req, res) => {
     }
 
     // 3️⃣ Delete domain record from DB
-    await CustomDomainModel.deleteOne({ _id: domainId });
+    await CustomDomainModel.deleteOne({ shopId: domainId });
 
     // 4️⃣ Update shop record
     const shop = await ShopModel.findById(domainRecord.shopId);
