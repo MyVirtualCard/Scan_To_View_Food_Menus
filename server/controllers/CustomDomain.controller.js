@@ -658,14 +658,14 @@ export const approveCustomDomain = async (req, res) => {
 
 export const deleteCustomDomain = async (req, res) => {
   try {
-    const { domainId } = req.params;
+    const { shopId } = req.params;
 
-    if (!domainId || domainId.length !== 24) {
+    if (!shopId || shopId.length !== 24) {
       return res.status(400).json({ message: "❌ Invalid domain ID" });
     }
 
     // 1️⃣ Find domain record
-    const domainRecord = await CustomDomainModel.findById({shopId:domainId});
+    const domainRecord = await CustomDomainModel.findOne({shopId:shopId});
     if (!domainRecord) {
       return res.status(404).json({ message: "Custom domain not found" });
     }
@@ -702,7 +702,7 @@ export const deleteCustomDomain = async (req, res) => {
     }
 
     // 3️⃣ Delete domain record from DB
-    await CustomDomainModel.deleteOne({ shopId: domainId });
+    await CustomDomainModel.deleteOne({ shopId: shopId });
 
     // 4️⃣ Update shop record
     const shop = await ShopModel.findById(domainRecord.shopId);

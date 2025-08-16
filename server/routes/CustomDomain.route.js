@@ -12,7 +12,7 @@ const router = express.Router();
 router.post("/add", addCustomDomain);
 router.post("/verify/:domainId", approveCustomDomain);
 router.get("/:shopId", getCustomDomainByShop);
-router.delete("/delete/:domainId", deleteCustomDomain);
+router.delete("/delete/:shopId", deleteCustomDomain);
 
 // router.get("/:hostname", async (req, res) => {
 // try {
