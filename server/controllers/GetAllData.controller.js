@@ -187,7 +187,8 @@ import CustomDomainModel from "../models/CustomDomain.model.js";
 export const GetShopData = async (req, res) => {
   try {
     let { shopUsername, hostname } = req.params;
-    const host = req.headers.host?.toLowerCase().split(":")[0]; // Remove port
+    // const host = req.headers.host?.toLowerCase().split(":")[0]; // Remove port
+      const host = req.headers.host?.toLowerCase().split(":")[0].replace(/^www\./, ""); // Remove port & www
 console.log(host)
     // ----------------------
     // 1️⃣ Custom domain route
@@ -213,7 +214,7 @@ console.log(host)
     // ----------------------
     if (!shopUsername && host.endsWith(".onlineshop4u.in")) {
       const subdomain = host.replace(".onlineshop4u.in", "");
-      if (subdomain && subdomain !== "www") shopUsername = subdomain;
+      if (subdomain) shopUsername = subdomain;
     }
 
     // ----------------------
