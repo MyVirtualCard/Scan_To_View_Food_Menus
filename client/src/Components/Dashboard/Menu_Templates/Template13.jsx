@@ -81,23 +81,7 @@ const Template13 = () => {
   //Serach Bar states
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const pathname = window.location.pathname.split("/")[1];
-  //       const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
-  //       setItems(res.data.allItems);
-  //       setShop(res.data.shop);
-  //       setCategories(res.data?.categories);
-  //     } catch (err) {
-  //       console.error("Fetch error:", err);
-  //     } finally {
-  //       setLoading(false); // stop loader after fetch (success or fail)
-  //     }
-  //   };
 
-  //   fetchData();
-  // }, []);
 
 // useEffect(() => {
 //   const fetchShopData = async () => {
@@ -162,14 +146,17 @@ const Template13 = () => {
 useEffect(() => {
   const fetchShopData = async () => {
     try {
-      const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+      // 1️⃣ Normalize hostname
+      let hostname = window.location.hostname.toLowerCase();
+      hostname = hostname.replace(/^www\./, ""); // remove www.
+
       const pathnameSegments = window.location.pathname.split("/").filter(Boolean);
 
       let shopIdentifier = "";
       let apiUrl = "";
 
       // ------------------------
-      // 1️⃣ Localhost / dev
+      // 2️⃣ Localhost / dev
       // ------------------------
       if (hostname === "localhost") {
         if (pathnameSegments.length > 0) {
@@ -180,40 +167,45 @@ useEffect(() => {
         }
       }
       // ------------------------
-      // 2️⃣ Main domain path (onlineshop4u.in/arun)
+      // 3️⃣ Main domain path (onlineshop4u.in/shopname)
       // ------------------------
       else if (hostname === "onlineshop4u.in") {
         if (pathnameSegments.length > 0) {
           shopIdentifier = pathnameSegments[0];
         } else {
-          console.error("❌ Shop path not provided on main domain");
-          return;
+          console.warn("⚠️ Root path accessed on main domain, using default shop");
+          shopIdentifier = "default-shop"; // optional default fallback
         }
       }
       // ------------------------
-      // 3️⃣ Subdomain shop (globalkart.onlineshop4u.in)
+      // 4️⃣ Subdomain shop (shopname.onlineshop4u.in)
       // ------------------------
       else if (hostname.endsWith(".onlineshop4u.in")) {
-        shopIdentifier = hostname.split(".")[0]; // "globalkart"
+        const subdomainParts = hostname.split(".");
+        shopIdentifier = subdomainParts.length > 2 ? subdomainParts[0] : subdomainParts[0];
+        if (shopIdentifier === "www") shopIdentifier = subdomainParts[1]; // handle www subdomain
       }
       // ------------------------
-      // 4️⃣ Custom domain (bazzaroffers.com)
+      // 5️⃣ Custom domain (bazzaroffers.com)
       // ------------------------
       else {
-        shopIdentifier = hostname; // custom domain
+        shopIdentifier = hostname;
       }
 
       // ------------------------
-      // API URL
+      // 6️⃣ Construct API URL
       // ------------------------
-      apiUrl = hostname.endsWith(".onlineshop4u.in") && hostname !== "onlineshop4u.in"
-        ? `${backendUrl}/api/alldata/${shopIdentifier}` // subdomain
-        : hostname === "onlineshop4u.in" || hostname === "localhost"
-        ? `${backendUrl}/api/alldata/${shopIdentifier}` // apex / localhost
-        : `${backendUrl}/api/alldata/customShop/${shopIdentifier}`; // custom domain
+      if (hostname === "localhost" || hostname === "onlineshop4u.in" || hostname.endsWith(".onlineshop4u.in")) {
+        apiUrl = `${backendUrl}/api/alldata/${shopIdentifier}`;
+      } else {
+        apiUrl = `${backendUrl}/api/alldata/customShop/${shopIdentifier}`;
+      }
 
       console.log("🆔 Fetching from API:", apiUrl);
 
+      // ------------------------
+      // 7️⃣ Fetch data
+      // ------------------------
       const res = await axios.get(apiUrl);
 
       setItems(res.data.allItems || []);
@@ -228,6 +220,7 @@ useEffect(() => {
 
   fetchShopData();
 }, [backendUrl]);
+
 
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);
