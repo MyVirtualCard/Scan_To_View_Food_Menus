@@ -83,130 +83,52 @@ const Template13 = () => {
   const [recentSearches, setRecentSearches] = useState([]);
 
 
-// useEffect(() => {
-//   const fetchShopData = async () => {
-//     try {
-//       const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-//       const pathnameSegments = window.location.pathname.split("/").filter(Boolean);
-
-//       let apiUrl = "";
-
-//       // ------------------------
-//       // 1️⃣ Localhost / dev
-//       // ------------------------
-//       if (hostname === "localhost") {
-//         if (pathnameSegments.length > 0) {
-//           apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
-//         } else {
-//           console.error("❌ Localhost requires shop path");
-//           return;
-//         }
-//       }
-//       // ------------------------
-//       // 2️⃣ Main domain path (onlineshop4u.in/arun)
-//       // ------------------------
-//       else if (hostname === "onlineshop4u.in") {
-//         if (pathnameSegments.length > 0) {
-//           apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
-//         } else {
-//           // fallback: root path → resolve subdomain not applicable
-//           console.error("❌ Shop path not provided on main domain");
-//           return;
-//         }
-//       }
-//       // ------------------------
-//       // 3️⃣ Subdomain shop (globalkart.onlineshop4u.in)
-//       // ------------------------
-//       else if (hostname.endsWith(".onlineshop4u.in")) {
-//         apiUrl = `${backendUrl}/api/alldata/`; // backend will detect via resolveShopUsername
-//       }
-//       // ------------------------
-//       // 4️⃣ Custom domain (bazzaroffers.com)
-//       // ------------------------
-//       else {
-//         apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
-//       }
-
-//       console.log("🆔 Fetching from API:", apiUrl);
-
-//       const res = await axios.get(apiUrl);
-
-//       setItems(res.data.allItems || []);
-//       setShop(res.data.shop || null);
-//       setCategories(res.data.categories || []);
-//     } catch (err) {
-//       console.error("❌ Fetch error:", err);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   fetchShopData();
-// }, [backendUrl]);
 useEffect(() => {
   const fetchShopData = async () => {
     try {
-      // 1️⃣ Normalize hostname
-      let hostname = window.location.hostname.toLowerCase();
-      hostname = hostname.replace(/^www\./, ""); // remove www.
-      console.log(hostname)
-
+      const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
       const pathnameSegments = window.location.pathname.split("/").filter(Boolean);
-console.log(pathnameSegments)
-      let shopIdentifier = "";
+
       let apiUrl = "";
 
       // ------------------------
-      // 2️⃣ Localhost / dev
+      // 1️⃣ Localhost / dev
       // ------------------------
       if (hostname === "localhost") {
         if (pathnameSegments.length > 0) {
-          shopIdentifier = pathnameSegments[0];
+          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
         } else {
           console.error("❌ Localhost requires shop path");
           return;
         }
       }
       // ------------------------
-      // 3️⃣ Main domain path (onlineshop4u.in/shopname)
+      // 2️⃣ Main domain path (onlineshop4u.in/arun)
       // ------------------------
       else if (hostname === "onlineshop4u.in") {
         if (pathnameSegments.length > 0) {
-          shopIdentifier = pathnameSegments[0];
+          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
         } else {
-          console.warn("⚠️ Root path accessed on main domain, using default shop");
-          shopIdentifier = "default-shop"; // optional default fallback
+          // fallback: root path → resolve subdomain not applicable
+          console.error("❌ Shop path not provided on main domain");
+          return;
         }
       }
       // ------------------------
-      // 4️⃣ Subdomain shop (shopname.onlineshop4u.in)
+      // 3️⃣ Subdomain shop (globalkart.onlineshop4u.in)
       // ------------------------
       else if (hostname.endsWith(".onlineshop4u.in")) {
-        const subdomainParts = hostname.split(".");
-        shopIdentifier = subdomainParts.length > 2 ? subdomainParts[0] : subdomainParts[0];
-        if (shopIdentifier === "www") shopIdentifier = subdomainParts[1]; // handle www subdomain
+        apiUrl = `${backendUrl}/api/alldata/`; // backend will detect via resolveShopUsername
       }
       // ------------------------
-      // 5️⃣ Custom domain (bazzaroffers.com)
+      // 4️⃣ Custom domain (bazzaroffers.com)
       // ------------------------
       else {
-        shopIdentifier = hostname;
-      }
-
-      // ------------------------
-      // 6️⃣ Construct API URL
-      // ------------------------
-      if (hostname === "localhost" || hostname === "onlineshop4u.in" || hostname.endsWith(".onlineshop4u.in")) {
-        apiUrl = `${backendUrl}/api/alldata/${shopIdentifier}`;
-      } else {
-        apiUrl = `${backendUrl}/api/alldata/customShop/${shopIdentifier}`;
+        apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
       }
 
       console.log("🆔 Fetching from API:", apiUrl);
 
-      // ------------------------
-      // 7️⃣ Fetch data
-      // ------------------------
       const res = await axios.get(apiUrl);
 
       setItems(res.data.allItems || []);
@@ -221,6 +143,7 @@ console.log(pathnameSegments)
 
   fetchShopData();
 }, [backendUrl]);
+
 
 
   let handleCategoryOnClick = (data) => {
