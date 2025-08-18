@@ -22,12 +22,12 @@ import { resolveShopUsername } from '../middleware/shopResolver.middleware.js';
 const router = express.Router();
 
 // 1️⃣ Root path or path with shopName (apex domain)
-router.get('/', GetShopData);
-
-// 2️⃣ Path with shopUsername (apex domain / localhost)
-router.get('/:shopUsername', GetShopData);
-
+router.get('/', resolveShopUsername, GetShopData);
 // 3️⃣ Custom domain
 router.get('/customShop/:hostname', GetShopData);
+// 2️⃣ Path with shopUsername (apex domain / localhost)
+router.get('/:shopUsername', resolveShopUsername, GetShopData);
+
+
 
 export default router;
