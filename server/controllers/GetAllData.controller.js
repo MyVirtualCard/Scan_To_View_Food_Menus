@@ -188,7 +188,7 @@ export const GetShopData = async (req, res) => {
   try {
     let { shopUsername, hostname } = req.params;
     const host = req.headers.host?.toLowerCase().split(":")[0]; // Remove port
-
+console.log(host)
     // ----------------------
     // 1️⃣ Custom domain route
     // ----------------------
@@ -222,6 +222,8 @@ export const GetShopData = async (req, res) => {
     if (!shopUsername) {
       return res.status(404).json({ success: false, message: "Shop not found" });
     }
+
+    console.log(shopUsername)
 
     // ----------------------
     // 4️⃣ Fetch shop
