@@ -82,7 +82,6 @@ const Template13 = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState([]);
 
-
 useEffect(() => {
   const fetchShopData = async () => {
     try {
