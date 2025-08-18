@@ -104,7 +104,7 @@ useEffect(() => {
       // ------------------------
       // 2️⃣ Main domain path (onlineshop4u.in/arun)
       // ------------------------
-      else if (hostname === "onlineshop4u.in") {
+      if (hostname === "onlineshop4u.in") {
         if (pathnameSegments.length > 0) {
           apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
         } else {
