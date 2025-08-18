@@ -15,121 +15,74 @@ const ipv4 = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"], family: 
 const ipv6 = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"], family: 6 }).catch(() => null);
 
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
-
-// export const addCustomDomain = async (req, res) => {
-//   try {
-//     const { shopId, customDomain, shopUsername } = req.body;
-//     if (!shopId || !customDomain || !shopUsername) {
-//       return res.status(400).json({ message: "Missing required fields" });
-//     }
-
-//     const domainLower = customDomain.toLowerCase().trim().replace(/\.$/, "");
-
-//     // ✅ Check nameservers but allow slow propagation
-//     let nsRecordsLower = [];
-//     try {
-//       const nsRecords = await dns.resolveNs(domainLower);
-//       nsRecordsLower = nsRecords.map(ns => ns.toLowerCase().replace(/\.$/, ""));
-//     } catch (dnsErr) {
-//       console.warn(`DNS lookup failed for ${domainLower}: ${dnsErr.code}`);
-//     }
-
-//     const allNsMatch = REQUIRED_NAMESERVERS.every(reqNs => nsRecordsLower.includes(reqNs));
-
-//     // ✅ Shop & template checks
-//     const shop = await ShopModel.findById(shopId);
-//     if (!shop) return res.status(404).json({ message: "Shop not found" });
-
-//     const template = await Template_Model.findOne({ shopUsername });
-//     if (!template) return res.status(404).json({ message: "Template data not found" });
-
-//     // ✅ Domain uniqueness
-//     const exists = await CustomDomainModel.findOne({ customDomain: domainLower });
-//     if (exists) return res.status(400).json({ message: "Domain already in use" });
-
-//     // ✅ Save with initial status
-//     const domainData = await CustomDomainModel.create({
-//       shopId,
-//       shopUsername,
-//       customDomain: domainLower,
-//       sslStatus: "not_started",
-//       status: allNsMatch ? "pending_verification" : "ns_pending",
-//       sslReady: allNsMatch,
-//       verificationDate: new Date(),
-//       nsRecords: nsRecordsLower,
-//     });
-
-//     return res.json({
-//       message: "Custom domain request submitted. Awaiting admin verification.",
-//       data: domainData,
-//     });
-
-//   } catch (err) {
-//     console.error("❌ Error adding custom domain:", err);
-//     return res.status(500).json({ message: "Server error", error: err.message });
-//   }
-// };
-
 // controllers/CustomDomain.controller.js
 
-
+//Add custom domain
 // export const addCustomDomain = async (req, res) => {
 //   try {
 //     const { shopId, customDomain, shopUsername } = req.body;
+
 //     if (!shopId || !customDomain || !shopUsername) {
 //       return res.status(400).json({ message: "Missing required fields" });
 //     }
 
 //     const domainLower = customDomain.toLowerCase().trim();
 
-//     // 1️⃣ Shop check
+//     // 1️⃣ Check if domain uses our nameservers
+//     let nsRecordsLower = [];
+//     try {
+//       const nsRecords = await dns.resolveNs(domainLower);
+//       nsRecordsLower = nsRecords.map(ns => ns.toLowerCase().replace(/\.$/, ""));
+//     } catch (dnsErr) {
+//       return res.status(400).json({
+//         message: `DNS lookup failed for ${domainLower}. Please ensure the domain is registered and nameservers are set to: ${REQUIRED_NAMESERVERS.join(", ")}`,
+//         error: dnsErr.code
+//       });
+//     }
+
+//     const allNsMatch = REQUIRED_NAMESERVERS.every(reqNs =>
+//       nsRecordsLower.includes(reqNs)
+//     );
+
+//     if (!allNsMatch) {
+//       return res.status(400).json({
+//         message: `Nameservers not set correctly. Please update to: ${REQUIRED_NAMESERVERS.join(", ")}`,
+//         current: nsRecordsLower
+//       });
+//     }
+
+//     // 2️⃣ Check shop exists
 //     const shop = await ShopModel.findById(shopId);
-//     if (!shop) return res.status(404).json({ message: "Shop not found" });
+//     if (!shop) {
+//       return res.status(404).json({ message: "Shop not found" });
+//     }
 
-//     // 2️⃣ Template check
+//     // 3️⃣ Check template exists
 //     const templateExists = await Template_Model.findOne({ shopUsername });
-//     if (!templateExists) return res.status(404).json({ message: "Template not found" });
+//     if (!templateExists) {
+//       return res.status(404).json({ message: "Template data not found" });
+//     }
 
-//     // 3️⃣ Check if domain already exists
+//     // 4️⃣ Check if domain already in use
 //     const exists = await CustomDomainModel.findOne({ customDomain: domainLower });
-//     if (exists) return res.status(400).json({ message: "Domain already in use" });
+//     if (exists) {
+//       return res.status(400).json({ message: "Domain already in use" });
+//     }
 
-//     // 4️⃣ Save domain record with pending status
+//     // 5️⃣ Save domain record with "pending_verification" status
 //     const domainData = await CustomDomainModel.create({
 //       shopId,
 //       shopUsername,
 //       customDomain: domainLower,
 //       sslStatus: "not_started",
-//       status: "pending_verification",
-//       verificationDate: new Date(),
+//       status: "pending_verification", // Wait for super admin approval
+//       verificationDate: new Date()
 //     });
 
-//     // 5️⃣ Check DNS A & AAAA
-//     let dnsOk = false;
-//     try {
-//       const aRecords = await dns.resolve4(domainLower).catch(() => []);
-//       const aaaaRecords = await dns.resolve6(domainLower).catch(() => []);
-//       dnsOk = aRecords.includes(VPS_IPV4) || aaaaRecords.includes(VPS_IPV6);
-//     } catch {
-//       console.warn(`⚠️ DNS not found for ${domainLower}`);
-//     }
-
-//     // 6️⃣ Automatically approve if DNS matches
-//     if (dnsOk) {
-//       console.log(`✅ DNS points correctly for ${domainLower}. Auto-approving...`);
-//       // Call approval flow directly
-//       await approveCustomDomain({ params: { domainId: domainData._id } }, { 
-//         status: () => ({ json: () => {} }) 
-//       }); // dummy res object to suppress output
-//     } else {
-//       console.log(`⚠️ DNS mismatch for ${domainLower}. Waiting for correct DNS.`);
-//     }
-
+//     // 6️⃣ Don't update shop/template until approved
 //     return res.json({
-//       message: dnsOk
-//         ? "✅ Domain added and approval triggered automatically."
-//         : "⚠️ Domain added. Awaiting correct DNS to trigger SSL and Nginx setup.",
-//       data: domainData,
+//       message: "Custom domain request submitted. Awaiting admin verification.",
+//       data: domainData
 //     });
 
 //   } catch (err) {
@@ -147,27 +100,32 @@ export const addCustomDomain = async (req, res) => {
 
     const domainLower = customDomain.toLowerCase().trim();
 
-    // 1️⃣ Check if domain uses our nameservers
-    let nsRecordsLower = [];
-    try {
-      const nsRecords = await dns.resolveNs(domainLower);
-      nsRecordsLower = nsRecords.map(ns => ns.toLowerCase().replace(/\.$/, ""));
-    } catch (dnsErr) {
-      return res.status(400).json({
-        message: `DNS lookup failed for ${domainLower}. Please ensure the domain is registered and nameservers are set to: ${REQUIRED_NAMESERVERS.join(", ")}`,
-        error: dnsErr.code
-      });
-    }
+    // ✅ 0️⃣ Skip NS check if subdomain of onlineshop4u.in
+    const isOurSubdomain = domainLower.endsWith(".onlineshop4u.in");
 
-    const allNsMatch = REQUIRED_NAMESERVERS.every(reqNs =>
-      nsRecordsLower.includes(reqNs)
-    );
+    if (!isOurSubdomain) {
+      // 1️⃣ Check if domain uses our nameservers
+      let nsRecordsLower = [];
+      try {
+        const nsRecords = await dns.resolveNs(domainLower);
+        nsRecordsLower = nsRecords.map(ns => ns.toLowerCase().replace(/\.$/, ""));
+      } catch (dnsErr) {
+        return res.status(400).json({
+          message: `DNS lookup failed for ${domainLower}. Please ensure the domain is registered and nameservers are set to: ${REQUIRED_NAMESERVERS.join(", ")}`,
+          error: dnsErr.code
+        });
+      }
 
-    if (!allNsMatch) {
-      return res.status(400).json({
-        message: `Nameservers not set correctly. Please update to: ${REQUIRED_NAMESERVERS.join(", ")}`,
-        current: nsRecordsLower
-      });
+      const allNsMatch = REQUIRED_NAMESERVERS.every(reqNs =>
+        nsRecordsLower.includes(reqNs)
+      );
+
+      if (!allNsMatch) {
+        return res.status(400).json({
+          message: `Nameservers not set correctly. Please update to: ${REQUIRED_NAMESERVERS.join(", ")}`,
+          current: nsRecordsLower
+        });
+      }
     }
 
     // 2️⃣ Check shop exists
@@ -198,7 +156,6 @@ export const addCustomDomain = async (req, res) => {
       verificationDate: new Date()
     });
 
-    // 6️⃣ Don't update shop/template until approved
     return res.json({
       message: "Custom domain request submitted. Awaiting admin verification.",
       data: domainData
@@ -209,6 +166,8 @@ export const addCustomDomain = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: err.message });
   }
 };
+
+//Get custom domain data
 export const getCustomDomainByShop = async (req, res) => {
   try {
     const { shopId } = req.params;
