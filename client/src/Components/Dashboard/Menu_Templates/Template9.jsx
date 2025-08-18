@@ -116,7 +116,7 @@ useEffect(() => {
       // 3️⃣ Subdomain shop (globalkart.onlineshop4u.in)
       // ------------------------
       else if (hostname.endsWith(".onlineshop4u.in")) {
-        apiUrl = `${backendUrl}/api/alldata/`; // backend will detect via resolveShopUsername
+        apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`; // backend will detect via resolveShopUsername
       }
       // ------------------------
       // 4️⃣ Custom domain (bazzaroffers.com)
