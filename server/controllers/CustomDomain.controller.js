@@ -11,9 +11,6 @@ import fs from "fs";
 import { execSync } from "child_process"; // if using execSync in removeCustomDomain
 import {publicIp} from "public-ip";
 
-const ipv4 = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"], family: 4 });
-const ipv6 = await publicIp({ fallbackUrls: ["https://ifconfig.me/ip"], family: 6 }).catch(() => null);
-
 const REQUIRED_NAMESERVERS = ["ns1.onlineshop4u.in", "ns2.onlineshop4u.in"];
 // controllers/CustomDomain.controller.js
 
@@ -202,7 +199,7 @@ export const getCustomDomainByShop = async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 };
-const VPS_IPV4 = process.env.VPS_IPV4;
+const VPS_IPV4 = process.env.VPS_IPV4 || "185.199.53.125";
 const MAX_RETRIES = 5;
 const RETRY_INTERVAL_MS = 60000; // 1 min
 //custom domain base approve controller
