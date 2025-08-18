@@ -92,11 +92,16 @@ const ZONE_PATH = "/etc/bind/zones";
 const NAMED_CONF = "/etc/bind/named.conf.local";
 const VPS_IPV4 = process.env.VPS_IPV4 || "185.199.53.125";
 
+/**
+ * Create or update a BIND9 DNS zone for a given domain
+ * @param {string} domain - The domain to configure
+ * @returns {Promise<string>} - "created/updated"
+ */
 export async function createDNSZone(domain) {
   try {
     const zoneFile = path.join(ZONE_PATH, `db.${domain}`);
 
-    // 🔹 Generate new serial (YYYYMMDDNN format)
+    // 🔹 Generate new serial in YYYYMMDDNN format
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     let serial = today + "01";
 
@@ -116,6 +121,8 @@ export async function createDNSZone(domain) {
         serial = today + String(counter).padStart(2, "0");
       }
       console.log(`⚠️ Updating serial for existing zone: ${serial}`);
+    } else {
+      console.log(`🆕 Creating new zone file for ${domain}`);
     }
 
     // 🔹 Zone file content
@@ -145,11 +152,10 @@ www    IN  A    ${VPS_IPV4}
     // 🔹 Update named.conf.local
     let conf = fs.readFileSync(NAMED_CONF, "utf-8");
 
-    // Remove any old zone definition for this domain
+    // Remove old zone entry if exists
     const zoneRegex = new RegExp(`zone "${domain}" {[^}]*};\\s*`, "g");
     conf = conf.replace(zoneRegex, "");
 
-    // Add new zone entry
     const confEntry = `zone "${domain}" {
     type master;
     file "${zoneFile}";
@@ -162,13 +168,19 @@ www    IN  A    ${VPS_IPV4}
       console.log(`ℹ️ Zone entry already exists in named.conf.local`);
     }
 
-    // 🔹 Reload zone
-    execSync(`sudo rndc reload ${domain}`);
-    console.log(`✅ Zone reloaded: ${domain}`);
+    // 🔹 Reload only this zone (faster than full reload)
+    try {
+      execSync(`sudo rndc reload ${domain}`);
+      console.log(`✅ Zone reloaded: ${domain}`);
+    } catch (reloadErr) {
+      console.warn(`⚠️ rndc reload failed, reloading all zones...`);
+      execSync(`sudo rndc reload`);
+    }
 
     return "created/updated";
   } catch (err) {
-    console.error(`❌ Failed to create zone for ${domain}:`, err.message);
+    console.error(`❌ Failed to create/update zone for ${domain}:`, err.message);
     throw err;
   }
 }
+
