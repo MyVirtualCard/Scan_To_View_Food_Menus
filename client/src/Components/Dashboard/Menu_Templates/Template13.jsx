@@ -149,9 +149,10 @@ useEffect(() => {
       // 1️⃣ Normalize hostname
       let hostname = window.location.hostname.toLowerCase();
       hostname = hostname.replace(/^www\./, ""); // remove www.
+      console.log(hostname)
 
       const pathnameSegments = window.location.pathname.split("/").filter(Boolean);
-
+console.log(pathnameSegments)
       let shopIdentifier = "";
       let apiUrl = "";
 

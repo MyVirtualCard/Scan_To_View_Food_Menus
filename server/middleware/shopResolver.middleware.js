@@ -47,75 +47,75 @@ import CustomDomainModel from "../models/CustomDomain.model.js";
 // };
 
 
-// export const resolveShopUsername = async (req, res, next) => {
-//   try {
-//     const host = (req.headers["x-forwarded-host"] || req.headers.host)
-//       .toLowerCase()
-//       .split(":")[0]; // remove port
-
-//     // Check if this domain is mapped
-//     const customDomain = await CustomDomainModel.findOne({ customDomain: host });
-
-//     if (customDomain && customDomain.shopUsername) {
-//       req.shopUsername = customDomain.shopUsername;
-//       return next();
-//     }
-
-//     // fallback: subpath like /globalkart
-//     const pathname = req.path.split("/").filter(Boolean)[0];
-//     req.shopUsername = pathname || null;
-
-//     next();
-//   } catch (err) {
-//     console.error("❌ Error in resolveShopUsername:", err);
-//     res.status(500).json({ message: "Domain resolution failed" });
-//   }
-// };
-
-
-
-
 export const resolveShopUsername = async (req, res, next) => {
   try {
     const host = (req.headers["x-forwarded-host"] || req.headers.host)
       .toLowerCase()
       .split(":")[0]; // remove port
 
-    let shopUsername = null;
-
-    // 1️⃣ Check custom domain
+    // Check if this domain is mapped
     const customDomain = await CustomDomainModel.findOne({ customDomain: host });
-    if (customDomain?.shopUsername) {
-      shopUsername = customDomain.shopUsername;
+
+    if (customDomain && customDomain.shopUsername) {
+      req.shopUsername = customDomain.shopUsername;
+      return next();
     }
 
-    // 2️⃣ Check subdomain of base domain
-    const baseDomain = process.env.BASE_DOMAIN?.toLowerCase() || "onlineshop4u.in";
-    if (!shopUsername && host.endsWith("." + baseDomain)) {
-      const subdomainPart = host.replace(`.${baseDomain}`, "");
-      if (subdomainPart && subdomainPart !== "www") {
-        shopUsername = subdomainPart;
-      }
-    }
+    // fallback: subpath like /globalkart
+    const pathname = req.path.split("/").filter(Boolean)[0];
+    req.shopUsername = pathname || null;
 
-    // 3️⃣ Fallback to path like /shopname
-    if (!shopUsername) {
-      const pathname = req.path.split("/").filter(Boolean)[0];
-      if (pathname) shopUsername = pathname;
-    }
-
-    // 4️⃣ Final fallback for root path (optional default shop)
-    if (!shopUsername) {
-      shopUsername = "default-shop"; // optional default shop
-      console.warn("⚠️ Using default shop because no username found for host:", host);
-    }
-
-    req.shopUsername = shopUsername;
     next();
   } catch (err) {
     console.error("❌ Error in resolveShopUsername:", err);
-    return res.status(500).json({ message: "Domain resolution failed" });
+    res.status(500).json({ message: "Domain resolution failed" });
   }
 };
+
+
+
+
+// export const resolveShopUsername = async (req, res, next) => {
+//   try {
+//     const host = (req.headers["x-forwarded-host"] || req.headers.host)
+//       .toLowerCase()
+//       .split(":")[0]; // remove port
+
+//     let shopUsername = null;
+
+//     // 1️⃣ Check custom domain
+//     const customDomain = await CustomDomainModel.findOne({ customDomain: host });
+//     if (customDomain?.shopUsername) {
+//       shopUsername = customDomain.shopUsername;
+//     }
+
+//     // 2️⃣ Check subdomain of base domain
+//     const baseDomain = process.env.BASE_DOMAIN?.toLowerCase() || "onlineshop4u.in";
+//     if (!shopUsername && host.endsWith("." + baseDomain)) {
+//       const subdomainPart = host.replace(`.${baseDomain}`, "");
+//       if (subdomainPart && subdomainPart !== "www") {
+//         shopUsername = subdomainPart;
+//       }
+//     }
+
+//     // 3️⃣ Fallback to path like /shopname
+//     if (!shopUsername) {
+//       const pathname = req.path.split("/").filter(Boolean)[0];
+//       if (pathname) shopUsername = pathname;
+//     }
+
+//     // 4️⃣ Final fallback for root path (optional default shop)
+//     if (!shopUsername) {
+//       shopUsername = "default-shop"; // optional default shop
+//       console.warn("⚠️ Using default shop because no username found for host:", host);
+//     }
+
+//     req.shopUsername = shopUsername;
+//     next();
+//   } catch (err) {
+//     console.error("❌ Error in resolveShopUsername:", err);
+//     return res.status(500).json({ message: "Domain resolution failed" });
+//   }
+// };
 
 
