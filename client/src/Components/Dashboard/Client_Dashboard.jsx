@@ -30,8 +30,6 @@ const Dashboard = () => {
   let location=useLocation();
 
   let[sideMenuclose,setsideMenuclose]=useState(false)
-
-
 useEffect(() => {
   let isMounted = true;
 

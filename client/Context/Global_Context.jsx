@@ -29,6 +29,7 @@ export const AppContextProvider = ({ children }) => {
   //Template
   const [SelectedTemplate, setSelectedTemplate] = useState();
   // 🔐 Run once on app load to validate token
+  
   const checkAuth = async () => {
     try {
       const res = await axios.get(`${backendUrl}/api/protected`, {

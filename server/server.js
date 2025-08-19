@@ -299,7 +299,7 @@ import OrderRoute from "./routes/Orders.route.js";
 import EnquiryRoute from "./routes/Enquiry.route.js";
 import MenuTemplateRoute from "./routes/Template.route.js";
 import CustomDomainRoutes from "./routes/CustomDomain.route.js";
-
+import SubscriptionRoute from './routes/Subscription.routes.js'
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -406,7 +406,7 @@ app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
-
+app.use("/api/subscription",SubscriptionRoute)
 // Example protected route
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });

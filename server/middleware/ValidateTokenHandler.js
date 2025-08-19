@@ -1,10 +1,5 @@
 import jwt from "jsonwebtoken";
 
-import ShopModel from "../models/Shop.model.js";
-import CustomDomainModel from "../models/CustomDomain.model.js";
-
-
-
 export const ValidateToken = async(req, res, next) => {
    // Step 1: Try from cookie
   const token = req.cookies?.AccessToken;
