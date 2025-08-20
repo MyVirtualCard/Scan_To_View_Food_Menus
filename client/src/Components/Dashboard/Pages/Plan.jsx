@@ -283,7 +283,6 @@
 // }
 
 //Phonepe Configuration
-
 import { CheckCircle, Info, Sparkles } from "lucide-react";
 import axios from "axios";
 import { useContext, useState } from "react";
@@ -292,7 +291,6 @@ import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { Dialog } from "@headlessui/react";
 
-// Plan price mapping
 const PLAN_MAP = {
   "Welcome Plan": { monthly: { price: 499, duration: "1M" }, yearly: { price: 4999, duration: "1Y" } },
   "Starter Plan": { monthly: { price: 799, duration: "1M" }, yearly: { price: 7999, duration: "1Y" } },
@@ -333,7 +331,7 @@ const BASE_PLANS = [
 
 export default function PlanComponent() {
   const { backendUrl, user } = useContext(AppContext);
-  const [billingMode, setBillingMode] = useState("yearly"); // monthly | yearly
+  const [billingMode, setBillingMode] = useState("yearly");
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
@@ -363,24 +361,35 @@ const handleSubscribe = async (plan) => {
     const amount = priceFor(plan.name);
     const duration = durationFor(plan.name);
 
+    // ✅ Call backend
     const { data } = await axios.post(
-      `${backendUrl}/api/subscription/create-order`,
-      { planName: plan.name, amount, duration },
+      `${backendUrl}/api/subscriptions/create`,   // ✅ corrected route
+      { 
+        userId: user.id,
+        planName: plan.name,
+        amount, 
+        duration, 
+        mobile: user.mobilenumber 
+      },
       { withCredentials: true, headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
     );
 
-    if (data.success && data.redirectUrl) {
-      window.location.href = data.redirectUrl; // redirect to PhonePe payment page
+    // ✅ Handle PhonePe redirect
+    const redirectUrl = data?.phonepe?.data?.instrumentResponse?.redirectInfo?.url;
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
     } else {
-      toast.error("Unable to create payment order");
+      toast.error(data.error || "Unable to create payment order");
     }
+
   } catch (err) {
-    console.error(err);
-    toast.error(err?.response?.data?.message || err.message || "Payment failed");
+    console.error("handleSubscribe error:", err);
+    toast.error(err?.response?.data?.error || err.message || "Payment failed");
   } finally {
     setLoadingPlan(null);
   }
-}
+};
+
   return (
     <section className="px-4 pb-10 pt-5 lg:px-20">
       {/* Header */}

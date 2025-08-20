@@ -406,7 +406,7 @@ app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
-app.use("/api/subscription",SubscriptionRoute)
+app.use("/api/subscriptions",SubscriptionRoute)
 // Example protected route
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
