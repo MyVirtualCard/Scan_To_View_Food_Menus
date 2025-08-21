@@ -13,6 +13,7 @@ import { AppContext } from "../../../Context/Global_Context";
 import axios from "axios";
 import { SiMinutemailer } from "react-icons/si";
 import Cookies from "js-cookie";
+import loginSvg from '../../assets/undraw/login.svg'
 let Login = () => {
   let { backendUrl, token, checkAuth } = useContext(AppContext);
   let [LoginLoader, setLoginLoader] = useState(false);
@@ -126,9 +127,9 @@ let Login = () => {
       {/* Left Image Section */}
       <div className="w-1/1 hidden md:block border-r-cyan-900 left_side">
         <img
-          src="http://img.freepik.com/free-photo/online-shop-buy-internet-shopping-store-concept_53876-127377.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_hybrid&w=740&q=80" // replace with your image path
+          src={loginSvg}// replace with your image path
           alt="Rejpgstaurant"
-          className="h-full w-full object-cover"
+        
         />
       </div>
 
@@ -270,3 +271,5 @@ let Login = () => {
 };
 
 export default Login;
+
+

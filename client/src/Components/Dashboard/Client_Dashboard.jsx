@@ -111,7 +111,7 @@ useEffect(() => {
   return () => {
     isMounted = false;
   };
-}, [location]); // You can also add `token` or `reload` here if needed
+}, [location.pathname]); // You can also add `token` or `reload` here if needed
 
 
   return (

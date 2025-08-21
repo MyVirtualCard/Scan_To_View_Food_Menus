@@ -170,7 +170,7 @@ const [loadingDelete, setLoadingDelete] = useState(false);
     return (
       <span className={`inline-flex items-center gap-1 ${cls}`}>
         <Icon className="w-4 h-4" />
-        <span className="capitalize">{status || "pending"}</span>
+        <span className="capitalize">{status}</span>
       </span>
     );
   };

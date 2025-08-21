@@ -9,11 +9,16 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { FiLogOut } from "react-icons/fi";
 import { AppContext } from "../../../../Context/Global_Context";
-import { RiMenu2Line } from "react-icons/ri";
+import { RiFullscreenExitLine, RiMenu2Line } from "react-icons/ri";
+import { IoMdNotificationsOutline } from "react-icons/io";
+import { RiFullscreenLine } from "react-icons/ri";
+import { FaExternalLinkAlt } from "react-icons/fa";
+import { GiEarthAmerica } from "react-icons/gi";
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
-  let { backendUrl, setUser } = useContext(AppContext);
+  let { backendUrl, setUser, shop } = useContext(AppContext);
+  let { fullScreen, setFullScreen } = useState(false);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
     try {
@@ -37,12 +42,39 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
       toast.error(error.response.data.message);
     }
   };
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      // Enter fullscreen
+      document.documentElement
+        .requestFullscreen()
+        .then(() => {
+          setIsFullscreen(true);
+        })
+        .catch((err) => {
+          console.error(`Error attempting fullscreen: ${err.message}`);
+        });
+    } else {
+      // Exit fullscreen
+      document
+        .exitFullscreen()
+        .then(() => {
+          setIsFullscreen(false);
+        })
+        .catch((err) => {
+          console.error(`Error exiting fullscreen: ${err.message}`);
+        });
+    }
+  };
   return (
     <>
       <div className="content_container">
-        <div className={`top_nav ${sideMenuclose ? 'expand' : ''}`}>
+        <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side flex gap-2 justify-start place-content-center my-auto">
-            <div className="menu_icon" onClick={()=>setsideMenuclose(!sideMenuclose)}>
+            <div
+              className="menu_icon"
+              onClick={() => setsideMenuclose(!sideMenuclose)}
+            >
               {sideMenuclose ? <RiMenu2Line /> : <RiMenu2Line />}
             </div>
             <h3>
@@ -58,6 +90,22 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             className="right_side"
             onClick={() => setShowLogout(!showLogout)}
           >
+            <a
+              className="store_link"
+              href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                shop[0]?.shopUsername
+              }`}
+              target="_blank"
+            >
+              <GiEarthAmerica />
+              <small>Visit Store</small>
+            </a>
+            <div className="screenfull" onClick={toggleFullscreen}>
+              {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
+            </div>
+            <div className="notify">
+              <IoMdNotificationsOutline />
+            </div>
             <div className="logo">
               {user?.firstname.charAt(0).toUpperCase()}
             </div>
