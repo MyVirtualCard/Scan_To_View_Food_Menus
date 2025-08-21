@@ -40,7 +40,6 @@ $like_color: $price_nav_color;
   justify-content: flex-start;
   flex-direction: column;
   position: relative;
-  padding-bottom: 10vh;
   overflow-y: scroll;
   .top_nav13 {
     width: 100%;
@@ -201,8 +200,8 @@ $like_color: $price_nav_color;
 
   .product_content {
     width: 100%;
-    height:100vh;
-    min-height: 100vh;
+    height:auto;
+    min-height: 100%;
 
     // padding: 1rem;
     margin-top: 10vh;
@@ -223,6 +222,7 @@ $like_color: $price_nav_color;
       .left {
         width: 50%;
         height: 100%;
+        min-height: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -236,135 +236,28 @@ $like_color: $price_nav_color;
 
           img {
             width: 100%;
-            height: auto;
+            height: 100%;
             max-height: 100%;
             object-fit: cover;
             object-position: top;
             filter: brightness(105%);
             border-radius: 0.5rem;
+
+                   @media screen and (max-width:776px){
+   width: 100%;
+      min-height: auto;
+      height: auto;
+      }
           }
         }
 
-        .cart_row {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 1rem auto;
-          display: none;
-
-          .action {
-            display: flex;
-            align-items: center;
-            justify-content: center !important;
-            margin: auto;
-            width: 100%;
-            height: 100%;
-
-            button {
-              width: 60% !important;
-              height: max-content;
-              padding: 0.7rem 1rem !important;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 0.5rem !important;
-
-              font-size: 0.8rem;
-              background-color: green;
-              border-radius: 0.2rem !important;
-              color: #fff;
-              transition: scale 0.2s ease-in;
-              font-size: 1rem;
-              .icon {
-                font-size: 1.5rem;
-              }
-
-              &:hover {
-                background-color: tomato;
-                color: $item_button_hover_text_color;
-                scale: 1.02;
-                transition: scale 0.2s ease-in;
-              }
-              @media screen and (max-width: 776px) {
-                padding: 0.5rem;
-              }
-            }
-            .outofstock {
-              width: 100%;
-              height: 100% !important;
-
-              padding: 0rem 0rem !important;
-              display: flex;
-              align-items: flex-end !important;
-              justify-content: center;
-              gap: 0.5rem !important;
-
-              font-size: 1rem;
-              letter-spacing: 1px;
-              background-color: transparent !important;
-              border-radius: 0rem !important;
-              color: rgb(255, 53, 17) !important;
-              font-weight: 700 !important;
-              letter-spacing: 1px !important;
-              cursor: not-allowed;
-
-              .icon {
-                font-size: 1.5rem !important;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                height: 100%;
-                color: rgb(255, 76, 45) !important;
-                font-weight: 700 !important;
-              }
-
-              &:hover {
-                background-color: tomato;
-                scale: 1;
-                padding: 0.5rem;
-              }
-            }
-            .qty-controls {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 1rem;
-              width: 100%;
-              .qty-btn {
-                width: 20px !important;
-                height: 20px !important;
-                background-color: $item_back_color;
-                border: 1px solid gray;
-                border-radius: 50%;
-                font-size: 18px;
-                font-weight: bold;
-                color: gray;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              }
-
-              .qty-display {
-                width: 35px;
-                height: 35px;
-                background-color: green;
-                color: $nav_back_color;
-                border: 2px solid $item_back_color;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: bold;
-              }
-            }
-          }
-        }
+   
 
           @media screen and (max-width:776px){
       width: 100%;
       padding: 0.3rem;
+      min-height: auto;
+      height: auto;
       }
       }
       .right {
@@ -475,6 +368,144 @@ $like_color: $price_nav_color;
             }
           }
         }
+             .cart_row {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          margin: 1rem auto;
+   
+
+          .action {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start !important;
+            margin: auto;
+            width: 100%;
+            height: 100%;
+
+
+            .outofstock {
+              width: 100%;
+              height: 100% !important;
+
+              padding: 0rem 0rem !important;
+              display: flex;
+              align-items: flex-end !important;
+              justify-content: flex-start;
+              gap: 0.5rem !important;
+
+              font-size: 1rem;
+              letter-spacing: 1px;
+              background-color: transparent !important;
+              border-radius: 0rem !important;
+              color: rgb(255, 53, 17) !important;
+              font-weight: 700 !important;
+              letter-spacing: 1px !important;
+              cursor: not-allowed;
+
+              .icon {
+                font-size: 1.5rem !important;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                color: rgb(255, 76, 45) !important;
+                font-weight: 700 !important;
+              }
+
+              &:hover {
+                background-color: tomato;
+                scale: 1;
+                padding: 0.5rem;
+              }
+            }
+
+            .add{
+              width: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 10px;
+
+                          button {
+              width: 70% !important;
+              height: max-content;
+              padding: 0.7rem 1rem !important;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.5rem !important;
+
+              font-size: 0.8rem;
+              background-color: #71ad71;
+              border-radius: 0.2rem !important;
+              color: #fff;
+          
+              font-size: 1rem;
+              .icon {
+                font-size: 1.5rem;
+              }
+
+              &:hover {
+              background-color: rgb(101, 165, 101);
+                color: $item_button_hover_text_color;
+       
+              
+              }
+              @media screen and (max-width: 776px) {
+                padding: 0.5rem;
+                width: 100%  !important;
+              }
+            }
+                  .qty-controls {
+              display: flex;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 0.5rem;
+              border: 1px solid rgb(228, 228, 228);
+              height: 50px;
+              border-radius: 0.4rem;
+        
+              .qty-btn {
+                width: 5px !important;
+                height: 100% !important;
+                background-color: $item_back_color;
+                // border: 1px solid gray;
+               
+                font-size: 18px;
+                font-weight: bold;
+                color: gray;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+              &:hover{
+                background-color: #71ad71;
+                height: 100%;
+                color: #fff;
+                border-top-left-radius: 0.4rem;
+                border-bottom-left-radius: 0.4rem;
+              }
+              }
+
+              .qty-display {
+         
+              
+                color: gray;
+           
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 500;
+                font-size: 0.9rem;
+              }
+            }
+            }
+      
+          }
+        }
         .description {
           display: flex;
           flex-direction: column;
@@ -503,6 +534,14 @@ $like_color: $price_nav_color;
             }
           }
         }
+        .views{
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 10px;
+          margin-top: 1rem;
+          color: #71ad71;
+        }
                @media screen and (max-width:776px){
       width: 100%;
       padding: 0.3rem;
@@ -516,6 +555,12 @@ $like_color: $price_nav_color;
         gap: 10px;
         width: 100%;
       }
+    }
+
+    @media screen and (max-width:776px){
+      height: auto !important;
+      max-height: auto !important;
+      min-height: auto;
     }
   }
 
@@ -558,7 +603,7 @@ $like_color: $price_nav_color;
       // justify-content: center; // ✅ align items to the left
       // gap: 1rem 1.5rem;
       display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(190px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit,minmax(250px, 1fr)) !important;
     gap: 1rem;
     padding: 1rem;
     height: auto;
@@ -568,7 +613,7 @@ $like_color: $price_nav_color;
  
 
       .item {
-        width: 190px;
+        width: 250px;
         height: 250px;
         background-color: $item_container_back_color;
         display: flex;
@@ -586,28 +631,30 @@ $like_color: $price_nav_color;
 
         .image {
           width: 100%;
-          height: 60%;
-          min-height: 60%;
+          height: 50%;
+          max-height: 60%;
           transition: all 0.5s ease-in-out;
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: center;
           padding: 0.2rem;
 
+
           img {
-            height: 90% !important;
-            border-radius: 0.3rem;
+            height: 100% !important;
+          
+            width: auto;
+            max-width: 100%;
 
             object-fit: cover;
             object-position: top;
-            border-top-left-radius: 0.3rem;
-            border-top-right-radius: 0.3rem;
+      
           }
 
           @media screen and (max-width: 776px) {
             width: 100%;
-            height: 60%;
-            min-height: 60%;
+            height: 50%;
+            max-height: 50%;
           }
         }
         .fullheart {
@@ -631,7 +678,7 @@ $like_color: $price_nav_color;
           flex-direction: column;
           justify-content: flex-end;
           width: 100%;
-          height: 40%;
+          height: 50%;
           padding: 0px 0.3rem;
           position: absolute;
           bottom: 2%;
@@ -646,7 +693,7 @@ $like_color: $price_nav_color;
             padding: 0.3rem;
             h4 {
               color: $item_title_color;
-              font-size: 0.9rem !important;
+              font-size: 1rem !important;
               font-weight: 600 !important;
 
               text-align: start;
@@ -885,21 +932,24 @@ $like_color: $price_nav_color;
 
   .single_product_footer_session {
     position: relative;
+    bottom: 0%;
     width: 100vw;
-    height: 8vh;
+    height: 80px;
+    min-height: 8vh;
     display: flex;
     align-items: center;
     justify-content: center;
     background-color: $price_nav_color;
     color: $nav_text_color;
-    overflow: hidden;
+
     border-top: 1px solid lightgray;
-background-color: blueviolet !important;
+background-color: rgb(255, 255, 255) !important;
 z-index: 50;
     small {
       letter-spacing: 1px;
       font-size: 0.9rem;
       text-align: center;
+      color: #000000;
     }
   }
 

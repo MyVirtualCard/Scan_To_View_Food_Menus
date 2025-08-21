@@ -86,10 +86,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </span>
             </h3>
           </div>
-          <div
-            className="right_side"
-            onClick={() => setShowLogout(!showLogout)}
-          >
+          <div className="right_side">
             <a
               className="store_link"
               href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
@@ -106,10 +103,13 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             <div className="notify">
               <IoMdNotificationsOutline />
             </div>
-            <div className="logo">
+            <div className="logo" onClick={() => setShowLogout(!showLogout)}>
               {user?.firstname.charAt(0).toUpperCase()}
             </div>
-            <div className="user_details">
+            <div
+              className="user_details"
+              onClick={() => setShowLogout(!showLogout)}
+            >
               <h5>
                 {user?.firstname.charAt(0).toUpperCase() +
                   user?.firstname.slice(1, 30).toLowerCase()}{" "}
@@ -117,7 +117,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </h5>
               <small>{user?.email.toLowerCase()}</small>
             </div>
-            <div className="icon">
+            <div className="icon"   onClick={() => setShowLogout(!showLogout)}>
               <FaCaretDown />
             </div>
 
@@ -130,11 +130,6 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
           </div>
         </div>
         <div className="page_container" onClick={() => setShowLogout(false)}>
-          {/* Dashboard page */}
-          {/* {window.location.pathname === '/admin/dashboard' ? <Dashboard/> : ''} */}
-
-          {/* Shop Page */}
-          {/* {window.location.pathname === '/admin/My-Shop' ? <Shop/> : ''} */}
           <Outlet />
         </div>
       </div>
@@ -143,3 +138,4 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
 };
 
 export default Content;
+

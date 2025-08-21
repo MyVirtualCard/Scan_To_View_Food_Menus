@@ -88,7 +88,41 @@ const Items = () => {
         toast.error(error.message);
       });
   };
+  const [file, setFile] = useState(null);
 
+  const handleFileChange = (e) => {
+    setFile(e.target.files[0]);
+  };
+
+  const handleUpload = async () => {
+    if (!file) {
+      alert("Please select a file first!");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await axios.post(
+        backendUrl+"/api/item/bulk-upload",   // ✅ Your backend route
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } },{ withCredentials: true,}
+      );
+      alert(res.data.message);
+      window.location.reload(); // Refresh list after upload
+    } catch (err) {
+      alert(err.response?.data?.message || "Upload failed");
+    }
+  };
+
+  const handleDownloadTemplate = (type) => {
+    if (type === "csv") {
+      window.location.href = "/templates/product_bulk_template.csv";
+    } else {
+      window.location.href = "/templates/product_bulk_template.xlsx";
+    }
+  };
   return (
     <>
       <div className="items_container">
@@ -291,6 +325,26 @@ const Items = () => {
                           <button onClick={() => setItemFormToggle(true)}>
                             <IoMdAdd className="icon" /> Add Product
                           </button>
+                              {/* New Import Products */}
+      <label className="bg-green-500 flex gap-1.5 place-content-center justify-center place-items-center text-white px-4 py-2 rounded-md shadow cursor-pointer">
+      <IoMdAdd className="icon" />   Import Products
+        <input
+          type="file"
+          accept=".csv,.xlsx"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+      </label>
+
+      {file && (
+        <button
+          onClick={handleUpload}
+          className="bg-purple-500 text-white px-4 py-2 rounded-lg shadow"
+        >
+          Upload
+        </button>
+      )}
+
                         </div>
                       </div>
 

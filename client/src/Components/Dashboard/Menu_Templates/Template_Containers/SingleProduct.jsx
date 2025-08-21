@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState, useRef } from "react";
 import "./SingleProduct.scss";
 import { IoCartOutline } from "react-icons/io5";
-import { Search } from "lucide-react"; // or any icon from react-icons
+import { CheckCheck, ScanEye, Search, TicketCheck } from "lucide-react"; // or any icon from react-icons
 import { GoArrowRight } from "react-icons/go";
 import { BsEmojiDizzy, BsEmojiFrown } from "react-icons/bs";
 import { useReactToPrint } from "react-to-print";
@@ -18,7 +18,8 @@ import { NavLink, useParams, useLocation, useNavigate } from "react-router-dom";
 import MenuCard from "../Helmet/helmet";
 import CartSideBar from "../Cart/CartSideBar";
 import TemplateLoader from "../Loader/TemplateLoader";
-
+import { LuScanEye } from "react-icons/lu";
+import { Eye } from "lucide-react"; // or any eye icon
 const SingleProduct = () => {
   let { id } = useParams();
   let navigate = useNavigate();
@@ -338,7 +339,22 @@ const SingleProduct = () => {
     const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
     setLikedItems(storedLikes);
   }, []);
+  const [watching, setWatching] = useState(
+    Math.floor(Math.random() * 10) + 5 // random between 5–15
+  );
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setWatching((prev) => {
+        let change = Math.random() > 0.5 ? 1 : -1;
+        let newCount = prev + change;
+        if (newCount < 5) newCount = 5;
+        if (newCount > 20) newCount = 20;
+        return newCount;
+      });
+    }, 5000); // update every 5 sec
+    return () => clearInterval(interval);
+  }, []);
   return (
     <>
       {loading ? (
@@ -537,293 +553,112 @@ const SingleProduct = () => {
 
             {singleProduct.length > 0 ? (
               <>
-                  <div className="product_content">
-                {singleProduct.map((data) => {
-                  return (
-                    <div className="product" key={data._id}>
-                      <div className="left relative">
-                        <div className="close absolute sm:-left-7 top-4 -left-1">
-                          <NavLink to={`/${Shop?.shopUsername}`}>
-                            <FaBackward className="text-1xl text-blue-500 hover:text-blue-800" />
-                          </NavLink>
-                        </div>
-                        <div
-                          className="absolute top-5 right-5 text-xl cursor-pointer z-5"
-                          onClick={() => toggleLike(data._id)}
-                        >
-                          {likedItems.includes(data._id) ? (
-                            <IoMdHeart className="fullheart text-green-700" />
-                          ) : (
-                            <IoMdHeartEmpty className="emptyheart text-green-700" />
-                          )}
-                        </div>
-                        <div className="image">
-                          {data.ImageType === "Upload_Image" &&
-                            data?.image?.url && (
-                              <img
-                                src={data?.image?.url || ""}
-                                alt="uploaded"
-                                className="w-auto h-100"
-                              />
-                            )}
-
-                          {data.ImageType === "Paste_Image_Address" &&
-                            data?.ImageAddress?.length > 0 && (
-                              <img
-                                src={data?.ImageAddress || ""}
-                                alt="pasted"
-                                className="w-auto h-100"
-                              />
-                            )}
-
-                          {data.ImageType === "Icon_Link" &&
-                            data?.IconLink?.length > 0 && (
-                              <img
-                                src={data.IconLink || ""}
-                                alt="icon"
-                                className="icon"
-                              />
-                            )}
-                        </div>
-
-                        <div className="cart_row">
-                          <div
-                            className={`action ${
-                              data?.outOfStock ? "fullwidth" : ""
-                            }`}
-                          >
-                            {data?.outOfStock ? (
-                              <button className="outofstock">
-                                Out Of Stock.. <BsEmojiFrown className="icon" />
-                              </button>
-                            ) : getItemQuantity(data._id) === 0 ? (
-                              <button
-                                onClick={() => addToCart(data)}
-                                className="add-button"
-                              >
-                                <IoCartOutline className="icon" />
-                                Add to Cart
-                              </button>
-                            ) : (
-                              <div className="qty-controls">
-                                <button
-                                  onClick={() =>
-                                    getItemQuantity(data._id) > 1
-                                      ? updateQuantity(
-                                          data._id,
-                                          getItemQuantity(data._id) - 1
-                                        )
-                                      : removeFromCart(data._id)
-                                  }
-                                  className="qty-btn"
-                                >
-                                  –
-                                </button>
-                                <div className="qty-display">
-                                  {getItemQuantity(data._id)}
-                                </div>
-                                <button
-                                  onClick={() =>
-                                    updateQuantity(
-                                      data._id,
-                                      getItemQuantity(data._id) + 1
-                                    )
-                                  }
-                                  className="qty-btn"
-                                >
-                                  +
-                                </button>
-                              </div>
-                            )}
+                <div className="product_content">
+                  {singleProduct.map((data) => {
+                    return (
+                      <div className="product" key={data._id}>
+                        <div className="left relative">
+                          <div className="close absolute sm:-left-7 top-4 -left-1">
+                            <NavLink to={`/${Shop?.shopUsername}`}>
+                              <FaBackward className="text-1xl text-blue-500 hover:text-blue-800" />
+                            </NavLink>
                           </div>
-                        </div>
-                      </div>
-                      <div className="right">
-                        <div className="title">
-                          <h4>{data?.itemName}</h4>
-                          {Shop?.type == "Pure Veg Hotels" ||
-                          Shop.type == "Non-Veg Specials" ||
-                          Shop.type == "Both" ? (
-                            ""
-                          ) : (
-                            <>
-                              {data.qty > 0 ? (
-                                <div className="quantity_detail">
-                                  {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
-                                  ({" "}
-                                  <small className="text-gray-800">
-                                    {data.packOf || ""} x {data.qty || ""}{" "}
-                                    {data.unit || ""}
-                                  </small>{" "}
-                                  )
-                                </div>
-                              ) : (
-                                ""
+
+                          <div className="image">
+                            {data.ImageType === "Upload_Image" &&
+                              data?.image?.url && (
+                                <img
+                                  src={data?.image?.url || ""}
+                                  alt="uploaded"
+                                  className="w-auto h-100"
+                                />
                               )}
-                            </>
-                          )}
-                        </div>
 
-                        <div className="category">
-                          <p>Product_Category : {data?.categoryName}</p>
+                            {data.ImageType === "Paste_Image_Address" &&
+                              data?.ImageAddress?.length > 0 && (
+                                <img
+                                  src={data?.ImageAddress || ""}
+                                  alt="pasted"
+                                  className="w-auto h-100"
+                                />
+                              )}
+
+                            {data.ImageType === "Icon_Link" &&
+                              data?.IconLink?.length > 0 && (
+                                <img
+                                  src={data.IconLink || ""}
+                                  alt="icon"
+                                  className="icon"
+                                />
+                              )}
+                          </div>
                         </div>
-                        <div className="product_price">
-                          <div className="old_price">
-                            <p>Base Price</p>
-                            {data?.offerPrice ? (
-                              <small className="line">₹ {data?.price}</small>
+                        <div className="right">
+                          <div className="title">
+                            <h4>{data?.itemName}</h4>
+                            {Shop?.type == "Pure Veg Hotels" ||
+                            Shop.type == "Non-Veg Specials" ||
+                            Shop.type == "Both" ? (
+                              ""
                             ) : (
-                              <small className="active">₹ {data?.price}</small>
+                              <>
+                                {data.qty > 0 ? (
+                                  <div className="quantity_detail">
+                                    {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                    ({" "}
+                                    <small className="text-gray-800">
+                                      {data.packOf || ""} x {data.qty || ""}{" "}
+                                      {data.unit || ""}
+                                    </small>{" "}
+                                    )
+                                  </div>
+                                ) : (
+                                  ""
+                                )}
+                              </>
                             )}
                           </div>
-                          <div className="offer_price">
-                            <p>Offer Price</p>
-                            {data?.offerPrice ? (
-                              <small className="active">
-                                ₹ {data?.offerPrice}
-                              </small>
-                            ) : (
-                              <small className="line">--</small>
-                            )}
-                          </div>
-                        </div>
-                        <div className="description">
-                          <div className="desc_title">
-                            <h4>Description</h4>
-                          </div>
-                          <div className="desc_content">
-                            <p>{data?.description}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-               {/*Recommended Items */}
-            <div className="recommended_products">
-              <div className="title">
-                <h4>Recommended Products</h4>
-              </div>
 
-              {recomendedProducts.length > 0 ? (
-                <>
-                  <div className="recomended_items_container">
-                    {recomendedProducts?.map((data) => {
-                      return (
-                        <>
-                          {data?.showItem && (
+                          <div className="category">
+                            <p>Product_Category : {data?.categoryName}</p>
+                          </div>
+                          <div className="product_price">
+                            <div className="old_price">
+                              <p>Base Price</p>
+                              {data?.offerPrice ? (
+                                <small className="line">₹ {data?.price}</small>
+                              ) : (
+                                <small className="active">
+                                  ₹ {data?.price}
+                                </small>
+                              )}
+                            </div>
+                            <div className="offer_price">
+                              <p>Offer Price</p>
+                              {data?.offerPrice ? (
+                                <small className="active">
+                                  ₹ {data?.offerPrice}
+                                </small>
+                              ) : (
+                                <small className="line">--</small>
+                              )}
+                            </div>
+                          </div>
+                          <div className="cart_row">
                             <div
-                              className={`item ${
-                                data?.outOfStock && "dullItem"
+                              className={`action ${
+                                data?.outOfStock ? "fullwidth" : ""
                               }`}
-                              key={data._id}
                             >
-                              <NavLink
-                                className="image"
-                                to={`/${Shop?.shopUsername}/${
-                                  data._id
-                                }/${data?.itemName.replace(/\s+/g, "_")}`}
-                              >
-                                {data.ImageType === "Upload_Image" &&
-                                  data?.image?.url && (
-                                    <img
-                                      src={data.image?.url || ""}
-                                      alt="uploaded"
-                                      className="w-auto h-100"
-                                    />
-                                  )}
-
-                                {data.ImageType === "Paste_Image_Address" &&
-                                  data?.ImageAddress?.length > 0 && (
-                                    <img
-                                      src={data.ImageAddress || ""}
-                                      alt="pasted"
-                                      className="w-auto h-100"
-                                    />
-                                  )}
-
-                                {data.ImageType === "Icon_Link" &&
-                                  data?.IconLink?.length > 0 && (
-                                    <img
-                                      src={data.IconLink || ""}
-                                      alt="icon"
-                                      className="icon"
-                                    />
-                                  )}
-                              </NavLink>
-
-                              <div className={`item_content`}>
-                                <div className="title">
-                                  <h4>{data?.itemName.slice(0, 30)}</h4>
-                                  {Shop?.type == "Pure Veg Hotels" ||
-                                  Shop.type == "Non-Veg Specials" ||
-                                  Shop.type == "Both" ? (
-                                    ""
-                                  ) : (
-                                    <>
-                                      {data.qty > 0 ? (
-                                        <div className="quantity_detail">
-                                          {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
-                                          <small className="text-gray-600">
-                                            {data.packOf || ""} x{" "}
-                                            {data.qty || ""} {data.unit || ""}
-                                          </small>
-                                        </div>
-                                      ) : (
-                                        ""
-                                      )}
-                                    </>
-                                  )}
-                                </div>
-                                <div className="detail">
-                                  {!data?.outOfStock && (
-                                    <div className={`price`}>
-                                      <div className="old">
-                                        {data?.offerPrice ? (
-                                          // <small className="line">
-                                          //   ₹ {data?.price}
-                                          // </small>
-                                          ""
-                                        ) : (
-                                          <small className="active">
-                                            ₹ {data?.price}
-                                          </small>
-                                        )}
-                                      </div>
-
-                                      <div className="offer">
-                                        {data?.offerPrice ? (
-                                          <small className="active">
-                                            ₹ {data?.offerPrice}
-                                          </small>
-                                        ) : (
-                                          // <small className="line">--</small>
-                                          ""
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  <div
-                                    className={`action ${
-                                      data?.outOfStock ? "fullwidth" : ""
-                                    }`}
-                                  >
-                                    {data?.outOfStock ? (
-                                      <button className="outofstock">
-                                        Out Of Stock..{" "}
-                                        <BsEmojiFrown className="icon" />
-                                      </button>
-                                    ) : getItemQuantity(data._id) === 0 ? (
-                                      <button
-                                        onClick={() => addToCart(data)}
-                                        className="add-button"
-                                      >
-                                        <IoCartOutline className="icon" />
-                                        Add
-                                      </button>
-                                    ) : (
+                              {data?.outOfStock ? (
+                                <button className="outofstock">
+                                  Out Of Stock..{" "}
+                                  <BsEmojiFrown className="icon" />
+                                </button>
+                              ) : (
+                                <>
+                                  <div className="add">
+                                    {getItemQuantity(data._id) != 0 && (
                                       <div className="qty-controls">
                                         <button
                                           onClick={() =>
@@ -854,29 +689,232 @@ const SingleProduct = () => {
                                         </button>
                                       </div>
                                     )}
+                                    <button
+                                      onClick={() => addToCart(data)}
+                                      className="add-button"
+                                    >
+                                      <IoCartOutline className="icon" />
+                                      Add to Cart
+                                    </button>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          <div className="wishlist">
+                            <div
+                              className="text-xl cursor-pointer z-5 flex gap-1.5"
+                              onClick={() => toggleLike(data._id)}
+                            >
+                              {likedItems.includes(data._id) ? (
+                                <>
+                                       <CheckCheck className="fullheart text-green-700" />
+                                    <small className="text-green-700">Added to wishlist</small>    
+                                </>
+                         
+                              ) : (
+                                <>
+                                  <IoMdHeartEmpty className="emptyheart text-gray-700" />
+                                  <small>Add to wishlist</small>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          <div className="description">
+                            <div className="desc_title">
+                              <h4>Description</h4>
+                            </div>
+                            <div className="desc_content">
+                              <p>{data?.description}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 bg-green-50 text-gray-800 px-4 py-2 rounded-md shadow-sm views">
+      <ScanEye className="w-4 h-4" />
+      <span className="font-semibold text-gray-800">{watching}</span>
+      <span className="text-gray-600">People watching this product now!</span>
+    </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {/*Recommended Items */}
+                <div className="recommended_products">
+                  <div className="title">
+                    <h4>You May Be Interested In…</h4>
+                  </div>
+
+                  {recomendedProducts.length > 0 ? (
+                    <>
+                      <div className="recomended_items_container">
+                        {recomendedProducts?.map((data) => {
+                          return (
+                            <>
+                              {data?.showItem && (
+                                <div
+                                  className={`item ${
+                                    data?.outOfStock && "dullItem"
+                                  }`}
+                                  key={data._id}
+                                >
+                                  <NavLink
+                                    className="image"
+                                    to={`/${Shop?.shopUsername}/${
+                                      data._id
+                                    }/${data?.itemName.replace(/\s+/g, "_")}`}
+                                  >
+                                    {data.ImageType === "Upload_Image" &&
+                                      data?.image?.url && (
+                                        <img
+                                          src={data.image?.url || ""}
+                                          alt="uploaded"
+                                          className="w-auto h-100"
+                                        />
+                                      )}
+
+                                    {data.ImageType === "Paste_Image_Address" &&
+                                      data?.ImageAddress?.length > 0 && (
+                                        <img
+                                          src={data.ImageAddress || ""}
+                                          alt="pasted"
+                                          className="w-auto h-100"
+                                        />
+                                      )}
+
+                                    {data.ImageType === "Icon_Link" &&
+                                      data?.IconLink?.length > 0 && (
+                                        <img
+                                          src={data.IconLink || ""}
+                                          alt="icon"
+                                          className="icon"
+                                        />
+                                      )}
+                                  </NavLink>
+
+                                  <div className={`item_content`}>
+                                    <div className="title">
+                                      <h4>{data?.itemName.slice(0, 30)}</h4>
+                                      {Shop?.type == "Pure Veg Hotels" ||
+                                      Shop.type == "Non-Veg Specials" ||
+                                      Shop.type == "Both" ? (
+                                        ""
+                                      ) : (
+                                        <>
+                                          {data.qty > 0 ? (
+                                            <div className="quantity_detail">
+                                              {/* <small className="text-gray-600">{data.packOf} x {data.qty} {data.unit.slice(0,1).toUpperCase()+data.unit.slice(1,40)}</small> */}
+                                              <small className="text-gray-600">
+                                                {data.packOf || ""} x{" "}
+                                                {data.qty || ""}{" "}
+                                                {data.unit || ""}
+                                              </small>
+                                            </div>
+                                          ) : (
+                                            ""
+                                          )}
+                                        </>
+                                      )}
+                                    </div>
+                                    <div className="detail">
+                                      {!data?.outOfStock && (
+                                        <div className={`price`}>
+                                          <div className="old">
+                                            {data?.offerPrice ? (
+                                              // <small className="line">
+                                              //   ₹ {data?.price}
+                                              // </small>
+                                              ""
+                                            ) : (
+                                              <small className="active">
+                                                ₹ {data?.price}
+                                              </small>
+                                            )}
+                                          </div>
+
+                                          <div className="offer">
+                                            {data?.offerPrice ? (
+                                              <small className="active">
+                                                ₹ {data?.offerPrice}
+                                              </small>
+                                            ) : (
+                                              // <small className="line">--</small>
+                                              ""
+                                            )}
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      <div
+                                        className={`action ${
+                                          data?.outOfStock ? "fullwidth" : ""
+                                        }`}
+                                      >
+                                        {data?.outOfStock ? (
+                                          <button className="outofstock">
+                                            Out Of Stock..{" "}
+                                            <BsEmojiFrown className="icon" />
+                                          </button>
+                                        ) : getItemQuantity(data._id) === 0 ? (
+                                          <button
+                                            onClick={() => addToCart(data)}
+                                            className="add-button"
+                                          >
+                                            <IoCartOutline className="icon" />
+                                            Add
+                                          </button>
+                                        ) : (
+                                          <div className="qty-controls">
+                                            <button
+                                              onClick={() =>
+                                                getItemQuantity(data._id) > 1
+                                                  ? updateQuantity(
+                                                      data._id,
+                                                      getItemQuantity(
+                                                        data._id
+                                                      ) - 1
+                                                    )
+                                                  : removeFromCart(data._id)
+                                              }
+                                              className="qty-btn"
+                                            >
+                                              –
+                                            </button>
+                                            <div className="qty-display">
+                                              {getItemQuantity(data._id)}
+                                            </div>
+                                            <button
+                                              onClick={() =>
+                                                updateQuantity(
+                                                  data._id,
+                                                  getItemQuantity(data._id) + 1
+                                                )
+                                              }
+                                              className="qty-btn"
+                                            >
+                                              +
+                                            </button>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      );
-                    })}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p>No related products found!.</p>
-                </>
-              )}
-            </div>
+                              )}
+                            </>
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p>No related products found!.</p>
+                    </>
+                  )}
+                </div>
               </>
-          
             ) : (
               " "
             )}
-
-           
 
             {/* Footer */}
             <div className="single_product_footer_session">

@@ -1,6 +1,11 @@
 import CategoryModel from "../models/Category.model.js";
 import ItemModel from "../models/Item.model.js";
 import cloudinary from "../config/cloudinary.js";
+import multer from "multer";
+import csv from "csv-parser";
+import fs from "fs";
+import xlsx from "xlsx";
+
 //Create Category
 
 export const CreateItem = async (req, res) => {
@@ -141,27 +146,6 @@ export const GetItemByCategoryName = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
-// GET /api/item/:id
-// export const GetSpecificItemById = async (req, res) => {
-//   const { categoryName, id } = req.params;
-
-//   try {
-//     const Category = await CategoryModel.findOne({
-//       categoryName: categoryName,
-//     });
-//     if (!Category) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category not found!" });
-//     }
-
-//     const Item = await ItemModel.find({_id:id});
-//     res.status(200).json({ success: true, data: Item });
-//   } catch (err) {
-//     console.error("Get Items ByCategory Error:", err.message);
-//     res.status(500).json({ success: false, message: "Internal Server Error" });
-//   }
-// };
 export const GetSpecificItemById = async (req, res) => {
   const { categoryName, id } = req.params;
 
@@ -278,8 +262,6 @@ export const UpdateSpecificItemById = async (req, res) => {
 };
 
 //Delete Item
-// DELETE route for category-specific item
-// DELETE: /api/item/:categoryName/:itemId
 export const DeleteItemByCategoryName = async (req, res) => {
   const { categoryName, itemId } = req.params;
 
@@ -325,7 +307,6 @@ export const DeleteItemByCategoryName = async (req, res) => {
 };
 
 //Get Single Product By Id
-
 export const GetSpecificProductById = async (req, res) => {
   const { id } = req.params;
 
@@ -387,3 +368,142 @@ export const GetSpecificCategoryProducts = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
+
+
+
+// Configure Multer
+const upload = multer({ dest: "uploads/" });
+
+// ==========================
+// Bulk upload handler
+export const bulkUploadItems = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    const filePath = req.file.path;
+    let items = [];
+
+    if (req.file.originalname.endsWith(".csv")) {
+      // CSV parser
+      fs.createReadStream(filePath)
+        .pipe(csv())
+        .on("data", (row) => {
+          items.push({
+            itemName: row.itemName,
+            categoryName: row.categoryName,
+            shopUsername: row.shopUsername,
+            shopId: row.shopId,
+            userId: row.userId,
+            description: row.description,
+            price: row.price,
+            stock: row.stock || 0,
+          });
+        })
+        .on("end", async () => {
+          await ItemModel.insertMany(items);
+          fs.unlinkSync(filePath);
+          res.json({ message: "Products imported successfully" });
+        });
+    } else if (req.file.originalname.endsWith(".xlsx")) {
+      // Excel parser
+      const workbook = xlsx.readFile(filePath);
+      const sheetName = workbook.SheetNames[0];
+      const data = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+      items = data.map((row) => ({
+        itemName: row.itemName,
+        categoryName: row.categoryName,
+        shopUsername: row.shopUsername,
+        shopId: row.shopId,
+        userId: row.userId,
+        description: row.description,
+        price: row.price,
+        stock: row.stock || 0,
+      }));
+
+      await ItemModel.insertMany(items);
+      fs.unlinkSync(filePath);
+      res.json({ message: "Products imported successfully" });
+    } else {
+      return res.status(400).json({ message: "Unsupported file format" });
+    }
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Bulk upload failed" });
+  }
+};
+
+
+// ==========================
+// Helper Function
+// ==========================
+const processBulkInsert = async (rows, req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const formattedItems = await Promise.all(
+      rows.map(async (row) => {
+        const {
+          categoryName,
+          itemName,
+          description,
+          price,
+          offerPrice,
+          qty,
+          unit,
+          packOf,
+          showItem,
+          shopUsername,
+          outOfStock,
+          image,
+          ImageType,
+          ImageAddress,
+          IconLink,
+        } = row;
+
+        // Ensure category exists
+        const category = await CategoryModel.findOne({ userId, shopUsername, categoryName });
+        if (!category) {
+          throw new Error(`Category '${categoryName}' not found for shop '${shopUsername}'`);
+        }
+
+        return {
+          userId,
+          shopId: category._id,
+          shopUsername,
+          categoryName,
+          itemName,
+          description,
+          price,
+          offerPrice,
+          qty,
+          unit,
+          packOf,
+          showItem: showItem === "true" || showItem === true,
+          outOfStock: outOfStock === "true" || outOfStock === true,
+          image,
+          ImageType,
+          ImageAddress,
+          IconLink,
+        };
+      })
+    );
+
+    // Insert all items at once
+    await ItemModel.insertMany(formattedItems);
+    res.status(201).json({
+      success: true,
+      message: `${formattedItems.length} items uploaded successfully!`,
+    });
+  } catch (err) {
+    console.error("processBulkInsert Error:", err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ==========================
+// Multer Middleware Export
+// ==========================
+export const bulkUploadMiddleware = upload.single("file");
