@@ -201,7 +201,7 @@ $like_color: $price_nav_color;
   .product_content {
     width: 100%;
     height:auto;
-    min-height: 100%;
+    min-height:auto;
 
     // padding: 1rem;
     margin-top: 10vh;
@@ -222,26 +222,36 @@ $like_color: $price_nav_color;
       .left {
         width: 50%;
         height: 100%;
-        min-height: 100%;
+        min-height: auto;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: center;
         gap: 1rem;
         padding: 1rem;
 
         .image {
           height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           // padding-top: 2.5rem;
 
           img {
             width: 100%;
-            height: 100%;
+            height: auto;
             max-height: 100%;
             object-fit: cover;
             object-position: top;
             filter: brightness(105%);
             border-radius: 0.5rem;
+              width: 100%;
+  max-width: 350px;   /* controls max width */
+  height: auto;       /* keeps aspect ratio */
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;     /* centers image */
+  border-radius: 10px;
 
                    @media screen and (max-width:776px){
    width: 100%;
@@ -602,19 +612,16 @@ $like_color: $price_nav_color;
       // grid-template-columns: repeat(auto-fit(190px, max-content)) !important;
       // justify-content: center; // ✅ align items to the left
       // gap: 1rem 1.5rem;
-      display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(250px, 1fr)) !important;
-    gap: 1rem;
+     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
     padding: 1rem;
-    height: auto;
-    place-items: center;
-    place-content: center;
-    align-items: center;
- 
+    place-items: stretch;
 
       .item {
         width: 250px;
-        height: 250px;
+        height: 280px;
         background-color: $item_container_back_color;
         display: flex;
         flex-direction: column;
@@ -630,33 +637,20 @@ $like_color: $price_nav_color;
         border: 1px solid #e5e7eb;
 
         .image {
-          width: 100%;
-          height: 50%;
-          max-height: 60%;
-          transition: all 0.5s ease-in-out;
-          display: flex;
-          align-items: flex-start;
-          justify-content: center;
-          padding: 0.2rem;
+        width: 100%;
+        height: 60%; // fixed box height
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+        background: #fafafa;
 
-
-          img {
-            height: 100% !important;
-          
-            width: auto;
-            max-width: 100%;
-
-            object-fit: cover;
-            object-position: top;
-      
-          }
-
-          @media screen and (max-width: 776px) {
-            width: 100%;
-            height: 50%;
-            max-height: 50%;
-          }
+        img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain; // keeps aspect ratio
         }
+      }
         .fullheart {
           color: $like_color !important;
         }
@@ -678,7 +672,7 @@ $like_color: $price_nav_color;
           flex-direction: column;
           justify-content: flex-end;
           width: 100%;
-          height: 50%;
+          height: 40%;
           padding: 0px 0.3rem;
           position: absolute;
           bottom: 2%;

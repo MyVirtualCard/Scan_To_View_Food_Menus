@@ -570,7 +570,7 @@ const SingleProduct = () => {
                                 <img
                                   src={data?.image?.url || ""}
                                   alt="uploaded"
-                                  className="w-auto h-100"
+                                   className="w-full max-w-sm h-auto object-contain rounded-lg mx-auto"
                                 />
                               )}
 
@@ -579,7 +579,7 @@ const SingleProduct = () => {
                                 <img
                                   src={data?.ImageAddress || ""}
                                   alt="pasted"
-                                  className="w-auto h-100"
+                                   className="w-full max-w-sm h-auto object-contain rounded-lg mx-auto"
                                 />
                               )}
 
@@ -588,7 +588,7 @@ const SingleProduct = () => {
                                 <img
                                   src={data.IconLink || ""}
                                   alt="icon"
-                                  className="icon"
+                                   className="w-full max-w-sm h-auto object-contain rounded-lg mx-auto"
                                 />
                               )}
                           </div>
