@@ -1,10 +1,108 @@
 import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
 import ItemModel from "../models/Item.model.js";
-
+import SubscriptionModel from "../models/Subscription.model.js";
 import cloudinary from "../config/cloudinary.js";
 //Create Category
 
+// Plan category limits
+const PLAN_CATEGORY_LIMITS = {
+  "Welcome Plan": 5,
+  "Starter Plan": 10,
+  "Business Plan": 15,
+  "Premium Plan": 25,
+};
+
+// export const CreateCategory = async (req, res) => {
+//   try {
+//     const {
+//       categoryName,
+//       availableDays,
+//       startTime,
+//       endTime,
+//       showCategory,
+//       shopUsername,
+//       image,
+//       ImageType,
+//       ImageAddress,
+//       banner,
+//       BannerImageType,
+//       BannerImageAddress,
+//       description,
+//       IconLink,
+//     } = req.body || {};
+//     const userId = req.user.id;
+
+//     // Validation
+//     if (
+//       !categoryName ||
+//       // !availableDays ||
+//       // !startTime ||
+//       // !endTime ||
+//       !shopUsername
+//     ) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "All fields including shopUsername are mandatory!",
+//       });
+//     }
+
+//     // Check if shop exists for the user and username
+//     const shop = await ShopModel.findOne({ userId, shopUsername });
+//     if (!shop) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found!",
+//       });
+//     }
+
+//     const checkCategoryNameExist = await CategoryModel.find({
+//       categoryName: categoryName,
+//     });
+//     if (checkCategoryNameExist.length > 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "CategoryName Already Exist!",
+//       });
+//     }
+
+//     // Create category
+//     const category = await CategoryModel.create({
+//       userId,
+//       shopId: shop._id,
+//       shopUsername: shop.shopUsername,
+//       categoryName,
+//       availableDays,
+//       startTime,
+//       endTime,
+//       showCategory,
+//       image,
+//       ImageType,
+//       ImageAddress,
+//       IconLink,
+//       banner,
+//       BannerImageType,
+//       BannerImageAddress,
+//       description,
+//     });
+
+//     res.status(201).json({
+//       success: true,
+//       message: "Category created successfully",
+//       category,
+//     });
+//   } catch (err) {
+//     console.error("CreateCategory Error:", err.message);
+//     res.status(500).json({
+//       success: false,
+//       message: "Server Error while creating category",
+//     });
+//   }
+// };
+
+// /Fetch Shop Category
+
+// GET /api/category/:shopUsername
 export const CreateCategory = async (req, res) => {
   try {
     const {
@@ -23,23 +121,18 @@ export const CreateCategory = async (req, res) => {
       description,
       IconLink,
     } = req.body || {};
+
     const userId = req.user.id;
 
     // Validation
-    if (
-      !categoryName ||
-      // !availableDays ||
-      // !startTime ||
-      // !endTime ||
-      !shopUsername
-    ) {
+    if (!categoryName || !shopUsername) {
       return res.status(400).json({
         success: false,
         message: "All fields including shopUsername are mandatory!",
       });
     }
 
-    // Check if shop exists for the user and username
+    // ✅ Check if shop exists for this user
     const shop = await ShopModel.findOne({ userId, shopUsername });
     if (!shop) {
       return res.status(404).json({
@@ -48,17 +141,56 @@ export const CreateCategory = async (req, res) => {
       });
     }
 
-    const checkCategoryNameExist = await CategoryModel.find({
-      categoryName: categoryName,
+    // ✅ Get user's active subscription
+    const activeSub = await SubscriptionModel.findOne({
+      userId,
+      status: "active",
+      endDate: { $gte: new Date() },
     });
-    if (checkCategoryNameExist.length > 0) {
-      return res.status(404).json({
+
+    if (!activeSub) {
+      return res.status(403).json({
         success: false,
-        message: "CategoryName Already Exist!",
+        message: "Plan not purchased yet. Please subscribe to create categories!",
       });
     }
 
-    // Create category
+    const planName = activeSub.planName; // e.g., Welcome, Starter, Business, Premium
+    const maxCategories = PLAN_CATEGORY_LIMITS[planName];
+
+    if (!maxCategories) {
+      return res.status(403).json({
+        success: false,
+        message: `Your current plan (${planName}) does not support category creation.`,
+      });
+    }
+
+    // ✅ Count existing categories for this shop
+    const currentCategoryCount = await CategoryModel.countDocuments({
+      shopId: shop._id,
+    });
+
+    if (currentCategoryCount >= maxCategories) {
+      return res.status(403).json({
+        success: false,
+        message: `Your ${planName}  allows only ${maxCategories} categories. Upgrade your plan to add more.`,
+      });
+    }
+
+    // ✅ Prevent duplicate category names
+    const checkCategoryNameExist = await CategoryModel.findOne({
+      shopId: shop._id,
+      categoryName,
+    });
+
+    if (checkCategoryNameExist) {
+      return res.status(400).json({
+        success: false,
+        message: "Category name already exists!",
+      });
+    }
+
+    // ✅ Create category
     const category = await CategoryModel.create({
       userId,
       shopId: shop._id,
@@ -92,31 +224,82 @@ export const CreateCategory = async (req, res) => {
   }
 };
 
-// /Fetch Shop Category
+// export const GetCategoriesByShop = async (req, res) => {
+//   const { shopUsername } = req.params;
 
-// GET /api/category/:shopUsername
+//   try {
+//     const shop = await ShopModel.findOne({ shopUsername });
+
+//     if (!shop) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop not found" });
+//     }
+
+//     const categories = await CategoryModel.find({ shopId: shop.id });
+
+//     res.status(200).json({ success: true, data: categories });
+//   } catch (err) {
+//     console.error("GetCategoriesByShop Error:", err.message);
+//     res.status(500).json({ success: false, message: "Internal Server Error" });
+//   }
+// };
+
+// GET /api/SingleCategory/:CategorName/:id
+// controllers/Category.controller.js
 export const GetCategoriesByShop = async (req, res) => {
-  const { shopUsername } = req.params;
-
   try {
-    const shop = await ShopModel.findOne({ shopUsername });
+    const { shopUsername } = req.params;
+    const userId = req.user?.id; // ✅ safe access
 
-    if (!shop) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop not found" });
+  
+
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized. Please login." });
     }
 
-    const categories = await CategoryModel.find({ shopId: shop.id });
+    // Fetch shop
+    const shop = await ShopModel.findOne({ shopUsername: shopUsername, userId });
+    if (!shop) {
+      return res.status(404).json({ success: false, message: "Shop not found!" });
+    }
 
-    res.status(200).json({ success: true, data: categories });
+    // Active subscription
+    const activeSub = await SubscriptionModel.findOne({
+      userId,
+      status: "active",
+      endDate: { $gte: new Date() },
+    });
+
+    const PLAN_CATEGORY_LIMITS = {
+  "Welcome Plan": 5,
+  "Starter Plan": 10,
+  "Business Plan": 15,
+  "Premium Plan": 25,
+};
+
+    const planName = activeSub?.planName || "none";
+    console.log(PLAN_CATEGORY_LIMITS[planName])
+    const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;
+
+    // Current usage
+    const categories = await CategoryModel.find({ shopUsername });
+    const usageCount = categories.length;
+
+    res.json({
+      success: true,
+      data:categories,
+      usage: usageCount,
+      limit: planLimit,
+      planName,
+    });
   } catch (err) {
-    console.error("GetCategoriesByShop Error:", err.message);
-    res.status(500).json({ success: false, message: "Internal Server Error" });
+    console.error("❌ GetCategoriesByShop Error:", err.message);
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
-// GET /api/SingleCategory/:CategorName/:id
+
 export const GetSpecificCategoryById = async (req, res) => {
   const { shopUsername, id } = req.params;
 

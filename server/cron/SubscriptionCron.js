@@ -1,12 +1,12 @@
 import cron from "node-cron";
-import SubscriptionModel from "../models/Subscription.model.js";
+import Subscription from "../models/Subscription.model.js";
 import { sendEmailReminder } from "../utils/invoiceHelper.js";
 
 cron.schedule("0 9 * * *", async () => {
   const now = new Date();
 
   // Reminders
-  const upcoming = await SubscriptionModel.find({
+  const upcoming = await Subscription.find({
     status: "active",
     endDate: { $lte: new Date(now.getTime() + 5 * 86400000) },
     notifiedBeforeExpiry: false,
@@ -19,7 +19,7 @@ cron.schedule("0 9 * * *", async () => {
   }
 
   // Expire past plans
-  await SubscriptionModel.updateMany(
+  await Subscription.updateMany(
     { status: "active", endDate: { $lt: now } },
     { $set: { status: "expired" } }
   );

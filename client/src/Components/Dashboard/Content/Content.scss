@@ -178,6 +178,27 @@ padding-top: 10vh;
 overflow-y: scroll;
 
 margin: auto;
+position: relative;
 
+
+.plan_toolip{
+    position: absolute;
+    right: 1%;
+    top: 11%;
+    z-index: 10;
+
+    button{
+        background-color: rgb(123, 190, 123);
+        padding: 0.5rem 1rem;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+      border-radius: 0.3rem;
+      color: #fff;
+    }
+}
+
+&::-webkit-scrollbar{
+    display: none;
+}
     }
 }

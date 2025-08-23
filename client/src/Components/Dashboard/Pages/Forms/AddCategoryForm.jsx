@@ -22,10 +22,13 @@ const AddCategoryForm = ({
   setSingleCategoryId,
   CategoryFormToggle,
   shop,
+  CategoryCount,
+  setCategoryCount,
+  FetchCategory,
 }) => {
   let { backendUrl, setReload } = useContext(AppContext);
   const [uploading, setUploading] = useState(false);
-    const [bannerUploading, setBannerUploading] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState("");
   let [data, setData] = useState();
 
@@ -35,7 +38,7 @@ const AddCategoryForm = ({
     try {
       await axios
         .get(
-          `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`
+          `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,{withCredentials:true}
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
@@ -73,11 +76,11 @@ const AddCategoryForm = ({
       endTime: "11:59 PM",
       showCategory: true,
       ImageType: "Upload_Image",
-      BannerImageType:"Upload_Image",
-      BannerImageAddress:'',
+      BannerImageType: "Upload_Image",
+      BannerImageAddress: "",
       ImageAddress: "",
       IconLink: "",
-      description:"",
+      description: "",
       image: {
         url: "",
         public_id: "",
@@ -118,8 +121,10 @@ const AddCategoryForm = ({
         });
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(res.data.message);
+        FetchCategory();
         resetForm();
         HandleFetchCategory();
+        setCategoryCount(++CategoryCount);
         setReload((prev) => !prev); // toggle to re-fetch
         setTimeout(() => {
           setCategoryFormToggle(false);
@@ -183,7 +188,7 @@ const AddCategoryForm = ({
       setUploading(false);
     }
   };
-    //Upload Banner
+  //Upload Banner
   const handleBannerFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -270,7 +275,7 @@ const AddCategoryForm = ({
       setUploading(false);
     }
   };
-    const handleBannerUpdateFileChange = async (e) => {
+  const handleBannerUpdateFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
@@ -322,19 +327,19 @@ const AddCategoryForm = ({
       endTime: data?.endTime || "",
       showCategory: data?.showCategory || "",
       ImageType: data?.ImageType || "",
-  BannerImageType:data?.BannerImageType || "",
-      BannerImageAddress:data?.BannerImageAddress || "",
+      BannerImageType: data?.BannerImageType || "",
+      BannerImageAddress: data?.BannerImageAddress || "",
       image: {
         url: data?.image?.url || "",
         public_id: data?.image?.public_id || "",
       },
-        banner: {
+      banner: {
         url: data?.banner?.url || "",
         public_id: data?.banner?.public_id || "",
       },
       ImageAddress: data?.ImageAddress || "",
       IconLink: data?.IconLink || "",
-      description:data?.description || ''
+      description: data?.description || "",
     },
     enableReinitialize: true, // <- This is mandatory for edit mode
 
@@ -419,7 +424,9 @@ const AddCategoryForm = ({
               </div>
 
               <div className="form_group">
-                <label>Product Category Name <sup className="text-red-500">*</sup></label>
+                <label>
+                  Product Category Name <sup className="text-red-500">*</sup>
+                </label>
                 <input
                   type="text"
                   name="categoryName"
@@ -568,7 +575,7 @@ const AddCategoryForm = ({
                   )}
                 </div>
               )}
-   <label htmlFor="image" className="text-gray-600">
+              <label htmlFor="image" className="text-gray-600">
                 Category Banner
               </label>
               <div className="image_type">
@@ -585,7 +592,6 @@ const AddCategoryForm = ({
                     <option value="Paste_Image_Address">
                       Paste_Image_Address
                     </option>
-                
                   </select>
                 </div>
               </div>
@@ -651,7 +657,9 @@ const AddCategoryForm = ({
                     {/* <i className="bx bxs-edit-location"></i> */}
                   </label>
                   <div className="form_group url_link_input_group">
-                    <label htmlFor="BannerImageAddress">Paste Image Address</label>
+                    <label htmlFor="BannerImageAddress">
+                      Paste Image Address
+                    </label>
                     <input
                       type="text"
                       placeholder="Eg :https://img.asistostech.com/free-photo/"
@@ -668,13 +676,15 @@ const AddCategoryForm = ({
                       }
                     />
 
-                    <div className="error">{formik.errors.BannerImageAddress}</div>
+                    <div className="error">
+                      {formik.errors.BannerImageAddress}
+                    </div>
                   </div>
                 </div>
               ) : (
                 ""
               )}
-           
+
               <label htmlFor="image" className="text-gray-600">
                 Category Image
               </label>
@@ -821,7 +831,6 @@ const AddCategoryForm = ({
               ) : (
                 ""
               )}
-           
 
               <div className="form_group pt-3">
                 <label className="flex gap-1.5">
@@ -896,125 +905,122 @@ const AddCategoryForm = ({
                 )}
               </div>
 
-
-
-                            {shop[0]?.type == "Pure Veg Hotels" ||
+              {shop[0]?.type == "Pure Veg Hotels" ||
               shop[0].type == "Non-Veg Specials" ||
               shop[0].type == "Both" ? (
                 <>
-                
-              <div className="form_group">
-                <label>Available Days</label>
-                <div className="flex gap-3 flex-wrap">
-                  {availableDaysList.map((day) => (
-                    <label key={day} className="flex gap-1 text-gray-800">
-                      <input
-                        type="checkbox"
-                        name="availableDays"
-                        value={day}
-                        checked={Updateformik.values.availableDays.includes(
-                          day
-                        )}
-                        onChange={Updateformik.handleChange}
-                      />
-                      {day}
-                    </label>
-                  ))}
-                </div>
-                {Updateformik.touched.availableDays &&
-                  Updateformik.errors.availableDays && (
-                    <div className="text-red-500 text-sm ">
-                      {Updateformik.errors.availableDays}
+                  <div className="form_group">
+                    <label>Available Days</label>
+                    <div className="flex gap-3 flex-wrap">
+                      {availableDaysList.map((day) => (
+                        <label key={day} className="flex gap-1 text-gray-800">
+                          <input
+                            type="checkbox"
+                            name="availableDays"
+                            value={day}
+                            checked={Updateformik.values.availableDays.includes(
+                              day
+                            )}
+                            onChange={Updateformik.handleChange}
+                          />
+                          {day}
+                        </label>
+                      ))}
                     </div>
-                  )}
-              </div>
-
-              <div className="flex time_group">
-                <div className="flex gap-1 flex-col form_group">
-                  <label htmlFor="startTime">Start Time</label>
-                  <div className="flex gap-1 text-gray-700">
-                    <select
-                      name="startHour"
-                      value={Updateformik.values.startHour}
-                      onChange={Updateformik.handleChange}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => {
-                        const hour = (i + 1).toString().padStart(2, "0");
-                        return (
-                          <option key={hour} value={hour}>
-                            {hour}
-                          </option>
-                        );
-                      })}
-                    </select>
-
-                    <select
-                      name="startMinute"
-                      value={Updateformik.values.startMinute}
-                      onChange={Updateformik.handleChange}
-                    >
-                      {["00", "15", "30", "45"].map((min) => (
-                        <option key={min} value={min}>
-                          {min}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      name="startPeriod"
-                      value={Updateformik.values.startPeriod}
-                      onChange={Updateformik.handleChange}
-                    >
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
+                    {Updateformik.touched.availableDays &&
+                      Updateformik.errors.availableDays && (
+                        <div className="text-red-500 text-sm ">
+                          {Updateformik.errors.availableDays}
+                        </div>
+                      )}
                   </div>
-                </div>
 
-                {/* End Time */}
-                <div className="flex gap-1 flex-col  items-start ">
-                  <label htmlFor="endTime" className="text-gray-500">
-                    End Time
-                  </label>
-                  <div className="flex gap-1 border-gray-500 text-gray-700">
-                    <select
-                      name="endHour"
-                      value={Updateformik.values.endHour}
-                      onChange={Updateformik.handleChange}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => {
-                        const hour = (i + 1).toString().padStart(2, "0");
-                        return (
-                          <option key={hour} value={hour}>
-                            {hour}
-                          </option>
-                        );
-                      })}
-                    </select>
+                  <div className="flex time_group">
+                    <div className="flex gap-1 flex-col form_group">
+                      <label htmlFor="startTime">Start Time</label>
+                      <div className="flex gap-1 text-gray-700">
+                        <select
+                          name="startHour"
+                          value={Updateformik.values.startHour}
+                          onChange={Updateformik.handleChange}
+                        >
+                          {Array.from({ length: 12 }, (_, i) => {
+                            const hour = (i + 1).toString().padStart(2, "0");
+                            return (
+                              <option key={hour} value={hour}>
+                                {hour}
+                              </option>
+                            );
+                          })}
+                        </select>
 
-                    <select
-                      name="endMinute"
-                      value={Updateformik.values.endMinute}
-                      onChange={Updateformik.handleChange}
-                    >
-                      {["00", "15", "30", "45"].map((min) => (
-                        <option key={min} value={min}>
-                          {min}
-                        </option>
-                      ))}
-                    </select>
+                        <select
+                          name="startMinute"
+                          value={Updateformik.values.startMinute}
+                          onChange={Updateformik.handleChange}
+                        >
+                          {["00", "15", "30", "45"].map((min) => (
+                            <option key={min} value={min}>
+                              {min}
+                            </option>
+                          ))}
+                        </select>
 
-                    <select
-                      name="endPeriod"
-                      value={Updateformik.values.endPeriod}
-                      onChange={Updateformik.handleChange}
-                    >
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
+                        <select
+                          name="startPeriod"
+                          value={Updateformik.values.startPeriod}
+                          onChange={Updateformik.handleChange}
+                        >
+                          <option value="AM">AM</option>
+                          <option value="PM">PM</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* End Time */}
+                    <div className="flex gap-1 flex-col  items-start ">
+                      <label htmlFor="endTime" className="text-gray-500">
+                        End Time
+                      </label>
+                      <div className="flex gap-1 border-gray-500 text-gray-700">
+                        <select
+                          name="endHour"
+                          value={Updateformik.values.endHour}
+                          onChange={Updateformik.handleChange}
+                        >
+                          {Array.from({ length: 12 }, (_, i) => {
+                            const hour = (i + 1).toString().padStart(2, "0");
+                            return (
+                              <option key={hour} value={hour}>
+                                {hour}
+                              </option>
+                            );
+                          })}
+                        </select>
+
+                        <select
+                          name="endMinute"
+                          value={Updateformik.values.endMinute}
+                          onChange={Updateformik.handleChange}
+                        >
+                          {["00", "15", "30", "45"].map((min) => (
+                            <option key={min} value={min}>
+                              {min}
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          name="endPeriod"
+                          value={Updateformik.values.endPeriod}
+                          onChange={Updateformik.handleChange}
+                        >
+                          <option value="AM">AM</option>
+                          <option value="PM">PM</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
                 </>
               ) : (
                 <div className="form_group">
@@ -1029,14 +1035,15 @@ const AddCategoryForm = ({
                     className="w-full border p-2"
                     {...Updateformik.getFieldProps("description")}
                   ></textarea>
-                  {Updateformik.touched.description && Updateformik.errors.description && (
-                    <div className="text-red-500 text-sm">
-                      {Updateformik.errors.description}
-                    </div>
-                  )}
+                  {Updateformik.touched.description &&
+                    Updateformik.errors.description && (
+                      <div className="text-red-500 text-sm">
+                        {Updateformik.errors.description}
+                      </div>
+                    )}
                 </div>
               )}
-   <label htmlFor="image" className="text-gray-600">
+              <label htmlFor="image" className="text-gray-600">
                 Category Banner
               </label>
               <div className="image_type">
@@ -1053,7 +1060,6 @@ const AddCategoryForm = ({
                     <option value="Paste_Image_Address">
                       Paste_Image_Address
                     </option>
-                
                   </select>
                 </div>
               </div>
@@ -1119,7 +1125,9 @@ const AddCategoryForm = ({
                     {/* <i className="bx bxs-edit-location"></i> */}
                   </label>
                   <div className="form_group url_link_input_group">
-                    <label htmlFor="BannerImageAddress">Paste Image Address</label>
+                    <label htmlFor="BannerImageAddress">
+                      Paste Image Address
+                    </label>
                     <input
                       type="text"
                       placeholder="Eg :https://img.asistostech.com/free-photo/"
@@ -1136,13 +1144,15 @@ const AddCategoryForm = ({
                       }
                     />
 
-                    <div className="error">{Updateformik.errors.BannerImageAddress}</div>
+                    <div className="error">
+                      {Updateformik.errors.BannerImageAddress}
+                    </div>
                   </div>
                 </div>
               ) : (
                 ""
               )}
-             
+
               <label htmlFor="image" className="text-gray-600">
                 Category Image
               </label>

@@ -16,8 +16,10 @@ import { BiSolidCategoryAlt } from "react-icons/bi";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import Lottie from "lottie-react";
 import shopAnime from "../../../assets/Lottie_Animation/shop.json";
+import { useLocation } from "react-router-dom";
 import PlanComponent from "./Plan";
 const Shop_Content = () => {
+  let location=useLocation();
   let {
     backendUrl,
     shop,
@@ -29,6 +31,8 @@ const Shop_Content = () => {
     CurrentShopData,
     setCurrentShopData,
     setReload,
+    plan,
+    setPlan
   } = useContext(AppContext);
   let [OpenForm, setOpenForm] = useState(false);
   let [FullDescription, setFullDescription] = useState(null);
@@ -41,30 +45,25 @@ const Shop_Content = () => {
   const [SingleShopId, setSingleShopId] = useState(null);
   const [selectedShopId, setSelectedShopId] = useState(null);
 
-  let HandleShopDetailFetch = async (ShopId) => {
-    setEditToggle(true);
-    if (!ShopId) {
-      console.error("❌ ShopId is undefined");
-      return;
-    }
-    try {
-      await axios
-        .get(`${backendUrl}/api/shop/${ShopId}`, {
+let HandleShopDetailFetch = async (ShopId) => {
+  setEditToggle(true);
 
-          // withCredentials: true, // Needed for cookie-based auth
-        })
-        .then((res) => {
-          if (res.data?.success) {
-            setCurrentShopData(res.data?.data[0]);
-          }
-        })
-        .catch((error) => {
-          console.log(error.message);
-        });
-    } catch (error) {
-      console.log(error.message);
+  // 🚫 Stop early if ShopId is invalid
+  if (!ShopId || ShopId === "null" || ShopId === "undefined") {
+    console.warn("❌ No valid ShopId, skipping fetch");
+    return;
+  }
+
+  try {
+    const res = await axios.get(`${backendUrl}/api/shop/${ShopId}`);
+
+    if (res.data?.success) {
+      setCurrentShopData(res.data?.data[0]);
     }
-  };
+  } catch (error) {
+    console.error("❌ Fetch shop failed:", error.message);
+  }
+};
 
   let HandleShopDelete = async () => {
     const toastId = toast.loading("Deleting...");
@@ -99,7 +98,23 @@ const Shop_Content = () => {
     });
     HandleShopDetailFetch();
   }, []);
+  // 🔹 Extract fetchSubs into a reusable function
+  const fetchSubs = async () => {
+    try {
+      const { data } = await axios.get(`${backendUrl}/api/subscription/check`, {
+        withCredentials: true,
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      setHasActivePlan(data?.hasActivePlan);
+      setPlan(data || []);
+    } catch (err) {
+      console.error("❌ Failed to fetch subscription:", err);
+    }
+  };
 
+  useEffect(() => {
+    fetchSubs();
+  }, [plan,location.pathname]);
   if (loading) return <p>Loading...</p>;
 
   return (
@@ -368,7 +383,7 @@ const Shop_Content = () => {
       ) : (
         <>
         <div className="plan_container">
-  <PlanComponent />
+  <PlanComponent hasActivePlan={hasActivePlan} setHasActivePlan={setHasActivePlan}/>
         </div>
         
         </>

@@ -46,6 +46,7 @@ import Enquiry from "./Components/Dashboard/Pages/Enquiry.jsx";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
 import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx";
 import CustomDomainMappingSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
+import PlanGuard from "./Components/PlanGuard.jsx";
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
@@ -58,9 +59,8 @@ const App = () => {
     setShopUsername,
     SelectedTemplate,
     setSelectedTemplate,
+    plan,
   } = useContext(AppContext);
-
-  console.log(backendUrl)
 
   // useEffect(() => {
   //   try {
@@ -86,158 +86,159 @@ const App = () => {
   //   }
   // }, [navigate]);
 
-//   useEffect(() => {
-//     const fetchMenuTemplate = async () => {
-//       try {
-//         // 1️⃣ Get hostname without port, lowercase
-//         const hostname = window.location.hostname.toLowerCase();
+  //   useEffect(() => {
+  //     const fetchMenuTemplate = async () => {
+  //       try {
+  //         // 1️⃣ Get hostname without port, lowercase
+  //         const hostname = window.location.hostname.toLowerCase();
 
-//         // 2️⃣ Try to get shopUsername from custom domain or subdomain
-//         let shopUsername = null;
+  //         // 2️⃣ Try to get shopUsername from custom domain or subdomain
+  //         let shopUsername = null;
 
-//         // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
-//         if (hostname.endsWith(".onlineshop4u.in")) {
-//           shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
-//         } else {
-//           // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
-//           shopUsername = window.location.pathname.split("/")[1];
-//         }
+  //         // If on your main domain with subdomain: e.g. glamkart.onlineshop4u.in
+  //         if (hostname.endsWith(".onlineshop4u.in")) {
+  //           shopUsername = hostname.split(".")[0]; // subdomain part as shopUsername
+  //         } else {
+  //           // 3️⃣ If custom domain or no subdomain, fallback to URL path segment
+  //           shopUsername = window.location.pathname.split("/")[1];
+  //         }
 
-//         if (!shopUsername || shopUsername.trim() === "") {
-//           console.error("Shop username could not be determined from path");
-//           return;
-//         }
-// console.log(`shopUsername :${shopUsername}`)
-//         // 4️⃣ Fetch menu template for this shopUsername
-//         const res = await axios.get(
-//           `${backendUrl}/api/menu_template/${shopUsername}`
-//         );
-//         if (res.data?.data) {
-//           console.log(res)
-//           setShopUsername(res.data.data.shopUsername);
-//           setSelectedTemplate(res.data.data.SelectedTemplate);
-//         }
-//       } catch (error) {
-//         console.error("Error fetching menu template:", error);
-//         // Optionally show toast or fallback UI here
-//       }
-//     };
+  //         if (!shopUsername || shopUsername.trim() === "") {
+  //           console.error("Shop username could not be determined from path");
+  //           return;
+  //         }
+  // console.log(`shopUsername :${shopUsername}`)
+  //         // 4️⃣ Fetch menu template for this shopUsername
+  //         const res = await axios.get(
+  //           `${backendUrl}/api/menu_template/${shopUsername}`
+  //         );
+  //         if (res.data?.data) {
+  //           console.log(res)
+  //           setShopUsername(res.data.data.shopUsername);
+  //           setSelectedTemplate(res.data.data.SelectedTemplate);
+  //         }
+  //       } catch (error) {
+  //         console.error("Error fetching menu template:", error);
+  //         // Optionally show toast or fallback UI here
+  //       }
+  //     };
 
-//     fetchMenuTemplate();
-//   }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]);
+  //     fetchMenuTemplate();
+  //   }, [location.pathname, backendUrl, setShopUsername, setSelectedTemplate]);
 
-// useEffect(() => {
-//   const fetchMenuTemplate = async () => {
-//     try {
-//       const hostname = window.location.hostname.toLowerCase();
-//       const pathSegments = window.location.pathname.split("/").filter(Boolean);
+  // useEffect(() => {
+  //   const fetchMenuTemplate = async () => {
+  //     try {
+  //       const hostname = window.location.hostname.toLowerCase();
+  //       const pathSegments = window.location.pathname.split("/").filter(Boolean);
 
-//       let shopUsername = null;
+  //       let shopUsername = null;
 
-//       // 1️⃣ If subdomain like glamkart.onlineshop4u.in
-//       if (hostname.endsWith(".onlineshop4u.in") && hostname.split(".").length > 2) {
-//         shopUsername = hostname.split(".")[0];
-//       }
+  //       // 1️⃣ If subdomain like glamkart.onlineshop4u.in
+  //       if (hostname.endsWith(".onlineshop4u.in") && hostname.split(".").length > 2) {
+  //         shopUsername = hostname.split(".")[0];
+  //       }
 
-//       // 2️⃣ If development mode or main domain path based: localhost:3000/globalkart
-//       if (!shopUsername && pathSegments.length > 0) {
-//         shopUsername = pathSegments[0];
-//       }
+  //       // 2️⃣ If development mode or main domain path based: localhost:3000/globalkart
+  //       if (!shopUsername && pathSegments.length > 0) {
+  //         shopUsername = pathSegments[0];
+  //       }
 
-//       // 3️⃣ If custom domain → fetch mapping first
-//       if (!shopUsername) {
-//         const mapRes = await axios.get(`${backendUrl}/api/custom-domain/${hostname}`);
-//         console.log(mapRes)
-//         if (mapRes.data?.shopUsername) {
-//           shopUsername = mapRes.data.shopUsername;
-//         }
-//       }
+  //       // 3️⃣ If custom domain → fetch mapping first
+  //       if (!shopUsername) {
+  //         const mapRes = await axios.get(`${backendUrl}/api/custom-domain/${hostname}`);
+  //         console.log(mapRes)
+  //         if (mapRes.data?.shopUsername) {
+  //           shopUsername = mapRes.data.shopUsername;
+  //         }
+  //       }
 
-//       if (!shopUsername) {
-//         console.error("❌ Could not determine shopUsername");
-//         return;
-//       }
+  //       if (!shopUsername) {
+  //         console.error("❌ Could not determine shopUsername");
+  //         return;
+  //       }
 
-//       console.log(`✅ Detected shopUsername: ${shopUsername}`);
+  //       console.log(`✅ Detected shopUsername: ${shopUsername}`);
 
-//       // 4️⃣ Fetch template data by shopUsername
-//       const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
-//       if (res.data?.data) {
-//         setShopUsername(res.data.data.shopUsername);
-//         setSelectedTemplate(res.data.data.SelectedTemplate);
-//       }
-//     } catch (error) {
-//       console.error("Error fetching menu template:", error);
-//     }
-//   };
+  //       // 4️⃣ Fetch template data by shopUsername
+  //       const res = await axios.get(`${backendUrl}/api/menu_template/${shopUsername}`);
+  //       if (res.data?.data) {
+  //         setShopUsername(res.data.data.shopUsername);
+  //         setSelectedTemplate(res.data.data.SelectedTemplate);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching menu template:", error);
+  //     }
+  //   };
 
-//   fetchMenuTemplate();
-// }, [backendUrl, setShopUsername, setSelectedTemplate]);
-// useEffect(() => {
-//   const fetchMenuTemplate = async () => {
-//     try {
-//       const hostname = window.location.hostname.toLowerCase();
-//       const pathSegments = window.location.pathname.split("/").filter(Boolean);
-// console.log(pathSegments)
-//       let apiUrl = "";
+  //   fetchMenuTemplate();
+  // }, [backendUrl, setShopUsername, setSelectedTemplate]);
+  // useEffect(() => {
+  //   const fetchMenuTemplate = async () => {
+  //     try {
+  //       const hostname = window.location.hostname.toLowerCase();
+  //       const pathSegments = window.location.pathname.split("/").filter(Boolean);
+  // console.log(pathSegments)
+  //       let apiUrl = "";
 
-//       // 🟢 If first path segment exists, send it as :shopUsername param
-//       if (pathSegments.length > 0) {
-//         apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
-//       } else {
-//         // 🟢 No path param → let backend detect from custom domain or subdomain
-//         apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
-//       }
+  //       // 🟢 If first path segment exists, send it as :shopUsername param
+  //       if (pathSegments.length > 0) {
+  //         apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
+  //       } else {
+  //         // 🟢 No path param → let backend detect from custom domain or subdomain
+  //         apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
+  //       }
 
-//       const res = await axios.get(apiUrl);
-//       console.log(res)
+  //       const res = await axios.get(apiUrl);
+  //       console.log(res)
 
-//       if (res.data?.data) {
-//         console.log("✅ Template Data:", res.data.data);
-//         setShopUsername(res.data.data.shopUsername);
-//         setSelectedTemplate(res.data.data.SelectedTemplate);
-//       } else {
-//         console.warn("⚠ No template data found.");
-//       }
-//     } catch (error) {
-//       console.error("❌ Error fetching menu template:", error);
-//     }
-//   };
+  //       if (res.data?.data) {
+  //         console.log("✅ Template Data:", res.data.data);
+  //         setShopUsername(res.data.data.shopUsername);
+  //         setSelectedTemplate(res.data.data.SelectedTemplate);
+  //       } else {
+  //         console.warn("⚠ No template data found.");
+  //       }
+  //     } catch (error) {
+  //       console.error("❌ Error fetching menu template:", error);
+  //     }
+  //   };
 
-//   fetchMenuTemplate();
-// }, [backendUrl, setShopUsername, setSelectedTemplate]);
-useEffect(() => {
-  const fetchMenuTemplate = async () => {
-    try {
-      const hostname = window.location.hostname.toLowerCase();
-      const pathSegments = window.location.pathname.split("/").filter(Boolean);
+  //   fetchMenuTemplate();
+  // }, [backendUrl, setShopUsername, setSelectedTemplate]);
+  useEffect(() => {
+    const fetchMenuTemplate = async () => {
+      try {
+        const hostname = window.location.hostname.toLowerCase();
+        const pathSegments = window.location.pathname
+          .split("/")
+          .filter(Boolean);
 
-      let apiUrl = "";
+        let apiUrl = "";
 
-      // 🟢 If first path segment exists → username route
-      if (pathSegments.length > 0) {
-        apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
-      } else {
-        // 🟢 No path param → custom domain route
-        apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
+        // 🟢 If first path segment exists → username route
+        if (pathSegments.length > 0) {
+          apiUrl = `${backendUrl}/api/menu_template/${pathSegments[0]}`;
+        } else {
+          // 🟢 No path param → custom domain route
+          apiUrl = `${backendUrl}/api/menu_template/customTemp/${hostname}`;
+        }
+
+        const res = await axios.get(apiUrl);
+
+        if (res.data?.data) {
+          setShopUsername(res.data.data.shopUsername);
+          setSelectedTemplate(res.data.data.SelectedTemplate);
+        } else {
+          console.warn("⚠ No template data found:", res.data?.message);
+        }
+      } catch (error) {
+        console.error("❌ Error fetching menu template:", error);
       }
+    };
 
-      const res = await axios.get(apiUrl);
-
-      if (res.data?.data) {
-        setShopUsername(res.data.data.shopUsername);
-        setSelectedTemplate(res.data.data.SelectedTemplate);
-      } else {
-        console.warn("⚠ No template data found:", res.data?.message);
-      }
-    } catch (error) {
-      console.error("❌ Error fetching menu template:", error);
-    }
-  };
-
-  fetchMenuTemplate();
-}, [backendUrl, setShopUsername, setSelectedTemplate]);
-
+    fetchMenuTemplate();
+  }, [backendUrl, setShopUsername, setSelectedTemplate]);
 
   const host = window.location.hostname.toLowerCase();
 
@@ -245,41 +246,82 @@ useEffect(() => {
   const mainDomain = "onlineshop4u.in";
 
   const isMainDomain = host === mainDomain || host === `www.${mainDomain}`;
-  function ShopWrapper() {
-    // Logic to fetch and set shopUsername and SelectedTemplate...
-    if (!shopUsername || SelectedTemplate === null) {
-      return <div>Loading...</div>;
-    }
+  // function ShopWrapper() {
+  //   // Logic to fetch and set shopUsername and SelectedTemplate...
+  //   if (!shopUsername || SelectedTemplate === null) {
+  //     return <div>Loading...</div>;
+  //   }
 
-    switch (SelectedTemplate) {
-      case 1:
-        return <Template3 shopUsername={shopUsername} />;
-      case 2:
-        return <Template4 shopUsername={shopUsername} />;
-      case 3:
-        return <Template1 shopUsername={shopUsername} />;
-      case 4:
-        return <Template2 shopUsername={shopUsername} />;
-      case 5:
-        return <Template7 shopUsername={shopUsername} />;
-      case 6:
-        return <Template9 shopUsername={shopUsername} />;
-      case 7:
-        return <Template8 shopUsername={shopUsername} />;
-      case 8:
-        return <Template10 shopUsername={shopUsername} />;
-      case 9:
-        return <Template11 shopUsername={shopUsername} />;
-      case 10:
-        return <Template12 shopUsername={shopUsername} />;
-      case 11:
-        return <Template13 shopUsername={shopUsername} />;
-      case 12:
-        return <Inquiry_Template shopUsername={shopUsername} />;
-      default:
-        return <div>Invalid Template Selected</div>;
-    }
+  //   switch (SelectedTemplate) {
+  //     case 1:
+  //       return <Template3 shopUsername={shopUsername} />;
+  //     case 2:
+  //       return <Template4 shopUsername={shopUsername} />;
+  //     case 3:
+  //       return <Template1 shopUsername={shopUsername} />;
+  //     case 4:
+  //       return <Template2 shopUsername={shopUsername} />;
+  //     case 5:
+  //       return <Template7 shopUsername={shopUsername} />;
+  //     case 6:
+  //       return <Template9 shopUsername={shopUsername} />;
+  //     case 7:
+  //       return <Template8 shopUsername={shopUsername} />;
+  //     case 8:
+  //       return <Template10 shopUsername={shopUsername} />;
+  //     case 9:
+  //       return <Template11 shopUsername={shopUsername} />;
+  //     case 10:
+  //       return <Template12 shopUsername={shopUsername} />;
+  //     case 11:
+  //       return <Template13 shopUsername={shopUsername} />;
+  //     case 12:
+  //       return <Inquiry_Template shopUsername={shopUsername} />;
+  //     default:
+  //       return <div>Invalid Template Selected</div>;
+  //   }
+  // }
+function ShopWrapper() {
+  if (!shopUsername || SelectedTemplate === null) {
+    return <div>Loading...</div>;
   }
+
+  return (
+    <>
+      {(() => {
+        switch (SelectedTemplate) {
+          case 1:
+            return <Template3 shopUsername={shopUsername} />;
+          case 2:
+            return <Template4 shopUsername={shopUsername} />;
+          case 3:
+            return <Template1 shopUsername={shopUsername} />;
+          case 4:
+            return <Template2 shopUsername={shopUsername} />;
+          case 5:
+            return <Template7 shopUsername={shopUsername} />;
+          case 6:
+            return <Template9 shopUsername={shopUsername} />;
+          case 7:
+            return <Template8 shopUsername={shopUsername} />;
+          case 8:
+            return <Template10 shopUsername={shopUsername} />;
+          case 9:
+            return <Template11 shopUsername={shopUsername} />;
+          case 10:
+            return <Template12 shopUsername={shopUsername} />;
+          case 11:
+            return <Template13 shopUsername={shopUsername} />;
+          case 12:
+            return <Inquiry_Template shopUsername={shopUsername} />;
+          default:
+            return <div>Invalid Template Selected</div>;
+        }
+      })()}
+    </>
+  );
+}
+
   return (
     <>
       <Toaster
@@ -371,7 +413,9 @@ useEffect(() => {
             path="My-Category"
             element={
               <ProtectedRoute>
-                <Category />
+                <PlanGuard plan={plan}>
+                  <Category />
+                </PlanGuard>
               </ProtectedRoute>
             }
           />
@@ -380,7 +424,9 @@ useEffect(() => {
             path="My-Items"
             element={
               <ProtectedRoute>
-                <Items />
+                <PlanGuard plan={plan}>
+                  <Items />
+                </PlanGuard>
               </ProtectedRoute>
             }
           />
@@ -389,7 +435,9 @@ useEffect(() => {
             path="Menu-Template"
             element={
               <ProtectedRoute>
-                <Template />
+                <PlanGuard plan={plan}>
+                  <Template />
+                </PlanGuard>
               </ProtectedRoute>
             }
           />
@@ -398,7 +446,9 @@ useEffect(() => {
             path="My-Orders"
             element={
               <ProtectedRoute>
-                <Orders />
+                <PlanGuard plan={plan}>
+                  <Orders />
+                </PlanGuard>
               </ProtectedRoute>
             }
           />
@@ -406,7 +456,9 @@ useEffect(() => {
             path="My-Enquiry"
             element={
               <ProtectedRoute>
-                <Enquiry />
+                <PlanGuard plan={plan}>
+                  <Enquiry />
+                </PlanGuard>
               </ProtectedRoute>
             }
           />
@@ -414,7 +466,9 @@ useEffect(() => {
             path="Domain"
             element={
               <ProtectedRoute>
-                <CustomDomainMappingSettings />
+                <PlanGuard plan={plan}>
+                  <CustomDomainMappingSettings />
+                </PlanGuard>
               </ProtectedRoute>
             }
           />

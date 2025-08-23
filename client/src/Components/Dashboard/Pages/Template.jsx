@@ -20,6 +20,13 @@ import { useFormik } from "formik";
 import axios from "axios";
 import { RxUpdate } from "react-icons/rx";
 import { FaRegSave } from "react-icons/fa";
+import categoryIcon from "../../../assets/emojii/category.png";
+import Lottie from "lottie-react";
+import nodataAnime from "../../../assets/Lottie_Animation/no-data-found.json";
+import { FaArrowLeft } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { MdOutlineProductionQuantityLimits } from "react-icons/md";
+
 let Templates = [
   //  {
   //   id: 1,
@@ -110,7 +117,7 @@ let Templates = [
 ];
 
 const Template = () => {
-  let { SelectedTemplate, setSelectedTemplate, backendUrl, shop } =
+  let { SelectedTemplate, setSelectedTemplate, backendUrl, shop ,items} =
     useContext(AppContext);
   let [TemplateAdded, setTemplateAdded] = useState(0);
 
@@ -198,10 +205,6 @@ const Template = () => {
           `${backendUrl}/api/menu_template/specific/${shop[0]?.shopUsername}`,
           values,
           {
-              headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
             withCredentials: true,
           }
         )
@@ -250,7 +253,42 @@ const Template = () => {
   return (
     <>
       <div className="template_container">
-        <div className="row_one">
+
+        {items.length <= 0 ? 
+             <div className="no_category_content">
+                <div className="icon">
+                  <Lottie
+                    animationData={nodataAnime}
+                    background="transparent"
+                    speed="1"
+                    style={
+                      window.innerWidth > 776
+                        ? { width: "20%" }
+                        : { width: "50%" }
+                    }
+                    loop
+                    autoplay
+                  ></Lottie>
+                </div>
+                <div className="note">
+                  <p>
+                    <span>
+                      Store Items <MdOutlineProductionQuantityLimits className="text-gray-800 text-2xl"/> Not
+                      Found!
+                    </span>{" "}
+                    Please Create Items in Products/Items Section....{" "}
+                    <Link
+                      to={"/admin/My-Items"}
+                      className="text-sm text-blue-700 flex gap-1 place-items-center"
+                    >
+                      <FaArrowLeft /> Create Items
+                    </Link>{" "}
+                  </p>
+                </div>
+              </div>
+        : <>
+        
+             <div className="row_one">
           {SelectedTemplate == null ? (
             <h6>
               Select Your Menu Template <sup>*</sup>
@@ -319,6 +357,8 @@ const Template = () => {
             );
           })}
         </div>
+        </>}
+   
       </div>
     </>
   );

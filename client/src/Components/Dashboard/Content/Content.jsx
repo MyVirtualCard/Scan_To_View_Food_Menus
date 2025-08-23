@@ -14,10 +14,11 @@ import { IoMdNotificationsOutline } from "react-icons/io";
 import { RiFullscreenLine } from "react-icons/ri";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
+import { Crown,Calendar  } from "lucide-react";
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
-  let { backendUrl, setUser, shop } = useContext(AppContext);
+  let { backendUrl, setUser, shop, plan } = useContext(AppContext);
   let { fullScreen, setFullScreen } = useState(false);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
@@ -68,7 +69,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   };
   return (
     <>
-      <div className="content_container">
+      <div className="content_container relative">
         <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side flex gap-2 justify-start place-content-center my-auto">
             <div
@@ -87,7 +88,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             </h3>
           </div>
           <div className="right_side">
-            <a
+
+            {shop[0]?.shopUsername &&     <a
               className="store_link"
               href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
                 shop[0]?.shopUsername
@@ -96,7 +98,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             >
               <GiEarthAmerica />
               <small>Visit Store</small>
-            </a>
+            </a>}
+        
             <div className="screenfull" onClick={toggleFullscreen}>
               {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
             </div>
@@ -117,7 +120,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </h5>
               <small>{user?.email.toLowerCase()}</small>
             </div>
-            <div className="icon"   onClick={() => setShowLogout(!showLogout)}>
+            <div className="icon" onClick={() => setShowLogout(!showLogout)}>
               <FaCaretDown />
             </div>
 
@@ -130,6 +133,29 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
           </div>
         </div>
         <div className="page_container" onClick={() => setShowLogout(false)}>
+          <div className="absolute plan_toolip">
+            {plan?.subscription?.planName ? (
+              <div className="flex items-center gap-2 px-4 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md">
+                <Crown size={18} className="text-yellow-300" />
+                <div className="flex flex-col leading-tight">
+                  <span className="text-sm font-semibold">
+                    {plan?.subscription?.planName}
+                  </span>
+                  <div className="flex items-center gap-1 text-xs text-green-100">
+                    <Calendar size={14} />
+                    <span>
+                      {plan?.subscription?.duration?.split('')[0]}{"-"}
+                      {plan?.subscription?.duration?.split('')[1] == 'M' ? "Month" : "Year"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 px-6 py-1 rounded-full bg-gray-200 text-gray-700">
+                <span className="text-sm">No Active Plan</span>
+              </div>
+            )}
+          </div>
           <Outlet />
         </div>
       </div>
@@ -138,4 +164,3 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
 };
 
 export default Content;
-

@@ -20,6 +20,7 @@ const AddItemForm = ({
   setItemEditFormToggle,
   SingleItemId,
   setSingleItemId,
+  fetchItemsByCategory
 }) => {
   let { backendUrl, setReload, setItems ,shop} = useContext(AppContext);
   let [data, setData] = useState("");
@@ -31,7 +32,7 @@ const AddItemForm = ({
     try {
       await axios
         .get(
-          `${backendUrl}/api/item/singleItem/${selectedCategory?.categoryName}/${SingleItemId}`
+          `${backendUrl}/api/item/singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,{withCredentials:true}
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
@@ -99,12 +100,13 @@ const AddItemForm = ({
         toast.dismiss(toastId);
         toast.success(res.data.message);
         resetForm();
+        fetchItemsByCategory();
         setReload((prev) => !prev); // toggle to re-fetch
 
         setSelectedCategory(res.data?.category);
         setTimeout(() => {
           setItemFormToggle(false);
-        }, [1000]);
+        }, [500]);
 
         onSuccess && onSuccess(); // Optional callback
       } catch (error) {

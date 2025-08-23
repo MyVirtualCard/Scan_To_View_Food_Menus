@@ -406,7 +406,7 @@ app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
-app.use("/api/subscriptions",SubscriptionRoute)
+app.use("/api/subscription",SubscriptionRoute)
 // Example protected route
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
@@ -420,7 +420,7 @@ app.get(/^\/(?!api).*/, (req, res) => {
   res.sendFile(path.join(clientDist, "index.html"));
 });
 // start cron with your VPS IP
-startCustomDomainCron("185.199.53.125"); // replace with your server IP
+startCustomDomainCron(process.env.VPS_IPV4); // replace with your server IP
 // === Start Server ===
 app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);

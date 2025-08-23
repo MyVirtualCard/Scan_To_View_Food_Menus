@@ -23,6 +23,8 @@ const Dashboard = () => {
     items,
       orders,setOrders,
       setEnquiries,
+      plan,
+      setPlan
   
   } = useContext(AppContext);
 
@@ -50,10 +52,7 @@ useEffect(() => {
       // Step 2: Fetch Categories
       const categoryRes = await axios.get(
         `${backendUrl}/api/category/${shopData.shopUsername}`,
-        {  headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true }
+        { withCredentials: true }
       );
 
       if (isMounted) {
@@ -63,10 +62,7 @@ useEffect(() => {
       // Step 3: Fetch Items
       const itemRes = await axios.get(
         `${backendUrl}/api/item/${shopData.shopUsername}`,
-        {  headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true }
+        { withCredentials: true }
       );
 
       if (isMounted) {
@@ -76,10 +72,7 @@ useEffect(() => {
       // Step 4: Fetch Orders
       const orderRes = await axios.get(
         `${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`,
-        {  headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true }
+        { withCredentials: true }
       );
 
       if (isMounted) {
@@ -89,16 +82,21 @@ useEffect(() => {
        // Step 4: Fetch Enquiries
       const enquiryRes = await axios.get(
         `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
-        {  headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  }, withCredentials: true }
+        { withCredentials: true }
       );
 
       if (isMounted) {
         setEnquiries(enquiryRes?.data?.data);
       }
+      // Step 4: Fetch Plan
+      const planRes = await axios.get(
+        `${backendUrl}/api/subscription/check`,
+        { withCredentials: true }
+      );
 
+      if (isMounted) {
+        setPlan(planRes?.data);
+      }
     } catch (error) {
       console.log(error.response?.data?.message || "Failed to fetch data");
     } finally {

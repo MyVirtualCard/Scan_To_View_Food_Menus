@@ -9,8 +9,9 @@ import OverviewChart from "./OverviewChart";
 import { useContext } from "react";
 import { AppContext } from "../../../../Context/Global_Context";
 import { useEffect } from "react";
+import SubscriptionCard from "./SubscriptionCard";
 const Dashboard = () => {
-  let { shop, setShop, category,items } = useContext(AppContext);
+  let { shop, setShop, category,items,plan } = useContext(AppContext);
   let [TotalShop, setTotalShop] = useState(0);
   let [TotalCategory, setTotalCategory] = useState(0);
   let [TotalItems, setTotalItems] = useState(0);
@@ -29,6 +30,9 @@ const Dashboard = () => {
             Hi , <span>Kodiyarasu</span>{" "}
           </h4>
           <img src={hand} alt="hand" />
+        </div>
+        <div className="plan_details">
+        <SubscriptionCard subscription={plan?.subscription} />
         </div>
         <div className="detail_box_container">
           <div className="box">
@@ -68,17 +72,7 @@ const Dashboard = () => {
               {TotalItems <= 9 ? <p>0{TotalItems}</p> : <p>{TotalItems}</p>}
             </div>
           </div>
-          <div className="box">
-            <div className="icon">
-              <img src={money} alt="shop" />
-            </div>
-            <div className="title">
-              <p>Current Plan</p>
-            </div>
-            <div className="count">
-              <p className="plan">No Plan</p>
-            </div>
-          </div>
+        
         </div>
         <div className="overview_container">
           <OverviewChart

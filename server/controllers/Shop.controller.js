@@ -124,7 +124,7 @@ export const getShopData = async (req, res) => {
 export const getSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
-    const shop = await ShopModel.findById(id);
+    const shop = await ShopModel.findById({_id:id});
 
     if (!shop) {
       return res

@@ -9,11 +9,26 @@ import { IoMdAdd } from "react-icons/io";
 import toast from "react-hot-toast";
 import axios from "axios";
 import AddCategoryForm from "./Forms/AddCategoryForm";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { FaArrowLeft } from "react-icons/fa";
+import { Line, Circle } from "rc-progress";
+import { ProgressBar } from "react-step-progress-bar";
+import "react-step-progress-bar/styles.css";
 const Category = () => {
-  let navigate=useNavigate();
-  let { backendUrl, shop, category, setReload, setShop, setCategory,setEnquiries,setLoading,setItems,setOrders } =
-    useContext(AppContext);
+  let navigate = useNavigate();
+  let {
+    backendUrl,
+    shop,
+    category,
+    setReload,
+    setShop,
+    setCategory,
+    setEnquiries,
+    setLoading,
+    setItems,
+    setOrders,
+    plan,
+  } = useContext(AppContext);
   let [CategoryFormToggle, setCategoryFormToggle] = useState(false);
   let [SelectedShop, setSelectedShop] = useState();
   let [DeletePopupToggle, setDeletePopupToggle] = useState(false);
@@ -22,20 +37,51 @@ const Category = () => {
   //Edit States:
   const [CategoryEditFormToggle, setCategoryEditFormToggle] = useState(false);
   const [SingleCategoryId, setSingleCategoryId] = useState(null);
-
-  let FetchCategory=async()=>{
-    await axios.get(`${backendUrl}/api/category/${shop[0]?.shopUsername}`).then((res)=>{
-      setCategory(res.data.data)
-    }).catch((error)=>{
-      console.log(error)
-    })
+  const [usage, setUsage] = useState(0);
+  const [limit, setLimit] = useState(0);
+  let [CategoryCount, setCategoryCount] = useState(0);
+  let FetchCategory = async () => {
+    await axios
+      .get(`${backendUrl}/api/category/${shop[0]?.shopUsername}`, {
+        withCredentials: true,
+      })
+      .then((res) => {
+        setCategory(res.data?.data);
+        setUsage(res.data?.usage);
+        setLimit(res?.data?.limit);
+        console.log(res.data.usage);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
-
 
   useEffect(() => {
     FetchCategory();
     setSelectedShop(shop[0]);
-  }, [category]);
+  }, [usage, DeletePopupToggle]);
+  // let FetchCategory = async () => {
+  //   try {
+  //     const { data } = await axios.get(
+  //       `${backendUrl}/api/category/${shop[0]?.shopUsername}`
+  //     );
+
+  //     if (data.success) {
+  //       setCategory(data.data); // category list
+  //       setUsage(data.usage || 0); // used count
+  //       setLimit(data.limit || 0); // allowed max
+  //     }
+  //   } catch (error) {
+  //     console.error("❌ Fetch category error:", error.message);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   if (shop && shop.length > 0) {
+  //     setSelectedShop(shop[0]);
+  //     FetchCategory();
+  //   }
+  // }, [shop]); // only re-run when shop changes
 
   let HandleCategoryDelete = async () => {
     const toastId = toast.loading("Deleting...");
@@ -50,6 +96,8 @@ const Category = () => {
           withCredentials: true,
         }
       );
+      FetchCategory();
+      setCategoryCount(--CategoryCount);
       setReload((prev) => !prev); // 🔁 trigger re-fetch
       setCategoryFormToggle(false);
       toast.success(res.data.message);
@@ -61,7 +109,38 @@ const Category = () => {
     }
   };
 
+  const CategoryUsage = ({ usage, limit }) => {
+    const percent = limit > 0 ? (usage / limit) * 100 : 0;
 
+    // 🎨 Dynamic colors
+    let color = "linear-gradient(to right, #22c55e, #16a34a)"; // green
+    if (percent >= 70 && percent < 90) {
+      color = "linear-gradient(to right, #facc15, #eab308)"; // yellow
+    } else if (percent >= 90) {
+      color = "linear-gradient(to right, #ef4444, #dc2626)"; // red
+    }
+
+    return (
+      <div className="w-full max-w-md mx-start mt-4">
+        <div className="flex justify-between items-center mb-1">
+          <span className="text-sm font-medium text-gray-700">
+            Categories Usage
+          </span>
+          <span className="text-sm font-semibold text-gray-600">
+            {usage}/{limit}
+          </span>
+        </div>
+
+        <ProgressBar percent={percent} filledBackground={color} height="12px" />
+
+        <p className="text-xs text-gray-500 mt-2 text-start">
+          {percent < 90
+            ? "You still have room to add more categories 🚀"
+            : "Limit almost reached! Upgrade your plan 🔒"}
+        </p>
+      </div>
+    );
+  };
   return (
     <>
       <div className="category_container">
@@ -82,9 +161,15 @@ const Category = () => {
             <div className="note">
               <p>
                 <span>
-                  No Shop <img src={shopIcon} alt="" /> Found!
+                  Store <img src={shopIcon} alt="" /> Not Found!
                 </span>{" "}
-                Please Create Your Shop in My Shop Section....{" "}
+                Please Create Your Store in My Store Section....{" "}
+                <Link
+                  to={"/admin/My-Shop"}
+                  className="text-sm text-blue-700 flex gap-1 place-items-center"
+                >
+                  <FaArrowLeft /> Create Store
+                </Link>{" "}
               </p>
             </div>
           </div>
@@ -104,6 +189,9 @@ const Category = () => {
                 SingleCategoryId={SingleCategoryId}
                 setSingleCategoryId={setSingleCategoryId}
                 shop={shop}
+                CategoryCount={CategoryCount}
+                setCategoryCount={setCategoryCount}
+                FetchCategory={FetchCategory}
               />
             </div>
           </>
@@ -155,185 +243,257 @@ const Category = () => {
                   <div className="header_session">
                     <div className="left">
                       <h3>Menu Categories</h3>
+                      <CategoryUsage limit={limit} usage={usage} />
 
-                      <small>
+                      {/* 
+                      <div className="note">
+                        {plan?.subscription?.planName === "Welcome Plan" ? (
+                          <>
+                            <i class="bx bx-upload "></i>
+                            <small>
+                              Max Product Category addOn limit :
+                              <strong>
+                                {" "}
+                                {usage} / {limit}{" "}
+                              </strong>
+                            </small>
+                          </>
+                        ) : (
+                          ""
+                        )}
+
+                        {plan?.subscription?.planName === "Starter Plan" ? (
+                          <>
+                            <i class="bx bx-upload "></i>
+                            <small>
+                              Max Product Category addOn limit :
+                              <strong>
+                                {" "}
+                                {usage} / {limit}{" "}
+                              </strong>
+                            </small>
+                          </>
+                        ) : (
+                          ""
+                        )}
+
+                        {plan?.subscription?.planName === "Business Plan" ? (
+                          <>
+                            <i class="bx bx-upload "></i>
+                            <small>
+                              Max Product Category addOn limit :
+                              <strong>
+                                {" "}
+                                {usage} / {limit}{" "}
+                              </strong>
+                            </small>
+                          </>
+                        ) : (
+                          ""
+                        )}
+
+                        {plan?.subscription?.planName === "Premium Plan" ? (
+                          <>
+                            <i class="bx bx-upload "></i>
+                            <small>
+                              Max Product Category addOn limit :
+                              <strong>
+                                {" "}
+                                {usage} / {limit}{" "}
+                              </strong>
+                            </small>
+                          </>
+                        ) : (
+                          ""
+                        )}
+                      </div> */}
+
+                      {/* <small>
                         Total Usage :{" "}
                         {category?.length < 10 && category?.length > 0
                           ? "0" + category?.length
                           : category?.length}
-                      </small>
+                      </small> */}
                     </div>
                     <div className="right">
-                      <button onClick={() => setCategoryFormToggle(true)}>
-                        <IoMdAdd className="icon" /> Add Category
-                      </button>
+                      {usage < limit ? (
+                        <button
+                          onClick={() => setCategoryFormToggle(true)}
+                          className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition disabled:opacity-50"
+                          disabled={usage >= limit} // just in case
+                        >
+                          <IoMdAdd className="icon text-lg" /> Add Category
+                        </button>
+                      ) : (
+                        // <button
+                        //   onClick={() => navigate("/admin/upgrade-plan")} // redirect to upgrade plan page
+                        //   className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+                        // >
+                        //   <IoMdAdd className="icon text-lg" /> Upgrade Plan 🚀
+                        // </button>
+                        ""
+                      )}
                     </div>
                   </div>
 
                   {category?.length > 0 ? (
-                    <>
-                      <div className="category_list">
-                        {category.map((data, index) => {
-                          return (
-                            <div className="category" key={index}>
-                              <div className="head flex items-center justify-between">
-                                <div className="cat_image">
-                                  {data.ImageType === "Upload_Image" && (
-                                    <>
-                                      {data?.image?.url ? (
-                                        <img
-                                          src={data?.image?.url}
-                                          alt="image"
-                                        />
-                                      ) : (
-                                        ""
-                                      )}
-                                    </>
-                                  )}
-                                  {data.ImageType === "Paste_Image_Address" && (
-                                    <>
-                                      {data?.ImageAddress.length > 0 ? (
-                                        <img
-                                          src={data?.ImageAddress}
-                                          alt="image"
-                                        />
-                                      ) : (
-                                        ""
-                                      )}
-                                    </>
-                                  )}
-                                  {data.ImageType === "Icon_Link" && (
-                                    <>
-                                      {data?.IconLink.length > 0 ? (
-                                        <img
-                                          src={data?.IconLink}
-                                          alt="icon"
-                                          className="icon "
-                                        />
-                                      ) : (
-                                        ""
-                                      )}
-                                    </>
-                                  )}
-                                </div>
-                                {/* Title & Days */}
-                                <div className="title">
-                                  <h3>{data?.categoryName}</h3>
-                                </div>
-                              </div>
-                              <div className="description">
-                                <h5>Description</h5>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mt-6">
+                      {category.map((data, index) => (
+                        <div
+                          key={index}
+                          className="bg-white shadow-md hover:shadow-xl rounded-md overflow-hidden transition duration-300 border border-gray-100 shadow-gray-400"
+                        >
+                          {/* Image */}
+                          <div className="h-32 w-full overflow-hidden">
+                            <img
+                              src={
+                                data.ImageType === "Upload_Image" &&
+                                data?.image?.url
+                                  ? data.image.url
+                                  : data.ImageType === "Paste_Image_Address" &&
+                                    data?.ImageAddress.length > 0
+                                  ? data.ImageAddress
+                                  : data.ImageType === "Icon_Link" &&
+                                    data?.IconLink.length > 0
+                                  ? data.IconLink
+                                  : "https://via.placeholder.com/150"
+                              }
+                              alt="Category"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
 
-                                <p>{data?.description || ''}</p>
-                              </div>
+                          {/* Content */}
+                          <div className="p-4">
+                            {/* Title */}
+                            <h3 className="text-lg font-semibold text-gray-800 truncate">
+                              {data?.categoryName}
+                            </h3>
+                            <p className="text-sm text-gray-500 mt-1">
+                              {data?.description || "No description"}
+                            </p>
 
-                              {shop[0]?.type == "Pure Veg Hotels" ||
-                              shop[0].type == "Non-Veg Specials" ||
-                              shop[0].type == "Both" ? (
-                                <>
-                                  <div className="days_title">
-                                    <small>Available Days :</small>
-                                  </div>
-                                  <div className="days_session">
+                            {/* Days & Time (Only if shop type matches) */}
+                            {(shop[0]?.type === "Pure Veg Hotels" ||
+                              shop[0]?.type === "Non-Veg Specials" ||
+                              shop[0]?.type === "Both") && (
+                              <>
+                                <div className="mt-3">
+                                  <p className="text-xs text-gray-500">
+                                    Available Days:
+                                  </p>
+                                  <div className="flex flex-wrap gap-2 mt-1">
                                     {data?.availableDays?.map((day, i) => (
-                                      <div className="days" key={i}>
-                                        <p>{day}</p>
-                                      </div>
+                                      <span
+                                        key={i}
+                                        className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full"
+                                      >
+                                        {day}
+                                      </span>
                                     ))}
                                   </div>
+                                </div>
 
-                                  {/* Time Section */}
-                                  <div className="time_row">
-                                    <div className="start_time">
-                                      <div className="time_title">
-                                        <h5>Start Time</h5>
-                                      </div>
-                                      <div className="time">
-                                        <p>{data?.startTime}</p>
-                                      </div>
-                                    </div>
-                                    <div className="end_time">
-                                      <div className="time_title">
-                                        <h5>End Time</h5>
-                                      </div>
-                                      <div className="time">
-                                        <p>{data?.endTime}</p>
-                                      </div>
-                                    </div>
+                                {/* Times */}
+                                <div className="flex justify-between text-sm text-gray-600 mt-3">
+                                  <div>
+                                    <span className="font-medium">Start:</span>{" "}
+                                    {data?.startTime || "--"}
                                   </div>
-                                </>
-                              ) : (
-                                ""
-                              )}
-
-                              {/* Actions */}
-                              <div className="action_row">
-                                <div className="delete">
-                                  <button
-                                    onClick={() => {
-                                      setSeletedCategory(data),
-                                        setDeleteCategoryId(data._id);
-                                    }}
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                                <div className="edit">
-                                  <button
-                                    onClick={() => {
-                                      setSeletedCategory(data);
-                                      setCategoryEditFormToggle(true),
-                                        setSingleCategoryId(data._id);
-                                    }}
-                                  >
-                                    Edit
-                                  </button>
-                                </div>
-                              </div>
-
-                              {/* Conditional Delete Popup Only For This Category */}
-                              {DeleteCategoryId === data._id && (
-                                <div className="delete_popup">
-                                  <small>
-                                    Are you sure you want to delete this
-                                    category?
-                                  </small>
-                                  <div className="actions">
-                                    <div className="cancel">
-                                      <button
-                                        onClick={() =>
-                                          setDeleteCategoryId(null)
-                                        }
-                                      >
-                                        Cancel
-                                      </button>
-                                    </div>
-                                    <div className="delete">
-                                      <button
-                                        onClick={() => {
-                                          HandleCategoryDelete(data._id);
-                                          setDeleteCategoryId(null);
-                                        }}
-                                      >
-                                        Delete
-                                      </button>
-                                    </div>
+                                  <div>
+                                    <span className="font-medium">End:</span>{" "}
+                                    {data?.endTime || "--"}
                                   </div>
                                 </div>
-                              )}
+                              </>
+                            )}
+
+                            {/* Action Buttons */}
+                            <div className="flex justify-between mt-4">
+                              <button
+                                className="px-2 py-1 text-sm text-red-600 border border-red-500 rounded-md hover:bg-red-500 hover:text-white  flex place-items-center justify-center gap-1"
+                                onClick={() => {
+                                  setSeletedCategory(data);
+                                  setDeleteCategoryId(data._id);
+                                }}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-3h4m-4 0a1 1 0 00-1 1v1h6V5a1 1 0 00-1-1m-4 0h4"
+                                  />
+                                </svg>
+                                Delete
+                              </button>
+                              <button
+                                className="px-2 py-1 text-sm text-indigo-600 border border-indigo-500 rounded-md hover:bg-indigo-500 hover:text-white  flex place-items-center justify-center gap-1"
+                                onClick={() => {
+                                  setSeletedCategory(data);
+                                  setCategoryEditFormToggle(true);
+                                  setSingleCategoryId(data._id);
+                                }}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M15.232 5.232l3.536 3.536M9 11l3.536 3.536M3 21h6l12-12-6-6L3 21z"
+                                  />
+                                </svg>
+                                Edit
+                              </button>
                             </div>
-                          );
-                        })}
-                      </div>
-                    </>
+                          </div>
+
+                          {/* Conditional Delete Popup */}
+                          {DeleteCategoryId === data._id && (
+                            <div className="p-4 bg-red-50 border-t border-red-200">
+                              <p className="text-xs text-gray-700 mb-2">
+                                Are you sure you want to delete this category?
+                              </p>
+                              <div className="flex gap-2">
+                                <button
+                                  className="px-3 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
+                                  onClick={() => setDeleteCategoryId(null)}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
+                                  onClick={() => {
+                                    HandleCategoryDelete(data._id);
+                                    setDeleteCategoryId(null);
+                                  }}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   ) : (
-                    <>
-                      <div className="no_category_note">
-                        <small>
-                          Nothing to see... yet. Add your first category!
-                        </small>
-                      </div>
-                    </>
+                    <div className="text-center py-6">
+                      <small className="text-gray-500">
+                        Nothing to see... yet. Add your first category! 🚀
+                      </small>
+                    </div>
                   )}
                 </div>
               </>

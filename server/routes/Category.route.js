@@ -12,9 +12,9 @@ import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 let router = express.Router();
 
 router.post("/", ValidateToken, CreateCategory);
-router.get("/singleCategory/:shopUsername/:id", GetSpecificCategoryById);
-router.put("/update-singleCategory/:id", UpdateSpecificCategoryById);
-router.get("/:shopUsername", GetCategoriesByShop);
-router.delete("/:categoryName/:id", deleteSpecificCategoryData);
+router.get("/singleCategory/:shopUsername/:id",ValidateToken, GetSpecificCategoryById);
+router.put("/update-singleCategory/:id",ValidateToken, UpdateSpecificCategoryById);
+router.get("/:shopUsername",ValidateToken, GetCategoriesByShop);
+router.delete("/:categoryName/:id",ValidateToken, deleteSpecificCategoryData);
 
 export default router;

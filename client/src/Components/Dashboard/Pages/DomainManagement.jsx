@@ -15,6 +15,7 @@ import {
   FiClock,
 } from "react-icons/fi";
 import { IoSend } from "react-icons/io5";
+import { Globe } from "lucide-react";
 export default function CustomDomainMappingSettings() {
   const { shop, backendUrl } = useContext(AppContext);
 
@@ -305,14 +306,39 @@ const handleDelete = async () => {
           </ul>
         </div>
         <div className="space-y-1">
-          <a href="#" className="text-blue-500 hover:underline">
+          <a  href="https://www.namecheap.com/support/knowledgebase/article.aspx/767/10/how-can-i-change-the-nameservers-for-my-domain" target="_blank" className="text-blue-500 hover:underline">
             How to change nameservers in Namecheap
           </a>
           <br />
-          <a href="#" className="text-blue-500 hover:underline">
+          <a  href="https://in.godaddy.com/help/change-nameservers-for-my-domains-664" target="_blank" className="text-blue-500 hover:underline">
             How to change nameservers in GoDaddy
           </a>
         </div>
+          {/* <p className="mt-3 text-sm text-gray-600">
+    Don’t have your own domain yet?{" "}
+    <a
+      href="https://secure.hojohost.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-purple-600 font-semibold hover:underline"
+    >
+      Click here to buy a domain from HojoHost
+    </a>
+  </p> */}
+<div className="mt-6 p-5 bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl text-center shadow-sm">
+  <p className="text-gray-700 text-sm mb-4">
+    Don’t have your own domain yet?
+  </p>
+  <a
+    href="https://secure.hojohost.com/"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center gap-2 px-6 py-3 text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-md shadow-lg transition duration-200 font-medium"
+  >
+    <Globe size={20} className="text-white" />
+    Buy a Domain from HojoHost
+  </a>
+</div>
         <p className="text-gray-600">
           Once you’ve added these nameservers, send a request below. We’ll
           verify and approve it.

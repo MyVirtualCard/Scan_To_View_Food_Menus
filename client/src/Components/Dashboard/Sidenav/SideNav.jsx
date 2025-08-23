@@ -14,18 +14,25 @@ import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
 const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const location = useLocation();
-  let { setLoading } = useContext(AppContext);
+  let { setLoading,backendUrl } = useContext(AppContext);
 
   const [hasActivePlan, setHasActivePlan] = useState(false);
+    // 🔹 Extract fetchSubs into a reusable function
+  const fetchSubs = async () => {
+    try {
+      const { data } = await axios.get(`${backendUrl}/api/subscription/check`, {
+        withCredentials: true,
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      setHasActivePlan(data?.hasActivePlan);
+    } catch (err) {
+      console.error("❌ Failed to fetch subscription:", err);
+    }
+  };
 
   useEffect(() => {
-    // Fetch user plan status
-    axios.get("/api/auth/plan-status").then((res) => {
-      const { isActive } = res.data;
-      setHasActivePlan(isActive);
-      setLoading(false);
-    });
-  }, []);
+    fetchSubs();
+  }, [hasActivePlan,location.pathname]);
   return (
     <div className={`sidenav_container ${sideMenuclose ? "centeralign" : ""}`}>
       <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">

@@ -58,7 +58,7 @@ $link_color: royalblue;
     border: transparent;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 10px;
     // width: 150px;
     padding: 7px 1rem;
@@ -69,6 +69,7 @@ $link_color: royalblue;
     color: #fff;
     transition: all 0.3s ease;
     position: relative;
+    z-index: 20;
     span{
       font-size: 1.2rem;
     }
@@ -238,5 +239,78 @@ background-color: #52a773;
     display: none;
   }
 }
+  .no_category_content{
+    width: 100%;
+    height: 100%;
 
+      .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+
+    p {
+     font-size: 1.2rem;
+      color: rgb(63, 63, 63);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 5px;
+
+
+
+      span{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: tomato;
+      gap: 5px;
+    
+      }
+
+     
+      img{
+        width: 30px;
+        height: 30px;
+      }
+    }
+  }
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto;
+
+    button {
+      padding: 0.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background-color: $main-color;
+      color: $main-color-combo;
+      cursor: pointer;
+      border-radius: 5px;
+
+      .icon {
+        font-size: 1.3rem;
+        font-weight: 500;
+      }
+
+      &:hover {
+        background-color: #40a165;
+      }
+    }
+  }
+  }
+
+  &::-webkit-scrollbar{
+    display: none;
+  }
 }

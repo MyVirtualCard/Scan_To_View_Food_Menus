@@ -20,13 +20,13 @@ router.post("/", ValidateToken, CreateItem);
 
 
 router.post("/bulk-upload", upload.single("file"), bulkUploadItems);
-router.get("/specificItem/:categoryName", GetItemByCategoryName);
-router.get("/singleItem/:categoryName/:id", GetSpecificItemById);
+router.get("/specificItem/:categoryName",ValidateToken, GetItemByCategoryName);
+router.get("/singleItem/:categoryName/:id",ValidateToken, GetSpecificItemById);
 router.get("/singleProduct/:id", GetSpecificProductById);
 router.get("/recomendedProducts/:id", GetSpecificCategoryProducts);
 router.put("/update-singleItem/:categoryName/:id", UpdateSpecificItemById);
 router.delete('/delete/:categoryName/:itemId', DeleteItemByCategoryName);
-router.get("/:shopUsername", GetItemByShop);
+router.get("/:shopUsername",ValidateToken, GetItemByShop);
 
 
 

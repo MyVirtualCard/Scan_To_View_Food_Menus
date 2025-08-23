@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
 import UserModel from "../models/UserAuth.model.js";
-
 // 🔹 Protect middleware - require login
 export const protect = async (req, res, next) => {
   let token = req.cookies?.AccessToken;

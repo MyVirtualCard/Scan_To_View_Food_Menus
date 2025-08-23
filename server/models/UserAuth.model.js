@@ -41,9 +41,11 @@ let UserShema = new mongoose.Schema(
       planName: {
         type: String,
         enum: ["Welcome", "Starter", "Business", "Premium"],
-        required: true,
+        required: false,
+        enum: ["pending", "paid"],
+        default:'pending'
       },
-      paymentMode: { type: String, enum: ["online", "manual"], required: true },
+      paymentMode: { type: String, enum: ["online", "manual"], required: false },
       paymentStatus: {
         type: String,
         enum: ["pending", "paid"],
