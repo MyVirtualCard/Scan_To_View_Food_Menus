@@ -344,7 +344,7 @@ const Category = () => {
                           className="bg-white shadow-md hover:shadow-xl rounded-md overflow-hidden transition duration-300 border border-gray-100 shadow-gray-400"
                         >
                           {/* Image */}
-                          <div className="h-32 w-full overflow-hidden">
+                          <div className="h-40 w-full flex items-center justify-center bg-gray-50 overflow-hidden">
                             <img
                               src={
                                 data.ImageType === "Upload_Image" &&
