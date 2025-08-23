@@ -351,7 +351,10 @@ setInterval(loadCustomDomains, 5 * 60 * 1000);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-
+app.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 // === CORS Middleware (Single Point) ===
 app.use(
   cors({

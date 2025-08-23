@@ -591,8 +591,6 @@ const Items = () => {
   const [loading, setLoading] = useState(false); // ✅ Skeleton loading state
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
-
-  useEffect(() => {
     const fetchItems = async () => {
       try {
         setLoading(true);
@@ -617,6 +615,8 @@ const Items = () => {
         setLoading(false);
       }
     };
+  useEffect(() => {
+
 
     fetchItems();
   }, [shop[0].shopUsername]);
@@ -661,6 +661,7 @@ const Items = () => {
       );
       toast.dismiss(toastId);
       toast.success("Item deleted successfully");
+      fetchItems()
       fetchItemsByCategory(selectedCategory); // refresh
     } catch (error) {
       toast.dismiss(toastId);
@@ -738,6 +739,7 @@ const Items = () => {
             SingleItemId={SingleItemId}
             setSingleItemId={setSingleItemId}
             fetchItemsByCategory={fetchItemsByCategory}
+            fetchItems={fetchItems}
           />
         </div>
       ) : (
@@ -838,64 +840,62 @@ const Items = () => {
                     </h4>
 
                     {/* Responsive scrollable list on mobile, grid on desktop */}
-                    <div className="flex md:grid md:grid-cols-4 gap-4 overflow-x-auto pb-2 hide-scrollbar">
-                      {category.map((cat, index) => (
-                        <div
-                          key={index}
-                          onClick={() => handleCategoryClick(cat)}
-                          className={`cursor-pointer min-w-[140px] md:min-w-0 rounded-xl border shadow-sm flex flex-col items-center justify-center p-3 transition-all duration-300 hover:shadow-md hover:translate-y-1 ${
-                            selectedCategory?._id === cat._id
-                              ? "border-green-600 bg-indigo-50"
-                              : "border-gray-200 bg-white"
-                          }`}
-                        >
-                          {/* Image / Icon */}
-                          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-100 overflow-hidden">
-                            {cat.ImageType === "Upload_Image" &&
-                              cat.image?.url && (
-                                <img
-                                  src={cat.image.url}
-                                  alt={cat.categoryName}
-                                  className="w-full h-full object-cover"
-                                />
-                              )}
-                            {cat.ImageType === "Paste_Image_Address" &&
-                              cat.ImageAddress && (
-                                <img
-                                  src={cat.ImageAddress}
-                                  alt={cat.categoryName}
-                                  className="w-full h-full object-cover"
-                                />
-                              )}
-                            {cat.ImageType === "Icon_Link" && cat.IconLink && (
-                              <img
-                                src={cat.IconLink}
-                                alt={cat.categoryName}
-                                className="w-10 h-10"
-                              />
-                            )}
-                            {!cat.image?.url &&
-                              !cat.ImageAddress &&
-                              !cat.IconLink && (
-                                <span className="text-gray-400 text-sm">
-                                  No Img
-                                </span>
-                              )}
-                          </div>
+               {/* Full-width scrollable row (single line) */}
+<div className="w-full overflow-x-auto hide-scrollbar">
+  <div className="flex gap-4 pb-2">
+    {category.map((cat, index) => (
+      <div
+        key={index}
+        onClick={() => handleCategoryClick(cat)}
+        className={`cursor-pointer min-w-[140px] sm:min-w-[160px] md:min-w-[180px] rounded-xl border shadow-sm flex flex-col items-center justify-center p-3 transition-all duration-300 hover:shadow-md hover:translate-y-1 ${
+          selectedCategory?._id === cat._id
+            ? "border-green-600 bg-indigo-50"
+            : "border-gray-200 bg-white"
+        }`}
+      >
+        {/* Image / Icon */}
+        <div className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-100 overflow-hidden">
+          {cat.ImageType === "Upload_Image" && cat.image?.url && (
+            <img
+              src={cat.image.url}
+              alt={cat.categoryName}
+              className="w-full h-full object-cover"
+            />
+          )}
+          {cat.ImageType === "Paste_Image_Address" && cat.ImageAddress && (
+            <img
+              src={cat.ImageAddress}
+              alt={cat.categoryName}
+              className="w-full h-full object-cover"
+            />
+          )}
+          {cat.ImageType === "Icon_Link" && cat.IconLink && (
+            <img
+              src={cat.IconLink}
+              alt={cat.categoryName}
+              className="w-10 h-10"
+            />
+          )}
+          {!cat.image?.url && !cat.ImageAddress && !cat.IconLink && (
+            <span className="text-gray-400 text-sm">No Img</span>
+          )}
+        </div>
 
-                          {/* Name */}
-                          <h5
-                            className={`mt-2 text-sm font-medium text-center ${
-                              selectedCategory?._id === cat._id
-                                ? "text-green-700"
-                                : "text-gray-700"
-                            }`}
-                          >
-                            {cat.categoryName}
-                          </h5>
-                        </div>
-                      ))}
-                    </div>
+        {/* Name */}
+        <h5
+          className={`mt-2 text-sm font-medium text-center ${
+            selectedCategory?._id === cat._id
+              ? "text-green-700"
+              : "text-gray-700"
+          }`}
+        >
+          {cat.categoryName}
+        </h5>
+      </div>
+    ))}
+  </div>
+</div>
+
                   </div>
 
                   <div className="category_content">
