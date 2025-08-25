@@ -96,6 +96,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                     ? shop[0]?.customDomain
                     : `https://${shop[0]?.customDomain}`
                 }
+                target="_blank"
               >
                 <GiEarthAmerica />
                 <small>Visit Store</small>
