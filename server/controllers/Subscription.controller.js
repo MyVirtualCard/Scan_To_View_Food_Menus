@@ -2,7 +2,10 @@ import Razorpay from "razorpay";
 import crypto from "crypto";
 import Subscription from "../models/Subscription.model.js";
 import { calculateExpiry } from "../utils/subscriptionHelper.js";
-import { generateInvoice, sendEmailWithInvoice } from "../utils/invoiceHelper.js";
+import {
+  generateInvoice,
+  sendEmailWithInvoice,
+} from "../utils/invoiceHelper.js";
 
 import UserModel from "../models/UserAuth.model.js";
 
@@ -15,7 +18,13 @@ const razorpay = new Razorpay({
 export const createOrder = async (req, res) => {
   try {
     const { planName, amount, duration } = req.body;
-    const options = { amount: amount * 100, currency: "INR", receipt: `receipt_${Date.now()}` };
+    const options = {
+      amount: amount * 100,
+      currency: "INR",
+      // receipt: `receipt_${Date.now()}`,
+    receipt: `${planName}-${Date.now()}`, // 👈 custom receipt
+      notes: { planName, duration },       // 👈 extra data
+    };
     const order = await razorpay.orders.create(options);
     res.json({ success: true, order });
   } catch {
@@ -63,8 +72,6 @@ export const createOrder = async (req, res) => {
 
 export const verifyPayment = async (req, res) => {
   try {
-
-
     const {
       razorpay_order_id,
       razorpay_payment_id,
@@ -75,7 +82,9 @@ export const verifyPayment = async (req, res) => {
     } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.status(400).json({ success: false, message: "Missing Razorpay payment fields" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing Razorpay payment fields" });
     }
 
     // ✅ Verify signature
@@ -87,10 +96,10 @@ export const verifyPayment = async (req, res) => {
 
     if (hmac !== razorpay_signature) {
       console.error("❌ Signature mismatch!");
-      return res.status(400).json({ success: false, message: "Invalid signature" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid signature" });
     }
-
-
 
     // ✅ Save subscription
     const { start, end } = calculateExpiry(duration);
@@ -119,7 +128,13 @@ export const verifyPayment = async (req, res) => {
     return res.json({ success: true, subscription });
   } catch (e) {
     console.error("❌ verifyPayment error:", e);
-    res.status(500).json({ success: false, message: "Verification failed", error: e.message });
+    res
+      .status(500)
+      .json({
+        success: false,
+        message: "Verification failed",
+        error: e.message,
+      });
   }
 };
 // 🔹 Offline Manual Subscription
@@ -129,10 +144,15 @@ export const createOfflineSubscription = async (req, res) => {
     const { start, end } = calculateExpiry(duration);
 
     let subscription = new Subscription({
-      userId, planName, duration, amount,
+      userId,
+      planName,
+      duration,
+      amount,
       paymentId: referenceId || `offline_${Date.now()}`,
       paymentMethod: "offline",
-      status: "active", startDate: start, endDate: end,
+      status: "active",
+      startDate: start,
+      endDate: end,
     });
 
     await subscription.save();
@@ -144,7 +164,9 @@ export const createOfflineSubscription = async (req, res) => {
 
     res.json({ success: true, subscription });
   } catch {
-    res.status(500).json({ success: false, message: "Offline subscription failed" });
+    res
+      .status(500)
+      .json({ success: false, message: "Offline subscription failed" });
   }
 };
 

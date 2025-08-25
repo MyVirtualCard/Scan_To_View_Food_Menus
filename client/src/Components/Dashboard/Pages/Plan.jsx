@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { Dialog } from "@headlessui/react";
 import { useNavigate, useLocation } from "react-router-dom";
-
+import logo from "../../../assets/logo/shop4ufav.png";
 const PLAN_MAP = {
   "Welcome Plan": {
     monthly: { price: 999, duration: "1M" },
@@ -102,7 +102,7 @@ const BASE_PLANS = [
 export default function PlanComponent({ hasActivePlan, setHasActivePlan }) {
   const navigate = useNavigate();
   const location = useLocation(); // you already have this
-  const { backendUrl, user, plan, setPlan } = useContext(AppContext);
+  const { backendUrl, user, plan, setPlan, shop } = useContext(AppContext);
   const [billingMode, setBillingMode] = useState("yearly"); // 'monthly' | 'yearly'
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -184,49 +184,57 @@ export default function PlanComponent({ hasActivePlan, setHasActivePlan }) {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: "INR",
-        name: "Your Brand",
-        description: `${plan.name} - ${billingMode.toUpperCase()}`,
+        name: `${shop[0].shopName}` || `${user?.firstname} ${user?.lastname}`,
+        // 👇 Show plan name in the price summary section
+        description: `${plan?.name} Subscription`,
+        // 👇 Add your shop logo (must be a valid image URL)
+        image: shop[0]?.logo?.url || { logo },
         order_id: order.id,
+        receipt: `${plan?.name}-${Date.now()}`, // 👈 inject plan name here
+        notes: { plan: plan?.name, billingMode },
         prefill: {
-          name: user?.name || "",
+          name: user?.firstname || "",
           email: user?.email || "",
           contact: user?.mobilenumber || "",
         },
-     handler: async (response) => {
-  console.log("🔔 Razorpay handler fired:", response); // ✅ Check if Razorpay calls handler
+        handler: async (response) => {
+          console.log("🔔 Razorpay handler fired:", response); // ✅ Check if Razorpay calls handler
 
-  try {
-    console.log("📤 Sending verification request...");
+          try {
+            console.log("📤 Sending verification request...");
 
-    const verify = await axios.post(
-      `${backendUrl}/api/subscription/verify-payment`,
-      {
-        ...response,
-        planName: plan.name,
-        amount: price,
-        duration,
-      },
-      {
-        withCredentials: true,
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+            const verify = await axios.post(
+              `${backendUrl}/api/subscription/verify-payment`,
+              {
+                ...response,
+                planName: plan.name,
+                amount: price,
+                duration,
+              },
+              {
+                withCredentials: true,
+                headers: {
+                  Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+              }
+            );
+
+            console.log("✅ Verify API response:", verify.data);
+
+            if (verify.data.success) {
+              toast.success("Payment successful! 🎉");
+              await fetchSubs(); // 🔄 instantly fetch updated subscription
+            } else {
+              toast.error("Payment verification failed ❌");
+            }
+          } catch (e) {
+            console.error(
+              "❌ Verification error:",
+              e.response?.data || e.message
+            );
+            toast.error("Verification error, check console.");
+          }
         },
-      }
-    );
-
-    console.log("✅ Verify API response:", verify.data);
-
-    if (verify.data.success) {
-      toast.success("Payment successful! 🎉");
-      await fetchSubs(); // 🔄 instantly fetch updated subscription
-    } else {
-      toast.error("Payment verification failed ❌");
-    }
-  } catch (e) {
-    console.error("❌ Verification error:", e.response?.data || e.message);
-    toast.error("Verification error, check console.");
-  }
-},
 
         theme: { color: "#4f46e5" },
         modal: { ondismiss: () => setLoadingPlan(null) },
