@@ -91,8 +91,11 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             {shop[0]?.customDomain ? (
               <a
                 className="store_link"
-                href={`${shop[0]?.customDomain}`}
-                target="_blank"
+                href={
+                  shop[0]?.customDomain?.startsWith("http")
+                    ? shop[0]?.customDomain
+                    : `https://${shop[0]?.customDomain}`
+                }
               >
                 <GiEarthAmerica />
                 <small>Visit Store</small>
