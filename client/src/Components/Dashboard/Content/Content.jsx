@@ -14,7 +14,7 @@ import { IoMdNotificationsOutline } from "react-icons/io";
 import { RiFullscreenLine } from "react-icons/ri";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
-import { Crown,Calendar  } from "lucide-react";
+import { Crown, Calendar } from "lucide-react";
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
@@ -88,18 +88,28 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             </h3>
           </div>
           <div className="right_side">
+            {shop[0]?.customDomain ? (
+              <a
+                className="store_link"
+                href={`${shop[0]?.customDomain}`}
+                target="_blank"
+              >
+                <GiEarthAmerica />
+                <small>Visit Store</small>
+              </a>
+            ) : (
+              <a
+                className="store_link"
+                href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                  shop[0]?.shopUsername
+                }`}
+                target="_blank"
+              >
+                <GiEarthAmerica />
+                <small>Visit Store</small>
+              </a>
+            )}
 
-            {shop[0]?.shopUsername &&     <a
-              className="store_link"
-              href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
-                shop[0]?.shopUsername
-              }`}
-              target="_blank"
-            >
-              <GiEarthAmerica />
-              <small>Visit Store</small>
-            </a>}
-        
             <div className="screenfull" onClick={toggleFullscreen}>
               {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
             </div>
@@ -144,8 +154,11 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                   <div className="flex items-center gap-1 text-xs text-green-100">
                     <Calendar size={14} />
                     <span>
-                      {plan?.subscription?.duration?.split('')[0]}{"-"}
-                      {plan?.subscription?.duration?.split('')[1] == 'M' ? "Month" : "Year"}
+                      {plan?.subscription?.duration?.split("")[0]}
+                      {"-"}
+                      {plan?.subscription?.duration?.split("")[1] == "M"
+                        ? "Month"
+                        : "Year"}
                     </span>
                   </div>
                 </div>
