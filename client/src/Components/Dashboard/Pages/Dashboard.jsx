@@ -11,7 +11,7 @@ import { AppContext } from "../../../../Context/Global_Context";
 import { useEffect } from "react";
 import SubscriptionCard from "./SubscriptionCard";
 const Dashboard = () => {
-  let { shop, setShop, category,items,plan } = useContext(AppContext);
+  let { shop, setShop, category,items,plan,user } = useContext(AppContext);
   let [TotalShop, setTotalShop] = useState(0);
   let [TotalCategory, setTotalCategory] = useState(0);
   let [TotalItems, setTotalItems] = useState(0);
@@ -27,7 +27,7 @@ const Dashboard = () => {
       <div className="dashboard_page_container">
         <div className="user_welcome_note">
           <h4>
-            Hi , <span>Kodiyarasu</span>{" "}
+            Hi , <span>{`${user?.firstname} ${user?.lastname}`}</span>{" "}
           </h4>
           <img src={hand} alt="hand" />
         </div>

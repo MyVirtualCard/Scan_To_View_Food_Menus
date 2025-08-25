@@ -1,0 +1,173 @@
+$main-color:#600697;
+$main-color-combo:#fff;
+$primary_back_color: #600697;
+$primary_hover_color: #6d6d6d;
+.shop_form_container{
+  width: 100%;
+  height: auto !important;
+
+  overflow-y: scroll;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+position: relative;
+
+
+  .addshop_container{
+    position: relative;
+    height: 100%;
+    width: 100%;
+    max-height: auto;
+    overflow-x: hidden;
+    overflow-y: hidden;
+
+
+.title{
+  width: 100%;
+  display: block;
+  position: relative;
+
+  h2{
+
+    span{
+      color: $main-color;
+    }
+
+    &::after{
+      content: '';
+      width: 80px;
+      height: 3px;
+      border-radius: 5px;
+      display: block;
+      background-color: $primary_back_color;
+   
+    }
+  }
+
+  .close{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 0.3rem 1rem;
+    background-color:tomato;
+    color: #fff;
+    border-radius: 5px;
+
+    &:hover{
+      background-color: gray;
+    }
+  }
+
+
+}
+
+.stepper{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 1rem;
+
+  .count{
+    // color: #424242;s
+    color: #ffffff;
+
+  }
+  .title{
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: rgb(70, 69, 69);
+  }
+
+
+}
+.form{
+  width: 90%;
+  max-width: 1400px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+
+  .form_group{
+
+    position: relative;
+
+
+    .error{
+      position: absolute;
+      right: 1%;
+      bottom: 2%;
+    }
+
+    select{
+      color: rgb(82, 81, 81);
+    }
+  }
+  img{
+    object-fit: cover;
+    object-position: top;
+  }
+    .error{
+      position: absolute;
+      right: 1%;
+      bottom: 2%;
+    }
+  .step-1{
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(500px,1fr));
+    gap: 0.5rem;
+
+    .color_group,.desc{
+      grid-column: 1/-1;
+    }
+  }
+}
+
+
+
+    .actions{
+
+        display: flex;
+        height: auto;
+        align-items: flex-end;
+        
+      .back{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          background-color: $primary_hover_color;
+
+          &:hover{
+            background-color: tomato;
+          }
+        }
+        button{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          background-color: $primary_back_color;
+
+          &:hover{
+            background-color: green;
+          }
+        }
+    }
+
+    &::-webkit-scrollbar{
+        display: none;
+    }
+}
+  &::-webkit-scrollbar{
+        display: none;
+    }
+}

@@ -1,0 +1,808 @@
+import React, { useContext, useState, useEffect, useRef } from "react";
+import "./EnquiryCartSideBar.scss";
+import { IoMdClose } from "react-icons/io";
+import { AppContext } from "../../../../../Context/Global_Context";
+import { FcFullTrash } from "react-icons/fc";
+import { FaWhatsapp, FaEnvelope, FaTrash } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa6";
+import { PiContactlessPayment } from "react-icons/pi";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import moment from "moment";
+import toast from "react-hot-toast";
+import { FaHistory } from "react-icons/fa";
+import axios from "axios";
+import html2canvas from "html2canvas";
+import html2pdf from "html2pdf.js"; // for optional PDF export
+import Receipt from "./Receipt";
+import { FiDownload } from "react-icons/fi";
+
+import { IoReceiptSharp } from "react-icons/io5";
+import { BsPrinterFill } from "react-icons/bs";
+import EnquiryReceipt from "./EnquiryReceipt";
+const EnquiryCartSideBar = ({
+  setshowBillModal,
+  showAddressInput,
+  setShowAddressInput,
+  Shop,
+  showModal,
+  setshowModal,
+  RecentOrder,
+  OrderHistory,
+  setRecentOrder,
+  handlePlaceOrder,
+  setOpenCart,
+  RecentEnquiry,
+  setRecentEnquiry,
+
+}) => {
+  const {
+    cart,
+    setCart,
+    totalItems,
+    totalAmount,
+    removeFromCart,
+    totalPrice,
+    offerAmount,
+    backendUrl,
+    InvoiceData,
+    addToCart,
+    setInvoiceData,
+  } = useContext(AppContext);
+  const billRef = useRef();
+  const [orderMethod, setOrderMethod] = useState('WhatsApp');
+  let [recentOrderToggle, setRecentOrderToggle] = useState(false);
+  const GST_RATE = Number(Shop?.gst || 0); // 5% GST
+  const gstAmount = (GST_RATE / 100) * totalAmount;
+  const grandTotal = Math.floor(totalAmount + gstAmount);
+let inputRef=useRef();
+  const handleQuantityChange = (itemName, action) => {
+    const updatedItems = cart.map((item) => {
+      if (item.itemName === itemName) {
+        const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+        return { ...item, quantity: Math.max(newQty, 1) }; // Prevent going below 1
+      }
+      return item;
+    });
+    setCart(updatedItems);
+  };
+
+  let [OrderId, setOrderId] = useState();
+
+  const formik = useFormik({
+    initialValues: {
+      fullname: "",
+      mobilenumber: "",
+      companyName:'',
+      street:'',
+      state:'',
+      pin:'',
+    },
+    validationSchema: Yup.object({
+      fullname: Yup.string().required("FullName is required!"),
+      mobilenumber: Yup.string()
+        .matches(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number!")
+        .required("Phone is required"),
+    }),
+    onSubmit: async () => {
+      
+    },
+  });
+  const generateOrderId = () => {
+    const timestamp = Date.now(); // e.g., 1721212123132
+    const random = Math.floor(Math.random() * 500); // e.g., 739
+    setOrderId(timestamp + "-" + random);
+    return `${timestamp}-${random}`;
+  };
+
+  const generateWhatsAppBill = () => {
+    if (!RecentEnquiry?.items[0] || RecentEnquiry?.items[0].length === 0) return "";
+    let table = "-------------------------------\n";
+    table += "Sn Item           \n";
+    table += "-------------------------------\n";
+
+    cart.forEach((item, index) => {
+      const sn = `${index + 1}.`.padEnd(3);
+      const name = (item.itemName || "").slice(0, 13).padEnd(14); // keep short & fixed widt
+
+      table += `${sn} ${name} \n`;
+    });
+
+    table += "-------------------------------\n";
+
+    return table;
+  };
+  const customerPhone = `+91${Shop?.phone}`; // Use 91 before number for India
+
+  const billMessage = encodeURIComponent(`
+🍎 ${Shop?.shopName} 
+${Shop?.addressLine1}
+
+CASH/BILL
+
+Name: ${formik.values.fullname}  
+Ph: ${formik.values.mobilenumber}  
+Date: ${moment().format("DD MMM YYYY")}   Time: ${moment().format("h:mm a")}  
+ORD ID: ${OrderId}
+${generateWhatsAppBill()}
+
+
+Total Enquiry Product  : ${RecentEnquiry?.items[0]?.length}
+-------------------------------
+
+
+🙏 Thank you for your visit!  
+🧾 This software is designed by onlineshop4u.in`);
+
+  const orderData = {
+    enquiryId: OrderId,
+    fullname: formik.values.fullname,
+    street: formik.values.street,
+    state:formik.values.state,
+    pin:formik.values.pin,
+    mobilenumber: formik.values.mobilenumber,
+    enquiryMethod: orderMethod,
+    shopUsername: Shop?.shopUsername,
+    items: [cart],
+    logo: Shop?.logo?.url,
+    date: moment().format("DD MMM YYYY"),
+    time: moment().format("h:mm a"),
+  };
+
+  //Order Food
+  const handleOrderFood = async () => {
+    formik.handleSubmit();
+    try {
+      const response = await fetch(`${backendUrl}/api/enquiry/send-to-owner`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData), // Replace with actual order
+      });
+      const result = await response.json();
+      if (result.success) {
+        setInvoiceData(orderData);
+        setOpenCart(false);
+        setShowAddressInput(false);
+        setshowBillModal(true);
+        setRecentOrder(orderData);
+        setRecentEnquiry(orderData)
+        
+        // Save to local storage (optional: before sending to backend)
+        localStorage.setItem("recentEnquiry", JSON.stringify(orderData));
+        localStorage.setItem("Enquiry_Id", JSON.stringify(OrderId));
+        const orderHistory =
+          JSON.parse(localStorage.getItem("enquiryHistory")) || [];
+        orderHistory.push(orderData);
+        localStorage.setItem("enquiryHistory", JSON.stringify(orderHistory));
+        setCart([]);
+        toast.success(result.message);
+        // setTimeout(() => {
+        //   window.open(
+        //     `https://wa.me/${customerPhone}?text=${billMessage}`,
+        //     "_blank"
+        //   );
+        // }, 2000);
+        setshowBillModal(false);
+      } else {
+        toast.error("Failed to send enquiry");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
+  let FetchRecentOrder = async () => {
+    let res = await axios.get(
+      `${backendUrl}/api/enquiry/${RecentEnquiry?.orderId}`
+    );
+    setRecentOrder(res?.data?.data);
+  };
+
+  useEffect(() => {
+    FetchRecentOrder();
+    generateOrderId();
+  }, []);
+
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const convertImageToBase64 = (url) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  };
+
+  //Download PDF
+  const handleDownloadPDF = async () => {
+    if (!billRef.current) return;
+    setIsDownloading(true);
+    const toastId = toast.loading("Generating PDF...");
+    const logoBase64 = await convertImageToBase64(RecentEnquiry?.logo);
+    setRecentOrder({ ...RecentEnquiry, logo: logoBase64 });
+    try {
+      setTimeout(() => {
+        const element = document.getElementById("print-section");
+        html2pdf()
+          .set({
+            filename: `${RecentEnquiry?.fullname}-Invoice-${
+              RecentEnquiry?.orderId || "ZapDine"
+            }.pdf`,
+            html2canvas: {
+              scale: 10, // Higher scale = better quality
+              useCORS: true,
+              allowTaint: false,
+            },
+            jsPDF: { unit: "mm", format: [80, 200], orientation: "portrait" },
+          })
+          .from(element)
+          .save();
+
+        toast.dismiss(toastId);
+
+        toast.success("Download Sucessfully!", { id: toastId });
+      }, 500);
+    } catch (err) {
+      toast.dismiss(toastId);
+      toast.error("Download failed", { id: toastId });
+      console.error(err);
+    }
+
+    setIsDownloading(false);
+  };
+  //Share Image
+
+  const handleShareToWhatsApp = async (phoneNumber = `+91${Shop?.phone}`) => {
+    if (!billRef.current) return;
+    const canvas = await html2canvas(billRef.current, {
+      useCORS: true,
+      scale: 10,
+      allowTaint: false,
+    });
+    const image = canvas.toDataURL("image/png");
+
+    // Create Blob
+    const blob = await (await fetch(image)).blob();
+    const file = new File([blob], "receipt.png", { type: "image/png" });
+
+    // Check if user can share file
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "ZapDine Receipt",
+        text: "Here's your bill.",
+      });
+    } else {
+      // Fallback: download image + open WhatsApp with text
+      const link = document.createElement("a");
+      link.href = image;
+      link.download = "receipt.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Open WhatsApp with pre-filled message
+      window.open(
+        `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
+          "Please find the receipt image attached."
+        )}`,
+        "_blank"
+      );
+    }
+  };
+  const handleThermalPrint = () => {
+    const content = document.getElementById("print-section");
+
+    if (!content) {
+      alert("Nothing to print!");
+      return;
+    }
+
+    const printWindow = window.open(
+      "",
+      "_blank",
+      "width=['100%'],height=['100%']"
+    );
+
+    printWindow.document.write(`
+    <html>s
+      <head>
+        <title>Print Receipt</title>
+        <style>
+          body {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            margin: 0;
+            padding: 5px;
+            width: 58mm;
+            height:max-content;
+          }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { padding: 2px; }
+          .center { text-align: center; }
+          .right { text-align: right; }
+          .bold { font-weight: bold; }
+          .line { border-top: 1px dashed black; margin: 5px 0; }
+        </style>
+      </head>
+      <body  onload="window.focus(); window.print(); window.close();">
+        ${content.innerHTML}
+      </body>
+    </html>
+  `);
+
+    printWindow.document.close();
+  };
+  const handlePrint = () => {
+    const content = document.getElementById("print-section");
+
+    if (!content) return alert("Nothing to print!");
+
+    const printWindow = window.open("", "_blank", "width=400,height=600");
+    printWindow.document.write(`
+    <html>
+      <head>
+        <title>Receipt</title>
+        <style>
+          body {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            width: 58mm;
+            margin: 0;
+            padding: 10px;
+            color: black;
+          }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+          }
+          th, td {
+            padding: 2px;
+            text-align: left;
+          }
+          .center { text-align: center; }
+          .right { text-align: right; }
+          .bold { font-weight: bold; }
+          .line { border-top: 1px dashed black; margin: 5px 0; }
+        </style>
+      </head>
+      <body onload="window.print(); window.close();">
+        ${content.innerHTML}
+      </body>
+    </html>
+  `);
+    printWindow.document.close();
+  };
+
+  useEffect(()=>{
+    if(showAddressInput){
+      inputRef.current.focus()
+    }
+  },[showAddressInput])
+  return (
+    <>
+      <div className="Enquiry_side_bar_contents">
+        {!showAddressInput && !recentOrderToggle ? (
+          <>
+            <div className="header">
+              <div className="left">
+                <FaArrowLeft  onClick={() => setshowBillModal(false)} className="cursor-pointer"/>
+                <h4>My Enquiries</h4>
+              
+              </div>
+              <div className="right">
+                <div
+                  className="history"
+                  onClick={() => setRecentOrderToggle(true)}
+                >
+                  <FaHistory />
+                </div>
+
+                <div className="close" onClick={() => setshowBillModal(false)}>
+                  <IoMdClose />
+                </div>
+              </div>
+            </div>
+            <div className="cart_items">
+              {cart.length > 0 ? (
+                <>
+                  <div className="space-y-6 mt-2">
+                    {cart.map((item, index) => {
+                      return (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between px-1 py-2 bg-white shadow-sm"
+                        >
+                          {/* Image */}
+                          <div className="w-14 h-14 flex-shrink-0 mr-3">
+                            {/* <img
+                              src={
+                                item.image?.url ||
+                                "https://via.placeholder.com/150"
+                              }
+                              alt={item.itemName}
+                              className="w-full h-full object-cover rounded-full"
+                            /> */}
+                            {item.ImageType === "Upload_Image" &&
+                              item?.image?.url && (
+                                <img
+                                  src={item.image.url}
+                                  alt="uploaded"
+                                  className="w-full h-full object-cover rounded-full"
+                                />
+                              )}
+
+                            {item.ImageType === "Paste_Image_Address" &&
+                              item?.ImageAddress?.length > 0 && (
+                                <img
+                                  src={item.ImageAddress}
+                                  alt="pasted"
+                                  className="w-full h-full object-cover rounded-full"
+                                />
+                              )}
+
+                            {item.ImageType === "Icon_Link" &&
+                              item?.IconLink?.length > 0 && (
+                                <img
+                                  src={item.IconLink}
+                                  alt="icon"
+                                  className="w-full h-full object-cover rounded-full"
+                                />
+                              )}
+                          </div>
+
+                          {/* Info Section */}
+                          <div className="flex-1">
+                            <h3 className=" font-semibold text-sm">
+                              {item.itemName}
+                            </h3>
+                            <p className="text-sm text-gray-500">
+                              Type : {item.categoryName}
+                            </p>
+                            {/* <p className="font-semibold mt-1">
+                              ₹
+                              {item.offerPrice != null
+                                ? item.offerPrice * item.quantity
+                                : item.price * item.quantity}
+                            </p> */}
+                          </div>
+
+                          {/* Right: Remove + Quantity */}
+                          <div className="flex flex-col items-end justify-between h-full">
+                            <button
+                              onClick={() => removeFromCart(item._id)}
+                              className="text-red-500 text-sm hover:underline"
+                            >
+                              <FaTrash className="text-lg text-red-600" />
+                            </button>
+
+                            {/* <div className="mt-2 flex items-center bg-green-700 rounded-sm overflow-hidden">
+                              <button
+                                disabled={item.quantity <= 1}
+                                onClick={() =>
+                                  handleQuantityChange(item.itemName, "dec")
+                                }
+                                className="px-2 py-0.5 text-lg text-white "
+                              >
+                                −
+                              </button>
+                              <span className="text-white text-sm">
+                                {item.quantity}
+                              </span>
+                              <button
+                                onClick={() =>
+                                  handleQuantityChange(item.itemName, "inc")
+                                }
+                                className="px-2 py-0.5 text-lg text-white "
+                              >
+                                +
+                              </button>
+                            </div> */}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {/* Bill details */}
+                  <div className="bg-[#f7f9fb] p-1 rounded-lg shadow text-sm w-full max-w-sm mx-auto mb-4 mt-5">
+                    <h3 className="font-semibold text-gray-800 mb-3">
+                      Enquiry details
+                    </h3>
+
+                    {/* Items total */}
+                    <div className="flex justify-between items-center py-1">
+                      <div className="flex items-center gap-2 text-gray-700">
+                        <span>🧾</span>
+                        <span>Total Enquiry</span>
+                      </div>
+                      <span className="font-medium">{totalItems}</span>
+                    </div>
+                   
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-center text-gray-400 mt-1">
+                    Your cart is empty!
+                  </p>
+                  <div className="recentOrder_session pt-4">
+                    <h4>Recent Enquiry</h4>
+
+                    {RecentEnquiry != null && (
+                      <div className=" flex flex-col gap-10  justify-center items-center ">
+                        <div className="receipt">
+                          <EnquiryReceipt
+                            ref={billRef}
+                            Shop={Shop}
+                            cart={cart}
+                            RecentEnquiry={RecentEnquiry}
+                            totalItems={totalItems}
+                            setRecentOrder={setRecentOrder}
+                            RecentOrder={RecentOrder}
+                          />
+                        </div>
+
+                        {/* Download / Print */}
+
+                        <div className="actions flex   gap-5 h-auto justify-center">
+                          <div
+                            className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                            onClick={handleDownloadPDF}
+                          >
+                            <FiDownload className="text-5xl p-3 rounded-lg border border-blue-700  text-blue-700" />
+                            <button className="text-sm font-bold text-blue-700 hover:drop-shadow-2xl">
+                              <small>
+                                {isDownloading
+                                  ? "Downloading..."
+                                  : "Download PDF"}
+                              </small>
+                            </button>
+                          </div>
+                          <div
+                            className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer"
+                            onClick={handleShareToWhatsApp} // this should be the image share handler
+                          >
+                            <FaWhatsapp className="text-5xl p-3 rounded-lg border border-green-600 text-green-700 hover:scale-105 transition duration-200" />
+                            <button className="text-sm font-bold text-green-700 hover:drop-shadow-2xl">
+                              <small>Share on WhatsApp</small>
+                            </button>
+                          </div>
+                          <div
+                            className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                            onClick={handleThermalPrint}
+                          >
+                            <IoReceiptSharp className="text-5xl p-3 rounded-lg border border-gray-600 text-black-500 text-gray-600" />
+                            <button className="text-sm font-bold text-gray-600 hover:drop-shadow-2xl flex flex-col">
+                              <small>Print Receipt</small>
+
+                              <small>(Thermal)</small>
+                            </button>
+                          </div>
+                          <div
+                            className="down flex flex-col gap-1 items-center justify-start max-h-max cursor-pointer "
+                            onClick={handlePrint}
+                          >
+                            <BsPrinterFill className="text-5xl p-3 rounded-lg border bg-red-400 border-red-400 text-black-500 text-white" />
+                            <button className="text-sm font-bold text-red-400 hover:drop-shadow-2xl flex flex-col">
+                              <small>Print Receipt</small>
+
+                              <small>(Normal)</small>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+            {cart.length > 0 &&   <div className="fixed bottom-0 left-0 right-0 bg-green-600 text-white px-4 py-3 flex items-center justify-end shadow-md z-50 rounded-tl-2xl rounded-tr-2xl ">
+         
+              {cart.length > 0 && (
+                <button
+                  className="bg-white text-green-600 px-5 py-2 rounded-md text-sm font-semibold hover:bg-gray-100 transition max-w-max z-50"
+                  onClick={() => setShowAddressInput(true)}
+                >
+                  Proceed →
+                </button>
+              )}
+            </div>}
+          
+          </>
+        ) : (
+          ""
+        )}
+
+        {showAddressInput && (
+          <>
+            <div className="header w-full">
+              <div className="left w-full flex gap-2">
+                <div
+                  className="icon cursor-pointer"
+                  onClick={() => {
+                    setshowBillModal(true), setShowAddressInput(false);
+                  }}
+                >
+                  <FaArrowLeft />
+                </div>
+                <h4>Enter Your Personal details</h4>
+              </div>
+            </div>
+
+            <form className="px-1 py-5  mx-1">
+              <>
+                <div className="form_group flex flex-col  relative">
+                  <label htmlFor="fullname" className="text-sm text-gray-500">
+                  FullName <sup className="text-red-500">*</sup>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your FullName!"
+                    name="fullname"
+                    id="fullname"
+                    ref={inputRef}
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.fullname}
+                  />
+                  {formik.errors.fullname && (
+                    <small className="text-red-500">
+                      {formik.errors.fullname}
+                    </small>
+                  )}
+                </div>
+                    <div className="form_group flex flex-col  relative">
+                  <label htmlFor="companyName" className="text-sm text-gray-500">
+                    Company Name <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your CompanyName!"
+                    name="companyName"
+                    id="companyName"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.companyName}
+                  />
+                  {formik.errors.companyName && (
+                    <small className="text-red-500">
+                      {formik.errors.companyName}
+                    </small>
+                  )}
+                </div>
+                <div className="form_group flex flex-col gap-1">
+                  <label
+                    htmlFor="mobilenumber"
+                    className="text-sm text-gray-500"
+                  >
+                    MobileNumber{" "}
+                    <sup className="text-red-500">*</sup>
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="+91-"
+                    name="mobilenumber"
+                    id="mobilenumber"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.mobilenumber}
+                  />
+                  {formik.errors.mobilenumber && (
+                    <small className="text-red-500">
+                      {formik.errors.mobilenumber}
+                    </small>
+                  )}
+                </div>
+                      <div className="form_group flex flex-col  relative">
+                  <label htmlFor="street" className="text-sm text-gray-500">
+                    Street <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your Street!"
+                    name="street"
+                    id="street"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.street}
+                  />
+                  {formik.errors.street && (
+                    <small className="text-red-500">
+                      {formik.errors.street}
+                    </small>
+                  )}
+                </div>
+                           <div className="form_group flex flex-col  relative">
+                  <label htmlFor="state" className="text-sm text-gray-500">
+                    State <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your State!"
+                    name="state"
+                    id="state"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.state}
+                  />
+                  {formik.errors.state && (
+                    <small className="text-red-500">
+                      {formik.errors.state}
+                    </small>
+                  )}
+                </div>
+                               <div className="form_group flex flex-col  relative">
+                  <label htmlFor="pin" className="text-sm text-gray-500">
+                    Pin <small className="text-gray-500">(Optional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Your Pin!"
+                    name="pin"
+                    id="pin"
+                    className="w-full border-b border-gray-400 outline-none  p-2 mb-3 focus:border-yellow-500 placeholder:text-sm placeholder:text-gray-400 focus:placeholder:opacity-0 focus:transition-all"
+                    onChange={formik.handleChange}
+                    value={formik.values.pin}
+                  />
+                  {formik.errors.pin && (
+                    <small className="text-red-500">
+                      {formik.errors.pin}
+                    </small>
+                  )}
+                </div>
+                {/* <div className="form_group flex flex-col gap-1">
+                  <label
+                    htmlFor="mobilenumber"
+                    className="text-sm text-gray-500"
+                  >
+                    Enter Your Address <sup className="text-red-500">*</sup>
+                  </label>
+
+                  <textarea
+                    name="address"
+                    id="address"
+                    rows={4}
+                    cols={4}
+                    placeholder="Enter Your Delivery Address!"
+                    className="w-full border-b border-gray-400 outline-none p-2 mb-3 focus:border-orange-500"
+                    onChange={formik.handleChange}
+                    value={formik.values.address}
+                  ></textarea>
+                  {formik.errors.address && (
+                    <small className="text-red-500 w-full justify-end items-end content-end">
+                      {formik.errors.address}
+                    </small>
+                  )}
+                </div> */}
+              </>
+            </form>
+
+            <div className="fixed bottom-0 left-0 right-0 bg-green-600 text-white px-4 py-3 flex items-center justify-end shadow-md z-50 rounded-tl-2xl rounded-tr-2xl">
+           
+              <button
+                onClick={() => handleOrderFood()}
+                type="submit"
+                disabled={!orderMethod}
+                className="bg-white text-green-600 px-4 py-2 rounded font-semibold flex items-center gap-1"
+              >
+                {orderMethod === "UPI" ? "Proceed to Pay" : "Send Enquiry"} →
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default EnquiryCartSideBar;
