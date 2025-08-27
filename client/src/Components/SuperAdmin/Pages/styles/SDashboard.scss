@@ -124,4 +124,92 @@ box-shadow: rgba(9, 30, 66, 0.25) 0px 4px 8px -2px, rgba(9, 30, 66, 0.08) 0px 0p
     }
   }
 
+  /* Stats Cards Grid */
+.stats_container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+/* Individual Stat Card */
+.stat_card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: #6b7280; // gray-500
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827; // gray-900
+  }
+}
+
+/* Icons */
+.stat_icon {
+  font-size: 36px;
+  padding: 12px;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.stat_icon.users {
+  background: #7e22ce; // purple
+}
+.stat_icon.monthly {
+  background: #3b82f6; // blue
+}
+.stat_icon.yearly {
+  background: #22c55e; // green
+}
+.stat_icon.shops {
+  background: #f59e0b; // amber
+}
+.stat_icon.subs {
+  background: #ef4444; // red
+}
+.stat_icon.revenue {
+  background: #10b981; // emerald
+}
+
+
+}
+
+.charts_container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.chart_box {
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.chart_title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #4b5563;
 }

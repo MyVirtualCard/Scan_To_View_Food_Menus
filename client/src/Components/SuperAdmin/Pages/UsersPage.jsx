@@ -1,0 +1,223 @@
+import { useEffect, useState, useContext } from "react";
+import axios from "axios";
+import { AppContext } from "../../../../Context/Global_Context";
+import defaultAvatar from "../../../assets/default-avatar.png";
+import ManualUsersForm from "./Forms/ManualUsersForm";
+import { FaEdit, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+export default function UsersPage() {
+  let navigate = useNavigate();
+  let { backendUrl } = useContext(AppContext);
+  const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const res = await axios.get(`${backendUrl}/api/auth/alluser`);
+        console.log(res.data);
+
+        setUsers(res.data.users || []);
+        setTotalPages(res.data.totalPages || 1);
+      } catch (err) {
+        console.error("Error fetching users:", err);
+      }
+    };
+    fetchUsers();
+  }, [page]);
+
+  const filteredUsers = users.filter(
+    (u) =>
+      u.email.toLowerCase().includes(search.toLowerCase()) ||
+      u.firstname?.toLowerCase().includes(search.toLowerCase()) ||
+      u.subscription?.planName?.toLowerCase().includes(search.toLowerCase())
+  );
+
+// handleEdit
+const handleEdit = (user) => {
+  localStorage.setItem("impersonateUser", JSON.stringify(user));
+  navigate(`/super-admin/manage/${user?.firstname}`);
+};
+  return (
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-4">
+        <div>
+          <h1 className="text-xl font-semibold">All Users</h1>
+          <p className="text-gray-500 text-sm">
+            Manage all registered users in the system
+          </p>
+        </div>
+        <div>
+          <button
+            onClick={() => setOpen(true)}
+            className="bg-green-600 text-white px-4 py-2 rounded-sm shadow hover:bg-green-700"
+          >
+            ➕ Add New User
+          </button>
+
+          <ManualUsersForm isOpen={open} onClose={() => setOpen(false)} />
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="mb-4">
+        <input
+          type="text"
+          placeholder="🔍 Search users..."
+          className="w-full px-4 py-2 rounded-lg bg-gray-100 focus:outline-none"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {/* Table */}
+      <div className="bg-white shadow-sm rounded-lg overflow-hidden">
+        <table className="w-full text-left">
+          <thead className="bg-gray-50 text-sm font-medium text-gray-500">
+            <tr>
+              <th className="py-3 px-4 text-start">S.No</th>
+              <th className="py-3 px-4">User</th>
+              <th className="py-3 px-4">Email</th>
+              <th className="py-3 px-4">Verified</th>
+              <th className="py-3 px-4">Subscription</th>
+              <th className="py-3 px-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="text-sm text-gray-700">
+            {filteredUsers.length === 0 && (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="py-6 text-center text-gray-400 italic"
+                >
+                  No users found
+                </td>
+              </tr>
+            )}
+            {filteredUsers.map((user, idx) => (
+              <tr
+                key={idx}
+                className="hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                <td className="py-3 px-4 text-gray-400 italic">{idx + 1}</td>
+                {/* Avatar + Name */}
+                <td className="py-3 px-4 flex items-center space-x-3">
+                  <img
+                    src={user.image || defaultAvatar}
+                    alt="avatar"
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+                  <span>{user.firstname || "—"}</span>
+                </td>
+
+                {/* Email */}
+                <td className="py-3 px-4">{user.email}</td>
+
+                {/* Status */}
+                <td className="py-3 px-4">
+                  <span
+                    className={`px-4 py-2 rounded-full text-xs font-medium ${
+                      user.isVerified
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {user.isVerified ? "Success" : "Failed"}
+                  </span>
+                </td>
+
+                {/* Subscription */}
+                <td className="py-3 px-4">
+                  {user.subscription?.status === "active" ? (
+                    (() => {
+                      const now = new Date();
+                      const endDate = new Date(user.subscription.endDate);
+                      const isExpired = endDate < now;
+
+                      return (
+                        <div>
+                          <span
+                            className={`inline-block px-2 py-1 text-xs font-semibold rounded-full ${
+                              isExpired
+                                ? "bg-orange-100 text-orange-600"
+                                : "bg-green-100 text-green-600"
+                            }`}
+                          >
+                            {isExpired ? "Expired" : "Active"}
+                          </span>
+                          <div className="mt-1 text-sm font-medium text-gray-700">
+                            {user.subscription?.planName} -{" "}
+                            {user.subscription?.duration?.split("")[0]}
+                            {user.subscription?.duration?.split("")[1] === "M"
+                              ? "Month"
+                              : "Year"}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {new Date(
+                              user.subscription.startDate
+                            ).toLocaleDateString()}{" "}
+                            →{" "}
+                            {new Date(
+                              user.subscription.endDate
+                            ).toLocaleDateString()}
+                          </div>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <span className="inline-block px-4 py-2 text-xs font-semibold rounded-md bg-red-400 text-white">
+                      No Subscription
+                    </span>
+                  )}
+                </td>
+
+                {/* Action */}
+                <td className="p-3 flex gap-3">
+                  {/* Edit/Manage */}
+                  <button
+                    onClick={() => handleEdit(user)}
+                    className="text-gray-600 hover:text-gray-800"
+                  >
+                    <FaEdit size={18} />
+                  </button>
+                  {/* Delete */}
+                  <button
+                    // onClick={() => handleDelete(user._id)}
+                    className="text-red-500 hover:text-red-600"
+                  >
+                    <FaTrash size={18} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      <div className="flex justify-end mt-6 space-x-2">
+        <button
+          onClick={() => setPage((p) => Math.max(p - 1, 1))}
+          disabled={page === 1}
+          className="px-3 py-1 text-sm rounded bg-gray-100 disabled:opacity-50"
+        >
+          Previous
+        </button>
+
+        <span className="px-3 py-1 text-sm font-semibold bg-purple-600 text-white rounded">
+          {page}
+        </span>
+
+        <button
+          onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+          disabled={page === totalPages}
+          className="px-3 py-1 text-sm rounded bg-gray-100 disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+}

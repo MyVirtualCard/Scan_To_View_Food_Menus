@@ -36,24 +36,20 @@ let UserShema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    planDetails: {
-      isActive: { type: Boolean, default: false },
-      planName: {
+    subscription: {
+      planName: { type: String, default: null },
+      duration: {
         type: String,
-        enum: ["Welcome", "Starter", "Business", "Premium"],
+        enum: ["1M", "3M", "6M", "1Y"],
         required: false,
-        enum: ["pending", "paid"],
-        default:'pending'
       },
-      paymentMode: { type: String, enum: ["online", "manual"], required: false },
-      paymentStatus: {
+      startDate: { type: Date, default: null },
+      endDate: { type: Date, default: null },
+      status: {
         type: String,
-        enum: ["pending", "paid"],
-        default: "pending",
+        enum: ["active", "expired", "none"],
+        default: "none",
       },
-      transactionId: { type: String }, // Razorpay ID or manual receipt
-      purchasedAt: Date,
-      expiresAt: Date,
     },
   },
   { timestamps: true }

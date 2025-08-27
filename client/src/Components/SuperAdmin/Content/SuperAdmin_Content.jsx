@@ -3,8 +3,8 @@ import "./SuperAdmin_Content.scss";
 import { FaCaretDown } from "react-icons/fa6";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
-import Dashboard from "../Pages/Dashboard";
-import Shop from "../Pages/Shop";
+import Dashboard from "../Pages/SDashboard";
+import Shop from "../Pages/UsersPage";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { FiLogOut } from "react-icons/fi";
@@ -15,7 +15,8 @@ import { RiFullscreenLine } from "react-icons/ri";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
 import { Crown, Calendar } from "lucide-react";
-const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
+import logo from '../../../assets/logo/shop4ufav.png'
+const SuperAdmin_Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
   let { backendUrl, setUser, shop, plan } = useContext(AppContext);
@@ -81,6 +82,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             <h3>
               <Link to={"/"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
+              <small className="text-gray-400">Super-Admin</small>
+                <MdKeyboardDoubleArrowRight className="icon" />{" "}
               <span>
                 {location.pathname.split("/")[2].charAt(0).toUpperCase() +
                   location.pathname.split("/")[2].slice(1, 30)}
@@ -88,31 +91,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             </h3>
           </div>
           <div className="right_side">
-            {shop[0]?.customDomain ? (
-              <a
-                className="store_link"
-                href={
-                  shop[0]?.customDomain?.startsWith("http")
-                    ? shop[0]?.customDomain
-                    : `https://${shop[0]?.customDomain}`
-                }
-                target="_blank"
-              >
-                <GiEarthAmerica />
-                <small>Visit Store</small>
-              </a>
-            ) : (
-              <a
-                className="store_link"
-                href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
-                  shop[0]?.shopUsername
-                }`}
-                target="_blank"
-              >
-                <GiEarthAmerica />
-                <small>Visit Store</small>
-              </a>
-            )}
+        
 
             <div className="screenfull" onClick={toggleFullscreen}>
               {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
@@ -121,18 +100,17 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               <IoMdNotificationsOutline />
             </div>
             <div className="logo" onClick={() => setShowLogout(!showLogout)}>
-              {user?.firstname.charAt(0).toUpperCase()}
+              <img src={logo} alt="logo" />
+      
             </div>
             <div
               className="user_details"
               onClick={() => setShowLogout(!showLogout)}
             >
               <h5>
-                {user?.firstname.charAt(0).toUpperCase() +
-                  user?.firstname.slice(1, 30).toLowerCase()}{" "}
-                {user?.lastname.toUpperCase()}
+               OnlineShop4U
               </h5>
-              <small>{user?.email.toLowerCase()}</small>
+              <small>aristostechteam@gmail.com</small>
             </div>
             <div className="icon" onClick={() => setShowLogout(!showLogout)}>
               <FaCaretDown />
@@ -147,32 +125,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
           </div>
         </div>
         <div className="page_container" onClick={() => setShowLogout(false)}>
-          <div className="absolute plan_toolip">
-            {plan?.subscription?.planName ? (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md">
-                <Crown size={18} className="text-yellow-300" />
-                <div className="flex flex-col leading-tight">
-                  <span className="text-sm font-semibold">
-                    {plan?.subscription?.planName}
-                  </span>
-                  <div className="flex items-center gap-1 text-xs text-green-100">
-                    <Calendar size={14} />
-                    <span>
-                      {plan?.subscription?.duration?.split("")[0]}
-                      {"-"}
-                      {plan?.subscription?.duration?.split("")[1] == "M"
-                        ? "Month"
-                        : "Year"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 px-6 py-1 rounded-full bg-gray-200 text-gray-700">
-                <span className="text-sm">No Active Plan</span>
-              </div>
-            )}
-          </div>
+         
           <Outlet />
         </div>
       </div>
@@ -180,4 +133,4 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   );
 };
 
-export default Content;
+export default SuperAdmin_Content;

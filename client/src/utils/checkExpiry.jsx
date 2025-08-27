@@ -1,6 +1,8 @@
 // utils/checkExpiry.js
 export const checkPlanStatus = (plan) => {
-  if (!plan?.subscription) return { expired: true, remaining: 0 };
+  if (!plan?.subscription) {
+    return { expired: true, remaining: 0, noPlan: true };
+  }
 
   const today = new Date();
   const end = new Date(plan?.subscription?.endDate);
@@ -11,5 +13,10 @@ export const checkPlanStatus = (plan) => {
     0
   );
 
-  return { expired, remaining, planName: plan?.subscription?.planName };
+  return {
+    expired,
+    remaining,
+    noPlan: false,
+    planName: plan?.subscription?.planName,
+  };
 };

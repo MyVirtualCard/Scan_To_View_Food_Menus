@@ -1,15 +1,19 @@
 import express from 'express';
-import { LoginUser, RegisterUser,CurrentUser,LogOut,VerifyEmail, ResendVerifyEmail, getUserPlanStatus } from '../controllers/UserAuth.controller.js';
+import { LoginUser, RegisterUser,CurrentUser,LogOut,VerifyEmail, ResendVerifyEmail, getUserPlanStatus,GetAllUsers,AdminCreateUser,GetSpecificUserData } from '../controllers/UserAuth.controller.js';
 import { ValidateToken } from '../middleware/ValidateTokenHandler.js';
 
 let router=express();
 
 router.post('/register',RegisterUser);
+router.post('/admin/register',AdminCreateUser);
 router.get('/verify-email',VerifyEmail);
 router.post('/resend-verify-email',ResendVerifyEmail);
 router.post('/login',LoginUser);
 router.get('/logout',LogOut);
 router.get('/current',ValidateToken,CurrentUser)
 router.get("/plan-status", ValidateToken, getUserPlanStatus);
+router.get('/alluser',GetAllUsers);
+
+router.get("/impersonate/:id",GetSpecificUserData)
 
 export default router;

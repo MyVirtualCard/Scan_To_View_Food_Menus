@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import "./SideNav.scss";
+import "./SuperAdmin_SideNav.scss";
 import logo from "../../../assets/logo/Shop4u.png";
 import small_logo from "../../../assets/logo/shop4ufav.png";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -12,12 +12,12 @@ import { MdLocalPrintshop } from "react-icons/md";
 import { GrTemplate } from "react-icons/gr";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
-const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
+const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const location = useLocation();
-  let { setLoading,backendUrl } = useContext(AppContext);
+  let { setLoading, backendUrl } = useContext(AppContext);
 
   const [hasActivePlan, setHasActivePlan] = useState(false);
-    // 🔹 Extract fetchSubs into a reusable function
+  // 🔹 Extract fetchSubs into a reusable function
   const fetchSubs = async () => {
     try {
       const { data } = await axios.get(`${backendUrl}/api/subscription/check`, {
@@ -32,7 +32,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
 
   useEffect(() => {
     fetchSubs();
-  }, [hasActivePlan,location.pathname]);
+  }, [hasActivePlan, location.pathname]);
   return (
     <div className={`sidenav_container ${sideMenuclose ? "centeralign" : ""}`}>
       <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
@@ -44,14 +44,10 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       </Link>
 
       <div className="menu_list">
-        <div className="menu_name">
-         {!sideMenuclose && <small>Build your store</small>} 
-          <FaRegHandPointDown />
-        </div>
         <NavLink
-          to={`/admin/dashboard`}
+          to={`/super-admin/dashboard`}
           className={` menu ${
-            location.pathname === "/admin/dashboard" ? "activeMenu" : ""
+            location.pathname === "/super-admin/dashboard" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
@@ -61,101 +57,92 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
           {!sideMenuclose && "Dashboard"}
         </NavLink>
         <NavLink
-          to={`/admin/My-Shop`}
+          to={`/super-admin/users`}
           className={` menu ${
-            location.pathname === "/admin/My-Shop" ? "activeMenu" : ""
+            location.pathname === "/super-admin/users" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <FaShop /> */}
-            {hasActivePlan ? "🏪" : '👑'}
+            
+            👥
           </div>
-          {!sideMenuclose && (
-            <>{hasActivePlan ? "My Store" : "Subscription Plans"}</>
-          )}
+          {!sideMenuclose && <>All Users</>}
         </NavLink>
-        <NavLink
-          to={`/admin/My-Category`}
+        {/* <NavLink
+          to={`/super-admin/My-Category`}
           className={` menu ${
-            location.pathname === "/admin/My-Category" ? "activeMenu" : ""
+            location.pathname === "/super-admin/My-Category" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <MdCategory /> */}
+
             🗂️
           </div>
           {!sideMenuclose && "Product Categories"}
-        </NavLink>
-        <NavLink
-          to={`/admin/My-Items`}
+        </NavLink> */}
+        {/* <NavLink
+          to={`/super-admin/My-Items`}
           className={` menu ${
-            location.pathname === "/admin/My-Items" ? "activeMenu" : ""
+            location.pathname === "/super-admin/My-Items" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <CgMenuBoxed /> */}
+     
             📦
           </div>
           {!sideMenuclose && "Products / Items"}
-        </NavLink>
-        <NavLink
-          to={`/admin/Menu-Template`}
+        </NavLink> */}
+        {/* <NavLink
+          to={`/super-admin/Menu-Template`}
           className={` menu ${
-            location.pathname === "/admin/Menu-Template" ? "activeMenu" : ""
+            location.pathname === "/super-admin/Menu-Template" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <GrTemplate /> */}
+          
             🎨
           </div>
           {!sideMenuclose && "Store Themes"}
-        </NavLink>
-        <NavLink
-          to={`/admin/My-Orders`}
+        </NavLink> */}
+        {/* <NavLink
+          to={`/super-admin/My-Orders`}
           className={` menu ${
-            location.pathname === "/admin/My-Orders" ? "activeMenu" : ""
+            location.pathname === "/super-admin/My-Orders" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <MdLocalPrintshop /> */}
+           
             🧾
           </div>
           {!sideMenuclose && "Orders"}
-        </NavLink>
-        <NavLink
-          to={`/admin/My-Enquiry`}
+        </NavLink> */}
+        {/* <NavLink
+          to={`/super-admin/My-Enquiry`}
           className={` menu ${
-            location.pathname === "/admin/My-Enquiry" ? "activeMenu" : ""
+            location.pathname === "/super-admin/My-Enquiry" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <MdLocalPrintshop /> */}
+         
             📋
           </div>
           {!sideMenuclose && "Enquiries"}
-        </NavLink>
-        <NavLink
-          to={`/admin/Domain`}
+        </NavLink> */}
+        {/* <NavLink
+          to={`/super-admin/Domain`}
           className={` menu ${
-            location.pathname === "/admin/Domain" ? "activeMenu" : ""
+            location.pathname === "/super-admin/Domain" ? "activeMenu" : ""
           }`}
         >
           <div className="icon">
-            {/* <MdLocalPrintshop /> */}
+     
             🌐
           </div>
           {!sideMenuclose && "Domain Mapping"}
-        </NavLink>
-        <div className="menu">
-          <div className="icon">
-            {/* <BsQrCodeScan /> */}
-            📲
-          </div>
-          {!sideMenuclose && "QR / Share Store"}
-        </div>
+        </NavLink> */}
       </div>
     </div>
   );
 };
 
-export default SideNav;
+export default SuperAdmin_SideNav;

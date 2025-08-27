@@ -2,27 +2,48 @@ import mongoose from "mongoose";
 
 const subscriptionSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    planName: { type: String, required: true }, // Starter, Business, Premium
-    duration: { type: String, enum: ["1M", "3M", "6M", "1Y"], required: true }, 
-    amount: { type: Number, required: true },
-
-    // Payment Info
-    paymentId: { type: String }, // Razorpay paymentId or offline reference
-    orderId: { type: String },
-    // paymentMethod: { type: String, enum: ["online", "offline"], required: true },
-  paymentMethod: {
-      type: String,
-      enum: ["razorpay", "phonepe", "offline"], // ✅ allow razorpay
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
       required: true,
     },
-    // Status
-    status: { type: String, enum: ["active", "expired", "pending"], default: "pending" },
+
+    planName: { type: String, required: true }, // Welcome, Starter, Business, Premium
+
+    duration: {
+      type: String,
+      enum: ["1M", "3M", "6M", "1Y"],
+      required: true,
+    },
+
+    basePrice: { type: Number, required: true }, // ✅ store base amount before GST
+    gst: { type: Number, required: true },       // ✅ GST (18%)
+    amount: { type: Number, required: true },    // ✅ final amount = base + GST
+
+    // Payment Info
+    orderId: { type: String },   // Razorpay / PhonePe order id
+    paymentId: { type: String }, // Razorpay paymentId / PhonePe txnId / offline ref
+
+    paymentMethod: {
+      type: String,
+      enum: ["razorpay", "phonepe", "offline"],
+      required: true,
+    },
+
+    status: {
+      type: String,
+      enum: ["active", "expired", "pending", "failed"],
+      default: "pending",
+    },
+
     startDate: { type: Date, default: Date.now },
     endDate: { type: Date, required: true },
 
-    // Receipt
+    // Invoice & Receipts
+    invoiceNumber: { type: String },   // ✅ helpful for download & tracking
     receiptUrl: { type: String },
+
+    // Notifications
     notifiedBeforeExpiry: { type: Boolean, default: false },
   },
   { timestamps: true }

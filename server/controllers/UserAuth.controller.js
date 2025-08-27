@@ -2,6 +2,7 @@ import UserModel from "../models/UserAuth.model.js";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
+import ShopModel from "../models/Shop.model.js";
 export const RegisterUser = async (req, res) => {
   try {
     const { firstname, lastname, email, mobilenumber, password } = req.body;
@@ -301,3 +302,151 @@ export const getUserPlanStatus = async (req, res) => {
   res.json({ isActive });
 };
 
+
+// 📌 Get All Users (with pagination & search)
+// export const GetAllUsers = async (req, res) => {
+//   try {
+//     const { page = 1, limit = 10, search = "" } = req.query;
+
+//     // Convert to numbers
+//     const pageNum = parseInt(page, 10);
+//     const limitNum = parseInt(limit, 10);
+
+//     // Search filter (by name, email, or mobile)
+//     const searchFilter = search
+//       ? {
+//           $or: [
+//             { firstname: { $regex: search, $options: "i" } },
+//             { lastname: { $regex: search, $options: "i" } },
+//             { email: { $regex: search, $options: "i" } },
+//             { mobilenumber: { $regex: search, $options: "i" } },
+//           ],
+//         }
+//       : {};
+
+//     // Fetch users with pagination & exclude password
+//     const users = await UserModel.find(searchFilter)
+//       .select("-password") // exclude password field
+//       .skip((pageNum - 1) * limitNum)
+//       .limit(limitNum)
+//       .sort({ createdAt: -1 });
+
+//     // Count total documents for pagination
+//     const totalUsers = await UserModel.countDocuments(searchFilter);
+
+//     res.status(200).json({
+//       success: true,
+//       data: users,
+//       pagination: {
+//         totalUsers,
+//         totalPages: Math.ceil(totalUsers / limitNum),
+//         currentPage: pageNum,
+//         pageSize: limitNum,
+//       },
+//     });
+//   } catch (error) {
+//     console.error("GetAllUsers Error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal Server Error",
+//     });
+//   }
+// };
+
+
+// GET /api/alluser?page=1&limit=10
+export const GetAllUsers = async (req, res) => {
+  try {
+    let { page = 1, limit = 10 } = req.query;
+    page = parseInt(page);
+    limit = parseInt(limit);
+
+    const skip = (page - 1) * limit;
+
+    // Fetch users with pagination
+    const users = await UserModel.find()
+      .sort({ createdAt: -1 }) // latest first
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    // Count total documents
+    const totalUsers = await UserModel.countDocuments();
+    const totalPages = Math.ceil(totalUsers / limit);
+
+    res.json({
+      users,
+      page,
+      totalPages,
+      totalUsers,
+    });
+  } catch (error) {
+    console.error("❌ Error fetching users:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+export const AdminCreateUser = async (req, res) => {
+  try {
+    const { firstname, lastname, email, mobilenumber, password, isVerified } = req.body;
+
+    if (!firstname || !lastname || !email || !mobilenumber || !password) {
+      return res.status(400).json({ success: false, message: "All fields are required" });
+    }
+
+    const existingUser = await UserModel.findOne({ $or: [{ email }, { mobilenumber }] });
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: "User already exists" });
+    }
+
+    const hashedPassword = await bcryptjs.hash(password, 10);
+
+    const newUser = new UserModel({
+      firstname,
+      lastname,
+      email: email.toLowerCase().trim(),
+      mobilenumber,
+      password: hashedPassword,
+      isVerified: isVerified ?? false, // admin decides
+    });
+
+    const savedUser = await newUser.save();
+
+    res.status(201).json({
+      success: true,
+      message: "User created successfully by Admin!",
+      data: {
+        id: savedUser._id,
+        firstname: savedUser.firstname,
+        lastname: savedUser.lastname,
+        email: savedUser.email,
+        mobilenumber: savedUser.mobilenumber,
+        isVerified: savedUser.isVerified,
+      },
+    });
+  } catch (error) {
+    console.error("Admin Create User Error:", error);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+};
+
+
+// routes/superAdmin.js
+
+export const GetSpecificUserData= async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await UserModel.findById(id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Return user details + store info
+    const store = await ShopModel.findOne({ userId: user._id });
+    res.json({ user, store });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};

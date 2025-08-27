@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import "./Client_Dashboard.scss";
-import SideNav from "./Sidenav/SideNav";
-import Content from "./Content/SuperAdmin_Content";
+import "./SuperAdmin_Dashboard.scss";
 import { Outlet,useNavigate,useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AppContext } from "../../../Context/Global_Context";
+import SuperAdmin_SideNav from "./Sidenav/SuperAdmin_SideNav";
+import SuperAdmin_Content from "./Content/SuperAdmin_Content";
 import toast from "react-hot-toast";
 import axios from "axios";
-const Dashboard = () => {
+const SuperAdmin_Dashboard = () => {
   let {
     user,
     shop,
@@ -116,14 +116,14 @@ useEffect(() => {
     <>
       <div className="dashboard_container">
         <div className={`left_sidenav ${sideMenuclose ? 'close' : ''}`}>
-          <SideNav user={user} sideMenuclose={sideMenuclose} setsideMenuclose={setsideMenuclose}/>
+          <SuperAdmin_SideNav user={user} sideMenuclose={sideMenuclose} setsideMenuclose={setsideMenuclose}/>
         </div>
         <div className={`right_content ${sideMenuclose ? 'expandContent' : ''}`}>
-          <Content user={user} sideMenuclose={sideMenuclose} setsideMenuclose={setsideMenuclose}/>
+          <SuperAdmin_Content user={user} sideMenuclose={sideMenuclose} setsideMenuclose={setsideMenuclose}/>
         </div>
       </div>
     </>
   );
 };
 
-export default Dashboard;
+export default SuperAdmin_Dashboard;

@@ -1,16 +1,17 @@
 import { FileText, Calendar, CreditCard, Receipt, BadgeCheck, Timer, AlertTriangle, RefreshCw } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
 const SubscriptionCard = ({ subscription }) => {
   if (!subscription) {
     return (
       <div className="p-6 bg-white shadow rounded-xl text-center text-gray-500">
         ❌ No active subscription found.
-        <a
-          href="/admin/Subscription-Plans"
+        <NavLink
+          to="/admin/My-Shop"
           className="text-indigo-600 font-semibold hover:underline ml-2"
         >
           Buy a Plan
-        </a>
+        </NavLink>
       </div>
     );
   }
@@ -65,12 +66,12 @@ const SubscriptionCard = ({ subscription }) => {
       {isExpired && (
         <div className="mt-4 text-center">
           <div className="text-red-600 font-semibold mb-2">❌ Plan Expired</div>
-          <a
-            href="/admin/Subscription-Plans"
+          <NavLink
+            to="/admin/My-Shop"
             className="inline-flex items-center gap-2 px-5 py-2 bg-purple-600 text-white rounded-lg shadow hover:bg-purple-700 text-sm md:text-base"
           >
             <RefreshCw className="w-5 h-5" /> Renew Now
-          </a>
+          </NavLink>
         </div>
       )}
 

@@ -47,6 +47,11 @@ import useNetworkToast from "./NetworkStatusPopup.jsx";
 import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx";
 import CustomDomainMappingSettings from "./Components/Dashboard/Pages/DomainManagement.jsx";
 import PlanGuard from "./Components/PlanGuard.jsx";
+import CheckoutPage from "./Components/Dashboard/Pages/Checkout.jsx";
+import SuperAdmin_Dashboard from "./Components/SuperAdmin/SuperAdmin_Dashboard.jsx";
+import SDashboard from "./Components/SuperAdmin/Pages/SDashboard.jsx";
+import UsersPage from "./Components/SuperAdmin/Pages/UsersPage.jsx";
+import ManageUser from "./Components/SuperAdmin/Pages/ManageUser.jsx";
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
@@ -281,46 +286,46 @@ const App = () => {
   //       return <div>Invalid Template Selected</div>;
   //   }
   // }
-function ShopWrapper() {
-  if (!shopUsername || SelectedTemplate === null) {
-    return <div>Loading...</div>;
-  }
+  function ShopWrapper() {
+    if (!shopUsername || SelectedTemplate === null) {
+      return <div>Loading...</div>;
+    }
 
-  return (
-    <>
-      {(() => {
-        switch (SelectedTemplate) {
-          case 1:
-            return <Template3 shopUsername={shopUsername} />;
-          case 2:
-            return <Template4 shopUsername={shopUsername} />;
-          case 3:
-            return <Template1 shopUsername={shopUsername} />;
-          case 4:
-            return <Template2 shopUsername={shopUsername} />;
-          case 5:
-            return <Template7 shopUsername={shopUsername} />;
-          case 6:
-            return <Template9 shopUsername={shopUsername} />;
-          case 7:
-            return <Template8 shopUsername={shopUsername} />;
-          case 8:
-            return <Template10 shopUsername={shopUsername} />;
-          case 9:
-            return <Template11 shopUsername={shopUsername} />;
-          case 10:
-            return <Template12 shopUsername={shopUsername} />;
-          case 11:
-            return <Template13 shopUsername={shopUsername} />;
-          case 12:
-            return <Inquiry_Template shopUsername={shopUsername} />;
-          default:
-            return <div>Invalid Template Selected</div>;
-        }
-      })()}
-    </>
-  );
-}
+    return (
+      <>
+        {(() => {
+          switch (SelectedTemplate) {
+            case 1:
+              return <Template3 shopUsername={shopUsername} />;
+            case 2:
+              return <Template4 shopUsername={shopUsername} />;
+            case 3:
+              return <Template1 shopUsername={shopUsername} />;
+            case 4:
+              return <Template2 shopUsername={shopUsername} />;
+            case 5:
+              return <Template7 shopUsername={shopUsername} />;
+            case 6:
+              return <Template9 shopUsername={shopUsername} />;
+            case 7:
+              return <Template8 shopUsername={shopUsername} />;
+            case 8:
+              return <Template10 shopUsername={shopUsername} />;
+            case 9:
+              return <Template11 shopUsername={shopUsername} />;
+            case 10:
+              return <Template12 shopUsername={shopUsername} />;
+            case 11:
+              return <Template13 shopUsername={shopUsername} />;
+            case 12:
+              return <Inquiry_Template shopUsername={shopUsername} />;
+            default:
+              return <div>Invalid Template Selected</div>;
+          }
+        })()}
+      </>
+    );
+  }
 
   return (
     <>
@@ -373,6 +378,8 @@ function ShopWrapper() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/email_note" element={<EmailNote />} />
+
+        {/* //User Admin */}
         <Route
           path="/admin"
           element={
@@ -430,7 +437,14 @@ function ShopWrapper() {
               </ProtectedRoute>
             }
           />
-
+          <Route
+            path="checkout"
+            element={
+              <ProtectedRoute>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="Menu-Template"
             element={
@@ -473,16 +487,60 @@ function ShopWrapper() {
             }
           />
         </Route>
+
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
         <Route path="/:shopUsername" element={<ShopWrapper />} />
-
         {/* Custom domain / subdomain shops served at root "/" */}
         {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
         <Route
           path="/:shopUsername/:id/:productName"
           element={<SingleProduct />}
         />
-        {/* <Route path="/arun-grocery-shop" element={<Template6/>} /> */}
+
+        {/* Super Admin */}
+
+        <Route
+          path="/super-admin"
+          element={
+            <ProtectedRoute>
+              <SuperAdmin_Dashboard />
+            </ProtectedRoute>
+          }
+        >
+          {/* 👇 This route runs when you visit /admin directly */}
+          <Route
+            index
+            element={
+              <ProtectedRoute>
+                <Navigate to="dashboard" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="dashboard"
+            element={
+              <ProtectedRoute>
+                <SDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="users"
+            element={
+              <ProtectedRoute>
+                <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="manage/:firstname"
+            element={
+              <ProtectedRoute>
+                <ManageUser />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
       </Routes>
     </>
   );
