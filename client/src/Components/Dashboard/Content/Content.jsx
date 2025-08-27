@@ -14,7 +14,10 @@ import { IoMdNotificationsOutline } from "react-icons/io";
 import { RiFullscreenLine } from "react-icons/ri";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
-import { Crown, Calendar } from "lucide-react";
+import { motion } from "framer-motion";
+import { Crown, Calendar, Clock } from "lucide-react";
+import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
+
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
@@ -67,6 +70,11 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
         });
     }
   };
+  // Calculate remaining days
+  const remainingDays = plan?.subscription?.endDate
+    ? dayjs(plan.subscription.endDate).diff(dayjs(), "day")
+    : null;
+
   return (
     <>
       <div className="content_container relative">
@@ -146,33 +154,61 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             )}
           </div>
         </div>
-        <div className="page_container" onClick={() => setShowLogout(false)}>
-          <div className="absolute plan_toolip">
-            {plan?.subscription?.planName ? (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md">
-                <Crown size={18} className="text-yellow-300" />
-                <div className="flex flex-col leading-tight">
-                  <span className="text-sm font-semibold">
-                    {plan?.subscription?.planName}
-                  </span>
-                  <div className="flex items-center gap-1 text-xs text-green-100">
-                    <Calendar size={14} />
-                    <span>
-                      {plan?.subscription?.duration?.split("")[0]}
-                      {"-"}
-                      {plan?.subscription?.duration?.split("")[1] == "M"
-                        ? "Month"
-                        : "Year"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 px-6 py-1 rounded-full bg-gray-200 text-gray-700">
-                <span className="text-sm">No Active Plan</span>
-              </div>
-            )}
+        <div className="page_container relative" onClick={() => setShowLogout(false)}>
+        <div className="absolute top-22 right-4 plan_tooltip z-10">
+  {plan?.subscription?.planName ? (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="flex items-center gap-3 px-5 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+    >
+      {/* Crown Icon with pulse */}
+      <motion.div
+        animate={{ scale: [1, 1.15, 1] }}
+        transition={{ duration: 2, repeat: Infinity }}
+        className="p-2 bg-white/20 rounded-full shadow-md"
+      >
+        <Crown size={15} className="text-yellow-300" />
+      </motion.div>
+
+      {/* Text Info */}
+      <div className="flex flex-col leading-tight">
+        <span className="text-xs font-bold tracking-wide uppercase">
+          {plan?.subscription?.planName}
+        </span>
+
+        {/* Duration */}
+        <div className="flex items-center gap-1 text-xs text-green-100">
+          <Calendar size={14} className="animate-pulse" />
+          <span>
+            {plan?.subscription?.duration?.split("")[0]}{" "}
+            {plan?.subscription?.duration?.split("")[1] === "M"
+              ? "Month"
+              : "Year"}
+          </span>
+        </div>
+
+        {/* Remaining Days */}
+        {/* {remainingDays !== null && (
+          <div className="flex items-center gap-1 text-xs text-green-50 mt-1">
+            <Clock size={13} className="text-yellow-200" />
+            <span>{remainingDays} days left</span>
           </div>
+        )} */}
+      </div>
+    </motion.div>
+  ) : (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+      className="flex items-center gap-2 px-6 py-2 rounded-sm bg-gray-200 text-gray-700 shadow-sm hover:shadow-md transition-all"
+    >
+      <span className="text-sm font-medium">No Active Plan</span>
+    </motion.div>
+  )}
+</div>
           <Outlet />
         </div>
       </div>

@@ -105,14 +105,14 @@ const SubscriptionCard = ({ subscription }) => {
           </span>
         </div>
 
-        <div className="col-span-1 md:col-span-2 text-gray-600 text-xs md:text-sm">
+        {/* <div className="col-span-1 md:col-span-2 text-gray-600 text-xs md:text-sm">
           <p><strong>Payment ID:</strong> {subscription.paymentId}</p>
           <p><strong>Order ID:</strong> {subscription.orderId}</p>
-        </div>
+        </div> */}
       </div>
 
       {/* Invoice */}
-      {!isExpired && subscription.receiptUrl && (
+      {/* {!isExpired && subscription.receiptUrl && (
         <a
           href={subscription.receiptUrl}
           target="_blank"
@@ -121,7 +121,7 @@ const SubscriptionCard = ({ subscription }) => {
         >
           <Receipt className="w-5 h-5" /> Download Invoice
         </a>
-      )}
+      )} */}
     </div>
   );
 };
