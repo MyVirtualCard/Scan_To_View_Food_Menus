@@ -29,6 +29,8 @@ const ManageUser = () => {
     { id: "enquiries", label: "Enquiries" },
   ];
 
+  console.log(user)
+
   return (
     <div className="py-4 px-1 w-full mx-auto absolute t-0 l-0">
       {/* Horizontal Scrollable Menu */}

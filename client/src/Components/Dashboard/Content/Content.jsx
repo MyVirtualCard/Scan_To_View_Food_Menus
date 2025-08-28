@@ -80,12 +80,12 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
       <div className="content_container relative">
         <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side flex gap-2 justify-start place-content-center my-auto">
-            <div
+            {/* <div
               className="menu_icon"
               onClick={() => setsideMenuclose(!sideMenuclose)}
             >
               {sideMenuclose ? <RiMenu2Line /> : <RiMenu2Line />}
-            </div>
+            </div> */}
             <h3>
               <Link to={"/"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}

@@ -51,6 +51,12 @@ let UserShema = new mongoose.Schema(
         default: "none",
       },
     },
+    // ✅ Add role field
+    role: {
+      type: String,
+      enum: ["user", "superadmin"],
+      default: "user",
+    },
   },
   { timestamps: true }
 );

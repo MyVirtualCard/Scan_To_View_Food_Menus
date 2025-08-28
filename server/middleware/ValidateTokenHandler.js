@@ -66,3 +66,42 @@ export const ValidateToken = async (req, res, next) => {
     });
   }
 };
+
+import UserModel from "../models/UserAuth.model.js";
+
+export const impersonateUser = async (req, res) => {
+  try {
+    // ensure only superadmins can impersonate
+    if (req.user.role !== "superadmin") {
+      return res.status(403).json({ message: "Forbidden: Only SuperAdmin can impersonate" });
+    }
+
+    const { userId } = req.params;
+    const user = await UserModel.findById(userId);
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    // ✅ create token for this user
+    const token = jwt.sign(
+      { user: { id: user._id, email: user.email, role: user.role } },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "2h" }
+    );
+
+    // ✅ store in cookie
+    res.cookie("AccessToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    });
+
+    res.json({
+      success: true,
+      message: `Now impersonating ${user.email}`,
+      token,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+

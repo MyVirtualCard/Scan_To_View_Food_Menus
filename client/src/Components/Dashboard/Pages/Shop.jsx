@@ -70,10 +70,6 @@ let HandleShopDetailFetch = async (ShopId) => {
     const toastId = toast.loading("Deleting...");
     try {
       const res = await axios.delete(`${backendUrl}/api/shop/${DeleteShopId}`, {
-          headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
         withCredentials: true,
       });
       setReload((prev) => !prev); // 🔁 trigger re-fetch

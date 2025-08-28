@@ -17,7 +17,7 @@ export default function UsersPage() {
     const fetchUsers = async () => {
       try {
         const res = await axios.get(`${backendUrl}/api/auth/alluser`);
-        console.log(res.data);
+   
 
         setUsers(res.data.users || []);
         setTotalPages(res.data.totalPages || 1);

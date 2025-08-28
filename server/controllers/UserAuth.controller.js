@@ -5,7 +5,7 @@ import nodemailer from "nodemailer";
 import ShopModel from "../models/Shop.model.js";
 export const RegisterUser = async (req, res) => {
   try {
-    const { firstname, lastname, email, mobilenumber, password } = req.body;
+    const { firstname, lastname, email, mobilenumber, password,role} = req.body;
    
 
     // 1. Validate fields
@@ -44,6 +44,7 @@ export const RegisterUser = async (req, res) => {
       email:email.toLowerCase().trim(),
       mobilenumber,
       password: hashedPassword,
+      role
     });
 
     const savedUser = await newUser.save();
@@ -57,6 +58,7 @@ export const RegisterUser = async (req, res) => {
         lastname: savedUser.lastname,
         email: savedUser.email,
         mobilenumber: savedUser.mobilenumber,
+        role:savedUser?.role
       },
     });
     const verifyToken = jwt.sign(
