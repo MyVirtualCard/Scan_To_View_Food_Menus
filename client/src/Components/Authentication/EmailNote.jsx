@@ -1,19 +1,112 @@
-
-import { MdWidthFull } from "react-icons/md";
 import { Link } from "react-router-dom";
-import './Styles/EmailNote.scss'
-import { FaHome } from "react-icons/fa";
+import { useState, useEffect, useContext } from "react";
+import axios from "axios";
+import "./Styles/EmailNote.scss";
+import Lottie from "lottie-react";
+import anime from "../../assets/Lottie_Animation/Register_Blast_Anime.json";
+import { AppContext } from "../../../Context/Global_Context";
+
 const EmailNote = () => {
 
+  let {backendUrl}=useContext(AppContext)
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [showPopup, setShowPopup] = useState(false);
+
+  // ✅ Get user email from localStorage/cookie (saved at register time)
+  const userEmail = localStorage.getItem("registeredEmail");
+
+  // 🔹 Show animation for 5 seconds, then popup
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowPopup(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleResend = async () => {
+    setLoading(true);
+    setMessage("");
+    try {
+      await axios.post(
+        `${
+          backendUrl
+        }/api/auth/resend-verify-email`,
+        { email: userEmail }, // send email explicitly if required
+      );
+      setMessage("✅ Verification email resent. Please check your inbox.");
+    } catch (err) {
+      setMessage("❌ Failed to resend email. Try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="p-10 text-center text-lg w-full bg-amber-700 m-auto email_note">
-      <h1 className="text-2xl font-bold text-green-600 mb-4">Check Your Email to verify your account!</h1>
-      <small>
-        <div className="icon">
-            <FaHome/>
+    <div
+      className={`flex items-center justify-center min-h-screen min-w-screen p-6 transition-all duration-700 ${
+        showPopup ? "bg-animated-gradient" : "bg-white"
+      }`}
+    >
+      {!showPopup ? (
+        // 🔹 Initial animation only
+        <div className="anime">
+          <Lottie
+            animationData={anime}
+            background="transparent"
+            speed="1"
+            style={
+              window.innerWidth > 776
+                ? { width: "auto", height: "400px" }
+                : { width: "220px" }
+            }
+            loop={false}
+            autoplay
+          />
         </div>
-        <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL}>Go to Home Page</Link>
-      </small>
+      ) : (
+        // 🔹 Popup after 5s
+        <div className="bg-white rounded-2xl shadow-2xl p-10 max-w-lg w-full text-center popup-box animate-fade-in">
+          <div className="text-5xl mb-4">📩</div>
+          <h2 className="text-2xl font-bold mb-2 text-gray-600">
+            Verification Email Sent!
+          </h2>
+
+          <p className="font-semibold text-green-600 mb-6 w-full">
+            {userEmail || "your email address"}
+          </p>
+
+          <ul className="text-gray-500 text-sm mb-6 space-y-2 text-left">
+            <li>⏳ It may take a few minutes for the email to arrive.</li>
+            <li>
+              📂 Check your <b>Spam</b> or <b>Promotions</b> folder.
+            </li>
+            <li>
+              ⚠️ The link will expire in <b>1 Hour</b>.
+            </li>
+          </ul>
+
+          {message && (
+            <p className="text-sm text-green-600 font-medium mb-4">{message}</p>
+          )}
+
+          <div className="flex flex-col gap-3">
+            <Link
+              to="/login"
+              className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-sm font-semibold shadow-md hover:scale-105 transition"
+            >
+              Back to Login
+            </Link>
+            <button
+              className="bg-gray-100 text-gray-800 px-6 py-3 rounded-sm font-semibold shadow hover:bg-gray-200 transition disabled:opacity-50"
+              onClick={handleResend}
+              disabled={loading}
+            >
+              {loading ? "Sending..." : "Resend Email"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -82,7 +82,7 @@
 //       <div className="w-full md:w-1/2 flex flex-col align-middle mx-auto items-center bg-white right_side">
 //         <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
 //           <img src={logo} alt="logo" />
-       
+
 //         </Link>
 
 //         <h1 className="text-3xl font-bold text-center">Welcome to OnlineShop4U!</h1>
@@ -238,9 +238,9 @@ import { Autoplay, Pagination, EffectFade } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
-import StoreAnime from '../../assets/Lottie_Animation/My-Store-animated.json'
-import mobileAnime from '../../assets/Lottie_Animation/e-comerce_mobile.json'
-import Lottie from 'lottie-react'
+import StoreAnime from "../../assets/Lottie_Animation/My-Store-animated.json";
+import mobileAnime from "../../assets/Lottie_Animation/e-comerce_mobile.json";
+import Lottie from "lottie-react";
 export default function Register() {
   const navigate = useNavigate();
   let { backendUrl } = useContext(AppContext);
@@ -253,7 +253,7 @@ export default function Register() {
       email: "",
       mobilenumber: "",
       password: "",
-      role:"user",
+      role: "user",
     },
     validationSchema: Yup.object({
       firstname: Yup.string().required("First Name is required!"),
@@ -283,6 +283,8 @@ export default function Register() {
         toast.dismiss(toastId);
         toast.success(response.data.message);
 
+        localStorage.setItem("registeredEmail", response.data?.data.email);
+
         if (response.data.success) {
           setTimeout(() => {
             navigate("/email_note");
@@ -300,10 +302,9 @@ export default function Register() {
   return (
     <div className="register_page">
       {/* Left Image Section */}
-{/* Left Section */}
-<div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
-
-  {/* <div className="store_anime absolute -bottom-10 -right-20 z-0 opacity-100 drop-shadow-[0_0_20px_rgba(167,139,250,0.6)]">
+      {/* Left Section */}
+      <div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
+        {/* <div className="store_anime absolute -bottom-10 -right-20 z-0 opacity-100 drop-shadow-[0_0_20px_rgba(167,139,250,0.6)]">
     <Lottie
       animationData={mobileAnime}
       background="transparent"
@@ -313,54 +314,72 @@ export default function Register() {
       autoplay
     />
   </div> */}
-      {/* Store Anime (Bottom-Left with Glow & Transparency) */}
-  <div className="store_anime ">
-    <Lottie
-      animationData={StoreAnime}
-      background="transparent"
-      speed="1"
-      style={window.innerWidth > 776 ? { width: "200px" } : { width: "220px" }}
-      loop
-      autoplay
-    />
-  </div>
-  {/* Content */}
-  <h1 className="text-4xl font-extrabold mb-0 text-center animate-bounce relative z-10">
-    Create Your Online Store 🚀
-  </h1>
+        {/* Store Anime (Bottom-Left with Glow & Transparency) */}
+        <div className="store_anime ">
+          <Lottie
+            animationData={StoreAnime}
+            background="transparent"
+            speed="1"
+            style={
+              window.innerWidth > 776 ? { width: "200px" } : { width: "220px" }
+            }
+            loop
+            autoplay
+          />
+        </div>
+        {/* Content */}
+        <h1 className="text-4xl font-extrabold mb-0 text-center animate-bounce relative z-10">
+          Create Your Online Store 🚀
+        </h1>
 
-  <p className="text-lg mb-8 text-center opacity-90 animate-fadeIn relative z-10">
-    Choose from modern templates, customize your shop, and start selling in minutes.
-  </p>
+        <p className="text-lg mb-8 text-center opacity-90 animate-fadeIn relative z-10">
+          Choose from modern templates, customize your shop, and start selling
+          in minutes.
+        </p>
 
-  <div className="features grid grid-cols-2 gap-4 w-full max-w-md relative z-10">
-    <div className="feature-card animate-float">🛍 Online Shop</div>
-    <div className="feature-card animate-float delay-200">🎨 Templates</div>
-    <div className="feature-card animate-float delay-400">⚡ Fast Setup</div>
-    <div className="feature-card animate-float delay-600">📈 Easy Growth</div>
-    <div className="feature-card animate-float delay-800">💳 Secure Payments</div>
-    <div className="feature-card animate-float delay-1000">🌍 Custom Domains</div>
-    <div className="feature-card animate-float delay-1200">📦 Order Management</div>
-    <div className="feature-card animate-float delay-1400">🔒 Data Security</div>
-  </div>
-</div>
-
-
+        <div className="features grid grid-cols-2 gap-4 w-full max-w-md relative z-10">
+          <div className="feature-card animate-float">🛍 Online Shop</div>
+          <div className="feature-card animate-float delay-200">
+            🎨 Templates
+          </div>
+          <div className="feature-card animate-float delay-400">
+            ⚡ Fast Setup
+          </div>
+          <div className="feature-card animate-float delay-600">
+            📈 Easy Growth
+          </div>
+          <div className="feature-card animate-float delay-800">
+            💳 Secure Payments
+          </div>
+          <div className="feature-card animate-float delay-1000">
+            🌍 Custom Domains
+          </div>
+          <div className="feature-card animate-float delay-1200">
+            📦 Order Management
+          </div>
+          <div className="feature-card animate-float delay-1400">
+            🔒 Data Security
+          </div>
+        </div>
+      </div>
 
       {/* Right Form Section */}
       <div className="register_right">
         <div className="form_wrapper">
-          <Link to="/" className="logo">
+          <a  href={"https://onlineshop4u.in"} className="logo">
             <img src={logo} alt="logo" />
-          </Link>
+          </a>
 
-          <h1 className="title">Welcome to <span>OnlineShop4U</span> 🎉</h1>
-          <p className="subtitle">Create your account & start your journey 🚀</p>
+          <h1 className="title">
+            Welcome to <span>OnlineShop4U</span> 🎉
+          </h1>
+          <p className="subtitle">
+            Create your account & start your journey 🚀
+          </p>
 
           <form onSubmit={formik.handleSubmit}>
             {/* First + Last Name */}
             <div className="form_group two_col">
-         
               <div className="input_box">
                 <FaUserAlt className="icon" />
                 <input
@@ -368,11 +387,11 @@ export default function Register() {
                   placeholder="First Name"
                   {...formik.getFieldProps("firstname")}
                 />
-                     {formik.touched.firstname && formik.errors.firstname && (
-                <small className="error">{formik.errors.firstname}</small>
-              )}
+                {formik.touched.firstname && formik.errors.firstname && (
+                  <small className="error">{formik.errors.firstname}</small>
+                )}
               </div>
-         
+
               <div className="input_box">
                 <FaUserTag className="icon" />
                 <input
@@ -380,11 +399,10 @@ export default function Register() {
                   placeholder="Last Name"
                   {...formik.getFieldProps("lastname")}
                 />
-                      {formik.touched.lastname && formik.errors.lastname && (
-                <small className="error">{formik.errors.lastname}</small>
-              )}
+                {formik.touched.lastname && formik.errors.lastname && (
+                  <small className="error">{formik.errors.lastname}</small>
+                )}
               </div>
-        
             </div>
 
             {/* Email */}
@@ -416,8 +434,8 @@ export default function Register() {
                 <small className="error">{formik.errors.mobilenumber}</small>
               )}
             </div>
-               {/* Role Select */}
-      {/* <div className="form-group">
+            {/* Role Select */}
+            {/* <div className="form-group">
         <label htmlFor="role">Role</label>
         <select
           id="role"

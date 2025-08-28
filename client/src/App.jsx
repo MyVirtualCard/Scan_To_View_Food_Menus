@@ -373,7 +373,14 @@ const App = () => {
 
       <Routes>
         {/* Landing page at root ONLY if on main domain */}
-        {isMainDomain && <Route path="/" element={<LandingPage />} />}
+        {/* {isMainDomain && <Route path="/app/*" element={<LandingPage />} />} */}
+        {/* ✅ Main domain → React app runs only under /app */}
+        {isMainDomain ? (
+          <Route path="/app/*" element={<LandingPage />} />
+        ) : (
+          // ✅ For custom domains or subdomains → React works directly on /
+          <Route path="/*" element={<LandingPage />} />
+        )}
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

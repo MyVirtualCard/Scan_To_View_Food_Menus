@@ -79,30 +79,57 @@ export const RegisterUser = async (req, res) => {
       },
     });
     // Function to send OTP email
-    const sendEmail = async () => {
-      try {
-        const info = await transporter.sendMail({
-          from: "noreply@aristostechindia.com",
-          to: savedUser.email,
-          subject: "Welcome to ZAP DINE🫂",
-          html: `
-   <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto;">
-      <h2 style="color: #4CAF50;">Hi👋, ${savedUser.firstname} ${savedUser.lastname} ! 🎉</h2>
-      <p>Thank you for joining <strong>Zap Dine Menu</strong>. We’re excited to have you onboard!</p>
-       <p>Click below to verify your email:</p>
-      <a href="${verifyLink}" style="color: #fff; background: #4CAF50; padding: 10px 20px; text-decoration: none;">Verify Email</a>
-      <p>This link expires in 1 hour.</p>
-      <p>If you didn’t request this, please ignore this email.</p>
-      <p>If you have any questions, feel free to contact us at <a href="mailto:contact@aristostechindia.com">contact@aristostechindia.com</a>.</p>
-      <hr>
-      <p style="font-size: 12px; color: gray;">© 2025 Zap-Dine. All rights reserved.</p>
-    </div>
-    `,
-        });
-      } catch (error) {
-        return res.json({ success: false, message: "Error Sending Email!" });
-      }
-    };
+const sendEmail = async () => {
+  try {
+    const info = await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: savedUser.email,
+      subject: "🎉 Welcome to OnlineShop4u 🚀",
+      html: `
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; max-width: 650px; margin: auto; background: #f9f9f9; border-radius: 10px; border: 1px solid #eee;">
+        
+        <!-- Logo -->
+        <div style="text-align: center; padding: 20px 0;">
+          <img src="https://onlineshop4u.in/shop4ufav.png" alt="OnlineShop4u" style="width: 150px; margin-bottom: 10px;" />
+        </div>
+
+        <!-- Header -->
+        <div style="text-align: center; padding: 10px;">
+          <h1 style="color: #2563EB; margin: 0;">Welcome to <span style="color:#111827;">OnlineShop4u</span> 🛍</h1>
+          <p style="color: #6B7280; font-size: 16px; margin-top: 10px;">Hi 👋 <strong>${savedUser.firstname} ${savedUser.lastname}</strong>, we’re excited to have you onboard! 🎉</p>
+        </div>
+        
+        <!-- Body -->
+        <div style="background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <p style="font-size: 15px; color:#374151;">Thank you for creating your online store with <strong>OnlineShop4u</strong>. 🚀<br>
+          Let’s get started by verifying your email:</p>
+          
+          <!-- CTA Buttons -->
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${verifyLink}" style="background: linear-gradient(90deg,#2563EB,#3B82F6); color: #fff; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block; margin: 5px;">✅ Verify My Email</a>
+            <a href="https://onlineshop4u.in/login" style="background: linear-gradient(90deg,#16A34A,#22C55E); color: #fff; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block; margin: 5px;">🔐 Login</a>
+            <a href="https://onlineshop4u.in/" style="background: linear-gradient(90deg,#9333EA,#A855F7); color: #fff; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block; margin: 5px;">🏪 Visit Our Site</a>
+          </div>
+          
+          <p style="font-size: 14px; color:#6B7280; text-align:center;">⚠️ The verification link will expire in <strong>1 hour</strong>.</p>
+        </div>
+        
+        <!-- Footer -->
+        <div style="text-align: center; font-size: 13px; color:#9CA3AF; margin-top: 20px;">
+          <p>If you didn’t request this, you can safely ignore this email.</p>
+          <p>Need help? Contact us at <a href="mailto:contact@aristostechindia.com" style="color:#2563EB; text-decoration:none;">contact@aristostechindia.com</a></p>
+          <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+          <p style="font-size: 12px; color:#9CA3AF;">© 2025 OnlineShop4u. All rights reserved.</p>
+        </div>
+      </div>
+      `,
+    });
+  } catch (error) {
+    return res.json({ success: false, message: "Error Sending Email!" });
+  }
+};
+
+
     await sendEmail();
   } catch (error) {
     console.error("Register Error:", error);
@@ -112,42 +139,102 @@ export const RegisterUser = async (req, res) => {
     });
   }
 };
+
+// export const VerifyEmail = async (req, res) => {
+//   try {
+//     const { token } = req.query;
+//     if (!token) return res.status(400).send("Invalid link");
+
+//     const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
+//     const user = await UserModel.findOne({ email: decoded.email });
+
+//     if (!user)
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "User not found" });
+
+//     user.isVerified = true;
+//     await user.save();
+
+//     res
+//       .status(201)
+//       .json({
+//         success: true,
+//         message: "✅ Email verified successfully. You can now login.",
+//       });
+//   } catch (err) {
+//     res
+//       .status(400)
+//       .json({
+//         success: false,
+//         message: "❌ Verification link is invalid or expired",
+//       });
+//   }
+// };
 export const VerifyEmail = async (req, res) => {
   try {
     const { token } = req.query;
     if (!token) return res.status(400).send("Invalid link");
 
+    // 1️⃣ Decode token
     const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
+
+    // 2️⃣ Find user by email
     const user = await UserModel.findOne({ email: decoded.email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
 
-    if (!user)
-      return res
-        .status(404)
-        .json({ success: false, message: "User not found" });
+    // 3️⃣ If already verified, just generate token & cookie
+    if (!user.isVerified) {
+      user.isVerified = true;
+      await user.save();
+    }
 
-    user.isVerified = true;
-    await user.save();
+    // 4️⃣ Generate JWT AccessToken (same as Login)
+    const AccessToken = jwt.sign(
+      {
+        user: {
+          firstname: user.firstname,
+          lastname: user.lastname,
+          email: user.email,
+          mobilenumber: user.mobilenumber,
+          id: user._id,
+        },
+      },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "1day" }
+    );
 
-    res
-      .status(201)
-      .json({
-        success: true,
-        message: "✅ Email verified successfully. You can now login.",
-      });
+    // 5️⃣ Store in cookie
+    res.cookie("AccessToken", AccessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    // 6️⃣ Respond success
+    return res.status(200).json({
+      success: true,
+      message: "✅ Email verified successfully. You are now logged in.",
+      AccessToken,
+    });
   } catch (err) {
-    res
-      .status(400)
-      .json({
-        success: false,
-        message: "❌ Verification link is invalid or expired",
-      });
+    console.error("VerifyEmail error:", err);
+    return res.status(400).json({
+      success: false,
+      message: "❌ Verification link is invalid or expired",
+    });
   }
 };
+
 export const ResendVerifyEmail=async (req, res) => {
   const { email } = req.body;
 
   try {
     const user = await UserModel.findOne({ email });
+    console.log(user)
 
 
     if (!user) {
@@ -176,23 +263,48 @@ export const ResendVerifyEmail=async (req, res) => {
       },
     });
 
-    await transporter.sendMail({
-      from: "noreply@aristostechindia.com",
-      to: user.email,
-      subject: "Account Verification – ZAP DINE",
-      html: `
-        <div style="font-family: Arial; padding: 20px;">
-          <h2>Hi ${user.firstname},</h2>
-          <p>Click the button below to verify your email again:</p>
-          <a href="${verifyLink}" style="color: white; background: green; padding: 10px 15px; border-radius: 5px; text-decoration: none;">Verify Email</a>
-          <p>This link will expire in 1 hour.</p>
-           <p>If you didn’t request this, please ignore this email.</p>
-      <p>If you have any questions, feel free to contact us at <a href="mailto:contact@aristostechindia.com">contact@aristostechindia.com</a>.</p>
-      <hr>
-      <p style="font-size: 12px; color: gray;">© 2025 Zap-Dine. All rights reserved.</p>
+    
+await transporter.sendMail({
+  from: "noreply@aristostechindia.com",
+  to: user.email,
+  subject: "🔐 Verify Your Email – OnlineShop4u",
+  html: `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; background: #f9fafb; border-radius: 10px; border: 1px solid #e5e7eb;">
+      
+      <!-- Header -->
+      <div style="text-align: center; padding: 15px;">
+        <img src="https://onlineshop4u.in/shop4ufav.png" alt="OnlineShop4u" style="width: 140px; margin-bottom: 10px;" />
+        <h2 style="color: #111827; margin-bottom: 5px;">Verify Your Email</h2>
+        <p style="color: #6b7280; font-size: 15px;">Hi <strong>${user.firstname}</strong>, please confirm your email to activate your account 🚀</p>
+      </div>
+      
+      <!-- Body -->
+      <div style="background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
+        <p style="color: #374151; font-size: 15px; margin-bottom: 25px;">Click the button below to verify your email address and unlock your online store.</p>
+        
+        <!-- Verify Button -->
+        <a href="${verifyLink}" style="background: linear-gradient(90deg,#2563EB,#3B82F6); color: #fff; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; margin-bottom: 20px;">✅ Verify My Email</a>
+        
+        <p style="font-size: 13px; color: #6b7280;">⚠️ This link will expire in <strong>1 hour</strong>.</p>
+
+        <!-- Extra Links -->
+        <div style="margin-top: 25px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+          <a href="https://onlineshop4u.in/login" style="background:#F3F4F6; color:#111827; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 14px; display: inline-block;">🔑 Login</a>
+          <a href="https://onlineshop4u.in/" style="background:#10B981; color:#fff; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 14px; display: inline-block;">🏬 Visit Shop</a>
         </div>
-      `,
-    });
+      </div>
+      
+      <!-- Footer -->
+      <div style="text-align: center; font-size: 13px; color:#9CA3AF; margin-top: 20px;">
+        <p>If you didn’t request this, you can safely ignore this email.</p>
+        <p>Need help? Contact us at <a href="mailto:contact@aristostechindia.com" style="color:#2563EB; text-decoration:none;">contact@aristostechindia.com</a></p>
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+        <p style="font-size: 12px; color:#9CA3AF;">© 2025 OnlineShop4u. All rights reserved.</p>
+      </div>
+    </div>
+  `,
+});
+
 
     return res.status(200).json({ success: true, message: "Verification email resent!" });
   } catch (err) {

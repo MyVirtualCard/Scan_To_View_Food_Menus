@@ -226,8 +226,8 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       } bg-white shadow-lg h-screen flex flex-col transition-all duration-500`}
     >
       {/* Logo */}
-      <Link
-        to={import.meta.env.VITE_APP_FRONTEND_API_URL}
+      <a
+        href={import.meta.env.VITE_APP_FRONTEND_API_URL}
         className="flex items-center justify-center py-6"
       >
         {sideMenuclose ? (
@@ -235,7 +235,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
         ) : (
           <img src={logo} alt="logo" className="h-12" />
         )}
-      </Link>
+      </a>
 
       {/* Menu */}
       <div className="flex-1 overflow-y-auto px-3">

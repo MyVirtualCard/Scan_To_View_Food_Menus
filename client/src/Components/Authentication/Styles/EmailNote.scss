@@ -1,35 +1,67 @@
-.email_note{
-    width: 100vw;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    justify-content: flex-start;
-    height: 100vh;
-    background-color: #fff;
+// .email_note{
+//     width: 100vw;
+//     display: flex;
+//     align-items: center;
+//     flex-direction: column;
+//     justify-content: flex-start;
+//     height: 100vh;
+//     background-color: #fff;
 
-    h1{
-        font-size: 1.5rem;
-        font-weight: 550;
-        letter-spacing: 1px;
-    }
+//     h1{
+//         font-size: 1.5rem;
+//         font-weight: 550;
+//         letter-spacing: 1px;
+//     }
 
-    small{
-        color: royalblue;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
+//     small{
+//         color: royalblue;
+//         cursor: pointer;
+//         display: flex;
+//         align-items: center;
+//         justify-content: center;
+//         gap: 10px;
 
-        .icon{
-            font-size: 1rem;
-        }
-        a{
-            font-size: 0.9rem;
+//         .icon{
+//             font-size: 1rem;
+//         }
+//         a{
+//             font-size: 0.9rem;
 
-            &:hover{
-                text-decoration: underline;
-            }
-        }
-    }
+//             &:hover{
+//                 text-decoration: underline;
+//             }
+//         }
+//     }
+// }
+
+.bg-animated-gradient {
+  background: linear-gradient(-45deg, #6EE7B7, #1A204F, #9333EA, #72f499);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+@keyframes popupIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.popup-box {
+  animation: popupIn 0.6s ease-out;
 }

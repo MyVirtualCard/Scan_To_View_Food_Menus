@@ -129,7 +129,7 @@
 //         <img
 //           src={loginSvg}// replace with your image path
 //           alt="Rejpgstaurant"
-        
+
 //         />
 //       </div>
 
@@ -272,29 +272,30 @@
 
 // export default Login;
 
-
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import "./Styles/Login.scss";
 import logo from "../../assets/logo/Shop4u.png";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { MdEmail, MdLogin, MdOutlinePassword } from "react-icons/md";
-import { FaRegEyeSlash, FaRegEye } from "react-icons/fa6";
+import { FaRegEyeSlash, FaRegEye, FaPaperPlane } from "react-icons/fa6";
 import { SiMinutemailer } from "react-icons/si";
 import toast from "react-hot-toast";
 import { AppContext } from "../../../Context/Global_Context";
 import axios from "axios";
 import Cookies from "js-cookie";
-import loginSvg from "../../assets/undraw/login.svg"; // left 
+import loginSvg from "../../assets/undraw/login.svg"; // left
 
-import loginAnime from '../../assets/Lottie_Animation/online_store_mobile_anime.json'
+import loginAnime from "../../assets/Lottie_Animation/online_store_mobile_anime.json";
 import Lottie from "lottie-react";
 let Login = () => {
   let { backendUrl, checkAuth } = useContext(AppContext);
   let [show, setShow] = useState(false);
   let [EmailToggle, setEmailToggle] = useState(false);
   const navigate = useNavigate();
+
+  let [verifyToken, setVerifyToken] = useState(null); // NEW
 
   // --- Login Form
   const formik = useFormik({
@@ -319,7 +320,9 @@ let Login = () => {
 
         if (response.data.AccessToken) {
           localStorage.setItem("token", response.data.AccessToken);
-          Cookies.set("AccessToken", response.data.AccessToken, { expires: 30 });
+          Cookies.set("AccessToken", response.data.AccessToken, {
+            expires: 30,
+          });
         }
 
         await checkAuth();
@@ -353,7 +356,10 @@ let Login = () => {
         const response = await axios.post(
           `${backendUrl}/api/auth/resend-verify-email`,
           values,
-          { headers: { "Content-Type": "application/json" }, withCredentials: true }
+          {
+            headers: { "Content-Type": "application/json" },
+            withCredentials: true,
+          }
         );
 
         toast.dismiss(toastId);
@@ -385,37 +391,60 @@ let Login = () => {
 
         <div className="features grid grid-cols-2 gap-4 w-full max-w-md mt-8 z-10">
           <div className="feature-card animate-float">📊 Sales Dashboard</div>
-          <div className="feature-card animate-float delay-200">📦 Order Management</div>
-          <div className="feature-card animate-float delay-400">💳 Secure Checkout</div>
-          <div className="feature-card animate-float delay-600">📈 Growth Insights</div>
+          <div className="feature-card animate-float delay-200">
+            📦 Order Management
+          </div>
+          <div className="feature-card animate-float delay-400">
+            💳 Secure Checkout
+          </div>
+          <div className="feature-card animate-float delay-600">
+            📈 Growth Insights
+          </div>
         </div>
         <div className="anime absolute bottom-0 left-10">
-            <Lottie
-                animationData={loginAnime}
-                background="transparent"
-                speed="1"
-                style={window.innerWidth > 776 ? { width: "auto" } : { width: "220px" }}
-                loop
-                autoplay
-              />
+          <Lottie
+            animationData={loginAnime}
+            background="transparent"
+            speed="1"
+            style={
+              window.innerWidth > 776 ? { width: "auto" } : { width: "220px" }
+            }
+            loop
+            autoplay
+          />
         </div>
       </div>
 
       {/* Right Section (Login Form) */}
-      <div className="login_right w-full md:w-1/2 flex flex-col justify-center items-center p-8 bg-white shadow-lg">
-        <Link to={"/"} className="logo mb-6">
+      <div className="login_right w-full md:w-1/2 flex flex-col justify-center items-center p-1 bg-white shadow-lg">
+        <a href={"https://onlineshop4u.in"} className="logo mb-6">
           <img src={logo} alt="logo" className="h-12" />
-        </Link>
+        </a>
 
-        <h1 className="text-3xl font-bold text-center text-gray-800">
-          Sign in to <span className="text-indigo-600">OnlineShop4U</span>
-        </h1>
+        {!EmailToggle && (
+          <>
+            <h1 className="title">
+              Sign in to your <span>Dashboard</span> 🎉
+            </h1>
+            <p className="form_subtitle text-sm text-gray-500">
+              Create/Update Your Ecom-Store Details!
+            </p>
+          </>
+        )}
 
         {/* Toggle Title */}
         {EmailToggle ? (
-          <h4 className="form_title mt-6">Resend <span>Email Verification</span></h4>
+          <>
+            <h2 className="text-2xl font-bold text-purple-700">
+              Verify Your Email ✨
+            </h2>
+            <p className="text-gray-600 mt-2">
+              We sent a verification link to your email. Didn’t get it? Enter
+              your email below to resend.
+            </p>
+          </>
         ) : (
-         ''
+          ""
         )}
 
         {/* Forms */}
@@ -438,7 +467,9 @@ let Login = () => {
               {formik.errors.email && (
                 <small className="error">{formik.errors.email}</small>
               )}
-              <div className="icon"><MdEmail /></div>
+              <div className="icon">
+                <MdEmail />
+              </div>
             </div>
 
             {/* Password */}
@@ -455,19 +486,30 @@ let Login = () => {
               {formik.errors.password && (
                 <small className="error">{formik.errors.password}</small>
               )}
-              <div className="icon"><MdOutlinePassword /></div>
-              <div
-                className="show_pass"
-                onClick={() => setShow(!show)}
-              >
+              <div className="icon">
+                <MdOutlinePassword />
+              </div>
+              <div className="show_pass" onClick={() => setShow(!show)}>
                 {show ? <FaRegEye /> : <FaRegEyeSlash />}
               </div>
+            </div>
+
+            <div className="text-end mt-4 w-full flex justify-end place-items-center">
+              <button
+                type="button"
+                className="flex items-center justify-center gap-2 text-sm text-blue-600 hover:underline"
+                onClick={() => setEmailToggle(true)} // or set a verify toggle
+              >
+                <SiMinutemailer className="text-lg" />
+                Verify your email
+              </button>
             </div>
 
             {/* Submit */}
             <button className="btn_primary w-full mt-6" type="submit">
               Sign In <MdLogin />
             </button>
+            {/* 🔗 Verify Email Link */}
           </form>
         ) : (
           <form
@@ -485,13 +527,17 @@ let Login = () => {
                 className="input_field"
               />
               {ResendEmailformik.errors.email && (
-                <small className="error">{ResendEmailformik.errors.email}</small>
+                <small className="error absolute b-0 r-0">
+                  {ResendEmailformik.errors.email}
+                </small>
               )}
-              <div className="icon"><MdEmail /></div>
+              <div className="icon">
+                <MdEmail />
+              </div>
             </div>
 
             <button className="btn_secondary w-full" type="submit">
-              Send Verify Email <SiMinutemailer />
+              Send Verification Link <FaPaperPlane />
             </button>
           </form>
         )}
@@ -500,13 +546,23 @@ let Login = () => {
         <p className="mt-6 text-sm text-gray-600">
           {EmailToggle ? (
             <>
-              Back to Login?{" "}
-              <Link onClick={() => setEmailToggle(false)} className="link">Sign In</Link>
+              {/* Back to Login?{" "}
+              <Link onClick={() => setEmailToggle(false)} className="link">
+                Sign In
+              </Link> */}
+              <p className="mt-4 text-sm text-gray-600">
+                Already verified?{" "}
+                <Link to="/login" onClick={()=>setEmailToggle(false)} className="text-blue-600 hover:underline">
+                  Sign In
+                </Link>
+              </p>
             </>
           ) : (
             <>
               New here?{" "}
-              <Link to={"/register"} className="link">Create Account</Link>
+              <Link to={"/register"} className="link">
+                Create Account
+              </Link>
             </>
           )}
         </p>
