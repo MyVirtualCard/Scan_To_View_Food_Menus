@@ -114,9 +114,9 @@ const handleSelectPlan = (plan) => {
         {billingMode === "yearly" && <p className="text-xs text-green-600 mt-1">Save more with annual billing!</p>}
 
         {/* Compare link */}
-        <button onClick={() => setCompareModal(true)} className="mt-4 text-sm text-blue-600 underline hover:text-blue-800">
+        {/* <button onClick={() => setCompareModal(true)} className="mt-4 text-sm text-blue-600 underline hover:text-blue-800">
           Compare Plans
-        </button>
+        </button> */}
       </div>
 
       {/* Plans */}

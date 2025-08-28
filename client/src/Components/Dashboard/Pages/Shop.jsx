@@ -19,6 +19,7 @@ import shopAnime from "../../../assets/Lottie_Animation/shop.json";
 import { useLocation } from "react-router-dom";
 import PlanComponent from "./Plan";
 import { motion, AnimatePresence } from "framer-motion"
+
 const Shop_Content = () => {
   let location=useLocation();
   let {
@@ -135,19 +136,41 @@ let HandleShopDetailFetch = async (ShopId) => {
                   autoplay
                 ></Lottie>
               </div>
-              <div className="note">
-                <p>
-                  Your business journey starts here! 🚀 Ready to add your first
-                  shop?
-                </p>
-              </div>
-              <div className="action">
-                <button onClick={() => setOpenForm(true)}>
-                  <FaPlus className="icon" /> Add Shop
-                </button>
-              </div>
+                  {/* Note */}
+    <motion.div
+      className="note mb-6"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3, duration: 0.6 }}
+    >
+      <p className="text-gray-700 text-lg md:text-xl font-medium text-center">
+        Your business journey starts here! 🚀 <br />
+        <span className="text-purple-600 font-semibold text-center text-sm">
+          Ready to add your first Shop?
+        </span>
+      </p>
+    </motion.div>
+
+    {/* Action Button */}
+    <motion.div
+      className="action"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.6, duration: 0.6 }}
+    >
+      <motion.button
+        onClick={() => setOpenForm(true)}
+        className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg font-semibold"
+        whileHover={{ scale: 1.05, y: -3 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        <FaPlus className="icon" /> Add Shop
+      </motion.button>
+    </motion.div>
             </div>
           )}
+          
+
           {/* //Shop Create Form And Edit Form */}
           {OpenForm || ShopEditFormToggle ? (
             <>

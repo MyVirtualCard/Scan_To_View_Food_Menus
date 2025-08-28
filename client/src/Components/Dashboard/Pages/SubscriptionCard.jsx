@@ -1,18 +1,67 @@
 import { FileText, Calendar, CreditCard, Receipt, BadgeCheck, Timer, AlertTriangle, RefreshCw } from "lucide-react";
 import { NavLink } from "react-router-dom";
-
+import { motion } from "framer-motion";
+import { MdOutlineCancel } from "react-icons/md";
+import { FaCrown } from "react-icons/fa";
 const SubscriptionCard = ({ subscription }) => {
   if (!subscription) {
     return (
-      <div className="p-6 bg-white shadow rounded-xl text-center text-gray-500">
-        ❌ No active subscription found.
+      <motion.div
+      initial={{ scale: 0.9, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className="p-6 bg-gradient-to-r from-pink-100 via-red-50 to-yellow-50 shadow-lg rounded-2xl text-center relative overflow-hidden"
+    >
+      {/* Animated Icon */}
+      <motion.div
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.3, duration: 0.6 }}
+        className="flex justify-center mb-0"
+      >
+        <MdOutlineCancel className="text-red-500 text-5xl animate-pulse" />
+      </motion.div>
+
+      {/* Message */}
+      <h2 className="text-xl font-bold text-gray-800">
+        Oops! No Active Plan Found
+      </h2>
+      <p className="text-gray-600 mt-1">
+        Unlock premium features and grow your store 🚀
+      </p>
+
+      {/* CTA Button */}
+      <motion.div
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.5, duration: 0.6 }}
+        className="mt-5"
+      >
         <NavLink
           to="/admin/My-Shop"
-          className="text-indigo-600 font-semibold hover:underline ml-2"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold shadow-lg hover:scale-105 transition-transform duration-300"
         >
+          <FaCrown className="text-yellow-300 text-lg" />
           Buy a Plan
         </NavLink>
-      </div>
+      </motion.div>
+
+      {/* Decorative floating elements */}
+      <motion.div
+        animate={{ y: [0, -6, 0] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+        className="absolute top-2 right-6 text-3xl text-yellow-400"
+      >
+        ✨
+      </motion.div>
+      <motion.div
+        animate={{ y: [0, 6, 0] }}
+        transition={{ repeat: Infinity, duration: 3 }}
+        className="absolute bottom-2 left-6 text-2xl text-pink-400"
+      >
+        💎
+      </motion.div>
+    </motion.div>
     );
   }
 

@@ -45,7 +45,7 @@
 
 //       <div className="menu_list">
 //         <div className="menu_name">
-//          {!sideMenuclose && <small>Build your store</small>} 
+//          {!sideMenuclose && <small>Build your store</small>}
 //           <FaRegHandPointDown />
 //         </div>
 //         <NavLink
@@ -160,7 +160,6 @@
 
 // export default SideNav;
 
-
 import React, { useState, useEffect, useContext } from "react";
 import "./SideNav.scss";
 import logo from "../../../assets/logo/Shop4u.png";
@@ -180,6 +179,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
+import { FaHandPointDown } from "react-icons/fa6";
 
 const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const location = useLocation();
@@ -206,7 +206,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const menuItems = [
     { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     {
-      to: "/admin/My-Shop",
+      to: "/admin/My-Shop" ,
       label: hasActivePlan ? "My Store" : "Subscription Plans",
       icon: hasActivePlan ? Store : Crown,
     },
@@ -223,12 +223,14 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     <div
       className={`sidenav_container ${
         sideMenuclose ? "collapsed" : "expanded"
-      } bg-white shadow-lg h-screen flex flex-col transition-all duration-500`}
+      } bg-white shadow-lg h-screen flex flex-col transition-all duration-500 
+    
+      `}
     >
       {/* Logo */}
       <a
         href={import.meta.env.VITE_APP_FRONTEND_API_URL}
-        className="flex items-center justify-center py-6"
+        className="flex items-center justify-center p-4"
       >
         {sideMenuclose ? (
           <img src={small_logo} alt="logo" className="h-10" />
@@ -238,10 +240,13 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       </a>
 
       {/* Menu */}
-      <div className="flex-1 overflow-y-auto px-3">
-        <p className="text-xs uppercase text-gray-400 mb-3 px-2">
-          Build your store
-        </p>
+      <div className="flex-1 overflow-y-auto px-3   border border-r-gray-300">
+        {!sideMenuclose ? (
+          <p className="text-xs uppercase text-gray-400 mb-3 px-2">
+            Build your store
+          </p>
+        ):<FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2"/>}
+
         <nav className="flex flex-col gap-2">
           {menuItems.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -250,7 +255,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
               className={({ isActive }) =>
                 `flex items-center place-items-center gap-3 px-3 py-3 rounded-sm text-gray-500 font-medium text-sm transition-all duration-300 group relative
                 ${
-                  isActive
+                  isActive 
                     ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
                     : "hover:bg-gray-100"
                 }`

@@ -130,58 +130,114 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="dashboard_page_container p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
-      {/* Welcome Section */}
-      <div className="flex items-center justify-between mb-8">
-        <h4 className="text-3xl font-bold text-gray-800">
-          Hi,{" "}
-          <span className="text-purple-600">
-            {`${user?.firstname} ${user?.lastname}`}
-          </span>{" "}
-          👋
-        </h4>
-      </div>
+    // <div className="dashboard_page_container p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    //   {/* Welcome Section */}
+    //   <div className="flex items-center justify-between mb-8">
+    //     <h4 className="text-3xl font-bold text-gray-800">
+    //       Hi,{" "}
+    //       <span className="text-purple-600">
+    //         {`${user?.firstname} ${user?.lastname}`}
+    //       </span>{" "}
+    //       👋
+    //     </h4>
+    //   </div>
 
-      {/* Subscription Info */}
-      <div className="mb-10">
-        <SubscriptionCard subscription={plan?.subscription} />
-      </div>
+    //   {/* Subscription Info */}
+    //   <div className="mb-10">
+    //     <SubscriptionCard subscription={plan?.subscription} />
+    //   </div>
 
-      {/* Stats Section */}
-      <h5 className="text-lg font-semibold text-gray-700 mb-4">
-        Quick Status
-      </h5>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-        <StatCard
-          icon={Store}
-          title="Total Store"
-          value={TotalShop}
-          gradient="bg-gradient-to-r from-purple-500 to-pink-500"
-        />
-        <StatCard
-          icon={Layers}
-          title="Total Categories"
-          value={TotalCategory}
-          gradient="bg-gradient-to-r from-blue-500 to-cyan-500"
-        />
-        <StatCard
-          icon={Package}
-          title="Total Products/Items"
-          value={TotalItems}
-          gradient="bg-gradient-to-r from-green-500 to-emerald-500"
-        />
-      </div>
+    //   {/* Stats Section */}
+    //   <h5 className="text-lg font-semibold text-gray-700 mb-4">
+    //     Quick Status
+    //   </h5>
+    //   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-5">
+    //     <StatCard
+    //       icon={Store}
+    //       title="Total Store"
+    //       value={TotalShop}
+    //       gradient="bg-gradient-to-r from-purple-500 to-pink-500"
+    //     />
+    //     <StatCard
+    //       icon={Layers}
+    //       title="Total Categories"
+    //       value={TotalCategory}
+    //       gradient="bg-gradient-to-r from-blue-500 to-cyan-500"
+    //     />
+    //     <StatCard
+    //       icon={Package}
+    //       title="Total Products/Items"
+    //       value={TotalItems}
+    //       gradient="bg-gradient-to-r from-green-500 to-emerald-500"
+    //     />
+    //   </div>
 
-      {/* Overview Chart */}
-      <div className="bg-white rounded-2xl shadow-md py-0 px-0 hover:shadow-xl transition-all duration-500">
+    //   {/* Overview Chart */}
+    //   <div className="bg-white rounded-2xl shadow-md py-0 px-0 hover:shadow-xl transition-all duration-500">
        
-        <OverviewChart
-          TotalShop={TotalShop}
-          TotalCategory={TotalCategory}
-          TotalItems={TotalItems}
-        />
-      </div>
-    </div>
+    //     <OverviewChart
+    //       TotalShop={TotalShop}
+    //       TotalCategory={TotalCategory}
+    //       TotalItems={TotalItems}
+    //     />
+    //   </div>
+    // </div>
+    <div className="dashboard_page_container p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+  {/* Welcome Section */}
+  <div className="flex items-center justify-between mb-10">
+    <h4 className="text-4xl font-extrabold text-gray-800 tracking-tight">
+      Hi,{" "}
+      <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+        {`${user?.firstname} ${user?.lastname}`}
+      </span>{" "}
+      👋
+    </h4>
+  </div>
+
+  {/* Subscription Info */}
+  <div className="mb-12">
+    <SubscriptionCard subscription={plan?.subscription} />
+  </div>
+
+  {/* Stats Section */}
+  <h5 className="text-xl font-bold text-gray-700 mb-6 tracking-wide">
+    Quick Status
+  </h5>
+
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
+    <StatCard
+      icon={Store}
+      title="Total Store"
+      value={TotalShop}
+      gradient="bg-gradient-to-r from-purple-500 to-pink-500"
+      animation="animate-fadeInUp"
+    />
+    <StatCard
+      icon={Layers}
+      title="Total Categories"
+      value={TotalCategory}
+      gradient="bg-gradient-to-r from-blue-500 to-cyan-500"
+      animation="animate-fadeInUp delay-150"
+    />
+    <StatCard
+      icon={Package}
+      title="Total Products/Items"
+      value={TotalItems}
+      gradient="bg-gradient-to-r from-green-500 to-emerald-500"
+      animation="animate-fadeInUp delay-300"
+    />
+  </div>
+
+  {/* Overview Chart */}
+  <div className="bg-white rounded-3xl shadow-lg p-6 transform transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl">
+    <OverviewChart
+      TotalShop={TotalShop}
+      TotalCategory={TotalCategory}
+      TotalItems={TotalItems}
+    />
+  </div>
+</div>
+
   );
 };
 

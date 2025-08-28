@@ -372,6 +372,7 @@ const App = () => {
       />
 
       <Routes>
+        
         {/* Landing page at root ONLY if on main domain */}
         {/* {isMainDomain && <Route path="/app/*" element={<LandingPage />} />} */}
         {/* ✅ Main domain → React app runs only under /app */}

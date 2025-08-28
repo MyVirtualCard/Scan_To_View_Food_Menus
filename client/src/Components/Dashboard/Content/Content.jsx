@@ -96,30 +96,34 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             </h3>
           </div>
           <div className="right_side">
-            {shop[0]?.customDomain ? (
-              <a
-                className="store_link"
-                href={
-                  shop[0]?.customDomain?.startsWith("http")
-                    ? shop[0]?.customDomain
-                    : `https://${shop[0]?.customDomain}`
-                }
-                target="_blank"
-              >
-                <GiEarthAmerica />
-                <small>Visit Store</small>
-              </a>
-            ) : (
-              <a
-                className="store_link"
-                href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
-                  shop[0]?.shopUsername
-                }`}
-                target="_blank"
-              >
-                <GiEarthAmerica />
-                <small>Visit Store</small>
-              </a>
+            {shop.length > 0 && (
+              <>
+                {shop[0]?.customDomain ? (
+                  <a
+                    className="store_link"
+                    href={
+                      shop[0]?.customDomain?.startsWith("http")
+                        ? shop[0]?.customDomain
+                        : `https://${shop[0]?.customDomain}`
+                    }
+                    target="_blank"
+                  >
+                    <GiEarthAmerica />
+                    <small>Visit Store</small>
+                  </a>
+                ) : (
+                  <a
+                    className="store_link"
+                    href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                      shop[0]?.shopUsername
+                    }`}
+                    target="_blank"
+                  >
+                    <GiEarthAmerica />
+                    <small>Visit Store</small>
+                  </a>
+                )}
+              </>
             )}
 
             <div className="screenfull" onClick={toggleFullscreen}>
@@ -154,61 +158,64 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             )}
           </div>
         </div>
-        <div className="page_container relative" onClick={() => setShowLogout(false)}>
-        <div className="absolute top-22 right-4 plan_tooltip z-10">
-  {plan?.subscription?.planName ? (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="flex items-center gap-3 px-5 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-    >
-      {/* Crown Icon with pulse */}
-      <motion.div
-        animate={{ scale: [1, 1.15, 1] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="p-2 bg-white/20 rounded-full shadow-md"
-      >
-        <Crown size={15} className="text-yellow-300" />
-      </motion.div>
+        <div
+          className="page_container relative"
+          onClick={() => setShowLogout(false)}
+        >
+          <div className="absolute top-22 right-4 plan_tooltip z-10">
+            {plan?.subscription?.planName ? (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                className="flex items-center gap-3 px-5 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                {/* Crown Icon with pulse */}
+                <motion.div
+                  animate={{ scale: [1, 1.15, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="p-2 bg-white/20 rounded-full shadow-md"
+                >
+                  <Crown size={15} className="text-yellow-300" />
+                </motion.div>
 
-      {/* Text Info */}
-      <div className="flex flex-col leading-tight">
-        <span className="text-xs font-bold tracking-wide uppercase">
-          {plan?.subscription?.planName}
-        </span>
+                {/* Text Info */}
+                <div className="flex flex-col leading-tight">
+                  <span className="text-xs font-bold tracking-wide uppercase">
+                    {plan?.subscription?.planName}
+                  </span>
 
-        {/* Duration */}
-        <div className="flex items-center gap-1 text-xs text-green-100">
-          <Calendar size={14} className="animate-pulse" />
-          <span>
-            {plan?.subscription?.duration?.split("")[0]}{" "}
-            {plan?.subscription?.duration?.split("")[1] === "M"
-              ? "Month"
-              : "Year"}
-          </span>
-        </div>
+                  {/* Duration */}
+                  <div className="flex items-center gap-1 text-xs text-green-100">
+                    <Calendar size={14} className="animate-pulse" />
+                    <span>
+                      {plan?.subscription?.duration?.split("")[0]}{" "}
+                      {plan?.subscription?.duration?.split("")[1] === "M"
+                        ? "Month"
+                        : "Year"}
+                    </span>
+                  </div>
 
-        {/* Remaining Days */}
-        {/* {remainingDays !== null && (
+                  {/* Remaining Days */}
+                  {/* {remainingDays !== null && (
           <div className="flex items-center gap-1 text-xs text-green-50 mt-1">
             <Clock size={13} className="text-yellow-200" />
             <span>{remainingDays} days left</span>
           </div>
         )} */}
-      </div>
-    </motion.div>
-  ) : (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3 }}
-      className="flex items-center gap-2 px-6 py-2 rounded-sm bg-gray-200 text-gray-700 shadow-sm hover:shadow-md transition-all"
-    >
-      <span className="text-sm font-medium">No Active Plan</span>
-    </motion.div>
-  )}
-</div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="flex items-center gap-2 px-6 py-2 rounded-sm bg-gray-200 text-gray-700 shadow-sm hover:shadow-md transition-all"
+              >
+                <span className="text-sm font-medium">No Active Plan</span>
+              </motion.div>
+            )}
+          </div>
           <Outlet />
         </div>
       </div>
