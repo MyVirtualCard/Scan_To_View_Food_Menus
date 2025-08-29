@@ -125,10 +125,6 @@ const Template = () => {
     try {
       await axios
         .get(`${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`, {
-            headers: {
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    'Content-Type': 'application/json'
-  },
           withCredentials: true,
         })
         .then((res) => {
@@ -202,13 +198,14 @@ const Template = () => {
       values.shopUsername = shop[0]?.shopUsername;
       await axios
         .post(
-          `${backendUrl}/api/menu_template/specific/${shop[0]?.shopUsername}`,
+          `${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`,
           values,
           {
             withCredentials: true,
           }
         )
         .then((res) => {
+          console.log(res)
           toast.dismiss(toastId);
           toast.success(res.data.message);
           setCount(3);

@@ -4,6 +4,7 @@ import Template_Model from "../models/Template.model.js";
 
 export const postTemplateData = async (req, res) => {
   const userId = req.user.id;
+  
   try {
     if (req.body.currentTemplate === null) {
       return res
@@ -14,6 +15,8 @@ export const postTemplateData = async (req, res) => {
     let checkVardActive = await Template_Model.find({
       shopUsername: req.params.shopUsername,
     });
+
+    console.log(req.params.shopUsername)
 
     if (checkVardActive.length > 0) {
       return res
