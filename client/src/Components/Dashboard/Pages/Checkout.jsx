@@ -278,8 +278,10 @@ export default function CheckoutPage() {
             { ...response, planName, basePrice, gst, amount: total, duration },
             { withCredentials: true }
           );
+           navigate("/admin/My-Shop");
           toast.success("✅ Payment successful!");
-          navigate("/admin/My-Shop");
+         
+          
         },
         prefill: {
           name: `${user?.firstname}`,
