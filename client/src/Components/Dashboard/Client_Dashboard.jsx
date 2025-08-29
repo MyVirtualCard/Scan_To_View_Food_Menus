@@ -34,71 +34,59 @@ const Dashboard = () => {
   let[sideMenuclose,setsideMenuclose]=useState(false)
 useEffect(() => {
   let isMounted = true;
+  const controller = new AbortController(); // for request cancellation
 
   const fetchData = async () => {
     try {
-      // Step 1: Fetch Shop
+      // Step 1: Fetch Shop (needed for shopUsername)
       const shopResponse = await axios.get(`${backendUrl}/api/shop`, {
         withCredentials: true,
+        signal: controller.signal,
       });
-      const shopData = shopResponse?.data?.data[0];
+
+      const shopData = shopResponse?.data?.data?.[0];
       if (!shopData) throw new Error("Shop data not found");
 
       if (isMounted) {
-        setShop(shopResponse?.data?.data);
-        setReload(false);
+        setShop(shopResponse.data.data);
+        setReload(false); // reset reload once data is fetched
       }
 
-      // Step 2: Fetch Categories
-      const categoryRes = await axios.get(
-        `${backendUrl}/api/category/${shopData.shopUsername}`,
-        { withCredentials: true }
-      );
+      // Step 2: Fetch all dependent data in parallel
+      const [categoryRes, itemRes, orderRes, enquiryRes, planRes] = await Promise.all([
+        axios.get(`${backendUrl}/api/category/${shopData.shopUsername}`, {
+          withCredentials: true,
+          signal: controller.signal,
+        }),
+        axios.get(`${backendUrl}/api/item/${shopData.shopUsername}`, {
+          withCredentials: true,
+          signal: controller.signal,
+        }),
+        axios.get(`${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`, {
+          withCredentials: true,
+          signal: controller.signal,
+        }),
+        axios.get(`${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`, {
+          withCredentials: true,
+          signal: controller.signal,
+        }),
+        axios.get(`${backendUrl}/api/subscription/check`, {
+          withCredentials: true,
+          signal: controller.signal,
+        }),
+      ]);
 
       if (isMounted) {
-        setCategory(categoryRes?.data?.data);
-      }
-
-      // Step 3: Fetch Items
-      const itemRes = await axios.get(
-        `${backendUrl}/api/item/${shopData.shopUsername}`,
-        { withCredentials: true }
-      );
-
-      if (isMounted) {
-        setItems(itemRes?.data?.data);
-      }
-
-      // Step 4: Fetch Orders
-      const orderRes = await axios.get(
-        `${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`,
-        { withCredentials: true }
-      );
-
-      if (isMounted) {
-        setOrders(orderRes?.data?.data);
-      }
-
-       // Step 4: Fetch Enquiries
-      const enquiryRes = await axios.get(
-        `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
-        { withCredentials: true }
-      );
-
-      if (isMounted) {
-        setEnquiries(enquiryRes?.data?.data);
-      }
-      // Step 4: Fetch Plan
-      const planRes = await axios.get(
-        `${backendUrl}/api/subscription/check`,
-        { withCredentials: true }
-      );
-
-      if (isMounted) {
-        setPlan(planRes?.data);
+        setCategory(categoryRes.data?.data);
+        setItems(itemRes.data?.data);
+        setOrders(orderRes.data?.data);
+        setEnquiries(enquiryRes.data?.data);
+        setPlan(planRes.data);
       }
     } catch (error) {
-      console.log(error.response?.data?.message || "Failed to fetch data");
+      if (!axios.isCancel(error)) {
+        console.error(error.response?.data?.message || "Failed to fetch data");
+      }
     } finally {
       if (isMounted) setLoading(false);
     }
@@ -108,8 +96,10 @@ useEffect(() => {
 
   return () => {
     isMounted = false;
+    controller.abort(); // cancel ongoing requests
   };
-}, [location.pathname]); // You can also add `token` or `reload` here if needed
+}, [location.pathname, reload]); // 👈 refetch when pathname changes OR reload is true
+
 
 
   return (

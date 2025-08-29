@@ -592,33 +592,31 @@ const Items = () => {
   const [loading, setLoading] = useState(false); // ✅ Skeleton loading state
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
-    const fetchItems = async () => {
-      try {
-        setLoading(true);
+  const fetchItems = async () => {
+    try {
+      setLoading(true);
 
-        const res = await axios.get(
-          `${backendUrl}/api/item/${shop[0]?.shopUsername}`,
-          {
-            withCredentials: true, // ✅ if using JWT/cookies
-          }
-        );
-        if (res.data.success) {
-          setItems(res.data.data);
-          setUsage(res.data.usage);
-          setLimit(res.data.limit);
-        } else {
-          toast.error(res.data.message || "Something went wrong.");
+      const res = await axios.get(
+        `${backendUrl}/api/item/${shop[0]?.shopUsername}`,
+        {
+          withCredentials: true, // ✅ if using JWT/cookies
         }
-      } catch (err) {
-        console.error("❌ Fetch Shop Items Error:", err.message);
-        toast.error("Failed to fetch shop items.");
-      } finally {
-        setLoading(false);
+      );
+      if (res.data.success) {
+        setItems(res.data.data);
+        setUsage(res.data.usage);
+        setLimit(res.data.limit);
+      } else {
+        toast.error(res.data.message || "Something went wrong.");
       }
-    };
+    } catch (err) {
+      console.error("❌ Fetch Shop Items Error:", err.message);
+      toast.error("Failed to fetch shop items.");
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-
-
     fetchItems();
   }, [shop[0].shopUsername]);
   // 🔹 Fetch items by category
@@ -662,7 +660,7 @@ const Items = () => {
       );
       toast.dismiss(toastId);
       toast.success("Item deleted successfully");
-      fetchItems()
+      fetchItems();
       fetchItemsByCategory(selectedCategory); // refresh
     } catch (error) {
       toast.dismiss(toastId);
@@ -745,7 +743,7 @@ const Items = () => {
         </div>
       ) : (
         <>
-          {category.length === 0 && shop.length === 0 ? (
+          {category.length <= 0 || shop.length === 0 ? (
             <div className="no_category_content">
               <div className="icon">
                 <Lottie
@@ -841,11 +839,12 @@ const Items = () => {
                     </h4>
 
                     {/* Responsive scrollable list on mobile, grid on desktop */}
-               {/* Full-width scrollable row (single line) */}
-<CategoryScroll category={category} selectedCategory={selectedCategory} handleCategoryClick={handleCategoryClick}/>
-
-
-
+                    {/* Full-width scrollable row (single line) */}
+                    <CategoryScroll
+                      category={category}
+                      selectedCategory={selectedCategory}
+                      handleCategoryClick={handleCategoryClick}
+                    />
                   </div>
 
                   <div className="category_content">

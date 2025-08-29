@@ -12,6 +12,10 @@ import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
 import UploadBanners from "./UploadBanners";
+import { motion, AnimatePresence } from "framer-motion";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube } from "react-icons/fa";
+import { SiZomato, SiSwiggy } from "react-icons/si";
+import { useNavigate } from "react-router-dom";
 const AddShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -22,7 +26,9 @@ const AddShopForm = ({
   selectedCategory,
   setSelectedCategory,
   selectedShopId,
+  HandleShopDetailFetch,
 }) => {
+  let navigate = useNavigate();
   let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
 
   let [data, setData] = useState([]);
@@ -33,14 +39,9 @@ const AddShopForm = ({
     if (ShopEditFormToggle) {
       toastId = toast.loading("Fetching...");
     }
-
     try {
       await axios
-        .get(`${backendUrl}/api/shop/${SingleShopId}`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
+        .get(`${backendUrl}/api/shop`, {
           withCredentials: true,
         })
         .then((res) => {
@@ -64,7 +65,6 @@ const AddShopForm = ({
   const [uploadedUrl, setUploadedUrl] = useState("");
   const [uploadedBannerUrl, setUploadedBannerUrl] = useState("");
   const [step, setStep] = useState(1);
-  const [logoFile, setLogoFile] = useState(null);
   const [updatedBannerImages, setUpdatedBannerImages] = useState(
     data?.banner || []
   );
@@ -75,9 +75,7 @@ const AddShopForm = ({
     deliveryFee: "",
     takeawayFee: "",
   });
-
   //Edit States
-
   const stepFields = {
     1: ["shopName", "type", "themeColor", "description", "currency"],
     2: ["addressLine1", "addressLine2", "city", "state", "pincode", "phone"],
@@ -95,18 +93,15 @@ const AddShopForm = ({
     const errors = await formik.validateForm();
 
     const hasErrors = currentFields.some((field) => errors[field]);
-
     if (!hasErrors) {
       setStep((prev) => prev + 1);
     } else {
       toast.error("Please fill all required fields.");
     }
   };
-
   const prevStep = () => {
     if (step > 1) setStep(step - 1);
   };
-
   //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -118,14 +113,11 @@ const AddShopForm = ({
       toast.error("Image size should be under 2MB");
       return;
     }
-
     setUploading(true);
-
     const formData = new FormData();
     formData.append("file", file);
     formData.append("upload_preset", "zap_dine"); // replace with your preset
     formData.append("folder", "items"); // optional
-
     try {
       const res = await fetch(
         "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
@@ -134,7 +126,6 @@ const AddShopForm = ({
           body: formData,
         }
       );
-
       const data = await res.json();
 
       if (data.secure_url && data.public_id) {
@@ -212,7 +203,7 @@ const AddShopForm = ({
       pincode: Yup.string().required("Pincode is required!"),
       phone: Yup.string()
         .min(10, "Phone must be in 10-digit1")
-        .max(10, "Invalid Phone Number!")
+        // .max(10, "Invalid Phone Number!")
         .required("MobileNumber is required!"),
 
       shopUsername: Yup.string().required("Shop UserName is required!"),
@@ -248,9 +239,11 @@ const AddShopForm = ({
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
-        setReload((prev) => !prev); // toggle to re-fetch
+        navigate("/admin/My-Category");
+        await HandleShopDetailFetch();
         setTimeout(() => {
           setOpenForm(false);
+          setReload(true);
         }, [1000]);
       } catch (error) {
         toast.dismiss(toastId); // ✅ remove loading
@@ -433,10 +426,52 @@ const AddShopForm = ({
       }
     },
   });
+
+  const steps = ["Details", "Location", "Social", "Logo & Info"];
+  const handlePaste = async (field) => {
+    try {
+      const text = await navigator.clipboard.readText();
+      formik.setFieldValue(field, text);
+    } catch {
+      alert("Clipboard access denied!");
+    }
+  };
+  const socialInputs = [
+    {
+      name: "instagram",
+      icon: <FaInstagram className="text-pink-500 text-2xl" />,
+      placeholder: "Instagram Profile Link",
+    },
+    {
+      name: "facebook",
+      icon: <FaFacebook className="text-blue-600 text-2xl" />,
+      placeholder: "Facebook Page Link",
+    },
+    {
+      name: "linkedin",
+      icon: <FaLinkedin className="text-blue-700 text-2xl" />,
+      placeholder: "LinkedIn Profile Link",
+    },
+    {
+      name: "youtube",
+      icon: <FaYoutube className="text-red-600 text-2xl" />,
+      placeholder: "YouTube Channel Link",
+    },
+    {
+      name: "zomato",
+      icon: <SiZomato className="text-red-500 text-2xl" />,
+      placeholder: "Zomato Page Link",
+    },
+    {
+      name: "swiggy",
+      icon: <SiSwiggy className="text-orange-500 text-2xl" />,
+      placeholder: "Swiggy Page Link",
+    },
+  ];
   return (
     <>
       {OpenForm && (
-        <div className="shop_form_container">
+        <div className="shop_form_container ">
           <div className="bg-white mx-auto p-6 addshop_container shadow-gray-500 m-1  overflow-y-scroll addshop_container">
             <div className="title">
               <h2 className="text-xl font-semibold mb-4">
@@ -451,22 +486,56 @@ const AddShopForm = ({
             </div>
 
             {/* Stepper */}
-            <div className=" stepper">
-              {[1, 2, 3, 4].map((s) => (
-                <div key={s} className="flex-1 text-center">
+            <div className="flex items-center justify-between w-full max-w-3xl mx-auto mb-8 relative">
+              {steps.map((title, index) => {
+                const s = index + 1;
+                const isActive = step === s;
+                const isCompleted = step > s;
+
+                return (
                   <div
-                    className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center font-bold count ${
-                      step === s ? "bg-[#600697] text-white" : "bg-gray-300"
-                    }`}
+                    key={s}
+                    className="flex-1 flex flex-col items-center relative"
                   >
-                    {s}
+                    {/* Connector Line */}
+                    {index < steps.length - 1 && (
+                      <div
+                        className={`absolute top-4 left-1/2 w-full h-0.5 -z-10 ${
+                          isCompleted ? "bg-purple-600" : "bg-gray-300"
+                        }`}
+                      />
+                    )}
+
+                    {/* Circle */}
+                    <motion.div
+                      initial={{ scale: 0.8, opacity: 0.5 }}
+                      animate={{
+                        scale: isActive ? 1.2 : 1,
+                        opacity: 1,
+                        backgroundColor: isCompleted
+                          ? "#9333ea" // completed (purple)
+                          : isActive
+                          ? "#600697" // active
+                          : "#d1d5db", // gray
+                      }}
+                      transition={{ duration: 0.3 }}
+                      className={`w-10 h-10 flex items-center justify-center rounded-full font-bold text-white shadow-md`}
+                    >
+                      {isCompleted ? "✔" : s}
+                    </motion.div>
+
+                    {/* Label */}
+                    <motion.div
+                      animate={{ color: isActive ? "#600697" : "#6b7280" }}
+                      className="text-sm mt-2 font-medium"
+                    >
+                      {title}
+                    </motion.div>
                   </div>
-                  <div className="text-xs mt-1 title">
-                    {["Details", "Location", "Social", "Logo & Info"][s - 1]}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
+            {/* //Form */}
             <form className="form" onSubmit={formik.handleSubmit}>
               {step === 1 && (
                 <div className="space-y-2 w-2xl step-1">
@@ -805,91 +874,42 @@ const AddShopForm = ({
                 </div>
               )}
               {step === 3 && (
-                <div className="space-y-2">
-                  <label
-                    htmlFor="insta"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    Instagram Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="instagram"
-                    placeholder=""
-                    value={formik.values.instagram}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
-                  <label
-                    htmlFor="facebook"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    Facebook Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="facebook"
-                    placeholder=""
-                    value={formik.values.facebook}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
-                  <label
-                    htmlFor="linkedin"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    LinkedIn Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="linkedin"
-                    placeholder=""
-                    value={formik.values.linkedin}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
-                  <label
-                    htmlFor="youtube"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    YouTube Channel Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="youtube"
-                    placeholder=""
-                    value={formik.values.youtube}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
-                  <label
-                    htmlFor="zomato"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    Zomato Page Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="zomato"
-                    placeholder=""
-                    value={formik.values.zomato}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
-                  <label
-                    htmlFor="swiggy"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    Swiggy Page Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="swiggy"
-                    placeholder=""
-                    value={formik.values.swiggy}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
+                <div className="grid md:grid-cols-2 gap-6 w-full">
+                  {socialInputs.map((field) => (
+                    <div
+                      key={field.name}
+                      className="flex items-center justify-between bg-white border border-gray-300 rounded-xl px-4 py-3 shadow-sm hover:shadow-md transition-all duration-200 w-full"
+                    >
+                      {/* Clickable Icon */}
+                      <a
+                        href={formik.values[field.name] || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-shrink-0 hover:scale-110 transition-transform duration-200"
+                      >
+                        {field.icon}
+                      </a>
+
+                      {/* Input */}
+                      <input
+                        type="text"
+                        name={field.name}
+                        placeholder={field.placeholder}
+                        value={formik.values[field.name]}
+                        onChange={formik.handleChange}
+                        className="flex-1 mx-3 px-3 py-2 border border-gray-300 rounded-sm bg-gray-50 outline-none text-gray-700 placeholder-gray-400 focus:border-gray-500   transition-all "
+                      />
+
+                      {/* Paste Button */}
+                      <button
+                        type="button"
+                        onClick={() => handlePaste(field.name)}
+                        className="ml-2 text-xs text-purple-600 hover:text-purple-800 transition"
+                      >
+                        Paste
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
               {step === 4 && (
@@ -1002,7 +1022,9 @@ const AddShopForm = ({
                   </div>
                   {/* Image */}
                   <div className="flex flex-col gap-0.3 max-h-max">
-                    <h4 className="text-gray-500 text-md" >Upload Shop Banner <sup className="text-red-500">*</sup></h4>
+                    <h4 className="text-gray-500 text-md">
+                      Upload Shop Banner <sup className="text-red-500">*</sup>
+                    </h4>
                     <UploadBanners
                       uploading={uploading}
                       formik={formik}
@@ -1011,9 +1033,10 @@ const AddShopForm = ({
                       setBannerUploading={setBannerUploading}
                       bannerUploading={bannerUploading}
                     />
-                     <h4 className="text-gray-500 text-md" >Upload Shop Logo <sup className="text-red-500">*</sup></h4>
+                    <h4 className="text-gray-500 text-md">
+                      Upload Shop Logo <sup className="text-red-500">*</sup>
+                    </h4>
                     <div className="my-4 flex max-h-max flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-                        
                       {uploading ? (
                         <div className="text-blue-500 font-medium">
                           Uploading Image...
@@ -1052,7 +1075,7 @@ const AddShopForm = ({
             </form>
 
             {/* Navigation Buttons */}
-            <div
+            {/* <div
               className={`flex w-full ${
                 step > 1 ? "justify-between" : "justify-end"
               } mt-6 actions`}
@@ -1082,6 +1105,47 @@ const AddShopForm = ({
                   Finish
                   <GiFinishLine />
                 </button>
+              )}
+            </div> */}
+            {/* Navigation Buttons */}
+            <div
+              className={`flex w-full ${
+                step > 1 ? "justify-between" : "justify-end"
+              } mt-8 space-x-4`}
+            >
+              {step > 1 && (
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={prevStep}
+                  className="flex items-center gap-2 bg-gray-500 text-white px-5 py-2.5 rounded-sm shadow-md transition-all duration-300 hover:bg-gray-700"
+                >
+                  <IoArrowBack className="text-lg" />
+                  <span className="font-medium">Previous</span>
+                </motion.button>
+              )}
+
+              {step !== 4 ? (
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={nextStep}
+                  className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-2.5 rounded-sm shadow-lg transition-all duration-300 hover:from-green-700 hover:to-green-800"
+                >
+                  <span className="font-medium">Next</span>
+                  <GrCaretNext className="text-lg" />
+                </motion.button>
+              ) : (
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  type="submit"
+                  onClick={formik.handleSubmit}
+                  className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-6 py-2.5 rounded-sm shadow-lg transition-all duration-300 hover:from-purple-700 hover:to-indigo-800"
+                >
+                  <span className="font-medium">Finish</span>
+                  <GiFinishLine className="text-lg" />
+                </motion.button>
               )}
             </div>
           </div>

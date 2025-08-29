@@ -124,7 +124,7 @@ export const getShopData = async (req, res) => {
 export const getSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
-    const shop = await ShopModel.findById({_id:id});
+    const shop = await ShopModel.findById(id);
 
     if (!shop) {
       return res
@@ -400,7 +400,7 @@ export const UpdateSpecificShopById = async (req, res) => {
 export const deleteSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
-console.log(id)
+
     let ExistCategory = await CategoryModel.findOne({ shopId: id });
     if (ExistCategory) {
       return res.status(404).json({
@@ -410,7 +410,7 @@ console.log(id)
     }
 
     const shop = await ShopModel.findByIdAndDelete({_id:id});
-    console.log(shop)
+
     // ✅ Delete Cloudinary image if public_id exists
     if (shop.logo?.public_id) {
       await cloudinary.uploader.destroy(shop.logo.public_id);
