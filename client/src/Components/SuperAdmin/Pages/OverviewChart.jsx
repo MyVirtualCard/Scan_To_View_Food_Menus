@@ -17,24 +17,23 @@ const COLORS = ["#7e22ce", "#22c55e", "#3b82f6"];
 const OverviewChart = ({status,dashboardData }) => {
   // Bar chart data
   const barData = [
-    { name: "Users", value: status?.totalUsers || 0 },
-    { name: "Monthly Pack", value: status?.monthlyPackUsers || 0 },
-    { name: "Yearly Pack", value: status?.yearlyPackUsers || 0 },
-    { name: "Shops", value: status?.totalShops || 0 },
+    { name: "Users", value: status?.users?.total || 0 },
+    { name: "Monthly Pack", value: status?.distribution?.monthly || 0 },
+    { name: "Yearly Pack", value: status?.distribution?.yearly || 0 },
+    { name: "Shops", value: status?.shops?.total || 0 },
   ];
 
   // Pie chart data
   const pieData = [
-    { name: "Monthly Pack", value: status?.monthlyPackUsers || 0 },
-    { name: "Yearly Pack", value: status?.yearlyPackUsers || 0 },
-    { name: "No Plan Users", value: dashboardData?.subscriptionDistribution?.others || 0 },
+    { name: "Monthly Pack", value:  status?.distribution?.monthly || 0 },
+    { name: "Yearly Pack", value: status?.distribution?.yearly || 0 },
   ];
 
   return (
     <div className="charts_container">
       {/* Bar Chart */}
       <div className="chart_box">
-        <h4 className="chart_title">📊 Overview</h4>
+
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={barData}>
             <XAxis dataKey="name" />

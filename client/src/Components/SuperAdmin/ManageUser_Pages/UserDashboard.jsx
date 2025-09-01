@@ -348,7 +348,7 @@ const UserDashboard = ({
       </div>
 
       {/* Orders Overview */}
-      <OrdersOverview />
+      {/* <OrdersOverview /> */}
     </div>
   );
 };

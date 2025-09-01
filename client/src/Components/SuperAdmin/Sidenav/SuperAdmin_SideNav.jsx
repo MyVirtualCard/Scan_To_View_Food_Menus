@@ -50,6 +50,11 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       label:  "All Users",
       icon: Users,
     },
+     {
+      to: "/super-admin/custom-domains" ,
+      label:  "Custom Domains",
+      icon: Globe,
+    },
     // { to: "/admin/My-Category", label: "Product Categories", icon: Layers },
     // { to: "/admin/My-Items", label: "Products / Items", icon: Package },
     // { to: "/admin/Menu-Template", label: "Store Themes", icon: Palette },

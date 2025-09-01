@@ -7,67 +7,285 @@ import EnquiryModel from "../models/Enquiry.model.js";
 import Template_Model from "../models/Template.model.js";
 import SubscriptionModel from "../models/Subscription.model.js";
 
-
 // Get Super Admin Dashboard Stats
+// export const getDashboardStats = async (req, res) => {
+//   try {
+//     // Total Users
+//     const totalUsers = await UserModel.countDocuments();
+//     // Monthly Pack Users
+//     const monthlyPackUsers = await SubscriptionModel.countDocuments({
+//       duration: "1M",
+//       status: "active",
+//     });
+
+//     // Yearly Pack Users
+//     const yearlyPackUsers = await SubscriptionModel.countDocuments({
+//       duration: "1Y",
+//       status: "active",
+//     });
+
+//     // Total Shops
+//     const totalShops = await ShopModel.countDocuments();
+
+//     // Active Subscriptions
+//     const activeSubscriptions = await SubscriptionModel.countDocuments({
+//       status: "active",
+//     });
+
+//     //onlinePayments
+
+//     const OnlineSubscriptions = await SubscriptionModel.countDocuments({
+//       paymentMethod: "razorpay",
+//     });
+
+//     //offlinePayments
+
+//     const OfflineSubscriptions = await SubscriptionModel.countDocuments({
+//       paymentMethod: "offline",
+//     });
+
+//     // Total Revenue (from subscription payments)
+//     const totalRevenueAgg = await SubscriptionModel.aggregate([
+//       { $match: { status: "active" } },
+//       { $group: { _id: null, total: { $sum: "$amount" } } },
+//     ]);
+//     const totalRevenue =
+//       totalRevenueAgg.length > 0 ? totalRevenueAgg[0].total : 0;
+
+//     // Overview Chart Data
+//     const overview = {
+//       users: totalUsers,
+//       monthlyPack: monthlyPackUsers,
+//       yearlyPack: yearlyPackUsers,
+//       shops: totalShops,
+//     };
+
+//     // Subscription Distribution (for pie chart)
+//     const subscriptionDistribution = {
+//       monthly: monthlyPackUsers,
+//       yearly: yearlyPackUsers,
+//       others: totalUsers - (monthlyPackUsers + yearlyPackUsers),
+//     };
+
+//     res.json({
+//       success: true,
+//       stats: {
+//         totalUsers,
+//         monthlyPackUsers,
+//         yearlyPackUsers,
+//         totalShops,
+//         activeSubscriptions,
+//         totalRevenue,
+//       },
+//       overview,
+//       subscriptionDistribution,
+//     });
+//   } catch (error) {
+//     console.error("Dashboard Stats Error:", error);
+//     res.status(500).json({ success: false, message: "Server Error" });
+//   }
+// };
+// export const getDashboardStats = async (req, res) => {
+//   try {
+//     // Total Users
+//     const totalUsers = await UserModel.countDocuments();
+
+//     // Total Shops
+//     const totalShops = await ShopModel.countDocuments();
+
+//     // 📊 Aggregate subscriptions by duration + paymentMethod
+//     const subscriptionAgg = await SubscriptionModel.aggregate([
+//       {
+//         $match: {
+//           status: "active",
+//         },
+//       },
+//       {
+//         $group: {
+//           _id: {
+//             duration: "$duration",
+//             paymentMethod: "$paymentMethod",
+//           },
+//           count: { $sum: 1 },
+//           totalAmount: { $sum: "$amount" },
+//         },
+//       },
+//     ]);
+
+//     // Helper object
+//     const statsByKey = {};
+//     subscriptionAgg.forEach((row) => {
+//       const key = `${row._id.duration || "NA"}_${row._id.paymentMethod || "NA"}`;
+//       statsByKey[key] = {
+//         count: row.count,
+//         totalAmount: row.totalAmount,
+//       };
+//     });
+
+//     // Extract stats safely
+//     const monthlyOnline = statsByKey["1M_razorpay"] || { count: 0, totalAmount: 0 };
+//     const monthlyOffline = statsByKey["1M_offline"] || { count: 0, totalAmount: 0 };
+//     const yearlyOnline = statsByKey["1Y_razorpay"] || { count: 0, totalAmount: 0 };
+//     const yearlyOffline = statsByKey["1Y_offline"] || { count: 0, totalAmount: 0 };
+
+//     // Totals
+//     const monthlyPackUsers = monthlyOnline.count + monthlyOffline.count;
+//     const yearlyPackUsers = yearlyOnline.count + yearlyOffline.count;
+
+//     const onlineRevenue = monthlyOnline.totalAmount + yearlyOnline.totalAmount;
+//     const offlineRevenue = monthlyOffline.totalAmount + yearlyOffline.totalAmount;
+
+//     const activeSubscriptions =
+//       monthlyPackUsers + yearlyPackUsers;
+
+//     const totalRevenue = onlineRevenue + offlineRevenue;
+
+//     // Overview Chart Data
+//     const overview = {
+//       users: totalUsers,
+//       monthlyPack: monthlyPackUsers,
+//       yearlyPack: yearlyPackUsers,
+//       shops: totalShops,
+//     };
+
+//     // Subscription Distribution (for pie chart)
+//     const subscriptionDistribution = {
+//       monthly: monthlyPackUsers,
+//       yearly: yearlyPackUsers,
+//       others: totalUsers - (monthlyPackUsers + yearlyPackUsers),
+//     };
+
+//     res.json({
+//       success: true,
+//       stats: {
+//         totalUsers,
+//         totalShops,
+//         activeSubscriptions,
+//         totalRevenue,
+
+//         // 🔹 Online vs Offline
+//         onlineRevenue,
+//         offlineRevenue,
+
+//         // 🔹 Monthly vs Yearly Users (with breakdown)
+//         monthlyOnlineUsers: monthlyOnline.count,
+//         monthlyOfflineUsers: monthlyOffline.count,
+//         yearlyOnlineUsers: yearlyOnline.count,
+//         yearlyOfflineUsers: yearlyOffline.count,
+
+//         // 🔹 Monthly vs Yearly Revenue (with breakdown)
+//         monthlyOnlineRevenue: monthlyOnline.totalAmount,
+//         monthlyOfflineRevenue: monthlyOffline.totalAmount,
+//         yearlyOnlineRevenue: yearlyOnline.totalAmount,
+//         yearlyOfflineRevenue: yearlyOffline.totalAmount,
+//       },
+//       overview,
+//       subscriptionDistribution,
+//     });
+//   } catch (error) {
+//     console.error("Dashboard Stats Error:", error);
+//     res.status(500).json({ success: false, message: "Server Error" });
+//   }
+// };
 export const getDashboardStats = async (req, res) => {
   try {
-    // Total Users
+    // --- USERS & SHOPS ---
     const totalUsers = await UserModel.countDocuments();
-    // Monthly Pack Users
-    const monthlyPackUsers = await SubscriptionModel.countDocuments({
-      duration: "1M",
-      status: "active",
-    });
-
-    // Yearly Pack Users
-    const yearlyPackUsers = await SubscriptionModel.countDocuments({
-      duration: "1Y",
-      status: "active",
-    });
-
-    // Total Shops
     const totalShops = await ShopModel.countDocuments();
 
-    // Active Subscriptions
-    const activeSubscriptions = await SubscriptionModel.countDocuments({
-      status: "active",
+    // --- SUBSCRIPTIONS SPLIT BY METHOD & DURATION ---
+    const subsAgg = await SubscriptionModel.aggregate([
+      {
+        $match: { status: "active" }, // only active
+      },
+      {
+        $group: {
+          _id: { duration: "$duration", paymentMethod: "$paymentMethod" },
+          count: { $sum: 1 },
+          revenue: { $sum: "$amount" },
+        },
+      },
+    ]);
+
+    // Initialize
+    let monthlyOnline = { count: 0, revenue: 0 };
+    let monthlyOffline = { count: 0, revenue: 0 };
+    let yearlyOnline = { count: 0, revenue: 0 };
+    let yearlyOffline = { count: 0, revenue: 0 };
+
+    subsAgg.forEach((s) => {
+      const { duration, paymentMethod } = s._id;
+
+      if (duration === "1M" && paymentMethod === "online") {
+        monthlyOnline = { count: s.count, revenue: s.revenue };
+      }
+      if (duration === "1M" && paymentMethod === "offline") {
+        monthlyOffline = { count: s.count, revenue: s.revenue };
+      }
+      if (duration === "1Y" && paymentMethod === "online") {
+        yearlyOnline = { count: s.count, revenue: s.revenue };
+      }
+      if (duration === "1Y" && paymentMethod === "offline") {
+        yearlyOffline = { count: s.count, revenue: s.revenue };
+      }
     });
 
-    // Total Revenue (from subscription payments)
-    const totalRevenueAgg = await SubscriptionModel.aggregate([
-      { $match: { status: "active" } },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
-    ]);
+    // Totals
+    const activeSubscriptions =
+      monthlyOnline.count +
+      monthlyOffline.count +
+      yearlyOnline.count +
+      yearlyOffline.count;
+
     const totalRevenue =
-      totalRevenueAgg.length > 0 ? totalRevenueAgg[0].total : 0;
+      monthlyOnline.revenue +
+      monthlyOffline.revenue +
+      yearlyOnline.revenue +
+      yearlyOffline.revenue;
 
-    // Overview Chart Data
-    const overview = {
-      users: totalUsers,
-      monthlyPack: monthlyPackUsers,
-      yearlyPack: yearlyPackUsers,
-      shops: totalShops,
-    };
+    const onlineRevenue = monthlyOnline.revenue + yearlyOnline.revenue;
+    const offlineRevenue = monthlyOffline.revenue + yearlyOffline.revenue;
 
-    // Subscription Distribution (for pie chart)
-    const subscriptionDistribution = {
-      monthly: monthlyPackUsers,
-      yearly: yearlyPackUsers,
-      others: totalUsers - (monthlyPackUsers + yearlyPackUsers),
-    };
+    const onlineUsers = monthlyOnline.count + yearlyOnline.count;
+    const offlineUsers = monthlyOffline.count + yearlyOffline.count;
 
+    // --- RESPONSE (UI friendly) ---
     res.json({
       success: true,
       stats: {
-        totalUsers,
-        monthlyPackUsers,
-        yearlyPackUsers,
-        totalShops,
-        activeSubscriptions,
-        totalRevenue,
+        users: { total: totalUsers },
+        shops: { total: totalShops },
+        subscriptions: {
+          active: activeSubscriptions,
+          monthly: {
+            online: monthlyOnline,
+            offline: monthlyOffline,
+          },
+          yearly: {
+            online: yearlyOnline,
+            offline: yearlyOffline,
+          },
+        },
+        revenue: {
+          total: totalRevenue,
+          online: onlineRevenue,
+          offline: offlineRevenue,
+          monthly: {
+            online: monthlyOnline.revenue,
+            offline: monthlyOffline.revenue,
+          },
+          yearly: {
+            online: yearlyOnline.revenue,
+            offline: yearlyOffline.revenue,
+          },
+        },
+        distribution: {
+          onlineUsers,
+          offlineUsers,
+          monthly: monthlyOnline.count + monthlyOffline.count,
+          yearly: yearlyOnline.count + yearlyOffline.count,
+        },
       },
-      overview,
-      subscriptionDistribution,
     });
   } catch (error) {
     console.error("Dashboard Stats Error:", error);

@@ -33,7 +33,7 @@ const subscriptionSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["razorpay", "phonepe", "offline"],
+      enum: ["online", "offline"],
       required: true,
     },
 

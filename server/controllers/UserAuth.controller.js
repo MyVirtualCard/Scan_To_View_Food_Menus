@@ -317,9 +317,84 @@ await transporter.sendMail({
 };
 
 
+// export const LoginUser = async (req, res) => {
+//   try {
+//     const { email,username, password } = req.body;
+
+//     // 1. Validate input
+//     if (!email || !password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "All fields are required!",
+//       });
+//     }
+
+//     // 2. Check if user exists
+//     const user = await UserModel.findOne({ email });
+//     if (!user) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email or password is incorrect.",
+//       });
+//     }
+//     if (!user.isVerified) {
+//       return res.status(403).json({
+//         success: false,
+//         message: "Please verify your email before logging in!",
+//       });
+//     }
+
+//     // 3. Validate password
+//     const isPasswordMatch = await bcryptjs.compare(password, user.password);
+//     if (!isPasswordMatch) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email or password is incorrect.",
+//       });
+//     }
+
+//     // 4. Generate JWT
+//     const AccessToken = jwt.sign(
+//       {
+//         user: {
+//           firstname: user.firstname,
+//           username: user.username,
+//           email: user.email,
+//           mobilenumber: user.mobilenumber,
+//           id: user._id,
+//            role:user.role
+//         },
+//       },
+//       process.env.JWT_ACCESS_TOKEN_SECRET,
+//       { expiresIn: "1day" }
+//     );
+
+//     // 5. Set JWT in httpOnly cookie
+//     res.cookie("AccessToken", AccessToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       maxAge: 30 * 24 * 60 * 60 * 1000,
+//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//     });
+
+//     // 6. Success response
+//     return res.status(200).json({
+//       success: true,
+//       message: "Login successful!",
+//       AccessToken: AccessToken,
+//       data:user
+//     });
+//   } catch (error) {
+//     console.error("Login error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Internal Server Error",
+//     });
+//   }
+// };
 export const LoginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body; // keeping "email" field name, but can be email OR username
 
     // 1. Validate input
     if (!email || !password) {
@@ -329,14 +404,19 @@ export const LoginUser = async (req, res) => {
       });
     }
 
-    // 2. Check if user exists
-    const user = await UserModel.findOne({ email });
+    // 2. Check if input is email or username
+    const isEmail = email.includes("@"); // simple check
+    const query = isEmail ? { email } : { username: email };
+
+    // 3. Find user
+    const user = await UserModel.findOne(query);
     if (!user) {
       return res.status(400).json({
         success: false,
-        message: "Email or password is incorrect.",
+        message: "Email/Username or password is incorrect.",
       });
     }
+
     if (!user.isVerified) {
       return res.status(403).json({
         success: false,
@@ -344,16 +424,16 @@ export const LoginUser = async (req, res) => {
       });
     }
 
-    // 3. Validate password
+    // 4. Validate password
     const isPasswordMatch = await bcryptjs.compare(password, user.password);
     if (!isPasswordMatch) {
       return res.status(400).json({
         success: false,
-        message: "Email or password is incorrect.",
+        message: "Email/Username or password is incorrect.",
       });
     }
 
-    // 4. Generate JWT
+    // 5. Generate JWT
     const AccessToken = jwt.sign(
       {
         user: {
@@ -362,14 +442,14 @@ export const LoginUser = async (req, res) => {
           email: user.email,
           mobilenumber: user.mobilenumber,
           id: user._id,
-           role:user.role
+          role: user.role,
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1day" }
+      { expiresIn: "1d" }
     );
 
-    // 5. Set JWT in httpOnly cookie
+    // 6. Set JWT in httpOnly cookie
     res.cookie("AccessToken", AccessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -377,12 +457,12 @@ export const LoginUser = async (req, res) => {
       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
     });
 
-    // 6. Success response
+    // 7. Success response
     return res.status(200).json({
       success: true,
       message: "Login successful!",
-      AccessToken: AccessToken,
-      data:user
+      AccessToken,
+      data: user,
     });
   } catch (error) {
     console.error("Login error:", error);

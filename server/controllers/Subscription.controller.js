@@ -172,7 +172,7 @@ const razorpay = new Razorpay({
 // 🔹 Create Razorpay Order
 export const createOrder = async (req, res) => {
   try {
-    const { planName, amount, duration, gst, basePrice,username } = req.body;
+    const { planName, amount, duration, gst, basePrice, username } = req.body;
 
     const options = {
       amount: amount * 100, // amount in paise
@@ -180,7 +180,7 @@ export const createOrder = async (req, res) => {
       receipt: `${planName}-${Date.now()}`,
       notes: {
         Plan: planName,
-        username:username,
+        username: username,
         "Base Price": `₹${basePrice}`,
         "GST (18%)": `₹${gst}`,
         Total: `₹${amount}`,
@@ -243,11 +243,11 @@ export const verifyPayment = async (req, res) => {
       duration,
       basePrice,
       gst,
-      username:req.user?.username,
+      username: req.user?.username,
       amount, // ✅ total (base + gst)
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
-      paymentMethod: "razorpay",
+      paymentMethod: "online",
       status: "active",
       startDate: start,
       endDate: end,
@@ -266,6 +266,7 @@ export const verifyPayment = async (req, res) => {
     await UserModel.findByIdAndUpdate(req.user.id, {
       subscription: {
         planName,
+        paymentMethod: "online",
         duration,
         startDate: start,
         endDate: end,
@@ -292,10 +293,21 @@ export const verifyPayment = async (req, res) => {
 // 🔹 Create Offline Subscription (Manual by Super Admin)
 export const createOfflineSubscription = async (req, res) => {
   try {
-    const { userId, planName, basePrice, gst, amount, duration, referenceId, username } = req.body;
+    const {
+      userId,
+      planName,
+      basePrice,
+      gst,
+      amount,
+      duration,
+      referenceId,
+      username,
+    } = req.body;
 
     if (!userId || !planName || !amount || !duration) {
-      return res.status(400).json({ success: false, message: "Missing required fields" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing required fields" });
     }
 
     // ✅ Calculate subscription validity
@@ -335,6 +347,7 @@ export const createOfflineSubscription = async (req, res) => {
       subscription: {
         planName,
         duration,
+        paymentMethod: "offline",
         startDate: start,
         endDate: end,
         status: "active",
@@ -347,10 +360,15 @@ export const createOfflineSubscription = async (req, res) => {
     res.json({ success: true, subscription });
   } catch (err) {
     console.error("❌ createOfflineSubscription error:", err);
-    res.status(500).json({ success: false, message: "Offline subscription failed", error: err.message });
+    res
+      .status(500)
+      .json({
+        success: false,
+        message: "Offline subscription failed",
+        error: err.message,
+      });
   }
 };
-
 
 // 🔹 Check Active Subscription
 export const checkSubscription = async (req, res) => {

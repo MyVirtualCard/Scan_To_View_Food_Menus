@@ -38,6 +38,7 @@ let UserShema = new mongoose.Schema(
     },
     subscription: {
       planName: { type: String, default: null },
+      paymentMethod: { type: String, default: null },
       duration: {
         type: String,
         enum: ["1M", "3M", "6M", "1Y"],
