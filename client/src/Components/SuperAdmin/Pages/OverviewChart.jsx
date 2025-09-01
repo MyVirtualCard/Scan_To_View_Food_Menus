@@ -14,20 +14,20 @@ import {
 
 const COLORS = ["#7e22ce", "#22c55e", "#3b82f6"];
 
-const OverviewChart = ({ users, monthly, yearly, shops }) => {
+const OverviewChart = ({status,dashboardData }) => {
   // Bar chart data
   const barData = [
-    { name: "Users", value: users },
-    { name: "Monthly Pack", value: monthly },
-    { name: "Yearly Pack", value: yearly },
-    { name: "Shops", value: shops },
+    { name: "Users", value: status?.totalUsers || 0 },
+    { name: "Monthly Pack", value: status?.monthlyPackUsers || 0 },
+    { name: "Yearly Pack", value: status?.yearlyPackUsers || 0 },
+    { name: "Shops", value: status?.totalShops || 0 },
   ];
 
   // Pie chart data
   const pieData = [
-    { name: "Monthly Pack", value: monthly },
-    { name: "Yearly Pack", value: yearly },
-    { name: "Other Users", value: users - (monthly + yearly) },
+    { name: "Monthly Pack", value: status?.monthlyPackUsers || 0 },
+    { name: "Yearly Pack", value: status?.yearlyPackUsers || 0 },
+    { name: "No Plan Users", value: dashboardData?.subscriptionDistribution?.others || 0 },
   ];
 
   return (
@@ -63,7 +63,10 @@ const OverviewChart = ({ users, monthly, yearly, shops }) => {
               dataKey="value"
             >
               {pieData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={COLORS[index % COLORS.length]}
+                />
               ))}
             </Pie>
             <Legend />

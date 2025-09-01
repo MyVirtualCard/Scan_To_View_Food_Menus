@@ -288,21 +288,31 @@ export const verifyPayment = async (req, res) => {
 };
 
 // 🔹 Offline Manual Subscription
+
+// 🔹 Create Offline Subscription (Manual by Super Admin)
 export const createOfflineSubscription = async (req, res) => {
   try {
-    const { userId, planName, basePrice, gst, amount, duration, referenceId } =
-      req.body;
+    const { userId, planName, basePrice, gst, amount, duration, referenceId, username } = req.body;
+
+    if (!userId || !planName || !amount || !duration) {
+      return res.status(400).json({ success: false, message: "Missing required fields" });
+    }
+
+    // ✅ Calculate subscription validity
     const { start, end } = calculateExpiry(duration);
+
+    // ✅ Generate invoice number
     const invoiceNumber = `INV-${Date.now()}`;
 
+    // ✅ Save subscription entry
     let subscription = new Subscription({
       userId,
       planName,
       duration,
       basePrice,
-      username,
       gst,
-      amount, // ✅ total (base + gst)
+      amount, // total (base + gst)
+      username, // for record keeping
       paymentId: referenceId || `offline_${Date.now()}`,
       paymentMethod: "offline",
       status: "active",
@@ -313,21 +323,34 @@ export const createOfflineSubscription = async (req, res) => {
 
     await subscription.save();
 
+    // ✅ Generate invoice PDF
     const user = await UserModel.findById(userId);
     const invoicePath = await generateInvoice(subscription, user);
+
     subscription.receiptUrl = invoicePath;
     await subscription.save();
 
+    // ✅ Update user subscription
+    await UserModel.findByIdAndUpdate(userId, {
+      subscription: {
+        planName,
+        duration,
+        startDate: start,
+        endDate: end,
+        status: "active",
+      },
+    });
+
+    // ✅ Send invoice email
     await sendEmailWithInvoice(user, invoicePath);
 
     res.json({ success: true, subscription });
   } catch (err) {
     console.error("❌ createOfflineSubscription error:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Offline subscription failed" });
+    res.status(500).json({ success: false, message: "Offline subscription failed", error: err.message });
   }
 };
+
 
 // 🔹 Check Active Subscription
 export const checkSubscription = async (req, res) => {

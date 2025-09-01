@@ -105,7 +105,7 @@ const SuperAdmin_Dashboard = () => {
       }
     };
 
-    fetchData();
+    // fetchData();
 
     return () => {
       isMounted = false;

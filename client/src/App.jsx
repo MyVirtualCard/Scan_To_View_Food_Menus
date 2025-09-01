@@ -52,6 +52,7 @@ import SuperAdmin_Dashboard from "./Components/SuperAdmin/SuperAdmin_Dashboard.j
 import SDashboard from "./Components/SuperAdmin/Pages/SDashboard.jsx";
 import UsersPage from "./Components/SuperAdmin/Pages/UsersPage.jsx";
 import ManageUser from "./Components/SuperAdmin/Pages/ManageUser.jsx";
+import UserCheckoutPage from "./Components/SuperAdmin/ManageUser_Pages/UserCheckOutPage.jsx";
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
@@ -545,6 +546,14 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <ManageUser />
+              </ProtectedRoute>
+            }
+          />
+             <Route
+            path="manage/checkout/:username"
+            element={
+              <ProtectedRoute>
+                <UserCheckoutPage />
               </ProtectedRoute>
             }
           />

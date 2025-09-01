@@ -38,6 +38,7 @@ const UserShop = ({shop }) => {
       window.open(callUrl, "_self"); // fallback to call
   };
 
+  console.log(shop)
   return (
     <>
       {/* If No Shop Found Display Add Shop Note */}

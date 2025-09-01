@@ -5,6 +5,8 @@ import defaultAvatar from "../../../assets/default-avatar.png";
 import ManualUsersForm from "./Forms/ManualUsersForm";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { IoMdAdd } from "react-icons/io";
 export default function UsersPage() {
   let navigate = useNavigate();
   let { backendUrl } = useContext(AppContext);
@@ -14,12 +16,14 @@ export default function UsersPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [open, setOpen] = useState(false);
   const fetchUsers = async () => {
+    let  toastId=toast.loading('Fetching...')
     try {
       const res = await axios.get(`${backendUrl}/api/auth/alluser`);
-
+toast.dismiss(toastId);
       setUsers(res.data.users || []);
       setTotalPages(res.data.totalPages || 1);
     } catch (err) {
+     toast.dismiss(toastId);
       console.error("Error fetching users:", err);
     }
   };
@@ -51,9 +55,9 @@ export default function UsersPage() {
         <div>
           <button
             onClick={() => setOpen(true)}
-            className="bg-green-600 text-white px-4 py-2 rounded-sm shadow hover:bg-green-700"
+            className="bg-violet-600 text-white px-4 py-2 rounded-sm shadow hover:bg-violet-700 flex justify-center place-items-center gap-1"
           >
-            ➕ Add New User
+            <IoMdAdd className="text-white text-2xl"/> Add New User
           </button>
 
           <ManualUsersForm

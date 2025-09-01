@@ -7,24 +7,22 @@ import { AppContext } from "../../../../Context/Global_Context";
 import { IoMdAdd } from "react-icons/io";
 import toast from "react-hot-toast";
 import axios from "axios";
-
+import { motion } from "framer-motion";
+import { Eye, EyeOff, PackageCheck, PackageX } from "lucide-react";
 import { FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { ProgressBar } from "react-step-progress-bar";
 import "react-step-progress-bar/styles.css";
-import CategoryScroll from "./CategoryScroll";
-const UserItems = ({category,shop}) => {
-
+import UserCategoryScroll from "./UserCategoryScroll";
+const UserItems = ({ category, shop, items }) => {
   const [ItemFormToggle, setItemFormToggle] = useState(false);
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
   const [SingleItemId, setSingleItemId] = useState(null);
 
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false); // ✅ Skeleton loading state
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
-
 
   // 🔹 Skeleton row for table
   const SkeletonRow = () => (
@@ -66,24 +64,25 @@ const UserItems = ({category,shop}) => {
           <span className="text-sm font-medium text-gray-700">
             Product Usage
           </span>
-          <span className="text-sm font-semibold text-gray-600">
+          <span className="text-sm font-semibold text-gray-700">
             {usage}/{limit}
           </span>
         </div>
 
         <ProgressBar percent={percent} filledBackground={color} height="12px" />
 
-        <p className="text-xs text-gray-500 mt-2 text-start">
+        <p className="text-xs text-gray-600 mt-2 text-start">
           {percent < 90
-            ? "You still have room to add more Products 🚀"
-            : "Limit almost reached! Upgrade your plan 🔒"}
+            ? "Still have room to add more Products 🚀"
+            : "Limit almost reached!"}
         </p>
       </div>
     );
   };
+
   return (
-    <div className="items_container">
-      {category.length <= 0 || shop.length === 0 ? (
+    <div className="useritems_container">
+      {category.length <= 0 || shop.length <= 0 ? (
         <div className="no_category_content">
           <div className="icon">
             <Lottie
@@ -113,72 +112,54 @@ const UserItems = ({category,shop}) => {
       ) : (
         <>
           {/* {shop?.length > 0 && (
-                <div className="shop2_detail_container">
-                  <div className="title">
-                    <h4>Your Shops</h4>
-                  </div>
-                  {shop.map((data, index) => (
-                    <div className="shop_detail" key={index} id="active-shop">
-                      <div className="logo_left">
-                        <div className="logo">
+            <div className="category_shop_detail_container">
+              <div className="title">
+                <h4>Created Shop</h4>
+              </div>
+              {shop?.map((data, index) => {
+                return (
+                  <div className={`shop_detail`} key={index} id="active-shop">
+                    <div className="left">
+                      <div className="logo1">
+                        {data?.logo?.url == null ? (
                           <img
-                            src={
-                              data.logo?.url ||
-                              "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                            }
+                            src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                             alt="logo"
                           />
-                        </div>
-                      </div>
-                      <div className="right">
-                        <h5>{data?.shopName}</h5>
+                        ) : (
+                          <img src={data?.logo?.url} alt="logo"></img>
+                        )}
                       </div>
                     </div>
-                  ))}
-                </div>
-              )} */}
-
-          {category?.length > 0 && (
-            <>
-              {/* <div className="category_title">
-                    <h4>Your Categories</h4>
+                    <div className="right">
+                      <h5>{data?.shopName}</h5>
+                      <small>
+                        {data?.type === "Both" &&
+                          "Both Vegetarian & Non-Vegetarian Hotel"}
+                        {data?.type}
+                      </small>
+                      <p className="place">
+                        {data?.city} , {data?.state}
+                      </p>
+                    </div>
                   </div>
-                  <div className="view_category_list">
-                    {category.map((cat, index) => (
-                      <div
-                        key={index}
-                        onClick={() => handleCategoryClick(cat)}
-                        className={`category ${
-                          selectedCategory?._id === cat._id ? "active" : ""
-                        }`}
-                      >
-                        <div className="image">
-                          {cat.ImageType === "Upload_Image" && cat.image?.url && (
-                            <img src={cat.image.url} alt="category" />
-                          )}
-                          {cat.ImageType === "Paste_Image_Address" &&
-                            cat.ImageAddress && (
-                              <img src={cat.ImageAddress} alt="category" />
-                            )}
-                          {cat.ImageType === "Icon_Link" && cat.IconLink && (
-                            <img src={cat.IconLink} alt="icon" />
-                          )}
-                        </div>
-                        <div className="title">
-                          <h3>{cat?.categoryName}</h3>
-                        </div>
-                      </div>
-                    ))}
-                  </div> */}
-              <div className="category_section my-4 w-full p-2">
-                <h4 className="text-lg font-semibold mb-3">Your Categories</h4>
+                );
+              })}
+            </div>
+          )} */}
+
+          {category?.data?.length > 0 && (
+            <>
+              <div className="category_section my-0 w-full p-0">
+                <h4 className="text-lg font-semibold mb-3">
+                  All Categories - {category?.data?.length}
+                </h4>
 
                 {/* Responsive scrollable list on mobile, grid on desktop */}
                 {/* Full-width scrollable row (single line) */}
-                <CategoryScroll
+                <UserCategoryScroll
                   category={category}
                   selectedCategory={selectedCategory}
-                  handleCategoryClick={handleCategoryClick}
                 />
               </div>
 
@@ -186,12 +167,7 @@ const UserItems = ({category,shop}) => {
                 <div className="header_session">
                   <div className="left">
                     <h3>Store Products</h3>
-                    <CategoryUsage limit={limit} usage={usage} />
-                  </div>
-                  <div className="right">
-                    <button onClick={() => setItemFormToggle(true)}>
-                      <IoMdAdd className="icon" /> Add Product
-                    </button>
+                    <CategoryUsage limit={items?.limit} usage={items?.usage} />
                   </div>
                 </div>
 
@@ -209,13 +185,19 @@ const UserItems = ({category,shop}) => {
                           Name
                         </th>
                         <th className="px-4 py-3 text-center font-medium">
+                          Qty
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
                           Price
                         </th>
                         <th className="px-4 py-3 text-center font-medium">
                           Offer Price
                         </th>
                         <th className="px-4 py-3 text-center font-medium">
-                          Actions
+                          Show Product
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          OutOf Stock
                         </th>
                       </tr>
                     </thead>
@@ -229,8 +211,8 @@ const UserItems = ({category,shop}) => {
                           <SkeletonRow />
                           <SkeletonRow />
                         </>
-                      ) : items?.length > 0 ? (
-                        items.map((data, index) => (
+                      ) : items?.data?.length > 0 ? (
+                        items?.data?.map((data, index) => (
                           <tr key={data._id} className="text-sm text-gray-700">
                             <td className="px-2 py-3 text-center">
                               {index + 1}
@@ -265,60 +247,95 @@ const UserItems = ({category,shop}) => {
                               {data.itemName}
                             </td>
                             <td className="px-2 py-3 text-center">
+                              {data.qty || ""} x {data.packOf || ""}{" "}
+                              {data.unit || ""}
+                            </td>
+                            <td className="px-2 py-3 text-center">
                               ₹{data.price}
                             </td>
                             <td className="px-2 py-3 text-center">
                               {data.offerPrice ? `₹${data.offerPrice}` : "-"}
                             </td>
-                            <td className="px-2 py-3 text-center">
-                              <div className="flex justify-center items-center gap-6">
-                                <button
-                                  className="text-red-600 hover:text-red-800 flex place-items-center justify-center gap-1"
-                                  onClick={() =>
-                                    HandleDelete(data.categoryName, data._id)
-                                  }
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-3h4m-4 0a1 1 0 00-1 1v1h6V5a1 1 0 00-1-1m-4 0h4"
-                                    />
-                                  </svg>
-                                  Delete
-                                </button>
-                                <button
-                                  className="text-indigo-600 hover:text-indigo-900 flex place-items-center justify-center gap-1"
-                                  onClick={() => {
-                                    setItemEditFormToggle(true);
-                                    setSingleItemId(data._id);
-                                  }}
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M15.232 5.232l3.536 3.536M9 11l3.536 3.536M3 21h6l12-12-6-6L3 21z"
-                                    />
-                                  </svg>
-                                  Edit
-                                </button>
-                              </div>
-                            </td>
+                           {/* Show Item Icon */}
+      <td className="text-center">
+        <motion.div
+          key={data.showItem}
+          initial={{ scale: 0.5, rotateY: 90, opacity: 0 }}
+          animate={{ scale: 1, rotateY: 0, opacity: 1 }}
+          exit={{ scale: 0.5, rotateY: -90, opacity: 0 }}
+          transition={{ duration: 0.6, type: "spring" }}
+          className="flex justify-center"
+        >
+          <motion.div
+            animate={{
+              scale: [1, 1.15, 1],
+              boxShadow: [
+                "0 0 10px rgba(34,197,94,0.6)",
+                "0 0 20px rgba(34,197,94,0.9)",
+                "0 0 10px rgba(34,197,94,0.6)",
+              ],
+            }}
+            transition={{
+              repeat: Infinity,
+              duration: 2,
+              ease: "easeInOut",
+            }}
+            className="rounded-full p-1.5"
+            style={{
+              background: data.showItem
+                ? "linear-gradient(135deg,#22c55e,#16a34a)"
+                : "linear-gradient(135deg,#ef4444,#b91c1c)",
+            }}
+          >
+            {data.showItem ? (
+              <Eye className="w-6 h-6 text-white" />
+            ) : (
+              <EyeOff className="w-6 h-6 text-white" />
+            )}
+          </motion.div>
+        </motion.div>
+      </td>
+
+      {/* Out of Stock Icon */}
+      <td className="text-center">
+        <motion.div
+          key={data.outOfStock}
+          initial={{ scale: 0.5, rotateX: 90, opacity: 0 }}
+          animate={{ scale: 1, rotateX: 0, opacity: 1 }}
+          exit={{ scale: 0.5, rotateX: -90, opacity: 0 }}
+          transition={{ duration: 0.6, type: "spring" }}
+          className="flex justify-center"
+        >
+          <motion.div
+            animate={{
+              scale: [1, 1.15, 1],
+              boxShadow: [
+                "0 0 10px rgba(239,68,68,0.6)",
+                "0 0 20px rgba(239,68,68,0.9)",
+                "0 0 10px rgba(239,68,68,0.6)",
+              ],
+            }}
+            transition={{
+              repeat: Infinity,
+              duration: 2,
+              ease: "easeInOut",
+            }}
+            className="rounded-full p-1.5"
+            style={{
+              background: data.outOfStock
+                ? "linear-gradient(135deg,#ef4444,#b91c1c)"
+                : "linear-gradient(135deg,#22c55e,#16a34a)",
+            }}
+          >
+            {data.outOfStock ? (
+              <PackageX className="w-6 h-6 text-white" />
+            ) : (
+              <PackageCheck className="w-6 h-6 text-white" />
+            )}
+          </motion.div>
+        </motion.div>
+      </td>
+
                           </tr>
                         ))
                       ) : (
@@ -327,7 +344,7 @@ const UserItems = ({category,shop}) => {
                             colSpan={6}
                             className="px-4 py-3 text-center text-red-500"
                           >
-                            Nothing to see... yet. Add your Item!
+                            No Data Found!
                           </td>
                         </tr>
                       )}
