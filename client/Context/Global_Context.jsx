@@ -107,14 +107,18 @@ useEffect(() => {
     }
   };
 
+
+
+  if(user?.role === 'user'){
   fetchData();
+  }
+
 
   return () => {
     isMounted = false;
     controller.abort(); // cancel ongoing requests
   };
 }, [location.pathname, reload]); // 👈 refetch when pathname changes OR reload is true
-
 
   useEffect(() => {
     checkAuth();

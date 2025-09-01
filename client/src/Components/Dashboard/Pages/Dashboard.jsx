@@ -188,7 +188,7 @@ const Dashboard = () => {
     <h4 className="text-4xl font-extrabold text-gray-800 tracking-tight">
       Hi,{" "}
       <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-        {`${user?.firstname} ${user?.lastname}`}
+        {`${user?.firstname}`}
       </span>{" "}
       👋
     </h4>

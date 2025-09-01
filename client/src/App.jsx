@@ -541,7 +541,7 @@ const App = () => {
             }
           />
           <Route
-            path="manage/:firstname"
+            path="manage/:username"
             element={
               <ProtectedRoute>
                 <ManageUser />

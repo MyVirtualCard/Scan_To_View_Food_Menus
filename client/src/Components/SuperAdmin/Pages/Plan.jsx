@@ -152,6 +152,105 @@ export default function PlanComponent({ hasActivePlan, setHasActivePlan }) {
   // ✅ price object { price, duration }
   const priceFor = (planName) => PLAN_MAP[planName][billingMode];
 
+  // const handleSubscribe = async (plan) => {
+  //   try {
+  //     if (!user?.id && !user?._id) {
+  //       toast.error("Please login first.");
+  //       return;
+  //     }
+  //     if (!user?.email || !user?.mobilenumber) {
+  //       toast.error("Please update your profile with email & mobile number.");
+  //       return;
+  //     }
+
+  //     setLoadingPlan(plan.name);
+
+  //     // 1) Create order
+  //     const { price, duration } = priceFor(plan.name);
+  //     const { data } = await axios.post(
+  //       `${backendUrl}/api/subscription/create-order`,
+  //       { planName: plan.name, amount: price, duration,username:user?.username},
+  //       {
+  //         withCredentials: true,
+  //         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+  //       }
+  //     );
+
+  //     if (!data?.success) throw new Error("Order creation failed");
+  //     const { order } = data;
+
+  //     // 2) Open Razorpay
+  //     const options = {
+  //       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+  //       amount: order.amount,
+  //       currency: "INR",
+  //       username:user?.username,
+  //       name: `${shop[0].shopName}` || `${user?.firstname}`,
+  //       // 👇 Show plan name in the price summary section
+  //       description: `${plan?.name} Subscription`,
+  //       // 👇 Add your shop logo (must be a valid image URL)
+  //       image: shop[0]?.logo?.url || { logo },
+  //       order_id: order.id,
+  //       receipt: `${plan?.name}-${Date.now()}`, // 👈 inject plan name here
+  //       notes: { plan: plan?.name, billingMode },
+  //       prefill: {
+  //         name: user?.firstname || "",
+  //         email: user?.email || "",
+  //         contact: user?.mobilenumber || "",
+  //       },
+  //       handler: async (response) => {
+  //         console.log("🔔 Razorpay handler fired:", response); // ✅ Check if Razorpay calls handler
+
+  //         try {
+  //           console.log("📤 Sending verification request...");
+
+  //           const verify = await axios.post(
+  //             `${backendUrl}/api/subscription/verify-payment`,
+  //             {
+  //               ...response,
+  //               planName: plan.name,
+  //               amount: price,
+  //               duration,
+  //               username:user?.username,
+  //             },
+  //             {
+  //               withCredentials: true,
+  //               headers: {
+  //                 Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //               },
+  //             }
+  //           );
+
+  //           if (verify.data.success) {
+  //             toast.success("Payment successful! 🎉");
+  //             await fetchSubs(); // 🔄 instantly fetch updated subscription
+  //           } else {
+  //             toast.error("Payment verification failed ❌");
+  //           }
+  //         } catch (e) {
+  //           console.error(
+  //             "❌ Verification error:",
+  //             e.response?.data || e.message
+  //           );
+  //           toast.error("Verification error, check console.");
+  //         }
+  //       },
+
+  //       theme: { color: "#4f46e5" },
+  //       modal: { ondismiss: () => setLoadingPlan(null) },
+  //     };
+
+  //     const rz = new window.Razorpay(options);
+  //     rz.open();
+  //   } catch (err) {
+  //     console.error(err);
+  //     toast.error(
+  //       err?.response?.data?.message || err.message || "Payment failed"
+  //     );
+  //   } finally {
+  //     setLoadingPlan(null);
+  //   }
+  // };
   const handleSubscribe = async (plan) => {
     try {
       if (!user?.id && !user?._id) {
@@ -169,7 +268,12 @@ export default function PlanComponent({ hasActivePlan, setHasActivePlan }) {
       const { price, duration } = priceFor(plan.name);
       const { data } = await axios.post(
         `${backendUrl}/api/subscription/create-order`,
-        { planName: plan.name, amount: price, duration },
+        {
+          planName: plan.name,
+          amount: price,
+          duration,
+          username: user?.username,
+        },
         {
           withCredentials: true,
           headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
@@ -184,57 +288,60 @@ export default function PlanComponent({ hasActivePlan, setHasActivePlan }) {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: "INR",
-        name: `${shop[0].shopName}` || `${user?.firstname} ${user?.lastname}`,
-        // 👇 Show plan name in the price summary section
+        username: user?.username,
+        name: `${shop[0]?.shopName}` || `${user?.firstname}`,
         description: `${plan?.name} Subscription`,
-        // 👇 Add your shop logo (must be a valid image URL)
-        image: shop[0]?.logo?.url || { logo },
+        image: shop[0]?.logo?.url || logo, // ✅ fixed logo reference
         order_id: order.id,
-        receipt: `${plan?.name}-${Date.now()}`, // 👈 inject plan name here
+        receipt: `${plan?.name}-${Date.now()}`,
         notes: { plan: plan?.name, billingMode },
         prefill: {
           name: user?.firstname || "",
           email: user?.email || "",
           contact: user?.mobilenumber || "",
         },
-        handler: async (response) => {
-          console.log("🔔 Razorpay handler fired:", response); // ✅ Check if Razorpay calls handler
+    handler: async (response) => {
+  try {
+    let toastId = toast.loading("Verifying payment...");
 
-          try {
-            console.log("📤 Sending verification request...");
-
-            const verify = await axios.post(
-              `${backendUrl}/api/subscription/verify-payment`,
-              {
-                ...response,
-                planName: plan.name,
-                amount: price,
-                duration,
-              },
-              {
-                withCredentials: true,
-                headers: {
-                  Authorization: `Bearer ${localStorage.getItem("token")}`,
-                },
-              }
-            );
-
-            console.log("✅ Verify API response:", verify.data);
-
-            if (verify.data.success) {
-              toast.success("Payment successful! 🎉");
-              await fetchSubs(); // 🔄 instantly fetch updated subscription
-            } else {
-              toast.error("Payment verification failed ❌");
-            }
-          } catch (e) {
-            console.error(
-              "❌ Verification error:",
-              e.response?.data || e.message
-            );
-            toast.error("Verification error, check console.");
-          }
+    const verify = await axios.post(
+      `${backendUrl}/api/subscription/verify-payment`,
+      {
+        ...response,
+        planName: plan.name,
+        amount: price,
+        duration,
+        username: user?.username,
+      },
+      {
+        withCredentials: true,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
+      }
+    );
+
+    toast.dismiss(toastId);
+
+    if (verify.data.success) {
+      toast.success("Payment successful! 🎉 Redirecting...");
+
+      // 🚀 Navigate IMMEDIATELY
+      navigate("/My-Shop");
+
+      // 🔄 Refresh subscription in background (no need to block redirect)
+      fetchSubs();
+
+      setLoadingPlan(null);
+    } else {
+      toast.error("Payment verification failed ❌");
+    }
+  } catch (e) {
+    console.error("❌ Verification error:", e.response?.data || e.message);
+    toast.error("Verification error, check console.");
+  }
+}
+
 
         theme: { color: "#4f46e5" },
         modal: { ondismiss: () => setLoadingPlan(null) },

@@ -2,6 +2,7 @@
 import express from "express";
 import { createOrder, verifyPayment, createOfflineSubscription, checkSubscription, getReceipts } from "../controllers/Subscription.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
+import { generateInvoice } from "../utils/invoiceHelper.js";
 const router = express.Router();
 
 router.post("/create-order", ValidateToken, createOrder);
@@ -10,4 +11,32 @@ router.post("/offline", ValidateToken, createOfflineSubscription);
 router.get("/check", ValidateToken, checkSubscription);
 router.get("/my-receipts", ValidateToken, getReceipts);
 
+router.get("/preview-invoice", async (req, res) => {
+  try {
+    // Dummy subscription data
+    const subscription = {
+      username: "demoUser",
+      invoiceNumber: "INV-001",
+      planName: "Premium Plan",
+      duration: "3 Months",
+      durationMonths: 3,
+      amount: 999,
+      startDate: new Date(),
+      endDate: new Date(),
+    };
+
+    // Dummy user data
+    const user = {
+      firstname: "John Doe",
+      email: "johndoe@example.com",
+    };
+
+    const filePath = await generateInvoice(subscription, user);
+
+    res.download(filePath); // directly downloads invoice for preview
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error generating invoice preview");
+  }
+});
 export default router;

@@ -269,7 +269,7 @@ export default function CheckoutPage() {
         image: "https://onlineshop4u.in/shop4ufav.png",
         amount: order.amount,
         currency: "INR",
-        name: `${user?.firstname} ${user?.lastname}`,
+        name: `${user?.firstname}`,
         description: `${planName} Subscription`,
         order_id: order.id,
         handler: async (response) => {
@@ -324,7 +324,7 @@ export default function CheckoutPage() {
             <input
               type="text"
               placeholder="Full Name"
-              value={`${user?.firstname} ${user?.lastname}`}
+              value={`${user?.firstname}`}
               className="input-style"
               readOnly
             />

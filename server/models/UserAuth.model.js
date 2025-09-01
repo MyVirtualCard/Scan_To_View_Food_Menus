@@ -1,16 +1,16 @@
 import mongoose from "mongoose";
 
-let ShopSchema = new mongoose.Schema({});
-
 let UserShema = new mongoose.Schema(
   {
     firstname: {
       type: String,
       required: [true, "Please add your firstName"],
     },
-    lastname: {
+    username: {
       type: String,
-      required: [true, "Please add your lastName"],
+      required: [true, "Please add a username"],
+      unique: [true, "Username already exists!"],
+      lowercase: true, // store in lowercase to avoid duplicates
       trim: true,
     },
     email: {
@@ -54,7 +54,7 @@ let UserShema = new mongoose.Schema(
     // ✅ Add role field
     role: {
       type: String,
-      enum: ["user", "superadmin"],
+      enum: ["user", "super-admin"],
       default: "user",
     },
   },

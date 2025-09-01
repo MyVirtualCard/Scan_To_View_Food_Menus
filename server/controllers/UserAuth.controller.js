@@ -5,11 +5,11 @@ import nodemailer from "nodemailer";
 import ShopModel from "../models/Shop.model.js";
 export const RegisterUser = async (req, res) => {
   try {
-    const { firstname, lastname, email, mobilenumber, password,role} = req.body;
+    const {username, firstname, email, mobilenumber, password,role} = req.body;
    
 
     // 1. Validate fields
-    if (!firstname || !lastname || !email || !password || !mobilenumber) {
+    if (!firstname  || !email || !password || !mobilenumber || !username) {
       return res.status(400).json({
         success: false,
         message: "All fields are mandatory!",
@@ -40,7 +40,7 @@ export const RegisterUser = async (req, res) => {
     // 5. Create user
     const newUser = new UserModel({
       firstname,
-      lastname,
+      username:username.toLowerCase().trim(),
       email:email.toLowerCase().trim(),
       mobilenumber,
       password: hashedPassword,
@@ -55,14 +55,15 @@ export const RegisterUser = async (req, res) => {
       data: {
         id: savedUser._id,
         firstname: savedUser.firstname,
-        lastname: savedUser.lastname,
+        username: savedUser.username,
         email: savedUser.email,
+        username:savedUser.username,
         mobilenumber: savedUser.mobilenumber,
         role:savedUser?.role
       },
     });
     const verifyToken = jwt.sign(
-      { email: savedUser.email },
+      { email: savedUser.email ,username:savedUser.username },
       process.env.JWT_ACCESS_TOKEN_SECRET, // separate from access token
       { expiresIn: "1day" }
     );
@@ -96,7 +97,8 @@ const sendEmail = async () => {
         <!-- Header -->
         <div style="text-align: center; padding: 10px;">
           <h1 style="color: #2563EB; margin: 0;">Welcome to <span style="color:#111827;">OnlineShop4u</span> 🛍</h1>
-          <p style="color: #6B7280; font-size: 16px; margin-top: 10px;">Hi 👋 <strong>${savedUser.firstname} ${savedUser.lastname}</strong>, we’re excited to have you onboard! 🎉</p>
+          <p style="color: #6B7280; font-size: 16px; margin-top: 10px;">Hi 👋 <strong>${savedUser.firstname}</strong>, we’re excited to have you onboard! 🎉</p>
+          <small>Your UserName : ${savedUser.username} </small>
         </div>
         
         <!-- Body -->
@@ -196,10 +198,11 @@ export const VerifyEmail = async (req, res) => {
       {
         user: {
           firstname: user.firstname,
-          lastname: user.lastname,
+          username: user.username,
           email: user.email,
           mobilenumber: user.mobilenumber,
           id: user._id,
+          role:user.role
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
@@ -355,10 +358,11 @@ export const LoginUser = async (req, res) => {
       {
         user: {
           firstname: user.firstname,
-          lastname: user.lastname,
+          username: user.username,
           email: user.email,
           mobilenumber: user.mobilenumber,
           id: user._id,
+           role:user.role
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
@@ -378,6 +382,7 @@ export const LoginUser = async (req, res) => {
       success: true,
       message: "Login successful!",
       AccessToken: AccessToken,
+      data:user
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -503,9 +508,9 @@ export const GetAllUsers = async (req, res) => {
 
 export const AdminCreateUser = async (req, res) => {
   try {
-    const { firstname, lastname, email, mobilenumber, password, isVerified } = req.body;
+    const { firstname, username, email, mobilenumber, password, isVerified,role } = req.body;
 
-    if (!firstname || !lastname || !email || !mobilenumber || !password) {
+    if (!firstname || !username || !email || !mobilenumber || !password) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
 
@@ -518,9 +523,10 @@ export const AdminCreateUser = async (req, res) => {
 
     const newUser = new UserModel({
       firstname,
-      lastname,
+      username,
       email: email.toLowerCase().trim(),
       mobilenumber,
+      role,
       password: hashedPassword,
       isVerified: isVerified ?? false, // admin decides
     });
@@ -533,10 +539,11 @@ export const AdminCreateUser = async (req, res) => {
       data: {
         id: savedUser._id,
         firstname: savedUser.firstname,
-        lastname: savedUser.lastname,
+        username: savedUser.username,
         email: savedUser.email,
         mobilenumber: savedUser.mobilenumber,
         isVerified: savedUser.isVerified,
+        role:savedUser.role,
       },
     });
   } catch (error) {

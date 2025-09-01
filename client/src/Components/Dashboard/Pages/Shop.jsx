@@ -19,7 +19,8 @@ import shopAnime from "../../../assets/Lottie_Animation/shop.json";
 import { useLocation } from "react-router-dom";
 import PlanComponent from "./Plan";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { BiSolidTrash } from "react-icons/bi";
+import { CiEdit } from "react-icons/ci";
 const Shop_Content = () => {
   let location = useLocation();
   let {
@@ -359,8 +360,9 @@ const Shop_Content = () => {
                                   setDeletePopupToggle(true);
                                   setDeleteShopId(data._id);
                                 }}
-                                className="px-4 py-2 text-red-600 border border-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                                className=" flex place-items-center justify-center gap-3 px-4 py-2 text-red-600 border border-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
                               >
+                                <BiSolidTrash/>
                                 Delete
                               </button>
                               <button
@@ -369,9 +371,10 @@ const Shop_Content = () => {
                                   setSingleShopId(data._id);
                                   setSelectedShopId(data._id);
                                 }}
-                                className="px-4 py-2 text-white rounded-lg"
+                                className="flex place-items-center justify-center gap-3 px-4 py-2 text-white rounded-lg"
                                 style={{ backgroundColor: data?.themeColor }}
                               >
+                                <CiEdit/>
                                 Edit
                               </button>
                             </div>

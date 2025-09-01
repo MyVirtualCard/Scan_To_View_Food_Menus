@@ -13,18 +13,17 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await axios.get(`${backendUrl}/api/auth/alluser`);
-   
+  const fetchUsers = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/auth/alluser`);
 
-        setUsers(res.data.users || []);
-        setTotalPages(res.data.totalPages || 1);
-      } catch (err) {
-        console.error("Error fetching users:", err);
-      }
-    };
+      setUsers(res.data.users || []);
+      setTotalPages(res.data.totalPages || 1);
+    } catch (err) {
+      console.error("Error fetching users:", err);
+    }
+  };
+  useEffect(() => {
     fetchUsers();
   }, [page]);
 
@@ -35,11 +34,11 @@ export default function UsersPage() {
       u.subscription?.planName?.toLowerCase().includes(search.toLowerCase())
   );
 
-// handleEdit
-const handleEdit = (user) => {
-  localStorage.setItem("impersonateUser", JSON.stringify(user));
-  navigate(`/super-admin/manage/${user?.firstname}`);
-};
+  // handleEdit
+  const handleEdit = (user) => {
+    localStorage.setItem("impersonateUser", JSON.stringify(user));
+    navigate(`/super-admin/manage/${user?.username}`);
+  };
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-4">
@@ -57,7 +56,11 @@ const handleEdit = (user) => {
             ➕ Add New User
           </button>
 
-          <ManualUsersForm isOpen={open} onClose={() => setOpen(false)} />
+          <ManualUsersForm
+            isOpen={open}
+            onClose={() => setOpen(false)}
+            fetchUsers={fetchUsers}
+          />
         </div>
       </div>
 
@@ -75,10 +78,12 @@ const handleEdit = (user) => {
       {/* Table */}
       <div className="bg-white shadow-sm rounded-lg overflow-hidden">
         <table className="w-full text-left">
-          <thead className="bg-gray-50 text-sm font-medium text-gray-500">
+          <thead className="bg-violet-500 text-sm font-medium text-white">
             <tr>
               <th className="py-3 px-4 text-start">S.No</th>
-              <th className="py-3 px-4">User</th>
+              <th className="py-3 px-4">FullName</th>
+              <th className="py-3 px-4 text-start">UserName</th>
+
               <th className="py-3 px-4">Email</th>
               <th className="py-3 px-4">Verified</th>
               <th className="py-3 px-4">Subscription</th>
@@ -99,17 +104,20 @@ const handleEdit = (user) => {
             {filteredUsers.map((user, idx) => (
               <tr
                 key={idx}
-                className="hover:bg-gray-50 transition-colors cursor-pointer"
+                className="hover:bg-gray-100 transition-colors cursor-pointer "
               >
                 <td className="py-3 px-4 text-gray-400 italic">{idx + 1}</td>
                 {/* Avatar + Name */}
-                <td className="py-3 px-4 flex items-center space-x-3">
+                <td className="py-6 px-4 flex items-center place-items-center justify-start space-x-3 min-h-full">
                   <img
                     src={user.image || defaultAvatar}
                     alt="avatar"
                     className="w-10 h-10 rounded-full object-cover"
                   />
                   <span>{user.firstname || "—"}</span>
+                </td>
+                <td className="py-3 px-4 text-gray-400 items-center">
+                  {user.username}
                 </td>
 
                 {/* Email */}

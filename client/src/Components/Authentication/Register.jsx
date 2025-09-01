@@ -249,15 +249,15 @@ export default function Register() {
   const formik = useFormik({
     initialValues: {
       firstname: "",
-      lastname: "",
+      username: "",
       email: "",
       mobilenumber: "",
       password: "",
       role: "user",
     },
     validationSchema: Yup.object({
-      firstname: Yup.string().required("First Name is required!"),
-      lastname: Yup.string().required("Last Name is required!"),
+      firstname: Yup.string().required("FullName is required!"),
+      username: Yup.string().required("UserName is required!"),
       email: Yup.string().email("Invalid email").required("Email is required!"),
       mobilenumber: Yup.string()
         .matches(/^[0-9]{10}$/, "Must be a 10-digit number")
@@ -378,13 +378,24 @@ export default function Register() {
           </p>
 
           <form onSubmit={formik.handleSubmit}>
-            {/* First + Last Name */}
+            {/* First + user Name */}
             <div className="form_group two_col">
+                   <div className="input_box">
+                <FaUserTag className="icon" />
+                <input
+                  type="text"
+                  placeholder="Eg:John01"
+                  {...formik.getFieldProps("username")}
+                />
+                {formik.touched.username && formik.errors.username && (
+                  <small className="error">{formik.errors.username}</small>
+                )}
+              </div>
               <div className="input_box">
                 <FaUserAlt className="icon" />
                 <input
                   type="text"
-                  placeholder="First Name"
+                  placeholder="Enter Your FullName"
                   {...formik.getFieldProps("firstname")}
                 />
                 {formik.touched.firstname && formik.errors.firstname && (
@@ -392,17 +403,7 @@ export default function Register() {
                 )}
               </div>
 
-              <div className="input_box">
-                <FaUserTag className="icon" />
-                <input
-                  type="text"
-                  placeholder="Last Name"
-                  {...formik.getFieldProps("lastname")}
-                />
-                {formik.touched.lastname && formik.errors.lastname && (
-                  <small className="error">{formik.errors.lastname}</small>
-                )}
-              </div>
+         
             </div>
 
             {/* Email */}

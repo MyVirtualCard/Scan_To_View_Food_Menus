@@ -83,7 +83,7 @@ export const impersonateUser = async (req, res) => {
 
     // ✅ create token for this user
     const token = jwt.sign(
-      { user: { id: user._id, email: user.email, role: user.role } },
+      { user: { id: user._id, email: user.email, username:user.username, role: user.role } },
       process.env.JWT_ACCESS_TOKEN_SECRET,
       { expiresIn: "2h" }
     );

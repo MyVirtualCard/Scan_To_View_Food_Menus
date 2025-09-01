@@ -328,8 +328,13 @@ let Login = () => {
         await checkAuth();
         toast.dismiss(toastId);
         toast.success(response.data.message);
+        console.log(response.data.data);
 
-        setTimeout(() => navigate("/admin/My-Shop"), 1000);
+        if (response?.data?.data?.role === "user") {
+          setTimeout(() => navigate("/admin/My-Shop"), 1000);
+        } else {
+          setTimeout(() => navigate("/super-admin/dashboard"), 1000);
+        }
       } catch (error) {
         toast.dismiss(toastId);
         toast.error(error.response?.data?.message || "Login Failed!");
@@ -552,7 +557,11 @@ let Login = () => {
               </Link> */}
               <p className="mt-4 text-sm text-gray-600">
                 Already verified?{" "}
-                <Link to="/login" onClick={()=>setEmailToggle(false)} className="text-blue-600 hover:underline">
+                <Link
+                  to="/login"
+                  onClick={() => setEmailToggle(false)}
+                  className="text-blue-600 hover:underline"
+                >
                   Sign In
                 </Link>
               </p>

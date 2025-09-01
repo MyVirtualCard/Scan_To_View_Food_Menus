@@ -172,7 +172,7 @@ const razorpay = new Razorpay({
 // 🔹 Create Razorpay Order
 export const createOrder = async (req, res) => {
   try {
-    const { planName, amount, duration, gst, basePrice } = req.body;
+    const { planName, amount, duration, gst, basePrice,username } = req.body;
 
     const options = {
       amount: amount * 100, // amount in paise
@@ -180,6 +180,7 @@ export const createOrder = async (req, res) => {
       receipt: `${planName}-${Date.now()}`,
       notes: {
         Plan: planName,
+        username:username,
         "Base Price": `₹${basePrice}`,
         "GST (18%)": `₹${gst}`,
         Total: `₹${amount}`,
@@ -202,6 +203,7 @@ export const verifyPayment = async (req, res) => {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
+      username,
       planName,
       basePrice,
       gst,
@@ -241,6 +243,7 @@ export const verifyPayment = async (req, res) => {
       duration,
       basePrice,
       gst,
+      username:req.user?.username,
       amount, // ✅ total (base + gst)
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
@@ -297,6 +300,7 @@ export const createOfflineSubscription = async (req, res) => {
       planName,
       duration,
       basePrice,
+      username,
       gst,
       amount, // ✅ total (base + gst)
       paymentId: referenceId || `offline_${Date.now()}`,

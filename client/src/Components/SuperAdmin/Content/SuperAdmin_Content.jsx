@@ -16,7 +16,9 @@ import { FaExternalLinkAlt } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
 import { Crown, Calendar } from "lucide-react";
 import logo from '../../../assets/logo/shop4ufav.png'
-const SuperAdmin_Content = ({ user, sideMenuclose, setsideMenuclose }) => {
+import { FaRegArrowAltCircleLeft } from "react-icons/fa";
+
+const SuperAdmin_Content = ({ user, sideMenuclose, setsideMenuclose,hideSidebar }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
   let { backendUrl, setUser, shop, plan } = useContext(AppContext);
@@ -71,14 +73,11 @@ const SuperAdmin_Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   return (
     <>
       <div className="content_container relative">
-        <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
+        <div className={`top_nav ${sideMenuclose ? "expand" : ""} ${hideSidebar ? 'fullwidth':''}`}>
           <div className="left_side flex gap-2 justify-start place-content-center my-auto">
-            <div
-              className="menu_icon"
-              onClick={() => setsideMenuclose(!sideMenuclose)}
-            >
-              {sideMenuclose ? <RiMenu2Line /> : <RiMenu2Line />}
-            </div>
+    {hideSidebar && <Link to={'/super-admin/users'} className="back text-2xl text-violet-600 cursor-pointer">
+      <FaRegArrowAltCircleLeft/>
+      </Link>}
             <h3>
               <Link to={"/"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}

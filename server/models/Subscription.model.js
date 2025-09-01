@@ -7,6 +7,13 @@ const subscriptionSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    username: {
+      type: String,
+      required: [true, "Please add a username"],
+      unique: [true, "Username already exists!"],
+      lowercase: true, // store in lowercase to avoid duplicates
+      trim: true,
+    },
 
     planName: { type: String, required: true }, // Welcome, Starter, Business, Premium
 
@@ -17,11 +24,11 @@ const subscriptionSchema = new mongoose.Schema(
     },
 
     basePrice: { type: Number, required: true }, // ✅ store base amount before GST
-    gst: { type: Number, required: true },       // ✅ GST (18%)
-    amount: { type: Number, required: true },    // ✅ final amount = base + GST
+    gst: { type: Number, required: true }, // ✅ GST (18%)
+    amount: { type: Number, required: true }, // ✅ final amount = base + GST
 
     // Payment Info
-    orderId: { type: String },   // Razorpay / PhonePe order id
+    orderId: { type: String }, // Razorpay / PhonePe order id
     paymentId: { type: String }, // Razorpay paymentId / PhonePe txnId / offline ref
 
     paymentMethod: {
@@ -40,7 +47,7 @@ const subscriptionSchema = new mongoose.Schema(
     endDate: { type: Date, required: true },
 
     // Invoice & Receipts
-    invoiceNumber: { type: String },   // ✅ helpful for download & tracking
+    invoiceNumber: { type: String }, // ✅ helpful for download & tracking
     receiptUrl: { type: String },
 
     // Notifications

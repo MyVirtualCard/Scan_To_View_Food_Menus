@@ -142,7 +142,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               <h5>
                 {user?.firstname.charAt(0).toUpperCase() +
                   user?.firstname.slice(1, 30).toLowerCase()}{" "}
-                {user?.lastname.toUpperCase()}
+                
               </h5>
               <small>{user?.email.toLowerCase()}</small>
             </div>
