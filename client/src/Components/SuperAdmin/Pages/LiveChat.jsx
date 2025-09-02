@@ -42,6 +42,7 @@ const LiveChat = () => {
     const formData = new FormData();
     formData.append("userId", selectedUser._id);
     formData.append("sender", "admin");
+        formData.append("username", selectedUser.username);
     if (newMessage) formData.append("message", newMessage);
     if (image) formData.append("image", image);
 
