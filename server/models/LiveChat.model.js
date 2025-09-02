@@ -10,7 +10,7 @@ const ChatSchema = new mongoose.Schema(
     },
     username: { 
       type: String, 
-      required: true, 
+      required: false, 
       trim: true 
     }, // ✅ Added username
     sender: { 
