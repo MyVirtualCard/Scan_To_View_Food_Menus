@@ -53,6 +53,8 @@ import SDashboard from "./Components/SuperAdmin/Pages/SDashboard.jsx";
 import UsersPage from "./Components/SuperAdmin/Pages/UsersPage.jsx";
 import ManageUser from "./Components/SuperAdmin/Pages/ManageUser.jsx";
 import UserCheckoutPage from "./Components/SuperAdmin/ManageUser_Pages/UserCheckOutPage.jsx";
+import LiveChat from "./Components/SuperAdmin/Pages/LiveChat.jsx";
+
 const App = () => {
   useNetworkToast();
   let navigate = useNavigate();
@@ -538,6 +540,14 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+                   <Route
+            path="live-chat"
+            element={
+              <ProtectedRoute>
+                <LiveChat />
               </ProtectedRoute>
             }
           />

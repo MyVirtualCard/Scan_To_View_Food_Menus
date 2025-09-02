@@ -22,3 +22,14 @@ const bannerStorage = new CloudinaryStorage({
 });
 
 export const bannerUpload = multer({ bannerStorage });
+
+
+const chatStorage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: "image", // You can change this
+    allowed_formats: ["jpg", "png", "jpeg", "webp"],
+  },
+});
+
+export const chatUpload = multer({ chatStorage });
