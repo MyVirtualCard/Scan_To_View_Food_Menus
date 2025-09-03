@@ -15,7 +15,10 @@ const Coupons = () => {
   const [openCoupon, setOpenCoupon] = useState(false);
   const [editCoupon, setEditCoupon] = useState(null);
 
-  const [deleteModal, setDeleteModal] = useState({ open: false, couponId: null });
+  const [deleteModal, setDeleteModal] = useState({
+    open: false,
+    couponId: null,
+  });
 
   const fetchCoupons = async () => {
     try {
@@ -95,12 +98,12 @@ const Coupons = () => {
           <table className="w-full text-left">
             <thead className="bg-gray-700 text-sm font-medium text-white">
               <tr>
-                <th className="py-3 px-4">Code</th>
-                <th className="py-3 px-4">Discount</th>
-                <th className="py-3 px-4">Expiry</th>
-                <th className="py-3 px-4">Usage Limit</th>
-                <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Actions</th>
+                <th className="py-3 px-4 text-center">Code</th>
+                <th className="py-3 px-4 text-center">Discount</th>
+                <th className="py-3 px-4 text-center">Expiry</th>
+                <th className="py-3 px-4 text-center">Usage Limit</th>
+                <th className="py-3 px-4 text-center">Type</th>
+                <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="text-sm text-gray-700">
@@ -119,20 +122,24 @@ const Coupons = () => {
                   key={coupon._id}
                   className="hover:bg-gray-100 transition-colors"
                 >
-                  <td className="py-3 px-4 font-semibold">{coupon.code}</td>
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-4 font-semibold text-center">{coupon.code}</td>
+                  <td className="py-3 px-4 text-center">
                     {coupon.discountType === "percent"
                       ? `${coupon.discountValue}%`
                       : `₹${coupon.discountValue}`}
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-4 text-center">
                     {new Date(coupon.expiryDate).toLocaleDateString()}
                   </td>
-                  <td className="py-3 px-4">{coupon.usageLimit || "-"}</td>
-                  <td className="py-3 px-4">
-                    {coupon.isPublic ? "Public" : "Specific"}
+                  <td className="py-3 px-4 text-center">{coupon.usageLimit || "-"}</td>
+                  <td className="py-3 px-4 text-center">
+                    {coupon.isPublic ? (
+                      <span className="py-1 px-4 bg-green-700 text-white rounded-sm">Public</span>
+                    ) : (
+                      <span className="py-1 px-4 bg-violet-700 text-white rounded-sm">Specific</span>
+                    )}
                   </td>
-                  <td className="py-3 px-4 flex gap-3">
+                  <td className="py-3 px-4 flex gap-3 text-center justify-center">
                     <button
                       onClick={() => {
                         setEditCoupon(coupon);
@@ -172,7 +179,8 @@ const Coupons = () => {
           <div className="bg-white p-6 rounded-lg shadow-lg w-96 border border-gray-400">
             <h3 className="text-lg font-semibold mb-3">Confirm Delete</h3>
             <p className="text-sm text-gray-600 mb-5">
-              Are you sure you want to delete this coupon? This action cannot be undone.
+              Are you sure you want to delete this coupon? This action cannot be
+              undone.
             </p>
             <div className="flex justify-end gap-3">
               <button
