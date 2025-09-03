@@ -121,7 +121,7 @@ const Coupons = () => {
                 >
                   <td className="py-3 px-4 font-semibold">{coupon.code}</td>
                   <td className="py-3 px-4">
-                    {coupon.discountType === "percentage"
+                    {coupon.discountType === "percent"
                       ? `${coupon.discountValue}%`
                       : `₹${coupon.discountValue}`}
                   </td>

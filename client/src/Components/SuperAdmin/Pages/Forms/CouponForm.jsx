@@ -1,8 +1,11 @@
 // CouponForm.js
+
 import { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 import { AppContext } from "../../../../../Context/Global_Context";
 import {
   Percent,
@@ -22,17 +25,17 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
     code: "",
     discountType: "percent",
     discountValue: "",
-    expiryDate: "",
+    expiryDate: null,
     usageLimit: "",
     isPublic: true,
     assignedTo: [],
   });
 
   const [users, setUsers] = useState([]);
-  const [allUsers, setAllUsers] = useState([]); // keep original list for search reset
+  const [allUsers, setAllUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
-  // Fetch all users (for specific coupon assignment)
+  // Fetch all users for specific coupons
   const fetchUsers = async () => {
     try {
       setLoadingUsers(true);
@@ -49,25 +52,33 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
   };
 
   useEffect(() => {
-    if (editCoupon) setForm(editCoupon);
+    if (editCoupon) {
+      setForm({
+        ...editCoupon,
+        expiryDate: editCoupon.expiryDate ? new Date(editCoupon.expiryDate) : null,
+      });
+    }
   }, [editCoupon]);
 
   useEffect(() => {
-    if (!form.isPublic) {
-      fetchUsers();
-    }
+    if (!form.isPublic) fetchUsers();
   }, [form.isPublic]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = {
+        ...form,
+        expiryDate: form.expiryDate ? form.expiryDate.toISOString() : null,
+      };
+
       if (editCoupon) {
-        await axios.put(`${backendUrl}/api/coupons/${editCoupon._id}`, form, {
+        await axios.put(`${backendUrl}/api/coupons/${editCoupon._id}`, payload, {
           withCredentials: true,
         });
         toast.success("Coupon updated 🎉");
       } else {
-        await axios.post(`${backendUrl}/api/coupons/create`, form, {
+        await axios.post(`${backendUrl}/api/coupons/create`, payload, {
           withCredentials: true,
         });
         toast.success("Coupon created 🎉");
@@ -75,7 +86,7 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
       fetchCoupons();
       onClose();
     } catch (err) {
-      toast.error("Error saving coupon ❌");
+      toast.error(err?.response?.data?.message || "Error saving coupon ❌");
     }
   };
 
@@ -87,14 +98,14 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 flex items-center justify-center z-50 bg-black/30"
+        className="fixed inset-0 flex items-center justify-center z-50 bg-black/40 backdrop-blur-sm"
       >
         <motion.div
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 50, opacity: 0 }}
           transition={{ type: "spring", stiffness: 120 }}
-          className="bg-white p-6 rounded-2xl shadow-2xl w-[400px] relative border border-gray-300"
+          className="bg-white p-6 rounded-2xl shadow-2xl w-[420px] relative border border-gray-200"
         >
           {/* Close Button */}
           <button
@@ -104,31 +115,31 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
             <X size={20} />
           </button>
 
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-            <TicketPercent className="text-violet-600" />
-            {editCoupon ? "Edit Coupon" : "Add Coupon"}
+          <h2 className="text-xl font-bold mb-5 flex items-center gap-2 text-violet-700">
+            <TicketPercent />
+            {editCoupon ? "Edit Coupon" : "Create Coupon"}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Coupon Code */}
-            <div className="flex items-center border rounded-lg px-3">
+            <div className="flex items-center border rounded-lg px-3 bg-gray-50 focus-within:ring-2 focus-within:ring-violet-500">
               <Hash className="text-gray-500 mr-2" size={18} />
               <input
                 type="text"
                 placeholder="Coupon Code"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                className="w-full py-2 focus:outline-none"
+                className="w-full py-2 bg-transparent focus:outline-none"
                 required
               />
             </div>
 
             {/* Discount Type */}
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setForm({ ...form, discountType: "percent" })}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border transition ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-lg border transition ${
                   form.discountType === "percent"
                     ? "bg-violet-600 text-white"
                     : "bg-gray-100 text-gray-700"
@@ -140,7 +151,7 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
               <button
                 type="button"
                 onClick={() => setForm({ ...form, discountType: "flat" })}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border transition ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-lg border transition ${
                   form.discountType === "flat"
                     ? "bg-violet-600 text-white"
                     : "bg-gray-100 text-gray-700"
@@ -152,77 +163,76 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
             </div>
 
             {/* Discount Value */}
-            <div className="flex items-center border rounded-lg px-3">
+            <div className="flex items-center border rounded-lg px-3 bg-gray-50 focus-within:ring-2 focus-within:ring-violet-500">
               <TicketPercent className="text-gray-500 mr-2" size={18} />
               <input
                 type="number"
                 placeholder="Discount Value"
                 value={form.discountValue}
                 onChange={(e) => setForm({ ...form, discountValue: e.target.value })}
-                className="w-full py-2 focus:outline-none"
+                className="w-full py-2 bg-transparent focus:outline-none"
                 required
               />
             </div>
 
-            {/* Expiry Date */}
-            <div className="flex items-center border rounded-lg px-3">
+            {/* Expiry Date (modern date picker) */}
+            <div className="flex items-center border rounded-lg px-3 bg-gray-50 focus-within:ring-2 focus-within:ring-violet-500">
               <Calendar className="text-gray-500 mr-2" size={18} />
-              <input
-                type="date"
-                value={form.expiryDate}
-                onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                className="w-full py-2 focus:outline-none"
+              <DatePicker
+                selected={form.expiryDate}
+                onChange={(date) => setForm({ ...form, expiryDate: date })}
+                minDate={new Date()}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="Select expiry date"
+                className="w-full py-2 bg-transparent focus:outline-none"
                 required
               />
             </div>
 
             {/* Usage Limit */}
-            <div className="flex items-center border rounded-lg px-3">
+            <div className="flex items-center border rounded-lg px-3 bg-gray-50 focus-within:ring-2 focus-within:ring-violet-500">
               <Users className="text-gray-500 mr-2" size={18} />
               <input
                 type="number"
                 placeholder="Usage Limit (optional)"
                 value={form.usageLimit}
                 onChange={(e) => setForm({ ...form, usageLimit: e.target.value })}
-                className="w-full py-2 focus:outline-none"
+                className="w-full py-2 bg-transparent focus:outline-none"
               />
             </div>
 
-            {/* Public / Specific Coupon */}
-            <div className="flex gap-3 items-center">
-              <label className="flex items-center gap-2">
+            {/* Public / Specific */}
+            <div className="flex gap-4 items-center justify-center bg-gray-50 p-2 rounded-lg">
+              <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="radio"
                   checked={form.isPublic}
-                  onChange={() =>
-                    setForm({ ...form, isPublic: true, assignedTo: [] })
-                  }
+                  onChange={() => setForm({ ...form, isPublic: true, assignedTo: [] })}
                 />
                 Public
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="radio"
                   checked={!form.isPublic}
                   onChange={() => setForm({ ...form, isPublic: false })}
                 />
-                Specific User
+                Specific Users
               </label>
             </div>
 
-            {/* Assigned Users (only if not public) */}
+            {/* Assigned Users */}
             {!form.isPublic && (
-              <div>
-                <label className="block text-sm font-medium mb-1 flex items-center gap-2">
+              <div className="border rounded-lg p-3 bg-gray-50">
+                <label className="block text-sm font-medium mb-2 flex items-center gap-2">
                   <UserCheck size={16} className="text-violet-600" />
-                  Assign To User
+                  Assign to Users
                 </label>
 
                 {loadingUsers ? (
                   <p className="text-gray-500 text-sm">Loading users...</p>
                 ) : (
-                  <div className="relative">
-                    {/* Search Box */}
+                  <>
                     <input
                       type="text"
                       placeholder="Search users..."
@@ -238,9 +248,7 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
                       }}
                       className="w-full border rounded-lg px-3 py-2 mb-2 focus:ring-2 focus:ring-violet-500"
                     />
-
-                    {/* User List */}
-                    <div className="max-h-40 overflow-y-auto border rounded-lg p-2 bg-gray-50">
+                    <div className="max-h-40 overflow-y-auto border rounded-lg p-2 bg-white">
                       {users.length > 0 ? (
                         users.map((u) => (
                           <div
@@ -268,9 +276,7 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
                             />
                             <span className="text-sm">
                               {u.firstname || "Unnamed"}{" "}
-                              <span className="text-gray-500">
-                                ({u.email})
-                              </span>
+                              <span className="text-gray-500">({u.email})</span>
                             </span>
                           </div>
                         ))
@@ -278,37 +284,7 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
                         <p className="text-gray-400 text-sm">No users found</p>
                       )}
                     </div>
-
-                    {/* Selected Users Chips */}
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {form.assignedTo.map((id) => {
-                        const user = allUsers.find((u) => u._id === id);
-                        return (
-                          <motion.div
-                            key={id}
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="flex items-center bg-violet-100 text-violet-700 px-2 py-1 rounded-lg text-sm"
-                          >
-                            {user?.name || user?.email}
-                            <button
-                              onClick={() =>
-                                setForm({
-                                  ...form,
-                                  assignedTo: form.assignedTo.filter(
-                                    (uid) => uid !== id
-                                  ),
-                                })
-                              }
-                              className="ml-2 text-violet-600 hover:text-red-500"
-                            >
-                              ✕
-                            </button>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  </>
                 )}
               </div>
             )}
@@ -328,7 +304,7 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
                 type="submit"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-4 py-2 bg-violet-600 text-white rounded-lg shadow-md"
+                className="px-5 py-2 bg-violet-600 text-white rounded-lg shadow-md"
               >
                 {editCoupon ? "Update" : "Create"}
               </motion.button>
@@ -338,4 +314,4 @@ export default function CouponForm({ isOpen, onClose, fetchCoupons, editCoupon }
       </motion.div>
     </AnimatePresence>
   );
-}
+};
