@@ -85,13 +85,21 @@ export default function LandingPage() {
     deliveryAnime,
     deliveredAnime,
   ];
+  const mobileanimations = [ShoopingAnime, deliveryAnime];
   const [index, setIndex] = useState(0);
-
+  const [mobileindex, setMobileIndex] = useState(0);
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % animations.length);
     }, 5000); // ⏳ 5 seconds per animation
+
     return () => clearInterval(interval);
+  }, []);
+  useEffect(() => {
+    const mbileinterval = setInterval(() => {
+      setMobileIndex((prev) => (prev + 1) % mobileanimations.length);
+    }, 10000); // ⏳ 5 seconds per animation
+    return () => clearInterval(mbileinterval);
   }, []);
   // ✅ Section refs
   const homeRef = useRef(null);
@@ -358,6 +366,22 @@ export default function LandingPage() {
               Sell your products online in a single click. Accept payments,
               manage products and receive direct WhatsApp orders.
             </p>
+            {window.innerWidth < 756 && (
+              <>
+                <Lottie
+                  animationData={mobileanimations[mobileindex]}
+                  background="transparent"
+                  speed="1"
+                  style={
+                    window.innerWidth > 776
+                      ? { width: "100%" }
+                      : { width: "90%", height: "350px" }
+                  }
+                  loop
+                  autoplay
+                ></Lottie>
+              </>
+            )}
             <div className="mt-6 flex items-center gap-3 justify-center md:justify-start">
               {!user ? (
                 <Link
@@ -408,35 +432,33 @@ export default function LandingPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.8 }}
-            className="relative flex justify-center place-items-center"
+            className="relative flex justify-center place-items-center m-auto"
           >
             {/* Background Card */}
             <div className="aspect-square w-full  rounded-3xl bg-gradient-to-br from-purple-100 to-blue-100 shadow-2xl relative overflow-hidden">
-              <Lottie
-                animationData={animations[index]}
-                background="transparent"
-                speed="1"
-                style={
-                  window.innerWidth > 776 ? { width: "100%" } : { width: "50%" }
-                }
-                loop
-                autoplay
-              ></Lottie>
-              {/* <motion.img
-              src={session1_right}
-              alt="dashboard"
-              className="absolute top-30 inset-0  object-cover "
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-            /> */}
+              {window.innerWidth > 756 ? (
+                <Lottie
+                  animationData={animations[index]}
+                  background="transparent"
+                  speed="1"
+                  style={
+                    window.innerWidth > 776
+                      ? { width: "100%" }
+                      : { width: "auto" }
+                  }
+                  loop
+                  autoplay
+                ></Lottie>
+              ) : (
+                ""
+              )}
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Why Choose Us */}
-      <section id="features" className="py-16 md:py-24" ref={featuresRef}>
+      <section id="features" className="py-8 md:py-24" ref={featuresRef}>
         <div className="max-w-7xl mx-auto px-4">
           <Reveal>
             <p className="text-sm font-semibold text-emerald-400">
@@ -486,7 +508,7 @@ export default function LandingPage() {
       </section>
 
       {/* Tools That Work Smarter */}
-      <section className="py-12 md:py-20 bg-gray-50">
+      <section className="py-8 md:py-20 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4 grid lg:grid-cols-3 gap-10 items-center">
           <Reveal>
             <div className="lg:col-span-1 flex justify-center">
@@ -499,7 +521,7 @@ export default function LandingPage() {
                     style={
                       window.innerWidth > 776
                         ? { width: "100%" }
-                        : { width: "50%" }
+                        : { width: "100%" }
                     }
                     loop
                     autoplay
@@ -554,7 +576,7 @@ export default function LandingPage() {
       </section>
 
       {/* 3 Steps */}
-      <section className="py-16">
+      <section className="py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <Reveal>
             <p className="text-xs uppercase tracking-wider text-emerald-400">
@@ -599,7 +621,7 @@ export default function LandingPage() {
       </section>
 
       {/* ✅ Templates Slider */}
-      <section ref={templatesRef} className="py-16 bg-gray-50">
+      <section ref={templatesRef} className="py-8 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
           <Reveal>
             <h2 className="text-2xl md:text-4xl font-bold text-center">
@@ -607,11 +629,11 @@ export default function LandingPage() {
             </h2>
           </Reveal>
 
-          <div className="mt-10">
+          <div className="mt-10 mx-auto">
             <Swiper
               modules={[Autoplay, Navigation, Pagination]}
               spaceBetween={24}
-              slidesPerView={1}
+              slidesPerView={window.innerWidth > 756 ? 5 : 2}
               navigation
               pagination={{ clickable: true }}
               autoplay={{ delay: 2500, disableOnInteraction: false }}
@@ -634,12 +656,12 @@ export default function LandingPage() {
                 <SwiperSlide key={idx}>
                   <motion.div
                     whileHover={{ scale: 1.02 }}
-                    className="p-3 bg-white rounded-2xl shadow-sm ring-1 ring-gray-100"
+                    className="p-3 bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 flex justify-center"
                   >
                     <img
                       src={img}
                       alt={`Template ${idx + 1}`}
-                      className="rounded-xl w-full h-auto object-cover"
+                      className="rounded-xl w-full max-w-[150px] h-auto object-cover"
                     />
                   </motion.div>
                 </SwiperSlide>
@@ -650,7 +672,7 @@ export default function LandingPage() {
       </section>
 
       {/* Built for all types */}
-      <section className="py-16">
+      <section className="py-8">
         <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-10 items-center">
           <Reveal>
             <div className="p-6 rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
@@ -710,7 +732,7 @@ export default function LandingPage() {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-20 bg-gray-50" ref={pricingRef}>
+      <section id="pricing" className="py-8 bg-gray-50" ref={pricingRef}>
         <div className="max-w-7xl mx-auto px-4 text-center">
           <Reveal>
             <h2 className="text-2xl md:text-4xl font-bold">
