@@ -190,7 +190,7 @@ import SubscriptionRoute from "./routes/Subscription.routes.js";
 import SuperAdminSpecificUserDetailsRoute from "./routes/SuperAdmin.route.js";
 import SupportRoute from "./routes/Support.route.js";
 import LiveChatRoute from "./routes/LiveChat.route.js";
-
+import CouponRoute from "./routes/Coupon.route.js";
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -281,6 +281,7 @@ app.use("/api/subscription", SubscriptionRoute);
 app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
 app.use("/api/support", SupportRoute);
 app.use("/api/chat", LiveChatRoute);
+app.use("/api/coupons", CouponRoute);
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });

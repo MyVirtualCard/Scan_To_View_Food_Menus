@@ -592,33 +592,38 @@ const Items = () => {
   const [loading, setLoading] = useState(false); // ✅ Skeleton loading state
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
-  const fetchItems = async () => {
-    try {
-      setLoading(true);
+const fetchItems = async () => {
+  try {
+    setLoading(true);
 
-      const res = await axios.get(
-        `${backendUrl}/api/item/${shop[0]?.shopUsername}`,
-        {
-          withCredentials: true, // ✅ if using JWT/cookies
-        }
-      );
-      if (res.data.success) {
-        setItems(res.data.data);
-        setUsage(res.data.usage);
-        setLimit(res.data.limit);
-      } else {
-        toast.error(res.data.message || "Something went wrong.");
+    const res = await axios.get(
+      `${backendUrl}/api/item/${shop[0]?.shopUsername}`,
+      {
+        withCredentials: true, // ✅ if using JWT/cookies
       }
-    } catch (err) {
-      console.error("❌ Fetch Shop Items Error:", err.message);
-      toast.error("Failed to fetch shop items.");
-    } finally {
-      setLoading(false);
+    );
+
+    if (res.data.success) {
+      setItems(res.data.data);
+      setUsage(res.data.usage);
+      setLimit(res.data.limit);
+    } else {
+      toast.error(res.data.message || "Something went wrong.");
     }
-  };
+  } catch (err) {
+    toast.error(
+      `${
+        err.response?.data?.message || err.message || "Unknown error"
+      }`
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
   useEffect(() => {
     fetchItems();
-  }, [shop[0].shopUsername]);
+  }, [shop[0]?.shopUsername]);
   // 🔹 Fetch items by category
   const fetchItemsByCategory = async (cat) => {
     if (!cat) return;

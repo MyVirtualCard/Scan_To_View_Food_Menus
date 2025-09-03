@@ -54,6 +54,8 @@ import UsersPage from "./Components/SuperAdmin/Pages/UsersPage.jsx";
 import ManageUser from "./Components/SuperAdmin/Pages/ManageUser.jsx";
 import UserCheckoutPage from "./Components/SuperAdmin/ManageUser_Pages/UserCheckOutPage.jsx";
 import LiveChat from "./Components/SuperAdmin/Pages/LiveChat.jsx";
+import Subscriptions from "./Components/SuperAdmin/Pages/Subscriptions.jsx";
+import Coupons from "./Components/SuperAdmin/Pages/Coupons.jsx";
 
 const App = () => {
   useNetworkToast();
@@ -540,6 +542,22 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+             <Route
+            path="subscriptions"
+            element={
+              <ProtectedRoute>
+                <Subscriptions />
+              </ProtectedRoute>
+            }
+          />
+                <Route
+            path="coupons"
+            element={
+              <ProtectedRoute>
+                <Coupons />
               </ProtectedRoute>
             }
           />

@@ -50,6 +50,16 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       label:  "All Users",
       icon: Users,
     },
+        {
+      to: "/super-admin/subscriptions" ,
+      label:  "Subscriptions",
+      icon: Package,
+    },
+            {
+      to: "/super-admin/coupons" ,
+      label:  "Coupons",
+      icon: Crown,
+    },
       {
     to: "/super-admin/live-chat",
     label: "Live Chat & Queries",

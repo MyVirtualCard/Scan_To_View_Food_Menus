@@ -1,8 +1,16 @@
-
 import express from "express";
-import { createOrder, verifyPayment, createOfflineSubscription, checkSubscription, getReceipts } from "../controllers/Subscription.controller.js";
+import {
+  createOrder,
+  verifyPayment,
+  createOfflineSubscription,
+  checkSubscription,
+  getReceipts,
+  GetAllSubscribedUsers,
+  applyCoupon,
+} from "../controllers/Subscription.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 import { generateInvoice } from "../utils/invoiceHelper.js";
+import { applyCouponLogic } from "../utils/applyCoupon.js";
 const router = express.Router();
 
 router.post("/create-order", ValidateToken, createOrder);
@@ -39,4 +47,9 @@ router.get("/preview-invoice", async (req, res) => {
     res.status(500).send("Error generating invoice preview");
   }
 });
+
+// 🔹 Coupon apply route (client-side check before payment)
+router.post("/apply-coupon", ValidateToken, applyCoupon); // 👈 added
+
+router.get("/alluser", GetAllSubscribedUsers);
 export default router;

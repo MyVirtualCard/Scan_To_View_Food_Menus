@@ -42,6 +42,8 @@ const subscriptionSchema = new mongoose.Schema(
       enum: ["active", "expired", "pending", "failed"],
       default: "pending",
     },
+    couponCode: { type: String, default: null },
+    discount: { type: Number, default: 0 },
 
     startDate: { type: Date, default: Date.now },
     endDate: { type: Date, required: true },

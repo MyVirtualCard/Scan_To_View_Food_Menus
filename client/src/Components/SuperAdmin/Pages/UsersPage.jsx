@@ -419,32 +419,43 @@ export default function UsersPage() {
                   </span>
                 </td>
                 <td className="py-3 px-4">
-                  {user.subscription?.status === "active" ? (
-                    <div className="">
-                      <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-600">
-                        Active
-                      </span>
-                  <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-blue-600 ml-2">
-                        {user.subscription?.paymentMethod}
-                      </span>
-                      <div className="mt-1 text-sm font-medium text-gray-700">
-                        {user.subscription?.planName}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {new Date(
-                          user.subscription.startDate
-                        ).toLocaleDateString()}{" "}
-                        →{" "}
-                        {new Date(
-                          user.subscription.endDate
-                        ).toLocaleDateString()}
-                      </div>
-                    </div>
-                  ) : (
-                    <span className="inline-block px-4 py-2 text-xs font-semibold rounded-md bg-red-400 text-white">
-                      No Subscription
-                    </span>
+                  {user?.role === "user" && (
+                    <>
+                      {user.subscription?.status === "active" ? (
+                        <div className="">
+                          <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-600">
+                            Active
+                          </span>
+                          <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-blue-600 ml-2">
+                            {user.subscription?.paymentMethod}
+                          </span>
+                          <div className="mt-1 text-sm font-medium text-gray-700">
+                            {user.subscription?.planName}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {new Date(
+                              user.subscription.startDate
+                            ).toLocaleDateString()}{" "}
+                            →{" "}
+                            {new Date(
+                              user.subscription.endDate
+                            ).toLocaleDateString()}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="inline-block px-4 py-2 text-xs font-semibold rounded-md bg-red-400 text-white">
+                          No Subscription
+                        </span>
+                      )}
+
+                   
+                    </>
                   )}
+                     {user?.role == "super-admin" && (
+                        <span className="inline-block px-4 py-2 text-xs font-semibold rounded-md bg-green-700 text-white">
+                          Super Admin
+                        </span>
+                      )}
                 </td>
                 <td className="p-3 flex justify-end gap-3">
                   {user?.role === "user" && (
