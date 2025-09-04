@@ -9,6 +9,8 @@ import "./AddItemForm.scss";
 import { IoMdClose } from "react-icons/io";
 import { AppContext } from "../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
+import { ItemGenerate, UpdateItemGenerate } from "./GenerateDescription";
+import  {AutoImage, UpdateAutoImage } from "./AutoImage";
 const AddItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -21,9 +23,9 @@ const AddItemForm = ({
   SingleItemId,
   setSingleItemId,
   fetchItemsByCategory,
-  fetchItems
+  fetchItems,
 }) => {
-  let { backendUrl, setReload, setItems ,shop} = useContext(AppContext);
+  let { backendUrl, setReload, setItems, shop } = useContext(AppContext);
   let [data, setData] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState("");
@@ -33,7 +35,8 @@ const AddItemForm = ({
     try {
       await axios
         .get(
-          `${backendUrl}/api/item/singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,{withCredentials:true}
+          `${backendUrl}/api/item/singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,
+          { withCredentials: true }
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
@@ -74,9 +77,9 @@ const AddItemForm = ({
         url: "",
         public_id: "",
       },
-      qty: '',
+      qty: "",
       unit: "kg",
-      packOf:1,
+      packOf: 1,
     },
     validationSchema: Yup.object({
       itemName: Yup.string().required("ItemName is required!"),
@@ -101,7 +104,7 @@ const AddItemForm = ({
         toast.dismiss(toastId);
         toast.success(res.data.message);
         resetForm();
-        fetchItems()
+        fetchItems();
         fetchItemsByCategory();
         setReload((prev) => !prev); // toggle to re-fetch
 
@@ -211,9 +214,9 @@ const AddItemForm = ({
       description: data?.description || "",
       price: data?.price || "",
       offerPrice: data?.offerPrice || "",
-        qty:data?.qty || '',
-      unit:data?.unit || '',
-      packOf:data?.packOf || '',
+      qty: data?.qty || "",
+      unit: data?.unit || "",
+      packOf: data?.packOf || "",
       showItem: data?.showItem || false,
       outOfStock: data?.outOfStock || false,
       ImageType: data?.ImageType || "",
@@ -231,7 +234,7 @@ const AddItemForm = ({
       description: Yup.string().required("Description is required"),
       price: Yup.number().required("Price is required").positive(),
       offerPrice: Yup.number().nullable(),
-       qty: Yup.string().required("Quantity is required!"),
+      qty: Yup.string().required("Quantity is required!"),
       // image: Yup.object({
       //   url: Yup.string().url().required("Image is required"),
       //   public_id: Yup.string().required("Image public_id is required"),
@@ -258,7 +261,7 @@ const AddItemForm = ({
           }
         );
         toast.dismiss(toastId);
-        fetchItems()
+        fetchItems();
         toast.success(res.data.message || "Item updated successfully!");
         setSelectedCategory(res.data?.data);
         resetForm();
@@ -277,7 +280,7 @@ const AddItemForm = ({
     },
   });
   const units = ["Kg", "g", "ml", "Ltr", "Piece", "Pack"];
-    const number = [1,2,3,4,5,6,7,8,9,10];
+  const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   return (
     <>
       {ItemFormToggle && (
@@ -315,14 +318,29 @@ const AddItemForm = ({
               >
                 Description*
               </label>
-              <textarea
+              {/* <textarea
                 name="description"
                 placeholder="Write your description!"
                 value={formik.values.description}
                 onChange={formik.handleChange}
                 className="w-full border rounded p-2.5 border-gray-400 outline-0"
                 rows={5}
-              />
+              /> */}
+              <div className="relative w-full">
+                <textarea
+                  name="description"
+                  placeholder="Write your description!"
+                  value={formik.values.description}
+                  onChange={formik.handleChange}
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  rows={5}
+                ></textarea>
+
+                {/* Absolute Generate button inside textarea */}
+                <div className="absolute top-2 right-4">
+                  <ItemGenerate backendUrl={backendUrl} formik={formik} />
+                </div>
+              </div>
               {formik.touched.description && formik.errors.description && (
                 <p className="text-red-500 text-sm mt-1 error">
                   {formik.errors.description}
@@ -358,63 +376,68 @@ const AddItemForm = ({
                 />
               </div>
 
-{shop[0]?.type == "Pure Veg Hotels" ||
+              {shop[0]?.type == "Pure Veg Hotels" ||
               shop[0].type == "Non-Veg Specials" ||
-              shop[0].type == "Both" ? '': 
-              <>
-                {/* Qty */}
-              <div className=" gap-1 flex-col form_group place-content-start place-items-start">
-                <label className="quantity-unit-row">
-                  Quantity & Units <sup>*</sup> ( <small>Eg : {formik.values.packOf} x {formik.values.qty === '' ? 0 :formik.values.qty } {formik.values.unit} </small> )
-                  <div className="quantity-unit-container flex gap-1 ">
-                           <div className="no_of_product">
-     <select
-                      name="packOf"
-                      value={formik.values.packOf}
-                      {...formik.getFieldProps("packOf")}
-                      className="border border-gray-400 rounded-md rounded-tl-md rounded-bl-md outline-none p-2 "
-                    >
-                      {number.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
-                    </div>
-                    <input
-                      type="number"
-                      name="qty"
-                      className="w-full border p-2 pl-14 relative"
-                      value={formik.values.qty}
-                      {...formik.getFieldProps("qty")}
-                      min="1"
-                    />
-             
-                    {formik.touched.qty && formik.errors.qty && (
-                      <div className="text-red-500 text-sm  uniterror ">
-                        {formik.errors.qty}
-                      </div>
-                    )}
-                    <select
-                      name="unit"
-                      value={formik.values.unit}
-                      {...formik.getFieldProps("unit")}
-                      className="border border-gray-400 rounded-md outline-none"
-                    >
-                      {units.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
-              </div>
-              </>
-              
-              }
-            
+              shop[0].type == "Both" ? (
+                ""
+              ) : (
+                <>
+                  {/* Qty */}
+                  <div className=" gap-1 flex-col form_group place-content-start place-items-start">
+                    <label className="quantity-unit-row">
+                      Quantity & Units <sup>*</sup> ({" "}
+                      <small>
+                        Eg : {formik.values.packOf} x{" "}
+                        {formik.values.qty === "" ? 0 : formik.values.qty}{" "}
+                        {formik.values.unit}{" "}
+                      </small>{" "}
+                      )
+                      <div className="quantity-unit-container flex gap-1 ">
+                        <div className="no_of_product">
+                          <select
+                            name="packOf"
+                            value={formik.values.packOf}
+                            {...formik.getFieldProps("packOf")}
+                            className="border border-gray-400 rounded-md rounded-tl-md rounded-bl-md outline-none p-2 "
+                          >
+                            {number.map((unit) => (
+                              <option key={unit} value={unit}>
+                                {unit}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <input
+                          type="number"
+                          name="qty"
+                          className="w-full border p-2 pl-14 relative"
+                          value={formik.values.qty}
+                          {...formik.getFieldProps("qty")}
+                          min="1"
+                        />
 
+                        {formik.touched.qty && formik.errors.qty && (
+                          <div className="text-red-500 text-sm  uniterror ">
+                            {formik.errors.qty}
+                          </div>
+                        )}
+                        <select
+                          name="unit"
+                          value={formik.values.unit}
+                          {...formik.getFieldProps("unit")}
+                          className="border border-gray-400 rounded-md outline-none"
+                        >
+                          {units.map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </label>
+                  </div>
+                </>
+              )}
             </div>
 
             <label htmlFor="image" className="text-gray-600">
@@ -499,7 +522,7 @@ const AddItemForm = ({
 
                   {/* <i className="bx bxs-edit-location"></i> */}
                 </label>
-                <div className="form_group url_link_input_group">
+                <div className="form_group url_link_input_group relative">
                   <label htmlFor="ImageAddress">Paste Image Address</label>
                   <input
                     type="text"
@@ -515,6 +538,9 @@ const AddItemForm = ({
                         : "input_success"
                     }
                   />
+                  <div className="absolute right-5 top-7">
+                    <AutoImage backendUrl={backendUrl} formik={formik} />
+                  </div>
 
                   <div className="error">{formik.errors.ImageAddress}</div>
                 </div>
@@ -656,13 +682,30 @@ const AddItemForm = ({
             {/* Description */}
             <div className="form_group desc">
               <label>Description*</label>
-              <textarea
+              {/* <textarea
                 name="description"
                 placeholder="Write your description!"
                 className="w-full border rounded p-2.5 border-gray-400 outline-0"
                 rows={5}
                 {...Updateformik.getFieldProps("description")}
-              />
+              /> */}
+              <div className="relative w-full">
+                <textarea
+                  name="description"
+                  placeholder="Write your description!"
+                  className="w-full border rounded p-2.5 border-gray-400 outline-0"
+                  rows={5}
+                  {...Updateformik.getFieldProps("description")}
+                ></textarea>
+
+                {/* Absolute Generate button inside textarea */}
+                <div className="absolute top-2 right-4">
+                  <UpdateItemGenerate
+                    backendUrl={backendUrl}
+                    Updateformik={Updateformik}
+                  />
+                </div>
+              </div>
               {Updateformik.touched.description &&
                 Updateformik.errors.description && (
                   <p className="text-red-500 text-sm mt-1 error">
@@ -698,61 +741,62 @@ const AddItemForm = ({
               </div>
               {shop[0]?.type == "Pure Veg Hotels" ||
               shop[0].type == "Non-Veg Specials" ||
-              shop[0].type == "Both" ? '': 
-              <>
-                {/* Qty */}
-              <div className=" gap-1 flex-col form_group place-content-start place-items-start">
-                <label className="quantity-unit-row">
-                  Quantity & Units <sup>*</sup>
-                  <div className="quantity-unit-container flex gap-3 ">
-                              <div className="no_of_product">
-     <select
-                      name="packOf"
-                      value={Updateformik.values.packOf}
-                      {...Updateformik.getFieldProps("packOf")}
-                      className="border border-gray-400 rounded-md rounded-tl-md rounded-bl-md outline-none p-2 "
-                    >
-                      {number.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
-                    </div>
-                    <input
-                      type="number"
-                      name="qty"
-                      className="w-full border p-2"
-                      value={Updateformik.values.qty}
-                      {...Updateformik.getFieldProps("qty")}
-                      min="1"
-                    />
-                    {Updateformik.touched.qty && Updateformik.errors.qty && (
-                      <div className="text-red-500 text-sm  uniterror ">
-                        {Updateformik.errors.qty}
+              shop[0].type == "Both" ? (
+                ""
+              ) : (
+                <>
+                  {/* Qty */}
+                  <div className=" gap-1 flex-col form_group place-content-start place-items-start">
+                    <label className="quantity-unit-row">
+                      Quantity & Units <sup>*</sup>
+                      <div className="quantity-unit-container flex gap-3 ">
+                        <div className="no_of_product">
+                          <select
+                            name="packOf"
+                            value={Updateformik.values.packOf}
+                            {...Updateformik.getFieldProps("packOf")}
+                            className="border border-gray-400 rounded-md rounded-tl-md rounded-bl-md outline-none p-2 "
+                          >
+                            {number.map((unit) => (
+                              <option key={unit} value={unit}>
+                                {unit}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <input
+                          type="number"
+                          name="qty"
+                          className="w-full border p-2"
+                          value={Updateformik.values.qty}
+                          {...Updateformik.getFieldProps("qty")}
+                          min="1"
+                        />
+                        {Updateformik.touched.qty &&
+                          Updateformik.errors.qty && (
+                            <div className="text-red-500 text-sm  uniterror ">
+                              {Updateformik.errors.qty}
+                            </div>
+                          )}
+                        <select
+                          name="unit"
+                          value={Updateformik.values.unit}
+                          {...Updateformik.getFieldProps("unit")}
+                          className="border border-gray-400 rounded-md outline-none"
+                        >
+                          {units.map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
+                        </select>
                       </div>
-                    )}
-                    <select
-                      name="unit"
-                      value={Updateformik.values.unit}
-                      {...Updateformik.getFieldProps("unit")}
-                      className="border border-gray-400 rounded-md outline-none"
-                    >
-                      {units.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
+                    </label>
                   </div>
-                </label>
-              </div>
-              </>
-              
-              }
+                </>
+              )}
             </div>
 
-  
             <label htmlFor="image" className="text-gray-600">
               Product Image
             </label>
@@ -834,7 +878,7 @@ const AddItemForm = ({
 
                   {/* <i className="bx bxs-edit-location"></i> */}
                 </label>
-                <div className="form_group url_link_input_group">
+                <div className="form_group url_link_input_group relative">
                   <label htmlFor="ImageAddress">Paste Image Address</label>
                   <input
                     type="text"
@@ -851,6 +895,9 @@ const AddItemForm = ({
                         : "input_success"
                     } text-gray-500`}
                   />
+                  <div className="absolute right-5 top-7">
+                    <UpdateAutoImage backendUrl={backendUrl} Updateformik={Updateformik} />
+                  </div>
 
                   <div className="error">
                     {Updateformik.errors.ImageAddress}
@@ -901,7 +948,7 @@ const AddItemForm = ({
             ) : (
               ""
             )}
-        {/* Show Item & Out of Stock */}
+            {/* Show Item & Out of Stock */}
             <div className="flex justify-between w-full">
               <div className="form_group">
                 <label className="flex gap-1.5">

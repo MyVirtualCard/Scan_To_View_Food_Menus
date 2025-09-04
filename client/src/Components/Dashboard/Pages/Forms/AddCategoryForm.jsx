@@ -10,6 +10,11 @@ const availableDaysList = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 import { IoMdClose } from "react-icons/io";
 import { AppContext } from "../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
+import {
+  CategoryGenerate,
+  UpdateCategoryGenerate,
+} from "./GenerateDescription";
+import { AutoImage, UpdateAutoImage } from "./AutoImage";
 const AddCategoryForm = ({
   onSuccess,
   setCategoryFormToggle,
@@ -31,34 +36,34 @@ const AddCategoryForm = ({
   const [bannerUploading, setBannerUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState("");
   let [data, setData] = useState();
-
   // Fetch Specific Category data
   let HandleFetchCategory = async () => {
     const toastId = toast.loading("Fetching...");
     try {
       await axios
         .get(
-          `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,{withCredentials:true}
+          `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,
+          { withCredentials: true }
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
-          // setSelectedItem(res?.data?.data);
           setData(res.data.data[0]);
-          // setUploadedUrl(res.data.data[0].image);
         })
         .catch((error) => {
-          toast.dismiss(toastId); // ✅ remove loading
-          // toast.error(error.message);
+          toast.dismiss(toastId);
+          console.error(error.message);
         });
     } catch (error) {
-      toast.dismiss(toastId); // ✅ remove loading
+      toast.dismiss(toastId);
       toast.error(error.message);
     }
   };
 
   useEffect(() => {
-    HandleFetchCategory();
-  }, []);
+    if (CategoryEditFormToggle) {
+      HandleFetchCategory();
+    }
+  }, [CategoryEditFormToggle]);
 
   //Submit Form
   const formik = useFormik({
@@ -559,15 +564,25 @@ const AddCategoryForm = ({
                 <div className="form_group">
                   <label>Category Description</label>
 
-                  <textarea
-                    name="description"
-                    id=""
-                    cols="30"
-                    rows="5"
-                    placeholder="Write something about this category!"
-                    className="w-full border p-2"
-                    {...formik.getFieldProps("description")}
-                  ></textarea>
+                  <div className="relative w-full">
+                    <textarea
+                      name="description"
+                      cols="30"
+                      rows="5"
+                      placeholder="Write something about this category!"
+                      className="w-full border p-2 pr-16" // ✅ extra right padding so text won't overlap button
+                      {...formik.getFieldProps("description")}
+                    ></textarea>
+
+                    {/* Absolute Generate button inside textarea */}
+                    <div className="absolute top-2 right-4">
+                      <CategoryGenerate
+                        backendUrl={backendUrl}
+                        formik={formik}
+                      />
+                    </div>
+                  </div>
+
                   {formik.touched.description && formik.errors.description && (
                     <div className="text-red-500 text-sm">
                       {formik.errors.description}
@@ -656,7 +671,7 @@ const AddCategoryForm = ({
 
                     {/* <i className="bx bxs-edit-location"></i> */}
                   </label>
-                  <div className="form_group url_link_input_group">
+                  <div className="form_group url_link_input_group relative">
                     <label htmlFor="BannerImageAddress">
                       Paste Image Address
                     </label>
@@ -767,7 +782,7 @@ const AddCategoryForm = ({
 
                     {/* <i className="bx bxs-edit-location"></i> */}
                   </label>
-                  <div className="form_group url_link_input_group">
+                  <div className="form_group url_link_input_group relative">
                     <label htmlFor="ImageAddress">Paste Image Address</label>
                     <input
                       type="text"
@@ -784,7 +799,9 @@ const AddCategoryForm = ({
                           : "input_success"
                       }
                     />
-
+                    <div className="absolute right-5 top-7">
+                      <AutoImage backendUrl={backendUrl} formik={formik} />
+                    </div>
                     <div className="error">{formik.errors.ImageAddress}</div>
                   </div>
                 </div>
@@ -1026,15 +1043,24 @@ const AddCategoryForm = ({
                 <div className="form_group">
                   <label>Category Description</label>
 
-                  <textarea
-                    name="description"
-                    id=""
-                    cols="30"
-                    rows="5"
-                    placeholder="Write something about this category!"
-                    className="w-full border p-2"
-                    {...Updateformik.getFieldProps("description")}
-                  ></textarea>
+                  <div className="relative w-full">
+                    <textarea
+                      name="description"
+                      cols="30"
+                      rows="5"
+                      placeholder="Write something about this category!"
+                      className="w-full border p-2 pr-16" // ✅ extra right padding so text won't overlap button
+                      {...Updateformik.getFieldProps("description")}
+                    ></textarea>
+
+                    {/* Absolute Generate button inside textarea */}
+                    <div className="absolute top-2 right-4">
+                      <UpdateCategoryGenerate
+                        backendUrl={backendUrl}
+                        Updateformik={Updateformik}
+                      />
+                    </div>
+                  </div>
                   {Updateformik.touched.description &&
                     Updateformik.errors.description && (
                       <div className="text-red-500 text-sm">
@@ -1235,7 +1261,7 @@ const AddCategoryForm = ({
 
                     {/* <i className="bx bxs-edit-location"></i> */}
                   </label>
-                  <div className="form_group url_link_input_group">
+                  <div className="form_group url_link_input_group relative">
                     <label htmlFor="ImageAddress">Paste Image Address</label>
                     <input
                       type="text"
@@ -1252,6 +1278,12 @@ const AddCategoryForm = ({
                           : "input_success"
                       }
                     />
+                    <div className="absolute right-5 top-7">
+                      <UpdateAutoImage
+                        backendUrl={backendUrl}
+                        Updateformik={Updateformik}
+                      />
+                    </div>
 
                     <div className="error">
                       {Updateformik.errors.ImageAddress}

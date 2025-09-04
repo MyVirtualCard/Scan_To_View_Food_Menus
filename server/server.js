@@ -193,6 +193,11 @@ import LiveChatRoute from "./routes/LiveChat.route.js";
 import CouponRoute from "./routes/Coupon.route.js";
 import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
 import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
+import aiRoute from './routes/ai.routes.js'
+import pixabyImageRoutes from "./routes/pixabyImage.route.js";
+
+
+
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -289,8 +294,8 @@ app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
 app.use("/api/support", SupportRoute);
 app.use("/api/chat", LiveChatRoute);
 app.use("/api/coupons", CouponRoute);
-
-
+app.use("/api/ai", aiRoute);
+app.use("/api/image", pixabyImageRoutes);
 //referal
 // server.js
 

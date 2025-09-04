@@ -32,33 +32,34 @@ const AddCategoryForm = ({
   const [uploadedUrl, setUploadedUrl] = useState("");
   let [data, setData] = useState();
 
-  // Fetch Specific Category data
-  let HandleFetchCategory = async () => {
-    const toastId = toast.loading("Fetching...");
-    try {
-      await axios
-        .get(
-          `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,{withCredentials:true}
-        )
-        .then((res) => {
-          toast.dismiss(toastId); // ✅ remove loading
-          // setSelectedItem(res?.data?.data);
-          setData(res.data.data[0]);
-          // setUploadedUrl(res.data.data[0].image);
-        })
-        .catch((error) => {
-          toast.dismiss(toastId); // ✅ remove loading
-          // toast.error(error.message);
-        });
-    } catch (error) {
-      toast.dismiss(toastId); // ✅ remove loading
-      toast.error(error.message);
-    }
-  };
+// Fetch Specific Category data
+let HandleFetchCategory = async () => {
+  const toastId = toast.loading("Fetching...");
+  try {
+    await axios
+      .get(
+        `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,
+        { withCredentials: true }
+      )
+      .then((res) => {
+        toast.dismiss(toastId); // ✅ remove loading
+        setData(res.data.data[0]);
+      })
+      .catch((error) => {
+        toast.dismiss(toastId);
+        console.error(error.message);
+      });
+  } catch (error) {
+    toast.dismiss(toastId);
+    toast.error(error.message);
+  }
+};
 
-  useEffect(() => {
+useEffect(() => {
+  if (CategoryEditFormToggle) {
     HandleFetchCategory();
-  }, []);
+  }
+}, [CategoryEditFormToggle]);
 
   //Submit Form
   const formik = useFormik({
@@ -432,6 +433,28 @@ const AddCategoryForm = ({
                   name="categoryName"
                   className="w-full border p-2"
                   {...formik.getFieldProps("categoryName")}
+                  onBlur={async (e) => {
+                    formik.handleBlur(e);
+
+                    // Only generate if empty
+                    if (e.target.value && !formik.values.description) {
+                      try {
+                        const res = await axios.post(
+                          `${backendUrl}/api/ai/generate-description`,
+                          {
+                            categoryName: e.target.value,
+                          }
+                        );
+                        console.log(res);
+                        formik.setFieldValue(
+                          "description",
+                          res.data.description
+                        );
+                      } catch (err) {
+                        console.error("AI Description Error:", err);
+                      }
+                    }
+                  }}
                 />
                 {formik.touched.categoryName && formik.errors.categoryName && (
                   <div className="text-red-500 text-sm">
@@ -568,6 +591,28 @@ const AddCategoryForm = ({
                     className="w-full border p-2"
                     {...formik.getFieldProps("description")}
                   ></textarea>
+                  <button
+                    type="button justify-end flex"
+                    onClick={async () => {
+                      try {
+                        const res = await axios.post(
+                          `${backendUrl}/api/ai/generate-description`,
+                          {
+                            categoryName: formik.values.categoryName,
+                          }
+                        );
+                        formik.setFieldValue(
+                          "description",
+                          res.data.description
+                        );
+                      } catch (err) {
+                        console.error("AI Description Error:", err);
+                      }
+                    }}
+                    className="px-3 py-2 bg-blue-500 text-green rounded hover:bg-blue-600"
+                  >
+                    ✨ Generate
+                  </button>
                   {formik.touched.description && formik.errors.description && (
                     <div className="text-red-500 text-sm">
                       {formik.errors.description}
@@ -1035,6 +1080,28 @@ const AddCategoryForm = ({
                     className="w-full border p-2"
                     {...Updateformik.getFieldProps("description")}
                   ></textarea>
+                        <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const res = await axios.post(
+                          `${backendUrl}/api/ai/generate-description`,
+                          {
+                            categoryName: Updateformik.values.categoryName,
+                          }
+                        );
+                        Updateformik.setFieldValue(
+                          "description",
+                          res.data.description
+                        );
+                      } catch (err) {
+                        console.error("AI Description Error:", err);
+                      }
+                    }}
+                    className="px-3 py-2 bg-blue-500 text-green rounded hover:bg-blue-600"
+                  >
+                    ✨ Generate
+                  </button>
                   {Updateformik.touched.description &&
                     Updateformik.errors.description && (
                       <div className="text-red-500 text-sm">
