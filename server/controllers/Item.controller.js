@@ -8,10 +8,10 @@ import xlsx from "xlsx";
 import SubscriptionModel from "../models/Subscription.model.js";
 import ShopModel from "../models/Shop.model.js";
 const PLAN_ITEM_LIMITS = {
-  "Welcome Plan": 5,
-  "Starter Plan": 10,
-  "Business Plan": 15,
-  "Premium Plan": 25,
+  "Welcome Plan": 30,
+  "Starter Plan": 75,
+  "Business Plan": 150,
+  "Premium Plan": 300,
 };
 //Create Item
 
