@@ -55,7 +55,7 @@ let UserShema = new mongoose.Schema(
     // ✅ Add role field
     role: {
       type: String,
-      enum: ["user", "super-admin"],
+      enum: ["user", "super-admin","affiliate"],
       default: "user",
     },
   },

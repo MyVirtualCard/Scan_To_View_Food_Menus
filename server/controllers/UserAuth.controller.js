@@ -3,13 +3,14 @@ import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 import ShopModel from "../models/Shop.model.js";
+import AfflicateModel from "../models/Referel/Afflicate.model.js";
 export const RegisterUser = async (req, res) => {
   try {
-    const {username, firstname, email, mobilenumber, password,role} = req.body;
-   
+    const { username, firstname, email, mobilenumber, password, role } =
+      req.body;
 
     // 1. Validate fields
-    if (!firstname  || !email || !password || !mobilenumber || !username) {
+    if (!firstname || !email || !password || !mobilenumber || !username) {
       return res.status(400).json({
         success: false,
         message: "All fields are mandatory!",
@@ -40,14 +41,23 @@ export const RegisterUser = async (req, res) => {
     // 5. Create user
     const newUser = new UserModel({
       firstname,
-      username:username.toLowerCase().trim(),
-      email:email.toLowerCase().trim(),
+      username: username.toLowerCase().trim(),
+      email: email.toLowerCase().trim(),
       mobilenumber,
       password: hashedPassword,
-      role
+      role,
     });
 
     const savedUser = await newUser.save();
+    const referralCode = req.cookies.ref;
+    if (referralCode) {
+      const affiliate = await AfflicateModel.findOne({ referralCode });
+      if (affiliate) {
+        affiliate.signups += 1;
+        affiliate.earnings += 20; // e.g., ₹20 per signup
+        await affiliate.save();
+      }
+    }
 
     res.status(201).json({
       success: true,
@@ -57,13 +67,13 @@ export const RegisterUser = async (req, res) => {
         firstname: savedUser.firstname,
         username: savedUser.username,
         email: savedUser.email,
-        username:savedUser.username,
+        username: savedUser.username,
         mobilenumber: savedUser.mobilenumber,
-        role:savedUser?.role
+        role: savedUser?.role,
       },
     });
     const verifyToken = jwt.sign(
-      { email: savedUser.email ,username:savedUser.username },
+      { email: savedUser.email, username: savedUser.username },
       process.env.JWT_ACCESS_TOKEN_SECRET, // separate from access token
       { expiresIn: "1day" }
     );
@@ -80,13 +90,13 @@ export const RegisterUser = async (req, res) => {
       },
     });
     // Function to send OTP email
-const sendEmail = async () => {
-  try {
-    const info = await transporter.sendMail({
-      from: "noreply@aristostechindia.com",
-      to: savedUser.email,
-      subject: "🎉 Welcome to OnlineShop4u 🚀",
-      html: `
+    const sendEmail = async () => {
+      try {
+        const info = await transporter.sendMail({
+          from: "noreply@aristostechindia.com",
+          to: savedUser.email,
+          subject: "🎉 Welcome to OnlineShop4u 🚀",
+          html: `
       <div style="font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; max-width: 650px; margin: auto; background: #f9f9f9; border-radius: 10px; border: 1px solid #eee;">
         
         <!-- Logo -->
@@ -125,12 +135,11 @@ const sendEmail = async () => {
         </div>
       </div>
       `,
-    });
-  } catch (error) {
-    return res.json({ success: false, message: "Error Sending Email!" });
-  }
-};
-
+        });
+      } catch (error) {
+        return res.json({ success: false, message: "Error Sending Email!" });
+      }
+    };
 
     await sendEmail();
   } catch (error) {
@@ -184,7 +193,9 @@ export const VerifyEmail = async (req, res) => {
     // 2️⃣ Find user by email
     const user = await UserModel.findOne({ email: decoded.email });
     if (!user) {
-      return res.status(404).json({ success: false, message: "User not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     // 3️⃣ If already verified, just generate token & cookie
@@ -202,7 +213,7 @@ export const VerifyEmail = async (req, res) => {
           email: user.email,
           mobilenumber: user.mobilenumber,
           id: user._id,
-          role:user.role
+          role: user.role,
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
@@ -232,20 +243,23 @@ export const VerifyEmail = async (req, res) => {
   }
 };
 
-export const ResendVerifyEmail=async (req, res) => {
+export const ResendVerifyEmail = async (req, res) => {
   const { email } = req.body;
 
   try {
     const user = await UserModel.findOne({ email });
-    console.log(user)
-
+    console.log(user);
 
     if (!user) {
-      return res.status(404).json({ success: false, message: "User not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found!" });
     }
 
     if (user.isVerified) {
-      return res.status(400).json({ success: false, message: "User is already verified!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "User is already verified!" });
     }
 
     const verifyToken = jwt.sign(
@@ -266,12 +280,11 @@ export const ResendVerifyEmail=async (req, res) => {
       },
     });
 
-    
-await transporter.sendMail({
-  from: "noreply@aristostechindia.com",
-  to: user.email,
-  subject: "🔐 Verify Your Email – OnlineShop4u",
-  html: `
+    await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: user.email,
+      subject: "🔐 Verify Your Email – OnlineShop4u",
+      html: `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; background: #f9fafb; border-radius: 10px; border: 1px solid #e5e7eb;">
       
       <!-- Header -->
@@ -306,16 +319,18 @@ await transporter.sendMail({
       </div>
     </div>
   `,
-});
+    });
 
-
-    return res.status(200).json({ success: true, message: "Verification email resent!" });
+    return res
+      .status(200)
+      .json({ success: true, message: "Verification email resent!" });
   } catch (err) {
     console.error("Resend Error:", err);
-    return res.status(500).json({ success: false, message: "Error resending verification email" });
+    return res
+      .status(500)
+      .json({ success: false, message: "Error resending verification email" });
   }
 };
-
 
 // export const LoginUser = async (req, res) => {
 //   try {
@@ -497,10 +512,11 @@ export const getUserPlanStatus = async (req, res) => {
   const user = await UserModel.findById(req.user.id);
   if (!user) return res.status(404).json({ error: "User not found" });
 
-  const isActive = user.planDetails?.isActive && new Date(user.planDetails.expiresAt) > new Date();
+  const isActive =
+    user.planDetails?.isActive &&
+    new Date(user.planDetails.expiresAt) > new Date();
   res.json({ isActive });
 };
-
 
 // 📌 Get All Users (with pagination & search)
 // export const GetAllUsers = async (req, res) => {
@@ -552,7 +568,6 @@ export const getUserPlanStatus = async (req, res) => {
 //   }
 // };
 
-
 // GET /api/alluser?page=1&limit=10
 export const GetAllUsers = async (req, res) => {
   try {
@@ -585,18 +600,31 @@ export const GetAllUsers = async (req, res) => {
   }
 };
 
-
 export const AdminCreateUser = async (req, res) => {
   try {
-    const { firstname, username, email, mobilenumber, password, isVerified,role } = req.body;
+    const {
+      firstname,
+      username,
+      email,
+      mobilenumber,
+      password,
+      isVerified,
+      role,
+    } = req.body;
 
     if (!firstname || !username || !email || !mobilenumber || !password) {
-      return res.status(400).json({ success: false, message: "All fields are required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "All fields are required" });
     }
 
-    const existingUser = await UserModel.findOne({ $or: [{ email }, { mobilenumber }] });
+    const existingUser = await UserModel.findOne({
+      $or: [{ email }, { mobilenumber }],
+    });
     if (existingUser) {
-      return res.status(400).json({ success: false, message: "User already exists" });
+      return res
+        .status(400)
+        .json({ success: false, message: "User already exists" });
     }
 
     const hashedPassword = await bcryptjs.hash(password, 10);
@@ -623,7 +651,7 @@ export const AdminCreateUser = async (req, res) => {
         email: savedUser.email,
         mobilenumber: savedUser.mobilenumber,
         isVerified: savedUser.isVerified,
-        role:savedUser.role,
+        role: savedUser.role,
       },
     });
   } catch (error) {
@@ -632,10 +660,9 @@ export const AdminCreateUser = async (req, res) => {
   }
 };
 
-
 // routes/superAdmin.js
 
-export const GetSpecificUserData= async (req, res) => {
+export const GetSpecificUserData = async (req, res) => {
   try {
     const { id } = req.params;
     const user = await UserModel.findById(id);
@@ -651,5 +678,3 @@ export const GetSpecificUserData= async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
-
-

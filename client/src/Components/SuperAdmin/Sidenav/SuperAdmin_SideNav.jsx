@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useContext } from "react";
 import "./SuperAdmin_SideNav.scss";
 import logo from "../../../assets/logo/Shop4u.png";
@@ -15,8 +14,11 @@ import {
   Globe,
   QrCode,
   Crown,
-  TicketPercent ,
-Users, User, UserPlus, UserCog 
+  TicketPercent,
+  Users,
+  User,
+  UserPlus,
+  UserCog,
 } from "lucide-react";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
@@ -47,25 +49,30 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const menuItems = [
     { to: "/super-admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     {
-      to: "/super-admin/users" ,
-      label:  "All Users",
+      to: "/super-admin/users",
+      label: "All Users",
       icon: Users,
     },
-        {
-      to: "/super-admin/subscriptions" ,
-      label:  "Subscriptions",
+    {
+      to: "/super-admin/subscriptions",
+      label: "Subscriptions",
       icon: Package,
     },
-            {
-      to: "/super-admin/coupons" ,
-      label:  "Coupons",
+    {
+      to: "/super-admin/coupons",
+      label: "Coupons",
       icon: TicketPercent,
     },
-      {
-    to: "/super-admin/live-chat",
-    label: "Live Chat & Queries",
-    icon: ClipboardList, // you can also use "MessageCircle" or "MessageSquare" from lucide-react
-  },
+    {
+      to: "/super-admin/affiliates",
+      label: "Affiliates",
+      icon: User,
+    },
+    {
+      to: "/super-admin/live-chat",
+      label: "Live Chat & Queries",
+      icon: ClipboardList, // you can also use "MessageCircle" or "MessageSquare" from lucide-react
+    },
     //  {
     //   to: "/super-admin/custom-domains" ,
     //   label:  "Custom Domains",
@@ -82,10 +89,7 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       `}
     >
       {/* Logo */}
-      <Link
-        to={'/'}
-        className="flex items-center justify-center p-4"
-      >
+      <Link to={"/"} className="flex items-center justify-center p-4">
         {sideMenuclose ? (
           <img src={small_logo} alt="logo" className="h-10" />
         ) : (
@@ -99,7 +103,9 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
           <p className="text-xs uppercase text-gray-400 mb-3 px-2">
             Site Management
           </p>
-        ):<FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2"/>}
+        ) : (
+          <FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2" />
+        )}
 
         <nav className="flex flex-col gap-2">
           {menuItems.map(({ to, label, icon: Icon }) => (
@@ -109,7 +115,7 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
               className={({ isActive }) =>
                 `flex items-center place-items-center gap-3 px-3 py-3 rounded-sm text-gray-500 font-medium text-sm transition-all duration-300 group relative
                 ${
-                  isActive 
+                  isActive
                     ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
                     : "hover:bg-gray-100"
                 }`

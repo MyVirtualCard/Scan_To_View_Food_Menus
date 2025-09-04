@@ -48,6 +48,7 @@ import template8 from "../../assets/Template_Image/12.png";
 import { FaRegHandPointRight } from "react-icons/fa6";
 import { AppContext } from "../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
+import Footer from "./Footer/Footer";
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -331,21 +332,17 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section
-        className="pt-28 md:pt-32 relative overflow-hidden"
+        className="pt-2 md:pt-3 relative overflow-hidden"
         ref={homeRef}
       >
         {/* 🔹 Background Animation */}
-        <div className="absolute inset-0 -z-1">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-20"
-          >
-            <source src="/bg-store.mp4" type="video/mp4" />
-          </video>
-        </div>
+     <div className="absolute inset-0 -z-10">
+  <picture>
+    <source media="(max-width: 768px)" srcSet="/bg-mobile.jpg" />
+    <img src="https://img.freepik.com/premium-photo/young-woman-using-phone-against-white-background_1048944-12343111.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80" alt="background" className="w-full h-full object-cover" />
+  </picture>
+  <div className="absolute inset-0 bg-white/70 backdrop-blur-sm"></div>
+</div>
 
         {/* 🔹 Grid Layout */}
         <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
@@ -374,7 +371,7 @@ export default function LandingPage() {
                   speed="1"
                   style={
                     window.innerWidth > 776
-                      ? { width: "100%" }
+                      ? { width: "100%",height: "90%" }
                       : { width: "90%", height: "350px" }
                   }
                   loop
@@ -432,18 +429,18 @@ export default function LandingPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.8 }}
-            className="relative flex justify-center place-items-center m-auto"
+            className="relative flex justify-center place-items-center m-auto min-h-screen"
           >
             {/* Background Card */}
-            <div className="aspect-square w-full  rounded-3xl bg-gradient-to-br from-purple-100 to-blue-100 shadow-2xl relative overflow-hidden">
+            <div className="aspect-square w-ful relative overflow-hidden">
               {window.innerWidth > 756 ? (
                 <Lottie
-                  animationData={animations[index]}
+                  animationData={ShoopingAnime}
                   background="transparent"
                   speed="1"
                   style={
                     window.innerWidth > 776
-                      ? { width: "100%" }
+                      ? { width: "100%" ,height:"100%" }
                       : { width: "auto" }
                   }
                   loop
@@ -458,7 +455,7 @@ export default function LandingPage() {
       </section>
 
       {/* Why Choose Us */}
-      <section id="features" className="py-8 md:py-24" ref={featuresRef}>
+      <section id="features" className="py-2 md:py-6 0" ref={featuresRef}>
         <div className="max-w-7xl mx-auto px-4">
           <Reveal>
             <p className="text-sm font-semibold text-emerald-400">
@@ -508,12 +505,12 @@ export default function LandingPage() {
       </section>
 
       {/* Tools That Work Smarter */}
-      <section className="py-8 md:py-20 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4 grid lg:grid-cols-3 gap-10 items-center">
+      <section className="py-2 md:py-6 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-0 grid lg:grid-cols-3 gap-10 items-center">
           <Reveal>
             <div className="lg:col-span-1 flex justify-center">
               <div className="relative">
-                <div className="w-64 h-64 md:w-72 md:h-72 rounded-[2.5rem] bg-white shadow-xl ring-1 ring-gray-100 overflow-hidden flex items-center justify-center">
+                <div className="w-64 h-64 md:w-72 md:h-72  bg-white shadow-xl ring-1 ring-gray-100 overflow-hidden flex items-center justify-start">
                   <Lottie
                     animationData={anime}
                     background="transparent"
@@ -732,7 +729,7 @@ export default function LandingPage() {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-8 bg-gray-50" ref={pricingRef}>
+      <section id="pricing" className="py-6 bg-gray-50" ref={pricingRef}>
         <div className="max-w-7xl mx-auto px-4 text-center">
           <Reveal>
             <h2 className="text-2xl md:text-4xl font-bold">
@@ -808,92 +805,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-violet-500 text-gray-50">
-        <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-8">
-          <div>
-            <div className="text-2xl font-extrabold p-2 bg-white max-w-50 rounded-md">
-              <img src={logo} alt="logo" className="w-50" />
-            </div>
-            <p className="mt-3 text-sm">
-              Ecom-Store is a user‑friendly, feature‑rich eCommerce platform
-              that lets you launch your online store in 10 minutes, manage
-              sales, and receive direct WhatsApp orders easily.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold text-white">Quick Links</h4>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li className="flex gap-2 place-items-center justify-start">
-                <FaRegHandPointRight />
-                <Link
-                  onClick={() => handleScrollTo(refs.home)}
-                  className="hover:text-white"
-                >
-                  Home
-                </Link>
-              </li>
-              <li className="flex gap-2 place-items-center justify-start">
-                <FaRegHandPointRight />
-                <Link
-                  onClick={() => handleScrollTo(refs.features)}
-                  className="hover:text-white"
-                >
-                  Features
-                </Link>
-              </li>
-              <li className="flex gap-2 place-items-center justify-start">
-                <FaRegHandPointRight />
-                <Link
-                  onClick={() => handleScrollTo(refs.pricing)}
-                  className="hover:text-white"
-                >
-                  Pricing
-                </Link>
-              </li>
-              <li className="flex gap-2 place-items-center justify-start">
-                <FaRegHandPointRight />
-                <Link
-                  onClick={() => handleScrollTo(refs.templates)}
-                  className="hover:text-white"
-                >
-                  Templates
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-white">Contact Us</h4>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> +91 9344482370
-              </li>
-              <li className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> Support@onlineshop4u.in
-              </li>
-              <li>T. Nagar, Chennai - 600017</li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 py-6 text-xs flex flex-wrap items-center justify-between gap-4">
-            <div>© 2025 OnlineShop4U. All rights reserved.</div>
-            <div className="flex gap-4">
-              <a href="#" className="hover:text-white">
-                Terms & Conditions
-              </a>
-              <a href="#" className="hover:text-white">
-                Privacy Policy
-              </a>
-              <a href="#" className="hover:text-white">
-                Shipping Policy
-              </a>
-              <a href="#" className="hover:text-white">
-                Return/Refund Policy
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer handleScrollTo={handleScrollTo} refs={refs}/>
     </div>
   );
 }

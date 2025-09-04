@@ -30,7 +30,6 @@
 // import SupportRoute from "./routes/Support.route.js";
 // import LiveChatRoute from "./routes/LiveChat.route.js";
 
-
 // // === Path setup ===
 // const __filename = fileURLToPath(import.meta.url);
 // const __dirname = path.dirname(__filename);
@@ -169,12 +168,13 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "path";
 import { fileURLToPath } from "url";
-import { createServer } from "http";   // ✅ for Socket.IO
-import { Server } from "socket.io";    // ✅ Socket.IO
+import { createServer } from "http"; // ✅ for Socket.IO
+import { Server } from "socket.io"; // ✅ Socket.IO
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
 import ShopModel from "./models/Shop.model.js";
+import { referralCapture } from "./middleware/referal.js";
 
 // === Routes ===
 import UserRouter from "./routes/UserAuth.route.js";
@@ -191,6 +191,8 @@ import SuperAdminSpecificUserDetailsRoute from "./routes/SuperAdmin.route.js";
 import SupportRoute from "./routes/Support.route.js";
 import LiveChatRoute from "./routes/LiveChat.route.js";
 import CouponRoute from "./routes/Coupon.route.js";
+import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
+import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -236,6 +238,7 @@ setInterval(loadCustomDomains, 5 * 60 * 1000);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(referralCapture);
 app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
@@ -248,11 +251,15 @@ app.use(
         const { hostname } = new URL(origin);
         const hostLower = hostname.toLowerCase();
 
-        if (allowedOrigins.has(origin.toLowerCase())) return callback(null, true);
-        if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower)) return callback(null, true);
+        if (allowedOrigins.has(origin.toLowerCase()))
+          return callback(null, true);
+        if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
+          return callback(null, true);
         if (allowedCustomDomains.has(hostLower)) return callback(null, true);
 
-        const shop = await ShopModel.findOne({ customDomain: hostLower }).lean();
+        const shop = await ShopModel.findOne({
+          customDomain: hostLower,
+        }).lean();
         if (shop) {
           allowedCustomDomains.add(hostLower);
           return callback(null, true);
@@ -282,6 +289,14 @@ app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
 app.use("/api/support", SupportRoute);
 app.use("/api/chat", LiveChatRoute);
 app.use("/api/coupons", CouponRoute);
+
+
+//referal
+// server.js
+
+app.use("/api/affiliate", affiliateRoutes);
+app.use("/api/admin/affiliate", adminAffiliateRoutes);
+
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
@@ -347,7 +362,6 @@ io.on("connection", (socket) => {
     io.to(room).emit("support:typing", { userId });
   });
 });
-
 
 // === Start Cron ===
 startCustomDomainCron(process.env.VPS_IPV4);

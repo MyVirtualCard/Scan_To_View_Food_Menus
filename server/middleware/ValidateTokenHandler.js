@@ -1,35 +1,3 @@
-// import jwt from "jsonwebtoken";
-
-// export const ValidateToken = async(req, res, next) => {
-//    // Step 1: Try from cookie
-//   const token = req.cookies?.AccessToken;
-
-//     // Step 2: Fallback to Authorization header
-//   if (!token) {
-//     const authHeader = req.headers.authorization;
-//     if (authHeader && authHeader.startsWith("Bearer ")) {
-//       token = authHeader.split(" ")[1]; // Get token from "Bearer <token>"
-//     }
-//   }
-//   if (!token) {
-//     return res.status(401).json({
-//       success: false,
-//       message: "Access token missing or unauthorized",
-//     });
-//   }
-
-//   try {
-//     const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
-//     req.user = decoded.user; // attach user to request
-//     next();
-//   } catch (err) {
-//     return res.status(401).json({
-//       success: false,
-//       message: "Invalid or expired token",
-//     });
-//   }
-// };
-
 
 import jwt from "jsonwebtoken";
 
@@ -66,6 +34,32 @@ export const ValidateToken = async (req, res, next) => {
     });
   }
 };
+// ✅ isSuperAdmin middleware
+export const isSuperAdmin = (req, res, next) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized - No user data found",
+      });
+    }
+
+    if (req.user.role !== "super-admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden - Super Admin access required",
+      });
+    }
+
+    next(); // ✅ user is superadmin → proceed
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: "Server error while checking Super Admin access",
+    });
+  }
+};
+
 
 import UserModel from "../models/UserAuth.model.js";
 

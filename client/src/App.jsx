@@ -56,6 +56,8 @@ import UserCheckoutPage from "./Components/SuperAdmin/ManageUser_Pages/UserCheck
 import LiveChat from "./Components/SuperAdmin/Pages/LiveChat.jsx";
 import Subscriptions from "./Components/SuperAdmin/Pages/Subscriptions.jsx";
 import Coupons from "./Components/SuperAdmin/Pages/Coupons.jsx";
+import AffiliatesAdmin from "./Components/SuperAdmin/Pages/AffiliatesAdmin.jsx";
+import AffiliateLandingPage from "./Components/LandingPage/AllilicateLandingPage.jsx";
 
 const App = () => {
   useNetworkToast();
@@ -218,6 +220,7 @@ const App = () => {
         ) : (
           <Route path="/*" element={<LandingPage />} />
         )}
+         <Route path="/affiliate" element={<AffiliateLandingPage />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -392,6 +395,16 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+
+<Route
+  path="affiliates"
+  element={
+    <ProtectedRoute>
+      <AffiliatesAdmin />
+    </ProtectedRoute>
+  }
+/>
+
           <Route
             path="live-chat"
             element={
