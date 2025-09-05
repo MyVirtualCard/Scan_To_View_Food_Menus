@@ -322,9 +322,100 @@ export const GetSpecificCategoryById = async (req, res) => {
 };
 // GET /api/category/:id
 
+// export const UpdateSpecificCategoryById = async (req, res) => {
+//   const { id } = req.params;
+//   // Extract fields you want to allow to update (recommended)
+//   const {
+//     availableDays,
+//     startTime,
+//     endTime,
+//     showCategory,
+//     image,
+//     ImageType,
+//     ImageAddress,
+//     IconLink,
+//     banner,
+//     BannerImageType,
+//     BannerImageAddress,
+//     description,
+//     categoryName,
+//   } = req.body;
+//   try {
+//     // const Category = await ShopModel.findOne({ shopUsername });
+//     // if (!Category) {
+//     //   return res
+//     //     .status(404)
+//     //     .json({ success: false, message: "Category not found!" });
+//     // }
+//     const selectedItem = await CategoryModel.findOne({ _id: id });
+//     if (!selectedItem) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category not found!" });
+//     }
+
+//     if (selectedItem.ImageType == "Upload_Image") {
+//       if (
+//         image?.public_id &&
+//         selectedItem?.image?.public_id &&
+//         image.public_id !== selectedItem.image.public_id
+//       ) {
+//         await cloudinary.uploader.destroy(selectedItem.image.public_id);
+//       }
+//     }
+
+//     if (selectedItem.BannerImageType == "Upload_Image") {
+//       if (
+//         banner?.public_id &&
+//         selectedItem?.banner?.public_id &&
+//         banner.public_id !== selectedItem.banner.public_id
+//       ) {
+//         await cloudinary.uploader.destroy(selectedItem.banner.public_id);
+//       }
+//     }
+
+//     const FinalshowCategory = showCategory === "on" || showCategory === true;
+
+//     const updatedItem = await CategoryModel.findByIdAndUpdate(
+//       id,
+//       {
+//         availableDays,
+//         startTime,
+//         endTime,
+//         showCategory,
+//         image,
+//         ImageType,
+//         ImageAddress,
+//         IconLink,
+//         banner,
+//         BannerImageType,
+//         BannerImageAddress,
+//         description,
+//         categoryName,
+//       },
+//       { new: true } // return updated document
+//     );
+//     if (!updatedItem) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category Updation Failed!" });
+//     }
+
+//     res
+//       .status(200)
+//       .json({ success: true, data: updatedItem, message: "Category Updated!" });
+//   } catch (err) {
+//     console.error("Update Category Error:", err); // log full error
+
+//     res.status(500).json({
+//       success: false,
+//       message: err?.message || "Internal Server Error",
+//       error: err, // optional: include full error in response (for dev only)
+//     });
+//   }
+// };
 export const UpdateSpecificCategoryById = async (req, res) => {
   const { id } = req.params;
-  // Extract fields you want to allow to update (recommended)
   const {
     availableDays,
     startTime,
@@ -338,22 +429,19 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     BannerImageType,
     BannerImageAddress,
     description,
+    categoryName, // ✅ allow categoryName update
   } = req.body;
+
   try {
-    // const Category = await ShopModel.findOne({ shopUsername });
-    // if (!Category) {
-    //   return res
-    //     .status(404)
-    //     .json({ success: false, message: "Category not found!" });
-    // }
-    const selectedItem = await CategoryModel.findOne({ _id: id });
+    const selectedItem = await CategoryModel.findById(id);
     if (!selectedItem) {
       return res
         .status(404)
         .json({ success: false, message: "Category not found!" });
     }
 
-    if (selectedItem.ImageType == "Upload_Image") {
+    // ✅ Remove old images if updated
+    if (selectedItem.ImageType === "Upload_Image") {
       if (
         image?.public_id &&
         selectedItem?.image?.public_id &&
@@ -363,7 +451,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
       }
     }
 
-    if (selectedItem.BannerImageType == "Upload_Image") {
+    if (selectedItem.BannerImageType === "Upload_Image") {
       if (
         banner?.public_id &&
         selectedItem?.banner?.public_id &&
@@ -375,13 +463,14 @@ export const UpdateSpecificCategoryById = async (req, res) => {
 
     const FinalshowCategory = showCategory === "on" || showCategory === true;
 
+    // ✅ Update Category
     const updatedItem = await CategoryModel.findByIdAndUpdate(
       id,
       {
         availableDays,
         startTime,
         endTime,
-        showCategory,
+        showCategory: FinalshowCategory,
         image,
         ImageType,
         ImageAddress,
@@ -390,28 +479,41 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         BannerImageType,
         BannerImageAddress,
         description,
+        categoryName, // ✅ update new name
       },
-      { new: true } // return updated document
+      { new: true }
     );
+
     if (!updatedItem) {
       return res
         .status(404)
         .json({ success: false, message: "Category Updation Failed!" });
     }
 
-    res
-      .status(200)
-      .json({ success: true, data: updatedItem, message: "Category Updated!" });
+    // ✅ Update all items belonging to this category (by shopId + old categoryName)
+    if (categoryName && categoryName !== selectedItem.categoryName) {
+      await ItemModel.updateMany(
+        { shopId: selectedItem.shopId, categoryName: selectedItem.categoryName },
+        { $set: { categoryName: categoryName } }
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      data: updatedItem,
+      message: "Category & related items updated!",
+    });
   } catch (err) {
-    console.error("Update Category Error:", err); // log full error
+    console.error("Update Category Error:", err);
 
     res.status(500).json({
       success: false,
       message: err?.message || "Internal Server Error",
-      error: err, // optional: include full error in response (for dev only)
+      error: err,
     });
   }
 };
+
 
 export const deleteSpecificCategoryData = async (req, res) => {
   try {

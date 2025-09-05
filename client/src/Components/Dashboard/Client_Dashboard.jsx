@@ -10,6 +10,7 @@ import axios from "axios";
 import ClientSupport from "../ClientSupport";
 import { MessageSquare, X } from "lucide-react";
 import { Bot } from "lucide-react"
+import { MdOutlineSupportAgent } from "react-icons/md";
 const Dashboard = () => {
   let {
     user,
@@ -156,19 +157,19 @@ const Dashboard = () => {
 {!open && (
   <button
     onClick={() => setOpen(true)}
-    className="group absolute bg-green-600 hover:bg-green-700 text-white rounded-full p-4 shadow-lg flex items-center justify-center absolute bottom-4 right-4 transition-transform duration-300 hover:scale-110"
+    className="group bg-green-600 hover:bg-green-700 text-white rounded-full p-2 shadow-lg flex items-center justify-center absolute bottom-3 right-3 transition-transform duration-300 hover:scale-110"
   >
     {/* Animated pulse effect */}
     <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
 
     {/* Bot Icon */}
     <span className="relative flex items-center justify-center">
-      <Bot className="w-7 h-7 animate-bounce" />
+      <Bot className="w-5 h-5 animate-bounce" />
     </span>
 
     {/* Tooltip on hover */}
-    <span className="absolute right-16 bg-gray-800 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
-      Chat with Support
+    <span className="absolute right-13 bottom-0 bg-gray-800 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity min-w-max flex justify-center gap-1 place-items-center">
+      Chat with Support <MdOutlineSupportAgent/>
     </span>
   </button>
 )}

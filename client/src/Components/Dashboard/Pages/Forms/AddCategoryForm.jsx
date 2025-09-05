@@ -909,11 +909,10 @@ const AddCategoryForm = ({
                 <input
                   type="text"
                   name="categoryName"
-                  className="w-full border-none focus:outline-none focus:border-none p-2 cursor-not-allowed text-gray-500 bg-green-100"
-                  // {...Updateformik.getFieldProps("categoryName")}
-                  value={Updateformik.values.categoryName}
-                  readOnly
-                  disabled
+                  className="w-full border-none focus:outline-none focus:border-none p-2  text-gray-500 "
+                  {...Updateformik.getFieldProps("categoryName")}
+                  // value={Updateformik.values.categoryName}
+                 
                 />
                 {formik.touched.Updateformik && formik.errors.Updateformik && (
                   <div className="text-red-500 text-sm">

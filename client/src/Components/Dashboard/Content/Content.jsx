@@ -126,13 +126,20 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </>
             )}
 
+            {/* <div className="support flex justify-center gap-3 place-items-center">
+              <small>Support</small>
+            </div> */}
+
             <div className="screenfull" onClick={toggleFullscreen}>
               {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
             </div>
             <div className="notify">
               <IoMdNotificationsOutline />
             </div>
-            <div className="logo bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md" onClick={() => setShowLogout(!showLogout)}>
+            <div
+              className="logo bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
+              onClick={() => setShowLogout(!showLogout)}
+            >
               {user?.firstname.charAt(0).toUpperCase()}
             </div>
             <div
@@ -142,11 +149,13 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               <h5>
                 {user?.firstname.charAt(0).toUpperCase() +
                   user?.firstname.slice(1, 30).toLowerCase()}{" "}
-                
               </h5>
               <small>{user?.email.toLowerCase()}</small>
             </div>
-            <div className="icon  shadow-md" onClick={() => setShowLogout(!showLogout)}>
+            <div
+              className="icon  shadow-md"
+              onClick={() => setShowLogout(!showLogout)}
+            >
               <FaCaretDown />
             </div>
 

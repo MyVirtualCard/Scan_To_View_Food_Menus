@@ -128,15 +128,18 @@ const Template = () => {
           withCredentials: true,
         })
         .then((res) => {
-          setTemplateAdded(res.data.data.length);
-          if (res.data.data.length <= 0) {
+          console.log(res.data?.data)
+       
+          if (res.data?.data == null) {
             setSelectedTemplate(null);
+               setTemplateAdded(0);
           } else {
-            setSelectedTemplate(res.data.data.SelectedTemplate);
+            setSelectedTemplate(res.data?.data?.SelectedTemplate);
+               setTemplateAdded(res.data?.data?.length);
           }
         })
         .catch((error) => {
-          toast.error(error.response.data.message);
+          toast.error(error.response?.data?.message);
         });
     } catch (error) {
       console.log(error);
@@ -146,6 +149,8 @@ const Template = () => {
     fetchCurrentTemplate();
     setCount(3);
   }, []);
+
+  console.log(TemplateAdded)
   let handShow = () => {
     // Set up the interval to increment the count every second
     const interval = setInterval(() => {
