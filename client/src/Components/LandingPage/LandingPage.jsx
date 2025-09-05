@@ -332,7 +332,7 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section
-        className="pt-2 md:pt-3 relative overflow-hidden"
+        className="pt-25 sm:pt-3 relative overflow-hidden"
         ref={homeRef}
       >
         {/* 🔹 Background Animation */}
@@ -429,7 +429,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.8 }}
-            className="relative flex justify-center place-items-center m-auto min-h-screen"
+            className="relative flex justify-center place-items-center m-auto min-h-auto sm:min-h-screen"
           >
             {/* Background Card */}
             <div className="aspect-square w-ful relative overflow-hidden">
@@ -466,7 +466,7 @@ export default function LandingPage() {
               <span className="text-purple-600">Affordable</span>
             </h2>
           </Reveal>
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-1">
             {[
               {
                 icon: ShoppingCart,
