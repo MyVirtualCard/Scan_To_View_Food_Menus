@@ -151,7 +151,7 @@ const UserTheme = ({items,category,shop,theme}) => {
                     </span>{" "}
                     Please Create Items in Products/Items Section....{" "}
                     <Link
-                      to={"/admin/My-Items"}
+                      to={"/client/My-Items"}
                       className="text-sm text-blue-700 flex gap-1 place-items-center"
                     >
                       <FaArrowLeft /> Create Items

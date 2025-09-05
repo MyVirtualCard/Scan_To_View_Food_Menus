@@ -82,7 +82,7 @@ const handleSelectPlan = (plan) => {
     billingMode, // (optional: keep track of monthly/yearly for later)
   }));
 
-  navigate("/admin/checkout");
+  navigate("/client/checkout");
 };
 
   return (

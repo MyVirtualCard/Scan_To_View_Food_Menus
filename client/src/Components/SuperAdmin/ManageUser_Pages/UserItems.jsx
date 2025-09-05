@@ -101,7 +101,7 @@ const UserItems = ({ category, shop, items }) => {
               </span>{" "}
               Please Create Category in Product Categories Section....
               <Link
-                to={"/admin/My-Category"}
+                to={"/client/My-Category"}
                 className="text-sm text-blue-700 flex gap-1 place-items-center"
               >
                 <FaArrowLeft /> Create Category

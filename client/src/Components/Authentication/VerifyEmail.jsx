@@ -35,7 +35,7 @@ export default function EmailVerified() {
         await checkAuth();
         // toast.success(response.data.message);
 
-        setTimeout(() => navigate("/admin/My-Shop"), 1000);
+        setTimeout(() => navigate("/client/My-Shop"), 1000);
       } catch (error) {
         toast.dismiss(toastId);
         toast.error(error.response?.data?.message || "Verification Failed!");

@@ -300,7 +300,7 @@ app.use("/api/image", pixabyImageRoutes);
 // server.js
 
 app.use("/api/affiliate", affiliateRoutes);
-app.use("/api/admin/affiliate", adminAffiliateRoutes);
+app.use("/api/client/affiliate", adminAffiliateRoutes);
 
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });

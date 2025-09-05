@@ -16,8 +16,6 @@ export const postTemplateData = async (req, res) => {
       shopUsername: req.params.shopUsername,
     });
 
-    console.log(req.params.shopUsername)
-
     if (checkVardActive.length > 0) {
       return res
         .status(401)

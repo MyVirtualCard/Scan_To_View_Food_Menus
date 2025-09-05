@@ -239,7 +239,7 @@ const AddShopForm = ({
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
-        navigate("/admin/My-Category");
+        navigate("/client/dashboard");
         await HandleShopDetailFetch();
         setTimeout(() => {
           setOpenForm(false);
@@ -944,82 +944,7 @@ const AddShopForm = ({
                     </span>
                   </p>
 
-                  <div className="space-y-2">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        name="acceptHomeDelivery"
-                        checked={formData.acceptHomeDelivery}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            acceptHomeDelivery: e.target.checked,
-                          }))
-                        }
-                      />
-                      Accept Home Delivery Orders
-                    </label>
-                    {/* Delivery Fee input shown only if checked */}
-                    {formData.acceptHomeDelivery && (
-                      <div>
-                        <label className="block text-sm text-gray-700 mb-1">
-                          Delivery Charge
-                        </label>
-                        <div className="flex items-center border border-green-500 rounded px-2">
-                          <span className="text-gray-700">₹</span>
-                          <input
-                            type="number"
-                            name="deliveryFee"
-                            value={formik.values.deliveryFee}
-                            onChange={formik.handleChange}
-                            className="w-full p-2 outline-none"
-                            placeholder=""
-                            min="0"
-                          />
-                          {formik.touched.deliveryFee &&
-                            formik.errors.deliveryFee && (
-                              <p className="text-red-500 text-sm mt-1 error">
-                                {formik.errors.deliveryFee}
-                              </p>
-                            )}
-                        </div>
-                      </div>
-                    )}
-
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        name="acceptTakeaway"
-                        checked={formData.acceptTakeaway}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            acceptTakeaway: e.target.checked,
-                          }))
-                        }
-                      />
-                      Accept Take Away Orders
-                    </label>
-                    {formData.acceptTakeaway && (
-                      <div>
-                        <label className="block text-sm text-gray-700 mb-1">
-                          Take Away Charge
-                        </label>
-                        <div className="flex items-center border border-green-500 rounded px-2">
-                          <span className="text-gray-700">₹</span>
-                          <input
-                            type="number"
-                            name="takeawayFee"
-                            value={formik.values.takeawayFee}
-                            onChange={formik.handleChange}
-                            className="w-full p-2 outline-none"
-                            placeholder=""
-                            min="0"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
+             
                   {/* Image */}
                   <div className="flex flex-col gap-0.3 max-h-max">
                     <h4 className="text-gray-500 text-md">
@@ -1653,82 +1578,6 @@ const AddShopForm = ({
                     </span>
                   </p>
 
-                  <div className="space-y-2">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        name="acceptHomeDelivery"
-                        checked={updateFormik.acceptHomeDelivery}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            acceptHomeDelivery: e.target.checked,
-                          }))
-                        }
-                      />
-                      Accept Home Delivery Orders
-                    </label>
-                    {/* Delivery Fee input shown only if checked */}
-                    {formData.acceptHomeDelivery && (
-                      <div>
-                        <label className="block text-sm text-gray-700 mb-1">
-                          Delivery Charge
-                        </label>
-                        <div className="flex items-center border border-green-500 rounded px-2">
-                          <span className="text-gray-700">₹</span>
-                          <input
-                            type="number"
-                            name="deliveryFee"
-                            value={updateFormik.values.deliveryFee}
-                            onChange={updateFormik.handleChange}
-                            className="w-full p-2 outline-none"
-                            placeholder=""
-                            min="0"
-                          />
-                          {updateFormik.touched.deliveryFee &&
-                            updateFormik.errors.deliveryFee && (
-                              <p className="text-red-500 text-sm mt-1 error">
-                                {updateFormik.errors.deliveryFee}
-                              </p>
-                            )}
-                        </div>
-                      </div>
-                    )}
-
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        name="acceptTakeaway"
-                        checked={formData.acceptTakeaway}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            acceptTakeaway: e.target.checked,
-                          }))
-                        }
-                      />
-                      Accept Take Away Orders
-                    </label>
-                    {formData.acceptTakeaway && (
-                      <div>
-                        <label className="block text-sm text-gray-700 mb-1">
-                          Take Away Charge
-                        </label>
-                        <div className="flex items-center border border-green-500 rounded px-2">
-                          <span className="text-gray-700">₹</span>
-                          <input
-                            type="number"
-                            name="takeawayFee"
-                            value={updateFormik.values.takeawayFee}
-                            onChange={updateFormik.handleChange}
-                            className="w-full p-2 outline-none"
-                            placeholder=""
-                            min="0"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
                   <div className="flex flex-col gap-1.5 max-h-max">
                     <UploadBanners
                       uploading={uploading}

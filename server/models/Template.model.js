@@ -7,11 +7,12 @@ let TemplateSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    shopUsername: { type: String, required: true, unique: true }, // For easy filtering
+    shopUsername: { type: String, required: true, unique: true }, // one template per shop
     customDomain: {
       type: String,
       required: false,
       unique: true,
+      sparse: true,   // allows multiple nulls
       lowercase: true,
       trim: true,
     },

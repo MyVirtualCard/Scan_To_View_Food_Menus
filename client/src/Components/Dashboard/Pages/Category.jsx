@@ -165,7 +165,7 @@ const Category = () => {
                 </span>{" "}
                 Please Create Your Store in My Store Section....{" "}
                 <Link
-                  to={"/admin/My-Shop"}
+                  to={"/client/My-Shop"}
                   className="text-sm text-blue-700 flex gap-1 place-items-center"
                 >
                   <FaArrowLeft /> Create Store
@@ -326,7 +326,7 @@ const Category = () => {
                         </button>
                       ) : (
                         // <button
-                        //   onClick={() => navigate("/admin/upgrade-plan")} // redirect to upgrade plan page
+                        //   onClick={() => navigate("/client/upgrade-plan")} // redirect to upgrade plan page
                         //   className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
                         // >
                         //   <IoMdAdd className="icon text-lg" /> Upgrade Plan 🚀

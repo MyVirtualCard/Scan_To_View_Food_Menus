@@ -54,7 +54,7 @@ const Enquiry = () => {
                     </span>{" "}
                     Please Select Your Theme in Store Theme Section....{" "}
                     <Link
-                      to={"/admin/Menu-Template"}
+                      to={"/client/Menu-Template"}
                       className="text-sm text-blue-700 flex gap-1 place-items-center"
                     >
                       <FaArrowLeft /> Select Theme

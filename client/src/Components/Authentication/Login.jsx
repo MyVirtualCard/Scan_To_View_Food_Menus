@@ -64,7 +64,7 @@ let Login = () => {
         toast.success(response.data.message);
 
         if (response?.data?.data?.role === "user") {
-          setTimeout(() => navigate("/admin/My-Shop"), 1000);
+          setTimeout(() => navigate("/client/My-Shop"), 1000);
         } else {
           setTimeout(() => navigate("/super-admin/dashboard"), 1000);
         }

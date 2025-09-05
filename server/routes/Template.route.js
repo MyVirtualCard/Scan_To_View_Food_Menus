@@ -72,8 +72,9 @@ router.delete("/delete/:id", ValidateToken, deleteSpecificUserData);
 
 router.get("/specific/:shopUsername", getSpecificUserAllData);
 router.get("/customTemp/:hostname", getSpecificTemplateData);
+router.post("/:shopUsername", ValidateToken, postTemplateData);
 router.get("/:shopUsername", getSpecificTemplateData);
 
-router.post("/:shopUsername", ValidateToken, postTemplateData);
+
 
 export default router;

@@ -38,7 +38,7 @@ const SubscriptionCard = ({ subscription }) => {
         className="mt-5"
       >
         <NavLink
-          to="/admin/My-Shop"
+          to="/client/My-Shop"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold shadow-lg hover:scale-105 transition-transform duration-300"
         >
           <FaCrown className="text-yellow-300 text-lg" />
@@ -116,7 +116,7 @@ const SubscriptionCard = ({ subscription }) => {
         <div className="mt-4 text-center">
           <div className="text-red-600 font-semibold mb-2">❌ Plan Expired</div>
           <NavLink
-            to="/admin/My-Shop"
+            to="/client/My-Shop"
             className="inline-flex items-center gap-2 px-5 py-2 bg-purple-600 text-white rounded-lg shadow hover:bg-purple-700 text-sm md:text-base"
           >
             <RefreshCw className="w-5 h-5" /> Renew Now

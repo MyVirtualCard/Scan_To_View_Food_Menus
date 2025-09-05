@@ -16,7 +16,7 @@ const PlanGuard = ({ plan, children }) => {
           Subscribe a plan to unlock this feature.
         </p>
         <Link
-          to="/admin/My-Shop"
+          to="/client/My-Shop"
           className="mt-4 px-6 py-2 bg-green-600 text-white rounded-sm hover:bg-green-700 flex place-items-center justify-center gap-3"
         >
           Subscribe Now
@@ -36,7 +36,7 @@ const PlanGuard = ({ plan, children }) => {
           Please renew your plan to access this feature.
         </p>
         <Link
-          to="/admin/My-Shop"
+          to="/client/My-Shop"
           className="mt-4 px-6 py-2 bg-purple-600 text-white rounded-sm hover:bg-purple-700 flex place-items-center justify-center gap-3"
         >
           Renew Now

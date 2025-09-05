@@ -263,7 +263,7 @@ const UserDashboard = ({
                       ❌ Plan Expired
                     </div>
                     <NavLink
-                      to="/admin/My-Shop"
+                      to="/client/My-Shop"
                       className="inline-flex items-center gap-2 px-5 py-2 bg-purple-600 text-white rounded-lg shadow hover:bg-purple-700 text-sm md:text-base"
                     >
                       <RefreshCw className="w-5 h-5" /> Renew Now

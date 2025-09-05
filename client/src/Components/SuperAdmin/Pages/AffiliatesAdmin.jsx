@@ -15,8 +15,8 @@ export default function AffiliatesAdmin() {
     setLoading(true);
     try {
       const [a, p] = await Promise.all([
-        axios.get(`${backendUrl}/api/affiliate/admin/affiliates`, { withCredentials: true }),
-        axios.get(`${backendUrl}/api/affiliate/admin/payouts`, { withCredentials: true }),
+        axios.get(`${backendUrl}/api/affiliate/client/affiliates`, { withCredentials: true }),
+        axios.get(`${backendUrl}/api/affiliate/client/payouts`, { withCredentials: true }),
       ]);
       setAffiliates(a.data.affiliates || []);
       setPayouts(p.data.payouts || []);
@@ -30,12 +30,12 @@ export default function AffiliatesAdmin() {
   useEffect(() => { fetchAll(); }, []);
 
   const approve = async (id) => {
-    await axios.patch(`${backendUrl}/api/affiliate/admin/affiliates/${id}/approve`, {}, { withCredentials: true });
+    await axios.patch(`${backendUrl}/api/affiliate/client/affiliates/${id}/approve`, {}, { withCredentials: true });
     toast.success("Approved");
     fetchAll();
   };
   const reject = async (id) => {
-    await axios.patch(`${backendUrl}/api/affiliate/admin/affiliates/${id}/reject`, {}, { withCredentials: true });
+    await axios.patch(`${backendUrl}/api/affiliate/client/affiliates/${id}/reject`, {}, { withCredentials: true });
     toast.success("Rejected");
     fetchAll();
   };
@@ -43,7 +43,7 @@ export default function AffiliatesAdmin() {
   const payNow = async (affiliateId) => {
     const amount = prompt("Pay amount (₹)");
     if (!amount) return;
-    await axios.post(`${backendUrl}/api/affiliate/admin/payouts`, {
+    await axios.post(`${backendUrl}/api/affiliate/client/payouts`, {
       affiliateId, amount: Number(amount), method: "manual", reference: `OS4U-${Date.now()}`
     }, { withCredentials: true });
     toast.success("Payout recorded");

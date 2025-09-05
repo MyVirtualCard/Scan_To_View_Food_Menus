@@ -71,7 +71,7 @@ export default function LandingPage() {
 
   const handleDashboard = () => {
     if (user?.role === "user") {
-      navigate("/admin/My-Shop");
+      navigate("/client/My-Shop");
     } else {
       navigate("/super-admin/users");
     }

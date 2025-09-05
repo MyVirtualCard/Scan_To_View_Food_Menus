@@ -59,7 +59,7 @@ export default function ManualUsersForm({
     setLoading(true);
 try {
   const res = await axios.post(
-    `${backendUrl}/api/auth/admin/register`,
+    `${backendUrl}/api/auth/client/register`,
     formData
   );
 

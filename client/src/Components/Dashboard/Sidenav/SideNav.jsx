@@ -49,9 +49,9 @@
 //           <FaRegHandPointDown />
 //         </div>
 //         <NavLink
-//           to={`/admin/dashboard`}
+//           to={`/client/dashboard`}
 //           className={` menu ${
-//             location.pathname === "/admin/dashboard" ? "activeMenu" : ""
+//             location.pathname === "/client/dashboard" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -61,9 +61,9 @@
 //           {!sideMenuclose && "Dashboard"}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/My-Shop`}
+//           to={`/client/My-Shop`}
 //           className={` menu ${
-//             location.pathname === "/admin/My-Shop" ? "activeMenu" : ""
+//             location.pathname === "/client/My-Shop" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -75,9 +75,9 @@
 //           )}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/My-Category`}
+//           to={`/client/My-Category`}
 //           className={` menu ${
-//             location.pathname === "/admin/My-Category" ? "activeMenu" : ""
+//             location.pathname === "/client/My-Category" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -87,9 +87,9 @@
 //           {!sideMenuclose && "Product Categories"}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/My-Items`}
+//           to={`/client/My-Items`}
 //           className={` menu ${
-//             location.pathname === "/admin/My-Items" ? "activeMenu" : ""
+//             location.pathname === "/client/My-Items" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -99,9 +99,9 @@
 //           {!sideMenuclose && "Products / Items"}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/Menu-Template`}
+//           to={`/client/Menu-Template`}
 //           className={` menu ${
-//             location.pathname === "/admin/Menu-Template" ? "activeMenu" : ""
+//             location.pathname === "/client/Menu-Template" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -111,9 +111,9 @@
 //           {!sideMenuclose && "Store Themes"}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/My-Orders`}
+//           to={`/client/My-Orders`}
 //           className={` menu ${
-//             location.pathname === "/admin/My-Orders" ? "activeMenu" : ""
+//             location.pathname === "/client/My-Orders" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -123,9 +123,9 @@
 //           {!sideMenuclose && "Orders"}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/My-Enquiry`}
+//           to={`/client/My-Enquiry`}
 //           className={` menu ${
-//             location.pathname === "/admin/My-Enquiry" ? "activeMenu" : ""
+//             location.pathname === "/client/My-Enquiry" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -135,9 +135,9 @@
 //           {!sideMenuclose && "Enquiries"}
 //         </NavLink>
 //         <NavLink
-//           to={`/admin/Domain`}
+//           to={`/client/Domain`}
 //           className={` menu ${
-//             location.pathname === "/admin/Domain" ? "activeMenu" : ""
+//             location.pathname === "/client/Domain" ? "activeMenu" : ""
 //           }`}
 //         >
 //           <div className="icon">
@@ -204,19 +204,19 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   }, [location.pathname]);
 
   const menuItems = [
-    { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/client/dashboard", label: "Dashboard", icon: LayoutDashboard },
     {
-      to: "/admin/My-Shop" ,
+      to: "/client/My-Shop" ,
       label: hasActivePlan ? "My Store" : "Subscription Plans",
       icon: hasActivePlan ? Store : Crown,
     },
-    { to: "/admin/My-Category", label: "Product Categories", icon: Layers },
-    { to: "/admin/My-Items", label: "Products / Items", icon: Package },
-    { to: "/admin/Menu-Template", label: "Store Themes", icon: Palette },
-    { to: "/admin/My-Orders", label: "Orders", icon: FileText },
-    { to: "/admin/My-Enquiry", label: "Enquiries", icon: ClipboardList },
-    { to: "/admin/Domain", label: "Domain Mapping", icon: Globe },
-    // { to: "/admin/qrcode", label: "QR / Share Store", icon: QrCode },
+    { to: "/client/My-Category", label: "Product Categories", icon: Layers },
+    { to: "/client/My-Items", label: "Products / Items", icon: Package },
+    { to: "/client/Menu-Template", label: "Store Themes", icon: Palette },
+    { to: "/client/My-Orders", label: "Orders", icon: FileText },
+    { to: "/client/My-Enquiry", label: "Enquiries", icon: ClipboardList },
+    { to: "/client/Domain", label: "Domain Mapping", icon: Globe },
+    // { to: "/client/qrcode", label: "QR / Share Store", icon: QrCode },
   ];
 
   return (

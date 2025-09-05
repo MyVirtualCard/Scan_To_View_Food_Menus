@@ -145,7 +145,7 @@ export default function CheckoutPage() {
             },
             { withCredentials: true }
           );
-          navigate("/admin/My-Shop");
+          navigate("/client/My-Shop");
           toast.success("✅ Payment successful!");
         },
         prefill: {
@@ -168,7 +168,7 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-white py-10 px-2 sm:px-4">
       <NavLink
-        to={"/admin/My-Shop"}
+        to={"/client/My-Shop"}
         className="flex gap-3 items-center text-blue-600 font-medium mb-6 hover:underline"
       >
         <FaArrowLeft /> Back

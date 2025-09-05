@@ -73,7 +73,7 @@ const UserCategory = ({ shop, category }) => {
                 </span>{" "}
                 Please Create Your Store in My Store Section....{" "}
                 <Link
-                  to={"/admin/My-Shop"}
+                  to={"/client/My-Shop"}
                   className="text-sm text-blue-700 flex gap-1 place-items-center"
                 >
                   <FaArrowLeft /> Create Store

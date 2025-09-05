@@ -228,7 +228,7 @@ const App = () => {
 
         {/* //User Admin */}
         <Route
-          path="/admin"
+          path="/client"
           element={
             <ProtectedRoute>
               <Client_Dashboard />

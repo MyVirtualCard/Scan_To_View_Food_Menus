@@ -5,7 +5,7 @@ import { ValidateToken } from '../middleware/ValidateTokenHandler.js';
 let router=express();
 
 router.post('/register',RegisterUser);
-router.post('/admin/register',AdminCreateUser);
+router.post('/client/register',AdminCreateUser);
 router.get('/verify-email',VerifyEmail);
 router.post('/resend-verify-email',ResendVerifyEmail);
 router.post('/login',LoginUser);
