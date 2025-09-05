@@ -69,7 +69,7 @@ const UploadBanners = ({
     const files = Array.from(e.target.files);
     if (!files.length) return;
 
-    const maxSize = 2 * 1024 * 1024; // 2MB
+    const maxSize = 5 * 1024 * 1024; // 5MB
 
     // ⛳ Properly initialized array based on mode
     let uploadedBanners = ShopEditFormToggle
@@ -80,7 +80,7 @@ const UploadBanners = ({
 
     for (const file of files) {
       if (file.size > maxSize) {
-        toast.error(`${file.name} is larger than 2MB`);
+        toast.error(`${file.name} is larger than 5MB`);
         continue;
       }
 
