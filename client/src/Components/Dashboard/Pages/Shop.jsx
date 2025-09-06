@@ -360,7 +360,7 @@ const Shop_Content = () => {
                                   setDeletePopupToggle(true);
                                   setDeleteShopId(data._id);
                                 }}
-                                className=" flex place-items-center justify-center gap-3 px-4 py-2 text-red-600 border border-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                                className=" flex place-items-center justify-center bg-red-600 gap-3 px-4 py-2 text-white border border-red-600 rounded-lg hover:bg-red-700 hover:text-white transition"
                               >
                                 <BiSolidTrash/>
                                 Delete

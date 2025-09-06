@@ -13,7 +13,7 @@ import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
 import UploadBanners from "./UploadBanners";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube } from "react-icons/fa";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaSave } from "react-icons/fa";
 import { SiZomato, SiSwiggy } from "react-icons/si";
 import { useNavigate } from "react-router-dom";
 import debounce from "lodash.debounce";
@@ -1484,9 +1484,9 @@ const AddShopForm = ({
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+                  className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
                 >
-                  Finish
+                  Create <FaSave/>
                 </button>
               </div>
             </form>

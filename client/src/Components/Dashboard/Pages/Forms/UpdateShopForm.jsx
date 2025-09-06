@@ -18,6 +18,7 @@ import { SiZomato, SiSwiggy } from "react-icons/si";
 import { useNavigate } from "react-router-dom";
 import debounce from "lodash.debounce";
 import Select from "react-select";
+import { RxUpdate } from "react-icons/rx";
 import {
   Utensils,
   ShoppingCart,
@@ -345,12 +346,9 @@ const UpdateShopForm = ({
       shopUsername: data?.shopUsername || "",
       acceptHomeDelivery: data?.acceptHomeDelivery || false,
       acceptTakeaway: data?.acceptTakeaway || false,
-      banner: data?.banner || [
-        {
-          url: "",
-          public_id: "",
-        },
-      ],
+        // ✅ FIXED: only set real banners (empty array if none)
+    banner: data?.banner?.length ? data.banner : [],
+
       logo: data?.logo || {
         url: "",
         public_id: "",
@@ -421,16 +419,17 @@ const UpdateShopForm = ({
           .notRequired(),
       }),
 
+       // ✅ Banner validation
     banner: Yup.array()
-    .of(
-      Yup.object({
-        url: Yup.string().required("URL is required"),
-        public_id: Yup.string().required("Public ID is required"),
-        size: Yup.number().required("Size is required"),
-      })
-    )
-    .min(1, "At least 1 banner is required!")
-    .max(5, "You can upload up to 5 banners!"),
+      .of(
+        Yup.object().shape({
+          url: Yup.string().required("URL is required"),
+          public_id: Yup.string().required("Public ID is required"),
+          size: Yup.number().required("Size is required"),
+        })
+      )
+      .min(1, "At least 1 banner is required!")
+      .max(5, "You can upload up to 5 banners!"),
     }),
     onSubmit: async (values) => {
       const toastId = toast.loading("Updating...");
@@ -542,7 +541,7 @@ const UpdateShopForm = ({
               Edit Your <span className="text-purple-600">Shop</span>
             </h2>
             <div
-              className="flex items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
+              className="flex fixed top-23 right-10 items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
               onClick={() => setShopEditFormToggle(false)}
             >
               Back <IoArrowRedoSharp />
@@ -1226,9 +1225,9 @@ const UpdateShopForm = ({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+                className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
               >
-                Update
+              Update  <RxUpdate/>
               </button>
             </div>
           </form>
