@@ -164,7 +164,7 @@ const Shop_Content = () => {
                   whileHover={{ scale: 1.05, y: -3 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  <FaPlus className="icon" /> Add Shop
+                  <FaPlus className="icon" /> Create Shop
                 </motion.button>
               </motion.div>
             </div>

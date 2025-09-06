@@ -58,6 +58,7 @@ import Subscriptions from "./Components/SuperAdmin/Pages/Subscriptions.jsx";
 import Coupons from "./Components/SuperAdmin/Pages/Coupons.jsx";
 import AffiliatesAdmin from "./Components/SuperAdmin/Pages/AffiliatesAdmin.jsx";
 import AffiliateLandingPage from "./Components/LandingPage/AllilicateLandingPage.jsx";
+import ResetPassword from "./Components/Authentication/ResetPassword.jsx";
 
 const App = () => {
   useNetworkToast();
@@ -225,6 +226,7 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/email_note" element={<EmailNote />} />
+           <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* //User Admin */}
         <Route

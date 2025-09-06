@@ -1,0 +1,1241 @@
+import React, { useState, useEffect } from "react";
+import { IoCloseSharp } from "react-icons/io5";
+import "./AddShopForm.scss";
+import { IoArrowRedoSharp } from "react-icons/io5";
+import { IoArrowBack } from "react-icons/io5";
+import { GrCaretNext } from "react-icons/gr";
+import { useContext } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { AppContext } from "../../../../../Context/Global_Context";
+import { GiFinishLine } from "react-icons/gi";
+import UploadBanners from "./UploadBanners";
+import { motion, AnimatePresence } from "framer-motion";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube } from "react-icons/fa";
+import { SiZomato, SiSwiggy } from "react-icons/si";
+import { useNavigate } from "react-router-dom";
+import debounce from "lodash.debounce";
+import Select from "react-select";
+import {
+  Utensils,
+  ShoppingCart,
+  Shirt,
+  Laptop,
+  Cake,
+  Coffee,
+  Apple,
+  Fish,
+  Pill,
+  Book,
+  Gem,
+  Sofa,
+  Dumbbell,
+  Sparkles,
+  Baby,
+  Dog,
+  Car,
+  Smartphone,
+  Monitor,
+  Gift,
+  Flower,
+  Milk,
+  Cigarette,
+  IceCream,
+  Truck,
+  Scissors,
+  Wrench,
+} from "lucide-react";
+import UpdateBanner from "./UpdateBanner";
+const UpdateShopForm = ({
+  setOpenForm,
+  ShopEditFormToggle,
+  setShopEditFormToggle
+
+}) => {
+  let navigate = useNavigate();
+  let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
+  // Predefined shop types
+  const shopTypeOptions = [
+    {
+      value: "Pure Veg Hotels",
+      label: "Pure Veg Hotels",
+      icon: <Utensils size={18} />,
+    },
+    {
+      value: "Non-Veg Specials",
+      label: "Non-Veg Specials",
+      icon: <Utensils size={18} />,
+    },
+    {
+      value: "Both Veg & Non-Veg",
+      label: "Both Veg & Non-Veg",
+      icon: <Utensils size={18} />,
+    },
+    {
+      value: "Grocery & Essentials",
+      label: "Grocery & Essentials",
+      icon: <ShoppingCart size={18} />,
+    },
+    {
+      value: "Fashion & Apparel",
+      label: "Fashion & Apparel",
+      icon: <Shirt size={18} />,
+    },
+    {
+      value: "Electronics & Gadgets",
+      label: "Electronics & Gadgets",
+      icon: <Laptop size={18} />,
+    },
+    {
+      value: "Bakery & Sweets",
+      label: "Bakery & Sweets",
+      icon: <Cake size={18} />,
+    },
+    {
+      value: "Café & Beverages",
+      label: "Café & Beverages",
+      icon: <Coffee size={18} />,
+    },
+    {
+      value: "Fruits & Vegetables",
+      label: "Fruits & Vegetables",
+      icon: <Apple size={18} />,
+    },
+    {
+      value: "Meat & Seafood",
+      label: "Meat & Seafood",
+      icon: <Fish size={18} />,
+    },
+    {
+      value: "Pharmacy & Healthcare",
+      label: "Pharmacy & Healthcare",
+      icon: <Pill size={18} />,
+    },
+    {
+      value: "Books & Stationery",
+      label: "Books & Stationery",
+      icon: <Book size={18} />,
+    },
+    {
+      value: "Jewelry & Accessories",
+      label: "Jewelry & Accessories",
+      icon: <Gem size={18} />,
+    },
+    {
+      value: "Home & Furniture",
+      label: "Home & Furniture",
+      icon: <Sofa size={18} />,
+    },
+    {
+      value: "Sports & Fitness",
+      label: "Sports & Fitness",
+      icon: <Dumbbell size={18} />,
+    },
+    {
+      value: "Beauty & Personal Care",
+      label: "Beauty & Personal Care",
+      icon: <Sparkles size={18} />,
+    },
+    { value: "Toys & Kids", label: "Toys & Kids", icon: <Baby size={18} /> },
+    { value: "Pet Supplies", label: "Pet Supplies", icon: <Dog size={18} /> },
+    {
+      value: "Automobiles & Spares",
+      label: "Automobiles & Spares",
+      icon: <Car size={18} />,
+    },
+    {
+      value: "Mobile & Accessories",
+      label: "Mobile & Accessories",
+      icon: <Smartphone size={18} />,
+    },
+    {
+      value: "Computer & IT Services",
+      label: "Computer & IT Services",
+      icon: <Monitor size={18} />,
+    },
+    {
+      value: "Gift & Handicrafts",
+      label: "Gift & Handicrafts",
+      icon: <Gift size={18} />,
+    },
+    {
+      value: "Flower & Decoration",
+      label: "Flower & Decoration",
+      icon: <Flower size={18} />,
+    },
+    {
+      value: "Dairy & Milk Products",
+      label: "Dairy & Milk Products",
+      icon: <Milk size={18} />,
+    },
+    {
+      value: "Paan & Cigarettes",
+      label: "Paan & Cigarettes",
+      icon: <Cigarette size={18} />,
+    },
+    {
+      value: "Ice Cream Parlors",
+      label: "Ice Cream Parlors",
+      icon: <IceCream size={18} />,
+    },
+    { value: "Food Trucks", label: "Food Trucks", icon: <Truck size={18} /> },
+    {
+      value: "Salon & Spa",
+      label: "Salon & Spa",
+      icon: <Scissors size={18} />,
+    },
+    {
+      value: "Repair & Services",
+      label: "Repair & Services",
+      icon: <Wrench size={18} />,
+    },
+  ];
+  const gstOptions = [
+    { value: "0", label: "0%", icon: "💰" },
+    { value: "0.25", label: "0.25%", icon: "💰" },
+    { value: "3", label: "3%", icon: "💰" },
+    { value: "5", label: "5%", icon: "💰" },
+    { value: "12", label: "12%", icon: "💰" },
+    { value: "18", label: "18%", icon: "💰" },
+    { value: "28", label: "28%", icon: "💰" },
+  ];
+  const customSelectStyles = {
+    control: (base, state) => ({
+      ...base,
+      borderRadius: "0.5rem",
+      borderColor: state.selectProps.error
+        ? "#f87171"
+        : state.isFocused
+        ? "#9333ea"
+        : "#d1d5db",
+      boxShadow: state.isFocused ? "0 0 0 2px rgba(139,92,246,0.3)" : "none",
+      paddingLeft: "0rem",
+      paddingTop: "0.5rem",
+      paddingBottom: "0.5rem",
+    }),
+    option: (base) => ({
+      ...base,
+      display: "flex",
+      alignItems: "center",
+      gap: "0.5rem",
+    }),
+    singleValue: (base) => ({
+      ...base,
+      display: "flex",
+      alignItems: "center",
+      gap: "0.5rem",
+    }),
+  };
+
+  let [data, setData] = useState([]);
+
+  let HandleFetchItem = async () => {
+    let toastId;
+
+    if (ShopEditFormToggle) {
+      toastId = toast.loading("Fetching...");
+    }
+    try {
+      await axios
+        .get(`${backendUrl}/api/shop`, {
+          withCredentials: true,
+        })
+        .then((res) => {
+          if (toastId) toast.dismiss(toastId);
+          setData(res.data.data[0]);
+        })
+        .catch((error) => {
+          if (toastId) toast.dismiss(toastId);
+        });
+    } catch (error) {
+      if (toastId) toast.dismiss(toastId);
+      toast.error(error.message);
+    }
+  };
+
+  useEffect(() => {
+    HandleFetchItem();
+  }, []);
+  const [uploadProgress, setUploadProgress] = useState({ banner: 0, logo: 0 });
+
+  const [uploading, setUploading] = useState(false);
+  const [updatedBannerImages, setUpdatedBannerImages] = useState(
+    data?.banner || []
+  );
+  const [progress, setProgress] = useState(0);
+
+ const handleLogoUpload = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Logo must be under 2MB");
+    return;
+  }
+
+  setUploading(true);
+  setProgress(0);
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine");
+  formData.append("folder", "logos");
+
+  try {
+    const res = await fetch(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      { method: "POST", body: formData }
+    );
+
+    const data = await res.json();
+
+    if (data.secure_url && data.public_id) {
+      formik.setFieldValue("logo", {
+        url: data.secure_url,
+        public_id: data.public_id,
+        size: file.size,
+      });
+      toast.success("Logo uploaded successfully!");
+    } else {
+      throw new Error(
+        data.error?.message || "Cloudinary returned invalid response"
+      );
+    }
+  } catch (err) {
+    toast.error(`Upload failed: ${err.message}`);
+    console.error("Logo upload error:", err);
+  } finally {
+    setUploading(false);
+    setProgress(0);
+  }
+};
+
+
+  const formik = useFormik({
+    initialValues: {
+      userId: data?.userId || "",
+      // Step 1
+      shopName: data?.shopName || "",
+      type: data?.type || "",
+      description: data?.description || "",
+      currency: data?.currency || "INR (₹)",
+      gst: data?.gst || "",
+      upiId: data?.upiId || "",
+
+      // Step 2
+      addressLine1: data?.addressLine1 || "",
+      city: data?.city || "",
+      state: data?.state || "",
+      pincode: data?.pincode || "",
+      country: data?.country || "India",
+      phone: data?.phone || "",
+      locationUrl: data?.locationUrl || "",
+
+      // Step 3
+      instagram: data?.instagram || "",
+      facebook: data?.facebook || "",
+      linkedin: data?.linkedin || "",
+      youtube: data?.youtube || "",
+      zomato: data?.zomato || "",
+      swiggy: data?.swiggy || "",
+
+      // Step 4
+      shopUsername: data?.shopUsername || "",
+      acceptHomeDelivery: data?.acceptHomeDelivery || false,
+      acceptTakeaway: data?.acceptTakeaway || false,
+      banner: data?.banner || [
+        {
+          url: "",
+          public_id: "",
+        },
+      ],
+      logo: data?.logo || {
+        url: "",
+        public_id: "",
+      },
+      deliveryFee: data?.deliveryFee || "",
+      takeawayFee: data?.takeawayFee || "",
+    },
+    enableReinitialize: true, // 👈 ADD THIS LINE
+    validationSchema: Yup.object({
+      shopName: Yup.string().required("ShopName is required!"),
+      type: Yup.string().required("Category is required!"),
+      description: Yup.string().required("Description is required!"),
+      currency: Yup.string().required("Currency is required!"),
+      gst: Yup.number()
+        .min(0, "GST cannot be negative")
+        .max(100, "GST cannot exceed 100%")
+        .nullable(),
+
+      addressLine1: Yup.string().required("Address1 is required!"),
+      city: Yup.string().required("City is required!"),
+      state: Yup.string().required("State is required!"),
+      pincode: Yup.string()
+        .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
+        .required("Pincode is required!"),
+      phone: Yup.string()
+        .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
+        .required("Mobile Number is required!"),
+
+      shopUsername: Yup.string()
+        .matches(
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
+        )
+        .min(3, "Shop username must be at least 3 characters")
+        .max(30, "Shop username must be under 30 characters")
+        .required("Shop UserName is required!"),
+
+      upiId: Yup.string()
+        .matches(
+          /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
+          "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
+        )
+        .required("UPI ID is required!"),
+
+      deliveryFee: Yup.string().when("acceptHomeDelivery", {
+        is: true,
+        then: Yup.string().required("Delivery Fees required!"),
+      }),
+      takeawayFee: Yup.string().when("acceptTakeaway", {
+        is: true,
+        then: Yup.string().required("TakeAway Fees required!"),
+      }),
+
+      // ✅ Conditional logo validation
+      logo: Yup.object().shape({
+        url: Yup.string().when([], {
+          is: () => !data?.logo?.url, // only validate if no existing logo
+          then: (schema) => schema.required("Logo is required!"),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        public_id: Yup.string().when([], {
+          is: () => !data?.logo?.public_id,
+          then: (schema) => schema.required("Logo public_id is required!"),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        size: Yup.number()
+          .max(2 * 1024 * 1024, "Logo must be less than 2MB..")
+          .notRequired(),
+      }),
+
+    banner: Yup.array()
+    .of(
+      Yup.object({
+        url: Yup.string().required("URL is required"),
+        public_id: Yup.string().required("Public ID is required"),
+        size: Yup.number().required("Size is required"),
+      })
+    )
+    .min(1, "At least 1 banner is required!")
+    .max(5, "You can upload up to 5 banners!"),
+    }),
+    onSubmit: async (values) => {
+      const toastId = toast.loading("Updating...");
+      values.banner = updatedBannerImages; // 🔄 inject updated banners
+      try {
+        const response = await axios.put(
+          `${backendUrl}/api/shop/update/${data._id}`,
+          values,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+            withCredentials: true,
+          } // Important if backend sets httpOnly cookie
+        );
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.success(response.data.message);
+        setReload((prev) => !prev); // toggle to re-fetch
+        setTimeout(() => {
+          setOpenForm(false);
+          setShopEditFormToggle(false)
+        }, [1000]);
+      } catch (error) {
+        toast.dismiss(toastId); // ✅ remove loading
+        toast.error(error.response.data.message); // ✅ remove loading
+      }
+    },
+  });
+
+  const socialInputs = [
+    {
+      name: "instagram",
+      icon: <FaInstagram className="text-pink-500 text-2xl" />,
+      placeholder: "Instagram Profile Link",
+    },
+    {
+      name: "facebook",
+      icon: <FaFacebook className="text-blue-600 text-2xl" />,
+      placeholder: "Facebook Page Link",
+    },
+    {
+      name: "linkedin",
+      icon: <FaLinkedin className="text-blue-700 text-2xl" />,
+      placeholder: "LinkedIn Profile Link",
+    },
+    {
+      name: "youtube",
+      icon: <FaYoutube className="text-red-600 text-2xl" />,
+      placeholder: "YouTube Channel Link",
+    },
+    {
+      name: "zomato",
+      icon: <SiZomato className="text-red-500 text-2xl" />,
+      placeholder: "Zomato Page Link",
+    },
+    {
+      name: "swiggy",
+      icon: <SiSwiggy className="text-orange-500 text-2xl" />,
+      placeholder: "Swiggy Page Link",
+    },
+  ];
+
+  const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
+
+  const checkUsername = async () => {
+    if (
+      !formik.values?.shopUsername ||
+      formik.values?.shopUsername.length < 3
+    ) {
+      setUsernameStatus(null);
+      return;
+    }
+
+    setUsernameStatus("checking");
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/shop/check-username/${formik.values?.shopUsername}`,
+        { withCredentials: true }
+      );
+
+      if (res.data.available) {
+        setUsernameStatus("available");
+      } else {
+        setUsernameStatus("taken");
+      }
+    } catch {
+      setUsernameStatus("taken");
+    }
+  };
+
+  // debounce the API call (500ms delay after stop typing)
+  const debouncedCheckUsername = debounce(checkUsername, 500);
+
+  useEffect(() => {
+    if (formik.values.shopUsername) {
+      debouncedCheckUsername(formik.values.shopUsername.toLowerCase());
+    } else {
+      setUsernameStatus(null);
+    }
+  }, [formik.values?.shopUsername]);
+  return (
+    <>
+      <div className="shop_form_container fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+        <div className="bg-white mx-auto p-8 w-full max-w-7xl shadow-2xl overflow-y-auto max-h-[90vh] relative ">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-3xl font-bold text-gray-800">
+              Edit Your <span className="text-purple-600">Shop</span>
+            </h2>
+            <div
+              className="flex items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
+              onClick={() => setShopEditFormToggle(false)}
+            >
+              Back <IoArrowRedoSharp />
+            </div>
+          </div>
+
+          {/* Form */}
+          <form className="form space-y-10" onSubmit={formik.handleSubmit}>
+            {/* Section: Basic Details */}
+            <div>
+              <h3 className="font-semibold text-xl mb-5 text-gray-700">
+                🏪 Basic Shop Details
+              </h3>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Shop Name */}
+                <div className="relative">
+                  <span className="absolute left-3 top-7 -translate-y-1/2 text-gray-400">
+                    🏷️
+                  </span>
+                  <input
+                    type="text"
+                    name="shopName"
+                    value={formik.values.shopName}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder=" "
+                    className={`peer w-full pl-10 pr-3 pt-5 pb-2 rounded-lg text-gray-700 border outline-none transition
+          ${
+            formik.touched.shopName && formik.errors.shopName
+              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+          }`}
+                  />
+                  <label
+                    htmlFor="shopName"
+                    className="absolute left-10 top-0 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-7 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-base
+          peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                  >
+                    Shop Name *
+                  </label>
+                  {formik.touched.shopName && formik.errors.shopName && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                      {formik.errors.shopName}
+                    </p>
+                  )}
+                </div>
+
+                {/* Shop Type */}
+                {/* <div className="relative mb-6">
+  <span className="absolute left-9 top-1/2 -translate-y-1/2 text-gray-400 z-50">
+    
+  </span>
+
+  <Select
+    options={shopTypeOptions}
+    value={
+      shopTypeOptions.find((opt) => opt.value === formik.values.type) || {
+        value: formik.values.type,
+        label: formik.values.type || "Select or enter shop type",
+      }
+    }
+    onChange={(selected) => {
+      if (selected) {
+        formik.setFieldValue("type", selected.value);
+      }
+    }}
+    onInputChange={(inputValue, actionMeta) => {
+      if (actionMeta.action === "input-change") {
+        formik.setFieldValue("type", inputValue); // allows manual typing
+      }
+    }}
+    isClearable
+    isSearchable
+    placeholder="Select or enter shop type *"
+    className="w-full pl-8"
+    formatOptionLabel={(option) => (
+      <div className="flex items-center gap-2">
+        {option.icon && <span className="text-gray-600">{option.icon}</span>}
+        <span>{option.label}</span>
+      </div>
+    )}
+    styles={{
+      control: (base, state) => ({
+        ...base,
+        borderRadius: "0.5rem",
+        borderColor:
+          formik.touched.type && formik.errors.type ? "#f87171" : "#d1d5db", // red if error
+        boxShadow: state.isFocused
+          ? "0 0 0 2px rgba(139, 92, 246, 0.3)"
+          : "none",
+        "&:hover": {
+          borderColor:
+            formik.touched.type && formik.errors.type
+              ? "#f87171"
+              : "#9333ea",
+        },
+        paddingLeft: "1.5rem",
+        padding:"0.5rem"
+      }),
+    }}
+  />
+
+  {formik.touched.type && formik.errors.type && (
+    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+      {formik.errors.type}
+    </p>
+  )}
+</div> */}
+
+                {/* Shop Type */}
+                <div className="relative">
+                  <Select
+                    options={shopTypeOptions}
+                    value={
+                      shopTypeOptions.find(
+                        (opt) => opt.value === formik.values.type
+                      ) || {
+                        value: formik.values.type,
+                        label: formik.values.type || "Select your Shop Type",
+                      }
+                    }
+                    onChange={(selected) =>
+                      formik.setFieldValue("type", selected.value)
+                    }
+                    onInputChange={(inputValue, actionMeta) => {
+                      if (actionMeta.action === "input-change") {
+                        formik.setFieldValue("type", inputValue);
+                      }
+                    }}
+                    placeholder="Select or enter shop type *"
+                    isSearchable
+                    isClearable
+                    styles={customSelectStyles}
+                    formatOptionLabel={(option) => (
+                      <div className="flex items-center gap-2">
+                        <span>{option.icon || "🏷️"}</span>
+                        <span>{option.label}</span>
+                      </div>
+                    )}
+                    error={formik.touched.type && formik.errors.type}
+                  />
+                  {formik.touched.type && formik.errors.type && (
+                    <p className="text-red-500 text-sm mt-1 absolute bottom-0 right-10">
+                      {formik.errors.type}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="relative mt-6">
+                <span className="absolute left-3 top-5 text-gray-400">📝</span>
+                <textarea
+                  name="description"
+                  rows={5}
+                  value={formik.values.description}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder=" "
+                  className={`peer text-gray-700  w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition resize-none
+        ${
+          formik.touched.description && formik.errors.description
+            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+        }`}
+                />
+                <label
+                  htmlFor="description"
+                  className="absolute left-10 top-0 text-gray-400 text-sm transition-all
+        peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                >
+                  Shop Description *
+                </label>
+                {formik.touched.description && formik.errors.description && (
+                  <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-2">
+                    {formik.errors.description}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Section: Address & Contact */}
+            <div>
+              <h3 className="font-semibold text-xl mb-5 text-gray-700">
+                📍 Address & Contact
+              </h3>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Address Line 1 */}
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    🏠
+                  </span>
+                  <input
+                    type="text"
+                    name="addressLine1"
+                    value={formik.values.addressLine1}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder=" "
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+          ${
+            formik.touched.addressLine1 && formik.errors.addressLine1
+              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+          }`}
+                  />
+                  <label
+                    htmlFor="addressLine1"
+                    className="absolute left-10 top-1 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                  >
+                    Address Line 1 *
+                  </label>
+                  {formik.touched.addressLine1 &&
+                    formik.errors.addressLine1 && (
+                      <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                        {formik.errors.addressLine1}
+                      </p>
+                    )}
+                </div>
+
+                {/* City */}
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    🏙️
+                  </span>
+                  <input
+                    type="text"
+                    name="city"
+                    value={formik.values.city}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder=" "
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+          ${
+            formik.touched.city && formik.errors.city
+              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+          }`}
+                  />
+                  <label
+                    htmlFor="city"
+                    className="absolute left-10 top-2 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                  >
+                    City *
+                  </label>
+                  {formik.touched.city && formik.errors.city && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                      {formik.errors.city}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* State & Pincode */}
+              <div className="grid md:grid-cols-2 gap-6 mt-6">
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    🌐
+                  </span>
+                  <input
+                    type="text"
+                    name="state"
+                    value={formik.values.state}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder=" "
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+          ${
+            formik.touched.state && formik.errors.state
+              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+          }`}
+                  />
+                  <label
+                    htmlFor="state"
+                    className="absolute left-10 top-2 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                  >
+                    State *
+                  </label>
+                  {formik.touched.state && formik.errors.state && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                      {formik.errors.state}
+                    </p>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    🏷️
+                  </span>
+                  <input
+                    type="text"
+                    name="pincode"
+                    value={formik.values.pincode}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder=" "
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+          ${
+            formik.touched.pincode && formik.errors.pincode
+              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+          }`}
+                  />
+                  <label
+                    htmlFor="pincode"
+                    className="absolute left-10 top-2 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                  >
+                    Pincode *
+                  </label>
+                  {formik.touched.pincode && formik.errors.pincode && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                      {formik.errors.pincode}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Mobile Number */}
+              <div className="relative mt-6">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  📞
+                </span>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formik.values.phone}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder=" "
+                  className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+        ${
+          formik.touched.phone && formik.errors.phone
+            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+        }`}
+                />
+                <label
+                  htmlFor="phone"
+                  className="absolute left-10 top-2 text-gray-400 text-sm transition-all
+        peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                >
+                  Mobile Number *
+                </label>
+                {formik.touched.phone && formik.errors.phone && (
+                  <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                    {formik.errors.phone}
+                  </p>
+                )}
+              </div>
+
+              {/* Google Map URL */}
+              <div className="relative mt-6">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  🗺️
+                </span>
+                <input
+                  type="url"
+                  name="mapUrl"
+                  value={formik.values.mapUrl}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  placeholder=" "
+                  className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+        ${
+          formik.touched.mapUrl && formik.errors.mapUrl
+            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+        }`}
+                />
+                <label
+                  htmlFor="mapUrl"
+                  className="absolute left-10 top-2 text-gray-400 text-sm transition-all
+        peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                >
+                  Google Map URL (Optional)
+                </label>
+                {formik.touched.mapUrl && formik.errors.mapUrl && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {formik.errors.mapUrl}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Section: Social Links */}
+            <div>
+              <h3 className="font-semibold text-xl mb-5 text-gray-700">
+                🌐 Social Links
+              </h3>
+              <div className="grid md:grid-cols-2 gap-6">
+                {socialInputs.map((field) => (
+                  <div key={field.name} className="relative">
+                    <div className="icon absolute top-3 left-2">
+                      {field.icon}
+                    </div>
+
+                    <input
+                      type="text"
+                      name={field.name}
+                      placeholder={field.placeholder}
+                      value={formik.values[field.name]}
+                      onChange={formik.handleChange}
+                      className="peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border border-gray-300 
+                  outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section: Branding */}
+            <div>
+              <h3 className="font-semibold text-xl mb-5 text-gray-700">
+                🎨 Branding
+              </h3>
+
+              {/* Username */}
+              <div className="relative mb-6">
+                <input
+                  type="text"
+                  name="shopUsername"
+                  placeholder="Shop Username*"
+                  value={formik.values.shopUsername}
+                  onChange={(e) => {
+                    let value = e.target.value.toLowerCase();
+                    value = value.replace(/[^a-z0-9-]/g, ""); // only letters, numbers, dash
+                    value = value.replace(/--+/g, "-"); // no multiple dashes
+                    formik.setFieldValue("shopUsername", value);
+                  }}
+                  onBlur={formik.handleBlur}
+                  className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border outline-none transition
+      ${
+        formik.touched.shopUsername && formik.errors.shopUsername
+          ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+          : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+      }`}
+                />
+                <span className="absolute left-3 top-6 -translate-y-1/2 text-gray-400">
+                  🔗
+                </span>
+
+                {/* Error */}
+                {formik.touched.shopUsername && formik.errors.shopUsername && (
+                  <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                    {formik.errors.shopUsername}
+                  </p>
+                )}
+
+                {/* Shop URL preview */}
+                <p className="text-sm text-gray-600 mt-1">
+                  Shop URL:{" "}
+                  <span className="text-blue-500">
+                    {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                    {formik.values.shopUsername}
+                  </span>
+                </p>
+
+                {/* Availability indicator */}
+                {usernameStatus === "checking" && (
+                  <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-gray-400">
+                    <span>⏳</span>
+                    <span className="text-sm">Checking...</span>
+                  </div>
+                )}
+                {usernameStatus === "available" && (
+                  <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-green-600">
+                    <span>✅</span>
+                    <span className="text-sm font-medium">Available</span>
+                  </div>
+                )}
+                {usernameStatus === "taken" && (
+                  <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-red-500">
+                    <span>❌</span>
+                    <span className="text-sm line-through">Already Taken</span>
+                  </div>
+                )}
+              </div>
+
+              {/* 🆕 UPI ID Input */}
+              <div className="relative mb-6">
+                <input
+                  type="text"
+                  name="upiId"
+                  placeholder=""
+                  value={formik.values.upiId}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border outline-none transition
+        ${
+          formik.touched.upiId && formik.errors.upiId
+            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+        }`}
+                />
+                <span className="absolute left-3 top-6 -translate-y-1/2 text-gray-400">
+                  💳
+                </span>
+                <label
+                  htmlFor="upiId"
+                  className="absolute left-10 top-0 text-gray-400 text-sm transition-all
+        peer-placeholder-shown:top-2 peer-placeholder-shown:translate-y-0
+        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+        peer-focus:top-0 peer-focus:text-sm peer-focus:text-purple-600"
+                >
+                  UPI ID
+                </label>
+                {formik.touched.upiId && formik.errors.upiId && (
+                  <p className="text-red-500 text-sm mt-1 absolute right-2 bottom-0">
+                    {formik.errors.upiId}
+                  </p>
+                )}
+                <p className="text-xs text-gray-500 mt-1">
+                  Example: <span className="font-mono">shopowner@upi</span>
+                </p>
+              </div>
+
+              {/* GST */}
+              <div className="relative">
+                <Select
+                  options={gstOptions}
+                  value={
+                    gstOptions.find(
+                      (opt) => opt.value === String(formik.values.gst)
+                    ) || {
+                      value: formik.values.gst,
+                      label: formik.values.gst
+                        ? `${formik.values.gst}%`
+                        : "Select Your Shop GST %",
+                    }
+                  }
+                  onChange={(selected) =>
+                    formik.setFieldValue("gst", selected.value)
+                  }
+                  onInputChange={(inputValue, actionMeta) => {
+                    if (actionMeta.action === "input-change") {
+                      const cleanValue = inputValue.replace("%", "");
+                      formik.setFieldValue("gst", cleanValue);
+                    }
+                  }}
+                  placeholder="Select or enter GST %"
+                  isSearchable
+                  isClearable
+                  styles={customSelectStyles}
+                  formatOptionLabel={(option) => (
+                    <div className="flex items-center gap-2">
+                      <span>{option.icon}</span>
+                      <span>{option.label}</span>
+                    </div>
+                  )}
+                  error={formik.touched.gst && formik.errors.gst}
+                />
+                {formik.touched.gst && formik.errors.gst && (
+                  <p className="text-red-500 text-sm mt-1 absolute bottom-0 right-0">
+                    {formik.errors.gst}
+                  </p>
+                )}
+              </div>
+
+              {/* Banner Upload */}
+              <UpdateBanner
+                formik={formik}
+                ShopEditFormToggle={ShopEditFormToggle}
+                updatedBannerImages={updatedBannerImages}
+                setUpdatedBannerImages={setUpdatedBannerImages}
+                existingBanners={formik.values.banner || []} // from DB data
+              />
+
+              {/* Logo Upload */}
+              <div className="my-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Shop Logo
+                </label>
+                <div className="flex gap-6">
+                  {/* Upload Box */}
+                  <div
+                    className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 text-gray-500 cursor-pointer hover:border-purple-500 transition w-52 h-34"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (e.dataTransfer.files.length > 0) {
+                        handleLogoUpload({
+                          target: { files: [e.dataTransfer.files[0]] },
+                        });
+                      }
+                    }}
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoUpload}
+                      className="hidden"
+                      id="logoUpload"
+                    />
+                    <label
+                      htmlFor="logoUpload"
+                      className="flex flex-col items-center"
+                    >
+                      <span className="text-3xl">📂</span>
+                      <span className="mt-1 text-sm">Click or Drop Logo</span>
+                    </label>
+                  </div>
+
+                  {/* Preview Box */}
+                  <div className="flex-1 flex items-start justify-start">
+                    <div className="flex-1 h-full rounded-lg flex items-center justify-start relative overflow-hidden">
+                      {/* Show progress */}
+                      {uploading && (
+                        <div className="absolute top-2 left-2 right-2">
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div
+                              className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Show logo preview */}
+                      {formik.values.logo?.url ? (
+                        <div className="w-32 h-32 relative">
+                          <img
+                            src={formik.values.logo.url}
+                            alt="logo"
+                            className="w-full h-full object-cover rounded-full shadow-2xl"
+                          />
+                          <button
+                            type="button"
+                            className="absolute top-2 -right-2 bg-red-500 text-white rounded-sm px-1 text-xs"
+                            onClick={() =>
+                              formik.setFieldValue("logo", {
+                                url: "",
+                                public_id: "",
+                                size: 0,
+                              })
+                            }
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-gray-400 text-sm">
+                          No Logo Uploaded
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Error */}
+                {formik.touched.logo && formik.errors.logo?.url && (
+                  <p className="text-red-500 text-sm mt-2">
+                    {formik.errors.logo.url}
+                  </p>
+                )}
+              </div>
+
+            </div>
+
+            {/* Submit */}
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+              >
+                Update
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default UpdateShopForm;

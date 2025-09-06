@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 import ShopModel from "../models/Shop.model.js";
 import AfflicateModel from "../models/Referel/Afflicate.model.js";
+import crypto from "crypto";
 export const RegisterUser = async (req, res) => {
   try {
     const { username, firstname, email, mobilenumber, password, role } =
@@ -499,6 +500,124 @@ export const LogOut = async (req, res) => {
     success: true,
     message: "Logged out successfully",
   });
+};
+// 📌 Forgot Password
+export const ForgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Email is required" });
+    }
+
+    const user = await UserModel.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    // Generate Reset Token (valid for 1h)
+    const resetToken = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+    // Send reset link
+    const transporter = nodemailer.createTransport({
+      host: "smtp.hostinger.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
+      },
+    });
+
+    await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: user.email,
+      subject: "🔐 Password Reset – OnlineShop4u",
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+          <h2>Password Reset Request</h2>
+          <p>Hello ${user.firstname},</p>
+          <p>You requested to reset your password. Click the link below:</p>
+          <a href="${resetLink}" style="background:#2563EB;color:#fff;padding:10px 20px;border-radius:5px;text-decoration:none;">Reset My Password</a>
+          <p>If you did not request this, please ignore this email.</p>
+          <p>⚠️ This link will expire in 1 hour.</p>
+        </div>
+      `,
+    });
+
+    return res.json({ success: true, message: "Password reset link sent to your email" });
+  } catch (error) {
+    console.error("ForgotPassword Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// 📌 Reset Password
+export const ResetPassword = async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+
+    if (!token || !newPassword) {
+      return res.status(400).json({ success: false, message: "Token and new password are required" });
+    }
+
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
+
+    const user = await UserModel.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcryptjs.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    return res.json({ success: true, message: "Password reset successful. Please login with your new password." });
+  } catch (error) {
+    console.error("ResetPassword Error:", error);
+    return res.status(400).json({ success: false, message: "Invalid or expired token" });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!password) {
+      return res.status(400).json({ message: "Password is required" });
+    }
+
+    // Verify reset token
+    let decoded;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+      return res.status(400).json({ message: "Invalid or expired token" });
+    }
+
+    const user = await UserModel.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(password, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    res.json({ message: "Password reset successful. You can now log in!" });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
 };
 
 export const CurrentUser = async (req, res) => {
