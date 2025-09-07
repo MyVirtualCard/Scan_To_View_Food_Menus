@@ -160,7 +160,7 @@ function AutoImage({
 
   // Infinite Scroll Observer
   useEffect(() => {
-    if (!loaderRef.current) return;
+    if (!loaderRef?.current) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -171,10 +171,10 @@ function AutoImage({
       { threshold: 1 }
     );
 
-    observer.observe(loaderRef.current);
+    observer.observe(loaderRef?.current);
 
     return () => observer.disconnect();
-  }, [loaderRef.current, loading, hasMore]);
+  }, [loaderRef?.current, loading, hasMore]);
 
   // const fetchImages = async (reset = false) => {
   //   const query =
@@ -230,7 +230,7 @@ function AutoImage({
   // };
 const fetchImages = async (reset = false) => {
   const query =
-    formik.values.itemName?.trim() || formik.values.categoryImageName?.trim();
+    formik.values.itemName?.trim() || formik.values.categoryImageName?.trim() || formik.values.productImageName?.trim();
 
   if (!query) {
     toast.error("⚠️ Enter product name or category first!");
@@ -422,7 +422,7 @@ function UpdateAutoImage({
   // };
 const fetchImages = async (reset = false) => {
   const query =
-    Updateformik.values.itemName?.trim() || Updateformik.values.categoryImageName?.trim();
+    Updateformik.values.itemName?.trim() || Updateformik.values.categoryImageName?.trim() || Updateformik.values.productImageName?.trim();
 
   if (!query) {
     toast.error("⚠️ Enter product name or category first!");

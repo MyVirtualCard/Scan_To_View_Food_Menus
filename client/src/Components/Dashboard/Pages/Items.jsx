@@ -604,6 +604,7 @@ const fetchItems = async () => {
     );
 
     if (res.data.success) {
+      console.log(res.data)
       setItems(res.data.data);
       setUsage(res.data.usage);
       setLimit(res.data.limit);

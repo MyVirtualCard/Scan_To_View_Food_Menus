@@ -17,6 +17,10 @@ const ItemSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    productImageName: {
+      type: String,
+      required: false,
+    },
     itemName: {
       type: String,
       required: true,
@@ -37,10 +41,10 @@ const ItemSchema = new mongoose.Schema(
       type: Number,
       required: false,
     },
-    packOf:{
-       type: Number,
+    packOf: {
+      type: Number,
       required: false,
-      default:1
+      default: 1,
     },
     unit: {
       type: String,

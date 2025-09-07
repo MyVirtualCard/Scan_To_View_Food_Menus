@@ -14,11 +14,14 @@ const PLAN_CATEGORY_LIMITS = {
   "Free Plan":25,
 };
 
+
+// GET /api/category/:shopUsername
 // export const CreateCategory = async (req, res) => {
 //   try {
 //     const {
 //       categoryName,
 //       availableDays,
+//       categoryImageName,
 //       startTime,
 //       endTime,
 //       showCategory,
@@ -32,23 +35,18 @@ const PLAN_CATEGORY_LIMITS = {
 //       description,
 //       IconLink,
 //     } = req.body || {};
+
 //     const userId = req.user.id;
 
 //     // Validation
-//     if (
-//       !categoryName ||
-//       // !availableDays ||
-//       // !startTime ||
-//       // !endTime ||
-//       !shopUsername
-//     ) {
+//     if (!categoryName || !shopUsername) {
 //       return res.status(400).json({
 //         success: false,
 //         message: "All fields including shopUsername are mandatory!",
 //       });
 //     }
 
-//     // Check if shop exists for the user and username
+//     // ✅ Check if shop exists for this user
 //     const shop = await ShopModel.findOne({ userId, shopUsername });
 //     if (!shop) {
 //       return res.status(404).json({
@@ -57,17 +55,56 @@ const PLAN_CATEGORY_LIMITS = {
 //       });
 //     }
 
-//     const checkCategoryNameExist = await CategoryModel.find({
-//       categoryName: categoryName,
+//     // ✅ Get user's active subscription
+//     const activeSub = await SubscriptionModel.findOne({
+//       userId,
+//       status: "active",
+//       endDate: { $gte: new Date() },
 //     });
-//     if (checkCategoryNameExist.length > 0) {
-//       return res.status(404).json({
+
+//     if (!activeSub) {
+//       return res.status(403).json({
 //         success: false,
-//         message: "CategoryName Already Exist!",
+//         message: "Plan not purchased yet. Please subscribe to create categories!",
 //       });
 //     }
 
-//     // Create category
+//     const planName = activeSub.planName; // e.g., Welcome, Starter, Business, Premium
+//     const maxCategories = PLAN_CATEGORY_LIMITS[planName];
+
+//     if (!maxCategories) {
+//       return res.status(403).json({
+//         success: false,
+//         message: `Your current plan (${planName}) does not support category creation.`,
+//       });
+//     }
+
+//     // ✅ Count existing categories for this shop
+//     const currentCategoryCount = await CategoryModel.countDocuments({
+//       shopId: shop._id,
+//     });
+
+//     if (currentCategoryCount >= maxCategories) {
+//       return res.status(403).json({
+//         success: false,
+//         message: `Your ${planName}  allows only ${maxCategories} categories. Upgrade your plan to add more.`,
+//       });
+//     }
+
+//     // ✅ Prevent duplicate category names
+//     const checkCategoryNameExist = await CategoryModel.findOne({
+//       shopId: shop._id,
+//       categoryName,
+//     });
+
+//     if (checkCategoryNameExist) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Category name already exists!",
+//       });
+//     }
+
+//     // ✅ Create category
 //     const category = await CategoryModel.create({
 //       userId,
 //       shopId: shop._id,
@@ -85,6 +122,7 @@ const PLAN_CATEGORY_LIMITS = {
 //       BannerImageType,
 //       BannerImageAddress,
 //       description,
+//       categoryImageName
 //     });
 
 //     res.status(201).json({
@@ -100,10 +138,6 @@ const PLAN_CATEGORY_LIMITS = {
 //     });
 //   }
 // };
-
-// /Fetch Shop Category
-
-// GET /api/category/:shopUsername
 export const CreateCategory = async (req, res) => {
   try {
     const {
@@ -126,7 +160,9 @@ export const CreateCategory = async (req, res) => {
 
     const userId = req.user.id;
 
-    // Validation
+  
+
+    // ✅ Validation
     if (!categoryName || !shopUsername) {
       return res.status(400).json({
         success: false,
@@ -134,7 +170,7 @@ export const CreateCategory = async (req, res) => {
       });
     }
 
-    // ✅ Check if shop exists for this user
+    // ✅ Check if shop exists
     const shop = await ShopModel.findOne({ userId, shopUsername });
     if (!shop) {
       return res.status(404).json({
@@ -143,11 +179,10 @@ export const CreateCategory = async (req, res) => {
       });
     }
 
-    // ✅ Get user's active subscription
-    const activeSub = await SubscriptionModel.findOne({
+    // ✅ Get active subscription (Free Plan shouldn't require endDate check)
+    let activeSub = await SubscriptionModel.findOne({
       userId,
       status: "active",
-      endDate: { $gte: new Date() },
     });
 
     if (!activeSub) {
@@ -157,7 +192,15 @@ export const CreateCategory = async (req, res) => {
       });
     }
 
-    const planName = activeSub.planName; // e.g., Welcome, Starter, Business, Premium
+    // ✅ If not Free Plan → ensure still valid (endDate check)
+    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+      return res.status(403).json({
+        success: false,
+        message: "Your subscription has expired. Please renew to create categories!",
+      });
+    }
+
+    const planName = activeSub.planName;
     const maxCategories = PLAN_CATEGORY_LIMITS[planName];
 
     if (!maxCategories) {
@@ -175,17 +218,17 @@ export const CreateCategory = async (req, res) => {
     if (currentCategoryCount >= maxCategories) {
       return res.status(403).json({
         success: false,
-        message: `Your ${planName}  allows only ${maxCategories} categories. Upgrade your plan to add more.`,
+        message: `Your ${planName} allows only ${maxCategories} categories. Upgrade your plan to add more.`,
       });
     }
 
     // ✅ Prevent duplicate category names
-    const checkCategoryNameExist = await CategoryModel.findOne({
+    const duplicateCategory = await CategoryModel.findOne({
       shopId: shop._id,
       categoryName,
     });
 
-    if (checkCategoryNameExist) {
+    if (duplicateCategory) {
       return res.status(400).json({
         success: false,
         message: "Category name already exists!",
@@ -210,7 +253,7 @@ export const CreateCategory = async (req, res) => {
       BannerImageType,
       BannerImageAddress,
       description,
-      categoryImageName
+      categoryImageName,
     });
 
     res.status(201).json({
@@ -255,52 +298,77 @@ export const GetCategoriesByShop = async (req, res) => {
     const { shopUsername } = req.params;
     const userId = req.user?.id; // ✅ safe access
 
-  
-
     if (!userId) {
-      return res.status(401).json({ success: false, message: "Unauthorized. Please login." });
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized. Please login.",
+      });
     }
 
-    // Fetch shop
-    const shop = await ShopModel.findOne({ shopUsername: shopUsername, userId });
+    // ✅ Fetch shop
+    const shop = await ShopModel.findOne({ shopUsername, userId });
     if (!shop) {
-      return res.status(404).json({ success: false, message: "Shop not found!" });
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found!",
+      });
     }
 
-    // Active subscription
-    const activeSub = await SubscriptionModel.findOne({
+    // ✅ Get subscription without expiry filter
+    let activeSub = await SubscriptionModel.findOne({
       userId,
       status: "active",
-      endDate: { $gte: new Date() },
     });
 
-    const PLAN_CATEGORY_LIMITS = {
-  "Welcome Plan": 5,
-  "Starter Plan": 10,
-  "Business Plan": 15,
-  "Premium Plan": 25,
-  "Free Plan":25
-};
+    if (!activeSub) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Plan not purchased yet. Please subscribe to access categories!",
+      });
+    }
 
-    const planName = activeSub?.planName || "none";
+    // ✅ If NOT Free Plan → enforce expiry check
+    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Your subscription has expired. Please renew to access categories!",
+      });
+    }
+
+    // ✅ Category limits
+    const PLAN_CATEGORY_LIMITS = {
+      "Free Plan": 25,
+      "Welcome Plan": 5,
+      "Starter Plan": 10,
+      "Business Plan": 15,
+      "Premium Plan": 25,
+    };
+
+    const planName = activeSub.planName;
     const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;
 
-    // Current usage
-    const categories = await CategoryModel.find({ shopUsername });
+    // ✅ Current usage
+    const categories = await CategoryModel.find({ shopId: shop._id });
     const usageCount = categories.length;
 
     res.json({
       success: true,
-      data:categories,
+      data: categories,
       usage: usageCount,
       limit: planLimit,
       planName,
     });
   } catch (err) {
     console.error("❌ GetCategoriesByShop Error:", err.message);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error while fetching categories",
+    });
   }
 };
+
 
 
 export const GetSpecificCategoryById = async (req, res) => {

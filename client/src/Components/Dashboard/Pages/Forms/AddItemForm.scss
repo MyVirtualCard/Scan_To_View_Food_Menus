@@ -160,17 +160,25 @@ select {
         color: red;
       }
 
-      img {
-        width: 150px;
+      // img {
+      //   width: 150px;
+      //   height: 100px;
+
+      //   object-fit: cover;
+      //   object-position: center;
+      //   border: 1px solid rgb(165, 165, 165);
+      //   border-radius: 5px;
+      //   // cursor: pointer;
+      //   filter: drop-shadow(0px 4px 5px rgba(0, 0, 0, 0.3));
+      // }
+         #categoryImageName{
+width: 50%;
+    }
+    #categoryImageNamesmall{
+         width: 150px;
         height: 100px;
 
-        object-fit: cover;
-        object-position: center;
-        border: 1px solid rgb(165, 165, 165);
-        border-radius: 5px;
-        // cursor: pointer;
-        filter: drop-shadow(0px 4px 5px rgba(0, 0, 0, 0.3));
-      }
+    }
       .icon_image{
         width: 50px;
         height: 50px;
