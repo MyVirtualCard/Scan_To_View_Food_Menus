@@ -762,7 +762,7 @@ export const checkSubscription = async (req, res) => {
       userId: req.user?.id,
       $or: [
         { paymentMethod: "free", status: "active" }, // Free Plan may not have endDate
-        { paymentMethod: { $in: ["Online", "Offline"] }, status: "active", endDate: { $gte: now } },
+        { paymentMethod: { $in: ["online", "offline"] }, status: "active", endDate: { $gte: now } },
       ],
     });
 

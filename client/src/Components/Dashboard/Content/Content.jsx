@@ -75,7 +75,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
     ? dayjs(plan.subscription.endDate).diff(dayjs(), "day")
     : null;
 
-    console.log(user)
+  console.log(user);
   return (
     <>
       <div className="content_container relative">
@@ -196,15 +196,25 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                   </span>
 
                   {/* Duration */}
-                  <div className="flex items-center gap-1 text-xs text-green-100">
-                    <Calendar size={14} className="animate-pulse" />
-                    <span>
-                      {plan?.subscription?.duration?.split("")[0]}{" "}
-                      {plan?.subscription?.duration?.split("")[1] === "M"
-                        ? "Month"
-                        : "Year"}
-                    </span>
-                  </div>
+
+                  {plan?.subscription?.planName === "Free Plan" ? (
+                    <div className="flex items-center gap-1 text-xs text-green-100">
+                      <Calendar size={14} className="animate-pulse" />
+                      <span>
+                       Life Time Access
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 text-xs text-green-100">
+                      <Calendar size={14} className="animate-pulse" />
+                      <span>
+                        {plan?.subscription?.duration?.split("")[0]}{" "}
+                        {plan?.subscription?.duration?.split("")[1] === "M"
+                          ? "Month"
+                          : "Year"}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Remaining Days */}
                   {/* {remainingDays !== null && (

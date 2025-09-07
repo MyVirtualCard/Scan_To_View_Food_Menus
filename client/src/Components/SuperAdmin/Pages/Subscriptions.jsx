@@ -136,7 +136,7 @@ export default function Subscriptions() {
               <th className="py-3 px-4 text-start">S.No</th>
 
               <th className="py-3 px-4 text-start">UserName</th>
-              <th className="py-3 px-4 text-center">PlanName</th>
+              <th className="py-3 px-4 text-start">PlanName</th>
               <th className="py-3 px-4 text-center">Amount</th>
               <th className="py-3 px-4 text-center">Payment Mode</th>
               <th className="py-3 px-4 text-center">Activation Date</th>
@@ -163,7 +163,7 @@ export default function Subscriptions() {
                 <td className="py-3 px-4 text-gray-400">{idx + 1}</td>
 
                 <td className="py-3 px-4 text-gray-600 font-semibold text-md">{user.username}</td>
-                <td className="py-3 px-4 text-center">
+                <td className="py-3 px-4 text-start">
                   {user.planName == "Welcome Plan" && (
                     <span className="bg-gray-500 py-1 px-2 text-white min-w-4 rounded-sm">
                       {user.planName}-{user?.duration}
