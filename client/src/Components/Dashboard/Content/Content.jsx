@@ -75,6 +75,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
     ? dayjs(plan.subscription.endDate).diff(dayjs(), "day")
     : null;
 
+    console.log(user)
   return (
     <>
       <div className="content_container relative">
@@ -140,15 +141,15 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               className="logo bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
               onClick={() => setShowLogout(!showLogout)}
             >
-              {user?.firstname.charAt(0).toUpperCase()}
+              {user?.firstname?.charAt(0)?.toUpperCase()}
             </div>
             <div
               className="user_details"
               onClick={() => setShowLogout(!showLogout)}
             >
               <h5>
-                {user?.firstname.charAt(0).toUpperCase() +
-                  user?.firstname.slice(1, 30).toLowerCase()}{" "}
+                {user?.firstname?.charAt(0)?.toUpperCase() +
+                  user?.firstname?.slice(1, 30)?.toLowerCase()}{" "}
               </h5>
               <small>{user?.email.toLowerCase()}</small>
             </div>

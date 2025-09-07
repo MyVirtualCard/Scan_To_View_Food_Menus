@@ -152,37 +152,6 @@ export const RegisterUser = async (req, res) => {
   }
 };
 
-// export const VerifyEmail = async (req, res) => {
-//   try {
-//     const { token } = req.query;
-//     if (!token) return res.status(400).send("Invalid link");
-
-//     const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
-//     const user = await UserModel.findOne({ email: decoded.email });
-
-//     if (!user)
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "User not found" });
-
-//     user.isVerified = true;
-//     await user.save();
-
-//     res
-//       .status(201)
-//       .json({
-//         success: true,
-//         message: "✅ Email verified successfully. You can now login.",
-//       });
-//   } catch (err) {
-//     res
-//       .status(400)
-//       .json({
-//         success: false,
-//         message: "❌ Verification link is invalid or expired",
-//       });
-//   }
-// };
 export const VerifyEmail = async (req, res) => {
   try {
     const { token } = req.query;
@@ -333,81 +302,6 @@ export const ResendVerifyEmail = async (req, res) => {
   }
 };
 
-// export const LoginUser = async (req, res) => {
-//   try {
-//     const { email,username, password } = req.body;
-
-//     // 1. Validate input
-//     if (!email || !password) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "All fields are required!",
-//       });
-//     }
-
-//     // 2. Check if user exists
-//     const user = await UserModel.findOne({ email });
-//     if (!user) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Email or password is incorrect.",
-//       });
-//     }
-//     if (!user.isVerified) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Please verify your email before logging in!",
-//       });
-//     }
-
-//     // 3. Validate password
-//     const isPasswordMatch = await bcryptjs.compare(password, user.password);
-//     if (!isPasswordMatch) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Email or password is incorrect.",
-//       });
-//     }
-
-//     // 4. Generate JWT
-//     const AccessToken = jwt.sign(
-//       {
-//         user: {
-//           firstname: user.firstname,
-//           username: user.username,
-//           email: user.email,
-//           mobilenumber: user.mobilenumber,
-//           id: user._id,
-//            role:user.role
-//         },
-//       },
-//       process.env.JWT_ACCESS_TOKEN_SECRET,
-//       { expiresIn: "1day" }
-//     );
-
-//     // 5. Set JWT in httpOnly cookie
-//     res.cookie("AccessToken", AccessToken, {
-//       httpOnly: true,
-//       secure: process.env.NODE_ENV === "production",
-//       maxAge: 30 * 24 * 60 * 60 * 1000,
-//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
-//     });
-
-//     // 6. Success response
-//     return res.status(200).json({
-//       success: true,
-//       message: "Login successful!",
-//       AccessToken: AccessToken,
-//       data:user
-//     });
-//   } catch (error) {
-//     console.error("Login error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Internal Server Error",
-//     });
-//   }
-// };
 export const LoginUser = async (req, res) => {
   try {
     const { email, password } = req.body; // keeping "email" field name, but can be email OR username
@@ -482,6 +376,68 @@ export const LoginUser = async (req, res) => {
     });
   } catch (error) {
     console.error("Login error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+// Super Admin impersonates a client user
+export const SuperAdminLoginAsUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // 1. Ensure only Super Admin can use this
+    if (req.user.role !== "superadmin") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Only Super Admin can impersonate users.",
+      });
+    }
+
+    // 2. Find target user
+    const user = await UserModel.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // 3. Generate JWT for this user
+    const AccessToken = jwt.sign(
+      {
+        user: {
+          firstname: user.firstname,
+          username: user.username,
+          email: user.email,
+          mobilenumber: user.mobilenumber,
+          id: user._id,
+          role: user.role,
+          impersonatedBy: req.user.id, // track superadmin who did this
+        },
+      },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    // 4. Set cookie
+    res.cookie("AccessToken", AccessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    // 5. Success response
+    return res.status(200).json({
+      success: true,
+      message: `Super Admin logged in as ${user.username}`,
+      AccessToken,
+      data: user,
+    });
+  } catch (error) {
+    console.error("SuperAdminLoginAsUser error:", error);
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",
@@ -636,57 +592,6 @@ export const getUserPlanStatus = async (req, res) => {
     new Date(user.planDetails.expiresAt) > new Date();
   res.json({ isActive });
 };
-
-// 📌 Get All Users (with pagination & search)
-// export const GetAllUsers = async (req, res) => {
-//   try {
-//     const { page = 1, limit = 10, search = "" } = req.query;
-
-//     // Convert to numbers
-//     const pageNum = parseInt(page, 10);
-//     const limitNum = parseInt(limit, 10);
-
-//     // Search filter (by name, email, or mobile)
-//     const searchFilter = search
-//       ? {
-//           $or: [
-//             { firstname: { $regex: search, $options: "i" } },
-//             { lastname: { $regex: search, $options: "i" } },
-//             { email: { $regex: search, $options: "i" } },
-//             { mobilenumber: { $regex: search, $options: "i" } },
-//           ],
-//         }
-//       : {};
-
-//     // Fetch users with pagination & exclude password
-//     const users = await UserModel.find(searchFilter)
-//       .select("-password") // exclude password field
-//       .skip((pageNum - 1) * limitNum)
-//       .limit(limitNum)
-//       .sort({ createdAt: -1 });
-
-//     // Count total documents for pagination
-//     const totalUsers = await UserModel.countDocuments(searchFilter);
-
-//     res.status(200).json({
-//       success: true,
-//       data: users,
-//       pagination: {
-//         totalUsers,
-//         totalPages: Math.ceil(totalUsers / limitNum),
-//         currentPage: pageNum,
-//         pageSize: limitNum,
-//       },
-//     });
-//   } catch (error) {
-//     console.error("GetAllUsers Error:", error);
-//     res.status(500).json({
-//       success: false,
-//       message: "Internal Server Error",
-//     });
-//   }
-// };
-
 // GET /api/alluser?page=1&limit=10
 export const GetAllUsers = async (req, res) => {
   try {
@@ -778,9 +683,7 @@ export const AdminCreateUser = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
-
 // routes/superAdmin.js
-
 export const GetSpecificUserData = async (req, res) => {
   try {
     const { id } = req.params;
