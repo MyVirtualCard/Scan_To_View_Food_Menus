@@ -102,7 +102,8 @@ const UserDashboard = ({
     return (
       <div className="relative m-auto">
         {!isModalOpen && (
-          <motion.div
+          <>
+                <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
@@ -158,6 +159,8 @@ const UserDashboard = ({
               💎
             </motion.div>
           </motion.div>
+          </>
+    
         )}
 
         {isModalOpen && (
@@ -225,6 +228,46 @@ const UserDashboard = ({
         <>
           {userData?.plans?.map((data, index) => {
             return (
+              <>
+              {data.planName === 'Free Plan' ? 
+                <div
+                className="py-6 px-2 bg-white shadow-xl rounded-2xl border border-gray-200 w-full my-1"
+                key={index}
+              >
+                <h2 className="text-xl md:text-2xl font-bold text-indigo-600 flex items-center gap-2 flex-wrap">
+                  <BadgeCheck className="w-6 h-6 text-green-500" />{" "}
+                  {data.planName}
+                </h2>
+                {/* Info grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm text-gray-700">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-purple-500" />
+                    <span>Duration: {data.duration}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <CreditCard className="w-5 h-5 text-pink-500" />
+                    <span>Payment: {data.paymentMethod}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-blue-500" />
+                    <span>Amount: ₹{data.amount}</span>
+                  </div>
+
+
+                  <div className="flex items-center gap-2 col-span-1 md:col-span-2">
+                    <Calendar className="w-5 h-5 text-gray-500" />
+                    <span>
+                      {new Date(data.startDate).toLocaleDateString()} →{" "}
+                      {'Life-Time'}
+                    </span>
+                  </div>
+                </div>
+
+
+              </div>
+              :   
               <div
                 className="py-6 px-2 bg-white shadow-xl rounded-2xl border border-gray-200 w-full my-1"
                 key={index}
@@ -318,7 +361,9 @@ const UserDashboard = ({
           <Receipt className="w-5 h-5" /> Download Invoice
         </a>
       )} */}
-              </div>
+              </div>}
+              </>
+            
             );
           })}
         </>

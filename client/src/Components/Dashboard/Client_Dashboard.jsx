@@ -38,7 +38,7 @@ const Dashboard = () => {
   let [sideMenuclose, setsideMenuclose] = useState(false);
   useEffect(() => {
     let isMounted = true;
-    const controller = new AbortController(); // for request cancellation
+    const controller = new AbortController();
 
     const fetchData = async () => {
       try {
@@ -109,9 +109,9 @@ const Dashboard = () => {
 
     return () => {
       isMounted = false;
-      controller.abort(); // cancel ongoing requests
+      controller.abort(); 
     };
-  }, [location.pathname, reload]); // 👈 refetch when pathname changes OR reload is true
+  }, [location.pathname, reload]); 
   return (
     <>
       <div className="dashboard_container relative">

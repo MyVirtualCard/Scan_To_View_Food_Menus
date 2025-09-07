@@ -11,6 +11,7 @@ const PLAN_CATEGORY_LIMITS = {
   "Starter Plan": 10,
   "Business Plan": 15,
   "Premium Plan": 25,
+  "Free Plan":25,
 };
 
 // export const CreateCategory = async (req, res) => {
@@ -278,10 +279,10 @@ export const GetCategoriesByShop = async (req, res) => {
   "Starter Plan": 10,
   "Business Plan": 15,
   "Premium Plan": 25,
+  "Free Plan":25
 };
 
     const planName = activeSub?.planName || "none";
-    console.log(PLAN_CATEGORY_LIMITS[planName])
     const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;
 
     // Current usage

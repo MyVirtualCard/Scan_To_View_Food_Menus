@@ -315,10 +315,18 @@ export const GetSpecificUserFullDetails = async (req, res) => {
       "Starter Plan": 10,
       "Business Plan": 15,
       "Premium Plan": 25,
+       "Free Plan": 25,
     };
-
+const PLAN_ITEM_LIMITS = {
+  "Welcome Plan": 30,
+  "Starter Plan": 75,
+  "Business Plan": 150,
+  "Premium Plan": 300,
+   "Free Plan": 300,
+};
     const planName = plans[0]?.planName || "none";
     const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;
+    const productLimit=PLAN_ITEM_LIMITS[planName] || 0;
     const usageCategoryCount = categories.length;
     const usageItemsCount = items.length;
     res.json({
@@ -333,7 +341,7 @@ export const GetSpecificUserFullDetails = async (req, res) => {
       items: {
         data: items,
         usage: usageItemsCount,
-        limit: planLimit,
+        limit: productLimit,
         planName,
       },
       orders,

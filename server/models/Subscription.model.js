@@ -19,7 +19,7 @@ const subscriptionSchema = new mongoose.Schema(
 
     duration: {
       type: String,
-      enum: ["1M", "3M", "6M", "1Y"],
+        enum: ["1M", "3M", "6M", "1Y", "UNLIMITED","Life_Time"], // 👈 add UNLIMITED
       required: true,
     },
 
@@ -33,7 +33,7 @@ const subscriptionSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["online", "offline"],
+      enum: ["razorpay","online", "offline", "free"], // 👈 add free
       required: true,
     },
 
@@ -46,7 +46,7 @@ const subscriptionSchema = new mongoose.Schema(
     discount: { type: Number, default: 0 },
 
     startDate: { type: Date, default: Date.now },
-    endDate: { type: Date, required: true },
+    endDate: { type: Date },
 
     // Invoice & Receipts
     invoiceNumber: { type: String }, // ✅ helpful for download & tracking

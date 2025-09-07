@@ -184,6 +184,11 @@ export default function Subscriptions() {
                       {user.planName}-{user?.duration}
                     </span>
                   )}
+                     {user.planName == "Free Plan" && (
+                    <span className="bg-teal-500 text-white py-1 px-2 rounded-sm">
+                      {user.planName}-({user?.duration})
+                    </span>
+                  )}
                 </td>
                 <td className="py-3 px-4 text-center">₹ {user?.amount}</td>
                 <td className="py-3 px-4 text-center">
@@ -196,7 +201,10 @@ export default function Subscriptions() {
 
                     {user?.paymentMethod}
                   </span>}
-                
+                  {user?.paymentMethod === 'free' &&   <span className="inline-block px-4 py-1 text-xs font-semibold rounded-full bg-teal-500 text-white ml-2">
+
+                    {user?.paymentMethod}
+                  </span>}
                 </td>
                 <td className="py-3 px-4 text-center">
                   {user?.status === "active" ? (
@@ -214,9 +222,10 @@ export default function Subscriptions() {
                 <td className="p-3 flex justify-center gap-3">
                   {user?.status === "active" ? (
                     <div className="">
-                      <div className="text-xs text-gray-500">
+                      {user?.paymentMethod === 'free' ? 'UNLIMITED':  <div className="text-xs text-gray-500">
                         {new Date(user.endDate).toLocaleDateString()}{" "}
-                      </div>
+                      </div>}
+                    
                     </div>
                   ) : (
                     <span className="inline-block px-4 py-2 text-xs font-semibold rounded-md bg-red-400 text-white">

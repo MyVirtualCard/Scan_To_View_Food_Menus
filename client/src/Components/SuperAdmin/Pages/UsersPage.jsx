@@ -437,9 +437,10 @@ export default function UsersPage() {
                               user.subscription.startDate
                             ).toLocaleDateString()}{" "}
                             →{" "}
-                            {new Date(
+                            {user.subscription?.planName === 'Free Plan' ? "UNLIMITED" :      new Date(
                               user.subscription.endDate
                             ).toLocaleDateString()}
+                       
                           </div>
                         </div>
                       ) : (

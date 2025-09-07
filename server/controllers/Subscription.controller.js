@@ -666,14 +666,106 @@ export const createOfflineSubscription = async (req, res) => {
   }
 };
 
+// 🔹 Create Free Subscription (Manual by Super Admin or User Signup)
+export const createFreeSubscription = async (req, res) => {
+  try {
+    const { userId, planName, duration, username } = req.body;
+
+    if (!userId || !planName || !duration) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing required fields" });
+    }
+
+    // Ensure only Free Plan can be activated here
+    if (planName !== "Free Plan") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Only Free Plan can be activated here" });
+    }
+
+    const { start, end } = calculateExpiry(duration);
+    const invoiceNumber = `FREE-${Date.now()}`;
+
+    let subscription = new Subscription({
+      userId,
+      planName,
+      duration,
+      basePrice: 0,
+      gst: 0,
+      amount: 0,
+      discount: 0,
+      username,
+      paymentId: `free_${Date.now()}`,
+      paymentMethod: "free",
+      status: "active",
+      startDate: start,
+        endDate: null, // 👈 allowed now
+      invoiceNumber,
+      couponCode: null,
+    });
+
+    await subscription.save();
+
+    // ✅ Generate free invoice + update user
+    const user = await UserModel.findById(userId);
+    const invoicePath = await generateInvoice(subscription, user); // invoice will show ₹0
+    subscription.receiptUrl = invoicePath;
+    await subscription.save();
+
+    await UserModel.findByIdAndUpdate(userId, {
+      subscription: {
+        planName,
+        duration,
+        paymentMethod: "free",
+        startDate: start,
+        endDate: end,
+        status: "active",
+      },
+    });
+
+    await sendEmailWithInvoice(user, invoicePath);
+
+    res.json({ success: true, subscription });
+  } catch (err) {
+    console.error("❌ createFreeSubscription error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Free plan activation failed",
+      error: err.message,
+    });
+  }
+};
+
+
 // 🔹 Check Active Subscription
+// export const checkSubscription = async (req, res) => {
+//   try {
+//     const sub = await Subscription.findOne({
+//       userId: req.user?.id,
+//       status: "active",
+//       endDate: { $gte: new Date() },
+//     });
+//     res.json({ hasActivePlan: !!sub, subscription: sub });
+//   } catch (err) {
+//     console.error("❌ checkSubscription error:", err);
+//     res.status(500).json({ hasActivePlan: false });
+//   }
+// };
+// 🔹 Check Active Subscription (Free, Online, Offline)
 export const checkSubscription = async (req, res) => {
   try {
+    const now = new Date();
+
+    // Find any active subscription (paid or free)
     const sub = await Subscription.findOne({
       userId: req.user?.id,
-      status: "active",
-      endDate: { $gte: new Date() },
+      $or: [
+        { paymentMethod: "free", status: "active" }, // Free Plan may not have endDate
+        { paymentMethod: { $in: ["Online", "Offline"] }, status: "active", endDate: { $gte: now } },
+      ],
     });
+
     res.json({ hasActivePlan: !!sub, subscription: sub });
   } catch (err) {
     console.error("❌ checkSubscription error:", err);
@@ -725,3 +817,5 @@ export const GetAllSubscribedUsers = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+

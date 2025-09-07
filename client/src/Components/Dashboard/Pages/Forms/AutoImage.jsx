@@ -3,6 +3,136 @@ import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiSearch } from "react-icons/fi";
+// function AutoImage({
+//   backendUrl,
+//   formik,
+//   images,
+//   setImages,
+//   loading,
+//   setLoading,
+//   page,
+//   setPage,
+//   showTooltip,
+//   setShowTooltip,
+//   tooltipText,
+//   setTooltipText,
+//   hasMore,
+//   setHasMore,
+//   loaderRef,
+// }) {
+//   // auto-hide tooltip
+//   useEffect(() => {
+//     if (showTooltip && !loading) {
+//       const timer = setTimeout(() => setShowTooltip(false), 3000);
+//       return () => clearTimeout(timer);
+//     }
+//   }, [showTooltip, loading]);
+
+//   // Infinite Scroll Observer
+//   useEffect(() => {
+//     if (!loaderRef.current) return;
+
+//     const observer = new IntersectionObserver(
+//       (entries) => {
+//         if (entries[0].isIntersecting && !loading && hasMore) {
+//           fetchImages(false); // fetch next page
+//         }
+//       },
+//       { threshold: 1 }
+//     );
+
+//     observer.observe(loaderRef.current);
+
+//     return () => observer.disconnect();
+//   }, [loaderRef.current, loading, hasMore]);
+
+//   const fetchImages = async (reset = false) => {
+//     if (
+//       !formik.values.itemName?.trim() &&
+//       !formik.values.categoryImageName?.trim()
+//     ) {
+//       toast.error("⚠️ Enter product name or category first!");
+//       return;
+//     }
+
+//     try {
+//       setLoading(true);
+//       setTooltipText("Fetching... ✨");
+//       setShowTooltip(true);
+
+//       const currentPage = reset ? 1 : page;
+//       const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
+//         query: formik.values.itemName || formik.values.categoryImageName,
+//         page: currentPage,
+//       });
+
+//       if (res.data.imageUrls && res.data.imageUrls.length > 0) {
+//         const uniqueUrls = [
+//           ...new Set([...(reset ? [] : images), ...res.data.imageUrls]),
+//         ];
+
+//         setImages(uniqueUrls);
+//         setPage(currentPage + 1);
+//         setHasMore(true);
+
+//         if (reset) {
+//           formik.setFieldValue("ImageAddress", uniqueUrls[0]);
+//           toast.success("Images fetched ✨");
+//         } else {
+//           toast.success("More images loaded ✨");
+//         }
+//       } else {
+//         setHasMore(false);
+//         toast("No more images ❌");
+//       }
+
+//       setTooltipText("Search Image");
+//     } catch (err) {
+//       console.error("Image fetch error:", err);
+//       toast.error("❌ Image fetch failed!");
+//       setTooltipText("Search Image");
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   return (
+//     <div className="relative flex flex-col items-center gap-3">
+//       {/* Search Button */}
+//       <motion.button
+//         type="button"
+//         onClick={() => fetchImages(true)} // reset images
+//         disabled={loading}
+//         className={`px-3 py-1.5  text-white shadow-md ${
+//           loading
+//             ? " cursor-wait  w-10 h-10 flex justify-center align-items-center place-items-center"
+//             : "cursor-wait  flex justify-center align-items-center place-items-center "
+//         }`}
+//       >
+//         {!loading ? <FiSearch className="text-2xl text-gray-600 hover:text-gray-800"/> : "✨"}
+//       </motion.button>
+
+//       {/* Tooltip */}
+//       <AnimatePresence>
+//         {showTooltip && (
+//           <motion.div
+//             initial={{ opacity: 0, y: 10 }}
+//             animate={{
+//               opacity: 1,
+//               y: 0,
+//               boxShadow: "0 0 10px #22c55e",
+//             }}
+//             exit={{ opacity: 0, y: 10 }}
+//             transition={{ duration: 0.3 }}
+//             className="absolute -top-10 bg-gray-700 text-white text-xs px-2 py-1 rounded-md shadow-lg whitespace-nowrap"
+//           >
+//             {tooltipText}
+//           </motion.div>
+//         )}
+//       </AnimatePresence>
+//     </div>
+//   );
+// }
 function AutoImage({
   backendUrl,
   formik,
@@ -35,7 +165,7 @@ function AutoImage({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !loading && hasMore) {
-          fetchImages(false); // fetch next page
+          fetchImages(false); // next page
         }
       },
       { threshold: 1 }
@@ -46,70 +176,133 @@ function AutoImage({
     return () => observer.disconnect();
   }, [loaderRef.current, loading, hasMore]);
 
-  const fetchImages = async (reset = false) => {
-    if (
-      !formik.values.itemName?.trim() &&
-      !formik.values.categoryImageName?.trim()
-    ) {
-      toast.error("⚠️ Enter product name or category first!");
-      return;
-    }
+  // const fetchImages = async (reset = false) => {
+  //   const query =
+  //     formik.values.itemName?.trim() || formik.values.categoryImageName?.trim();
 
-    try {
-      setLoading(true);
-      setTooltipText("Fetching... ✨");
-      setShowTooltip(true);
+  //   if (!query) {
+  //     toast.error("⚠️ Enter product name or category first!");
+  //     return;
+  //   }
 
-      const currentPage = reset ? 1 : page;
-      const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
-        query: formik.values.itemName || formik.values.categoryImageName,
-        page: currentPage,
-      });
+  //   try {
+  //     setLoading(true);
+  //     setTooltipText("Fetching... ✨");
+  //     setShowTooltip(true);
 
-      if (res.data.imageUrls && res.data.imageUrls.length > 0) {
-        const uniqueUrls = [
-          ...new Set([...(reset ? [] : images), ...res.data.imageUrls]),
-        ];
+  //     const currentPage = reset ? 1 : page;
 
-        setImages(uniqueUrls);
-        setPage(currentPage + 1);
-        setHasMore(true);
+  //     const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
+  //       query,
+  //       page: currentPage,
+  //     });
 
-        if (reset) {
-          formik.setFieldValue("ImageAddress", uniqueUrls[0]);
-          toast.success("Images fetched ✨");
-        } else {
-          toast.success("More images loaded ✨");
-        }
+  //     if (res.data.imageUrls && res.data.imageUrls.length > 0) {
+  //       // if reset, clear all old images
+  //       const updated = reset ? res.data.imageUrls : [...images, ...res.data.imageUrls];
+
+  //       // remove duplicates
+  //       const uniqueUrls = [...new Set(updated)];
+
+  //       setImages(uniqueUrls);
+  //       setPage(currentPage + 1);
+  //       setHasMore(true);
+
+  //       if (reset) {
+  //         formik.setFieldValue("ImageAddress", uniqueUrls[0]);
+  //         toast.success("🔄 New search completed!");
+  //       } else {
+  //         toast.success("⬇️ More images loaded!");
+  //       }
+  //     } else {
+  //       setHasMore(false);
+  //       toast("❌ No more images");
+  //     }
+
+  //     setTooltipText("Search Image");
+  //   } catch (err) {
+  //     console.error("Image fetch error:", err);
+  //     toast.error("❌ Image fetch failed!");
+  //     setTooltipText("Search Image");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+const fetchImages = async (reset = false) => {
+  const query =
+    formik.values.itemName?.trim() || formik.values.categoryImageName?.trim();
+
+  if (!query) {
+    toast.error("⚠️ Enter product name or category first!");
+    return;
+  }
+
+  try {
+    setLoading(true);
+    setTooltipText("Fetching... ✨");
+    setShowTooltip(true);
+
+    const currentPage = reset ? 1 : page;
+
+    const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
+      query,
+      page: currentPage,
+    });
+
+    if (res.data.imageUrls && res.data.imageUrls.length > 0) {
+      const updated = reset
+        ? res.data.imageUrls
+        : [...images, ...res.data.imageUrls];
+
+      // ✅ Only keep first 10 images max
+      const limited = updated.slice(0, 10);
+      const uniqueUrls = [...new Set(limited)];
+
+      setImages(uniqueUrls);
+      setPage(currentPage + 1);
+
+      // ✅ Stop infinite scroll after 10
+      setHasMore(uniqueUrls.length < 10);
+
+      if (reset) {
+        formik.setFieldValue("ImageAddress", uniqueUrls[0]);
+        toast.success("🔄 New search completed!");
       } else {
-        setHasMore(false);
-        toast("No more images ❌");
+        toast.success("⬇️ More images loaded!");
       }
-
-      setTooltipText("Search Image");
-    } catch (err) {
-      console.error("Image fetch error:", err);
-      toast.error("❌ Image fetch failed!");
-      setTooltipText("Search Image");
-    } finally {
-      setLoading(false);
+    } else {
+      setHasMore(false);
+      toast("❌ No more images");
     }
-  };
+
+    setTooltipText("Search Image");
+  } catch (err) {
+    console.error("Image fetch error:", err);
+    toast.error("❌ Image fetch failed!");
+    setTooltipText("Search Image");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   return (
     <div className="relative flex flex-col items-center gap-3">
       {/* Search Button */}
       <motion.button
         type="button"
-        onClick={() => fetchImages(true)} // reset images
+        onClick={() => fetchImages(true)} // reset images on new search
         disabled={loading}
-        className={`px-3 py-1.5  text-white shadow-md ${
-          loading
-            ? " cursor-wait  w-10 h-10 flex justify-center align-items-center place-items-center"
-            : "cursor-wait  flex justify-center align-items-center place-items-center "
+        className={`p-2 rounded-md shadow-md ${
+          loading ? "cursor-wait" : "hover:text-gray-800"
         }`}
       >
-        {!loading ? <FiSearch className="text-2xl text-gray-600 hover:text-gray-800"/> : "✨"}
+        {!loading ? (
+          <FiSearch className="text-2xl text-gray-600 hover:text-green-600" />
+        ) : (
+          "✨"
+        )}
       </motion.button>
 
       {/* Tooltip */}
@@ -117,11 +310,7 @@ function AutoImage({
         {showTooltip && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              boxShadow: "0 0 10px #22c55e",
-            }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.3 }}
             className="absolute -top-10 bg-gray-700 text-white text-xs px-2 py-1 rounded-md shadow-lg whitespace-nowrap"
@@ -136,14 +325,24 @@ function AutoImage({
 
 export default AutoImage;
 
-function UpdateAutoImage({ backendUrl, Updateformik }) {
-  const [loading, setLoading] = useState(false);
-  const [images, setImages] = useState([]);
-  const [index, setIndex] = useState(0);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [tooltipText, setTooltipText] = useState("Generate Image");
-
-  // auto-hide tooltip after 3s (only when not loading)
+function UpdateAutoImage({
+  backendUrl,
+  Updateformik,
+  images,
+  setImages,
+  loading,
+  setLoading,
+  page,
+  setPage,
+  showTooltip,
+  setShowTooltip,
+  tooltipText,
+  setTooltipText,
+  hasMore,
+  setHasMore,
+  loaderRef,
+}) {
+  // auto-hide tooltip
   useEffect(() => {
     if (showTooltip && !loading) {
       const timer = setTimeout(() => setShowTooltip(false), 3000);
@@ -151,112 +350,151 @@ function UpdateAutoImage({ backendUrl, Updateformik }) {
     }
   }, [showTooltip, loading]);
 
-  const handleFetchImage = async () => {
-    if (
-      !Updateformik.values.itemName?.trim() &&
-      !Updateformik.values.categoryImageName?.trim()
-    ) {
-      toast.error("⚠️ Enter product name or category ImageName first!");
-      return;
-    }
+  // Infinite Scroll Observer
+  useEffect(() => {
+    if (!loaderRef?.current) return;
 
-    try {
-      setLoading(true);
-      setShowTooltip(true);
-      setTooltipText("Fetching... ✨");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !loading && hasMore) {
+          fetchImages(false); // next page
+        }
+      },
+      { threshold: 1 }
+    );
 
-      // cycle if already loaded
-      if (images.length > 0) {
-        const nextIndex = (index + 1) % images.length;
-        Updateformik.setFieldValue("ImageAddress", images[nextIndex]);
-        setIndex(nextIndex);
-        toast.success("Image updated ✨");
-        setShowTooltip(false);
-        setTooltipText("Generate Image");
-        return;
-      }
+    observer.observe(loaderRef?.current);
 
-      // fetch new images
-      const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
-        query:
-          Updateformik.values.itemName || Updateformik.values.categoryImageName,
-      });
+    return () => observer.disconnect();
+  }, [loaderRef?.current, loading, hasMore]);
 
-      if (res.data.imageUrls && res.data.imageUrls.length > 0) {
-        setImages(res.data.imageUrls);
-        setIndex(0);
-        Updateformik.setFieldValue("ImageAddress", res.data.imageUrls[0]);
-        toast.success("Image auto-filled ✨");
-      } else {
-        toast.error("No image found!");
-      }
+  // const fetchImages = async (reset = false) => {
+  //   const query =
+  //     formik.values.itemName?.trim() || formik.values.categoryImageName?.trim();
 
-      setShowTooltip(false);
-      setTooltipText("Generate Image");
-    } catch (err) {
-      console.error("Image fetch error:", err);
-      toast.error("❌ Image fetch failed!");
-      setTooltipText("Generate Image");
-    } finally {
-      setLoading(false);
-    }
-  };
+  //   if (!query) {
+  //     toast.error("⚠️ Enter product name or category first!");
+  //     return;
+  //   }
+
+  //   try {
+  //     setLoading(true);
+  //     setTooltipText("Fetching... ✨");
+  //     setShowTooltip(true);
+
+  //     const currentPage = reset ? 1 : page;
+
+  //     const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
+  //       query,
+  //       page: currentPage,
+  //     });
+
+  //     if (res.data.imageUrls && res.data.imageUrls.length > 0) {
+  //       // if reset, clear all old images
+  //       const updated = reset ? res.data.imageUrls : [...images, ...res.data.imageUrls];
+
+  //       // remove duplicates
+  //       const uniqueUrls = [...new Set(updated)];
+
+  //       setImages(uniqueUrls);
+  //       setPage(currentPage + 1);
+  //       setHasMore(true);
+
+  //       if (reset) {
+  //         formik.setFieldValue("ImageAddress", uniqueUrls[0]);
+  //         toast.success("🔄 New search completed!");
+  //       } else {
+  //         toast.success("⬇️ More images loaded!");
+  //       }
+  //     } else {
+  //       setHasMore(false);
+  //       toast("❌ No more images");
+  //     }
+
+  //     setTooltipText("Search Image");
+  //   } catch (err) {
+  //     console.error("Image fetch error:", err);
+  //     toast.error("❌ Image fetch failed!");
+  //     setTooltipText("Search Image");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+const fetchImages = async (reset = false) => {
+  const query =
+    Updateformik.values.itemName?.trim() || Updateformik.values.categoryImageName?.trim();
+
+  if (!query) {
+    toast.error("⚠️ Enter product name or category first!");
+    return;
+  }
+
+  try {
+    setLoading(true);
+    setTooltipText("Fetching... ✨");
+    setShowTooltip(true);
+
+    const currentPage = reset ? 1 : page;
+
+    const res = await axios.post(`${backendUrl}/api/image/fetch-image`, {
+      query,
+      page: currentPage,
+    });
+if (res.data.imageUrls && res.data.imageUrls.length > 0) {
+  const updated = reset
+    ? res.data.imageUrls
+    : [...images, ...res.data.imageUrls];
+
+  // ✅ dedupe first, then limit
+  const uniqueUrls = [...new Set(updated)];
+  const limited = uniqueUrls.slice(0, 10);
+
+  setImages(limited);
+  setPage(currentPage + 1);
+
+  // ✅ true Amazon style infinite scroll OR fixed 10 images
+  // setHasMore(res.data.imageUrls.length > 0); // infinite
+  setHasMore(limited.length < 10); // fixed 10 images max
+
+  if (reset) {
+    Updateformik.setFieldValue("ImageAddress", limited[0]);
+    toast.success("🔄 New search completed!");
+  } else {
+    toast.success("⬇️ More images loaded!");
+  }
+} else {
+  setHasMore(false);
+  toast("❌ No more images");
+}
+
+
+    setTooltipText("Search Image");
+  } catch (err) {
+    console.error("Image fetch error:", err);
+    toast.error("❌ Image fetch failed!");
+    setTooltipText("Search Image");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   return (
-    <div
-      className="relative flex items-center"
-      onMouseEnter={() => !loading && setShowTooltip(true)}
-      onMouseLeave={() => !loading && setShowTooltip(false)}
-    >
+    <div className="relative flex flex-col items-center gap-3">
+      {/* Search Button */}
       <motion.button
         type="button"
-        onClick={handleFetchImage}
+        onClick={() => fetchImages(true)} // reset images on new search
         disabled={loading}
-        className={`p-2 rounded-full text-white shadow-md ${
-          loading
-            ? "bg-gray-500 cursor-wait"
-            : "bg-gray-600 hover:bg-gray-600"
+        className={`p-2 rounded-md shadow-md ${
+          loading ? "cursor-wait" : "hover:text-gray-800"
         }`}
-        animate={
-          !loading
-            ? {
-                boxShadow: [
-                  "0 0 6px #22c55e",
-                  "0 0 18px #22c55e",
-                  "0 0 6px #22c55e",
-                ],
-              }
-            : {}
-        }
-        transition={
-          !loading ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}
-        }
       >
         {!loading ? (
-          <motion.span
-            className="inline-flex"
-            animate={{ y: [0, -2, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <motion.span
-              animate={{ scaleY: [1, 0.7, 1] }}
-              transition={{
-                duration: 2.2,
-                repeat: Infinity,
-                times: [0, 0.05, 0.1],
-              }}
-              style={{ display: "inline-block", transformOrigin: "center" }}
-            >
-              🖼️
-            </motion.span>
-          </motion.span>
+          <FiSearch className="text-2xl text-gray-600 hover:text-green-600" />
         ) : (
-          <motion.span
-            animate={{ rotate: [0, 25, -25, 0], scale: [1, 1.2, 1] }}
-            transition={{ repeat: Infinity, duration: 0.9 }}
-          >
-            ✨
-          </motion.span>
+          "✨"
         )}
       </motion.button>
 
@@ -265,14 +503,10 @@ function UpdateAutoImage({ backendUrl, Updateformik }) {
         {showTooltip && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              boxShadow: "0 0 10px #22c55e",
-            }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.3 }}
-            className="absolute -top-10 right-0 bg-gray-700 text-white text-xs px-2 py-1 rounded-md shadow-lg whitespace-nowrap"
+            className="absolute -top-10 bg-gray-700 text-white text-xs px-2 py-1 rounded-md shadow-lg whitespace-nowrap"
           >
             {tooltipText}
           </motion.div>

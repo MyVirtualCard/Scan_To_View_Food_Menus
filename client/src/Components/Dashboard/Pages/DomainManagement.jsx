@@ -388,7 +388,7 @@ export default function CustomDomainMappingSettings() {
         {/* Info / Help Card */}
 
         {plan?.subscription?.planName === "Business Plan" ||
-          plan?.subscription?.planName == "Premium Plan" ? (
+          plan?.subscription?.planName == "Premium Plan" ||  plan?.subscription?.planName == "Free Plan"  ? (
             <>
               <div className="bg-white shadow rounded-xl p-6 space-y-4">
                 <h1 className="text-2xl font-bold text-gray-800">
@@ -467,7 +467,7 @@ export default function CustomDomainMappingSettings() {
         {domains.length <= 0 && (
           <div className="mt-1 bg-white shadow rounded-xl p-6">
             {plan?.subscription?.planName === "Business Plan" ||
-            plan?.subscription?.planName == "Premium Plan" ? (
+            plan?.subscription?.planName == "Premium Plan" ||  plan?.subscription?.planName == "Free Plan"  ? (
               <h2 className="text-xl font-bold text-gray-800 mb-4">
                 Request Custom Domain
               </h2>
@@ -486,7 +486,7 @@ export default function CustomDomainMappingSettings() {
                   type="text"
                   placeholder={`${
                     plan?.subscription?.planName === "Business Plan" ||
-                    plan?.subscription?.planName == "Premium Plan"
+                    plan?.subscription?.planName == "Premium Plan" ||  plan?.subscription?.planName == "Free Plan" 
                       ? "customdomain.com"
                       : "store.onlineshop4u.in"
                   }`}

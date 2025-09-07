@@ -12,6 +12,7 @@ const PLAN_ITEM_LIMITS = {
   "Starter Plan": 75,
   "Business Plan": 150,
   "Premium Plan": 300,
+   "Free Plan": 300,
 };
 //Create Item
 
@@ -299,6 +300,7 @@ export const GetItemByShop = async (req, res) => {
       "Starter Plan": 75,
       "Business Plan": 150,
       "Premium Plan": 300,
+       "Free Plan": 300,
     };
 
     const planName = activeSub?.planName || "none";
@@ -377,6 +379,7 @@ export const GetItemByCategoryName = async (req, res) => {
       "Starter Plan": 75,
       "Business Plan": 150,
       "Premium Plan": 300,
+       "Free Plan": 300,
     };
 
     const planName = activeSub?.planName || "none";

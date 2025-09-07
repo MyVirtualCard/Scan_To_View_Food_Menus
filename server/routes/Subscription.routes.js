@@ -3,6 +3,7 @@ import {
   createOrder,
   verifyPayment,
   createOfflineSubscription,
+  createFreeSubscription,
   checkSubscription,
   getReceipts,
   GetAllSubscribedUsers,
@@ -16,6 +17,8 @@ const router = express.Router();
 router.post("/create-order", ValidateToken, createOrder);
 router.post("/verify-payment", ValidateToken, verifyPayment);
 router.post("/offline", createOfflineSubscription);
+// 🆓 Free Plan
+router.post("/free", createFreeSubscription);
 router.get("/check", ValidateToken, checkSubscription);
 router.get("/my-receipts", ValidateToken, getReceipts);
 
