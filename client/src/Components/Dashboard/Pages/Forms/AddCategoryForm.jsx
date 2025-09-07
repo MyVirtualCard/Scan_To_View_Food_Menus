@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect, useRef } from "react";
 import TimePicker from "react-time-picker";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -32,8 +32,7 @@ const AddCategoryForm = ({
   FetchCategory,
 }) => {
   let { backendUrl, setReload } = useContext(AppContext);
-  const [uploading, setUploading] = useState(false);
-  const [bannerUploading, setBannerUploading] = useState(false);
+
   const [uploadedUrl, setUploadedUrl] = useState("");
   let [data, setData] = useState();
   // Fetch Specific Category data
@@ -70,6 +69,7 @@ const AddCategoryForm = ({
     initialValues: {
       shopUsername: SelectedShop?.shopUsername,
       categoryName: "",
+      categoryImageName: "",
       availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       startHour: "06",
       startMinute: "00",
@@ -321,6 +321,7 @@ const AddCategoryForm = ({
     initialValues: {
       shopUsername: data?.shopUsername || "",
       categoryName: data?.categoryName || "",
+      categoryImageName: data?.categoryImageName || "",
       availableDays: data?.availableDays || "",
       startHour: "06",
       startMinute: "00",
@@ -411,6 +412,18 @@ const AddCategoryForm = ({
     },
   });
 
+  //auto image
+  const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [page, setPage] = useState(1);
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [tooltipText, setTooltipText] = useState("Search Image");
+  const [hasMore, setHasMore] = useState(true);
+
+  const loaderRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
   return (
     <>
       {CategoryFormToggle && (
@@ -667,6 +680,7 @@ const AddCategoryForm = ({
                           : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?t=st=1723314357~exp=1723317957~hmac=c0048a06d35bbbc842bf16e401a16913a6c3237aa9c0fce7bed26b10f401c942&w=996"
                       }
                       alt=""
+                      className="w-auto h-32 object-cover  shadow rounded-sm"
                     />
 
                     {/* <i className="bx bxs-edit-location"></i> */}
@@ -768,21 +782,112 @@ const AddCategoryForm = ({
                 <div className="form_group serviceImage">
                   {/* <label htmlFor="ServiceImage">Service Icon</label> */}
 
-                  <label htmlFor="Image">
-                    <img
-                      src={
-                        formik.values.ImageAddress != null &&
-                        formik.values.ImageAddress != undefined &&
-                        formik.values.ImageAddress.length > 0
-                          ? formik.values.ImageAddress
-                          : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?t=st=1723314357~exp=1723317957~hmac=c0048a06d35bbbc842bf16e401a16913a6c3237aa9c0fce7bed26b10f401c942&w=996"
-                      }
-                      alt=""
-                    />
+                  <div className="flex justify-start place-items-start w-full gap-5">
+                    <label
+                      htmlFor="Image"
+                      className="w-1/5 border border-gray-300 rounded-md"
+                    >
+                      <img
+                        src={
+                          formik.values.ImageAddress != null &&
+                          formik.values.ImageAddress != undefined &&
+                          formik.values.ImageAddress.length > 0
+                            ? formik.values.ImageAddress
+                            : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?t=st=1723314357~exp=1723317957~hmac=c0048a06d35bbbc842bf16e401a16913a6c3237aa9c0fce7bed26b10f401c942&w=996"
+                        }
+                        alt=""
+                        className="w-full h-[200px] object-contain bg-gray-50 rounded-md"
+                      />
 
-                    {/* <i className="bx bxs-edit-location"></i> */}
-                  </label>
-                  <div className="form_group url_link_input_group relative">
+                      {/* <i className="bx bxs-edit-location"></i> */}
+                    </label>
+
+                    <div className="flex flex-col justify-center gap-1 w-1/1 relative">
+                      <label htmlFor="categoryImageName">
+                        Enter Image Name to Search
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Eg : Apple image png"
+                        name="categoryImageName"
+                        id="categoryImageName"
+                        onBlur={formik.handleBlur}
+                        onChange={formik.handleChange}
+                        value={formik.values.categoryImageName}
+                        className={`
+                        ${
+                          formik.errors.categoryImageName &&
+                          formik.touched.categoryImageName
+                            ? "input_error"
+                            : "input_success text-gray-600"
+                        }
+                     `}
+                      />
+
+                      <div className="absolute left-105 top-8">
+                        <AutoImage
+                          backendUrl={backendUrl}
+                          formik={formik}
+                          images={images}
+                          setImages={setImages}
+                          loading={loading}
+                          setLoading={setLoading}
+                          page={page}
+                          setPage={setPage}
+                          showTooltip={showTooltip}
+                          setShowTooltip={setShowTooltip}
+                          tooltipText={tooltipText}
+                          setTooltipText={setTooltipText}
+                          hasMore={hasMore}
+                          setHasMore={setHasMore}
+                          loaderRef={loaderRef}
+                        />
+                      </div>
+
+                      <span className="pt-5 font-semibold text-md text-gray-800">Select Your Perfect Image</span>
+                      {/* Image Gallery */}
+                      {images.length > 0 && (
+                        <div className="w-1/1 flex flex-col items-center place-items-start justify-start gap-3 ">
+                          <div className="grid grid-cols-8 gap-2 min-w-1/1 border border-gray-200 rounded-lg p-0 bg-white shadow-2xl max-h-64 overflow-y-auto ">
+                            {images.map((url, idx) => (
+                              <img
+                                key={idx}
+                                src={url}
+                                alt={`option-${idx}`}
+                                className="w-30 h-30 object-contain border border-gray-400 rounded-md cursor-pointer hover:ring-2 hover:ring-green-500 transition"
+                                onClick={() => {
+                                  formik.setFieldValue("ImageAddress", url);
+                                  toast.success("Image selected ✅");
+                                }}
+                              />
+                            ))}
+
+                            {/* Infinite Scroll Loader */}
+                            <div
+                              ref={loaderRef}
+                              className="col-span-3 flex justify-center py-2"
+                            >
+                              {loading && (
+                                <span className="text-gray-500 text-sm">
+                                  Loading...
+                                </span>
+                              )}
+                              {!hasMore && (
+                                <span className="text-gray-400 text-xs">
+                                  No more results
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    className="form_group url_link_input_group relative w-full
+                  "
+                  >
                     <label htmlFor="ImageAddress">Paste Image Address</label>
                     <input
                       type="text"
@@ -799,9 +904,7 @@ const AddCategoryForm = ({
                           : "input_success"
                       }
                     />
-                    <div className="absolute right-5 top-7">
-                      <AutoImage backendUrl={backendUrl} formik={formik} />
-                    </div>
+
                     <div className="error">{formik.errors.ImageAddress}</div>
                   </div>
                 </div>
@@ -912,7 +1015,6 @@ const AddCategoryForm = ({
                   className="w-full border-none focus:outline-none focus:border-none p-2  text-gray-500 "
                   {...Updateformik.getFieldProps("categoryName")}
                   // value={Updateformik.values.categoryName}
-                 
                 />
                 {formik.touched.Updateformik && formik.errors.Updateformik && (
                   <div className="text-red-500 text-sm">

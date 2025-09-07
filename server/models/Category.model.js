@@ -19,6 +19,11 @@ const CategorySchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    categoryImageName: {
+      type: String,
+      required: false,
+      unique: false,
+    },
     availableDays: {
       type: Array,
       required: true,

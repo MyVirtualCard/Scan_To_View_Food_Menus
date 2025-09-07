@@ -108,6 +108,7 @@ export const CreateCategory = async (req, res) => {
     const {
       categoryName,
       availableDays,
+      categoryImageName,
       startTime,
       endTime,
       showCategory,
@@ -208,6 +209,7 @@ export const CreateCategory = async (req, res) => {
       BannerImageType,
       BannerImageAddress,
       description,
+      categoryImageName
     });
 
     res.status(201).json({
@@ -430,6 +432,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     BannerImageAddress,
     description,
     categoryName, // ✅ allow categoryName update
+    categoryImageName
   } = req.body;
 
   try {
@@ -480,6 +483,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
         BannerImageAddress,
         description,
         categoryName, // ✅ update new name
+        categoryImageName
       },
       { new: true }
     );
