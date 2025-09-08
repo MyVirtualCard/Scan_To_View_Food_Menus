@@ -10,7 +10,7 @@ height: 90%;
   background: rgba(255, 255, 255, 0.6); // transparent white overlay
   backdrop-filter: blur(4px); // soft blur effect
   z-index: 9999; // always on top
-  overflow: hidden;
+  overflow: hidden !important;
 }
 
 .clientloader_box {

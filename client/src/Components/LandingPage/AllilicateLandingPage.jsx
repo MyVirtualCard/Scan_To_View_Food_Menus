@@ -21,7 +21,7 @@ export default function AffiliateLanding() {
   const [activeModal, setActiveModal] = useState(null); // "register" | "login" | null
 
   return (
-    <div className="min-h-screen min-w-screen bg-gradient-to-br from-purple-50 via-white to-green-50 flex flex-col items-center px-6">
+    <div className="min-h-screen min-w-screen bg-gradient-to-br from-purple-50 via-white to-green-50 flex flex-col items-center px-6 overflow-x-hidden">
         {/* ✅ NAVBAR */}
             <header
               className={`relative top-0   inset-x-0 z-40 transition-all duration-300 min-w-screen max-w-7xl  border-b border-gray-300 `}

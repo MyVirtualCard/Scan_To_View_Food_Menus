@@ -120,9 +120,6 @@ useEffect(() => {
       else {
         apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
       }
-
-      console.log("🆔 Fetching from API:", apiUrl);
-
       const res = await axios.get(apiUrl);
 
       setItems(res.data.allItems || []);
@@ -136,7 +133,7 @@ useEffect(() => {
   };
 
   fetchShopData();
-}, [backendUrl]);
+}, []);
 
   let handleCategoryOnClick = (data) => {
     setItemPopup(true);

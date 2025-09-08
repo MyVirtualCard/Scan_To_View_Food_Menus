@@ -49,6 +49,8 @@ import { FaRegHandPointRight } from "react-icons/fa6";
 import { AppContext } from "../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
 import Footer from "./Footer/Footer";
+import HomeSection from "./Sections/HomeSession";
+
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -197,14 +199,16 @@ export default function LandingPage() {
     },
   ];
 
+
+
   return (
-    <div className="min-h-screen min-w-screen w-full bg-white text-gray-800 selection:bg-purple-200">
+    <div className="min-h-screen   bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden overflow-y-scroll scrollbar-thin relative">
       {/* ✅ NAVBAR */}
       <header
-        className={`fixed top-0 border border-b-gray-300 inset-x-0 z-40 transition-all duration-300 ${
+        className={`fixed min-h-[10vh] max-h-[10vh] top-0 left-0 border border-b-gray-300 inset-x-0 z-100 transition-all duration-300 ${
           scrolled
-            ? "backdrop-blur bg-white/90 shadow-lg border-b border-gray-200"
-            : "backdrop-blur bg-white/70 border-b border-black/5"
+            ? "backdrop-blur bg-white/80 shadow-lg border-b border-gray-200"
+            : "backdrop-blur bg-white/100 border-b border-black/5"
         }`}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
@@ -213,7 +217,7 @@ export default function LandingPage() {
             className="flex items-center gap-2 font-bold text-xl cursor-pointer"
             onClick={() => handleScrollTo(refs.home)}
           >
-            <img src={logo} alt="logo" className="w-50  object-contain" />
+            <img src={logo} alt="logo" className="mg:w-50 w-40  object-contain" />
             {/* <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">EcomStore</span> */}
           </div>
 
@@ -331,131 +335,20 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section
-        className="pt-25 sm:pt-3 relative overflow-hidden"
-        ref={homeRef}
-      >
-        {/* 🔹 Background Animation */}
-     <div className="absolute inset-0 -z-10">
-  <picture>
-    <source media="(max-width: 768px)" srcSet="/bg-mobile.jpg" />
-    <img src="https://img.freepik.com/premium-photo/young-woman-using-phone-against-white-background_1048944-12343111.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80" alt="background" className="w-full h-full object-cover" />
-  </picture>
-  <div className="absolute inset-0 bg-white/70 backdrop-blur-sm"></div>
-</div>
+      <div className="max-h-[90vh] pt-0 relative top-[10vh]">
+      <HomeSection  user={user}
+  refs={refs}
+  handleScrollTo={handleScrollTo}
+  homeRef={homeRef}
+  mobileanimations={mobileanimations}
+  mobileindex={mobileindex} 
+  ShoopingAnime={ShoopingAnime}
+  />
+      </div>
 
-        {/* 🔹 Grid Layout */}
-        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
-          {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center md:text-left"
-          >
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight">
-              Your Ecom Store
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">
-                All in One Platform
-              </span>
-            </h1>
-            <p className="mt-4 text-gray-600 md:text-lg">
-              Sell your products online in a single click. Accept payments,
-              manage products and receive direct WhatsApp orders.
-            </p>
-            {window.innerWidth < 756 && (
-              <>
-                <Lottie
-                  animationData={mobileanimations[mobileindex]}
-                  background="transparent"
-                  speed="1"
-                  style={
-                    window.innerWidth > 776
-                      ? { width: "100%",height: "90%" }
-                      : { width: "90%", height: "350px" }
-                  }
-                  loop
-                  autoplay
-                ></Lottie>
-              </>
-            )}
-            <div className="mt-6 flex items-center gap-3 justify-center md:justify-start">
-              {!user ? (
-                <Link
-                  to={"/register"}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  href="#pricing"
-                  className="px-6 py-3 rounded-md bg-purple-600 text-white shadow-lg"
-                >
-                  Get Started
-                </Link>
-              ) : (
-                <button
-                  onClick={() => handleScrollTo(refs.pricing)}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  href="#pricing"
-                  className="px-6 py-3 rounded-md bg-purple-600 text-white shadow-lg"
-                >
-                  Explore Plans
-                </button>
-              )}
-
-              <Link
-                onClick={() => handleScrollTo(refs.features)}
-                className="px-6 py-3 rounded-2xl border border-gray-200 hover:bg-gray-50"
-              >
-                Explore Features
-              </Link>
-            </div>
-
-            {/* Features Row */}
-            <div className="mt-6 flex items-center gap-4 text-xs text-gray-500 justify-center md:justify-start">
-              <div className="flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4" /> Secure Checkout
-              </div>
-              <div className="flex items-center gap-1">
-                <Globe className="w-4 h-4" /> Custom Domain
-              </div>
-              <div className="flex items-center gap-1">
-                <CreditCard className="w-4 h-4" /> Multiple Payments
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Side Image with Store Animations */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className="relative flex justify-center place-items-center m-auto min-h-auto sm:min-h-screen"
-          >
-            {/* Background Card */}
-            <div className="aspect-square w-ful relative overflow-hidden">
-              {window.innerWidth > 756 ? (
-                <Lottie
-                  animationData={ShoopingAnime}
-                  background="transparent"
-                  speed="1"
-                  style={
-                    window.innerWidth > 776
-                      ? { width: "100%" ,height:"100%" }
-                      : { width: "auto" }
-                  }
-                  loop
-                  autoplay
-                ></Lottie>
-              ) : (
-                ""
-              )}
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
       {/* Why Choose Us */}
-      <section id="features" className="py-2 md:py-6 0" ref={featuresRef}>
+      <section id="features" className="pt-16 md:pt-20" ref={featuresRef}>
         <div className="max-w-7xl mx-auto px-4">
           <Reveal>
             <p className="text-sm font-semibold text-emerald-400">
@@ -466,7 +359,7 @@ export default function LandingPage() {
               <span className="text-purple-600">Affordable</span>
             </h2>
           </Reveal>
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-1">
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
                 icon: ShoppingCart,
@@ -492,7 +385,7 @@ export default function LandingPage() {
               <Reveal key={i} delay={i * 0.05}>
                 <motion.div
                   whileHover={{ y: -6 }}
-                  className="p-6 rounded-2xl bg-white shadow-sm ring-1 ring-gray-100"
+                  className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
                 >
                   <f.icon className="w-9 h-9 text-purple-600" />
                   <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
@@ -505,12 +398,12 @@ export default function LandingPage() {
       </section>
 
       {/* Tools That Work Smarter */}
-      <section className="py-2 md:py-6 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-0 grid lg:grid-cols-3 gap-10 items-center">
+      <section className="py-10 md:py-6 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-0 grid lg:grid-cols-3 gap-5 items-center">
           <Reveal>
-            <div className="lg:col-span-1 flex justify-center">
-              <div className="relative">
-                <div className="w-64 h-64 md:w-72 md:h-72  bg-white shadow-xl ring-1 ring-gray-100 overflow-hidden flex items-center justify-start">
+            <div className="lg:col-span-1 flex justify-center md:justify-start">
+              <div className="relative bg-amber-600">
+                <div className="w-64 h-64 md:w-77 md:h-77  bg-white ring-1 ring-gray-100 overflow-hidden flex items-start md:items-center justify-start">
                   <Lottie
                     animationData={anime}
                     background="transparent"
@@ -529,7 +422,7 @@ export default function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.3 }}
-                  className="absolute -right-6 -bottom-6 rounded-xl bg-white shadow-md p-3 text-xs"
+                  className="absolute -right-6 bottom-4 md:-bottom-2 rounded-xl bg-white shadow-md p-3 text-xs"
                 >
                   <div className="font-semibold">Smart Sales Dashboard</div>
                   <div className="text-gray-500">
@@ -559,7 +452,7 @@ export default function LandingPage() {
               },
             ].map((x, i) => (
               <Reveal key={i} delay={i * 0.05}>
-                <div className="p-5 rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+                <div className="p-5 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300">
                   <h4 className="font-semibold flex items-center gap-2">
                     <Zap className="w-4 h-4 text-emerald-500" />
                     {x.title}
@@ -573,11 +466,11 @@ export default function LandingPage() {
       </section>
 
       {/* 3 Steps */}
-      <section className="py-8">
+      <section className="md:pt-15">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <Reveal>
             <p className="text-xs uppercase tracking-wider text-emerald-400">
-              Create Your WhatsApp Store in Seconds
+              Create Your ECommerse Store with in a Minute!
             </p>
             <h2 className="mt-1 text-2xl md:text-4xl font-bold">
               Start Selling Online in{" "}
@@ -605,7 +498,7 @@ export default function LandingPage() {
               <Reveal key={i} delay={i * 0.06}>
                 <motion.div
                   whileHover={{ y: -6 }}
-                  className="p-6 rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 text-left"
+                  className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 text-left border border-gray-300 min-h-[150px] max-h-[150px]"
                 >
                   <s.icon className="w-8 h-8 text-purple-600" />
                   <div className="mt-3 font-semibold">{s.title}</div>
@@ -618,7 +511,7 @@ export default function LandingPage() {
       </section>
 
       {/* ✅ Templates Slider */}
-      <section ref={templatesRef} className="py-8 bg-gray-50">
+      <section ref={templatesRef} className="md:pt-8 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
           <Reveal>
             <h2 className="text-2xl md:text-4xl font-bold text-center">
@@ -631,7 +524,7 @@ export default function LandingPage() {
               modules={[Autoplay, Navigation, Pagination]}
               spaceBetween={24}
               slidesPerView={window.innerWidth > 756 ? 5 : 2}
-              navigation
+              navigation={window.innerWidth > 756 ? true : false}
               pagination={{ clickable: true }}
               autoplay={{ delay: 2500, disableOnInteraction: false }}
               breakpoints={{
@@ -669,7 +562,7 @@ export default function LandingPage() {
       </section>
 
       {/* Built for all types */}
-      <section className="py-8">
+      <section className="md:pt-8">
         <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-10 items-center">
           <Reveal>
             <div className="p-6 rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
@@ -752,10 +645,12 @@ export default function LandingPage() {
               <span className={yearly ? "font-semibold text-purple-600" : ""}>
                 Annually
               </span>
+              
+            
+            </div>
               <span className="ml-2 text-xs text-emerald-600">
                 Save more with annual billing!
               </span>
-            </div>
           </Reveal>
 
           <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
@@ -805,7 +700,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <Footer handleScrollTo={handleScrollTo} refs={refs}/>
+      <Footer handleScrollTo={handleScrollTo} refs={refs} />
     </div>
   );
 }

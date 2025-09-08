@@ -1,4 +1,35 @@
 @import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  /* Hide scrollbar */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Custom thin scrollbar */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 0px;
+    height: 2px;
+
+    z-index: 1;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+ 
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: transparent; /* gray-400 */
+    border-radius: 9999px;
+    width: 2px;
+    z-index: 1;
+    
+  }
+}
 
 @media print {
   body {
@@ -66,6 +97,12 @@
   background: linear-gradient(-45deg, #1e1e3f, #4338ca, #6d28d9, #a21caf);
   background-size: 300% 300%;
   animation: gradientMove 12s ease infinite;
+}
+button{
+  cursor: pointer;
+}
+a{
+  cursor: pointer;
 }
 
 @keyframes gradientMove {

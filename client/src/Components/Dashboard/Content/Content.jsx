@@ -17,7 +17,7 @@ import { GiEarthAmerica } from "react-icons/gi";
 import { motion } from "framer-motion";
 import { Crown, Calendar, Clock } from "lucide-react";
 import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
-
+import { LuSettings } from "react-icons/lu";
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
@@ -125,16 +125,24 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </>
             )}
 
+        
+
             {/* <div className="support flex justify-center gap-3 place-items-center">
               <small>Support</small>
             </div> */}
-
-            <div className="screenfull" onClick={toggleFullscreen}>
+            <div className="updation flex justify-between place-items-center">
+      <div className="screenfull" onClick={toggleFullscreen}>
               {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
             </div>
             <div className="notify">
               <IoMdNotificationsOutline />
             </div>
+                <div className="setting">
+              <LuSettings/>
+            </div>
+            </div>
+
+      
             <div
               className="logo bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
               onClick={() => setShowLogout(!showLogout)}
