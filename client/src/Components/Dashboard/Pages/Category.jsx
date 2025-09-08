@@ -14,6 +14,9 @@ import { FaArrowLeft } from "react-icons/fa";
 import { Line, Circle } from "rc-progress";
 import { ProgressBar } from "react-step-progress-bar";
 import "react-step-progress-bar/styles.css";
+import ClientLoader from "../PageLoader/ClientLoader";
+import {motion} from 'framer-motion'
+import { Usage } from "./Usage";
 const Category = () => {
   let navigate = useNavigate();
   let {
@@ -24,7 +27,6 @@ const Category = () => {
     setShop,
     setCategory,
     setEnquiries,
-    setLoading,
     setItems,
     setOrders,
     plan,
@@ -40,74 +42,14 @@ const Category = () => {
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
   let [CategoryCount, setCategoryCount] = useState(0);
-  let FetchCategory = async () => {
-    await axios
-      .get(`${backendUrl}/api/category/${shop[0]?.shopUsername}`, {
-        withCredentials: true,
-      })
-      .then((res) => {
-        setCategory(res.data?.data);
-        setUsage(res.data?.usage);
-        setLimit(res?.data?.limit);
-        console.log(res.data.usage);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  let [loading, setLoading] = useState(true);
+  const [minLoadingDone, setMinLoadingDone] = useState(false);
 
+  // Ensure loader shows for at least 3s
   useEffect(() => {
-    FetchCategory();
-    setSelectedShop(shop[0]);
-  }, [usage, DeletePopupToggle]);
-  // let FetchCategory = async () => {
-  //   try {
-  //     const { data } = await axios.get(
-  //       `${backendUrl}/api/category/${shop[0]?.shopUsername}`
-  //     );
-
-  //     if (data.success) {
-  //       setCategory(data.data); // category list
-  //       setUsage(data.usage || 0); // used count
-  //       setLimit(data.limit || 0); // allowed max
-  //     }
-  //   } catch (error) {
-  //     console.error("❌ Fetch category error:", error.message);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   if (shop && shop.length > 0) {
-  //     setSelectedShop(shop[0]);
-  //     FetchCategory();
-  //   }
-  // }, [shop]); // only re-run when shop changes
-
-  let HandleCategoryDelete = async () => {
-    const toastId = toast.loading("Deleting...");
-    try {
-      const res = await axios.delete(
-        `${backendUrl}/api/category/${SeletedCategory?.categoryName}/${DeleteCategoryId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-          withCredentials: true,
-        }
-      );
-      FetchCategory();
-      setCategoryCount(--CategoryCount);
-      setReload((prev) => !prev); // 🔁 trigger re-fetch
-      setCategoryFormToggle(false);
-      toast.success(res.data.message);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete shop");
-    } finally {
-      toast.dismiss(toastId);
-      setDeletePopupToggle(false); // ✅ close popup
-    }
-  };
+    const timer = setTimeout(() => setMinLoadingDone(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const CategoryUsage = ({ usage, limit }) => {
     const percent = limit > 0 ? (usage / limit) * 100 : 0;
@@ -141,6 +83,70 @@ const Category = () => {
       </div>
     );
   };
+  const FetchCategory = async () => {
+    if (!shop?.[0]?.shopUsername) return;
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/category/${shop[0].shopUsername}`,
+        { withCredentials: true }
+      );
+      setCategory(res.data?.data || []);
+      setUsage(res.data?.usage || 0);
+      setLimit(res.data?.limit || 0);
+      setSelectedShop(shop[0]);
+    } catch (error) {
+      console.error("❌ Category fetch failed:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    FetchCategory();
+  }, [shop, DeletePopupToggle]); // ✅ depend only on shop change & delete action
+
+  let HandleCategoryDelete = async () => {
+    const toastId = toast.loading("Deleting...");
+    try {
+      const res = await axios.delete(
+        `${backendUrl}/api/category/${SeletedCategory?.categoryName}/${DeleteCategoryId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+          withCredentials: true,
+        }
+      );
+      FetchCategory();
+      setCategoryCount(--CategoryCount);
+      setReload((prev) => !prev); // 🔁 trigger re-fetch
+      setCategoryFormToggle(false);
+      toast.success(res.data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete shop");
+    } finally {
+      toast.dismiss(toastId);
+      setDeletePopupToggle(false); // ✅ close popup
+    }
+  };
+
+  // ✅ single condition for both render & animation
+const shouldShowLoader = loading || !minLoadingDone;
+
+if (shouldShowLoader) {
+  return (
+    <div className="flex items-center justify-center h-full">
+      <motion.div
+        initial={{ opacity: 1 }}
+        animate={{ opacity: shouldShowLoader ? 1 : 0 }} // ✅ fixed
+        transition={{ duration: 0.5 }}
+      >
+        <ClientLoader />
+      </motion.div>
+    </div>
+  );
+}
   return (
     <>
       <div className="category_container">
@@ -242,9 +248,9 @@ const Category = () => {
                 <div className="category_content">
                   <div className="header_session">
                     <div className="left">
-                      <h3>Menu Categories</h3>
-                      <CategoryUsage limit={limit} usage={usage} />
-
+                      {/* <h3>Menu Categories</h3>
+                      <CategoryUsage limit={limit} usage={usage} /> */}
+                    <Usage  limit={limit} usage={usage} title={'Category'}/>
                       {/* 
                       <div className="note">
                         {plan?.subscription?.planName === "Welcome Plan" ? (
@@ -370,7 +376,8 @@ const Category = () => {
                               {data?.categoryName}
                             </h3>
                             <p className="text-sm text-gray-500 mt-1">
-                              {data?.description?.slice(0,40) || "No description"}
+                              {data?.description?.slice(0, 40) ||
+                                "No description"}
                             </p>
 
                             {/* Days & Time (Only if shop type matches) */}

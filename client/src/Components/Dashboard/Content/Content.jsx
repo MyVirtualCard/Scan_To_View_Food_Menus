@@ -74,8 +74,6 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   const remainingDays = plan?.subscription?.endDate
     ? dayjs(plan.subscription.endDate).diff(dayjs(), "day")
     : null;
-
-  console.log(user);
   return (
     <>
       <div className="content_container relative">

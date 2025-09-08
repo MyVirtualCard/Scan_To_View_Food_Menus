@@ -58,7 +58,7 @@ const AddShopForm = ({
   selectedCategory,
   setSelectedCategory,
   selectedShopId,
-  HandleShopDetailFetch,
+  fetchPlanAndShop,
 }) => {
   let navigate = useNavigate();
   let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
@@ -522,7 +522,7 @@ const AddShopForm = ({
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
         navigate("/client/dashboard");
-        await HandleShopDetailFetch();
+        await fetchPlanAndShop();
         setTimeout(() => {
           setOpenForm(false);
           setReload(true);

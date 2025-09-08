@@ -22,7 +22,7 @@ const AddItemForm = ({
   setItemEditFormToggle,
   SingleItemId,
   setSingleItemId,
-  fetchItemsByCategory,
+  // fetchItemsByCategory,
   fetchItems,
 }) => {
   let { backendUrl, setReload, setItems, shop } = useContext(AppContext);
@@ -106,7 +106,7 @@ const AddItemForm = ({
         toast.success(res.data.message);
         resetForm();
         fetchItems();
-        fetchItemsByCategory();
+        // fetchItemsByCategory();
         setReload((prev) => !prev); // toggle to re-fetch
 
         setSelectedCategory(res.data?.category);
