@@ -50,7 +50,7 @@ export default function Navbar({ user, refs, handleScrollTo, handleDashboard }) 
           ))}
         </nav>
 
-        <div className="flex md:hidden dash">
+{user &&   <div className="flex md:hidden dash">
      <button
               onClick={handleDashboard}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-700 hover:border-gray-400 font-semibold border border-gray-300 rounded-sm px-5 py-2"
@@ -58,7 +58,8 @@ export default function Navbar({ user, refs, handleScrollTo, handleDashboard }) 
              <MdOutlineDashboard />
               {user?.firstname}
             </button>
-        </div>
+        </div>}
+      
 
         {/* Desktop Buttons */}
         <div className="hidden md:flex items-center gap-4">
