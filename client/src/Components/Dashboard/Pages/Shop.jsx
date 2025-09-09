@@ -11,6 +11,7 @@ import { MdDescription } from "react-icons/md";
 import { MdReadMore } from "react-icons/md";
 import { IoIosCloseCircle } from "react-icons/io";
 import { FaMapLocationDot } from "react-icons/fa6";
+import { AiOutlineDelete } from "react-icons/ai";
 import { CiPhone } from "react-icons/ci";
 import { BiSolidCategoryAlt } from "react-icons/bi";
 import { BiSolidFoodMenu } from "react-icons/bi";
@@ -93,7 +94,10 @@ const Shop_Content = () => {
         setShop([]); // clear shop if no plan
       }
     } catch (error) {
-      console.error("❌ Fetch failed:", error.response?.data?.message || error.message);
+      console.error(
+        "❌ Fetch failed:",
+        error.response?.data?.message || error.message
+      );
       // toast.error(error.response?.data?.message || "Failed to fetch subscription/shop data");
     } finally {
       setLoading(false); // stop spinner
@@ -111,7 +115,10 @@ const Shop_Content = () => {
         withCredentials: true,
       });
       toast.success("Shop deleted successfully");
+      setOpenForm(false);
+         setShop([])
       fetchPlanAndShop(); // ✅ refresh state
+   
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete shop");
     } finally {
@@ -137,23 +144,23 @@ const Shop_Content = () => {
   // }
 
   // ✅ single condition for both render & animation
-const shouldShowLoader = loading || !minLoadingDone;
+  const shouldShowLoader = loading || !minLoadingDone;
 
-if (shouldShowLoader) {
-  return (
-    <div className="flex items-center justify-center h-full">
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: shouldShowLoader ? 1 : 0 }} // ✅ fixed
-        transition={{ duration: 0.5 }}
-      >
-        <ClientLoader />
-      </motion.div>
-    </div>
-  );
-}
+  if (shouldShowLoader) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <motion.div
+          initial={{ opacity: 1 }}
+          animate={{ opacity: shouldShowLoader ? 1 : 0 }} // ✅ fixed
+          transition={{ duration: 0.5 }}
+        >
+          <ClientLoader />
+        </motion.div>
+      </div>
+    );
+  }
 
-console.log(shop)
+  console.log(shop);
   return (
     <>
       <AnimatePresence mode="wait">
@@ -238,12 +245,16 @@ console.log(shop)
                   {/* Created Shop Detail Box page */}
 
                   <div className="p-6">
+                 
                     {shop?.length > 0 && (
-                      <div
-                        className={`relative ${
-                          FullDescription != null ? "shadowback" : ""
-                        }`}
-                      >
+                      <>
+                        {/* Title */}
+                        {!FullDescription && (
+                          <h3 className="text-2xl font-bold text-gray-800 mb-6">
+                            Your Shops
+                          </h3>
+                        )}
+
                         {/* Full description popup */}
                         <AnimatePresence>
                           {FullDescription && (
@@ -279,160 +290,131 @@ console.log(shop)
                           )}
                         </AnimatePresence>
 
-                        {/* Title */}
-                        {!FullDescription && (
-                          <h3 className="text-2xl font-bold text-gray-800 mb-6">
-                            Your Shops
-                          </h3>
-                        )}
-
-                        {/* Shop cards */}
-
-                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                          {shop.map((data, index) => (
-                            <motion.div
-                              key={index}
-                              className="bg-white rounded-2xl shadow hover:shadow-xl transition-all duration-300 overflow-hidden"
-                              initial={{ opacity: 0, y: 30 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: index * 0.1, duration: 0.4 }}
-                              whileHover={{ scale: 1.03 }}
-                            >
-                              {/* Banner */}
-                              <div
-                                className="flex items-center p-4"
-                                style={{ backgroundColor: data?.themeColor }}
-                              >
-                                <div className="w-14 h-14 rounded-xl bg-white flex items-center justify-center overflow-hidden">
-                                  {data.logo?.url ? (
+                        <div className="overflow-x-auto mt-10">
+                          <table className="table-auto w-full border-collapse">
+                            <thead className="bg-violet-500 text-white font-semibold text-sm sticky top-0 z-10 rounded rounded-tl-xl rounded-tr-xl">
+                              <tr>
+                                <th className="px-4 py-3 text-left w-[220px">Shop</th>
+                                <th className="px-4 py-3 text-left">
+                                  Description
+                                </th>
+                                <th className="px-4 py-3 text-left">
+                                  Location
+                                </th>
+                                <th className="px-4 py-3">Categories</th>
+                                <th className="px-4 py-3">Items</th>
+                                <th className="px-4 py-3">Status</th>
+                                <th className="px-4 py-3 text-center">
+                                  Actions
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody className="bg-gray-200 hover:bg-gray-350 transition transform">
+                              {shop.map((data, index) => (
+                                <tr
+                                  key={index}
+                                  
+                                >
+                                  {/* Shop Name + Logo */}
+                                  <td className="px-4 py-3 flex flex-col items-start gap-1 w-[220px]">
                                     <img
-                                      src={data.logo?.url}
+                                      src={
+                                        data.logo?.url ||
+                                        "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+                                      }
                                       alt="logo"
-                                      className="w-full h-full object-cover"
+                                      className="w-12 h-12 rounded-lg object-cover border border-gray-300 shadow-sm"
                                     />
-                                  ) : (
-                                    <img
-                                      src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                                      alt="logo"
-                                      className="w-full h-full object-cover"
-                                    />
-                                  )}
-                                </div>
-                                <div className="ml-4">
-                                  <p className="text-white text-lg font-bold">
-                                    {data?.shopName}
-                                  </p>
-                                  <small className="text-white/80">
-                                    {data?.type === "Both"
-                                      ? "Both Veg & Non-Veg Hotel"
-                                      : data?.type}
-                                  </small>
-                                </div>
-                              </div>
+                                    <div>
+                                      <p className="font-bold text-gray-800 font-medium">
+                                        {data.shopName}
+                                      </p>
+                                      <small className="text-gray-500">
+                                        {data.type}
+                                      </small>
+                                    </div>
+                                  </td>
 
-                              {/* Details */}
-                              <div className="p-4 space-y-4">
-                                {/* Description */}
-                                <div>
-                                  <div className="flex justify-between items-center text-gray-700 font-medium">
-                                    <span className="flex items-center gap-2">
-                                      <MdDescription /> Description
-                                    </span>
+                                  {/* Description */}
+                                  <td className="px-4 py-3 text-sm text-gray-600">
+                                    {data.description.length > 50
+                                      ? data.description.slice(0, 100) + "..."
+                                      : data.description}
                                     <button
-                                      className="text-sm text-blue-600 flex items-center gap-1 hover:underline"
+                                      className="text-blue-600 text-xs ml-2 hover:underline"
                                       onClick={() =>
-                                        setFullDescription(data?.description)
+                                        setFullDescription(data.description)
                                       }
                                     >
-                                      Read More <MdReadMore />
+                                      Read More
                                     </button>
-                                  </div>
-                                  <p className="mt-2 text-gray-600 text-sm">
-                                    {data?.description.slice(0, 100)}...
-                                  </p>
-                                </div>
+                                  </td>
 
-                                {/* Location & Contact */}
-                                <div>
-                                  <div className="flex justify-between items-center text-gray-700 font-medium">
-                                    <span className="flex items-center gap-2">
-                                      <FaMapLocationDot /> Location
-                                    </span>
-                                    <span className="flex items-center gap-2 text-gray-600 text-sm">
-                                      <CiPhone /> {data?.phone}
-                                    </span>
-                                  </div>
-                                  <p className="mt-2 text-gray-600 text-sm leading-snug">
-                                    {data?.addressLine1},<br />
-                                    {data?.state}, {data?.country} -{" "}
-                                    {data?.pincode}
-                                  </p>
-                                </div>
+                                  {/* Location */}
+                                  <td className="px-4 py-3 text-sm text-gray-600 leading-snug">
+                                    {data.addressLine1}, {data.state},{" "}
+                                    {data.country} - {data.pincode}
+                                    <div className="text-gray-500 text-xs flex items-center gap-1 mt-1">
+                                      <CiPhone /> {data.phone}
+                                    </div>
+                                  </td>
 
-                                {/* Stats */}
-                                <div className="grid grid-cols-3 gap-2 text-center">
-                                  <div className="bg-gray-50 rounded-lg p-2">
-                                    <p className="font-bold text-lg text-gray-800">
-                                      {category?.length < 10
-                                        ? "0" + category?.length
-                                        : category?.length}
-                                    </p>
-                                    <small className="text-gray-500">
-                                      Categories
-                                    </small>
-                                  </div>
-                                  <div className="bg-gray-50 rounded-lg p-2">
-                                    <p className="font-bold text-lg text-gray-800">
-                                      {items?.length < 10
-                                        ? "0" + items?.length
-                                        : items?.length}
-                                    </p>
-                                    <small className="text-gray-500">
-                                      Items
-                                    </small>
-                                  </div>
-                                  <div className="bg-gray-50 rounded-lg p-2">
-                                    <p className="font-bold text-green-600">
+                                  {/* Categories */}
+                                  <td className="px-4 py-3 text-center font-semibold text-gray-800">
+                                    {category?.length || 0}
+                                  </td>
+
+                                  {/* Items */}
+                                  <td className="px-4 py-3 text-center font-semibold text-gray-800">
+                                    {items?.length || 0}
+                                  </td>
+
+                                  {/* Status */}
+                                  <td className="px-4 py-3 text-center">
+                                    <span
+                                      className={`px-3 py-1 rounded-full text-xs font-semibold shadow-sm ${
+                                        data.shopName
+                                          ? "bg-green-100 text-green-700"
+                                          : "bg-red-100 text-red-700"
+                                      }`}
+                                    >
                                       Active
-                                    </p>
-                                    <small className="text-gray-500">
-                                      Status
-                                    </small>
-                                  </div>
-                                </div>
-                              </div>
+                                    </span>
+                                  </td>
 
-                              {/* Actions */}
-                              <div className="flex justify-between p-4 border-t border-gray-300 bg-gray-50">
-                                <button
-                                  onClick={() => {
-                                    setDeletePopupToggle(true);
-                                    setDeleteShopId(data._id);
-                                  }}
-                                  className=" flex place-items-center justify-center bg-red-600 gap-3 px-4 py-2 text-white border border-red-600 rounded-lg hover:bg-red-700 hover:text-white transition"
-                                >
-                                  <BiSolidTrash />
-                                  Delete
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setShopEditFormToggle(true);
-                                    setSingleShopId(data._id);
-                                    setSelectedShopId(data._id);
-                                  }}
-                                  className="flex place-items-center justify-center gap-3 px-4 py-2 text-white rounded-lg"
-                                  style={{ backgroundColor: data?.themeColor }}
-                                >
-                                  <CiEdit />
-                                  Edit
-                                </button>
-                              </div>
-                            </motion.div>
-                          ))}
+                                  {/* Actions */}
+                                  <td className="px-4 py-3 text-center">
+                                    <div className="flex justify-center gap-2">
+                                      <button
+                                        onClick={() => {
+                                          setShopEditFormToggle(true);
+                                          setSingleShopId(data._id);
+                                        }}
+                                        className="text-gray-500 px-3 flex justify-center place-items-center gap-1 py-1 rounded-md text-sm hover:text-gray-600 transform hover:scale-105 transition"
+                                      >
+                                        <CiEdit/>
+                                        Edit
+                                      </button>
+                                      <button
+                                        onClick={() => {
+                                          setDeletePopupToggle(true);
+                                          setDeleteShopId(data._id);
+                                        }}
+                                        className="text-red-500 flex justify-center place-items-center gap-1 px-3 py-1 rounded-md text-sm hover:text-red-600 transform hover:scale-105 transition"
+                                      >
+                                        <AiOutlineDelete/>
+                                        Delete
+                                      </button>
+                                
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
                         </div>
-                      </div>
+                      </>
                     )}
-
                     {/* Delete Confirmation */}
                     <AnimatePresence>
                       {DeletePopupToggle && (

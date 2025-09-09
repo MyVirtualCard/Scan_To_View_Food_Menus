@@ -532,7 +532,7 @@ const AddShopForm = ({
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
-        navigate("/client/dashboard");
+        navigate("/client/My-Shop");
         await fetchPlanAndShop();
         setTimeout(() => {
           setOpenForm(false);
