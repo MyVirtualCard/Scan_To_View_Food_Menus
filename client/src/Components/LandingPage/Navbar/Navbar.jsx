@@ -56,7 +56,7 @@ export default function Navbar({ user, refs, handleScrollTo, handleDashboard }) 
               className="flex items-center gap-2 text-gray-600 hover:text-gray-700 hover:border-gray-400 font-semibold border border-gray-300 rounded-sm px-5 py-2"
             >
              <MdOutlineDashboard />
-              {user.firstname}
+              {user?.firstname}
             </button>
         </div>
 
@@ -83,7 +83,7 @@ export default function Navbar({ user, refs, handleScrollTo, handleDashboard }) 
               className="flex items-center gap-2 text-gray-600 hover:text-gray-700 hover:border-gray-400 font-semibold border border-gray-300 rounded-sm px-5 py-2"
             >
              <MdOutlineDashboard />
-              {user.firstname}
+              {user?.firstname}
             </button>
           )}
         </div>
@@ -141,7 +141,7 @@ export default function Navbar({ user, refs, handleScrollTo, handleDashboard }) 
               className="flex items-center gap-2 text-gray-600 hover:text-gray-700 hover:border-gray-400 font-semibold border border-gray-300 rounded-sm px-5 py-2"
             >
              <MdOutlineDashboard />
-              {user.firstname}
+              {user?.firstname}
             </button>
           )}
         </motion.div>
