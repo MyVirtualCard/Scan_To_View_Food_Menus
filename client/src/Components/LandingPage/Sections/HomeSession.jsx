@@ -180,19 +180,19 @@ export default function HomeSection({
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.6 }}
             viewport={{ once: false, amount: 0.4 }}
-            className="my-6 md:mt-6 md:my-0 flex flex-wrap items-center gap-10 md:gap-10 justify-center  md:justify-start "
+            className="my-6 md:mt-6 md:my-0 flex  items-center gap-5 md:gap-10 justify-center  md:justify-start "
           >
             {!user ? (
               <Link
                 to="/register"
-                className="px-6 py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-3 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Get Started
               </Link>
             ) : (
               <button
                 onClick={() => handleScrollTo(refs.pricing)}
-                className="px-6 py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-3 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Explore Plans
               </button>
@@ -211,7 +211,7 @@ export default function HomeSection({
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.4 }}
-            className="mt-6 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-500 justify-center md:justify-start"
+            className="mt-2 md:mt-6 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-500 justify-center md:justify-start"
           >
             <motion.div variants={featureItem} className="flex items-center gap-1">
               <motion.div
