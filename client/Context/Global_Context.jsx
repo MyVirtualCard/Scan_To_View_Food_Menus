@@ -120,7 +120,7 @@ useEffect(() => {
     isMounted = false;
     controller.abort(); // cancel ongoing requests
   };
-}, [location.pathname, reload]); // 👈 refetch when pathname changes OR reload is true
+}, [location.pathname, reload]);
 
   useEffect(() => {
     checkAuth();
