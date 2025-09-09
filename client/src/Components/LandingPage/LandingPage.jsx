@@ -18,6 +18,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import session1_right from "../../assets/Landingpage/session1_right.webp";
 import logo from "../../assets/logo/Shop4u.png";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Menu,
   X,
@@ -50,7 +51,8 @@ import { AppContext } from "../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
 import Footer from "./Footer/Footer";
 import HomeSection from "./Sections/HomeSession";
-
+import { MdOutlineDashboard } from "react-icons/md";
+import Navbar from "./Navbar/Navbar";
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -199,159 +201,33 @@ export default function LandingPage() {
     },
   ];
 
-
-
   return (
     <div className="min-h-screen   bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden overflow-y-scroll scrollbar-thin relative">
       {/* ✅ NAVBAR */}
-      <header
-        className={`fixed min-h-[10vh] max-h-[10vh] top-0 left-0 border border-b-gray-300 inset-x-0 z-100 transition-all duration-300 ${
-          scrolled
-            ? "backdrop-blur bg-white/80 shadow-lg border-b border-gray-200"
-            : "backdrop-blur bg-white/100 border-b border-black/5"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
-          {/* Logo */}
-          <div
-            className="flex items-center gap-2 font-bold text-xl cursor-pointer"
-            onClick={() => handleScrollTo(refs.home)}
-          >
-            <img src={logo} alt="logo" className="mg:w-50 w-40  object-contain" />
-            {/* <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">EcomStore</span> */}
-          </div>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <button
-              onClick={() => handleScrollTo(refs.home)}
-              className="flex items-center gap-1 hover:text-purple-600"
-            >
-              <Home size={16} /> Home
-            </button>
-            <button
-              onClick={() => handleScrollTo(refs.features)}
-              className="flex items-center gap-1 hover:text-purple-600"
-            >
-              <Layers size={16} /> Features
-            </button>
-            <button
-              onClick={() => handleScrollTo(refs.pricing)}
-              className="flex items-center gap-1 hover:text-purple-600"
-            >
-              <DollarSign size={16} /> Pricing
-            </button>
-            <button
-              onClick={() => handleScrollTo(refs.templates)}
-              className="flex items-center gap-1 hover:text-purple-600"
-            >
-              <Layout size={16} /> Templates
-            </button>
-          </nav>
-
-          {/* Desktop Buttons */}
-          <div className="hidden md:flex items-center gap-3">
-            {!user ? (
-              <>
-                <Link
-                  to={"/login"}
-                  className="flex items-center gap-1 px-4 py-2 rounded-sm border border-purple-300 text-purple-700 hover:bg-purple-50 text-sm"
-                >
-                  <LogIn size={16} /> Login
-                </Link>
-                <Link
-                  to={"/register"}
-                  className="flex items-center gap-1 px-4 py-2 rounded-sm bg-purple-600 text-white hover:bg-purple-700 text-sm"
-                >
-                  <UserPlus size={16} /> Register
-                </Link>
-              </>
-            ) : (
-              <button
-                onClick={handleDashboard}
-                className="flex items-center gap-2    text-purple-600  text-md w-full justify-center hover:text-blue-700"
-              >
-                {/* Avatar with first letter of firstname */}
-                <span className=" flex items-center justify-center  text-purple-600 font-bold">
-                  <img
-                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJGQTC6AGknVk_Yz0QXT37fMLKEqP1zCSlHA&s"
-                    alt=""
-                    className="w-8 h-8 "
-                  />
-                </span>
-                <FaRegHandPointRight className="text-gray-500" />
-                {user.firstname}
-              </button>
-            )}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-purple-50"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Nav */}
-        {open && (
-          <div className="md:hidden bg-white/95 border-t border-gray-100 px-4 py-4 space-y-4 shadow-lg">
-            <button
-              onClick={() => handleScrollTo(refs.home)}
-              className="flex items-center gap-2 text-gray-700 hover:text-purple-600 w-full text-left"
-            >
-              <Home size={18} /> Home
-            </button>
-            <button
-              onClick={() => handleScrollTo(refs.features)}
-              className="flex items-center gap-2 text-gray-700 hover:text-purple-600 w-full text-left"
-            >
-              <Layers size={18} /> Features
-            </button>
-            <button
-              onClick={() => handleScrollTo(refs.pricing)}
-              className="flex items-center gap-2 text-gray-700 hover:text-purple-600 w-full text-left"
-            >
-              <DollarSign size={18} /> Pricing
-            </button>
-            <button
-              onClick={() => handleScrollTo(refs.templates)}
-              className="flex items-center gap-2 text-gray-700 hover:text-purple-600 w-full text-left"
-            >
-              <Layout size={18} /> Templates
-            </button>
-
-            <div className="pt-4 border-t border-gray-200 flex flex-col gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 rounded-xl border border-purple-300 text-purple-700 hover:bg-purple-50 text-sm w-full justify-center">
-                <LogIn size={18} /> Login
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 text-white hover:bg-purple-700 text-sm w-full justify-center">
-                <UserPlus size={18} /> Register
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
+    <Navbar user={user} refs={refs} handleScrollTo={handleScrollTo} handleDashboard={handleDashboard}/>
 
       {/* Hero */}
-      <div className="max-h-[90vh] pt-0 relative top-[10vh]">
-      <HomeSection  user={user}
-  refs={refs}
-  handleScrollTo={handleScrollTo}
-  homeRef={homeRef}
-  mobileanimations={mobileanimations}
-  mobileindex={mobileindex} 
-  ShoopingAnime={ShoopingAnime}
-  />
+      <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">
+        <HomeSection
+          user={user}
+          refs={refs}
+          handleScrollTo={handleScrollTo}
+          homeRef={homeRef}
+          mobileanimations={mobileanimations}
+          mobileindex={mobileindex}
+          ShoopingAnime={ShoopingAnime}
+        />
       </div>
 
-
       {/* Why Choose Us */}
-      <section id="features" className="pt-16 md:pt-20" ref={featuresRef}>
-        <div className="max-w-7xl mx-auto px-4">
+      <section
+        id="features"
+        className="relative pt-20 md:pt-5 md:pb-5"
+        ref={featuresRef}
+      >
+        <div className="max-w-7xl mx-auto px-4 text-center">
           <Reveal>
-            <p className="text-sm font-semibold text-emerald-400">
+            <p className="text-md font-semibold text-emerald-400">
               Why Choose Us
             </p>
             <h2 className="text-2xl md:text-4xl font-bold mt-2">
@@ -472,7 +348,7 @@ export default function LandingPage() {
             <p className="text-xs uppercase tracking-wider text-emerald-400">
               Create Your ECommerse Store with in a Minute!
             </p>
-            <h2 className="mt-1 text-2xl md:text-4xl font-bold">
+            <h2 className="mt-1 text-xl md:text-4xl font-bold">
               Start Selling Online in{" "}
               <span className="text-pink-600">Just 3 Steps</span>
             </h2>
@@ -519,12 +395,12 @@ export default function LandingPage() {
             </h2>
           </Reveal>
 
-          <div className="mt-10 mx-auto">
+          <div className="mt-10 mx-auto relative">
             <Swiper
               modules={[Autoplay, Navigation, Pagination]}
               spaceBetween={24}
               slidesPerView={window.innerWidth > 756 ? 5 : 2}
-              navigation={window.innerWidth > 756 ? true : false}
+              navigation={{ prevEl: ".custom-prev", nextEl: ".custom-next" }} // 🔹 custom nav
               pagination={{ clickable: true }}
               autoplay={{ delay: 2500, disableOnInteraction: false }}
               breakpoints={{
@@ -562,11 +438,22 @@ export default function LandingPage() {
       </section>
 
       {/* Built for all types */}
-      <section className="md:pt-8">
-        <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-10 items-center">
+      <section className="md:pt-1">
+        <div className="max-w-7xl mx-start px-4 grid lg:grid-cols-2 gap-10 items-center">
           <Reveal>
-            <div className="p-6 rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
-              <img className="rounded-2xl" src={session1_right} alt="seller" />
+            <div className="rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
+              {/* 🔹 Mobile Animation */}
+
+              <Lottie
+                animationData={ShoopingAnime}
+                background="transparent"
+                speed={1}
+                style={{ margin: "0 auto" }}
+                loop
+                autoplay
+              />
+
+              {/* <img className="rounded-2xl" src={session1_right} alt="seller" /> */}
             </div>
           </Reveal>
           <Reveal delay={0.1}>
@@ -622,7 +509,11 @@ export default function LandingPage() {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-6 bg-gray-50" ref={pricingRef}>
+      <section
+        id="pricing"
+        className="py-6 md:py-0  bg-gray-50"
+        ref={pricingRef}
+      >
         <div className="max-w-7xl mx-auto px-4 text-center">
           <Reveal>
             <h2 className="text-2xl md:text-4xl font-bold">
@@ -645,12 +536,10 @@ export default function LandingPage() {
               <span className={yearly ? "font-semibold text-purple-600" : ""}>
                 Annually
               </span>
-              
-            
             </div>
-              <span className="ml-2 text-xs text-emerald-600">
-                Save more with annual billing!
-              </span>
+            <span className="ml-2 text-xs text-emerald-600">
+              Save more with annual billing!
+            </span>
           </Reveal>
 
           <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">

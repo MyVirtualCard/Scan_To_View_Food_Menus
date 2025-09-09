@@ -3,6 +3,7 @@ import { ShieldCheck, Globe, CreditCard } from "lucide-react";
 import { Link } from "react-router-dom";
 import Lottie from "lottie-react";
 import backAnime from '../../../assets/Lottie_Animation/Gradient_Back7.json'
+import session1_right from "../../../assets/Landingpage/session1_right.webp";
 // 🔹 Letter Animation for Title
 const textVariant = {
   hidden: { opacity: 0, y: 30 },
@@ -111,7 +112,7 @@ export default function HomeSection({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 1 }}
-      className="relative overflow-hidden pt-0 sm:pt-0 md:pt-0  max-h-[90vh] "
+      className="relative overflow-hidden pt-0 sm:pt-0 md:pt-0   "
     >
  
 <div className="absolute top-10 left-0 bg-gradient-to-r from-white via-purple-100 to-purple-500 z-1"></div>
@@ -119,7 +120,8 @@ export default function HomeSection({
 
 
       {/* 🔹 Background */}
-      {window.innerHeight > 767 && <div className="absolute right-0 top-10 w-[100vw] min-w-[100vw] h-full   z-1 ">
+      {window.innerWidth > 767 && 
+      <div className="absolute right-0 top-10 w-[100vw] min-w-[100vw] h-full   z-1 ">
          <Lottie
               animationData={backAnime}
               background="transparent"
@@ -166,17 +168,11 @@ export default function HomeSection({
             products and receive direct WhatsApp orders.
           </motion.p>
 
-          {/* 🔹 Mobile Animation */}
-          {typeof window !== "undefined" && window.innerWidth < 756 && (
-            <Lottie
-              animationData={mobileanimations[mobileindex]}
-              background="transparent"
-              speed={1}
-              style={{ width: "90%", height: "300px", margin: "0 auto" }}
-              loop
-              autoplay
-            />
-          )}
+    
+          {typeof window !== "undefined" && window.innerWidth < 756 &&    <div className="image my-5 mx-auto">
+                  <img src={session1_right} alt="image" className="w-[100%] h-auto" />
+          </div>}
+       
 
           {/* 🔹 Buttons */}
           <motion.div
@@ -184,26 +180,26 @@ export default function HomeSection({
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.6 }}
             viewport={{ once: false, amount: 0.4 }}
-            className="mt-6 flex flex-wrap items-center gap-3 justify-center md:justify-start"
+            className="my-6 md:mt-6 md:my-0 flex flex-wrap items-center gap-10 md:gap-10 justify-center  md:justify-start "
           >
             {!user ? (
               <Link
                 to="/register"
-                className="px-6 py-3 rounded-xl bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-6 py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Get Started
               </Link>
             ) : (
               <button
                 onClick={() => handleScrollTo(refs.pricing)}
-                className="px-6 py-3 rounded-xl bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-6 py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Explore Plans
               </button>
             )}
             <button
               onClick={() => handleScrollTo(refs.features)}
-              className="px-6 py-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition"
+              className="px-6 py-3 rounded-md border border-gray-300  hover:bg-gray-200  transition"
             >
               Explore Features
             </button>
@@ -274,14 +270,15 @@ export default function HomeSection({
           <div className="absolute -inset-20 bg-gradient-to-r from-purple-300/30 to-blue-300/30 blur-3xl animate-pulse"></div>
 
           <div className="aspect-square w-full relative flex justify-center place-items-center h-full">
-            <Lottie
+            {/* <Lottie
               animationData={ShoopingAnime}
               background="transparent"
               speed={1}
               style={{ width: "100%", height: "100%" }}
               loop
               autoplay
-            />
+            /> */}
+            <img src={session1_right} alt="image" className="w-[100%] h-auto" />
           </div>
         </motion.div>
       </div>

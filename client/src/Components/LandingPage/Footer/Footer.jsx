@@ -43,12 +43,12 @@ export default function Footer({ refs, handleScrollTo }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   return (
-    <footer className="relative bg-gradient-to-r from-violet-600 to-fuchsia-500 text-gray-100 dark:from-gray-900 dark:to-gray-800 dark:text-gray-300">
+    <footer className="relative mt-10 bg-gradient-to-r from-violet-600 to-fuchsia-500 text-gray-100 dark:from-gray-900 dark:to-gray-800 dark:text-gray-300">
       {/* Main Grid */}
       <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-10">
         {/* Logo & About */}
         <div>
-          <div className="flex items-center gap-2 bg-white dark:bg-gray-700 rounded-lg p-2 max-w-fit shadow-md">
+          <div className="flex items-center gap-2 bg-white  rounded-lg p-2 max-w-fit shadow-md">
             <img src={logo} alt="logo" className="w-28" />
           </div>
           <p className="mt-4 text-sm leading-relaxed">
