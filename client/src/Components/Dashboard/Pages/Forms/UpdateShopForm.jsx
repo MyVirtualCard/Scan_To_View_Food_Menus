@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import debounce from "lodash.debounce";
 import Select from "react-select";
 import { RxUpdate } from "react-icons/rx";
+import { State, City } from "country-state-city";
 import {
   Utensils,
   ShoppingCart,
@@ -52,8 +53,7 @@ import UpdateBanner from "./UpdateBanner";
 const UpdateShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
-  setShopEditFormToggle
-
+  setShopEditFormToggle,
 }) => {
   let navigate = useNavigate();
   let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
@@ -267,52 +267,51 @@ const UpdateShopForm = ({
   );
   const [progress, setProgress] = useState(0);
 
- const handleLogoUpload = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  if (file.size > 2 * 1024 * 1024) {
-    toast.error("Logo must be under 2MB");
-    return;
-  }
-
-  setUploading(true);
-  setProgress(0);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine");
-  formData.append("folder", "logos");
-
-  try {
-    const res = await fetch(
-      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-      { method: "POST", body: formData }
-    );
-
-    const data = await res.json();
-
-    if (data.secure_url && data.public_id) {
-      formik.setFieldValue("logo", {
-        url: data.secure_url,
-        public_id: data.public_id,
-        size: file.size,
-      });
-      toast.success("Logo uploaded successfully!");
-    } else {
-      throw new Error(
-        data.error?.message || "Cloudinary returned invalid response"
-      );
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Logo must be under 2MB");
+      return;
     }
-  } catch (err) {
-    toast.error(`Upload failed: ${err.message}`);
-    console.error("Logo upload error:", err);
-  } finally {
-    setUploading(false);
-    setProgress(0);
-  }
-};
 
+    setUploading(true);
+    setProgress(0);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("folder", "logos");
+
+    try {
+      const res = await fetch(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        { method: "POST", body: formData }
+      );
+
+      const data = await res.json();
+
+      if (data.secure_url && data.public_id) {
+        formik.setFieldValue("logo", {
+          url: data.secure_url,
+          public_id: data.public_id,
+          size: file.size,
+        });
+        toast.success("Logo uploaded successfully!");
+      } else {
+        throw new Error(
+          data.error?.message || "Cloudinary returned invalid response"
+        );
+      }
+    } catch (err) {
+      toast.error(`Upload failed: ${err.message}`);
+      console.error("Logo upload error:", err);
+    } finally {
+      setUploading(false);
+      setProgress(0);
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -346,8 +345,8 @@ const UpdateShopForm = ({
       shopUsername: data?.shopUsername || "",
       acceptHomeDelivery: data?.acceptHomeDelivery || false,
       acceptTakeaway: data?.acceptTakeaway || false,
-        // ✅ FIXED: only set real banners (empty array if none)
-    banner: data?.banner?.length ? data.banner : [],
+      // ✅ FIXED: only set real banners (empty array if none)
+      banner: data?.banner?.length ? data.banner : [],
 
       logo: data?.logo || {
         url: "",
@@ -419,17 +418,17 @@ const UpdateShopForm = ({
           .notRequired(),
       }),
 
-       // ✅ Banner validation
-    banner: Yup.array()
-      .of(
-        Yup.object().shape({
-          url: Yup.string().required("URL is required"),
-          public_id: Yup.string().required("Public ID is required"),
-          size: Yup.number().required("Size is required"),
-        })
-      )
-      .min(1, "At least 1 banner is required!")
-      .max(5, "You can upload up to 5 banners!"),
+      // ✅ Banner validation
+      banner: Yup.array()
+        .of(
+          Yup.object().shape({
+            url: Yup.string().required("URL is required"),
+            public_id: Yup.string().required("Public ID is required"),
+            size: Yup.number().required("Size is required"),
+          })
+        )
+        .min(1, "At least 1 banner is required!")
+        .max(5, "You can upload up to 5 banners!"),
     }),
     onSubmit: async (values) => {
       const toastId = toast.loading("Updating...");
@@ -451,7 +450,7 @@ const UpdateShopForm = ({
         setReload((prev) => !prev); // toggle to re-fetch
         setTimeout(() => {
           setOpenForm(false);
-          setShopEditFormToggle(false)
+          setShopEditFormToggle(false);
         }, [1000]);
       } catch (error) {
         toast.dismiss(toastId); // ✅ remove loading
@@ -531,6 +530,40 @@ const UpdateShopForm = ({
       setUsernameStatus(null);
     }
   }, [formik.values?.shopUsername]);
+
+  const [pincodeOptions, setPincodeOptions] = useState([]);
+  const [loadingPincode, setLoadingPincode] = useState(false);
+
+  // Fetch pincodes when city changes
+  useEffect(() => {
+    const fetchPincodes = async () => {
+      if (formik.values.city) {
+        try {
+          setLoadingPincode(true);
+          const res = await axios.get(
+            `https://api.postalpincode.in/postoffice/${formik.values.city}`
+          );
+
+          const data = res.data?.[0]?.PostOffice || [];
+          const options = data.map((po) => ({
+            value: po.Pincode,
+            label: `${po.Pincode} (${po.Name})`,
+          }));
+
+          setPincodeOptions(options);
+        } catch (err) {
+          console.error("Error fetching pincodes", err);
+          setPincodeOptions([]);
+        } finally {
+          setLoadingPincode(false);
+        }
+      } else {
+        setPincodeOptions([]);
+      }
+    };
+
+    fetchPincodes();
+  }, [formik.values.city]);
   return (
     <>
       <div className="shop_form_container fixed inset-0 bg-black/30 flex items-center justify-center z-50">
@@ -732,7 +765,171 @@ const UpdateShopForm = ({
                 📍 Address & Contact
               </h3>
 
-              <div className="grid md:grid-cols-2 gap-6">
+              {/* State & City */}
+              <div className="grid md:grid-cols-2 gap-6 mt-6">
+                {/* State Dropdown */}
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
+                    🌐
+                  </span>
+                  <Select
+                    options={State.getStatesOfCountry("IN").map((s) => ({
+                      value: s.isoCode,
+                      label: s.name,
+                    }))}
+                    name="state"
+                    value={
+                      State.getStatesOfCountry("IN")
+                        .map((s) => ({ value: s.isoCode, label: s.name }))
+                        .find((opt) => opt.label === formik.values.state) ||
+                      null
+                    }
+                    onChange={(option) => {
+                      formik.setFieldValue("state", option.label);
+                      formik.setFieldValue("city", ""); // reset city when state changes
+                    }}
+                    onBlur={() => formik.setFieldTouched("state", true)}
+                    placeholder="Select State"
+                    className="w-full"
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+                        borderRadius: "0.5rem",
+                        padding: "0.5rem",
+                        paddingLeft: "1.5rem",
+
+                        borderColor:
+                          formik.touched.state && formik.errors.state
+                            ? "red"
+                            : state.isFocused
+                            ? "#9333ea"
+                            : "#d1d5db",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                          : "none",
+                      }),
+                    }}
+                  />
+                  {formik.touched.state && formik.errors.state && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 -bottom-5">
+                      {formik.errors.state}
+                    </p>
+                  )}
+                </div>
+
+                {/* City Dropdown */}
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
+                    🏙️
+                  </span>
+                  <Select
+                    options={
+                      formik.values.state
+                        ? City.getCitiesOfState(
+                            "IN",
+                            State.getStatesOfCountry("IN").find(
+                              (s) => s.name === formik.values.state
+                            )?.isoCode
+                          ).map((c) => ({ value: c.name, label: c.name }))
+                        : []
+                    }
+                    name="city"
+                    value={
+                      formik.values.city
+                        ? {
+                            value: formik.values.city,
+                            label: formik.values.city,
+                          }
+                        : null
+                    }
+                    onChange={(option) =>
+                      formik.setFieldValue("city", option.value)
+                    }
+                    onBlur={() => formik.setFieldTouched("city", true)}
+                    placeholder="Select City"
+                    className="w-full"
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+                        borderRadius: "0.5rem",
+                        padding: "0.5rem",
+                        paddingLeft: "1.5rem",
+                        zIndex: "5",
+                        borderColor:
+                          formik.touched.city && formik.errors.city
+                            ? "red"
+                            : state.isFocused
+                            ? "#9333ea"
+                            : "#d1d5db",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                          : "none",
+                      }),
+                    }}
+                  />
+                  {formik.touched.city && formik.errors.city && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 -bottom-5">
+                      {formik.errors.city}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6 mt-6">
+                {/* Pincode */}
+                <div className="relative">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
+                    📮
+                  </span>
+                  <Select
+                    options={pincodeOptions}
+                    name="pincode"
+                    isLoading={loadingPincode}
+                    value={
+                      formik.values.pincode
+                        ? {
+                            value: formik.values.pincode,
+                            label: formik.values.pincode,
+                          }
+                        : null
+                    }
+                    onChange={(option) =>
+                      formik.setFieldValue("pincode", option.value)
+                    }
+                    onBlur={() => formik.setFieldTouched("pincode", true)}
+                    placeholder={
+                      loadingPincode
+                        ? "Loading pincodes..."
+                        : pincodeOptions.length > 0
+                        ? "Select Pincode"
+                        : "Select City first"
+                    }
+                    isDisabled={!formik.values.city}
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+                        borderRadius: "0.5rem",
+                        padding: "0.5rem",
+                        paddingLeft: "0rem",
+                        borderColor:
+                          formik.touched.state && formik.errors.state
+                            ? "red"
+                            : state.isFocused
+                            ? "#9333ea"
+                            : "#d1d5db",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                          : "none",
+                      }),
+                    }}
+                  />
+
+                  {formik.touched.pincode && formik.errors.pincode && (
+                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                      {formik.errors.pincode}
+                    </p>
+                  )}
+                </div>
                 {/* Address Line 1 */}
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -746,18 +943,19 @@ const UpdateShopForm = ({
                     onBlur={formik.handleBlur}
                     placeholder=" "
                     className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
-          ${
-            formik.touched.addressLine1 && formik.errors.addressLine1
-              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-          }`}
+                      ${
+                        formik.touched.addressLine1 &&
+                        formik.errors.addressLine1
+                          ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+                          : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+                      }`}
                   />
                   <label
                     htmlFor="addressLine1"
                     className="absolute left-10 top-1 text-gray-400 text-sm transition-all
-          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
-          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+                      peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+                      peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
                   >
                     Address Line 1 *
                   </label>
@@ -767,112 +965,6 @@ const UpdateShopForm = ({
                         {formik.errors.addressLine1}
                       </p>
                     )}
-                </div>
-
-                {/* City */}
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    🏙️
-                  </span>
-                  <input
-                    type="text"
-                    name="city"
-                    value={formik.values.city}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder=" "
-                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
-          ${
-            formik.touched.city && formik.errors.city
-              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-          }`}
-                  />
-                  <label
-                    htmlFor="city"
-                    className="absolute left-10 top-2 text-gray-400 text-sm transition-all
-          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
-          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
-                  >
-                    City *
-                  </label>
-                  {formik.touched.city && formik.errors.city && (
-                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                      {formik.errors.city}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* State & Pincode */}
-              <div className="grid md:grid-cols-2 gap-6 mt-6">
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    🌐
-                  </span>
-                  <input
-                    type="text"
-                    name="state"
-                    value={formik.values.state}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder=" "
-                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
-          ${
-            formik.touched.state && formik.errors.state
-              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-          }`}
-                  />
-                  <label
-                    htmlFor="state"
-                    className="absolute left-10 top-2 text-gray-400 text-sm transition-all
-          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
-          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
-                  >
-                    State *
-                  </label>
-                  {formik.touched.state && formik.errors.state && (
-                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                      {formik.errors.state}
-                    </p>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    🏷️
-                  </span>
-                  <input
-                    type="text"
-                    name="pincode"
-                    value={formik.values.pincode}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder=" "
-                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
-          ${
-            formik.touched.pincode && formik.errors.pincode
-              ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-          }`}
-                  />
-                  <label
-                    htmlFor="pincode"
-                    className="absolute left-10 top-2 text-gray-400 text-sm transition-all
-          peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
-          peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-          peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
-                  >
-                    Pincode *
-                  </label>
-                  {formik.touched.pincode && formik.errors.pincode && (
-                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                      {formik.errors.pincode}
-                    </p>
-                  )}
                 </div>
               </div>
 
@@ -1218,7 +1310,6 @@ const UpdateShopForm = ({
                   </p>
                 )}
               </div>
-
             </div>
 
             {/* Submit */}
@@ -1227,7 +1318,7 @@ const UpdateShopForm = ({
                 type="submit"
                 className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
               >
-              Update  <RxUpdate/>
+                Update <RxUpdate />
               </button>
             </div>
           </form>

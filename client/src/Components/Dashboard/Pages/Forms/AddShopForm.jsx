@@ -1553,6 +1553,7 @@ const AddShopForm = ({
       )}
       {ShopEditFormToggle && (
         <UpdateShopForm
+        updateFormik={updateFormik}
           setOpenForm={setOpenForm}
           ShopEditFormToggle={ShopEditFormToggle}
           setShopEditFormToggle={setShopEditFormToggle}
