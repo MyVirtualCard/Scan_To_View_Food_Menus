@@ -185,21 +185,21 @@ export default function HomeSection({
             {!user ? (
               <Link
                 to="/register"
-                className="px-3 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-4 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Get Started
               </Link>
             ) : (
               <button
                 onClick={() => handleScrollTo(refs.pricing)}
-                className="px-3 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-4 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Explore Plans
               </button>
             )}
             <button
               onClick={() => handleScrollTo(refs.features)}
-              className="px-6 py-3 rounded-md border border-gray-300  hover:bg-gray-200  transition"
+              className="px-4 py-2 md:px-6 md:py-3 rounded-md border border-gray-300  hover:bg-gray-200  transition"
             >
               Explore Features
             </button>
