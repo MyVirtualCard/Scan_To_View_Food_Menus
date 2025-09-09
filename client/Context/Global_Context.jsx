@@ -179,18 +179,6 @@ useEffect(() => {
     setAddedItemId(item._id);
     setTimeout(() => setAddedItemId(null), 1000); // reset animation
   };
-
-  // const removeFromCart = (id) => {
-  //   setCart((prev) => {
-  //     const removedItem = prev.find((item) => item._id === id);
-  //     if (removedItem) {
-  //       toast.error(`${removedItem.itemName} removed from cart`, {
-  //         icon: "🗑️",
-  //       });
-  //     }
-  //     return prev.filter((item) => item._id !== id);
-  //   });
-  // };
   const removeFromCart = (id) => {
     setCart((prev) => {
       const removedItem = prev.find((item) => item._id === id);

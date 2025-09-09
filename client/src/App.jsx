@@ -660,3 +660,225 @@ const App = () => {
 };
 
 export default App;
+
+
+//lazy load
+
+// import React, { useEffect, useState, useContext, Suspense } from "react";
+// import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+// import axios from "axios";
+// import toast, { Toaster } from "react-hot-toast";
+// import useNetworkToast from "./NetworkStatusPopup.jsx";
+// import { AppContext } from "../Context/Global_Context";
+
+// import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
+// import PlanGuard from "./Components/PlanGuard.jsx";
+
+// import "slick-carousel/slick/slick.css";
+// import "slick-carousel/slick/slick-theme.css";
+
+// // ✅ Lazy imports (without preload)
+// const Login = React.lazy(() => import("./Components/Authentication/Login"));
+// const Register = React.lazy(() => import("./Components/Authentication/Register"));
+// const VerifyEmail = React.lazy(() => import("./Components/Authentication/VerifyEmail.jsx"));
+// const EmailNote = React.lazy(() => import("./Components/Authentication/EmailNote.jsx"));
+// const ResetPassword = React.lazy(() => import("./Components/Authentication/ResetPassword.jsx"));
+
+// // Landing
+// const LandingPage = React.lazy(() => import("./Components/LandingPage/LandingPage"));
+// const AffiliateLandingPage = React.lazy(() => import("./Components/LandingPage/AllilicateLandingPage.jsx"));
+
+// // Client
+// const Client_Dashboard = React.lazy(() => import("./Components/Dashboard/Client_Dashboard"));
+// const Dashboard = React.lazy(() => import("./Components/Dashboard/Pages/Dashboard"));
+// const Shop_Content = React.lazy(() => import("./Components/Dashboard/Pages/Shop"));
+// const Category = React.lazy(() => import("./Components/Dashboard/Pages/Category.jsx"));
+// const Items = React.lazy(() => import("./Components/Dashboard/Pages/Items.jsx"));
+// const Orders = React.lazy(() => import("./Components/Dashboard/Pages/Orders.jsx"));
+// const Template = React.lazy(() => import("./Components/Dashboard/Pages/Template.jsx"));
+// const Enquiry = React.lazy(() => import("./Components/Dashboard/Pages/Enquiry.jsx"));
+// const CheckoutPage = React.lazy(() => import("./Components/Dashboard/Pages/Checkout.jsx"));
+// const CustomDomainMappingSettings = React.lazy(() => import("./Components/Dashboard/Pages/DomainManagement.jsx"));
+
+// // Shop Templates
+// const PrintPage = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx"));
+// const SingleProduct = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx"));
+// const Template1 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template1.jsx"));
+// const Template2 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template2.jsx"));
+// const Template3 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template3.jsx"));
+// const Template4 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template4.jsx"));
+// const Template5 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template5.jsx"));
+// const Template6 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template6.jsx"));
+// const Template7 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template7.jsx"));
+// const Template8 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template8.jsx"));
+// const Template9 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template9.jsx"));
+// const Template10 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template10.jsx"));
+// const Template11 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template11.jsx"));
+// const Template12 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template12.jsx"));
+// const Template13 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template13.jsx"));
+// const Inquiry_Template = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx"));
+
+// // SuperAdmin
+// const SuperAdmin_Dashboard = React.lazy(() => import("./Components/SuperAdmin/SuperAdmin_Dashboard.jsx"));
+// const SDashboard = React.lazy(() => import("./Components/SuperAdmin/Pages/SDashboard.jsx"));
+// const UsersPage = React.lazy(() => import("./Components/SuperAdmin/Pages/UsersPage.jsx"));
+// const ManageUser = React.lazy(() => import("./Components/SuperAdmin/Pages/ManageUser.jsx"));
+// const UserCheckoutPage = React.lazy(() => import("./Components/SuperAdmin/ManageUser_Pages/UserCheckOutPage.jsx"));
+// const LiveChat = React.lazy(() => import("./Components/SuperAdmin/Pages/LiveChat.jsx"));
+// const Subscriptions = React.lazy(() => import("./Components/SuperAdmin/Pages/Subscriptions.jsx"));
+// const Coupons = React.lazy(() => import("./Components/SuperAdmin/Pages/Coupons.jsx"));
+// const AffiliatesAdmin = React.lazy(() => import("./Components/SuperAdmin/Pages/AffiliatesAdmin.jsx"));
+
+// // ------------------- MAIN APP -------------------
+// const App = () => {
+//   useNetworkToast();
+//   const location = useLocation();
+//   const navigate = useNavigate();
+
+//   const {
+//     Shop,
+//     backendUrl,
+//     shopUsername,
+//     setShopUsername,
+//     SelectedTemplate,
+//     setSelectedTemplate,
+//     plan,
+//   } = useContext(AppContext);
+
+//   const [isMainDomain, setIsMainDomain] = useState(null);
+
+//   // ✅ Fetch template
+//   useEffect(() => {
+//     const fetchMenuTemplate = async () => {
+//       try {
+//         const hostname = window.location.hostname.toLowerCase();
+//         const pathSegments = window.location.pathname.split("/").filter(Boolean);
+
+//         const apiUrl =
+//           pathSegments.length > 0
+//             ? `${backendUrl}/api/menu_template/${pathSegments[0]}`
+//             : `${backendUrl}/api/menu_template/customTemp/${hostname}`;
+
+//         const res = await axios.get(apiUrl);
+//         if (res.data?.data) {
+//           setShopUsername(res.data.data.shopUsername);
+//           setSelectedTemplate(res.data.data.SelectedTemplate);
+//         }
+//       } catch (error) {
+//         console.error("❌ Error fetching menu template:", error);
+//       }
+//     };
+
+//     fetchMenuTemplate();
+//   }, [backendUrl, setShopUsername, setSelectedTemplate]);
+
+//   // ✅ Detect main domain
+//   useEffect(() => {
+//     const host = window.location.hostname.toLowerCase();
+//     setIsMainDomain(host === "localhost" || host === "onlineshop4u.in");
+//   }, []);
+
+//   if (isMainDomain === null) return <p>Loading...</p>;
+
+//   // ✅ Wrapper for Templates
+//   function ShopWrapper() {
+//     if (!shopUsername || SelectedTemplate === null) {
+//       return <div>Loading...</div>;
+//     }
+
+//     const templates = {
+//       1: <Template3 shopUsername={shopUsername} />,
+//       2: <Template4 shopUsername={shopUsername} />,
+//       3: <Template1 shopUsername={shopUsername} />,
+//       4: <Template2 shopUsername={shopUsername} />,
+//       5: <Template7 shopUsername={shopUsername} />,
+//       6: <Template9 shopUsername={shopUsername} />,
+//       7: <Template8 shopUsername={shopUsername} />,
+//       8: <Template10 shopUsername={shopUsername} />,
+//       9: <Template11 shopUsername={shopUsername} />,
+//       10: <Template12 shopUsername={shopUsername} />,
+//       11: <Template13 shopUsername={shopUsername} />,
+//       12: <Inquiry_Template shopUsername={shopUsername} />,
+//     };
+
+//     return templates[SelectedTemplate] || <div>Invalid Template Selected</div>;
+//   }
+
+//   return (
+//     <>
+//       <Toaster position="top-center" />
+
+//       <Suspense fallback={<div className="p-10 text-center">Loading...</div>}>
+//         <Routes>
+//           {/* Landing */}
+//           {isMainDomain ? (
+//             <>
+//               <Route path="/" element={<LandingPage />} />
+//               <Route path="/app/*" element={<LandingPage />} />
+//             </>
+//           ) : (
+//             <Route path="/*" element={<LandingPage />} />
+//           )}
+
+//           {/* Public */}
+//           <Route path="/affiliate" element={<AffiliateLandingPage />} />
+//           <Route path="/verify-email" element={<VerifyEmail />} />
+//           <Route path="/login" element={<Login />} />
+//           <Route path="/register" element={<Register />} />
+//           <Route path="/email_note" element={<EmailNote />} />
+//           <Route path="/reset-password" element={<ResetPassword />} />
+
+//           {/* Client */}
+//           <Route
+//             path="/client"
+//             element={
+//               <ProtectedRoute>
+//                 <Client_Dashboard />
+//               </ProtectedRoute>
+//             }
+//           >
+//             <Route index element={<Navigate to="dashboard" />} />
+//             <Route path="dashboard" element={<Dashboard />} />
+//             <Route path="My-Shop" element={<Shop_Content />} />
+//             <Route path="My-Category" element={<PlanGuard plan={plan}><Category /></PlanGuard>} />
+//             <Route path="My-Items" element={<PlanGuard plan={plan}><Items /></PlanGuard>} />
+//             <Route path="checkout" element={<CheckoutPage />} />
+//             <Route path="Menu-Template" element={<PlanGuard plan={plan}><Template /></PlanGuard>} />
+//             <Route path="My-Orders" element={<PlanGuard plan={plan}><Orders /></PlanGuard>} />
+//             <Route path="My-Enquiry" element={<PlanGuard plan={plan}><Enquiry /></PlanGuard>} />
+//             <Route path="Domain" element={<PlanGuard plan={plan}><CustomDomainMappingSettings /></PlanGuard>} />
+//           </Route>
+
+//           {/* Shop */}
+//           <Route path="bill" element={<PrintPage Shop={Shop} />} />
+//           <Route path="/:shopUsername" element={<ShopWrapper />} />
+//           {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
+//           <Route path="/:shopUsername/:id/:productName" element={<SingleProduct />} />
+
+//           {/* Super Admin */}
+//           <Route
+//             path="/super-admin"
+//             element={
+//               <ProtectedRoute>
+//                 <SuperAdmin_Dashboard />
+//               </ProtectedRoute>
+//             }
+//           >
+//             <Route index element={<Navigate to="dashboard" />} />
+//             <Route path="dashboard" element={<SDashboard />} />
+//             <Route path="users" element={<UsersPage />} />
+//             <Route path="subscriptions" element={<Subscriptions />} />
+//             <Route path="coupons" element={<Coupons />} />
+//             <Route path="affiliates" element={<AffiliatesAdmin />} />
+//             <Route path="live-chat" element={<LiveChat />} />
+//             <Route path="manage/:username" element={<ManageUser />} />
+//             <Route path="manage/checkout/:username" element={<UserCheckoutPage />} />
+//           </Route>
+//         </Routes>
+//       </Suspense>
+//     </>
+//   );
+// };
+
+// export default App;
+
