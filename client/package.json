@@ -20,6 +20,7 @@
     "axios": "^1.10.0",
     "classnames": "^2.5.1",
     "colorjs.io": "^0.5.2",
+    "country-state-city": "^3.2.1",
     "dayjs": "^1.11.13",
     "emoji-mart": "^5.6.0",
     "emoji-picker-react": "^4.13.2",

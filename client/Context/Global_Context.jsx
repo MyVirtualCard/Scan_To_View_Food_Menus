@@ -65,6 +65,8 @@ useEffect(() => {
       if (isMounted) {
         setShop(shopResponse.data.data);
         setReload(false); // reset reload once data is fetched
+      }else{
+        setShop([])
       }
 
       // Step 2: Fetch all dependent data in parallel

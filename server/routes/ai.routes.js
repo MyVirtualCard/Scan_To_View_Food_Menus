@@ -80,5 +80,21 @@ router.post("/generate-item-description", async (req, res) => {
     res.status(500).json({ error: "Failed to generate description" });
   }
 });
+router.post("/generate-shop-description", async (req, res) => {
+  try {
+    const { type } = req.body;
+    if (!type) return res.status(400).json({ error: "Shop Type required!" });
+
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const result = await model.generateContent(
+      `Write a short, engaging shop type description for "${type}". Keep it under 150 words.`
+    );
+
+    res.json({ description: result.response.text() });
+  } catch (error) {
+    console.error("Gemini API Error:", error);
+    res.status(500).json({ error: "Failed to generate description" });
+  }
+});
 export default router;
 

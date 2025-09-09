@@ -42,12 +42,12 @@ const Category = () => {
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
   let [CategoryCount, setCategoryCount] = useState(0);
-  let [loading, setLoading] = useState(true);
+  let [loading, setLoading] = useState(false);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
 
   // Ensure loader shows for at least 3s
   useEffect(() => {
-    const timer = setTimeout(() => setMinLoadingDone(true), 1000);
+    const timer = setTimeout(() => setMinLoadingDone(true), 500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -85,7 +85,9 @@ const Category = () => {
   };
   const FetchCategory = async () => {
     if (!shop?.[0]?.shopUsername) return;
+        setLoading(true)
     try {
+  
       const res = await axios.get(
         `${backendUrl}/api/category/${shop[0].shopUsername}`,
         { withCredentials: true }

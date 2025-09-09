@@ -77,7 +77,7 @@ const EmailNote = () => {
           </p>
 
           <ul className="text-gray-500 text-sm mb-6 space-y-2 text-left">
-            <li>⏳ It may take a few minutes for the email to arrive.</li>
+            <li>⏳ It may take a few seconds (or) minutes for the email to arrive.</li>
             <li>
               📂 Check your <b>Spam</b> or <b>Promotions</b> folder.
             </li>

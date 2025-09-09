@@ -25,14 +25,14 @@ const Items = () => {
 
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true); // ✅ Skeleton loading state
+  const [loading, setLoading] = useState(false); // ✅ Skeleton loading state
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
 
   // Ensure loader shows for at least 3s
   useEffect(() => {
-    const timer = setTimeout(() => setMinLoadingDone(true), 1000);
+    const timer = setTimeout(() => setMinLoadingDone(true), 500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -74,7 +74,7 @@ const Items = () => {
 
   const fetchItems = async (username, controller) => {
     if (!username) return; // ✅ skip if no shop
-
+setLoading(true)
     try {
       const res = await axios.get(`${backendUrl}/api/item/${username}`, {
         withCredentials: true,
@@ -111,21 +111,21 @@ const Items = () => {
     return () => controller.abort(); // ✅ cancel old requests if shop changes
   }, [shop?.[0]?.shopUsername, backendUrl]);
 
-  // const fetchItemsByCategory = async (cat) => {
-  //   if (!cat) return;
-  //   setLoading(true);
-  //   try {
-  //     const res = await axios.get(
-  //       `${backendUrl}/api/item/specificItem/${cat.categoryName}`,
-  //       { withCredentials: true }
-  //     );
-  //     setItems(res?.data?.data || []);
-  //   } catch (error) {
-  //     toast.error(error.message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+  const fetchItemsByCategory = async (cat) => {
+    if (!cat) return;
+    setLoading(true);
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/item/specificItem/${cat.categoryName}`,
+        { withCredentials: true }
+      );
+      setItems(res?.data?.data || []);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // 🔹 Auto select first category on load
   // useEffect(() => {
@@ -312,7 +312,7 @@ const Items = () => {
             setItemEditFormToggle={setItemEditFormToggle}
             SingleItemId={SingleItemId}
             setSingleItemId={setSingleItemId}
-            // fetchItemsByCategory={fetchItemsByCategory}
+            fetchItemsByCategory={fetchItemsByCategory}
             fetchItems={fetchItems}
           />
         </div>

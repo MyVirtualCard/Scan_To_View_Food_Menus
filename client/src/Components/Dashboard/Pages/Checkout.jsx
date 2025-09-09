@@ -20,10 +20,10 @@ export default function CheckoutPage() {
   const [checkoutData, setCheckoutData] = useState(null);
   const [loading, setLoading] = useState(false);
   let { user, backendUrl } = useContext(AppContext);
-
+  const [verifying, setVerifying] = useState(false);
   // ✅ Animate total count
   const [animatedTotal, setAnimatedTotal] = useState(0);
-
+  const [progress, setProgress] = useState(0);
   // ✅ Coupon state
   const [coupon, setCoupon] = useState("");
   const [applying, setApplying] = useState(false);
@@ -39,7 +39,17 @@ export default function CheckoutPage() {
       animateTotal(parsed.total);
     }
   }, []);
-
+  useEffect(() => {
+    let timer;
+    if (verifying) {
+      setProgress(0);
+      timer = setInterval(() => {
+        setProgress((prev) => (prev < 90 ? prev + 2 : prev));
+        // cap at 90% until backend resolves
+      }, 200);
+    }
+    return () => clearInterval(timer);
+  }, [verifying]);
   const animateTotal = (end) => {
     let start = 0;
     const duration = 1000;
@@ -58,9 +68,7 @@ export default function CheckoutPage() {
   };
 
   if (!checkoutData) {
-    return (
-      <p className="text-center mt-20 text-gray-500">No plan selected.</p>
-    );
+    return <p className="text-center mt-20 text-gray-500">No plan selected.</p>;
   }
 
   const { planName, basePrice, gst, total, duration } = checkoutData;
@@ -108,6 +116,78 @@ export default function CheckoutPage() {
   };
 
   // ✅ Handle Razorpay Payment
+  // const handlePayment = async () => {
+  //   try {
+  //     setLoading(true);
+
+  //     // If coupon applied, subtract discount, else use original total
+  //     const finalAmount = appliedCoupon ? total - discount : total;
+
+  //     const { data } = await axios.post(
+  //       `${backendUrl}/api/subscription/create-order`,
+  //       { planName, basePrice, gst, amount: finalAmount, duration },
+  //       { withCredentials: true }
+  //     );
+
+  //     const { order } = data;
+
+  //     const options = {
+  //       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+  //       image: "https://onlineshop4u.in/shop4ufav.png",
+  //       amount: order.amount,
+  //       currency: "INR",
+  //       name: `${user?.firstname}`,
+  //       description: `${planName} Subscription`,
+  //       order_id: order.id,
+  //       handler: async (response) => {
+  //         try {
+  //           setVerifying(true); // 🔹 show overlay
+
+  //           const verify = await axios.post(
+  //             `${backendUrl}/api/subscription/verify-payment`,
+  //             {
+  //               ...response,
+  //               planName,
+  //               basePrice,
+  //               gst,
+  //               amount: finalAmount,
+  //               duration,
+  //               coupon: appliedCoupon || null,
+  //             },
+  //             { withCredentials: true }
+  //           );
+  //           setProgress(100);
+  //           setTimeout(() => setVerifying(false), 500); // allow bar to finish animation before closing
+  //           if (verify.data.success) {
+  //             toast.success("🎉 Payment verified! Redirecting…");
+  //             navigate("/client/My-Shop"); // ✅ redirect immediately
+  //           } else {
+  //             toast.error("❌ Payment verification failed!");
+  //           }
+  //         } catch (error) {
+  //           toast.error("❌ Server error while verifying payment!");
+  //           console.error(error);
+  //         } finally {
+  //           setVerifying(false); // 🔹 hide overlay
+  //         }
+  //       },
+
+  //       prefill: {
+  //         name: `${user?.firstname}`,
+  //         email: `${user?.email}`,
+  //         contact: `${user?.mobilenumber}`,
+  //       },
+  //       theme: { color: "#600697" },
+  //     };
+
+  //     new window.Razorpay(options).open();
+  //   } catch (err) {
+  //     toast.error("❌ Payment failed, try again!");
+  //     console.error(err);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const handlePayment = async () => {
     try {
       setLoading(true);
@@ -131,23 +211,46 @@ export default function CheckoutPage() {
         name: `${user?.firstname}`,
         description: `${planName} Subscription`,
         order_id: order.id,
+
         handler: async (response) => {
-          await axios.post(
-            `${backendUrl}/api/subscription/verify-payment`,
-            {
-              ...response,
-              planName,
-              basePrice,
-              gst,
-              amount: finalAmount,
-              duration,
-              coupon: appliedCoupon || null, // ✅ send coupon if used
-            },
-            { withCredentials: true }
-          );
-          navigate("/client/My-Shop");
-          toast.success("✅ Payment successful!");
+          try {
+            setVerifying(true); // show overlay
+            setProgress(0); // reset progress
+
+            const verify = await axios.post(
+              `${backendUrl}/api/subscription/verify-payment`,
+              {
+                ...response,
+                planName,
+                basePrice,
+                gst,
+                amount: finalAmount,
+                duration,
+                coupon: appliedCoupon || null,
+              },
+              { withCredentials: true }
+            );
+
+            // finish the progress bar
+            setProgress(100);
+
+            if (verify.data.success) {
+              toast.success("🎉 Payment verified! Redirecting…");
+              setTimeout(() => {
+                setVerifying(false);
+                navigate("/client/My-Shop"); // redirect AFTER bar finishes
+              }, 600);
+            } else {
+              toast.error("❌ Payment verification failed!");
+              setTimeout(() => setVerifying(false), 600);
+            }
+          } catch (error) {
+            toast.error("❌ Server error while verifying payment!");
+            console.error(error);
+            setTimeout(() => setVerifying(false), 600);
+          }
         },
+
         prefill: {
           name: `${user?.firstname}`,
           email: `${user?.email}`,
@@ -166,15 +269,21 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-white py-10 px-2 sm:px-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-indigo-50 to-white py-10 px-2 sm:px-4">
       <NavLink
         to={"/client/My-Shop"}
-        className="flex gap-3 items-center text-blue-600 font-medium mb-6 hover:underline"
+        className={`flex gap-3 items-center text-blue-600 font-medium mb-6 hover:underline ${
+          verifying ? "opacity-30 bg-lime-50" : ""
+        }`}
       >
         <FaArrowLeft /> Back
       </NavLink>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div
+        className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 ${
+          verifying ? "opacity-30 bg-lime-50" : ""
+        }`}
+      >
         {/* Billing Info */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -278,7 +387,8 @@ export default function CheckoutPage() {
                 className="flex items-center justify-between bg-green-100 border border-green-300 text-green-700 px-3 py-2 rounded-lg"
               >
                 <span className="font-medium">
-                  ✅ Coupon <b>{appliedCoupon}</b> applied — You saved ₹{discount}
+                  ✅ Coupon <b>{appliedCoupon}</b> applied — You saved ₹
+                  {discount}
                 </span>
                 <button
                   onClick={() => {
@@ -372,6 +482,46 @@ export default function CheckoutPage() {
           </div>
         </motion.div>
       </div>
+      {verifying && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4 }}
+          className="fixed left-0 top-0 inset-0 bg-transparent bg-opacity-100 flex flex-col items-center justify-center z-[9999] h-full w-full"
+        >
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="bg-white border border-gray-300 p-8 rounded-2xl shadow-md flex flex-col items-center gap-5 max-w-sm w-full text-center"
+          >
+            {/* Spinner */}
+            <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+
+            {/* Main Message */}
+            <p className="text-xl font-semibold text-gray-800">
+              Verifying your payment…
+            </p>
+
+            {/* Apology / Waiting Note */}
+            <p className="text-sm text-gray-500">
+              Thanks for your patience 🙏 This may take a few seconds while we
+              confirm your transaction securely.
+            </p>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-gray-200 rounded-full h-2 mt-2 overflow-hidden">
+              <motion.div
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.4 }}
+                className="h-2 bg-indigo-600 rounded-full"
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
 
       <style>{`
         .input-style {

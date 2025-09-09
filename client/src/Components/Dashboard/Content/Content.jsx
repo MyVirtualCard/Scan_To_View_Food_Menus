@@ -95,7 +95,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             </h3>
           </div>
           <div className="right_side">
-            {shop.length > 0 && (
+            {shop?.length > 0 && (
               <>
                 {shop[0]?.customDomain ? (
                   <a

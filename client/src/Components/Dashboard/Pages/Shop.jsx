@@ -49,12 +49,12 @@ const Shop_Content = () => {
   const [SingleShopId, setSingleShopId] = useState(null);
   const [selectedShopId, setSelectedShopId] = useState(null);
   const [hasActivePlan, setHasActivePlan] = useState(false);
-  let [loading, setLoading] = useState(true);
+  let [loading, setLoading] = useState(false);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
 
   // Ensure loader shows for at least 3s
   useEffect(() => {
-    const timer = setTimeout(() => setMinLoadingDone(true), 1000);
+    const timer = setTimeout(() => setMinLoadingDone(true), 500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -90,11 +90,11 @@ const Shop_Content = () => {
           setCurrentShopData(null);
         }
       } else {
-        setShop(null); // clear shop if no plan
+        setShop([]); // clear shop if no plan
       }
     } catch (error) {
-      console.error("❌ Fetch failed:", error.response?.data || error.message);
-      toast.error("Failed to fetch subscription/shop data");
+      console.error("❌ Fetch failed:", error.response?.data?.message || error.message);
+      // toast.error(error.response?.data?.message || "Failed to fetch subscription/shop data");
     } finally {
       setLoading(false); // stop spinner
     }
@@ -153,6 +153,7 @@ if (shouldShowLoader) {
   );
 }
 
+console.log(shop)
   return (
     <>
       <AnimatePresence mode="wait">
