@@ -16,6 +16,7 @@ import CategoryScroll from "./CategoryScroll";
 import ClientLoader from "../PageLoader/ClientLoader";
 import { motion } from "framer-motion";
 import { Usage } from "./Usage";
+import AddProductForm from "./Forms/AddProductForm";
 const Items = () => {
   const { category, shop, backendUrl } = useContext(AppContext);
 

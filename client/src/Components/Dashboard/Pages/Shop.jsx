@@ -116,9 +116,8 @@ const Shop_Content = () => {
       });
       toast.success("Shop deleted successfully");
       setOpenForm(false);
-         setShop([])
+      setShop([]);
       fetchPlanAndShop(); // ✅ refresh state
-   
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete shop");
     } finally {
@@ -245,7 +244,6 @@ const Shop_Content = () => {
                   {/* Created Shop Detail Box page */}
 
                   <div className="p-6">
-                 
                     {shop?.length > 0 && (
                       <>
                         {/* Title */}
@@ -292,9 +290,11 @@ const Shop_Content = () => {
 
                         <div className="overflow-x-auto mt-10">
                           <table className="table-auto w-full border-collapse">
-                            <thead className="bg-violet-500 text-white font-semibold text-sm sticky top-0 z-10 rounded rounded-tl-xl rounded-tr-xl">
-                              <tr>
-                                <th className="px-4 py-3 text-left w-[220px">Shop</th>
+                            <thead className="bg-violet-500 text-white font-medium text-sm sticky top-0 z-10 rounded rounded-tl-xl rounded-tr-xl">
+                              <tr >
+                                <th className="px-4 py-3 text-left w-[220px">
+                                  Shop
+                                </th>
                                 <th className="px-4 py-3 text-left">
                                   Description
                                 </th>
@@ -311,10 +311,7 @@ const Shop_Content = () => {
                             </thead>
                             <tbody className="bg-gray-200 hover:bg-gray-350 transition transform">
                               {shop.map((data, index) => (
-                                <tr
-                                  key={index}
-                                  
-                                >
+                                <tr key={index}>
                                   {/* Shop Name + Logo */}
                                   <td className="px-4 py-3 flex flex-col items-start gap-1 w-[220px]">
                                     <img
@@ -361,12 +358,17 @@ const Shop_Content = () => {
 
                                   {/* Categories */}
                                   <td className="px-4 py-3 text-center font-semibold text-gray-800">
-                                    {category?.length || 0}
+                                    {category?.length < 10 &&
+                                    category?.length > 0
+                                      ? "0" + category?.length
+                                      : category?.length}
                                   </td>
 
                                   {/* Items */}
-                                  <td className="px-4 py-3 text-center font-semibold text-gray-800">
-                                    {items?.length || 0}
+                                  <td className="px-4 py-3 text-center font-semibold text-gray-800  ">
+                                    {items?.length < 10 && items?.length > 0
+                                      ? "0" + items?.length
+                                      : items?.length}
                                   </td>
 
                                   {/* Status */}
@@ -392,7 +394,7 @@ const Shop_Content = () => {
                                         }}
                                         className="text-gray-500 px-3 flex justify-center place-items-center gap-1 py-1 rounded-md text-sm hover:text-gray-600 transform hover:scale-105 transition"
                                       >
-                                        <CiEdit/>
+                                        <CiEdit />
                                         Edit
                                       </button>
                                       <button
@@ -402,10 +404,9 @@ const Shop_Content = () => {
                                         }}
                                         className="text-red-500 flex justify-center place-items-center gap-1 px-3 py-1 rounded-md text-sm hover:text-red-600 transform hover:scale-105 transition"
                                       >
-                                        <AiOutlineDelete/>
+                                        <AiOutlineDelete />
                                         Delete
                                       </button>
-                                
                                     </div>
                                   </td>
                                 </tr>

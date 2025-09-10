@@ -39,6 +39,7 @@ $primary-text-color: #3f3f3f;
     gap: 5px;
     width: 100%;
     position: relative;
+    margin-top: 5px;
 
        .error{
       position: absolute;
@@ -64,6 +65,35 @@ $primary-text-color: #3f3f3f;
         border: 1px solid $main-color;
       }
     }
+      .desc{
+    grid-column: 1/-1;
+  }
+  select,.select {
+  outline: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: royalblue;
+  border: 1px solid gray;
+  border-radius: 5px;
+  padding: 0.7rem 1rem;
+  width: 100%;
+  outline: none;
+  border: 1px solid rgb(185, 185, 185);
+  border-radius: 5px;
+  color: rgb(87, 87, 87);
+  font-weight: 500;
+  position: relative;
+  cursor: pointer;
+
+  option {
+    font-weight: 500;
+    color: rgb(83, 83, 83);
+  }
+
+  @media screen and (max-width:776px){
+    width: 100%;
+  }
+}
     input[type=time]{
         padding: 0.3rem 0.5rem;
         border: none;
@@ -82,7 +112,7 @@ $primary-text-color: #3f3f3f;
      
     }
 
-    input[type="checkbox"] {
+    input[type=checkbox] {
       cursor: pointer;
     }
   }
@@ -111,7 +141,7 @@ color: rgb(94, 94, 94);
   }
 }
 
-select {
+select,.select {
   outline: none;
   font-size: 0.8rem;
   font-weight: 500;
