@@ -3,6 +3,7 @@ import express from "express";
 import {
   CreateCategory,
   GetCategoryNamesByShop,
+  GetAllTypeCategories,
   GetCategoriesByShop,
   GetSpecificCategoryById,
   deleteSpecificCategoryData,
@@ -18,6 +19,7 @@ router.get("/AllCategoryNames/:shopUsername", ValidateToken, GetCategoryNamesByS
 router.get("/singleCategory/:shopUsername/:id",ValidateToken, GetSpecificCategoryById);
 router.put("/update-singleCategory/:id",ValidateToken, UpdateSpecificCategoryById);
 router.get("/:shopUsername",ValidateToken, GetCategoriesByShop);
+router.get("/allcategories/:shopUsername",ValidateToken, GetAllTypeCategories);
 router.delete("/:categoryName/:id",ValidateToken, deleteSpecificCategoryData);
 
 export default router;

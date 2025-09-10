@@ -181,17 +181,6 @@ const UpdateCategoryForm = ({
       shopUsername: data?.shopUsername || "",
       categoryName: data?.categoryName || "",
       categoryImageName: data?.categoryImageName || "",
-      availableDays: data?.availableDays || [],
-      startHour: data?.startTime ? data.startTime.split(":")[0] : "06",
-      startMinute: data?.startTime
-        ? data.startTime.split(":")[1].split(" ")[0]
-        : "00",
-      startPeriod: data?.startTime ? data.startTime.split(" ")[1] : "AM",
-      endHour: data?.endTime ? data.endTime.split(":")[0] : "11",
-      endMinute: data?.endTime
-        ? data.endTime.split(":")[1].split(" ")[0]
-        : "59",
-      endPeriod: data?.endTime ? data.endTime.split(" ")[1] : "AM",
       showCategory: data?.showCategory ?? true,
       ImageType: data?.ImageType || "Upload_Image",
       BannerImageType: data?.BannerImageType || "Upload_Image",
@@ -285,10 +274,7 @@ const UpdateCategoryForm = ({
       const toastId = toast.loading("Creating...");
 
       try {
-        // Build start/end times
-        const startTime = `${values.startHour}:${values.startMinute} ${values.startPeriod}`;
-        const endTime = `${values.endHour}:${values.endMinute} ${values.endPeriod}`;
-
+    
         // Final slug fallback:
         let finalSlug =
           values.slug && values.slug.trim() ? values.slug.trim() : "";
@@ -317,8 +303,6 @@ const UpdateCategoryForm = ({
           slug: finalSlug,
           sortOrder: Number(values.sortOrder || 0),
           status: values.status || "active",
-          startTime,
-          endTime,
         };
 
         const res = await axios.put(
@@ -502,127 +486,7 @@ const UpdateCategoryForm = ({
               </div>
             )}
           </div>
-
-          {/* Existing Conditional Section (Available Days / Description) */}
-          {shop[0]?.type == "Pure Veg Hotels" ||
-          shop[0].type == "Non-Veg Specials" ||
-          shop[0].type == "Both" ? (
-            <>
-              {/* Available Days */}
-              <div className="form_group">
-                <label>Available Days</label>
-                <div className="flex gap-3 flex-wrap">
-                  {availableDaysList.map((day) => (
-                    <label key={day} className="flex gap-1 text-gray-800">
-                      <input
-                        type="checkbox"
-                        name="availableDays"
-                        value={day}
-                        checked={formik.values.availableDays.includes(day)}
-                        onChange={formik.handleChange}
-                      />
-                      {day}
-                    </label>
-                  ))}
-                </div>
-                {formik.touched.availableDays &&
-                  formik.errors.availableDays && (
-                    <div className="text-red-500 text-sm ">
-                      {formik.errors.availableDays}
-                    </div>
-                  )}
-              </div>
-
-              {/* Start & End Time */}
-              <div className="flex time_group">
-                {/* Start */}
-                <div className="flex gap-1 flex-col form_group">
-                  <label htmlFor="startTime">Start Time</label>
-                  <div className="flex gap-1 text-gray-700">
-                    <select
-                      name="startHour"
-                      value={formik.values.startHour}
-                      onChange={formik.handleChange}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => {
-                        const hour = (i + 1).toString().padStart(2, "0");
-                        return (
-                          <option key={hour} value={hour}>
-                            {hour}
-                          </option>
-                        );
-                      })}
-                    </select>
-
-                    <select
-                      name="startMinute"
-                      value={formik.values.startMinute}
-                      onChange={formik.handleChange}
-                    >
-                      {["00", "15", "30", "45"].map((min) => (
-                        <option key={min} value={min}>
-                          {min}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      name="startPeriod"
-                      value={formik.values.startPeriod}
-                      onChange={formik.handleChange}
-                    >
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* End */}
-                <div className="flex gap-1 flex-col  items-start ">
-                  <label htmlFor="endTime" className="text-gray-500">
-                    End Time
-                  </label>
-                  <div className="flex gap-1 border-gray-500 text-gray-700">
-                    <select
-                      name="endHour"
-                      value={formik.values.endHour}
-                      onChange={formik.handleChange}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => {
-                        const hour = (i + 1).toString().padStart(2, "0");
-                        return (
-                          <option key={hour} value={hour}>
-                            {hour}
-                          </option>
-                        );
-                      })}
-                    </select>
-
-                    <select
-                      name="endMinute"
-                      value={formik.values.endMinute}
-                      onChange={formik.handleChange}
-                    >
-                      {["00", "15", "30", "45"].map((min) => (
-                        <option key={min} value={min}>
-                          {min}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      name="endPeriod"
-                      value={formik.values.endPeriod}
-                      onChange={formik.handleChange}
-                    >
-                      <option value="AM">AM</option>
-                      <option value="PM">PM</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
+{/* //Description */}
             <div className="form_group">
               <label>Category Description</label>
               <div className="relative w-full">
@@ -644,7 +508,7 @@ const UpdateCategoryForm = ({
                 </div>
               )}
             </div>
-          )}
+      
 
           {/* Slug */}
           <div className="form_group">
@@ -1176,7 +1040,7 @@ const UpdateCategoryForm = ({
               id="status"
               value={formik.values.status}
               onChange={formik.handleChange}
-              className="border p-2"
+              className="border p-2 border-gray-400 rounded-md text-gray-700 outline-none"
             >
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -1205,7 +1069,7 @@ const UpdateCategoryForm = ({
                   ? "opacity-50 cursor-not-allowed"
                   : "hover:bg-gray-700"
               }`}
-              onClick={() => setCategoryFormToggle(false)}
+              onClick={() => setCategoryEditFormToggle(false)}
             >
               Cancel
             </button>

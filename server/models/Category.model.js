@@ -134,21 +134,6 @@ const CategorySchema = new mongoose.Schema(
     categoryImageName: {
       type: String,
     },
-
-    availableDays: {
-      type: [String],
-      default: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    },
-
-    startTime: {
-      type: String,
-      required: true,
-    },
-    endTime: {
-      type: String,
-      required: true,
-    },
-
     showCategory: {
       type: Boolean,
       default: true,

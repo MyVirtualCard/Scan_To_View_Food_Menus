@@ -17,8 +17,9 @@ import ClientLoader from "../PageLoader/ClientLoader";
 import { motion } from "framer-motion";
 import { Usage } from "./Usage";
 import AddProductForm from "./Forms/AddProductForm";
+
 const Items = () => {
-  const { category, shop, backendUrl } = useContext(AppContext);
+  const { category, setCategory, shop, backendUrl } = useContext(AppContext);
 
   const [ItemFormToggle, setItemFormToggle] = useState(false);
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
@@ -37,45 +38,27 @@ const Items = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // const fetchItems = async () => {
-  //   try {
-  //     setLoading(true);
-
-  //     const res = await axios.get(
-  //       `${backendUrl}/api/item/${shop[0]?.shopUsername}`,
-  //       {
-  //         withCredentials: true, // ✅ if using JWT/cookies
-  //       }
-  //     );
-
-  //     if (res.data.success) {
-  //       console.log(res.data)
-  //       setItems(res.data.data);
-  //       setUsage(res.data.usage);
-  //       setLimit(res.data.limit);
-  //     } else {
-  //       toast.error(res.data.message || "Something went wrong.");
-  //     }
-  //   } catch (err) {
-  //     toast.error(
-  //       `${
-  //         err.response?.data?.message || err.message || "Unknown error"
-  //       }`
-  //     );
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  //   useEffect(() => {
-  //     fetchItems();
-  //   }, [shop[0]?.shopUsername]);
+  let fetchAllCategory = async () => {
+    let res = await axios.get(
+      `${backendUrl}/api/category/allcategories/${shop[0]?.shopUsername}`,
+      { withCredentials: true }
+    );
+    if (res.data.success) {
+      setCategory(res.data?.data?.parentCategories);
+    } else {
+      setCategory([]);
+    }
+    console.log(res.data);
+  };
+  useEffect(() => {
+    fetchAllCategory();
+  }, []);
 
   // 🔹 Fetch items by category
 
   const fetchItems = async (username, controller) => {
     if (!username) return; // ✅ skip if no shop
-setLoading(true)
+    setLoading(true);
     try {
       const res = await axios.get(`${backendUrl}/api/item/${username}`, {
         withCredentials: true,
@@ -127,45 +110,6 @@ setLoading(true)
       setLoading(false);
     }
   };
-
-  // 🔹 Auto select first category on load
-  // useEffect(() => {
-  //   if (category?.length > 0) {
-  //     setSelectedCategory(category[0]);
-  //     fetchItemsByCategory(category[0]);
-  //   }
-  // }, [category]);
-
-  // 🔹 Handle category click
-  // const handleCategoryClick = (cat) => {
-  //   setSelectedCategory(cat);
-  //   fetchItemsByCategory(cat);
-  // };
-  // 🔹 Skeleton row for table
-  // const SkeletonRow = () => (
-  //   <tr className="animate-pulse bg-gray-100">
-  //     <td className="px-2 py-3 text-center">
-  //       <div className="h-4 w-6 bg-gray-300 rounded"></div>
-  //     </td>
-  //     <td className="px-2 py-3 text-center">
-  //       <div className="h-12 w-12 bg-gray-300 rounded mx-auto"></div>
-  //     </td>
-  //     <td className="px-2 py-3 text-center">
-  //       <div className="h-4 w-24 bg-gray-300 rounded mx-auto"></div>
-  //     </td>
-  //     <td className="px-2 py-3 text-center">
-  //       <div className="h-4 w-16 bg-gray-300 rounded mx-auto"></div>
-  //     </td>
-  //     <td className="px-2 py-3 text-center">
-  //       <div className="h-4 w-16 bg-gray-300 rounded mx-auto"></div>
-  //     </td>
-  //     <td className="px-2 py-3 text-center">
-  //       <div className="h-4 w-20 bg-gray-300 rounded mx-auto"></div>
-  //     </td>
-  //   </tr>
-  // );
-
-  // 🔹 Delete item
 
   // ✅ Fetch items whenever selectedCategory changes
   useEffect(() => {
@@ -365,6 +309,7 @@ setLoading(true)
                       selectedCategory={selectedCategory}
                       handleCategoryClick={handleCategoryClick}
                     />
+              
                   </div>
 
                   <div className="category_content">

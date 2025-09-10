@@ -110,15 +110,7 @@ const AddCategoryForm = ({
       shopUsername: shop[0]?.shopUsername,
       categoryName: "",
       categoryImageName: "",
-      availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      startHour: "06",
-      startMinute: "00",
-      startPeriod: "AM",
-      endHour: "11",
-      endMinute: "59",
-      endPeriod: "AM",
-      startTime: "6:00 AM",
-      endTime: "11:59 PM",
+     
       showCategory: true,
       ImageType: "Upload_Image",
       BannerImageType: "Upload_Image",
@@ -218,10 +210,7 @@ const AddCategoryForm = ({
       const toastId = toast.loading("Creating...");
 
       try {
-        // Build start/end times
-        const startTime = `${values.startHour}:${values.startMinute} ${values.startPeriod}`;
-        const endTime = `${values.endHour}:${values.endMinute} ${values.endPeriod}`;
-
+       
         // Final slug fallback:
         let finalSlug =
           values.slug && values.slug.trim() ? values.slug.trim() : "";
@@ -250,8 +239,7 @@ const AddCategoryForm = ({
           slug: finalSlug,
           sortOrder: Number(values.sortOrder || 0),
           status: values.status || "active",
-          startTime,
-          endTime,
+        
         };
 
         const res = await axios.post(`${backendUrl}/api/category`, dataToSend, {
@@ -390,176 +378,6 @@ const AddCategoryForm = ({
       setBannerUploading(false);
     }
   };
-  //Update Form
-  //Update Session
-  const handleUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("folder", "items"); // Optional: upload to specific folder
-
-    try {
-      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Image size should be under 2MB");
-        return;
-      }
-
-      setUploading(true);
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-        formData
-      );
-
-      const uploadedImage = {
-        url: response.data.secure_url,
-        public_id: response.data.public_id,
-      };
-
-      setUploadedUrl(uploadedImage.url); // preview
-      Updateformik.setFieldValue("image", uploadedImage); // full object
-    } catch (err) {
-      console.error("Image upload failed", err);
-      toast.error("Image upload failed");
-    } finally {
-      setUploading(false);
-    }
-  };
-  const handleBannerUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("folder", "items"); // Optional: upload to specific folder
-
-    try {
-      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Image size should be under 2MB");
-        return;
-      }
-
-      setBannerUploading(true);
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-        formData
-      );
-
-      const uploadedImage = {
-        url: response.data.secure_url,
-        public_id: response.data.public_id,
-      };
-
-      setUploadedUrl(uploadedImage.url); // preview
-      Updateformik.setFieldValue("banner", uploadedImage); // full object
-    } catch (err) {
-      console.error("Banner Image upload failed", err);
-      toast.error("Banner Image upload failed");
-    } finally {
-      setBannerUploading(false);
-    }
-  };
-  const Updateformik = useFormik({
-    initialValues: {
-      shopUsername: data?.shopUsername || "",
-      categoryName: data?.categoryName || "",
-      categoryImageName: data?.categoryImageName || "",
-      availableDays: data?.availableDays || "",
-      startHour: "06",
-      startMinute: "00",
-      startPeriod: "AM",
-      endHour: "11",
-      endMinute: "59",
-      endPeriod: "AM",
-      startTime: data?.startTime || "",
-      endTime: data?.endTime || "",
-      showCategory: data?.showCategory || "",
-      ImageType: data?.ImageType || "",
-      BannerImageType: data?.BannerImageType || "",
-      BannerImageAddress: data?.BannerImageAddress || "",
-      image: {
-        url: data?.image?.url || "",
-        public_id: data?.image?.public_id || "",
-      },
-      banner: {
-        url: data?.banner?.url || "",
-        public_id: data?.banner?.public_id || "",
-      },
-      ImageAddress: data?.ImageAddress || "",
-      IconLink: data?.IconLink || "",
-      description: data?.description || "",
-    },
-    enableReinitialize: true, // <- This is mandatory for edit mode
-
-    validationSchema: Yup.object({
-      categoryName: Yup.string().required("Category name is required"),
-      availableDays: Yup.array()
-        .of(Yup.string())
-        .min(1, "Select at least one day"),
-      startTime: Yup.string().required("Start time is required"),
-      endTime: Yup.string().required("End time is required"),
-      // image: Yup.object({
-      //   url: Yup.string().url().required("Image is required"),
-      //   public_id: Yup.string().required("Image public_id is required"),
-      // }),
-    }),
-
-    onSubmit: async (values, { resetForm }) => {
-      const toastId = toast.loading("Updating...");
-      const startTime = `
-        ${values.startHour} :
-        ${values.startMinute}
-        ${values.startPeriod}`;
-
-      const endTime = `
-        ${values.endHour}:
-        ${values.endMinute} 
-        ${values.endPeriod}
-`;
-      try {
-        const payload = {
-          ...values,
-          startTime,
-          endTime,
-          // image: uploadedUrl || values.image, // fallback to original if no new image uploaded
-        };
-
-        const res = await axios.put(
-          `${backendUrl}/api/category/update-singleCategory/${SingleCategoryId}`,
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        toast.dismiss(toastId);
-        toast.success(res.data.message || "Category updated successfully!");
-        setSeletedCategory(res.data?.data);
-        resetForm();
-        setReload((prev) => !prev); // refresh list
-        // setSelectedCategory(res.data?.category);
-
-        setTimeout(() => {
-          setCategoryEditFormToggle(false); // close the edit form
-        }, 1000);
-
-        onSuccess && onSuccess(); // callback (optional)
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error(error?.response?.data?.message || "Error updating item");
-      }
-    },
-  });
 
   //auto image
   const [images, setImages] = useState([]);
@@ -699,125 +517,7 @@ const AddCategoryForm = ({
               </div>
 
               {/* Existing Conditional Section (Available Days / Description) */}
-              {shop[0]?.type == "Pure Veg Hotels" ||
-              shop[0].type == "Non-Veg Specials" ||
-              shop[0].type == "Both" ? (
-                <>
-                  {/* Available Days */}
-                  <div className="form_group">
-                    <label>Available Days</label>
-                    <div className="flex gap-3 flex-wrap">
-                      {availableDaysList.map((day) => (
-                        <label key={day} className="flex gap-1 text-gray-800">
-                          <input
-                            type="checkbox"
-                            name="availableDays"
-                            value={day}
-                            checked={formik.values.availableDays.includes(day)}
-                            onChange={formik.handleChange}
-                          />
-                          {day}
-                        </label>
-                      ))}
-                    </div>
-                    {formik.touched.availableDays &&
-                      formik.errors.availableDays && (
-                        <div className="text-red-500 text-sm ">
-                          {formik.errors.availableDays}
-                        </div>
-                      )}
-                  </div>
-
-                  {/* Start & End Time */}
-                  <div className="flex time_group">
-                    {/* Start */}
-                    <div className="flex gap-1 flex-col form_group">
-                      <label htmlFor="startTime">Start Time</label>
-                      <div className="flex gap-1 text-gray-700">
-                        <select
-                          name="startHour"
-                          value={formik.values.startHour}
-                          onChange={formik.handleChange}
-                        >
-                          {Array.from({ length: 12 }, (_, i) => {
-                            const hour = (i + 1).toString().padStart(2, "0");
-                            return (
-                              <option key={hour} value={hour}>
-                                {hour}
-                              </option>
-                            );
-                          })}
-                        </select>
-
-                        <select
-                          name="startMinute"
-                          value={formik.values.startMinute}
-                          onChange={formik.handleChange}
-                        >
-                          {["00", "15", "30", "45"].map((min) => (
-                            <option key={min} value={min}>
-                              {min}
-                            </option>
-                          ))}
-                        </select>
-
-                        <select
-                          name="startPeriod"
-                          value={formik.values.startPeriod}
-                          onChange={formik.handleChange}
-                        >
-                          <option value="AM">AM</option>
-                          <option value="PM">PM</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* End */}
-                    <div className="flex gap-1 flex-col  items-start ">
-                      <label htmlFor="endTime" className="text-gray-500">
-                        End Time
-                      </label>
-                      <div className="flex gap-1 border-gray-500 text-gray-700">
-                        <select
-                          name="endHour"
-                          value={formik.values.endHour}
-                          onChange={formik.handleChange}
-                        >
-                          {Array.from({ length: 12 }, (_, i) => {
-                            const hour = (i + 1).toString().padStart(2, "0");
-                            return (
-                              <option key={hour} value={hour}>
-                                {hour}
-                              </option>
-                            );
-                          })}
-                        </select>
-
-                        <select
-                          name="endMinute"
-                          value={formik.values.endMinute}
-                          onChange={formik.handleChange}
-                        >
-                          {["00", "15", "30", "45"].map((min) => (
-                            <option key={min} value={min}>
-                              {min}
-                            </option>
-                          ))}
-                        </select>
-
-                        <select
-                          name="endPeriod"
-                          value={formik.values.endPeriod}
-                          onChange={formik.handleChange}
-                        >
-                          <option value="AM">AM</option>
-                          <option value="PM">PM</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
+          
                 <div className="form_group">
                   <label>Category Description</label>
                   <div className="relative w-full">
@@ -842,7 +542,7 @@ const AddCategoryForm = ({
                     </div>
                   )}
                 </div>
-              )}
+          
 
               {/* Slug */}
               <div className="form_group">
@@ -1384,7 +1084,7 @@ const AddCategoryForm = ({
                   id="status"
                   value={formik.values.status}
                   onChange={formik.handleChange}
-                  className="border p-2"
+                  className="border p-2 border-gray-400 rounded-md text-gray-700 outline-none"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>

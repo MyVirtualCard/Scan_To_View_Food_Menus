@@ -145,10 +145,9 @@ export const CreateCategory = async (req, res) => {
   try {
     const {
       categoryName,
-      availableDays,
+    
       categoryImageName,
-      startTime,
-      endTime,
+     
       showCategory,
       shopUsername,
       image,
@@ -263,9 +262,7 @@ export const CreateCategory = async (req, res) => {
       shopUsername: shop.shopUsername,
       categoryName,
       categoryImageName,
-      availableDays,
-      startTime,
-      endTime,
+      
       showCategory,
       image,
       ImageType,
@@ -410,6 +407,69 @@ export const GetCategoriesByShop = async (req, res) => {
     });
   }
 };
+export const GetAllTypeCategories= async (req, res) => {
+  try {
+    const { shopUsername } = req.params;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized. Please login." });
+    }
+
+    // ✅ Fetch shop
+    const shop = await ShopModel.findOne({ shopUsername, userId });
+    if (!shop) {
+      return res.status(404).json({ success: false, message: "Shop not found!" });
+    }
+
+    // ✅ Subscription check
+    let activeSub = await SubscriptionModel.findOne({ userId, status: "active" });
+    if (!activeSub) {
+      return res.status(403).json({ success: false, message: "Plan not purchased yet." });
+    }
+
+    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+      return res.status(403).json({ success: false, message: "Your subscription has expired." });
+    }
+
+    // ✅ Category limits
+    const PLAN_CATEGORY_LIMITS = {
+      "Free Plan": 25,
+      "Welcome Plan": 5,
+      "Starter Plan": 10,
+      "Business Plan": 15,
+      "Premium Plan": 25,
+    };
+    const planName = activeSub.planName;
+    const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;
+
+    // ✅ Fetch all categories
+    const allCategories = await CategoryModel.find({ shopId: shop._id }).lean();
+
+    // ✅ Split into parent + child
+    const parentCategories = allCategories.filter(cat => !cat.parentCategory);
+    const childCategories = allCategories.filter(cat => cat.parentCategory);
+
+    res.json({
+      success: true,
+      data: {
+        allCategories,
+        parentCategories,
+        childCategories,
+      },
+      usage: allCategories.length,
+      limit: planLimit,
+      planName,
+    });
+  } catch (err) {
+    console.error("❌ GetCategoriesByShop Error:", err.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error while fetching categories",
+    });
+  }
+};
+
 
 
 
@@ -721,9 +781,7 @@ const updateChildSlugs = async (parentId, parentSlug) => {
 export const UpdateSpecificCategoryById = async (req, res) => {
   const { id } = req.params;
   const {
-    availableDays,
-    startTime,
-    endTime,
+   
     showCategory,
     image,
     ImageType,
@@ -780,9 +838,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     const updatedItem = await CategoryModel.findByIdAndUpdate(
       id,
       {
-        availableDays,
-        startTime,
-        endTime,
+       
         showCategory: showCategory === "on" || showCategory === true,
         image,
         ImageType,
