@@ -2,16 +2,19 @@ import express from "express";
 
 import {
   CreateCategory,
+  GetCategoryNamesByShop,
   GetCategoriesByShop,
   GetSpecificCategoryById,
   deleteSpecificCategoryData,
-  UpdateSpecificCategoryById
+  UpdateSpecificCategoryById,
+
 } from "../controllers/Category.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
 let router = express.Router();
 
 router.post("/", ValidateToken, CreateCategory);
+router.get("/AllCategoryNames/:shopUsername", ValidateToken, GetCategoryNamesByShop);
 router.get("/singleCategory/:shopUsername/:id",ValidateToken, GetSpecificCategoryById);
 router.put("/update-singleCategory/:id",ValidateToken, UpdateSpecificCategoryById);
 router.get("/:shopUsername",ValidateToken, GetCategoriesByShop);

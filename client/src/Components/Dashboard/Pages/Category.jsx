@@ -15,7 +15,7 @@ import { Line, Circle } from "rc-progress";
 import { ProgressBar } from "react-step-progress-bar";
 import "react-step-progress-bar/styles.css";
 import ClientLoader from "../PageLoader/ClientLoader";
-import {motion} from 'framer-motion'
+import { motion } from "framer-motion";
 import { Usage } from "./Usage";
 const Category = () => {
   let navigate = useNavigate();
@@ -85,9 +85,8 @@ const Category = () => {
   };
   const FetchCategory = async () => {
     if (!shop?.[0]?.shopUsername) return;
-        setLoading(true)
+    setLoading(true);
     try {
-  
       const res = await axios.get(
         `${backendUrl}/api/category/${shop[0].shopUsername}`,
         { withCredentials: true }
@@ -111,7 +110,9 @@ const Category = () => {
     const toastId = toast.loading("Deleting...");
     try {
       const res = await axios.delete(
-        `${backendUrl}/api/category/${SeletedCategory?.categoryName}/${DeleteCategoryId}`,
+        `${backendUrl}/api/category/${encodeURIComponent(
+          SeletedCategory?.categoryName
+        )}/${DeleteCategoryId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -134,21 +135,21 @@ const Category = () => {
   };
 
   // ✅ single condition for both render & animation
-const shouldShowLoader = loading || !minLoadingDone;
+  const shouldShowLoader = loading || !minLoadingDone;
 
-if (shouldShowLoader) {
-  return (
-    <div className="flex items-center justify-center h-full">
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: shouldShowLoader ? 1 : 0 }} // ✅ fixed
-        transition={{ duration: 0.5 }}
-      >
-        <ClientLoader />
-      </motion.div>
-    </div>
-  );
-}
+  if (shouldShowLoader) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <motion.div
+          initial={{ opacity: 1 }}
+          animate={{ opacity: shouldShowLoader ? 1 : 0 }} // ✅ fixed
+          transition={{ duration: 0.5 }}
+        >
+          <ClientLoader />
+        </motion.div>
+      </div>
+    );
+  }
   return (
     <>
       <div className="category_container">
@@ -252,7 +253,7 @@ if (shouldShowLoader) {
                     <div className="left">
                       {/* <h3>Menu Categories</h3>
                       <CategoryUsage limit={limit} usage={usage} /> */}
-                    <Usage  limit={limit} usage={usage} title={'Category'}/>
+                      <Usage limit={limit} usage={usage} title={"Category"} />
                       {/* 
                       <div className="note">
                         {plan?.subscription?.planName === "Welcome Plan" ? (
@@ -345,14 +346,22 @@ if (shouldShowLoader) {
                   </div>
 
                   {category?.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mt-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
                       {category.map((data, index) => (
                         <div
                           key={index}
-                          className="bg-white shadow-md hover:shadow-xl rounded-md overflow-hidden transition duration-300 border border-gray-100 shadow-gray-400"
+                          className="bg-white hover:shadow-md hover:scale-102 rounded-md overflow-hidden transition duration-300 border border-gray-300 shadow-gray-400"
                         >
+                          {/* Title */}
+                          <h3 className="text-lg font-semibold text-white truncate text-center py-3 w-full bg-gray-600">
+                            {data?.categoryName?.length > 20 ? (
+                              <> {data?.categoryName?.slice(0, 20) + "..."}</>
+                            ) : (
+                              <> {data?.categoryName}</>
+                            )}
+                          </h3>
                           {/* Image */}
-                          <div className="h-40 w-full flex items-center justify-center bg-gray-50 overflow-hidden">
+                          <div className="h-30 w-auto flex items-center justify-center bg-gray-50 overflow-hidden">
                             <img
                               src={
                                 data.ImageType === "Upload_Image" &&
@@ -367,20 +376,38 @@ if (shouldShowLoader) {
                                   : "https://via.placeholder.com/150"
                               }
                               alt="Category"
-                              className="w-full h-full object-cover"
+                              className="w-auto h-full object-cover"
                             />
                           </div>
 
                           {/* Content */}
-                          <div className="p-4">
-                            {/* Title */}
-                            <h3 className="text-lg font-semibold text-gray-800 truncate">
-                              {data?.categoryName}
-                            </h3>
-                            <p className="text-sm text-gray-500 mt-1">
-                              {data?.description?.slice(0, 40) ||
-                                "No description"}
-                            </p>
+                          <div className="">
+                            <div className="desc flex flex-col p-2">
+                              <h6 className="font-semibold text-sm">
+                                Description :
+                              </h6>
+                              <p className="text-sm text-gray-500 mt-1 min-h-[50px]">
+                                {data?.description?.length > 90 ? (
+                                  <>
+                                    {" "}
+                                    {data?.description?.slice(0, 90) + "..."}
+                                  </>
+                                ) : (
+                                  <> {data?.description || "No description"}</>
+                                )}
+                              </p>
+                            </div>
+
+                            <small className="text-blue-600 p-2 min-h[50px]">
+                              <span className="text-gray-700 font-semibold">
+                                Slug :{" "}
+                              </span>
+                              {data?.slug?.length > 50 ? (
+                                <> {data?.slug?.slice(0, 50) + "..."}</>
+                              ) : (
+                                <> {data?.slug || "No Slug"}</>
+                              )}
+                            </small>
 
                             {/* Days & Time (Only if shop type matches) */}
                             {(shop[0]?.type === "Pure Veg Hotels" ||
@@ -418,7 +445,7 @@ if (shouldShowLoader) {
                             )}
 
                             {/* Action Buttons */}
-                            <div className="flex justify-between mt-4">
+                            <div className="flex justify-between mt-4 p-2">
                               <button
                                 className="px-2 py-1 text-sm text-red-600 border border-red-500 rounded-md hover:bg-red-500 hover:text-white  flex place-items-center justify-center gap-1"
                                 onClick={() => {
