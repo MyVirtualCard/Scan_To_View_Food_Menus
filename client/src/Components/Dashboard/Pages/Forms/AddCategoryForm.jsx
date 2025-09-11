@@ -69,8 +69,9 @@ const AddCategoryForm = ({
         )
         .then((res) => {
           toast.dismiss(toastId); // ✅ remove loading
+     
           if (res.data?.success) {
-            setCategories(res.data?.categoryNames);
+            setCategories(res.data?.allCategories);
           } else {
             setCategories([]);
           }

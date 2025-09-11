@@ -72,7 +72,7 @@ const UpdateCategoryForm = ({
       );
       toast.dismiss(toastId);
       if (res.data?.success) {
-        setCategories(res.data?.categoryNames); // ✅ array of categories
+        setCategories(res.data?.allCategories); // ✅ array of categories
       } else {
         setCategories([]);
       }

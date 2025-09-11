@@ -288,10 +288,57 @@ export const CreateCategory = async (req, res) => {
   }
 };
 
+// export const GetCategoryNamesByShop = async (req, res) => {
+//   try {
+//     const { shopUsername } = req.params; // or req.query
+//     const userId = req.user?.id; // ✅ safe access
+//     if (!shopUsername) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "shopUsername is required!",
+//       });
+//     }
+
+//     // Find the shop first
+//     const shop = await ShopModel.findOne({ shopUsername,userId });
+//     if (!shop) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found!",
+//       });
+//     }
+
+//     // Fetch all category names for this shop
+//     const categories = await CategoryModel.find(
+//       { shopId: shop._id },
+//       { categoryName: 1, _id: 0 } // only return categoryName
+//     ).sort({ categoryName: 1 }); // optional: sort alphabetically
+
+//     // Map to array of names
+//     const categoryNames = categories.map(cat => cat.categoryName);
+
+//     res.status(200).json({
+//       success: true,
+//       categoryNames,
+//     });
+//   } catch (err) {
+//     console.error("GetCategoryNamesByShop Error:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "Server error fetching categories",
+//     });
+//   }
+// };
+
+
+// controllers/Category.controller.js
 export const GetCategoryNamesByShop = async (req, res) => {
   try {
-    const { shopUsername } = req.params; // or req.query
-    const userId = req.user?.id; // ✅ safe access
+    const { shopUsername } = req.params;
+    const userId = req.user?.id;
+
+ 
+
     if (!shopUsername) {
       return res.status(400).json({
         success: false,
@@ -299,8 +346,8 @@ export const GetCategoryNamesByShop = async (req, res) => {
       });
     }
 
-    // Find the shop first
-    const shop = await ShopModel.findOne({ shopUsername,userId });
+    // 1️⃣ Find the shop
+    const shop = await ShopModel.findOne({ shopUsername, userId });
     if (!shop) {
       return res.status(404).json({
         success: false,
@@ -308,18 +355,33 @@ export const GetCategoryNamesByShop = async (req, res) => {
       });
     }
 
-    // Fetch all category names for this shop
+    // 2️⃣ Fetch all categories for this shop
     const categories = await CategoryModel.find(
       { shopId: shop._id },
-      { categoryName: 1, _id: 0 } // only return categoryName
-    ).sort({ categoryName: 1 }); // optional: sort alphabetically
+      { categoryName: 1, parentCategory: 1 }
+    ).lean();
 
-    // Map to array of names
-    const categoryNames = categories.map(cat => cat.categoryName);
+    // 3️⃣ Separate parent & child
+    const parentCategories = categories.filter((cat) => !cat.parentCategory);
+    const childCategories = categories.filter((cat) => cat.parentCategory);
 
+    // 4️⃣ Build category tree
+    const categoryTree = parentCategories.map((parent) => ({
+      parentCategory: parent.categoryName,
+      children: childCategories
+        .filter((child) => String(child.parentCategory) === String(parent._id))
+        .map((child) => child.categoryName),
+    }));
+
+    console.log(categoryTree)
+
+    // 5️⃣ Return everything
     res.status(200).json({
       success: true,
-      categoryNames,
+      allCategories: categories.map((c) => c.categoryName),
+      parentCategories: parentCategories.map((p) => p.categoryName),
+      childCategories: childCategories.map((c) => c.categoryName),
+      categoryTree,
     });
   } catch (err) {
     console.error("GetCategoryNamesByShop Error:", err);
@@ -331,7 +393,7 @@ export const GetCategoryNamesByShop = async (req, res) => {
 };
 
 
-// controllers/Category.controller.js
+
 export const GetCategoriesByShop = async (req, res) => {
   try {
     const { shopUsername } = req.params;

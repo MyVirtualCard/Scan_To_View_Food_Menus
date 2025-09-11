@@ -111,3 +111,15 @@ a{
   100% { background-position: 0% 50%; }
 }
 
+.ql-container.ql-snow {
+  border: none !important;   /* remove Quill's default border */
+}
+
+.ql-toolbar.ql-snow {
+  border: none !important;   /* remove toolbar border */
+  border-bottom: 1px solid #ccc !important; /* keep only bottom line */
+}
+
+.ql-editor {
+  min-height: 300px;   /* set your editor height */
+}

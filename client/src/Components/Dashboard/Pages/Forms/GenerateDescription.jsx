@@ -263,7 +263,7 @@ function ItemGenerate({ backendUrl, formik }) {
 
   const handleGenerate = async () => {
     if (!formik.values.itemName?.trim()) {
-      toast.error("⚠️ Please enter a ItemName before generating!");
+      toast.error("⚠️ Please enter a Product Name before generating!");
       return;
     }
 

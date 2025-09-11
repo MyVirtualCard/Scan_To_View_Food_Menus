@@ -1,210 +1,361 @@
-import React, { useState } from "react";
-import "./AddItemForm.scss";
-export default function AddProductForm() {
-  const [image, setImage] = useState(null);
-  const [category, setCategory] = useState("");
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
+const EnhancedProductForm = () => {
+  const [categories, setCategories] = useState([]);
+  const [product, setProduct] = useState({
+    name: "",
+    description: "",
+    category: "",
+    brand: "",
+    sku: "",
+    price: "",
+    offerPrice: "",
+    stock: "",
+    minOrder: 1,
+    maxOrder: 10,
+    images: [],
+    video: "",
+    slug: "",
+    metaTitle: "",
+    metaDescription: "",
+    metaKeywords: "",
+    tags: "",
+    showProduct: true,
+    outOfStock: false,
+    variants: [{ name: "", price: "", stock: "" }],
+  });
+
+  // Fetch categories from backend
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const { data } = await axios.get("/api/categories"); // your backend route
+        setCategories(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  // Handle input change
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setProduct({
+      ...product,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  // Handle variants
+  const handleVariantChange = (index, field, value) => {
+    const newVariants = [...product.variants];
+    newVariants[index][field] = value;
+    setProduct({ ...product, variants: newVariants });
+  };
+
+  const addVariant = () => {
+    setProduct({
+      ...product,
+      variants: [...product.variants, { name: "", price: "", stock: "" }],
+    });
+  };
+
+  // Handle image upload
   const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) setImage(URL.createObjectURL(file));
+    const files = Array.from(e.target.files);
+    setProduct({
+      ...product,
+      images: [...product.images, ...files],
+    });
+  };
+
+  // Submit form
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const formData = new FormData();
+      Object.entries(product).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          value.forEach((item, i) => {
+            if (item instanceof File) {
+              formData.append(`images`, item);
+            } else {
+              formData.append(`${key}[${i}]`, JSON.stringify(item));
+            }
+          });
+        } else {
+          formData.append(key, value);
+        }
+      });
+
+      await axios.post("/api/products", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      alert("✅ Product Added Successfully!");
+    } catch (err) {
+      console.error(err);
+      alert("❌ Error adding product");
+    }
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto bg-white shadow-md rounded-2xl p-6 w-[100%] h-[100%] overflow-y-scroll Item_form_container">
-      <h2 className="text-2xl font-semibold mb-6">🛒 Add New Product</h2>
+    <div className="p-6 max-w-4xl mx-auto">
+      <div className="bg-white shadow-lg rounded-2xl p-6">
+        <h2 className="text-2xl font-bold mb-6">Add New Product</h2>
 
-<form action="">
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Basic Info */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3">Basic Information</h3>
+            <div className="grid grid-cols-1 gap-4">
+              <input
+                type="text"
+                name="name"
+                placeholder="Product Name*"
+                className="w-full p-3 border rounded-xl"
+                value={product.name}
+                onChange={handleChange}
+                required
+              />
+              <textarea
+                name="description"
+                placeholder="Description*"
+                className="w-full p-3 border rounded-xl"
+                rows={4}
+                value={product.description}
+                onChange={handleChange}
+                required
+              />
+              <select
+                name="category"
+                className="w-full p-3 border rounded-xl"
+                value={product.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select Category</option>
+                {categories.map((cat) => (
+                  <option key={cat._id} value={cat._id}>
+                    {cat.categoryName}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                name="brand"
+                placeholder="Brand Name"
+                className="w-full p-3 border rounded-xl"
+                value={product.brand}
+                onChange={handleChange}
+              />
+              <input
+                type="text"
+                name="sku"
+                placeholder="SKU / Product Code*"
+                className="w-full p-3 border rounded-xl"
+                value={product.sku}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
 
-      {/* Product Code + Name */}
-      <div className="grid md:grid-cols-2 gap-6 mb-6">
-        <div className="form_group">
-          <label className="block text-sm font-medium mb-2">
-            Product Code / SKU*
-          </label>
-          <input type="text" className="w-full border rounded-lg p-2" />
-        </div>
+          {/* Pricing & Stock */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3">Pricing & Stock</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <input
+                type="number"
+                name="price"
+                placeholder="Price*"
+                className="p-3 border rounded-xl"
+                value={product.price}
+                onChange={handleChange}
+                required
+              />
+              <input
+                type="number"
+                name="offerPrice"
+                placeholder="Offer Price"
+                className="p-3 border rounded-xl"
+                value={product.offerPrice}
+                onChange={handleChange}
+              />
+              <input
+                type="number"
+                name="stock"
+                placeholder="Stock Quantity*"
+                className="p-3 border rounded-xl"
+                value={product.stock}
+                onChange={handleChange}
+                required
+              />
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  name="minOrder"
+                  placeholder="Min Order"
+                  className="p-3 border rounded-xl"
+                  value={product.minOrder}
+                  onChange={handleChange}
+                />
+                <input
+                  type="number"
+                  name="maxOrder"
+                  placeholder="Max Order"
+                  className="p-3 border rounded-xl"
+                  value={product.maxOrder}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+          </div>
 
-        <div className="form_group ">
-          <label className="block text-sm font-medium mb-2">
-            Product Category*
-          </label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full border rounded-lg p-2 select"
-          >
-            <option value="">Select category</option>
-            <option value="grocery">Grocery</option>
-            <option value="electronics">Electronics</option>
-            <option value="fashion">Fashion</option>
-            <option value="others">Others</option>
-          </select>
-        </div>
-      </div>
-      <div className="form_group">
-        <label className="block text-sm font-medium mb-2">Product Name*</label>
-        <input type="text" className="w-full border rounded-lg p-2" />
-      </div>
+          {/* Variants */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3">Product Variants</h3>
+            {product.variants.map((variant, index) => (
+              <div key={index} className="grid grid-cols-3 gap-2 mb-2">
+                <input
+                  type="text"
+                  placeholder="Variant Name"
+                  value={variant.name}
+                  onChange={(e) =>
+                    handleVariantChange(index, "name", e.target.value)
+                  }
+                  className="p-2 border rounded-xl"
+                />
+                <input
+                  type="number"
+                  placeholder="Price"
+                  value={variant.price}
+                  onChange={(e) =>
+                    handleVariantChange(index, "price", e.target.value)
+                  }
+                  className="p-2 border rounded-xl"
+                />
+                <input
+                  type="number"
+                  placeholder="Stock"
+                  value={variant.stock}
+                  onChange={(e) =>
+                    handleVariantChange(index, "stock", e.target.value)
+                  }
+                  className="p-2 border rounded-xl"
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addVariant}
+              className="px-4 py-2 bg-gray-200 rounded-lg"
+            >
+              + Add Variant
+            </button>
+          </div>
 
-      {/* Category + Description */}
-      <div className="form_group">
-        <label className="block text-sm font-medium mb-2">Description*</label>
-        <textarea className="w-full border border-gray-500 rounded-lg p-2 h-24 desc" />
-      </div>
-
-      {/* 🟢 Category Specific Fields */}
-      {category === "grocery" && (
-        <div className="grid md:grid-cols-2 gap-6 mb-6 ">
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">Weight*</label>
+          {/* Media Upload */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3">Media Upload</h3>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageUpload}
+              className="w-full p-2 border rounded-xl"
+            />
             <input
               type="text"
-              placeholder="e.g. 1Kg"
-              className="w-full border rounded-lg p-2"
+              name="video"
+              placeholder="Product Video URL (optional)"
+              className="w-full p-3 border rounded-xl mt-2"
+              value={product.video}
+              onChange={handleChange}
+            />
+            <div className="flex gap-2 mt-2">
+              {product.images.length > 0 &&
+                product.images.map((img, idx) => (
+                  <img
+                    key={idx}
+                    src={URL.createObjectURL(img)}
+                    alt="preview"
+                    className="w-16 h-16 rounded-md object-cover"
+                  />
+                ))}
+            </div>
+          </div>
+
+          {/* SEO */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3">SEO Details</h3>
+            <input
+              type="text"
+              name="slug"
+              placeholder="Slug"
+              className="w-full p-3 border rounded-xl mb-2"
+              value={product.slug}
+              onChange={handleChange}
+            />
+            <input
+              type="text"
+              name="metaTitle"
+              placeholder="Meta Title"
+              className="w-full p-3 border rounded-xl mb-2"
+              value={product.metaTitle}
+              onChange={handleChange}
+            />
+            <textarea
+              name="metaDescription"
+              placeholder="Meta Description"
+              className="w-full p-3 border rounded-xl mb-2"
+              value={product.metaDescription}
+              onChange={handleChange}
+            />
+            <input
+              type="text"
+              name="metaKeywords"
+              placeholder="Meta Keywords (comma separated)"
+              className="w-full p-3 border rounded-xl"
+              value={product.metaKeywords}
+              onChange={handleChange}
             />
           </div>
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">
-              Expiry Date*
+
+          {/* Toggles */}
+          <div className="flex gap-6 items-center">
+            <label className="flex gap-2 items-center">
+              <input
+                type="checkbox"
+                name="showProduct"
+                checked={product.showProduct}
+                onChange={handleChange}
+              />
+              Show Product to Customers
             </label>
-            <input type="date" className="w-full border rounded-lg p-2" />
+            <label className="flex gap-2 items-center">
+              <input
+                type="checkbox"
+                name="outOfStock"
+                checked={product.outOfStock}
+                onChange={handleChange}
+              />
+              Out of Stock
+            </label>
           </div>
-        </div>
-      )}
 
-      {category === "electronics" && (
-        <div className="grid md:grid-cols-2 gap-6 mb-6">
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">Brand*</label>
-            <input
-              type="text"
-              placeholder="e.g. Samsung"
-              className="w-full border rounded-lg p-2"
-            />
-          </div>
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">Warranty*</label>
-            <input
-              type="text"
-              placeholder="e.g. 1 Year"
-              className="w-full border rounded-lg p-2"
-            />
-          </div>
-        </div>
-      )}
-
-      {category === "fashion" && (
-        <div className="grid md:grid-cols-3 gap-6 mb-6">
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">Size*</label>
-            <select className="w-full border rounded-lg p-2">
-              <option>S</option>
-              <option>M</option>
-              <option>L</option>
-              <option>XL</option>
-            </select>
-          </div>
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">Color*</label>
-            <input
-              type="text"
-              placeholder="e.g. Red"
-              className="w-full border rounded-lg p-2"
-            />
-          </div>
-          <div className="form_group">
-            <label className="block text-sm font-medium mb-2">Material*</label>
-            <input
-              type="text"
-              placeholder="e.g. Cotton"
-              className="w-full border rounded-lg p-2"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Price + Offer Price */}
-      <div className="grid md:grid-cols-2 gap-6 mb-6">
-        <div className="form_group">
-          <label className="block text-sm font-medium mb-2">Price*</label>
-          <input
-            type="number"
-            placeholder="₹0.00"
-            className="w-full border rounded-lg p-2"
-          />
-        </div>
-        <div className="form_group">
-          <label className="block text-sm font-medium mb-2">
-            Offer Price (optional)
-          </label>
-          <input
-            type="number"
-            placeholder="₹0.00"
-            className="w-full border rounded-lg p-2"
-          />
-        </div>
+          {/* Submit */}
+          <button
+            type="submit"
+            className="w-full py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition"
+          >
+            Save Product
+          </button>
+        </form>
       </div>
-
-      {/* Quantity + Unit + Stock */}
-      <div className="grid md:grid-cols-3 gap-6 mb-6">
-        <div className="form_group">
-          <label className="block text-sm font-medium mb-2">Quantity*</label>
-          <input type="number" className="w-full border rounded-lg p-2" />
-        </div>
-        <div className="form_group">
-          <label className="block text-sm font-medium mb-2">Unit*</label>
-          <select className="w-full border rounded-lg p-2">
-            <option value="kg">Kg</option>
-            <option value="g">g</option>
-            <option value="ml">ml</option>
-            <option value="ltr">Ltr</option>
-            <option value="piece">Piece</option>
-            <option value="pack">Pack</option>
-          </select>
-        </div>
-        <div className="form_group">
-          <label className="block text-sm font-medium mb-2">
-            Stock Status*
-          </label>
-          <select className="w-full border rounded-lg p-2">
-            <option value="in-stock">In Stock</option>
-            <option value="out-of-stock">Out of Stock</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Product Image */}
-      <div className="mb-6 form_group">
-        <label className="block text-sm font-medium mb-2">Product Image*</label>
-        <div className="border-dashed border-2 p-4 rounded-lg flex flex-col items-center">
-          {image ? (
-            <img
-              src={image}
-              alt="Preview"
-              className="h-32 object-contain mb-2"
-            />
-          ) : (
-            <span className="text-gray-500 mb-2">Click to upload image</span>
-          )}
-          <input type="file" accept="image/*" onChange={handleImageUpload} />
-          <p className="text-xs text-gray-500 mt-2">Max 2MB. JPG/PNG only.</p>
-        </div>
-      </div>
-
-      {/* Show to Customers */}
-      <div className="flex items-center gap-2 mb-6">
-        <input type="checkbox" id="show" defaultChecked />
-        <label htmlFor="show" className="text-sm font-medium">
-          Show product to customers
-        </label>
-      </div>
-
-      {/* Submit */}
-      <button className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
-        Save Product
-      </button>
-</form>
-
     </div>
   );
-}
+};
+
+export default EnhancedProductForm;

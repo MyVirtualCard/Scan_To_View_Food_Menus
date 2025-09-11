@@ -6,3 +6,11 @@ export const PLAN_CATEGORY_LIMITS = {
   "Premium Plan": 25,
   "Free Plan":25,
 };
+
+export const PLAN_ITEM_LIMITS = {
+  "Welcome Plan": 30,
+  "Starter Plan": 75,
+  "Business Plan": 150,
+  "Premium Plan": 300,
+  "Free Plan": 300,
+};
