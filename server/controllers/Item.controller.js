@@ -375,7 +375,13 @@ import SubscriptionModel from "../models/Subscription.model.js";
 import { PLAN_ITEM_LIMITS } from "../config/planLimits.js";
 
 // ✅ Import item models (discriminators)
-import { ItemModel, Clothing, Grocery, Electronics, Furniture } from "../models/Item.model.js";
+import {
+  ItemModel,
+  Clothing,
+  Grocery,
+  Electronics,
+  Furniture,
+} from "../models/Item.model.js";
 
 /**
  * CREATE ITEM (with discriminators, discount & stock handling)
@@ -405,17 +411,20 @@ export const CreateItem = async (req, res) => {
     const userId = req.user.id;
 
     // ✅ Required fields
-    if (!itemName || !description || !shopUsername || !productType) {
+    if (!itemName || !description  || !productType) {
       return res.status(400).json({
         success: false,
-        message: "itemName, description, shopUsername, productType are required!",
+        message:
+          "itemName, description , productType are required!",
       });
     }
 
     // ✅ Validate shop
     const shop = await ShopModel.findOne({ userId, shopUsername });
     if (!shop) {
-      return res.status(404).json({ success: false, message: "Shop not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found" });
     }
 
     // ✅ Parent/SubCategory ID conversion
@@ -459,7 +468,9 @@ export const CreateItem = async (req, res) => {
 
     // ✅ Plan item limit check
     const maxItems = PLAN_ITEM_LIMITS[activeSub.planName] || 0;
-    const currentItemCount = await ItemModel.countDocuments({ shopId: shop._id });
+    const currentItemCount = await ItemModel.countDocuments({
+      shopId: shop._id,
+    });
 
     if (currentItemCount >= maxItems) {
       return res.status(403).json({
@@ -478,7 +489,7 @@ export const CreateItem = async (req, res) => {
     const basePayload = {
       userId,
       shopId: shop._id,
-      shopUsername,
+      shopUsername:shop.shopUsername,
       parentCategory: parentCategoryId || null,
       subCategory: subCategoryId || null,
       itemName,
@@ -563,7 +574,8 @@ export const CreateItem = async (req, res) => {
         item = await Electronics.create({
           ...basePayload,
           ...electronics,
-          outOfStock: electronics.qty !== undefined ? electronics.qty <= 0 : false,
+          outOfStock:
+            electronics.qty !== undefined ? electronics.qty <= 0 : false,
         });
         break;
       }
@@ -594,15 +606,14 @@ export const CreateItem = async (req, res) => {
       }
     }
 
-    return res.status(201).json({ success: true, message: "Item created", item });
+    return res
+      .status(201)
+      .json({ success: true, message: "Item created", item });
   } catch (err) {
     console.error("CreateItem Error:", err);
     return res.status(500).json({ success: false, message: "Server Error" });
   }
 };
-
-
-
 //  * GET ITEMS BY SHOP
 export const GetItemByShop = async (req, res) => {
   try {
@@ -614,14 +625,24 @@ export const GetItemByShop = async (req, res) => {
     }
 
     const shop = await ShopModel.findOne({ shopUsername, userId });
-    if (!shop) return res.status(404).json({ success: false, message: "Shop not found" });
+    if (!shop)
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found" });
 
-    const activeSub = await SubscriptionModel.findOne({ userId, status: "active" });
+    const activeSub = await SubscriptionModel.findOne({
+      userId,
+      status: "active",
+    });
     if (!activeSub) {
-      return res.status(403).json({ success: false, message: "Subscribe to view items" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Subscribe to view items" });
     }
     if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
-      return res.status(403).json({ success: false, message: "Subscription expired" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Subscription expired" });
     }
 
     const items = await ItemModel.find({ shopId: shop._id });
@@ -637,7 +658,6 @@ export const GetItemByShop = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
 export const GetItemBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
@@ -692,10 +712,7 @@ export const GetItemBySlug = async (req, res) => {
     res.status(500).json({ success: false, message: "Server Error" });
   }
 };
-
-
 //Update
-
 export const UpdateItemById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -720,16 +737,20 @@ export const UpdateItemById = async (req, res) => {
     } = req.body || {};
 
     const userId = req.user.id;
-console.log(id)
+    console.log(id);
     // ✅ Validate item ID
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ success: false, message: "Invalid item ID" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid item ID" });
     }
 
     // ✅ Find shop (must belong to current user)
     const shop = await ShopModel.findOne({ userId });
     if (!shop) {
-      return res.status(404).json({ success: false, message: "Shop not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found" });
     }
 
     // ✅ Convert parent/subcategory names → ObjectIds if needed
@@ -859,6 +880,93 @@ console.log(id)
   }
 };
 
+// ✅ Helper function to decide model based on productType
+const getModelByType = (type) => {
+  switch (type) {
+    case "Clothing":
+      return Clothing;
+    case "Grocery":
+      return Grocery;
+    case "Electronics":
+      return Electronics;
+    case "Furniture":
+      return Furniture;
+    default:
+      return ItemModel;
+  }
+};
 
+// 🔹 Get All Products (initial load or reset)
+export const getAllProducts = async (req, res) => {
+  try {
+    const { shopId } = req.params;
 
+    const products = await ItemModel.find({ shopId }).lean();
 
+    return res.status(200).json({ success: true, data: products });
+  } catch (err) {
+    console.error("getAllProducts Error:", err);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ 1. Fetch Items by Parent Category
+export const getItemsByParentCategory = async (req, res) => {
+  try {
+    const { parentId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(parentId)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid parent category ID" });
+    }
+
+    const items = await ItemModel.find({ parentCategory: parentId }).lean();
+
+    return res
+      .status(200)
+      .json({ success: true, count: items.length, data: items });
+  } catch (err) {
+    console.error("getItemsByParentCategory Error:", err);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
+// ✅ 2. Fetch Items by Sub Category
+export const getItemsBySubCategory = async (req, res) => {
+  try {
+    const { subId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(subId)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid sub category ID" });
+    }
+
+    const items = await ItemModel.find({ subCategory: subId }).lean();
+
+    return res
+      .status(200)
+      .json({ success: true, count: items.length, data: items });
+  } catch (err) {
+    console.error("getItemsBySubCategory Error:", err);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
+// ✅ 3. Fetch Items by Product Type
+export const getItemsByProductType = async (req, res) => {
+  try {
+    const { type } = req.params;
+    const Model = getModelByType(type);
+
+    const items = await Model.find().lean();
+
+    return res
+      .status(200)
+      .json({ success: true, count: items.length, data: items });
+  } catch (err) {
+    console.error("getItemsByProductType Error:", err);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
+};

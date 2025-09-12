@@ -553,8 +553,42 @@ const AddItemForm = ({
       then: (schema) => schema.required("Warranty info is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
+    ImageType: Yup.string()
+      .oneOf(["Upload_Image", "Paste_Image_Address"])
+      .required("Please select an image type!"),
+
+    image: Yup.object().when("ImageType", {
+      is: "Upload_Image",
+      then: (schema) =>
+        schema.shape({
+          url: Yup.string()
+            .required("Image upload is required!")
+            .url("Invalid image URL format!"),
+          public_id: Yup.string().nullable(),
+        }),
+      otherwise: (schema) =>
+        schema.shape({
+          url: Yup.string().url("Invalid image URL format!"),
+          public_id: Yup.string().nullable(),
+        }),
+    }),
+
+    ImageAddress: Yup.string().when("ImageType", {
+      is: "Paste_Image_Address",
+      then: (schema) =>
+        schema
+          .required("Image address is required!")
+          .url("Must be a valid URL"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    IconLink: Yup.string().when("ImageType", {
+      is: "Icon_Link",
+      then: (schema) =>
+        schema.required("Icon link is required!").url("Must be a valid URL!"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
   });
-  // Create / Update Item Formik
+
   // Create / Update Item Formik
   const formik = useFormik({
     initialValues: {
@@ -667,7 +701,6 @@ const AddItemForm = ({
 
     onSubmit: async (values, { resetForm }) => {
       let payload = {
-       
         itemName: values.itemName,
         description: values.description,
         productType: values.productType,
@@ -981,7 +1014,7 @@ const AddItemForm = ({
               </div>
             </div>
 
-            {/* Clothing Product Fields */}
+         
             {/* Clothing Product Fields */}
             {formik.values.productType === "Clothing" && (
               <div className="form_group mt-4 space-y-4">
@@ -1000,42 +1033,62 @@ const AddItemForm = ({
 
                 {/* Size Buttons */}
                 <div className="flex gap-5 flex-wrap mb-4">
-                  {formik.values.sizes?.map((item, index) => (
-                    <div key={item.size} className="relative">
-                      <button
-                        type="button"
-                        className={`px-8 py-2 min-w-[100px] rounded border transition relative ${
-                          formik.values.activeSize === index
-                            ? "bg-blue-600 text-white border-blue-700"
-                            : "bg-white text-gray-700 border-gray-400 hover:bg-gray-100"
-                        }`}
-                        onClick={() => {
-                          const updated = [...formik.values.sizes];
-                          updated[index].selected = true; // ✅ always mark selected
-                          formik.setFieldValue("sizes", updated);
-                          formik.setFieldValue("activeSize", index);
-                        }}
-                      >
-                        {item.size}
-                      </button>
+             {formik.values.sizes?.map((item, index) => (
+  <div key={item.size} className="relative">
+    <button
+      type="button"
+      className={`px-8 py-2 min-w-[100px] rounded border transition relative ${
+        formik.values.activeSize === index
+          ? "bg-blue-600 text-white border-blue-700"
+          : "bg-white text-gray-700 border-gray-400 hover:bg-gray-100"
+      }`}
+      onClick={() => {
+        const updated = [...formik.values.sizes];
+        updated[index].selected = true;
+        formik.setFieldValue("sizes", updated);
+        formik.setFieldValue("activeSize", index);
+      }}
+    >
+      {item.size}
+    </button>
 
-                      {/* Discount Badge */}
-                      {item.offerPrice && item.price && item.discount > 0 && (
-                        <span className="absolute -bottom-2 -right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold">
-                          {item.discount}%
-                        </span>
-                      )}
+    {/* Remove size button */}
+    <button
+      type="button"
+      className="absolute -top-1 -right-2 text-red-600 bg-white rounded-full w-5 h-5 flex items-center justify-center text-sm"
+      onClick={() => {
+        const updated = [...formik.values.sizes];
+        updated.splice(index, 1); // remove the clicked size
+        formik.setFieldValue("sizes", updated);
 
-                      {/* Out of Stock Badge */}
-                      {item.stock === 0 && (
-                        <span className="absolute min-w-[100px] -top-6 text-center left-0 bg-gray-800 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold w-[85px]">
-                          Out of Stock
-                        </span>
-                      )}
-                    </div>
-                  ))}
+        // Reset activeSize if needed
+        if (formik.values.activeSize === index) {
+          formik.setFieldValue("activeSize", null);
+        } else if (formik.values.activeSize > index) {
+          formik.setFieldValue("activeSize", formik.values.activeSize - 1);
+        }
+      }}
+    >
+      ×
+    </button>
+
+    {/* Discount Badge */}
+    {item.offerPrice && item.price && item.discount > 0 && (
+      <span className="absolute -bottom-2 -right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold">
+        {item.discount}%
+      </span>
+    )}
+
+    {/* Out of Stock Badge */}
+    {item.stock === 0 && (
+      <span className="absolute min-w-[100px] -top-6 text-center left-0 bg-gray-800 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold w-[85px]">
+        Out of Stock
+      </span>
+    )}
+  </div>
+))}
+
                 </div>
-
 
                 {/* Active Size Fields */}
                 {formik.values.activeSize !== null &&
@@ -1750,90 +1803,6 @@ const AddItemForm = ({
               </div>
             )}
 
-            {/* <div className="flex time_group justify-between w-full mx:flex-col">
-              <div className=" gap-1 flex-col form_group">
-                <label>Price*</label>
-                <input
-                  type="number"
-                  name="price"
-                  className="w-full border p-2"
-                  {...formik.getFieldProps("price")}
-                />
-                {formik.touched.price && formik.errors.price && (
-                  <p className="text-red-500 text-sm mt-1 error">
-                    {formik.errors.price}
-                  </p>
-                )}
-              </div>
-
-              <div className=" gap-1 flex-col form_group place-content-start place-items-start">
-                <label>Offer Price(optional)</label>
-                <input
-                  type="number"
-                  name="offerPrice"
-                  className="w-full border p-2"
-                  {...formik.getFieldProps("offerPrice")}
-                  min="0"
-                  step="0.01"
-                />
-              </div>
-
-           
-              <div className=" gap-1 flex-col form_group place-content-start place-items-start">
-                <label className="quantity-unit-row">
-                  Quantity & Units <sup>*</sup> ({" "}
-                  <small>
-                    Eg : {formik.values.packOf} x{" "}
-                    {formik.values.qty === "" ? 0 : formik.values.qty}{" "}
-                    {formik.values.unit}{" "}
-                  </small>{" "}
-                  )
-                  <div className="quantity-unit-container flex gap-1 ">
-                    <div className="no_of_product">
-                      <select
-                        name="packOf"
-                        value={formik.values.packOf}
-                        {...formik.getFieldProps("packOf")}
-                        className="border border-gray-400 rounded-md rounded-tl-md rounded-bl-md outline-none p-2 "
-                      >
-                        {number.map((unit) => (
-                          <option key={unit} value={unit}>
-                            {unit}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <input
-                      type="number"
-                      name="qty"
-                      className="w-full border p-2 pl-14 relative"
-                      value={formik.values.qty}
-                      {...formik.getFieldProps("qty")}
-                      min="1"
-                    />
-
-                    {formik.touched.qty && formik.errors.qty && (
-                      <div className="text-red-500 text-sm  uniterror ">
-                        {formik.errors.qty}
-                      </div>
-                    )}
-                    <select
-                      name="unit"
-                      value={formik.values.unit}
-                      {...formik.getFieldProps("unit")}
-                      className="border border-gray-400 rounded-md outline-none"
-                    >
-                      {units.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
-              </div>
-            </div> */}
-
             <label htmlFor="image" className="text-gray-600">
               Product Image
             </label>
@@ -1890,6 +1859,13 @@ const AddItemForm = ({
                         <sup className="text-red-500">*</sup>Only files up to{" "}
                         <strong>2MB</strong> are allowed.
                       </p>
+                      {/* Display validation error */}
+                      {formik.touched.image?.url &&
+                        formik.errors.image?.url && (
+                          <div className="error text-red-500 text-sm mt-1">
+                            {formik.errors.image?.url}
+                          </div>
+                        )}
                     </div>
                   </div>
                 )}
@@ -1946,6 +1922,7 @@ const AddItemForm = ({
                         }
                      `}
                     />
+
                     {/* Helper note */}
                     <p className="text-xs text-gray-500 mt-1">
                       🔍 Try keywords like{" "}
@@ -2079,7 +2056,11 @@ const AddItemForm = ({
                         : "input_success"
                     }
                   />
-                  <div className="error">{formik.errors.IconLink}</div>
+                  {formik.errors.IconLink && formik.touched.IconLink && (
+                    <div className="error text-red-500 text-sm mt-1">
+                      {formik.errors.IconLink}
+                    </div>
+                  )}
                 </div>
               </>
             ) : (
@@ -2157,7 +2138,6 @@ const AddItemForm = ({
           setItemEditFormToggle={setItemEditFormToggle}
           SingleItemId={SingleItemId}
           setSingleItemId={setSingleItemId}
-         
           fetchItems={fetchItems}
         />
       )}

@@ -506,10 +506,11 @@ import ClientLoader from "../PageLoader/ClientLoader";
 import { motion } from "framer-motion";
 import { Usage } from "./Usage";
 import UpdateItemForm from "./Forms/UpdateItemForm";
+import ProductTable from "./ProductTable";
 
 const Items = () => {
   const { category, setCategory, shop, backendUrl } = useContext(AppContext);
-
+  const [products, setProducts] = useState([]);
   const [ItemFormToggle, setItemFormToggle] = useState(false);
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
   const [SingleItemId, setSingleItemId] = useState(null);
@@ -676,7 +677,6 @@ const Items = () => {
 
   return (
     <div className="items_container">
-
       {ItemFormToggle || ItemEditFormToggle ? (
         <div className="item_form_container">
           <AddItemForm
@@ -728,18 +728,22 @@ const Items = () => {
           ) : (
             <>
               {/* 🔹 Parent Categories */}
-              <div className="category_section my-4 w-full p-2">
-                <h4 className="text-lg font-semibold mb-3">Your Categories</h4>
+              <div className="category_section my-0 w-full px-2">
+                <h4 className="text-lg font-semibold mb-3">
+                  Filter Your Products
+                </h4>
                 <CategoryScroll
                   category={category}
                   selectedCategory={selectedCategory}
                   handleCategoryClick={handleCategoryClick}
+                  products={products}
+                  setProducts={setProducts}
                 />
               </div>
 
               {/* 🔹 Sub-Categories */}
               {selectedCategory?.children?.length > 0 && (
-                <div className="subcategory_section my-2 p-2">
+                <div className="subcategory_section my-1 p-2">
                   <h5 className="text-md font-semibold mb-2">Sub-Categories</h5>
                   <div className="flex flex-wrap gap-2">
                     {selectedCategory.children.map((sub, idx) => (
@@ -771,256 +775,16 @@ const Items = () => {
                     </button>
                   </div>
                 </div>
-
-                <div className="overflow-x-auto w-full">
-                  {/* <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
-                    <thead className="bg-gray-700 text-white font-medium">
-                      <tr>
-                        <th className="px-2 py-3 text-left font-medium">S.No</th>
-                        <th className="px-4 py-3 text-center font-medium">Image</th>
-                        <th className="px-4 py-3 text-center font-medium">Name</th>
-                        <th className="px-4 py-3 text-center font-medium">Price</th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Offer Price
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-gray-200 divide-y divide-gray-200">
-                      {items?.length > 0 ? (
-                        items.map((data, index) => (
-                          <tr key={data._id} className="text-sm text-gray-700">
-                            <td className="px-2 py-3 text-center">{index + 1}</td>
-                            <td className="px-2 py-3 text-center">
-                              {data.ImageType === "Upload_Image" &&
-                                data.image?.url && (
-                                  <img
-                                    src={data.image.url}
-                                    alt="item"
-                                    className="w-auto h-16 object-cover rounded mx-auto"
-                                  />
-                                )}
-                              {data.ImageType === "Paste_Image_Address" &&
-                                data.ImageAddress && (
-                                  <img
-                                    src={data.ImageAddress}
-                                    alt="item"
-                                    className="w-auto h-16 object-cover rounded mx-auto"
-                                  />
-                                )}
-                              {data.ImageType === "Icon_Link" && data.IconLink && (
-                                <img
-                                  src={data.IconLink}
-                                  alt="icon"
-                                  className="w-auto h-16 object-cover rounded mx-auto"
-                                />
-                              )}
-                            </td>
-                            <td className="px-2 py-3 text-center">
-                              {data.itemName}
-                            </td>
-                            <td className="px-2 py-3 text-center">₹{data.price}</td>
-                            <td className="px-2 py-3 text-center">
-                              {data.offerPrice ? `₹${data.offerPrice}` : "-"}
-                            </td>
-                            <td className="px-2 py-3 text-center">
-                              <div className="flex justify-center items-center gap-6">
-                                <button
-                                  className="text-red-600 hover:text-red-800 flex place-items-center justify-center gap-1"
-                                  onClick={() =>
-                                    HandleDelete(data.categoryName, data._id)
-                                  }
-                                >
-                                  Delete
-                                </button>
-                                <button
-                                  className="text-indigo-600 hover:text-indigo-900 flex place-items-center justify-center gap-1"
-                                  onClick={() => {
-                                    setItemEditFormToggle(true);
-                                    setSingleItemId(data._id);
-                                  }}
-                                >
-                                  Edit
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td
-                            colSpan={6}
-                            className="px-4 py-3 text-center text-red-500"
-                          >
-                            Nothing to see... yet. Add your Item!
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table> */}
-                  <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
-                    <thead className="bg-gray-700 text-white font-medium">
-                      <tr>
-                        <th className="px-2 py-3 text-left font-medium">
-                          S.No
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Image
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Name
-                        </th>
-
-                        <th className="px-4 py-3 text-center font-medium">
-                          Type
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Brand
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Price
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Offer Price
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Stock / Qty
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Unit / Size
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Tags
-                        </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-gray-200 divide-y divide-gray-200">
-                      {items?.length > 0 ? (
-                        items.map((data, index) => (
-                          <tr key={data._id} className="text-sm text-gray-700">
-                            {/* Serial Number */}
-                            <td className="px-2 py-3 text-center">
-                              {index + 1}
-                            </td>
-
-                            {/* Product Image */}
-                            <td className="px-2 py-3 text-center">
-                              {data.ImageType === "Upload_Image" &&
-                                data.image?.url && (
-                                  <img
-                                    src={data.image.url}
-                                    alt="item"
-                                    className="w-auto h-16 object-cover rounded mx-auto"
-                                  />
-                                )}
-                              {data.ImageType === "Paste_Image_Address" &&
-                                data.ImageAddress && (
-                                  <img
-                                    src={data.ImageAddress}
-                                    alt="item"
-                                    className="w-auto h-16 object-cover rounded mx-auto"
-                                  />
-                                )}
-                              {data.ImageType === "Icon_Link" &&
-                                data.IconLink && (
-                                  <img
-                                    src={data.IconLink}
-                                    alt="icon"
-                                    className="w-auto h-16 object-cover rounded mx-auto"
-                                  />
-                                )}
-                            </td>
-
-                            {/* Item Name */}
-                            <td className="px-2 py-3 text-center">
-                              {data.itemName}
-                            </td>
-
-                            {/* Product Type */}
-                            <td className="px-2 py-3 text-center">
-                              {data.productType}
-                            </td>
-
-                            {/* Brand */}
-                            <td className="px-2 py-3 text-center">
-                              {data.brand ? data.brand : "-"}
-                            </td>
-
-                            {/* Price */}
-                            <td className="px-2 py-3 text-center">
-                              ₹{data.price}
-                            </td>
-
-                            {/* Offer Price */}
-                            <td className="px-2 py-3 text-center">
-                              {data.offerPrice ? `₹${data.offerPrice}` : "-"}
-                            </td>
-
-                            {/* Stock / Qty */}
-                            <td className="px-2 py-3 text-center">
-                              {data.productType === "Clothing"
-                                ? data.stock ?? "-"
-                                : data.qty ?? "-"}
-                            </td>
-
-                            {/* Unit (for Grocery) / Size (for Clothing) */}
-                            <td className="px-2 py-3 text-center">
-                              {data.productType === "Grocery" && data.unit
-                                ? data.unit
-                                : data.productType === "Clothing" &&
-                                  data.size?.length > 0
-                                ? data.size.join(", ")
-                                : "-"}
-                            </td>
-
-                            {/* Tags */}
-                            <td className="px-2 py-3 text-center">
-                              {data.tags && data.tags.length > 0
-                                ? data.tags.join(", ")
-                                : "-"}
-                            </td>
-
-                            {/* Actions */}
-                            <td className="px-2 py-3 text-center">
-                              <div className="flex justify-center items-center gap-6">
-                                <button
-                                  className="text-red-600 hover:text-red-800 flex place-items-center justify-center gap-1"
-                                  onClick={() =>
-                                    HandleDelete(data.categoryName, data._id)
-                                  }
-                                >
-                                  Delete
-                                </button>
-                                <button
-                                  className="text-indigo-600 hover:text-indigo-900 flex place-items-center justify-center gap-1"
-                                  onClick={() => {
-                                    setItemEditFormToggle(true);
-                                    setSingleItemId(data.slug);
-                                  }}
-                                >
-                                  Edit
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td
-                            colSpan={12}
-                            className="px-4 py-3 text-center text-red-500"
-                          >
-                            Nothing to see... yet. Add your Item!
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                       <ProductTable
+                products={products}
+                setItemFormToggle={setItemEditFormToggle}
+                setItemEditFormToggle={setItemEditFormToggle}
+                setSingleItemId={setSingleItemId}
+                HandleDelete={HandleDelete}
+              />
               </div>
+
+       
             </>
           )}
         </>

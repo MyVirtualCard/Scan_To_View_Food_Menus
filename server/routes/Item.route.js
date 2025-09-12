@@ -5,6 +5,10 @@ import {
   GetItemByShop,
   GetItemBySlug,
   UpdateItemById,
+  getItemsByParentCategory,
+  getItemsBySubCategory,
+  getItemsByProductType,
+  getAllProducts,
   // DeleteItemByCategoryName,
   // GetItemByCategoryName,
 
@@ -35,6 +39,20 @@ router.get("/slug/:slug", ValidateToken, GetItemBySlug);
 
 // // ✏️ Update single item
 router.put("/update/:id", ValidateToken, UpdateItemById);
+
+router.get("/All/:shopId",ValidateToken, getAllProducts);
+// 🔹 Fetch items by parent category
+router.get("/parent/:parentId", getItemsByParentCategory);
+
+// 🔹 Fetch items by sub category
+router.get("/sub/:subId", getItemsBySubCategory);
+
+// 🔹 Fetch items by product type
+router.get("/type/:type", getItemsByProductType);
+
+
+
+
 
 // // 📂 Get items by category (inside shop)
 // router.get("/category/:categoryName", ValidateToken, GetItemByCategoryName);

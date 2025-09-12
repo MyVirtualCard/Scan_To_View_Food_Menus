@@ -1966,7 +1966,7 @@ const UpdateItemForm = ({
             className={`mt-4 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
               uploading ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-700"
             }`}
-            onClick={() => setItemFormToggle(false)}
+            onClick={() => setItemEditFormToggle(false)}
           >
             Cancel
           </button>
@@ -1977,7 +1977,7 @@ const UpdateItemForm = ({
               uploading ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"
             }`}
           >
-            {uploading ? "Uploading..." : "Save"}
+         Update
           </button>
         </div>
       </form>

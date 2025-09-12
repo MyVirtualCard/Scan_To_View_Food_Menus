@@ -1,5 +1,3 @@
-
-
 // import mongoose from "mongoose";
 
 // // ================= Clothing Sizes =================
@@ -387,11 +385,22 @@ import slugify from "slugify";
 // ================= Base Schema =================
 const ItemBaseSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    shopId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Shop",
+      required: true,
+    },
     parentCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
     subCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
-
+    shopUsername: {
+      type: String,
+      required: true,
+    },
     itemName: { type: String, required: true },
     description: { type: String, required: true },
     slug: { type: String, unique: true },
@@ -498,6 +507,8 @@ export const ItemModel = mongoose.model("Item", ItemBaseSchema);
 // ================= Discriminators =================
 export const Clothing = ItemModel.discriminator("Clothing", ClothingSchema);
 export const Grocery = ItemModel.discriminator("Grocery", GrocerySchema);
-export const Electronics = ItemModel.discriminator("Electronics", ElectronicsSchema);
+export const Electronics = ItemModel.discriminator(
+  "Electronics",
+  ElectronicsSchema
+);
 export const Furniture = ItemModel.discriminator("Furniture", FurnitureSchema);
-

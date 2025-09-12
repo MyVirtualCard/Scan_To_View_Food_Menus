@@ -178,7 +178,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
           className="page_container relative"
           onClick={() => setShowLogout(false)}
         >
-          <div className="absolute top-22 right-4 plan_tooltip z-10">
+          {/* <div className="absolute top-4 left-45 plan_tooltip z-100">
             {plan?.subscription?.planName ? (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
@@ -186,7 +186,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                 transition={{ duration: 0.4, ease: "easeOut" }}
                 className="flex items-center gap-3 px-5 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                {/* Crown Icon with pulse */}
+        
                 <motion.div
                   animate={{ scale: [1, 1.15, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
@@ -195,13 +195,13 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                   <Crown size={15} className="text-yellow-300" />
                 </motion.div>
 
-                {/* Text Info */}
+        
                 <div className="flex flex-col leading-tight">
                   <span className="text-xs font-bold tracking-wide uppercase">
                     {plan?.subscription?.planName}
                   </span>
 
-                  {/* Duration */}
+             
 
                   {plan?.subscription?.planName === "Free Plan" ? (
                     <div className="flex items-center gap-1 text-xs text-green-100">
@@ -222,13 +222,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                     </div>
                   )}
 
-                  {/* Remaining Days */}
-                  {/* {remainingDays !== null && (
-          <div className="flex items-center gap-1 text-xs text-green-50 mt-1">
-            <Clock size={13} className="text-yellow-200" />
-            <span>{remainingDays} days left</span>
-          </div>
-        )} */}
+     
                 </div>
               </motion.div>
             ) : (
@@ -241,7 +235,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                 <span className="text-sm font-medium">No Active Plan</span>
               </motion.div>
             )}
-          </div>
+          </div> */}
           <Outlet />
         </div>
       </div>
