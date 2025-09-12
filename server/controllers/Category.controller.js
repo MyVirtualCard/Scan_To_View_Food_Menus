@@ -373,7 +373,6 @@ export const GetCategoryNamesByShop = async (req, res) => {
         .map((child) => child.categoryName),
     }));
 
-    console.log(categoryTree)
 
     // 5️⃣ Return everything
     res.status(200).json({

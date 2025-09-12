@@ -1,27 +1,30 @@
 import express from "express";
+import multer from "multer";
 import {
-  createProduct,
-  getProductsByShop,
-  getProductById,
-  updateProduct,
-  deleteProduct,
+  CreateItem,
+  DeleteItemByCategoryName,
+  GetItemByCategoryName,
+  GetItemByShop,
+  GetSpecificItemById,
+  UpdateSpecificItemById,
+  GetSpecificProductById,
+  GetSpecificCategoryProducts,
 } from "../controllers/Product.controller.js";
+import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
-const router = express.Router();
+let router = express.Router();
+// Multer setup for file uploads
+const upload = multer({ dest: "uploads/" });
+router.post("/", ValidateToken, CreateItem);
+router.get("/specificItem/:categoryName",ValidateToken, GetItemByCategoryName);
+router.get("/singleItem/:categoryName/:id",ValidateToken, GetSpecificItemById);
+router.get("/singleProduct/:id", GetSpecificProductById);
+router.get("/recomendedProducts/:id", GetSpecificCategoryProducts);
+router.put("/update-singleItem/:categoryName/:id", UpdateSpecificItemById);
+router.delete('/delete/:categoryName/:itemId', DeleteItemByCategoryName);
+router.get("/:shopUsername",ValidateToken, GetItemByShop);
 
-// /api/products/shop/:shopId → Get products of a shop
-router.get("/shop/:shopId", getProductsByShop);
 
-// /api/products/:id → Single product
-router.get("/:id", getProductById);
 
-// /api/products → Create
-router.post("/", createProduct);
-
-// /api/products/:id → Update
-router.put("/:id", updateProduct);
-
-// /api/products/:id → Delete
-router.delete("/:id", deleteProduct);
 
 export default router;

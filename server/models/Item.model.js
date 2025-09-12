@@ -1,5 +1,50 @@
+
+
 // import mongoose from "mongoose";
 
+// // ================= Clothing Sizes =================
+// const ClothingSizeSchema = new mongoose.Schema({
+//   size: { type: String, required: true }, // S, M, L, XL, etc.
+//   selected: { type: Boolean, default: false },
+//   price: { type: Number },
+//   offerPrice: { type: Number },
+//   discount: { type: Number, default: 0 },
+//   stock: { type: Number, default: 0 },
+//   finalPrice: { type: Number }, // auto-calculated
+// });
+
+// // ================= Grocery =================
+// const GrocerySchema = new mongoose.Schema({
+//   unit: {
+//     type: String,
+//     enum: ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"],
+//     required: true,
+//   },
+//   packOf: { type: Number, default: 1 },
+//   stock: { type: Number, default: 0 },
+//   expiryDate: { type: Date },
+//   manufactureDate: { type: Date },
+//   organic: { type: Boolean, default: false },
+// });
+
+// // ================= Electronics =================
+// const ElectronicsSchema = new mongoose.Schema({
+//   brand: { type: String },
+//   model: { type: String },
+//   warranty: { type: String },
+//   color: { type: String },
+//   features: { type: String },
+// });
+
+// // ================= Furniture =================
+// const FurnitureSchema = new mongoose.Schema({
+//   material: { type: String },
+//   dimensions: { type: String },
+//   weightCapacity: { type: String },
+//   colorOptions: [String],
+// });
+
+// // ================= Main Item Schema =================
 // const ItemSchema = new mongoose.Schema(
 //   {
 //     userId: {
@@ -12,172 +57,343 @@
 //       ref: "Shop",
 //       required: true,
 //     },
-//     shopUsername: { type: String, required: true }, // For easy filtering
-//     categoryName: {
-//       type: String,
-//       required: true,
-//     },
-//     // 🟢 Store both parent + sub category
 //     parentCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
 //     subCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
-//     productImageName: {
+//     categoryName: { type: String, required: true },
+//     shopUsername: { type: String, required: true },
+
+//     productType: {
 //       type: String,
-//       required: false,
-//     },
-//     itemName: {
-//       type: String,
+//       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],
 //       required: true,
 //     },
-//     description: {
-//       type: String,
-//       required: true,
-//     },
+
+//     itemName: { type: String, required: true },
+//     description: { type: String, required: true },
+
+//     // 🔹 Top-level pricing (not required for Clothing)
 //     price: {
 //       type: Number,
-//       required: true,
+//       required: function () {
+//         return this.productType !== "Clothing";
+//       },
 //     },
-//     offerPrice: {
-//       type: Number,
-//       required: false,
-//     },
+//     offerPrice: { type: Number },
+//     discount: { type: Number, default: 0 },
+//     finalPrice: { type: Number },
+
+//     // 🔹 Stock & qty (not required for Clothing)
+//     // qty: {
+//     //   type: Number,
+//     //   required: function () {
+//     //     return this.productType !== "Clothing" || this.productType !== "Electronics" ;
+//     //   },
+//     //   default: 1,
+//     // },
 //     qty: {
+//   type: Number,
+//   required: function () {
+//     return ["Grocery", "Other"].includes(this.productType);
+//   },
+//   default: 1,
+// },
+//     stock: {
 //       type: Number,
-//       required: false,
+//       required: function () {
+//         return this.productType !== "Clothing";
+//       },
+//       default: 0,
 //     },
-//     packOf: {
-//       type: Number,
-//       required: false,
-//       default: 1,
-//     },
-//     unit: {
-//       type: String,
-//       required: false,
-//     },
-//     showItem: {
-//       type: Boolean,
-//       default: true,
-//     },
-//     outOfStock: {
-//       type: Boolean,
-//       default: false,
-//     },
-//     ImageType: {
-//       type: String,
-//       // default:'ImageUpload'
-//     },
-//     IconLink: {
-//       type: String,
-//     },
-//     ImageAddress: {
-//       type: String,
-//     },
+//     unit: { type: String },
+
+//     showItem: { type: Boolean, default: true },
+//     outOfStock: { type: Boolean, default: false },
+
+//     // 🔹 Image Handling
+//     ImageType: { type: String },
+//     IconLink: { type: String },
+//     ImageAddress: { type: String },
 //     image: {
-//       url: {
-//         type: String,
-//         required: false,
-//       },
-//       public_id: {
-//         type: String,
-//         required: false,
+//       url: { type: String },
+//       public_id: { type: String },
+//     },
+
+//     // 🔹 Type-specific
+//     clothing: {
+//       sizes: {
+//         type: [ClothingSizeSchema],
+//         default: [],
 //       },
 //     },
+//     grocery: GrocerySchema,
+//     electronics: ElectronicsSchema,
+//     furniture: FurnitureSchema,
 //   },
 //   { timestamps: true }
 // );
+
+// // ================= Conditional Validation Hook =================
+// ItemSchema.pre("validate", function (next) {
+//   const product = this;
+
+//   if (product.productType === "Clothing") {
+//     if (
+//       !product.clothing ||
+//       !Array.isArray(product.clothing.sizes) ||
+//       !product.clothing.sizes.some((s) => s.selected && s.price)
+//     ) {
+//       return next(new Error("At least one clothing size with price required."));
+//     }
+//   }
+
+//   if (product.productType === "Grocery") {
+//     if (!product.grocery || !product.grocery.unit) {
+//       return next(new Error("Grocery products must have a unit."));
+//     }
+//   }
+
+//   if (product.productType === "Electronics") {
+//     if (!product.electronics?.brand || !product.electronics?.model) {
+//       return next(new Error("Electronics must include brand and model."));
+//     }
+//   }
+
+//   if (product.productType === "Furniture") {
+//     if (!product.furniture?.material || !product.furniture?.dimensions) {
+//       return next(new Error("Furniture must include material and dimensions."));
+//     }
+//   }
+
+//   next();
+// });
+
+// // ================= Auto Calculate Final Price =================
+// ItemSchema.pre("save", function (next) {
+//   if (this.productType === "Clothing" && this.clothing?.sizes?.length) {
+//     this.clothing.sizes.forEach((size) => {
+//       if (size.offerPrice) {
+//         size.finalPrice = size.offerPrice;
+//       } else if (size.price) {
+//         size.finalPrice = size.price - (size.price * (size.discount || 0)) / 100;
+//       }
+//     });
+//   } else if (this.productType !== "Clothing") {
+//     if (this.offerPrice) {
+//       this.finalPrice = this.offerPrice;
+//     } else if (this.price) {
+//       this.finalPrice = this.price - (this.price * (this.discount || 0)) / 100;
+//     }
+//   }
+//   next();
+// });
 
 // let ItemModel = mongoose.model("Item", ItemSchema);
 
 // export default ItemModel;
 
+// import mongoose from "mongoose";
 
+// // ================= Clothing Sizes =================
+// const ClothingSizeSchema = new mongoose.Schema({
+//   size: { type: String, required: true }, // S, M, L, XL
+//   selected: { type: Boolean, default: false },
+//   price: { type: Number },
+//   offerPrice: { type: Number },
+//   discount: { type: Number, default: 0 },
+//   stock: { type: Number, default: 0 },
+//   finalPrice: { type: Number },
+// });
+
+// // ================= Grocery =================
+// const GrocerySchema = new mongoose.Schema({
+//   unit: {
+//     type: String,
+//     enum: ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"],
+//     required: true,
+//   },
+//   packOf: { type: Number, default: 1 },
+//   qty: { type: Number, required: true, default: 1 },
+//   price: { type: Number, required: true },
+//   offerPrice: { type: Number },
+//   discount: { type: Number, default: 0 },
+//   stock: { type: Number, default: 0 },
+//   expiryDate: { type: Date },
+//   manufactureDate: { type: Date },
+//   organic: { type: Boolean, default: false },
+//   finalPrice: { type: Number },
+// });
+
+// // ================= Electronics =================
+// const ElectronicsSchema = new mongoose.Schema({
+//   brand: { type: String, required: true },
+//   model: { type: String, required: true },
+//   warranty: { type: String },
+//   color: { type: String },
+//   features: { type: String },
+
+//   qty: { type: Number, required: true, default: 1 },
+//   price: { type: Number, required: true },
+//   offerPrice: { type: Number },
+//   discount: { type: Number, default: 0 },
+//   stock: { type: Number, default: 0 },
+//   finalPrice: { type: Number },
+// });
+
+// // ================= Furniture =================
+// const FurnitureSchema = new mongoose.Schema({
+//   material: { type: String, required: true },
+//   dimensions: { type: String, required: true },
+//   weightCapacity: { type: String },
+//   colorOptions: [String],
+
+//   qty: { type: Number, required: true, default: 1 },
+//   price: { type: Number, required: true },
+//   offerPrice: { type: Number },
+//   discount: { type: Number, default: 0 },
+//   stock: { type: Number, default: 0 },
+//   finalPrice: { type: Number },
+// });
+
+// // ================= Main Item Schema =================
+// const ItemSchema = new mongoose.Schema(
+//   {
+//     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+//     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
+//     parentCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
+//     subCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
+//     categoryName: { type: String, required: true },
+//     shopUsername: { type: String, required: true },
+
+//     productType: {
+//       type: String,
+//       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],
+//       required: true,
+//     },
+
+//     itemName: { type: String, required: true },
+//     description: { type: String, required: true },
+
+//     showItem: { type: Boolean, default: true },
+//     outOfStock: { type: Boolean, default: false },
+
+//     // 🔹 Image Handling
+//     ImageType: { type: String },
+//     IconLink: { type: String },
+//     ImageAddress: { type: String },
+//     image: {
+//       url: { type: String },
+//       public_id: { type: String },
+//     },
+
+//     // 🔹 Type-specific
+//     clothing: {
+//       sizes: { type: [ClothingSizeSchema], default: [] },
+//     },
+//     grocery: GrocerySchema,
+//     electronics: ElectronicsSchema,
+//     furniture: FurnitureSchema,
+//   },
+//   { timestamps: true }
+// );
+
+// // ================= Conditional Validation Hook =================
+// ItemSchema.pre("validate", function (next) {
+//   const product = this;
+
+//   if (product.productType === "Clothing") {
+//     if (
+//       !product.clothing ||
+//       !Array.isArray(product.clothing.sizes) ||
+//       !product.clothing.sizes.some((s) => s.selected && s.price)
+//     ) {
+//       return next(new Error("At least one clothing size with price required."));
+//     }
+//   }
+
+//   if (product.productType === "Grocery") {
+//     if (!product.grocery?.unit || !product.grocery?.price) {
+//       return next(new Error("Grocery must include unit and price."));
+//     }
+//   }
+
+//   if (product.productType === "Electronics") {
+//     if (!product.electronics?.brand || !product.electronics?.model) {
+//       return next(new Error("Electronics must include brand and model."));
+//     }
+//   }
+
+//   if (product.productType === "Furniture") {
+//     if (!product.furniture?.material || !product.furniture?.dimensions) {
+//       return next(new Error("Furniture must include material and dimensions."));
+//     }
+//   }
+
+//   next();
+// });
+
+// // ================= Auto Calculate Final Price =================
+// ItemSchema.pre("save", function (next) {
+//   if (this.productType === "Clothing" && this.clothing?.sizes?.length) {
+//     this.clothing.sizes.forEach((size) => {
+//       if (size.offerPrice) {
+//         size.finalPrice = size.offerPrice;
+//       } else if (size.price) {
+//         size.finalPrice = size.price - (size.price * (size.discount || 0)) / 100;
+//       }
+//     });
+//   }
+
+//   if (this.productType === "Grocery" && this.grocery) {
+//     if (this.grocery.offerPrice) {
+//       this.grocery.finalPrice = this.grocery.offerPrice;
+//     } else if (this.grocery.price) {
+//       this.grocery.finalPrice =
+//         this.grocery.price -
+//         (this.grocery.price * (this.grocery.discount || 0)) / 100;
+//     }
+//   }
+
+//   if (this.productType === "Electronics" && this.electronics) {
+//     if (this.electronics.offerPrice) {
+//       this.electronics.finalPrice = this.electronics.offerPrice;
+//     } else if (this.electronics.price) {
+//       this.electronics.finalPrice =
+//         this.electronics.price -
+//         (this.electronics.price * (this.electronics.discount || 0)) / 100;
+//     }
+//   }
+
+//   if (this.productType === "Furniture" && this.furniture) {
+//     if (this.furniture.offerPrice) {
+//       this.furniture.finalPrice = this.furniture.offerPrice;
+//     } else if (this.furniture.price) {
+//       this.furniture.finalPrice =
+//         this.furniture.price -
+//         (this.furniture.price * (this.furniture.discount || 0)) / 100;
+//     }
+//   }
+
+//   next();
+// });
+
+// let ItemModel = mongoose.model("Item", ItemSchema);
+// export default ItemModel;
+
+//.............................................................
 import mongoose from "mongoose";
+import slugify from "slugify";
 
-const VariantSchema = new mongoose.Schema({
-  label: { type: String, required: true }, // e.g., "500g", "1kg", "Red XL"
-  price: { type: Number, required: true },
-  discount: { type: Number, default: 0 }, // %
-  stock: { type: Number, default: 0 },
-  finalPrice: { type: Number }, // auto-calculated
-});
-
-// Auto-calc for variant final price
-VariantSchema.pre("save", function (next) {
-  this.finalPrice = this.price - (this.price * (this.discount || 0)) / 100;
-  next();
-});
-
-// Clothing-specific
-const ClothingSchema = new mongoose.Schema({
-  sizes: [
-    {
-      size: { type: String, required: true },
-      price: { type: Number, required: true },
-      discount: { type: Number, default: 0 },
-      stock: { type: Number, default: 0 },
-      finalPrice: { type: Number }, // auto-calculated
-    },
-  ],
-});
-
-// Auto-calc for clothing size final price
-ClothingSchema.pre("save", function (next) {
-  this.sizes = this.sizes.map((s) => ({
-    ...s.toObject(),
-    finalPrice: s.price - (s.price * (s.discount || 0)) / 100,
-  }));
-  next();
-});
-
-// Grocery-specific
-const GrocerySchema = new mongoose.Schema({
-  unit: {
-    type: String,
-    enum: ["Kg", "Gram", "Litre", "Pack"],
-    required: true,
-  },
-  variants: [VariantSchema],
-  expiryDate: { type: Date, required: true },
-  manufactureDate: { type: Date, required: true },
-  organic: { type: Boolean, default: false },
-});
-
-// Electronics-specific
-const ElectronicsSchema = new mongoose.Schema({
-  brand: { type: String, required: true },
-  model: { type: String, required: true },
-  warranty: { type: String },
-  specifications: { type: mongoose.Schema.Types.Mixed },
-  colorOptions: [String],
-  ramOptions: [String],
-  storageOptions: [String],
-});
-
-// Furniture-specific
-const FurnitureSchema = new mongoose.Schema({
-  material: { type: String, required: true },
-  dimensions: { type: String, required: true },
-  weightCapacity: { type: String },
-  colorOptions: [String],
-});
-
-// ================= Main Item Schema =================
-const ItemSchema = new mongoose.Schema(
+// ================= Base Schema =================
+const ItemBaseSchema = new mongoose.Schema(
   {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    shopId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Shop",
-      required: true,
-    },
-    shopUsername: { type: String, required: true },
-
-    categoryName: { type: String, required: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
     parentCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
     subCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
+
+    itemName: { type: String, required: true },
+    description: { type: String, required: true },
+    slug: { type: String, unique: true },
 
     productType: {
       type: String,
@@ -185,23 +401,16 @@ const ItemSchema = new mongoose.Schema(
       required: true,
     },
 
-    itemName: { type: String, required: true },
-    description: { type: String, required: true },
-
-    // Generic pricing
-    price: { type: Number, required: true },
-    offerPrice: { type: Number },
-    discount: { type: Number, default: 0 }, // base discount %
-    finalPrice: { type: Number }, // auto-calculated
-
-    qty: { type: Number, default: 1 },
-    packOf: { type: Number, default: 1 },
-    unit: { type: String },
-
     showItem: { type: Boolean, default: true },
     outOfStock: { type: Boolean, default: false },
 
-    // Image Handling
+    // 🔹 Pricing
+    price: { type: Number },
+    offerPrice: { type: Number },
+    discount: { type: Number, default: 0 },
+    stock: { type: Number, default: 0 },
+
+    // 🔹 Images
     ImageType: { type: String },
     IconLink: { type: String },
     ImageAddress: { type: String },
@@ -210,57 +419,86 @@ const ItemSchema = new mongoose.Schema(
       public_id: { type: String },
     },
 
-    // Type-specific embedded schemas
-    clothing: ClothingSchema,
-    grocery: GrocerySchema,
-    electronics: ElectronicsSchema,
-    furniture: FurnitureSchema,
+    // 🔹 Ratings
+    ratings: {
+      average: { type: Number, default: 0 },
+      count: { type: Number, default: 0 },
+    },
   },
-  { timestamps: true }
+  { timestamps: true, discriminatorKey: "productType" }
 );
 
-// ============ Conditional Validation Hook ============
-ItemSchema.pre("validate", function (next) {
-  const product = this;
-
-  if (product.productType === "Clothing" && (!product.clothing || !product.clothing.sizes.length)) {
-    return next(new Error("Clothing products must have sizes with price/discount."));
-  }
-
-  if (product.productType === "Grocery") {
-    if (!product.grocery || !product.grocery.unit) {
-      return next(new Error("Grocery products must have a unit type (Kg, Gram, etc.)."));
-    }
-    if (!product.grocery.expiryDate || !product.grocery.manufactureDate) {
-      return next(new Error("Grocery products must include expiry and manufacture dates."));
-    }
-  }
-
-  if (product.productType === "Electronics") {
-    if (!product.electronics || !product.electronics.brand || !product.electronics.model) {
-      return next(new Error("Electronics must include brand and model."));
-    }
-  }
-
-  if (product.productType === "Furniture") {
-    if (!product.furniture || !product.furniture.material || !product.furniture.dimensions) {
-      return next(new Error("Furniture must include material and dimensions."));
-    }
-  }
-
-  next();
+// ================= Virtual Final Price =================
+ItemBaseSchema.virtual("finalPrice").get(function () {
+  if (this.offerPrice) return this.offerPrice;
+  if (this.discount > 0) return this.price - (this.price * this.discount) / 100;
+  return this.price;
 });
 
-// ============ Auto Calculate Final Price ============
-ItemSchema.pre("save", function (next) {
-  if (this.price && this.discount >= 0) {
-    this.finalPrice = this.price - (this.price * (this.discount || 0)) / 100;
-  } else if (this.offerPrice) {
-    this.finalPrice = this.offerPrice;
+// ================= Slug Auto-generate =================
+ItemBaseSchema.pre("save", function (next) {
+  if (!this.slug) {
+    this.slug = slugify(this.itemName, { lower: true, strict: true });
   }
   next();
 });
 
-let ItemModel = mongoose.model("Item", ItemSchema);
+// ================= Indexing =================
+ItemBaseSchema.index({ itemName: "text", description: "text" });
+ItemBaseSchema.index({ shopId: 1, parentCategory: 1, productType: 1 });
 
-export default ItemModel;
+// ================= Clothing =================
+const ClothingSchema = new mongoose.Schema({
+  sizes: [
+    {
+      size: { type: String, required: true }, // S, M, L, XL
+      stock: { type: Number, default: 0 },
+      price: { type: Number, required: true },
+      offerPrice: { type: Number },
+      discount: { type: Number, default: 0 },
+    },
+  ],
+});
+
+// ================= Grocery =================
+const GrocerySchema = new mongoose.Schema({
+  unit: {
+    type: String,
+    enum: ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"],
+    required: true,
+  },
+  packOf: { type: Number, default: 1 },
+  qty: { type: Number, default: 1 }, // per pack
+  expiryDate: { type: Date },
+  manufactureDate: { type: Date },
+  organic: { type: Boolean, default: false },
+});
+
+// ================= Electronics =================
+const ElectronicsSchema = new mongoose.Schema({
+  brand: { type: String, required: true },
+  model: { type: String, required: true },
+  warranty: { type: String },
+  color: { type: String },
+  features: { type: String },
+});
+
+// ================= Furniture =================
+const FurnitureSchema = new mongoose.Schema({
+  material: { type: String, required: true },
+  dimensions: { type: String, required: true },
+  weightCapacity: { type: String },
+  colorOptions: [String],
+});
+
+// ================= Base Model =================
+const ItemModel = mongoose.model("Item", ItemBaseSchema);
+
+// ================= Discriminators =================
+const Clothing = ItemModel.discriminator("Clothing", ClothingSchema);
+const Grocery = ItemModel.discriminator("Grocery", GrocerySchema);
+const Electronics = ItemModel.discriminator("Electronics", ElectronicsSchema);
+const Furniture = ItemModel.discriminator("Furniture", FurnitureSchema);
+
+// ✅ Export everything
+export  default { ItemModel, Clothing, Grocery, Electronics, Furniture };

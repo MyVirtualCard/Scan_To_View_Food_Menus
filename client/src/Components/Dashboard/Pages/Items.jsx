@@ -313,7 +313,7 @@
 //                       selectedCategory={selectedCategory}
 //                       handleCategoryClick={handleCategoryClick}
 //                     />
-              
+
 //                   </div>
 
 //                   <div className="category_content">
@@ -553,7 +553,7 @@ const Items = () => {
     if (!username) return;
     setLoading(true);
     try {
-      const res = await axios.get(`${backendUrl}/api/item/${username}`, {
+      const res = await axios.get(`${backendUrl}/api/item/shop/${username}`, {
         withCredentials: true,
         signal: controller?.signal,
       });
@@ -699,7 +699,9 @@ const Items = () => {
                 <Lottie
                   animationData={nodataAnime}
                   style={
-                    window.innerWidth > 776 ? { width: "20%" } : { width: "50%" }
+                    window.innerWidth > 776
+                      ? { width: "20%" }
+                      : { width: "50%" }
                   }
                   loop
                   autoplay
@@ -708,7 +710,8 @@ const Items = () => {
               <div className="note">
                 <p>
                   <span>
-                    Product Category <img src={categoryIcon} alt="" /> Not Found!
+                    Product Category <img src={categoryIcon} alt="" /> Not
+                    Found!
                   </span>{" "}
                   Please Create Category in Product Categories Section....
                   <Link
@@ -768,7 +771,7 @@ const Items = () => {
                 </div>
 
                 <div className="overflow-x-auto w-full">
-                  <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
+                  {/* <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
                     <thead className="bg-gray-700 text-white font-medium">
                       <tr>
                         <th className="px-2 py-3 text-left font-medium">S.No</th>
@@ -845,6 +848,174 @@ const Items = () => {
                         <tr>
                           <td
                             colSpan={6}
+                            className="px-4 py-3 text-center text-red-500"
+                          >
+                            Nothing to see... yet. Add your Item!
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table> */}
+                  <table className="min-w-full divide-y divide-gray-200 my-3 rounded-lg overflow-hidden">
+                    <thead className="bg-gray-700 text-white font-medium">
+                      <tr>
+                        <th className="px-2 py-3 text-left font-medium">
+                          S.No
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Image
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Name
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Category
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Type
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Brand
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Price
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Offer Price
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Stock / Qty
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Unit / Size
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Tags
+                        </th>
+                        <th className="px-4 py-3 text-center font-medium">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-gray-200 divide-y divide-gray-200">
+                      {items?.length > 0 ? (
+                        items.map((data, index) => (
+                          <tr key={data._id} className="text-sm text-gray-700">
+                            {/* Serial Number */}
+                            <td className="px-2 py-3 text-center">
+                              {index + 1}
+                            </td>
+
+                            {/* Product Image */}
+                            <td className="px-2 py-3 text-center">
+                              {data.ImageType === "Upload_Image" &&
+                                data.image?.url && (
+                                  <img
+                                    src={data.image.url}
+                                    alt="item"
+                                    className="w-auto h-16 object-cover rounded mx-auto"
+                                  />
+                                )}
+                              {data.ImageType === "Paste_Image_Address" &&
+                                data.ImageAddress && (
+                                  <img
+                                    src={data.ImageAddress}
+                                    alt="item"
+                                    className="w-auto h-16 object-cover rounded mx-auto"
+                                  />
+                                )}
+                              {data.ImageType === "Icon_Link" &&
+                                data.IconLink && (
+                                  <img
+                                    src={data.IconLink}
+                                    alt="icon"
+                                    className="w-auto h-16 object-cover rounded mx-auto"
+                                  />
+                                )}
+                            </td>
+
+                            {/* Item Name */}
+                            <td className="px-2 py-3 text-center">
+                              {data.itemName}
+                            </td>
+
+                            {/* Category */}
+                            <td className="px-2 py-3 text-center">
+                              {data.categoryName}
+                            </td>
+
+                            {/* Product Type */}
+                            <td className="px-2 py-3 text-center">
+                              {data.productType}
+                            </td>
+
+                            {/* Brand */}
+                            <td className="px-2 py-3 text-center">
+                              {data.brand ? data.brand : "-"}
+                            </td>
+
+                            {/* Price */}
+                            <td className="px-2 py-3 text-center">
+                              ₹{data.price}
+                            </td>
+
+                            {/* Offer Price */}
+                            <td className="px-2 py-3 text-center">
+                              {data.offerPrice ? `₹${data.offerPrice}` : "-"}
+                            </td>
+
+                            {/* Stock / Qty */}
+                            <td className="px-2 py-3 text-center">
+                              {data.productType === "Clothing"
+                                ? data.stock ?? "-"
+                                : data.qty ?? "-"}
+                            </td>
+
+                            {/* Unit (for Grocery) / Size (for Clothing) */}
+                            <td className="px-2 py-3 text-center">
+                              {data.productType === "Grocery" && data.unit
+                                ? data.unit
+                                : data.productType === "Clothing" &&
+                                  data.size?.length > 0
+                                ? data.size.join(", ")
+                                : "-"}
+                            </td>
+
+                            {/* Tags */}
+                            <td className="px-2 py-3 text-center">
+                              {data.tags && data.tags.length > 0
+                                ? data.tags.join(", ")
+                                : "-"}
+                            </td>
+
+                            {/* Actions */}
+                            <td className="px-2 py-3 text-center">
+                              <div className="flex justify-center items-center gap-6">
+                                <button
+                                  className="text-red-600 hover:text-red-800 flex place-items-center justify-center gap-1"
+                                  onClick={() =>
+                                    HandleDelete(data.categoryName, data._id)
+                                  }
+                                >
+                                  Delete
+                                </button>
+                                <button
+                                  className="text-indigo-600 hover:text-indigo-900 flex place-items-center justify-center gap-1"
+                                  onClick={() => {
+                                    setItemEditFormToggle(true);
+                                    setSingleItemId(data._id);
+                                  }}
+                                >
+                                  Edit
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td
+                            colSpan={12}
                             className="px-4 py-3 text-center text-red-500"
                           >
                             Nothing to see... yet. Add your Item!
