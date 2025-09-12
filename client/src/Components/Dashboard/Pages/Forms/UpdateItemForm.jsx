@@ -405,14 +405,19 @@ const UpdateItemForm = ({
           .required("Quantity per package is required"),
     }),
 
-    stock: Yup.number().when("productType", {
-      is: "Grocery",
-      then: (schema) =>
-        schema
-          .typeError("Stock must be a number")
-          .min(0, "Stock cannot be negative")
-          .required("Stock is required"),
-    }),
+ stock: Yup.number()
+  .nullable() // allow empty/null
+  .transform((value, originalValue) =>
+    String(originalValue).trim() === "" ? null : value
+  )
+  .when("productType", {
+    is: "Grocery",
+    then: (schema) =>
+      schema
+        .typeError("Stock must be a number")
+        .min(0, "Stock cannot be negative"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
     price: Yup.number().when("productType", {
       is: "Grocery",

@@ -75,7 +75,7 @@ useEffect(() => {
           withCredentials: true,
           signal: controller.signal,
         }),
-        axios.get(`${backendUrl}/api/item/${shopData.shopUsername}`, {
+        axios.get(`${backendUrl}/api/item/shop/${shopData.shopUsername}`, {
           withCredentials: true,
           signal: controller.signal,
         }),

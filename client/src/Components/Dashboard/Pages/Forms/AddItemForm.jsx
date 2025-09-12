@@ -477,14 +477,19 @@ const AddItemForm = ({
           .required("Quantity per package is required"),
     }),
 
-    stock: Yup.number().when("productType", {
-      is: "Grocery",
-      then: (schema) =>
-        schema
-          .typeError("Stock must be a number")
-          .min(0, "Stock cannot be negative")
-          .required("Stock is required"),
-    }),
+stock: Yup.number()
+  .nullable() // allow empty/null
+  .transform((value, originalValue) =>
+    String(originalValue).trim() === "" ? null : value
+  )
+  .when("productType", {
+    is: "Grocery",
+    then: (schema) =>
+      schema
+        .typeError("Stock must be a number")
+        .min(0, "Stock cannot be negative"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
     price: Yup.number().when("productType", {
       is: "Grocery",
@@ -1399,41 +1404,7 @@ const AddItemForm = ({
                     )}
                   </div>
                 </div>
-
-                {/* Stock Quantity */}
-                <div className="flex items-center gap-4 min-w-[200px]">
-                  <label className="w-28 text-gray-600 font-medium">
-                    Stock
-                  </label>
-                  <div className="relative flex-1 group min-w-[200px]">
-                    <span className="absolute left-2 top-2 text-gray-400 cursor-pointer">
-                      📦
-                      <span className="absolute bottom-full mb-1 left-1/2 min-w-[100px] -translate-x-1/2  px-2 py-1 text-xs text-white bg-gray-700 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                        Stock Quantity
-                      </span>
-                    </span>
-                    <input
-                      type="number"
-                      name="stock"
-                      placeholder="Available stock"
-                      value={formik.values.stock || ""}
-                      onChange={(e) => {
-                        const stock = Number(e.target.value);
-                        formik.setFieldValue("stock", stock > 0 ? stock : 0);
-                        // Auto Out of Stock toggle
-                        formik.setFieldValue("outOfStock", stock <= 0);
-                      }}
-                      className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-                    />
-                    {formik.touched.stock && formik.errors.stock && (
-                      <p className="text-red-500 text-xs mt-1  absolute -bottom-4 right-1">
-                        {formik.errors.stock}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Pricing */}
+  {/* Pricing */}
                 <div className="flex items-center gap-4 relative">
                   <label className="w-28 text-gray-600 font-medium">
                     Pricing
@@ -1530,6 +1501,40 @@ const AddItemForm = ({
                     </AnimatePresence>
                   </div>
                 </div>
+                {/* Stock Quantity */}
+                <div className="flex items-center gap-4 min-w-[200px]">
+                  <label className="w-28 text-gray-600 font-medium">
+                    Stock
+                  </label>
+                  <div className="relative flex-1 group min-w-[200px]">
+                    <span className="absolute left-2 top-2 text-gray-400 cursor-pointer">
+                      📦
+                      <span className="absolute bottom-full mb-1 left-1/2 min-w-[100px] -translate-x-1/2  px-2 py-1 text-xs text-white bg-gray-700 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                        Stock Quantity
+                      </span>
+                    </span>
+                    <input
+                      type="number"
+                      name="stock"
+                      placeholder="Available stock"
+                      value={formik.values.stock || ""}
+                      onChange={(e) => {
+                        const stock = Number(e.target.value);
+                        formik.setFieldValue("stock", stock > 0 ? stock : 0);
+                        // Auto Out of Stock toggle
+                        formik.setFieldValue("outOfStock", stock <= 0);
+                      }}
+                      className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
+                    />
+                    {formik.touched.stock && formik.errors.stock && (
+                      <p className="text-red-500 text-xs mt-1  absolute -bottom-4 right-1">
+                        {formik.errors.stock}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+              
 
                 {/* Compact Preview */}
                 {(formik.values.price || formik.values.offerPrice) && (
