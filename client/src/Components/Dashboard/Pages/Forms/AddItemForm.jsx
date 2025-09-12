@@ -29,6 +29,9 @@ const AddItemForm = ({
   setSingleItemId,
   // fetchItemsByCategory,
   fetchItems,
+  usage,
+  limit,
+  setUsage,
 }) => {
   let { backendUrl, setReload, setItems, shop } = useContext(AppContext);
   let [data, setData] = useState("");
@@ -839,6 +842,7 @@ const AddItemForm = ({
         fetchItems();
         setReload((prev) => !prev);
         setSelectedCategory(res.data?.category);
+        setUsage((prev) => prev + 1);
         setTimeout(() => setItemFormToggle(false), 500);
         onSuccess && onSuccess();
       } catch (error) {
@@ -1014,7 +1018,6 @@ const AddItemForm = ({
               </div>
             </div>
 
-         
             {/* Clothing Product Fields */}
             {formik.values.productType === "Clothing" && (
               <div className="form_group mt-4 space-y-4">
@@ -1033,61 +1036,63 @@ const AddItemForm = ({
 
                 {/* Size Buttons */}
                 <div className="flex gap-5 flex-wrap mb-4">
-             {formik.values.sizes?.map((item, index) => (
-  <div key={item.size} className="relative">
-    <button
-      type="button"
-      className={`px-8 py-2 min-w-[100px] rounded border transition relative ${
-        formik.values.activeSize === index
-          ? "bg-blue-600 text-white border-blue-700"
-          : "bg-white text-gray-700 border-gray-400 hover:bg-gray-100"
-      }`}
-      onClick={() => {
-        const updated = [...formik.values.sizes];
-        updated[index].selected = true;
-        formik.setFieldValue("sizes", updated);
-        formik.setFieldValue("activeSize", index);
-      }}
-    >
-      {item.size}
-    </button>
+                  {formik.values.sizes?.map((item, index) => (
+                    <div key={item.size} className="relative">
+                      <button
+                        type="button"
+                        className={`px-8 py-2 min-w-[100px] rounded border transition relative ${
+                          formik.values.activeSize === index
+                            ? "bg-blue-600 text-white border-blue-700"
+                            : "bg-white text-gray-700 border-gray-400 hover:bg-gray-100"
+                        }`}
+                        onClick={() => {
+                          const updated = [...formik.values.sizes];
+                          updated[index].selected = true;
+                          formik.setFieldValue("sizes", updated);
+                          formik.setFieldValue("activeSize", index);
+                        }}
+                      >
+                        {item.size}
+                      </button>
 
-    {/* Remove size button */}
-    <button
-      type="button"
-      className="absolute -top-1 -right-2 text-red-600 bg-white rounded-full w-5 h-5 flex items-center justify-center text-sm"
-      onClick={() => {
-        const updated = [...formik.values.sizes];
-        updated.splice(index, 1); // remove the clicked size
-        formik.setFieldValue("sizes", updated);
+                      {/* Remove size button */}
+                      <button
+                        type="button"
+                        className="absolute -top-1 -right-2 text-red-600 bg-white rounded-full w-5 h-5 flex items-center justify-center text-sm"
+                        onClick={() => {
+                          const updated = [...formik.values.sizes];
+                          updated.splice(index, 1); // remove the clicked size
+                          formik.setFieldValue("sizes", updated);
 
-        // Reset activeSize if needed
-        if (formik.values.activeSize === index) {
-          formik.setFieldValue("activeSize", null);
-        } else if (formik.values.activeSize > index) {
-          formik.setFieldValue("activeSize", formik.values.activeSize - 1);
-        }
-      }}
-    >
-      ×
-    </button>
+                          // Reset activeSize if needed
+                          if (formik.values.activeSize === index) {
+                            formik.setFieldValue("activeSize", null);
+                          } else if (formik.values.activeSize > index) {
+                            formik.setFieldValue(
+                              "activeSize",
+                              formik.values.activeSize - 1
+                            );
+                          }
+                        }}
+                      >
+                        ×
+                      </button>
 
-    {/* Discount Badge */}
-    {item.offerPrice && item.price && item.discount > 0 && (
-      <span className="absolute -bottom-2 -right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold">
-        {item.discount}%
-      </span>
-    )}
+                      {/* Discount Badge */}
+                      {item.offerPrice && item.price && item.discount > 0 && (
+                        <span className="absolute -bottom-2 -right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold">
+                          {item.discount}%
+                        </span>
+                      )}
 
-    {/* Out of Stock Badge */}
-    {item.stock === 0 && (
-      <span className="absolute min-w-[100px] -top-6 text-center left-0 bg-gray-800 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold w-[85px]">
-        Out of Stock
-      </span>
-    )}
-  </div>
-))}
-
+                      {/* Out of Stock Badge */}
+                      {item.stock === 0 && (
+                        <span className="absolute min-w-[100px] -top-6 text-center left-0 bg-gray-800 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold w-[85px]">
+                          Out of Stock
+                        </span>
+                      )}
+                    </div>
+                  ))}
                 </div>
 
                 {/* Active Size Fields */}

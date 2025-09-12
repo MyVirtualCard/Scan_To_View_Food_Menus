@@ -970,3 +970,32 @@ export const getItemsByProductType = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+
+
+//  * DELETE ITEM
+// DELETE ITEM by ID only
+export const DeleteItemById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+ 
+
+    // Find and delete by ID
+    const item = await ItemModel.findByIdAndDelete({_id:id});
+
+    if (!item) {
+      return res.status(404).json({ success: false, message: "Item not found" });
+    }
+
+    // Delete from Cloudinary if image exists
+    if (item.image?.public_id) {
+      await cloudinary.uploader.destroy(item.image.public_id);
+    }
+
+    res.json({ success: true, message: "Item deleted", data: item });
+  } catch (err) {
+    console.error("Delete Item Error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+

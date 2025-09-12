@@ -9,6 +9,7 @@ import {
   getItemsBySubCategory,
   getItemsByProductType,
   getAllProducts,
+  DeleteItemById,
   // DeleteItemByCategoryName,
   // GetItemByCategoryName,
 
@@ -50,7 +51,8 @@ router.get("/sub/:subId", getItemsBySubCategory);
 // 🔹 Fetch items by product type
 router.get("/type/:type", getItemsByProductType);
 
-
+// ❌ Delete single item
+router.delete("/delete/:id", ValidateToken, DeleteItemById);
 
 
 
@@ -66,7 +68,6 @@ router.get("/type/:type", getItemsByProductType);
 // // ✏️ Update single item
 // router.put("/item/:id", ValidateToken, UpdateSpecificItemById);
 
-// // ❌ Delete single item
-// router.delete("/item/:categoryName/:itemId", ValidateToken, DeleteItemByCategoryName);
+
 
 export default router;

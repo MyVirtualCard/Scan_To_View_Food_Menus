@@ -584,7 +584,7 @@ const Items = () => {
     fetchItems(username, controller);
 
     return () => controller.abort();
-  }, [shop?.[0]?.shopUsername, backendUrl]);
+  }, [shop?.[0].shopUsername, backendUrl]);
 
   // 🔹 Fetch by parent category
   const fetchItemsByCategory = async (catName) => {
@@ -640,26 +640,23 @@ const Items = () => {
     }
   }, [category]);
 
-  const HandleDelete = async (categoryName, itemId) => {
+  const HandleDelete = async (itemId) => {
     const toastId = toast.loading("Deleting...");
     try {
-      await axios.delete(
-        `${backendUrl}/api/item/delete/${categoryName}/${itemId}`,
+      const res = await axios.delete(
+        `${backendUrl}/api/item/delete/${itemId}`,
         { withCredentials: true }
       );
+
       toast.dismiss(toastId);
       toast.success("Item deleted successfully");
+      await fetchItems(shop?.[0]?.shopUsername);
 
-      if (selectedSubCategory) {
-        fetchItemsBySubCategory(selectedSubCategory);
-      } else if (selectedCategory) {
-        fetchItemsByCategory(selectedCategory.categoryName);
-      } else {
-        fetchItems(shop?.[0]?.shopUsername);
-      }
+      // 🔹 Usage auto-updated from fetchItems response
+      // (remove manual setUsage to avoid desync issues)
     } catch (error) {
       toast.dismiss(toastId);
-      toast.error(error.message);
+      toast.error(error.response?.data?.message || error.message);
     }
   };
 
@@ -691,6 +688,9 @@ const Items = () => {
             setSingleItemId={setSingleItemId}
             fetchItemsByCategory={fetchItemsByCategory}
             fetchItems={fetchItems}
+            usage={usage}
+            limit={limit}
+            setUsage={setUsage}
           />
         </div>
       ) : (
@@ -775,16 +775,15 @@ const Items = () => {
                     </button>
                   </div>
                 </div>
-                       <ProductTable
-                products={products}
-                setItemFormToggle={setItemEditFormToggle}
-                setItemEditFormToggle={setItemEditFormToggle}
-                setSingleItemId={setSingleItemId}
-                HandleDelete={HandleDelete}
-              />
+                <ProductTable
+                  products={products}
+                  setItemFormToggle={setItemEditFormToggle}
+                  setItemEditFormToggle={setItemEditFormToggle}
+                  setSingleItemId={setSingleItemId}
+                  HandleDelete={HandleDelete}
+                  setUsage={setUsage}
+                />
               </div>
-
-       
             </>
           )}
         </>
