@@ -2,10 +2,12 @@ import express from "express";
 import multer from "multer";
 import {
   CreateItem,
+  GetItemByShop,
+  GetItemBySlug,
+  UpdateItemById,
   // DeleteItemByCategoryName,
   // GetItemByCategoryName,
-  // GetItemByShop,
-  // GetSpecificItemById,
+
   // UpdateSpecificItemById,
   // GetSpecificCategoryProducts,
 } from "../controllers/Item.controller.js";
@@ -26,13 +28,16 @@ const upload = multer({ dest: "uploads/" });
 router.post("/", ValidateToken, CreateItem);
 
 // // 📂 Get all items for a shop
-// router.get("/shop/:shopUsername", ValidateToken, GetItemByShop);
+router.get("/shop/:shopUsername", ValidateToken, GetItemByShop);
+// // 📦 Get single item by category + ID
+router.get("/slug/:slug", ValidateToken, GetItemBySlug);
+
+
+// // ✏️ Update single item
+router.put("/update/:id", ValidateToken, UpdateItemById);
 
 // // 📂 Get items by category (inside shop)
 // router.get("/category/:categoryName", ValidateToken, GetItemByCategoryName);
-
-// // 📦 Get single item by category + ID
-// router.get("/item/:categoryName/:id", ValidateToken, GetSpecificItemById);
 
 // // 📦 Get single product by ID (global, no login required)
 // // router.get("/product/:id", GetSpecificProductById);
@@ -41,7 +46,7 @@ router.post("/", ValidateToken, CreateItem);
 // router.get("/product/:id/recommended", GetSpecificCategoryProducts);
 
 // // ✏️ Update single item
-// router.put("/item/:categoryName/:id", ValidateToken, UpdateSpecificItemById);
+// router.put("/item/:id", ValidateToken, UpdateSpecificItemById);
 
 // // ❌ Delete single item
 // router.delete("/item/:categoryName/:itemId", ValidateToken, DeleteItemByCategoryName);

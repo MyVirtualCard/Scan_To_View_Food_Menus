@@ -505,6 +505,7 @@ import CategoryScroll from "./CategoryScroll";
 import ClientLoader from "../PageLoader/ClientLoader";
 import { motion } from "framer-motion";
 import { Usage } from "./Usage";
+import UpdateItemForm from "./Forms/UpdateItemForm";
 
 const Items = () => {
   const { category, setCategory, shop, backendUrl } = useContext(AppContext);
@@ -675,6 +676,7 @@ const Items = () => {
 
   return (
     <div className="items_container">
+
       {ItemFormToggle || ItemEditFormToggle ? (
         <div className="item_form_container">
           <AddItemForm
@@ -868,9 +870,7 @@ const Items = () => {
                         <th className="px-4 py-3 text-center font-medium">
                           Name
                         </th>
-                        <th className="px-4 py-3 text-center font-medium">
-                          Category
-                        </th>
+
                         <th className="px-4 py-3 text-center font-medium">
                           Type
                         </th>
@@ -939,11 +939,6 @@ const Items = () => {
                               {data.itemName}
                             </td>
 
-                            {/* Category */}
-                            <td className="px-2 py-3 text-center">
-                              {data.categoryName}
-                            </td>
-
                             {/* Product Type */}
                             <td className="px-2 py-3 text-center">
                               {data.productType}
@@ -1003,7 +998,7 @@ const Items = () => {
                                   className="text-indigo-600 hover:text-indigo-900 flex place-items-center justify-center gap-1"
                                   onClick={() => {
                                     setItemEditFormToggle(true);
-                                    setSingleItemId(data._id);
+                                    setSingleItemId(data.slug);
                                   }}
                                 >
                                   Edit

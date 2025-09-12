@@ -2,7 +2,7 @@
 
 import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
-import ItemModel from "../models/Item.model.js";
+import { ItemModel } from "../models/Item.model.js";
 import CustomDomainModel from "../models/CustomDomain.model.js";
 
 // export const GetShopData = async (req, res) => {

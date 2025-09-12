@@ -1,7 +1,7 @@
 import CategoryModel from "../models/Category.model.js";
 import ShopModel from "../models/Shop.model.js";
 import cloudinary from "../config/cloudinary.js";
-import ItemModel from "../models/Item.model.js";
+import { ItemModel } from "../models/Item.model.js";
 import Template_Model from "../models/Template.model.js";
 import OrdersModel from "../models/Orders.model.js";
 import EnquiryModel from "../models/Enquiry.model.js";

@@ -369,14 +369,13 @@
 //..............................................................
 
 import mongoose from "mongoose";
-
 import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
 import SubscriptionModel from "../models/Subscription.model.js";
 import { PLAN_ITEM_LIMITS } from "../config/planLimits.js";
-import Models from "../models/Item.model.js";
 
-const { ItemModel, Clothing, Grocery, Electronics, Furniture } = Models;
+// ✅ Import item models (discriminators)
+import { ItemModel, Clothing, Grocery, Electronics, Furniture } from "../models/Item.model.js";
 
 /**
  * CREATE ITEM (with discriminators, discount & stock handling)
@@ -405,24 +404,21 @@ export const CreateItem = async (req, res) => {
 
     const userId = req.user.id;
 
-    // ✅ Mandatory fields
+    // ✅ Required fields
     if (!itemName || !description || !shopUsername || !productType) {
       return res.status(400).json({
         success: false,
-        message:
-          "itemName, description, shopUsername, productType are required!",
+        message: "itemName, description, shopUsername, productType are required!",
       });
     }
 
-    // ✅ Shop check
+    // ✅ Validate shop
     const shop = await ShopModel.findOne({ userId, shopUsername });
     if (!shop) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop not found" });
+      return res.status(404).json({ success: false, message: "Shop not found" });
     }
 
-    // ✅ Parent/SubCategory conversion
+    // ✅ Parent/SubCategory ID conversion
     let parentCategoryId = parentCategory;
     let subCategoryId = subCategory;
 
@@ -446,28 +442,25 @@ export const CreateItem = async (req, res) => {
       userId,
       status: "active",
     });
+
     if (!activeSub) {
-      return res
-        .status(403)
-        .json({
-          success: false,
-          message: "No active subscription. Please subscribe first!",
-        });
-    }
-    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
-      return res
-        .status(403)
-        .json({
-          success: false,
-          message: "Your subscription expired. Please renew!",
-        });
+      return res.status(403).json({
+        success: false,
+        message: "No active subscription. Please subscribe first!",
+      });
     }
 
-    // ✅ Plan limit check
+    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+      return res.status(403).json({
+        success: false,
+        message: "Your subscription expired. Please renew!",
+      });
+    }
+
+    // ✅ Plan item limit check
     const maxItems = PLAN_ITEM_LIMITS[activeSub.planName] || 0;
-    const currentItemCount = await ItemModel.countDocuments({
-      shopId: shop._id,
-    });
+    const currentItemCount = await ItemModel.countDocuments({ shopId: shop._id });
+
     if (currentItemCount >= maxItems) {
       return res.status(403).json({
         success: false,
@@ -475,17 +468,17 @@ export const CreateItem = async (req, res) => {
       });
     }
 
-    // ✅ Discount calculation (non-clothing)
+    // ✅ Discount calculation (skip clothing since discount is per size)
     let discount = 0;
     if (price && offerPrice && productType !== "Clothing") {
       discount = Math.round(((price - offerPrice) / price) * 100);
     }
 
-    // ✅ Common Payload
+    // ✅ Base payload
     const basePayload = {
       userId,
       shopId: shop._id,
-      shopUsername: shop.shopUsername,
+      shopUsername,
       parentCategory: parentCategoryId || null,
       subCategory: subCategoryId || null,
       itemName,
@@ -503,17 +496,15 @@ export const CreateItem = async (req, res) => {
 
     let item;
 
-    // ✅ Create based on productType
+    // ✅ Product-type specific validation + creation
     switch (productType) {
-      case "Clothing":
+      case "Clothing": {
         if (!clothing?.sizes || clothing.sizes.length === 0) {
           return res.status(400).json({
             success: false,
             message: "Clothing sizes are required!",
           });
         }
-
-        // Validate sizes
 
         const selectedSizes = clothing.sizes.filter(
           (s) => s.selected || (s.price && s.price > 0)
@@ -543,61 +534,331 @@ export const CreateItem = async (req, res) => {
 
         item = await Clothing.create({ ...basePayload, sizes: clothing.sizes });
         break;
+      }
 
-      case "Grocery":
+      case "Grocery": {
         if (!grocery?.unit || grocery.price === undefined) {
           return res.status(400).json({
             success: false,
             message: "Grocery must include unit and price!",
           });
         }
+
         item = await Grocery.create({
           ...basePayload,
           ...grocery,
           outOfStock: grocery.qty !== undefined ? grocery.qty <= 0 : false,
         });
         break;
+      }
 
-      case "Electronics":
+      case "Electronics": {
         if (!electronics?.brand || !electronics?.model) {
           return res.status(400).json({
             success: false,
             message: "Electronics must include brand and model!",
           });
         }
+
         item = await Electronics.create({
           ...basePayload,
           ...electronics,
-          outOfStock:
-            electronics.qty !== undefined ? electronics.qty <= 0 : false,
+          outOfStock: electronics.qty !== undefined ? electronics.qty <= 0 : false,
         });
         break;
+      }
 
-      case "Furniture":
+      case "Furniture": {
         if (!furniture?.material || !furniture?.dimensions) {
           return res.status(400).json({
             success: false,
             message: "Furniture must include material and dimensions!",
           });
         }
+
         item = await Furniture.create({
           ...basePayload,
           ...furniture,
           outOfStock: furniture.qty !== undefined ? furniture.qty <= 0 : false,
         });
         break;
+      }
 
-      default:
+      default: {
+        // Fallback → simple item
         item = await ItemModel.create({
           ...basePayload,
           outOfStock: price && price > 0 ? false : true,
         });
         break;
+      }
     }
 
-    res.status(201).json({ success: true, message: "Item created", item });
+    return res.status(201).json({ success: true, message: "Item created", item });
   } catch (err) {
     console.error("CreateItem Error:", err);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
+
+
+//  * GET ITEMS BY SHOP
+export const GetItemByShop = async (req, res) => {
+  try {
+    const { shopUsername } = req.params;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const shop = await ShopModel.findOne({ shopUsername, userId });
+    if (!shop) return res.status(404).json({ success: false, message: "Shop not found" });
+
+    const activeSub = await SubscriptionModel.findOne({ userId, status: "active" });
+    if (!activeSub) {
+      return res.status(403).json({ success: false, message: "Subscribe to view items" });
+    }
+    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+      return res.status(403).json({ success: false, message: "Subscription expired" });
+    }
+
+    const items = await ItemModel.find({ shopId: shop._id });
+    res.json({
+      success: true,
+      data: items,
+      usage: items.length,
+      limit: PLAN_ITEM_LIMITS[activeSub.planName] || 0,
+      planName: activeSub.planName,
+    });
+  } catch (err) {
+    console.error("GetItemByShop Error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+export const GetItemBySlug = async (req, res) => {
+  try {
+    const { slug } = req.params;
+
+    if (!slug) {
+      return res.status(400).json({
+        success: false,
+        message: "Slug is required",
+      });
+    }
+
+    // Find item in any collection
+    let item =
+      (await ItemModel.findOne({ slug })) ||
+      (await Clothing.findOne({ slug })) ||
+      (await Grocery.findOne({ slug })) ||
+      (await Electronics.findOne({ slug })) ||
+      (await Furniture.findOne({ slug }));
+
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
+    }
+
+    // Populate category names
+    let parentCategoryName = "";
+    let subCategoryName = "";
+
+    if (item.parentCategory) {
+      const parentCat = await CategoryModel.findById(item.parentCategory);
+      if (parentCat) parentCategoryName = parentCat.categoryName;
+    }
+
+    if (item.subCategory) {
+      const subCat = await CategoryModel.findById(item.subCategory);
+      if (subCat) subCategoryName = subCat.categoryName;
+    }
+
+    // Convert item to plain object and attach category names
+    const itemData = item.toObject();
+    itemData.parentCategoryName = parentCategoryName;
+    itemData.subCategoryName = subCategoryName;
+
+    res.status(200).json({
+      success: true,
+      item: itemData,
+    });
+  } catch (err) {
+    console.error("GetItemBySlug Error:", err);
     res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+
+
+//Update
+
+export const UpdateItemById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      itemName,
+      description,
+      price,
+      offerPrice,
+      showItem,
+      shopUsername,
+      image,
+      ImageType,
+      ImageAddress,
+      IconLink,
+      parentCategory,
+      subCategory,
+      productType,
+      clothing,
+      grocery,
+      electronics,
+      furniture,
+    } = req.body || {};
+
+    const userId = req.user.id;
+console.log(id)
+    // ✅ Validate item ID
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid item ID" });
+    }
+
+    // ✅ Find shop (must belong to current user)
+    const shop = await ShopModel.findOne({ userId });
+    if (!shop) {
+      return res.status(404).json({ success: false, message: "Shop not found" });
+    }
+
+    // ✅ Convert parent/subcategory names → ObjectIds if needed
+    let parentCategoryId = parentCategory;
+    let subCategoryId = subCategory;
+
+    if (parentCategory && !mongoose.Types.ObjectId.isValid(parentCategory)) {
+      const parentDoc = await CategoryModel.findOne({
+        shopId: shop._id,
+        categoryName: parentCategory,
+      });
+      if (parentDoc) parentCategoryId = parentDoc._id;
+    }
+
+    if (subCategory && !mongoose.Types.ObjectId.isValid(subCategory)) {
+      const subDoc = await CategoryModel.findOne({
+        shopId: shop._id,
+        categoryName: subCategory,
+      });
+      if (subDoc) subCategoryId = subDoc._id;
+    }
+
+    // ✅ Common payload
+    const basePayload = {
+      itemName,
+      description,
+      productType,
+      shopUsername,
+      parentCategory: parentCategoryId || null,
+      subCategory: subCategoryId || null,
+      showItem,
+      image,
+      ImageType,
+      ImageAddress,
+      IconLink,
+      price,
+      offerPrice,
+      discount:
+        price && offerPrice && productType !== "Clothing"
+          ? Math.round(((price - offerPrice) / price) * 100)
+          : 0,
+    };
+
+    let updatedItem;
+
+    // ✅ Update based on product type
+    switch (productType) {
+      case "Clothing": {
+        if (!clothing?.sizes || clothing.sizes.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "At least one clothing size must be provided!",
+          });
+        }
+
+        const selectedSizes = clothing.sizes.filter(
+          (s) => s.selected || (s.price && s.price > 0)
+        );
+
+        if (selectedSizes.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "At least one valid clothing size must be selected!",
+          });
+        }
+
+        updatedItem = await Clothing.findOneAndUpdate(
+          { _id: id },
+          { ...basePayload, sizes: clothing.sizes },
+          { new: true }
+        );
+        break;
+      }
+
+      case "Grocery": {
+        updatedItem = await Grocery.findOneAndUpdate(
+          { _id: id },
+          { ...basePayload, ...grocery, outOfStock: grocery?.qty <= 0 },
+          { new: true }
+        );
+        break;
+      }
+
+      case "Electronics": {
+        updatedItem = await Electronics.findOneAndUpdate(
+          { _id: id },
+          { ...basePayload, ...electronics, outOfStock: electronics?.qty <= 0 },
+          { new: true }
+        );
+        break;
+      }
+
+      case "Furniture": {
+        updatedItem = await Furniture.findOneAndUpdate(
+          { _id: id },
+          { ...basePayload, ...furniture, outOfStock: furniture?.qty <= 0 },
+          { new: true }
+        );
+        break;
+      }
+
+      default: {
+        updatedItem = await ItemModel.findOneAndUpdate(
+          { _id: id },
+          { ...basePayload, outOfStock: price && price > 0 ? false : true },
+          { new: true }
+        );
+        break;
+      }
+    }
+
+    if (!updatedItem) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found or update failed",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Item updated successfully",
+      item: updatedItem,
+    });
+  } catch (err) {
+    console.error("UpdateItemById Error:", err);
+    res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
+
+
+

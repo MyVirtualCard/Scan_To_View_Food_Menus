@@ -1,6 +1,6 @@
 import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
-import ItemModel from "../models/Item.model.js";
+import { ItemModel } from "../models/Item.model.js";
 import SubscriptionModel from "../models/Subscription.model.js";
 import cloudinary from "../config/cloudinary.js";
 import { PLAN_CATEGORY_LIMITS } from "../config/planLimits.js";

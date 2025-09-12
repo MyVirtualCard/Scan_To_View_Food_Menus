@@ -380,6 +380,7 @@
 // export default ItemModel;
 
 //.............................................................
+
 import mongoose from "mongoose";
 import slugify from "slugify";
 
@@ -492,13 +493,11 @@ const FurnitureSchema = new mongoose.Schema({
 });
 
 // ================= Base Model =================
-const ItemModel = mongoose.model("Item", ItemBaseSchema);
+export const ItemModel = mongoose.model("Item", ItemBaseSchema);
 
 // ================= Discriminators =================
-const Clothing = ItemModel.discriminator("Clothing", ClothingSchema);
-const Grocery = ItemModel.discriminator("Grocery", GrocerySchema);
-const Electronics = ItemModel.discriminator("Electronics", ElectronicsSchema);
-const Furniture = ItemModel.discriminator("Furniture", FurnitureSchema);
+export const Clothing = ItemModel.discriminator("Clothing", ClothingSchema);
+export const Grocery = ItemModel.discriminator("Grocery", GrocerySchema);
+export const Electronics = ItemModel.discriminator("Electronics", ElectronicsSchema);
+export const Furniture = ItemModel.discriminator("Furniture", FurnitureSchema);
 
-// ✅ Export everything
-export  default { ItemModel, Clothing, Grocery, Electronics, Furniture };
