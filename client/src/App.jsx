@@ -210,7 +210,7 @@
 //       />
 
 //       <Routes>
-    
+
 //         {/* ✅ Main domain → React app runs only under /app */}
 //         {isMainDomain ? (
 //           <>
@@ -438,7 +438,6 @@
 
 // export default App;
 
-
 //updated app.js with optimize component
 
 // import React, { useEffect, useState, useContext, Suspense } from "react";
@@ -660,7 +659,6 @@
 // };
 
 // export default App;
-
 
 //lazy load
 
@@ -885,7 +883,13 @@
 //........................................
 
 import React, { useEffect, useState, useContext, Suspense } from "react";
-import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
@@ -920,31 +924,77 @@ import PrintPage from "./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx
 import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx";
 
 // ✅ Lazy imports (rare or heavy pages)
-const Template = React.lazy(() => import("./Components/Dashboard/Pages/Template.jsx"));
-const CustomDomainMappingSettings = React.lazy(() => import("./Components/Dashboard/Pages/DomainManagement.jsx"));
+const Template = React.lazy(() =>
+  import("./Components/Dashboard/Pages/Template.jsx")
+);
+const CustomDomainMappingSettings = React.lazy(() =>
+  import("./Components/Dashboard/Pages/DomainManagement.jsx")
+);
 
-const Template1 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template1.jsx"));
-const Template2 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template2.jsx"));
-const Template3 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template3.jsx"));
-const Template4 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template4.jsx"));
-const Template7 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template7.jsx"));
-const Template8 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template8.jsx"));
-const Template9 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template9.jsx"));
-const Template10 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template10.jsx"));
-const Template11 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template11.jsx"));
-const Template12 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template12.jsx"));
-const Template13 = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template13.jsx"));
-const Inquiry_Template = React.lazy(() => import("./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx"));
+const Template1 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template1.jsx")
+);
+const Template2 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template2.jsx")
+);
+const Template3 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template3.jsx")
+);
+const Template4 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template4.jsx")
+);
+const Template7 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template7.jsx")
+);
+const Template8 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template8.jsx")
+);
+const Template9 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template9.jsx")
+);
+const Template10 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template10.jsx")
+);
+const Template11 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template11.jsx")
+);
+const Template12 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Template12.jsx")
+);
+const Template13 = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx")
+);
+const Inquiry_Template = React.lazy(() =>
+  import("./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx")
+);
 
-const SuperAdmin_Dashboard = React.lazy(() => import("./Components/SuperAdmin/SuperAdmin_Dashboard.jsx"));
-const SDashboard = React.lazy(() => import("./Components/SuperAdmin/Pages/SDashboard.jsx"));
-const UsersPage = React.lazy(() => import("./Components/SuperAdmin/Pages/UsersPage.jsx"));
-const ManageUser = React.lazy(() => import("./Components/SuperAdmin/Pages/ManageUser.jsx"));
-const UserCheckoutPage = React.lazy(() => import("./Components/SuperAdmin/ManageUser_Pages/UserCheckOutPage.jsx"));
-const LiveChat = React.lazy(() => import("./Components/SuperAdmin/Pages/LiveChat.jsx"));
-const Subscriptions = React.lazy(() => import("./Components/SuperAdmin/Pages/Subscriptions.jsx"));
-const Coupons = React.lazy(() => import("./Components/SuperAdmin/Pages/Coupons.jsx"));
-const AffiliatesAdmin = React.lazy(() => import("./Components/SuperAdmin/Pages/AffiliatesAdmin.jsx"));
+const SuperAdmin_Dashboard = React.lazy(() =>
+  import("./Components/SuperAdmin/SuperAdmin_Dashboard.jsx")
+);
+const SDashboard = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/SDashboard.jsx")
+);
+const UsersPage = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/UsersPage.jsx")
+);
+const ManageUser = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/ManageUser.jsx")
+);
+const UserCheckoutPage = React.lazy(() =>
+  import("./Components/SuperAdmin/ManageUser_Pages/UserCheckOutPage.jsx")
+);
+const LiveChat = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/LiveChat.jsx")
+);
+const Subscriptions = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/Subscriptions.jsx")
+);
+const Coupons = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/Coupons.jsx")
+);
+const AffiliatesAdmin = React.lazy(() =>
+  import("./Components/SuperAdmin/Pages/AffiliatesAdmin.jsx")
+);
 
 // ------------------- MAIN APP -------------------
 const App = () => {
@@ -969,7 +1019,9 @@ const App = () => {
     const fetchMenuTemplate = async () => {
       try {
         const hostname = window.location.hostname.toLowerCase();
-        const pathSegments = window.location.pathname.split("/").filter(Boolean);
+        const pathSegments = window.location.pathname
+          .split("/")
+          .filter(Boolean);
 
         const apiUrl =
           pathSegments.length > 0
@@ -1057,21 +1109,68 @@ const App = () => {
             <Route index element={<Navigate to="dashboard" />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="My-Shop" element={<Shop_Content />} />
-            <Route path="My-Category" element={<PlanGuard plan={plan}><Category /></PlanGuard>} />
-            <Route path="My-Items" element={<PlanGuard plan={plan}><Items /></PlanGuard>} />
+            <Route
+              path="My-Category"
+              element={
+                <PlanGuard plan={plan}>
+                  <Category />
+                </PlanGuard>
+              }
+            />
+            <Route
+              path="My-Items"
+              element={
+                <PlanGuard plan={plan}>
+                  <Items />
+                </PlanGuard>
+              }
+            />
             <Route path="checkout" element={<CheckoutPage />} />
-            <Route path="Menu-Template" element={<PlanGuard plan={plan}><Template /></PlanGuard>} />
-            <Route path="My-Orders" element={<PlanGuard plan={plan}><Orders /></PlanGuard>} />
-            <Route path="My-Enquiry" element={<PlanGuard plan={plan}><Enquiry /></PlanGuard>} />
-            <Route path="Domain" element={<PlanGuard plan={plan}><CustomDomainMappingSettings /></PlanGuard>} />
+            <Route
+              path="Menu-Template"
+              element={
+                <PlanGuard plan={plan}>
+                  <Template />
+                </PlanGuard>
+              }
+            />
+            <Route
+              path="My-Orders"
+              element={
+                <PlanGuard plan={plan}>
+                  <Orders />
+                </PlanGuard>
+              }
+            />
+            <Route
+              path="My-Enquiry"
+              element={
+                <PlanGuard plan={plan}>
+                  <Enquiry />
+                </PlanGuard>
+              }
+            />
+            <Route
+              path="Domain"
+              element={
+                <PlanGuard plan={plan}>
+                  <CustomDomainMappingSettings />
+                </PlanGuard>
+              }
+            />
           </Route>
 
           {/* Shop */}
           <Route path="bill" element={<PrintPage Shop={Shop} />} />
           <Route path="/:shopUsername" element={<ShopWrapper />} />
           {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
-          <Route path="/:shopUsername/:id/:productName" element={<SingleProduct />} />
-
+          <Route
+            path="/:shopUsername/:id/:productName"
+            element={<SingleProduct />}
+          />
+          {/* <Route path="/:shopUsername/category/:categorySlug" element={<CategoryPage />} />
+        <Route path="/:shopUsername/category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
+        <Route path="/:shopUsername/product/:productSlug" element={<ProductPage />} /> */}
           {/* Super Admin */}
           <Route
             path="/super-admin"
@@ -1089,7 +1188,10 @@ const App = () => {
             <Route path="affiliates" element={<AffiliatesAdmin />} />
             <Route path="live-chat" element={<LiveChat />} />
             <Route path="manage/:username" element={<ManageUser />} />
-            <Route path="manage/checkout/:username" element={<UserCheckoutPage />} />
+            <Route
+              path="manage/checkout/:username"
+              element={<UserCheckoutPage />}
+            />
           </Route>
         </Routes>
       </Suspense>

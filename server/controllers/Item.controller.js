@@ -977,9 +977,6 @@ export const getItemsByProductType = async (req, res) => {
 export const DeleteItemById = async (req, res) => {
   try {
     const { id } = req.params;
-
- 
-
     // Find and delete by ID
     const item = await ItemModel.findByIdAndDelete({_id:id});
 

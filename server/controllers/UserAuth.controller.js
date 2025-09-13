@@ -99,7 +99,6 @@ export const RegisterUser = async (req, res) => {
           subject: "🎉 Welcome to OnlineShop4u 🚀",
           html: `
       <div style="font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; max-width: 650px; margin: auto; background: #f9f9f9; border-radius: 10px; border: 1px solid #eee;">
-        
         <!-- Logo -->
         <div style="text-align: center; padding: 20px 0;">
           <img src="https://onlineshop4u.in/shop4ufav.png" alt="OnlineShop4u" style="width: 150px; margin-bottom: 10px;" />

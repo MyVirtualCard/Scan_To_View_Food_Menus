@@ -1,0 +1,62 @@
+$Navback_color:#ffffffcc;
+
+.navbar_container{
+    width: 100%;
+    height: 100%;
+    background-color: $Navback_color;
+
+    nav{
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+           .left {
+      width: 30%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.4rem;
+      padding: 0px 0.5rem;
+
+      img {
+        width: 150px;
+        height: auto;
+        object-fit: cover;
+        object-position: top;
+     
+
+        @media screen and (max-width: 776px) {
+          width: 50px;
+          height: 50px;
+        }
+      }
+
+      .title {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        height: 100%;
+
+        h4 {
+          font-size: 1.2rem;
+          font-weight: 600;
+
+          @media screen and (max-width: 776px) {
+            font-size: 1rem;
+          }
+        }
+        small {
+          color: yellow;
+          font-weight: 550;
+          letter-spacing: 1px;
+        }
+      }
+      @media screen and (max-width: 776px) {
+        padding: 0px 0.5rem;
+        width: max-content;
+      }
+    }
+    }
+}

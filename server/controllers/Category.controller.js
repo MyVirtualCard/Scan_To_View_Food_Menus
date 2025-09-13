@@ -946,58 +946,131 @@ export const UpdateSpecificCategoryById = async (req, res) => {
   }
 };
 
+// export const deleteSpecificCategoryData = async (req, res) => {
+//   try {
+//     const { categoryName, id } = req.params; // ✅ FIXED
+
+//     // Check if items exist in the category
+//     const ExistCategory = await ItemModel.findOne({ categoryName });
+//     if (ExistCategory) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Please delete all Items before deleting this Category!",
+//       });
+//     }
+
+//     // Delete the category
+//     const Category = await CategoryModel.findById(id); // ✅ FIXED
+
+//     if(Category){
+//         if (Category.ImageType == "Upload_Image") {
+//       if (
+    
+//         Category?.image?.public_id
+ 
+//       ) {
+//         await cloudinary.uploader.destroy(Category.image.public_id);
+//       }
+//     }
+
+//     if (Category.BannerImageType == "Upload_Image") {
+//       if (
+ 
+//         Category?.banner?.public_id 
+     
+//       ) {
+//         await cloudinary.uploader.destroy(Category.banner.public_id);
+//       }
+//     };
+//  await CategoryModel.findByIdAndDelete(id); // ✅ FIXED
+//     }else{
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category not yet created!" });
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Category Removed Successfully!",
+//     });
+//   } catch (error) {
+//     console.error("Error fetching Category:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch Category.",
+//     });
+//   }
+// };
 export const deleteSpecificCategoryData = async (req, res) => {
   try {
-    const { categoryName, id } = req.params; // ✅ FIXED
+    const { id } = req.params;
 
-    // Check if items exist in the category
-    const ExistCategory = await ItemModel.findOne({ categoryName });
-    if (ExistCategory) {
-      return res.status(404).json({
+    // ✅ Find the category
+    const Category = await CategoryModel.findById(id);
+    if (!Category) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
+    }
+
+    // ✅ Check if products exist under this category
+    const ExistItems = await ItemModel.findOne({
+      $or: [{ parentCategory: id }, { subCategory: id }],
+    });
+
+    if (ExistItems) {
+      return res.status(400).json({
         success: false,
-        message: "Please delete all Items before deleting this Category!",
+        message:
+          "Please delete all products under this Category or Subcategory before deleting it!",
       });
     }
 
-    // Delete the category
-    const Category = await CategoryModel.findById(id); // ✅ FIXED
+    // ✅ Optionally: check if this is a parent with subcategories
+    const SubCategories = await CategoryModel.find({ parentCategory: id });
+    if (SubCategories.length > 0) {
+      const subCategoryIds = SubCategories.map((s) => s._id);
 
-    if(Category){
-        if (Category.ImageType == "Upload_Image") {
-      if (
-    
-        Category?.image?.public_id
- 
-      ) {
-        await cloudinary.uploader.destroy(Category.image.public_id);
+      const ExistSubItems = await ItemModel.findOne({
+        subCategory: { $in: subCategoryIds },
+      });
+
+      if (ExistSubItems) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Please delete all products under Subcategories before deleting this Category!",
+        });
       }
+
+      // Optionally auto-delete subcategories too
+      await CategoryModel.deleteMany({ parentCategory: id });
     }
 
-    if (Category.BannerImageType == "Upload_Image") {
-      if (
- 
-        Category?.banner?.public_id 
-     
-      ) {
-        await cloudinary.uploader.destroy(Category.banner.public_id);
-      }
-    };
- await CategoryModel.findByIdAndDelete(id); // ✅ FIXED
-    }else{
-      return res
-        .status(404)
-        .json({ success: false, message: "Category not yet created!" });
+    // ✅ Delete Category Images if uploaded
+    if (Category.ImageType === "Upload_Image" && Category?.image?.public_id) {
+      await cloudinary.uploader.destroy(Category.image.public_id);
     }
+
+    if (
+      Category.BannerImageType === "Upload_Image" &&
+      Category?.banner?.public_id
+    ) {
+      await cloudinary.uploader.destroy(Category.banner.public_id);
+    }
+
+    // ✅ Finally delete category
+    await CategoryModel.findByIdAndDelete(id);
 
     return res.status(200).json({
       success: true,
-      message: "Category Removed Successfully!",
+      message: "Category deleted successfully!",
     });
   } catch (error) {
-    console.error("Error fetching Category:", error);
+    console.error("Error deleting Category:", error);
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch Category.",
+      message: "Failed to delete Category.",
     });
   }
 };

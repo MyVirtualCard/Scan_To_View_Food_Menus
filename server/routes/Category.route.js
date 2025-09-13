@@ -20,6 +20,6 @@ router.get("/singleCategory/:shopUsername/:id",ValidateToken, GetSpecificCategor
 router.put("/update-singleCategory/:id",ValidateToken, UpdateSpecificCategoryById);
 router.get("/:shopUsername",ValidateToken, GetCategoriesByShop);
 router.get("/allcategories/:shopUsername",ValidateToken, GetAllTypeCategories);
-router.delete("/:categoryName/:id",ValidateToken, deleteSpecificCategoryData);
+router.delete("/:id",ValidateToken, deleteSpecificCategoryData);
 
 export default router;

@@ -1258,7 +1258,7 @@ const UpdateShopForm = ({
                   </div>
 
                   {/* Preview Box */}
-                  <div className="flex-1 flex items-start justify-start">
+                  <div className="flex-1 flex items-start justify-start border border-gray-300 pl-4 rounded-sm">
                     <div className="flex-1 h-full rounded-lg flex items-center justify-start relative overflow-hidden">
                       {/* Show progress */}
                       {uploading && (
@@ -1274,15 +1274,15 @@ const UpdateShopForm = ({
 
                       {/* Show logo preview */}
                       {formik.values.logo?.url ? (
-                        <div className="w-32 h-32 relative">
+                        <div className="w-25 h-25 relative border border-gray-300">
                           <img
                             src={formik.values.logo.url}
                             alt="logo"
-                            className="w-full h-full object-cover rounded-full shadow-2xl"
+                            className="w-full h-full object-cover "
                           />
                           <button
                             type="button"
-                            className="absolute top-2 -right-2 bg-red-500 text-white rounded-sm px-1 text-xs"
+                            className="absolute -top-1 -right-2 bg-red-500 text-white rounded-sm px-1 text-xs"
                             onClick={() =>
                               formik.setFieldValue("logo", {
                                 url: "",

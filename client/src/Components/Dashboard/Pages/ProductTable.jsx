@@ -13,6 +13,7 @@ const ProductTable = ({
   
   return (
     <div className="bg-white shadow rounded-lg py-4">
+      
       {/* Table */}
       <div className="overflow-x-auto w-full rounded-lg">
         <table className="min-w-full divide-y divide-gray-200">

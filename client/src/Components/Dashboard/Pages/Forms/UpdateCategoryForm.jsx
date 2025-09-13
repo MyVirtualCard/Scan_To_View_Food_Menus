@@ -256,8 +256,8 @@ const UpdateCategoryForm = ({
         is: "Paste_Image_Address",
         then: (schema) =>
           schema
-            .required("Image address is required!")
-            .url("Must be a valid URL"),
+            .required("Image address is required!"),
+            
         otherwise: (schema) => schema.notRequired(),
       }),
 

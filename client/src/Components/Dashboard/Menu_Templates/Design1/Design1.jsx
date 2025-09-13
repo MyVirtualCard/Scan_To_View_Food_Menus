@@ -1,0 +1,103 @@
+import React, { useContext, useState, useEffect } from "react";
+import "./Design1.scss";
+import { AppContext } from "../../../../../Context/Global_Context";
+import axios from "axios";
+import TemplateLoader from "../Loader/TemplateLoader";
+import { motion, AnimatePresence } from "framer-motion";
+import Navbar from "./Navbar/Navbar";
+
+const Design1 = () => {
+  let { backendUrl } = useContext(AppContext);
+  const [loading, setLoading] = useState(true);
+  //Store Data States
+  let [Categories, setCategories] = useState([]);
+  let [Items, setItems] = useState([]);
+  let [Shop, setShop] = useState(null);
+
+    const [hideTitle, setHideTitle] = useState(false);
+
+  //Fetch Store Data
+  useEffect(() => {
+    if (Shop && Items.length > 0 && Categories.length > 0) return;
+
+    const fetchShopData = async () => {
+      setLoading(true);
+      try {
+        const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+        const pathnameSegments = window.location.pathname
+          .split("/")
+          .filter(Boolean);
+
+        let apiUrl = "";
+
+        if (hostname === "localhost") {
+          if (pathnameSegments.length > 0) {
+            apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
+          } else {
+            console.error("❌ Localhost requires shop path");
+            return;
+          }
+        } else if (hostname === "onlineshop4u.in") {
+          if (pathnameSegments.length > 0) {
+            apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
+          } else {
+            console.error("❌ Shop path not provided on main domain");
+            return;
+          }
+        } else if (hostname.endsWith(".onlineshop4u.in")) {
+          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+        } else {
+          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+        }
+
+        const res = await axios.get(apiUrl);
+        console.log(res.data);
+
+        setItems(res.data.allItems || []);
+        setShop(res.data.shop || null);
+        setCategories(res.data.categories || []);
+      } catch (err) {
+        console.error("❌ Fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchShopData();
+  }, []);
+
+  return (
+    <div className="design1_container">
+      <AnimatePresence mode="wait">
+        {loading ? (
+          <motion.div
+            key="loader"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <TemplateLoader />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="content"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.6 }}
+          >
+            {/* header */}
+            <div className="navbar">
+                <Navbar Shop={Shop} hideTitle={hideTitle} setHideTitle={setHideTitle} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default Design1;

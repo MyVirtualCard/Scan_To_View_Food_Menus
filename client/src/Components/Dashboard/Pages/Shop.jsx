@@ -320,7 +320,7 @@ const Shop_Content = () => {
                                         "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                                       }
                                       alt="logo"
-                                      className="w-12 h-12 rounded-lg object-cover border border-gray-300 shadow-sm"
+                                      className="w-12  rounded-lg object-cover border border-gray-300 shadow-sm"
                                     />
                                     <div>
                                       <p className="font-bold text-gray-800 font-medium">
