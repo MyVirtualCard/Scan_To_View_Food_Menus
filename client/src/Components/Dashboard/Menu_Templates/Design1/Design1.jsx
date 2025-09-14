@@ -72,21 +72,27 @@ const Design1 = () => {
 
     const [activeCategory, setActiveCategory] = useState(null);
 
-  // ✅ Filter products when a category is selected
-// const filteredItems = useMemo(() => {
-//   if (activeCategory === null) return Items;
-//     console.log(Categories[activeCategory]._id)
-//   return Items.filter(
-//     (item) =>
-//       item.parentCategory === Categories[activeCategory]._id ||
-//       item.subCategory === Categories[activeCategory]._id
-//   );
 
-// }, [activeCategory, Items, Categories]);
   // Filter items by activeCategory
-  const filteredItems = activeCategory
-    ? Items.filter((item) => item.categoryId === activeCategory)
-    : Items;
+// Get the IDs of the selected category and its subcategories
+const getCategoryAndSubIds = (categoryId) => {
+  const category = Categories.find((cat) => cat._id === categoryId);
+  if (!category) return [];
+  // Include parent + subcategory IDs
+  const subIds = category.subCategories?.map((sub) => sub._id) || [];
+  return [categoryId, ...subIds];
+};
+
+const filteredItems = activeCategory
+  ? Items.filter((item) => {
+      const allIds = getCategoryAndSubIds(activeCategory);
+      return allIds.includes(item.categoryId); // if product only has categoryId
+      // OR if your products have parentCategory/subCategory:
+      // return allIds.includes(item.parentCategory) || allIds.includes(item.subCategory);
+    })
+  : Items;
+  
+
 
   return (
     <div className="design1_container">

@@ -116,21 +116,39 @@ const AllProducts = ({ Categories, Items, onAddToCart, activeCategory, setActive
   const [displayItems, setDisplayItems] = useState([]);
 
   // ✅ Find category name from ID
-  const getCategoryName = (id) => {
-    const category = Categories.find((cat) => cat._id === id);
-    return category ? category.categoryName : "Unknown";
-  };
+const getCategoryName = (id, item) => {
+  const category = Categories.find((cat) => cat._id === id);
+  if (category) return category.categoryName;
+  
+  // fallback to names already in item
+  if (item?.subCategoryName) return item.subCategoryName;
+  if (item?.parentCategoryName) return item.parentCategoryName;
 
-  useEffect(() => {
-    if (activeCategory) {
-      // Filter products by selected category
-      const filtered = Items.filter((item) => item.parentCategory === activeCategory);
-      setDisplayItems(filtered);
-    } else {
-      // Shuffle on initial load or when filter cleared
-      setDisplayItems([...Items].sort(() => Math.random() - 0.5));
-    }
-  }, [Items, activeCategory]);
+  return "Unknown";
+};
+
+
+const getCategoryAndSubIds = (categoryId) => {
+  const category = Categories.find((cat) => cat._id === categoryId);
+  if (!category) return [];
+  const subIds = category.subCategories?.map((sub) => sub._id) || [];
+  return [categoryId, ...subIds];
+};
+
+useEffect(() => {
+  if (activeCategory) {
+    const filtered = Items.filter(
+      (item) =>
+        item.parentCategory === activeCategory ||
+        item.subCategory === activeCategory
+    );
+    setDisplayItems(filtered);
+  } else {
+    setDisplayItems([...Items].sort(() => Math.random() - 0.5));
+  }
+}, [Items, activeCategory]);
+
+
 
   const handleClearFilter = () => {
     setActiveCategory(null); // ✅ Reset category in parent
@@ -140,11 +158,16 @@ const AllProducts = ({ Categories, Items, onAddToCart, activeCategory, setActive
     <div className="all_product_container my-6 md:my-4 px-2 md:px-6">
       {/* Header */}
       <div className="header mb-4 flex items-center justify-between">
-        <h3 className="md:text-3xl font-semibold text-lg text-gray-800">
-          {activeCategory
-            ? `Products in ${getCategoryName(activeCategory)}`
-            : "All Products"}
-        </h3>
+    <h3 className="md:text-3xl font-semibold text-lg text-gray-800">
+  {activeCategory
+    ? `Products in ${
+        displayItems[0]
+          ? getCategoryName(activeCategory, displayItems[0])
+          : "Unknown"
+      }`
+    : "All Products"}
+</h3>
+
         {activeCategory && (
           <button
             onClick={handleClearFilter}
