@@ -1,10 +1,12 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect,useMemo } from "react";
 import "./Design1.scss";
 import { AppContext } from "../../../../../Context/Global_Context";
 import axios from "axios";
 import TemplateLoader from "../Loader/TemplateLoader";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "./Navbar/Navbar";
+import BannerSection from "./Banner/Banner";
+import AllProducts from "./AllProducts/AllProducts";
 
 const Design1 = () => {
   let { backendUrl } = useContext(AppContext);
@@ -14,7 +16,7 @@ const Design1 = () => {
   let [Items, setItems] = useState([]);
   let [Shop, setShop] = useState(null);
 
-    const [hideTitle, setHideTitle] = useState(false);
+  const [hideTitle, setHideTitle] = useState(false);
 
   //Fetch Store Data
   useEffect(() => {
@@ -53,7 +55,7 @@ const Design1 = () => {
         }
 
         const res = await axios.get(apiUrl);
-        console.log(res.data);
+        console.log(res.data.categories);
 
         setItems(res.data.allItems || []);
         setShop(res.data.shop || null);
@@ -67,6 +69,24 @@ const Design1 = () => {
 
     fetchShopData();
   }, []);
+
+    const [activeCategory, setActiveCategory] = useState(null);
+
+  // ✅ Filter products when a category is selected
+// const filteredItems = useMemo(() => {
+//   if (activeCategory === null) return Items;
+//     console.log(Categories[activeCategory]._id)
+//   return Items.filter(
+//     (item) =>
+//       item.parentCategory === Categories[activeCategory]._id ||
+//       item.subCategory === Categories[activeCategory]._id
+//   );
+
+// }, [activeCategory, Items, Categories]);
+  // Filter items by activeCategory
+  const filteredItems = activeCategory
+    ? Items.filter((item) => item.categoryId === activeCategory)
+    : Items;
 
   return (
     <div className="design1_container">
@@ -90,8 +110,21 @@ const Design1 = () => {
             transition={{ duration: 0.6 }}
           >
             {/* header */}
-            <div className="navbar">
-                <Navbar Shop={Shop} hideTitle={hideTitle} setHideTitle={setHideTitle} />
+            <div className="navbar h-[10vh]">
+              <Navbar
+                Shop={Shop}
+                hideTitle={hideTitle}
+                setHideTitle={setHideTitle}
+              />
+            </div>
+
+            {/* Banner session */}
+            <div className="banner_session pt-[10vh] md:pt-[10vh]">
+              <BannerSection Shop={Shop} Categories={Categories} Items={Items} activeCategory={activeCategory} setActiveCategory={setActiveCategory}/>
+            </div>
+            {/* All Produts */}
+            <div className="all_product_session p-1">
+              <AllProducts Items={Items}  activeCategory={activeCategory} setActiveCategory={setActiveCategory} filteredItems={filteredItems} Categories={Categories}/>
             </div>
           </motion.div>
         )}

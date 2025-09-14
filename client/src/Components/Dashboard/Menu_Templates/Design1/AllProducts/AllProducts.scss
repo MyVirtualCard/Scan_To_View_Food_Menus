@@ -1,0 +1,8 @@
+.product_card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;        /* makes all cards equal height */
+}
+.product_card .p-3 {
+  margin-top: auto;    /* push footer (price & button) to bottom */
+}

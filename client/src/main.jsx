@@ -6,6 +6,8 @@ import { BrowserRouter } from "react-router-dom";
 import { AppContextProvider } from "../Context/Global_Context.jsx";
 // ✅ correct for react-quill-new
 import 'react-quill-new/dist/quill.snow.css';
+import "slick-carousel/slick/slick.css"; 
+import "slick-carousel/slick/slick-theme.css";
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AppContextProvider>
