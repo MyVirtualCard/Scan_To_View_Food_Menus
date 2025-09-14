@@ -2,90 +2,148 @@ import React, { useState } from "react";
 import { Search, X, ShoppingCart, Heart, Link2, User } from "lucide-react";
 import "./Navbar.scss";
 import { TbCategory } from "react-icons/tb";
-const Navbar = ({ Shop, hideTitle, setHideTitle }) => {
+import { useNavigate } from "react-router-dom";
+const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories }) => {
+  let navigate = useNavigate();
   const [category, setCategory] = useState("All Category");
   const [showSearch, setShowSearch] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchHistory, setSearchHistory] = useState(
+    JSON.parse(localStorage.getItem("searchHistory") || "[]")
+  );
 
-  const categories = [
-    `All Category`,
-    "Electronics",
-    "Fashion",
-    "Grocery",
-    "Books",
-  ];
+  // Real-time filter (call this in useEffect or pass to parent to filter products)
+  const filteredProducts = Items?.filter((item) => {
+    // ✅ Match category (skip if "All")
+    const inCategory =
+      category === "All" ||
+      item.parentCategoryName === category ||
+      item.subCategoryName === category;
+
+    // ✅ Match search term
+    const inSearch = item.itemName
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    return inCategory && inSearch;
+  });
+
+  // ✅ Save search term history
+  const handleSearch = () => {
+    if (!searchTerm.trim()) return;
+    const updatedHistory = [
+      searchTerm,
+      ...searchHistory.filter((t) => t !== searchTerm),
+    ].slice(0, 10); // keep last 10
+    setSearchHistory(updatedHistory);
+    localStorage.setItem("searchHistory", JSON.stringify(updatedHistory));
+  };
 
   return (
-    <div className="navbar_container shadow-sm bg-white">
-    {/* ---------- Top Bar ---------- */}
-<nav className="w-full border-b border-gray-300 shadow-sm">
-  <div className="container mx-auto flex items-center justify-between px-2 sm:px-3">
-    {/* Left: Logo & Title */}
-    <div className="flex items-center space-x-2">
-      <img
-        src={Shop?.logo?.url ? Shop?.logo?.url : ""}
-        alt="Logo"
-        className="w-12 h-12 sm:w-20 sm:h-20 object-contain"
-      />
-      <div className="leading-tight">
-        <h1 className="font-semibold text-sm sm:text-lg">National Market</h1>
-        <p className="text-xs sm:text-sm text-gray-500">
-          Grocery & Essentials
-        </p>
-      </div>
-    </div>
+    <div className="navbar_container shadow-sm bg-white max-w-[1300px] mx-auto">
+      {/* ---------- Top Bar ---------- */}
+      <nav className="w-full border-b border-gray-300">
+        <div className="container mx-auto flex items-center justify-between px-1 sm:px-3 ">
+          {/* Left: Logo & Title */}
+          <div className="flex items-center space-x-2">
+            <img
+              src={Shop?.logo?.url ? Shop?.logo?.url : null}
+              alt="Logo"
+              className="w-20 h-20 sm:w-18 sm:h-18 object-contain my-auto"
+              onClick={() => {
+                navigate(`/${Shop.shopUsername}`);
+              }}
+            />
+            <div className="leading-tight">
+              <h1 className="font-semibold text-sm sm:text-lg">
+                National Market
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-500">
+                Grocery & Essentials
+              </p>
+            </div>
+          </div>
 
-    {/* Middle: Search Bar (Desktop only) */}
-    <div className="hidden md:flex flex-1 mx-6">
-      <div className="flex w-full max-w-2xl border border-gray-300 rounded-md overflow-hidden shadow-sm">
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="px-3 py-3 border-r border-gray-300 bg-gray-50 text-sm outline-none text-gray-700"
-        >
-          {categories.map((cat, index) => (
-            <option key={index} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
-        <input
-          onFocus={() => setHideTitle(true)}
-          onBlur={() => setHideTitle(false)}
-          type="text"
-          placeholder="I am searching for..."
-          className="flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-400"
-        />
-        <button className="bg-blue-600 px-4 text-white flex items-center justify-center">
-          <Search className="h-5 w-5" />
-        </button>
-      </div>
-    </div>
+          {/* Middle: Search Bar (Desktop only) */}
+          <div className="hidden md:flex flex-1 mx-6">
+            <div className="flex w-full max-w-2xl border border-gray-300 rounded-md overflow-hidden shadow-sm relative bg-white">
+              <select
+                value={category}
+                onChange={(e) => {
+                  navigate(`/${Shop.shopUsername}/category/${e.target.value}`)
+                   
+                }}
+                className="px-3 py-3 border-r border-gray-300 bg-gray-50 text-sm outline-none text-gray-700"
+              >
+                <option value="all">All Categories</option>
+                {Categories?.map((cat, index) => (
+                  <option key={index} value={cat.slug}>
+                    {cat.categoryName}
+                  </option>
+                ))}
+              </select>
 
-    {/* Right: Icons */}
-    <div className="flex items-center space-x-3 sm:space-x-6 text-xl">
-      <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
-        <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
-      </div>
+              {/* Input box */}
+              <input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                onFocus={() => setHideTitle(true)}
+                onBlur={() => setHideTitle(false)}
+                type="text"
+                placeholder="I am searching for..."
+                className="flex-1 px-4 py-2 outline-none text-sm placeholder:text-gray-400"
+              />
 
-      <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
-        <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
-        <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600">
-          0
-        </span>
-      </div>
+              {/* Search button */}
+              <button
+                onClick={handleSearch}
+                className="bg-blue-600 px-4 text-white flex items-center justify-center"
+              >
+                <Search className="h-5 w-5" />
+              </button>
 
-      <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm">
-        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
-        <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600">
-          0
-        </span>
-      </div>
+              {/* 🔹 Search suggestions/history */}
+              {searchTerm.length === 0 && searchHistory.length > 0 && (
+                <div className="absolute top-full left-0 w-full bg-white border border-gray-300 rounded-b-md shadow-sm z-10">
+                  {searchHistory.map((term, i) => (
+                    <div
+                      key={i}
+                      onClick={() => setSearchTerm(term)}
+                      className="px-4 py-2 text-sm text-gray-700 cursor-pointer hover:bg-gray-100"
+                    >
+                      {term}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
 
-      <User className="w-8 h-8 sm:w-12 sm:h-12 text-blue-500 p-1.5 sm:p-2 bg-blue-300 rounded-full" />
-    </div>
-  </div>
-</nav>
+          {/* Right: Icons */}
+          <div className="flex items-center space-x-3 sm:space-x-6 text-xl">
+            <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
+              <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+            </div>
 
+            <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
+              <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
+              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600">
+                0
+              </span>
+            </div>
+
+            <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm">
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
+              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600">
+                0
+              </span>
+            </div>
+
+            <User className="w-8 h-8 sm:w-12 sm:h-12 text-blue-500 p-1.5 sm:p-2 bg-blue-300 rounded-full" />
+          </div>
+        </div>
+      </nav>
 
       {/* ---------- Mobile Floating Search ---------- */}
       <div className="md:hidden">

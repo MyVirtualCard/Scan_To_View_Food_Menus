@@ -922,6 +922,9 @@ import CheckoutPage from "./Components/Dashboard/Pages/Checkout.jsx";
 
 import PrintPage from "./Components/Dashboard/Menu_Templates/Print/PrintPage.jsx";
 import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Containers/SingleProduct.jsx";
+import CategoryPage from "./Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx";
+import SubCategoryPage from "./Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx";
+import ProductPage from "./Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx";
 
 // ✅ Lazy imports (rare or heavy pages)
 const Template = React.lazy(() =>
@@ -1077,124 +1080,135 @@ const App = () => {
     <>
       <Toaster position="top-center" />
 
-      <Suspense fallback={<div className="p-10 text-center">Loading...</div>}>
-        <Routes>
-          {/* Landing */}
-          {isMainDomain ? (
-            <>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/app/*" element={<LandingPage />} />
-            </>
-          ) : (
-            <Route path="/*" element={<LandingPage />} />
-          )}
+      {/* <Suspense fallback={<div className="p-10 text-center">Loading...</div>}>
+        </Suspense> */}
+      <Routes>
+        {/* Landing */}
+        {isMainDomain ? (
+          <>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/app/*" element={<LandingPage />} />
+          </>
+        ) : (
+          <Route path="/*" element={<LandingPage />} />
+        )}
 
-          {/* Public */}
-          <Route path="/affiliate" element={<AffiliateLandingPage />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/email_note" element={<EmailNote />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+        {/* Public */}
+        <Route path="/affiliate" element={<AffiliateLandingPage />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/email_note" element={<EmailNote />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
-          {/* Client */}
+        {/* Client */}
+        <Route
+          path="/client"
+          element={
+            <ProtectedRoute>
+              <Client_Dashboard />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="My-Shop" element={<Shop_Content />} />
           <Route
-            path="/client"
+            path="My-Category"
             element={
-              <ProtectedRoute>
-                <Client_Dashboard />
-              </ProtectedRoute>
+              <PlanGuard plan={plan}>
+                <Category />
+              </PlanGuard>
             }
-          >
-            <Route index element={<Navigate to="dashboard" />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="My-Shop" element={<Shop_Content />} />
-            <Route
-              path="My-Category"
-              element={
-                <PlanGuard plan={plan}>
-                  <Category />
-                </PlanGuard>
-              }
-            />
-            <Route
-              path="My-Items"
-              element={
-                <PlanGuard plan={plan}>
-                  <Items />
-                </PlanGuard>
-              }
-            />
-            <Route path="checkout" element={<CheckoutPage />} />
-            <Route
-              path="Menu-Template"
-              element={
-                <PlanGuard plan={plan}>
-                  <Template />
-                </PlanGuard>
-              }
-            />
-            <Route
-              path="My-Orders"
-              element={
-                <PlanGuard plan={plan}>
-                  <Orders />
-                </PlanGuard>
-              }
-            />
-            <Route
-              path="My-Enquiry"
-              element={
-                <PlanGuard plan={plan}>
-                  <Enquiry />
-                </PlanGuard>
-              }
-            />
-            <Route
-              path="Domain"
-              element={
-                <PlanGuard plan={plan}>
-                  <CustomDomainMappingSettings />
-                </PlanGuard>
-              }
-            />
-          </Route>
-
-          {/* Shop */}
-          <Route path="bill" element={<PrintPage Shop={Shop} />} />
-          <Route path="/:shopUsername" element={<ShopWrapper />} />
-          {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
-          <Route
-            path="/:shopUsername/:id/:productName"
-            element={<SingleProduct />}
           />
-          {/* <Route path="/:shopUsername/category/:categorySlug" element={<CategoryPage />} />
-        <Route path="/:shopUsername/category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
-        <Route path="/:shopUsername/product/:productSlug" element={<ProductPage />} /> */}
-          {/* Super Admin */}
           <Route
-            path="/super-admin"
+            path="My-Items"
             element={
-              <ProtectedRoute>
-                <SuperAdmin_Dashboard />
-              </ProtectedRoute>
+              <PlanGuard plan={plan}>
+                <Items />
+              </PlanGuard>
             }
-          >
-            <Route index element={<Navigate to="dashboard" />} />
-            <Route path="dashboard" element={<SDashboard />} />
-            <Route path="users" element={<UsersPage />} />
-            <Route path="subscriptions" element={<Subscriptions />} />
-            <Route path="coupons" element={<Coupons />} />
-            <Route path="affiliates" element={<AffiliatesAdmin />} />
-            <Route path="live-chat" element={<LiveChat />} />
-            <Route path="manage/:username" element={<ManageUser />} />
-            <Route
-              path="manage/checkout/:username"
-              element={<UserCheckoutPage />}
-            />
-          </Route>
-        </Routes>
-      </Suspense>
+          />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route
+            path="Menu-Template"
+            element={
+              <PlanGuard plan={plan}>
+                <Template />
+              </PlanGuard>
+            }
+          />
+          <Route
+            path="My-Orders"
+            element={
+              <PlanGuard plan={plan}>
+                <Orders />
+              </PlanGuard>
+            }
+          />
+          <Route
+            path="My-Enquiry"
+            element={
+              <PlanGuard plan={plan}>
+                <Enquiry />
+              </PlanGuard>
+            }
+          />
+          <Route
+            path="Domain"
+            element={
+              <PlanGuard plan={plan}>
+                <CustomDomainMappingSettings />
+              </PlanGuard>
+            }
+          />
+        </Route>
+
+        {/* Shop */}
+        <Route path="bill" element={<PrintPage Shop={Shop} />} />
+
+        <Route path="/:shopUsername" element={<ShopWrapper />} />
+        {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
+        <Route
+          path="/:shopUsername/:id/:productName"
+          element={<SingleProduct />}
+        />
+        <Route
+          path="/:shopUsername/category/:categorySlug"
+          element={<CategoryPage />}
+        />
+        <Route
+          path="/:shopUsername/category/:categorySlug/:subSlug"
+          element={<SubCategoryPage />}
+        />
+        <Route
+          path="/:shopUsername/product/:productSlug"
+          element={<ProductPage />}
+        />
+
+        {/* Super Admin */}
+        <Route
+          path="/super-admin"
+          element={
+            <ProtectedRoute>
+              <SuperAdmin_Dashboard />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" />} />
+          <Route path="dashboard" element={<SDashboard />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="subscriptions" element={<Subscriptions />} />
+          <Route path="coupons" element={<Coupons />} />
+          <Route path="affiliates" element={<AffiliatesAdmin />} />
+          <Route path="live-chat" element={<LiveChat />} />
+          <Route path="manage/:username" element={<ManageUser />} />
+          <Route
+            path="manage/checkout/:username"
+            element={<UserCheckoutPage />}
+          />
+        </Route>
+      </Routes>
     </>
   );
 };

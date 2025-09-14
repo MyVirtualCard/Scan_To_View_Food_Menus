@@ -1,5 +1,5 @@
 import express from 'express';
-import { GetShopData } from '../controllers/GetAllData.controller.js';
+import { GetShopData,GetProductsByCategory,GetProductsBySubCategory,GetSingleProduct } from '../controllers/GetAllData.controller.js';
 import { resolveShopUsername } from '../middleware/shopResolver.middleware.js';
 
 const router = express.Router();
@@ -10,6 +10,13 @@ router.get('/', resolveShopUsername, GetShopData);
 router.get("/customShop/:hostname", GetShopData);
 router.get('/:shopUsername', resolveShopUsername, GetShopData);
 
+// Parent category products
+router.get("/:shopUsername/category/:categorySlug", GetProductsByCategory);
 
+// Subcategory products
+router.get("/:shopUsername/category/:categorySlug/:subSlug", GetProductsBySubCategory);
+
+// Single product
+router.get("/:shopUsername/product/:productSlug", GetSingleProduct);
 
 export default router;

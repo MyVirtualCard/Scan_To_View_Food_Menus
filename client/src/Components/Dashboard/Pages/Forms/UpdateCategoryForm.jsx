@@ -289,7 +289,7 @@ const UpdateCategoryForm = ({
             const parent = categories.find(
               (c) => c._id === values.parentCategory
             );
-            if (parent?.slug) finalSlug = `${parent.slug}/${baseSlug}`;
+            if (parent?.slug) finalSlug = `${baseSlug}`;
             else finalSlug = baseSlug;
           } else {
             finalSlug = baseSlug;
@@ -297,7 +297,6 @@ const UpdateCategoryForm = ({
         } else {
           finalSlug = slugify(finalSlug);
         }
-
         const dataToSend = {
           ...values,
           slug: finalSlug,

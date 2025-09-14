@@ -228,7 +228,8 @@ export const CreateCategory = async (req, res) => {
           return res.status(400).json({ success: false, message: "Invalid parent category ID" });
         }
         parentCategoryId = parent._id;
-        finalSlug = `${parent.slug}/${finalSlug}`;
+        // finalSlug = `${parent.slug}/${finalSlug}`;
+            finalSlug = `${finalSlug}`;
       } else {
         // If it's a name string, find category by name in this shop
         const parent = await CategoryModel.findOne({
@@ -889,7 +890,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     // ✅ Build new slug
     let finalSlug = slug?.trim() || categoryName?.trim() || selectedItem.categoryName;
     finalSlug = slugify(finalSlug, { lower: true, strict: true });
-    if (parentSlug) finalSlug = `${parentSlug}/${finalSlug}`;
+    if (parentSlug) finalSlug = `${finalSlug}`;
 
     // ✅ Check duplicate slug
     const slugExists = await CategoryModel.findOne({ shopId: selectedItem.shopId, slug: finalSlug, _id: { $ne: id } });

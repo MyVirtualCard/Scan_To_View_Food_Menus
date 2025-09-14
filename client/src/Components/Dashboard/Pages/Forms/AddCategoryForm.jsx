@@ -226,7 +226,7 @@ const AddCategoryForm = ({
             const parent = categories.find(
               (c) => c._id === values.parentCategory
             );
-            if (parent?.slug) finalSlug = `${parent.slug}/${baseSlug}`;
+            if (parent?.slug) finalSlug = `${baseSlug}`;
             else finalSlug = baseSlug;
           } else {
             finalSlug = baseSlug;
