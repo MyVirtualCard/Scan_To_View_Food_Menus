@@ -42,7 +42,7 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories,setshowBillMo
   };
 
   return (
-    <div className="navbar_container shadow-sm bg-white max-w-[1300px] mx-auto px-1">
+    <div className="navbar_container shadow-xs bg-white max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
       <nav className="w-full border-b border-gray-100 shadow-lg">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">

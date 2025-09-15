@@ -196,7 +196,7 @@ const UpdateItemForm = ({
       };
 
       setUploadedUrl(uploadedImage.url); // preview
-      Updateformik.setFieldValue("image", uploadedImage); // full object
+
     } catch (err) {
       console.error("Image upload failed", err);
       toast.error("Image upload failed");
@@ -205,95 +205,6 @@ const UpdateItemForm = ({
     }
   };
 
-  const Updateformik = useFormik({
-    initialValues: {
-      itemName: data?.itemName || "",
-      productLabel:data?.productLabel || "",
-      productImageName: data?.productImageName || "",
-      description: data?.description || "",
-      price: data?.price || "",
-      offerPrice: data?.offerPrice || "",
-      qty: data?.qty || "",
-      unit: data?.unit || "",
-      packOf: data?.packOf || "",
-      showItem: data?.showItem || false,
-      outOfStock: data?.outOfStock || false,
-      ImageType: data?.ImageType || "",
-      image: {
-        url: data?.image?.url,
-        public_id: data?.image?.public_id,
-      },
-      ImageAddress: data?.ImageAddress || "",
-      IconLink: data?.IconLink || "",
-    },
-    enableReinitialize: true, // <- This is mandatory for edit mode
-
-    validationSchema: Yup.object({
-      itemName: Yup.string().required("Item Name is required"),
-      description: Yup.string().required("Description is required"),
-      price: Yup.number().required("Price is required").positive(),
-      offerPrice: Yup.number().nullable(),
-      qty: Yup.string().required("Quantity is required!"),
-      sizes: Yup.array()
-        .of(
-          Yup.object().shape({
-            size: Yup.string().required("Size is required"),
-            price: Yup.number().min(0, "Price must be positive"),
-            offerPrice: Yup.number().min(0, "Offer Price must be positive"),
-            stock: Yup.number().min(0, "Stock must be positive"),
-            selected: Yup.boolean(),
-          })
-        )
-        .test(
-          "at-least-one-selected",
-          "At least one clothing size must be selected!",
-          function (sizes) {
-            const { activeSize } = this.parent;
-            return (
-              activeSize !== null || sizes?.some((s) => s.selected === true)
-            );
-          }
-        ),
-    }),
-
-    onSubmit: async (values, { resetForm }) => {
-      const toastId = toast.loading("Updating...");
-      try {
-        const payload = {
-          ...values,
-          // image: uploadedUrl || values.image, // fallback to original if no new image uploaded
-        };
-
-        const res = await axios.put(
-          `${backendUrl}/api/item/update-singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        toast.dismiss(toastId);
-        fetchItems();
-        toast.success(res.data.message || "Item updated successfully!");
-        setSelectedCategory(res.data?.data);
-        resetForm();
-        setReload((prev) => !prev); // refresh list
-        // setSelectedCategory(res.data?.category);
-
-        setTimeout(() => {
-          setItemEditFormToggle(false); // close the edit form
-        }, 1000);
-
-        onSuccess && onSuccess(); // callback (optional)
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error(error?.response?.data?.message || "Error updating item");
-      }
-    },
-  });
   const units = ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"];
   const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -522,6 +433,7 @@ const UpdateItemForm = ({
         ImageType: values.ImageType,
         ImageAddress: values.ImageAddress,
         IconLink: values.IconLink,
+        productLabel:values.productLabel
       };
 
       // Build type-specific data (same logic as create)
