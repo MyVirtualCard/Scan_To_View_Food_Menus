@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Search, X, ShoppingCart, Heart, Link2, User } from "lucide-react";
 import "./Navbar.scss";
 import { TbCategory } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
-const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories }) => {
+import { AppContext } from "../../../../../../Context/Global_Context";
+const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories,setshowBillModal,setShowWishList }) => {
+  let {totalItems}=useContext(AppContext)
   let navigate = useNavigate();
   const [category, setCategory] = useState("All Category");
   const [showSearch, setShowSearch] = useState(false);
@@ -40,12 +42,12 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories }) => {
   };
 
   return (
-    <div className="navbar_container shadow-sm bg-white max-w-[1300px] mx-auto">
+    <div className="navbar_container shadow-sm bg-white max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
       <nav className="w-full border-b border-gray-100 shadow-lg">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
             <img
               src={Shop?.logo?.url ? Shop?.logo?.url : null}
               alt="Logo"
@@ -123,24 +125,22 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories }) => {
           {/* Right: Icons */}
           <div className="flex items-center space-x-3 sm:space-x-6 text-xl">
             <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
-              <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+              <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500 cursor-pointer"/>
             </div>
 
             <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
-              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600">
+              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600 cursor-pointer"  onClick={()=>setShowWishList(true)}>
                 0
               </span>
             </div>
 
             <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm">
-              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500"     onClick={() => setshowBillModal(true)} />
               <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600">
-                0
+                {totalItems || 0}
               </span>
             </div>
-
-            <User className="w-8 h-8 sm:w-12 sm:h-12 text-blue-500 p-1.5 sm:p-2 bg-blue-300 rounded-full" />
           </div>
         </div>
       </nav>

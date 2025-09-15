@@ -25,6 +25,143 @@
     width: 100%;
   }
 
+    //Cart Session
+  .cart_container {
+    width: 70%;
+    max-width: 1024px;
+    height: 100%;
+
+    position: relative;
+    top: 10vh;
+
+    overflow: hidden;
+    z-index: 1;
+
+    .top_nav {
+      width: 70%;
+      height: 10vh;
+      background-color: gray;
+      //   border-radius: 5px;
+      // padding: 0px 1rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      position: fixed;
+      top: 0;
+
+      overflow-x: hidden;
+      z-index: 15;
+      margin: auto;
+
+      .left {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.4rem;
+
+        img {
+          width: 60px;
+          height: 60px;
+          object-fit: cover;
+          object-position: top;
+          border-radius: 50%;
+        }
+
+        .title {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          height: 100%;
+          width: 100%;
+
+          h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            width: 100%;
+
+            @media screen and (max-width: 776px) {
+              font-size: 0.9rem;
+            }
+          }
+          small {
+            color: #fff;
+            font-weight: 550;
+            width: 100%;
+          }
+        }
+        @media screen and (max-width: 776px) {
+          padding: 0px 0.5rem;
+          width: 100%;
+        }
+      }
+      &::-webkit-scrollbar {
+        display: none;
+      }
+      @media screen and (max-width: 776px) {
+        width: 100%;
+      }
+    }
+
+    .cart_component {
+      width: 100%;
+      height: 90vh;
+      background-color: #fff;
+      overflow-y: scroll;
+
+      // border: 1px solid rgb(214, 214, 214);
+      // box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    @media screen and (max-width: 776px) {
+      width: 100%;
+    }
+  }
+  //cart sidebar
+  .cartOpen {
+    position: fixed;
+    top: 0%;
+    right: 0%;
+    width: 400px;
+    height: 100%;
+    background-color: #fff;
+    transform: translateX(0px);
+    box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+
+    transition: transform 0.3s ease-in-out;
+
+    @media screen and (max-width: 776px) {
+      position: fixed;
+      top: 0%;
+      left: 0%;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .cartClose {
+    position: fixed;
+    top: 0%;
+    right: 0%;
+    width: 400px;
+    height: 100%;
+    background-color: #fff;
+    transform: translateX(500px);
+    box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    padding: 1rem;
+    transition: transform 0.3s ease-in-out;
+  }
+
   // WebKit (Chrome, Safari, new Edge)
   &::-webkit-scrollbar {
     width: 10px; // vertical scrollbar width
@@ -62,11 +199,6 @@
   &::-webkit-scrollbar-corner {
     background: transparent;
   }
-
-  // Firefox: use scrollbar-color + scrollbar-width
-  // scrollbar-color: thumb track;
-  // scrollbar-width: auto | thin | none
-  // Note: Firefox won't do rounded corners but color/width will match.
   scrollbar-color: rgba(0, 0, 0, 0.12) rgba(255, 255, 255, 0.8);
   scrollbar-width: thin;
 

@@ -50,7 +50,7 @@ const CategoryPage = () => {
     };
 
     fetchShopData();
-  }, [backendUrl]);
+  }, []);
 
   // ✅ Fetch category-specific items
   useEffect(() => {
@@ -80,7 +80,7 @@ const CategoryPage = () => {
     };
 
     fetchCategoryItems();
-  }, [backendUrl, shopUsername, categorySlug]);
+  }, [shopUsername, categorySlug]);
 
   // ✅ Loading state
   if (loading) {

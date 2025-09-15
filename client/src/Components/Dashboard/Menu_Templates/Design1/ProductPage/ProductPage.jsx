@@ -42,7 +42,7 @@ const ProductPage = () => {
     };
 
     fetchShopData();
-  }, [backendUrl]);
+  }, []);
   // 🔹 Fetch product & related products
   useEffect(() => {
     const fetchProduct = async () => {
@@ -79,33 +79,127 @@ const ProductPage = () => {
       {/* 🔹 Navbar */}
       <Navbar Shop={Shop}/>
 
-      {/* 🔹 Product Section */}
-      <div className="p-6 max-w-6xl mx-auto mt-6">
-        <div className="flex flex-col md:flex-row gap-10">
-          {/* Image */}
-          <div className="w-full md:w-1/2 flex justify-center">
-            <img
-              src={product.image?.url}
-              alt={product.name}
-              className="w-full h-[400px] object-contain rounded-lg shadow-md"
-            />
-          </div>
+   {/* 🔹 Product Section */}
+<div className="p-6 max-w-[1300px] mx-auto mt-6">
+  <div className="flex flex-col md:flex-row gap-10">
+    
+    {/* Left: Product Image */}
+    <div className="w-full md:w-1/2 flex justify-center">
+      <img
+        src={
+          product.ImageType === "Upload_Image"
+            ? product.image?.url
+            : product.ImageType === "Paste_Image_Address"
+            ? product.ImageAddress
+            : product.IconLink
+        }
+        alt={product.itemName}
+        className="max-h-full max-w-full object-contain hover:opacity-85"
+      />
+    </div>
 
-          {/* Product Details */}
-          <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-800">{product.name}</h1>
-            <p className="text-green-600 font-bold mt-2 text-2xl">
+    {/* Right: Product Details */}
+    <div className="flex-1">
+      {/* Title */}
+      <h1 className="text-3xl font-bold text-gray-800">{product.itemName}</h1>
+
+      {/* Price + Offer */}
+      <div className="mt-2 flex items-center gap-3">
+        {product.offerPrice ? (
+          <>
+            <span className="text-gray-500 line-through text-xl">
               ₹{product.price}
-            </p>
-            <p className="mt-4 text-gray-700">{product.description}</p>
-
-            {/* Add to Cart Button */}
-            <button className="mt-6 px-6 py-3 bg-green-600 text-white rounded-md shadow hover:bg-green-700 transition">
-              Add to Cart
-            </button>
-          </div>
-        </div>
+            </span>
+            <span className="text-green-600 font-bold text-2xl">
+              ₹{product.offerPrice}
+            </span>
+          </>
+        ) : (
+          <span className="text-green-600 font-bold text-2xl">
+            ₹{product.price}
+          </span>
+        )}
+        {product.unit && (
+          <span className="text-gray-600 text-lg"> / {product.unit}</span>
+        )}
       </div>
+
+  
+     {/* Quantity + Add to Cart */}
+<div className="mt-6">
+  <div className="flex gap-3">
+    {/* Quantity Selector */}
+    <div className="flex border border-gray-200 rounded overflow-hidden">
+      <button className="px-3 py-2  text-gray-800 hover:bg-green-600 hover:opacity-85 hover:text-white">
+        -
+      </button>
+      <input
+        type="number"
+        value={1}
+        readOnly
+        className=" text-gray-800 text-center border-l border-gray-200 border-r font-semibold"
+      />
+      <button  className="px-3 py-2  text-gray-800 hover:bg-green-600 hover:opacity-85 hover:text-white">
+        +
+      </button>
+    </div>
+
+    {/* Add to Cart Button */}
+    <button className="flex-1 px-6 py-2 bg-green-600 opacity-80 text-white font-medium rounded hover:bg-green-700 transition">
+      Add To Cart
+    </button>
+  </div>
+
+  {/* Add to Wishlist */}
+  <div className="mt-3 flex items-center gap-2 cursor-pointer text-gray-600 hover:text-green-600">
+    <span className="text-lg">♡</span>
+    <span className="text-sm">Add to wishlist</span>
+  </div>
+</div>
+
+
+      {/* Extra Info: depends on product type */}
+      <div className="mt-6">
+        {product.type === "Clothing" ? (
+          <>
+            <h2 className="text-lg font-semibold mb-2">Available Sizes</h2>
+            <div className="flex gap-2 flex-wrap">
+              {product.sizes?.map((s, i) => (
+                <button
+                  key={i}
+                  className="px-4 py-2 border rounded hover:bg-gray-100"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            {product.colors?.length > 0 && (
+              <>
+                <h2 className="text-lg font-semibold mt-4 mb-2">Colors</h2>
+                <div className="flex gap-2">
+                  {product.colors.map((c, i) => (
+                    <span
+                      key={i}
+                      className="w-8 h-8 rounded-full border"
+                      style={{ backgroundColor: c }}
+                    ></span>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <h2 className="text-lg font-semibold mb-2">Description</h2>
+
+            <p className="text-gray-700"   dangerouslySetInnerHTML={{ __html: product.description }}></p>
+          </>
+        )}
+      </div>
+    </div>
+  </div>
+</div>
+
 
       {/* 🔹 Related Products */}
       <div className="max-w-6xl mx-auto mt-12 px-6">

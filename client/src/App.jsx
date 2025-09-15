@@ -882,7 +882,13 @@
 
 //........................................
 
-import React, { useEffect, useState, useContext, Suspense } from "react";
+import React, {
+  useEffect,
+  useState,
+  useContext,
+  Suspense,
+  useMemo,
+} from "react";
 import {
   Routes,
   Route,
@@ -925,7 +931,7 @@ import SingleProduct from "./Components/Dashboard/Menu_Templates/Template_Contai
 import CategoryPage from "./Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx";
 import SubCategoryPage from "./Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx";
 import ProductPage from "./Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx";
-
+import ShopWrapper from "./ShopWrapper.jsx";
 // ✅ Lazy imports (rare or heavy pages)
 const Template = React.lazy(() =>
   import("./Components/Dashboard/Pages/Template.jsx")
@@ -1052,36 +1058,11 @@ const App = () => {
 
   if (isMainDomain === null) return <p>Loading...</p>;
 
-  // ✅ Wrapper for Templates
-  function ShopWrapper() {
-    if (!shopUsername || SelectedTemplate === null) {
-      return <div>Loading...</div>;
-    }
-
-    const templates = {
-      1: <Template3 shopUsername={shopUsername} />,
-      2: <Template4 shopUsername={shopUsername} />,
-      3: <Template1 shopUsername={shopUsername} />,
-      4: <Template2 shopUsername={shopUsername} />,
-      5: <Template7 shopUsername={shopUsername} />,
-      6: <Template9 shopUsername={shopUsername} />,
-      7: <Template8 shopUsername={shopUsername} />,
-      8: <Template10 shopUsername={shopUsername} />,
-      9: <Template11 shopUsername={shopUsername} />,
-      10: <Template12 shopUsername={shopUsername} />,
-      11: <Template13 shopUsername={shopUsername} />,
-      12: <Inquiry_Template shopUsername={shopUsername} />,
-    };
-
-    return templates[SelectedTemplate] || <div>Invalid Template Selected</div>;
-  }
+  // Proper ShopWrapper (stable, no reloads)
 
   return (
     <>
       <Toaster position="top-center" />
-
-      {/* <Suspense fallback={<div className="p-10 text-center">Loading...</div>}>
-        </Suspense> */}
       <Routes>
         {/* Landing */}
         {isMainDomain ? (
@@ -1167,8 +1148,28 @@ const App = () => {
         {/* Shop */}
         <Route path="bill" element={<PrintPage Shop={Shop} />} />
 
-        <Route path="/:shopUsername" element={<ShopWrapper />} />
-        {!isMainDomain && <Route path="/" element={<ShopWrapper />} />}
+        <Route
+          path="/:shopUsername"
+          element={
+            <ShopWrapper
+              shopUsername={shopUsername}
+              SelectedTemplate={SelectedTemplate}
+            />
+          }
+        />
+
+        {!isMainDomain && (
+          <Route
+            path="/"
+            element={
+              <ShopWrapper
+                shopUsername={shopUsername}
+                SelectedTemplate={SelectedTemplate}
+              />
+            }
+          />
+        )}
+
         <Route
           path="/:shopUsername/:id/:productName"
           element={<SingleProduct />}

@@ -76,7 +76,7 @@ const SubCategoryPage = () => {
     };
 
     fetchSubCategoryItems();
-  }, [backendUrl, shopUsername, categorySlug, subSlug]);
+  }, [shopUsername, categorySlug, subSlug]);
 
   if (loading) {
     return (

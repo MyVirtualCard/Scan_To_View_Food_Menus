@@ -136,22 +136,7 @@ useEffect(() => {
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  // const addToCart = (item) => {
-  //   setCart((prev) => {
-  //     const existing = prev.find((i) => i._id === item._id);
-  //     if (existing) {
-  //       toast("Quantity increased", { icon: "🛒" }); // ✅ fallback if toast.info fails
-  //       return prev.map((i) =>
-  //         i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
-  //       );
-  //     } else {
-  //       toast.success(`${item.itemName} added to cart`, {
-  //         icon: "✅",
-  //       });
-  //       return [...prev, { ...item, quantity: 1 }];
-  //     }
-  //   });
-  // };
+
   const addToCart = (item) => {
     setCart((prev) => {
       const existing = prev.find((i) => i._id === item._id);
