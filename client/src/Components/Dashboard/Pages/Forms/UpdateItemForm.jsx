@@ -405,19 +405,25 @@ const UpdateItemForm = ({
           .required("Quantity per package is required"),
     }),
 
- stock: Yup.number()
-  .nullable() // allow empty/null
+    stock: Yup.number()
   .transform((value, originalValue) =>
-    String(originalValue).trim() === "" ? null : value
+    String(originalValue).trim() === "" ? undefined : value
   )
   .when("productType", {
     is: "Grocery",
     then: (schema) =>
       schema
         .typeError("Stock must be a number")
-        .min(0, "Stock cannot be negative"),
+        .min(0, "Stock cannot be negative")
+        .required("Stock is required")
+        .test(
+          "not-empty",
+          "Stock is required",
+          (value) => value !== undefined && value !== null
+        ),
     otherwise: (schema) => schema.notRequired(),
   }),
+
 
     price: Yup.number().when("productType", {
       is: "Grocery",
@@ -815,9 +821,8 @@ const UpdateItemForm = ({
                   Size selection for the product
                 </span>
               </div>
-              
             </div>
- 
+
             {/* Size Buttons */}
             <div className="flex gap-5 flex-wrap mb-4">
               {formik.values.sizes?.map((item, index) => (
@@ -836,28 +841,28 @@ const UpdateItemForm = ({
                       formik.setFieldValue("activeSize", index);
                     }}
                   >
-                    {item.size || ''}
+                    {item.size || ""}
                   </button>
-     {/* Remove Size (X button) */}
-      <span
-        onClick={() => {
-          const updated = formik.values.sizes.filter(
-            (_, i) => i !== index
-          );
-          formik.setFieldValue("sizes", updated);
-          // Reset activeSize if the deleted one was active
-          if (formik.values.activeSize === index) {
-            formik.setFieldValue("activeSize", null);
-          }
-        }}
-        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs cursor-pointer hover:bg-red-600"
-      >
-        ✕
-      </span>
+                  {/* Remove Size (X button) */}
+                  <span
+                    onClick={() => {
+                      const updated = formik.values.sizes.filter(
+                        (_, i) => i !== index
+                      );
+                      formik.setFieldValue("sizes", updated);
+                      // Reset activeSize if the deleted one was active
+                      if (formik.values.activeSize === index) {
+                        formik.setFieldValue("activeSize", null);
+                      }
+                    }}
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs cursor-pointer hover:bg-red-600"
+                  >
+                    ✕
+                  </span>
                   {/* Discount Badge */}
                   {item.offerPrice && item.price && item.discount > 0 && (
                     <span className="absolute -bottom-2 -right-2 bg-red-500 text-white px-1.5 py-0.5 rounded-sm text-xs font-bold">
-                      {item.discount || ''}%
+                      {item.discount || ""}%
                     </span>
                   )}
 
@@ -870,7 +875,6 @@ const UpdateItemForm = ({
                 </div>
               ))}
             </div>
-        
 
             {/* Active Size Fields */}
             {formik.values.activeSize !== null &&
@@ -1094,7 +1098,7 @@ const UpdateItemForm = ({
                 </>
               )}
 
-                 {/* Add More Sizes */}
+            {/* Add More Sizes */}
             <div className="mb-4 absolute right-0 top-0">
               <small className="block mb-2 text-xs font-medium text-gray-700">
                 Add More Sizes
@@ -1202,37 +1206,6 @@ const UpdateItemForm = ({
               </div>
             </div>
 
-            {/* Stock Quantity */}
-            <div className="flex items-center gap-4 min-w-[200px]">
-              <label className="w-28 text-gray-600 font-medium">Stock</label>
-              <div className="relative flex-1 group min-w-[200px]">
-                <span className="absolute left-2 top-2 text-gray-400 cursor-pointer">
-                  📦
-                  <span className="absolute bottom-full mb-1 left-1/2 min-w-[100px] -translate-x-1/2  px-2 py-1 text-xs text-white bg-gray-700 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                    Stock Quantity
-                  </span>
-                </span>
-                <input
-                  type="number"
-                  name="stock"
-                  placeholder="Available stock"
-                  value={formik.values.stock || ""}
-                  onChange={(e) => {
-                    const stock = Number(e.target.value);
-                    formik.setFieldValue("stock", stock > 0 ? stock : 0);
-                    // Auto Out of Stock toggle
-                    formik.setFieldValue("outOfStock", stock <= 0);
-                  }}
-                  className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-                />
-                {formik.touched.stock && formik.errors.stock && (
-                  <p className="text-red-500 text-xs mt-1  absolute -bottom-4 right-1">
-                    {formik.errors.stock}
-                  </p>
-                )}
-              </div>
-            </div>
-
             {/* Pricing */}
             <div className="flex items-center gap-4 relative">
               <label className="w-28 text-gray-600 font-medium">Pricing</label>
@@ -1327,7 +1300,42 @@ const UpdateItemForm = ({
                 </AnimatePresence>
               </div>
             </div>
-
+            {/* Stock Quantity */}
+            <div className="flex items-center gap-4 min-w-[200px]">
+              <label className="w-28 text-gray-600 font-medium">Stock</label>
+              <div className="relative flex-1 group min-w-[200px]">
+                <span className="absolute left-2 top-2 text-gray-400 cursor-pointer">
+                  📦
+                  <span className="absolute bottom-full mb-1 left-1/2 min-w-[100px] -translate-x-1/2  px-2 py-1 text-xs text-white bg-gray-700 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                    Stock Quantity
+                  </span>
+                </span>
+                <input
+                  type="number"
+                  name="stock"
+                  placeholder="Available stock"
+                  value={formik.values.stock || ""}
+                  onChange={(e) => {
+                    const stock = Number(e.target.value);
+                    formik.setFieldValue("stock", stock > 0 ? stock : 0);
+                    // Auto Out of Stock toggle
+                    formik.setFieldValue("outOfStock", stock <= 0);
+                  }}
+                  className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
+                />
+                {/* Right side unit (only for Grocery) */}
+                {formik.values.productType === "Grocery" && (
+                  <span className="absolute right-6 top-2 text-gray-500 font-medium">
+                    {formik.values.unit || "Unit"}
+                  </span>
+                )}
+                {formik.touched.stock && formik.errors.stock && (
+                  <p className="text-red-500 text-xs mt-1  absolute -bottom-4 right-1">
+                    {formik.errors.stock}
+                  </p>
+                )}
+              </div>
+            </div>
             {/* Compact Preview */}
             {(formik.values.price || formik.values.offerPrice) && (
               <div className="mt-4 p-3 rounded-lg border bg-gray-50 shadow-sm flex items-center justify-between gap-4">
@@ -1982,7 +1990,7 @@ const UpdateItemForm = ({
               uploading ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"
             }`}
           >
-         Update
+            Update
           </button>
         </div>
       </form>

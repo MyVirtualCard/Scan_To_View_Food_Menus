@@ -216,7 +216,7 @@ const Design1 = () => {
     // Minimum loader 3s
     const timer = setTimeout(() => {
       setMinLoadDone(true);
-    }, 1000);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, []);

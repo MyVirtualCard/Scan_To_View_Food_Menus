@@ -1,7 +1,9 @@
 import React from "react";
 import Lottie from "lottie-react";
-import loaderAnime from "../../../../assets/Lottie_Animation/loading.json";
+import loaderAnime from "../../../../assets/Lottie_Animation/Cute Bird Flapping Animation.json";
 import './TemplateLoader.scss'
+import { motion } from "framer-motion";
+
 const TemplateLoader = () => {
   return (
     <div className="template_loader">
@@ -11,12 +13,12 @@ const TemplateLoader = () => {
           background="transparent"
           speed="1"
           style={
-            window.innerWidth > 776 ? { width: "50%" } : { width: "50%" }
+            window.innerWidth > 776 ? { width: "300px" } : { width: "60%" }
           }
           loop
           autoplay
         ></Lottie>
-        {/* <small>Loading....</small> */}
+       <small class="loader-text">Get Ready For Shopping<span class="dots"></span></small>
       </div>
     </div>
   );

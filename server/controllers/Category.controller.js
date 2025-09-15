@@ -240,7 +240,7 @@ export const CreateCategory = async (req, res) => {
           return res.status(400).json({ success: false, message: "Invalid parent category name" });
         }
         parentCategoryId = parent._id;
-        finalSlug = `${parent.slug}/${finalSlug}`;
+        finalSlug = `${finalSlug}`;
       }
     }
 

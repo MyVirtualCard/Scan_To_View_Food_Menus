@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from "react";
 import "./AllProducts.scss";
 import { useNavigate } from "react-router-dom";
-
+import { motion } from "framer-motion";
+import { ShoppingCart, Heart, Star } from "lucide-react";
 
 const ProductCard = ({ item, onAddToCart }) => {
   const navigate = useNavigate();
 
+  const hasUnits = item.productType === "Grocery";
   const hasSizes = item.productType === "Clothing" && item.sizes?.length > 0;
+
   const [selectedSize, setSelectedSize] = useState(
-    hasSizes ? item.sizes[0] : null
+    hasSizes ? item?.sizes[0] || item?.sizes[1]  || item?.sizes[2] || item?.sizes[3]: null
   );
 
   const displayPrice = hasSizes
@@ -32,110 +35,222 @@ const ProductCard = ({ item, onAddToCart }) => {
 
   const isOutOfStock = hasSizes ? selectedSize?.stock === 0 : item.stock === 0;
 
+
+  // ❤️ Wishlist Handling (localStorage)
+  const [wishlist, setWishlist] = useState(false);
+
+  useEffect(() => {
+    const storedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+    setWishlist(storedWishlist.includes(item._id));
+  }, [item._id]);
+
+  const toggleWishlist = (e) => {
+    e.stopPropagation();
+    let storedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+    if (wishlist) {
+      // remove
+      storedWishlist = storedWishlist.filter((id) => id !== item._id);
+    } else {
+      // add
+      storedWishlist.push(item._id);
+    }
+
+    localStorage.setItem("wishlist", JSON.stringify(storedWishlist));
+    setWishlist(!wishlist);
+  };
+// ⭐ Ratings logic
+const ratingOptions = [1, 1.5, 2.5, 3, 3.5, 4, 4.5, 4.8];
+ const [avgRating, setAvgRating] = useState(item?.ratings?.average || 0);
+  const [ratingCount, setRatingCount] = useState(item?.ratings?.count || 0);
+
+  useEffect(() => {
+    // If product already has rating → keep it
+    if (item?.ratings?.average > 0) {
+      setAvgRating(item.ratings.average);
+      setRatingCount(item.ratings.count || 0);
+      return;
+    }
+
+    // Check if we already stored a fake rating for this product
+    const storedRatings = JSON.parse(localStorage.getItem("productRatings")) || {};
+    if (storedRatings[item._id]) {
+      setAvgRating(storedRatings[item._id].avgRating);
+      setRatingCount(storedRatings[item._id].ratingCount);
+    } else {
+      // Generate and store random rating
+      const randomRating =
+        ratingOptions[Math.floor(Math.random() * ratingOptions.length)];
+      const randomCount = Math.floor(Math.random() * 500) + 1; // 1–500 reviews
+
+      storedRatings[item._id] = {
+        avgRating: randomRating,
+        ratingCount: randomCount,
+      };
+
+      localStorage.setItem("productRatings", JSON.stringify(storedRatings));
+
+      setAvgRating(randomRating);
+      setRatingCount(randomCount);
+    }
+  }, [item]);
   return (
-    <div
-      className="relative product_card bg-white shadow-sm rounded-xl overflow-hidden hover:shadow-md transition cursor-pointer"
-      onClick={() =>
-        navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-      } // ✅ navigate on click
-    >
-      {/* 🔹 Discount Badge */}
-      {discount > 0 && (
-        <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Save {discount}%
-        </div>
-      )}
-
-      {/* Product Image */}
-      <div className="h-36 md:h-48 w-full flex items-center justify-center bg-gray-50">
-        {item.ImageType === "Upload_Image" && item?.image?.url && (
-          <img
-            src={item.image.url}
-            alt={item.itemName}
-            className="w-auto h-full object-contain"
-          />
-        )}
-        {item.ImageType === "Paste_Image_Address" && item?.ImageAddress && (
-          <img
-            src={item.ImageAddress}
-            alt={item.itemName}
-            className="w-auto h-full object-contain"
-          />
-        )}
-        {item.ImageType === "Icon_Link" && item?.IconLink && (
-          <img
-            src={item.IconLink}
-            alt={item.itemName}
-            className="w-auto h-full object-contain"
-          />
-        )}
-      </div>
-
-      {/* Product Details */}
-      <div className="p-3">
-        <h4 className="text-sm md:text-base font-medium text-gray-800 truncate">
-          {item.itemName}
-        </h4>
-
-        {/* ✅ Size Selector */}
-        {hasSizes && (
-          <div
-            className="flex gap-2 mt-2 flex-wrap"
-            onClick={(e) => e.stopPropagation()} // prevent card navigation
-          >
-            {item.sizes.map((sz) => (
-              <button
-                key={sz.size}
-                disabled={sz.stock === 0}
-                onClick={() => setSelectedSize(sz)}
-                className={`px-3 py-1 border rounded text-xs font-medium transition 
-                  ${
-                    selectedSize?.size === sz.size
-                      ? "bg-blue-500 text-white border-blue-600"
-                      : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
-                  }
-                  ${sz.stock === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
-              >
-                {sz.size}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Price */}
-        <div className="mt-2 flex items-center gap-2">
-          <span className="text-orange-600 font-semibold">₹{displayPrice}</span>
-          {discount > 0 && (
-            <span className="text-xs text-gray-400 line-through">
-              ₹{originalPrice}
-            </span>
-          )}
-        </div>
-
-        {/* Add to Cart */}
-        <button
-          disabled={isOutOfStock}
-          onClick={(e) => {
-            e.stopPropagation(); // prevent navigation when clicking cart
-            onAddToCart({
-              ...item,
-              selectedSize: hasSizes ? selectedSize?.size : null,
-              finalPrice: displayPrice,
-            });
-          }}
-          className={`w-full mt-3 py-2 rounded-md text-sm font-medium transition 
-            ${
-              isOutOfStock
-                ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-                : "bg-blue-500 text-white hover:bg-blue-600"
-            }`}
-        >
-          {isOutOfStock ? "Out of Stock" : "Add to cart"}
-        </button>
-      </div>
+ <motion.div
+  whileHover={{ scale: 1.03 }}
+  whileTap={{ scale: 0.98 }}
+  className="relative product_card bg-white shadow-md rounded-2xl overflow-hidden cursor-pointer border border-gray-100 hover:shadow-lg transition"
+  onClick={() =>
+    navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
+  }
+>
+  {/* 🔥 Badge */}
+  {discount > 0 && (
+    <div className="absolute top-3 left-3 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md z-1">
+      {discount}% OFF
     </div>
+  )}
+  {item?.isHot && (
+    <div className="absolute top-3 left-3 bg-red-600 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md z-1">
+      HOT
+    </div>
+  )}
+
+  {/* ❤️ Wishlist */}
+  <button
+    onClick={toggleWishlist}
+    className="absolute top-3 right-3 p-2 rounded-full bg-white shadow z-1"
+  >
+    <Heart
+      size={18}
+      className={wishlist ? "text-red-500 fill-red-500" : "text-gray-500"}
+    />
+  </button>
+
+  {/* 🖼 Product Image */}
+  <div className="h-44 md:h-52 w-full flex items-center justify-center bg-gray-50 p-4">
+    <img
+      src={
+        item.ImageType === "Upload_Image"
+          ? item.image?.url
+          : item.ImageType === "Paste_Image_Address"
+          ? item.ImageAddress
+          : item.IconLink
+      }
+      alt={item.itemName}
+      className="max-h-full max-w-full object-contain hover:opacity-85"
+    />
+  </div>
+
+  {/* 📦 Product Details */}
+  <div className="p-4 space-y-2">
+    <h4 className="text-base font-semibold text-gray-800 line-clamp-1">
+      {item.itemName}
+    </h4>
+
+    {/* ⭐ Rating */}
+    <div className="flex items-center gap-1 text-sm">
+      {[...Array(5)].map((_, i) => (
+        <Star
+          key={i}
+          size={14}
+          className={
+            i < Math.round(avgRating)
+              ? "text-yellow-400 fill-yellow-400"
+              : "text-gray-300"
+          }
+        />
+      ))}
+      <span className="text-gray-500 text-xs ml-1">
+        {avgRating.toFixed(1)} ({ratingCount})
+      </span>
+    </div>
+
+    {/* 📏 Units */}
+    {hasUnits && (
+      <p className="text-xs text-gray-500 font-medium">
+        {item?.packOf} {item?.unit}
+      </p>
+    )}
+
+    {/* 📏 Sizes */}
+    {hasSizes && (
+      <div
+        className="flex gap-1 mt-2"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {item.sizes.map((sz) => (
+          <button
+            key={sz.size}
+            disabled={sz.stock === 0}
+            onClick={() => setSelectedSize(sz)}
+            className={`px-3 py-1 rounded-sm text-xs font-medium transition-all duration-200
+              ${
+                selectedSize?.size === sz.size
+                  ? "bg-gray-600 text-white shadow-md"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }
+              ${sz.stock === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
+          >
+            {sz.size}
+          </button>
+        ))}
+      </div>
+    )}
+
+    {/* 💰 Price */}
+    <div className="mt-2 flex items-center gap-2">
+      <span className="text-lg text-green-600 font-bold">
+        ₹{displayPrice}
+      </span>
+      {discount > 0 && (
+        <span className="text-sm text-gray-400 line-through">
+          ₹{originalPrice}
+        </span>
+      )}
+    </div>
+
+{/* 🛒 Add to Cart */}
+<motion.button
+  whileTap={{ scale: 0.95 }}
+  disabled={isOutOfStock}
+  onClick={(e) => {
+    e.stopPropagation();
+    onAddToCart({
+      ...item,
+      selectedSize: hasSizes ? selectedSize?.size : null,
+      finalPrice: displayPrice,
+    });
+  }}
+  className={`group w-full mt-3 py-2 flex items-center justify-center gap-2 rounded-sm text-sm font-medium transition
+    ${
+      isOutOfStock
+        ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+        : "bg-green-600 opacity-70 text-white hover:bg-green-600 hover:opacity-100"
+    }`}
+>
+  {/* 🛒 Icon with animation */}
+  <motion.div
+    variants={{
+      initial: { x: 0, rotate: 0, scale: 1 },
+      hover: { x: [0, 5, 0], rotate: [0, 15, 0], scale: [1, 1.2, 1] },
+    }}
+    initial="initial"
+    whileHover="hover"
+    transition={{ duration: 0.4, ease: "easeInOut" }}
+  >
+    <ShoppingCart size={16} />
+  </motion.div>
+
+  {isOutOfStock ? "Out of Stock" : "Add to Cart"}
+</motion.button>
+
+
+  </div>
+</motion.div>
+
   );
 };
+
 
 
 const AllProducts = ({
@@ -178,10 +293,10 @@ const AllProducts = ({
   };
 
   return (
-    <div className="all_product_container my-6 md:my-4 px-2 md:px-6">
+    <div className="all_product_container my-6 md:my-4 px-2 md:px-0">
       {/* Header */}
       <div className="header mb-4 flex items-center justify-between">
-        <h3 className="md:text-3xl font-semibold text-lg text-gray-800">
+        <h3 className="md:text-2xl text-black text-2xl font-bold mb-6 capitalize">
           {CategoryName ? `Products in ${CategoryName}` : "All Products"}
         </h3>
       </div>

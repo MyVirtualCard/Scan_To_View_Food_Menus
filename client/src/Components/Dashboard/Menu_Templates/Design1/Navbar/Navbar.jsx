@@ -42,8 +42,8 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories }) => {
   return (
     <div className="navbar_container shadow-sm bg-white max-w-[1300px] mx-auto">
       {/* ---------- Top Bar ---------- */}
-      <nav className="w-full border-b border-gray-300">
-        <div className="container mx-auto flex items-center justify-between px-1 sm:px-3 ">
+      <nav className="w-full border-b border-gray-100 shadow-lg">
+        <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
           <div className="flex items-center space-x-2">
             <img
