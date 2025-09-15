@@ -82,17 +82,38 @@ const CartSideBar = ({
     onSubmit: () => {},
   });
 
-  // ✅ Handle Quantity Change
-  const handleQuantityChange = (itemName, action) => {
-    const updated = cart.map((item) => {
-      if (item.itemName === itemName) {
-        const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
-        return { ...item, quantity: Math.max(newQty, 1) };
-      }
-      return item;
-    });
-    setCart(updated);
-  };
+// ✅ Handle Quantity Change (now respects selectedSize)
+const handleQuantityChange = (id, selectedSize, action) => {
+  const updated = cart.map((item) => {
+    if (
+      item._id === id &&
+      (item.productType === "Clothing"
+        ? item.selectedSize === selectedSize
+        : true)
+    ) {
+      const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+      return { ...item, quantity: Math.max(newQty, 1) };
+    }
+    return item;
+  });
+  setCart(updated);
+};
+
+// ✅ Remove Item (now respects selectedSize)
+const handleRemoveItem = (id, selectedSize) => {
+  setCart((prev) =>
+    prev.filter(
+      (i) =>
+        !(
+          i._id === id &&
+          (i.productType === "Clothing"
+            ? i.selectedSize === selectedSize
+            : true)
+        )
+    )
+  );
+};
+
 
   // ✅ Place Order (WhatsApp)
   const handleOrderFood = async () => {
@@ -251,11 +272,16 @@ const CartSideBar = ({
                   </div>
                   {/* Info */}
                   <div className="flex-1 ml-3">
-                    <h3 className="text-sm font-semibold">{item.itemName}</h3>
-                    <p className="text-xs text-gray-500">{item.categoryName}</p>
-                    <p className="font-semibold">
-                      ₹{item.price * item.quantity}
-                    </p>
+                     <h3 className="text-sm font-semibold">
+    {item.itemName}{" "}
+    {item.productType === "Clothing" && item.selectedSize
+      ? `(${item.selectedSize})`
+      : ""}
+  </h3>
+  <p className="text-xs text-gray-500">{item.categoryName}</p>
+  <p className="font-semibold">
+    ₹{item.finalPrice * item.quantity}
+  </p>
                   </div>
                   {/* Actions */}
                   <div className="flex flex-col items-end">

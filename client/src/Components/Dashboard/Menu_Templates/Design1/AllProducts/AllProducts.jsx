@@ -118,10 +118,13 @@ const ProductCard = ({ item, onAddToCart }) => {
 >
   {/* 🔥 Badge */}
   {discount > 0 && (
-    <div className="absolute top-3 left-3 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md z-10">
+    <div className="absolute top-38 right-3 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md z-10">
       {discount}% OFF
     </div>
   )}
+
+
+
 
   {/* ❤️ Wishlist */}
   <button
@@ -138,7 +141,22 @@ const ProductCard = ({ item, onAddToCart }) => {
       }
     />
   </button>
-
+            {/* 🏷️ Product Label Badge */}
+{item.productLabel && (
+  <div
+    className={`relative max-w-fit ml-3 mb-2 px-3 py-1 rounded-xs text-xs font-semibold text-white shadow-md z-100
+      ${item.productLabel === "limited-time" && "bg-gradient-to-r from-blue-500 to-indigo-500"}
+      ${item.productLabel === "limited-stock" && "bg-gradient-to-r from-red-500 to-pink-500"}
+      ${item.productLabel === "new-arrival" && "bg-gradient-to-r from-green-500 to-emerald-500"}
+      ${item.productLabel === "best-seller" && "bg-gradient-to-r from-orange-500 to-yellow-500"}
+    `}
+  >
+    {item.productLabel === "limited-time" && "⏳ Limited Time"}
+    {item.productLabel === "limited-stock" && "📦 Limited Stock"}
+    {item.productLabel === "new-arrival" && "🆕 New Arrival"}
+    {item.productLabel === "best-seller" && "🔥 Best Seller"}
+  </div>
+)}
   {/* 🖼 Product Image */}
   <div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300 ">
     <img
@@ -159,11 +177,14 @@ const ProductCard = ({ item, onAddToCart }) => {
         );
       }}
     />
+
   </div>
 
 {/* 📦 Product Content */}
 <div className="relative flex flex-col h-[60%] justify-end sm:h-[70%] px-4 py-2 overflow-hidden ">
+  
   <div className="sm:transition-transform duration-500 ease-in-out sm:group-hover:-translate-y-10">
+
     {/* 🔝 Product Info */}
     <h4
       className="text-base font-semibold text-gray-800 line-clamp-1 cursor-pointer"
@@ -177,6 +198,7 @@ const ProductCard = ({ item, onAddToCart }) => {
     >
       {item.itemName}
     </h4>
+
 
     {/* ⭐ Rating */}
     <div className="flex items-center gap-1 text-sm mt-1">
@@ -304,6 +326,8 @@ const ProductCard = ({ item, onAddToCart }) => {
   </div>
 </div>
 
+
+
 </motion.div>
 
 
@@ -362,7 +386,7 @@ const AllProducts = ({
       </div>
 
       {/* Products Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-5 gap-y-10">
         {displayItems.length > 0 ? (
           displayItems.map((item, idx) => (
             <ProductCard key={idx} item={item} onAddToCart={onAddToCart} />

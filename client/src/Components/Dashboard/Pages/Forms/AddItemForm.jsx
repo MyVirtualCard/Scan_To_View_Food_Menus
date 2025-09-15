@@ -608,7 +608,7 @@ const AddItemForm = ({
       parentCategory: "",
       subCategory: "",
       productType: "Grocery", // default
-
+      productLabel: "",
       // Common
       itemName: "",
       description: "",
@@ -723,6 +723,7 @@ const AddItemForm = ({
         ImageType: values.ImageType,
         ImageAddress: values.ImageAddress,
         IconLink: values.IconLink,
+        productLabel: values.productLabel,
       };
 
       // ✅ Build type-specific data
@@ -1849,6 +1850,114 @@ const AddItemForm = ({
                 )}
               </div>
             )}
+{/* Label */}
+            <div className="mt-4">
+              <label className="block text-gray-700 font-medium mb-2">
+                Product Highlight
+              </label>
+
+              <div className="flex flex-wrap gap-4">
+                {/* None */}
+                <label className="relative flex items-center space-x-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="productLabel"
+                    value=""
+                    checked={formik.values.productLabel === ""}
+                    onChange={formik.handleChange}
+                    className="form-radio text-gray-600"
+                  />
+                  <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded">
+                    None
+                  </span>
+                  {/* Tooltip */}
+                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                    No highlight badge will be shown
+                  </span>
+                </label>
+
+                {/* Limited Time */}
+                <label className="relative flex items-center space-x-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="productLabel"
+                    value="limited-time"
+                    checked={formik.values.productLabel === "limited-time"}
+                    onChange={formik.handleChange}
+                    className="form-radio text-blue-500"
+                  />
+                  <span className="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-semibold rounded">
+                    ⏳ Limited Time
+                  </span>
+                  {/* Tooltip */}
+                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                    Available only for a short period
+                  </span>
+                </label>
+
+                {/* Limited Stock */}
+                <label className="relative flex items-center space-x-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="productLabel"
+                    value="limited-stock"
+                    checked={formik.values.productLabel === "limited-stock"}
+                    onChange={formik.handleChange}
+                    className="form-radio text-red-500"
+                  />
+                  <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-semibold rounded">
+                    📦 Limited Stock
+                  </span>
+                  {/* Tooltip */}
+                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                    Hurry! Only a few left in stock
+                  </span>
+                </label>
+
+                {/* New Arrival */}
+                <label className="relative flex items-center space-x-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="productLabel"
+                    value="new-arrival"
+                    checked={formik.values.productLabel === "new-arrival"}
+                    onChange={formik.handleChange}
+                    className="form-radio text-green-500"
+                  />
+                  <span className="px-2 py-1 bg-green-100 text-green-600 text-xs font-semibold rounded">
+                    🆕 New Arrival
+                  </span>
+                  {/* Tooltip */}
+                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                    Recently added to the store
+                  </span>
+                </label>
+
+                {/* Best Seller */}
+                <label className="relative flex items-center space-x-2 cursor-pointer group">
+                  <input
+                    type="radio"
+                    name="productLabel"
+                    value="best-seller"
+                    checked={formik.values.productLabel === "best-seller"}
+                    onChange={formik.handleChange}
+                    className="form-radio text-orange-500"
+                  />
+                  <span className="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-semibold rounded">
+                    🔥 Best Seller
+                  </span>
+                  {/* Tooltip */}
+                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                    Customer favorite product
+                  </span>
+                </label>
+              </div>
+
+              <small className="block text-gray-500 mt-2 italic">
+                Pick one highlight (optional). Customers will see this badge on
+                the product card.
+              </small>
+            </div>
 
             <label htmlFor="image" className="text-gray-600">
               Product Image
@@ -1920,8 +2029,6 @@ const AddItemForm = ({
             ) : (
               ""
             )}
-            {/* //ImageAddress Upload */}
-
             {/* //ImageAddress Upload */}
             {formik.values.ImageType == "Paste_Image_Address" ? (
               <div className="form_group serviceImage">

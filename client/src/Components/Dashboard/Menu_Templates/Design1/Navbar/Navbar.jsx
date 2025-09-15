@@ -123,7 +123,7 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories,setshowBillMo
           </div>
 
           {/* Right: Icons */}
-          <div className="flex items-center space-x-3 sm:space-x-6 text-xl">
+          <div className="flex items-center space-x-3 sm:space-x-6 text-xl pr-2 md:pr-0">
             <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
               <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500 cursor-pointer"/>
             </div>

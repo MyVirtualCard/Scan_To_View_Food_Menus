@@ -410,6 +410,10 @@ const ItemBaseSchema = new mongoose.Schema(
       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],
       required: true,
     },
+    productLabel: {
+      type: String, // "limited-time", "best-seller", etc.
+      default: "",
+    },
 
     showItem: { type: Boolean, default: true },
     outOfStock: { type: Boolean, default: false },

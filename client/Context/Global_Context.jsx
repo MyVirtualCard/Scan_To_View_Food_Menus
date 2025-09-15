@@ -137,26 +137,72 @@ useEffect(() => {
   }, [cart]);
 
 
-  const addToCart = (item) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i._id === item._id);
-      if (existing) {
-        toast("Quantity increased", {
-          icon: "🛒",
-          id: `qty-${item._id}`, // ✅ Prevent duplicate toasts
-        });
-        return prev.map((i) =>
-          i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      } else {
-        toast.success(`${item.itemName} added to cart`, {
+  // const addToCart = (item) => {
+  //     console.log(item)
+  //   setCart((prev) => {
+  //     const existing = prev.find((i) => i._id === item._id);
+  //     if (existing) {
+  //       toast("Quantity increased", {
+  //         icon: "🛒",
+  //         id: `qty-${item._id}`, // ✅ Prevent duplicate toasts
+  //       });
+  //       return prev.map((i) =>
+  //         i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
+  //       );
+  //     } else {
+  //       toast.success(`${item.itemName} added to cart`, {
+  //         icon: "✅",
+  //         id: `add-${item._id}`, // ✅ Use a unique toast ID
+  //       });
+  //       return [...prev, { ...item, quantity: 1 }];
+  //     }
+  //   });
+  // };
+const addToCart = (item, selectedSize = null) => {
+  setCart((prev) => {
+    const existing = prev.find(
+      (i) =>
+        i._id === item._id &&
+        (item.productType === "Clothing"
+          ? i.selectedSize === selectedSize
+          : true)
+    );
+
+    if (existing) {
+      toast("Quantity increased", {
+        icon: "🛒",
+        id: `qty-${item._id}-${selectedSize || "default"}`,
+      });
+      return prev.map((i) =>
+        i._id === item._id &&
+        (item.productType === "Clothing"
+          ? i.selectedSize === selectedSize
+          : true)
+          ? { ...i, quantity: i.quantity + 1 }
+          : i
+      );
+    } else {
+      toast.success(
+        `${item.itemName}${selectedSize ? " (" + selectedSize + ")" : ""} added to cart`,
+        {
           icon: "✅",
-          id: `add-${item._id}`, // ✅ Use a unique toast ID
-        });
-        return [...prev, { ...item, quantity: 1 }];
-      }
-    });
-  };
+          id: `add-${item._id}-${selectedSize || "default"}`,
+        }
+      );
+      return [
+        ...prev,
+        {
+          ...item,
+          selectedSize,
+          finalPrice: item.finalPrice,
+          quantity: 1,
+        },
+      ];
+    }
+  });
+};
+
+
   const [addedItemId, setAddedItemId] = useState(null);
 
   const handleAdd = (item) => {
