@@ -4,11 +4,15 @@ import axios from "axios";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import Navbar from "../Navbar/Navbar";
 import AllProducts from "../AllProducts/AllProducts";
-
+import Lottie from "lottie-react";
+import emptyAnime from "../../../../../assets/Lottie_Animation/Empty box.json";
+import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 const SubCategoryPage = () => {
+  let navigate = useNavigate();
   const { backendUrl } = useContext(AppContext);
   const { shopUsername, categorySlug, subSlug } = useParams();
-
+  const [CategoryName, setCategoryName] = useState();
   const [Shop, setShop] = useState(null);
   const [Categories, setCategories] = useState([]);
   const [subCategory, setSubCategory] = useState(null);
@@ -23,11 +27,15 @@ const SubCategoryPage = () => {
       setLoading(true);
       setError(null);
       try {
-        const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+        const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
         let apiUrl = "";
 
         if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-          const pathSegment = window.location.pathname.split("/").filter(Boolean)[0];
+          const pathSegment = window.location.pathname
+            .split("/")
+            .filter(Boolean)[0];
           if (!pathSegment) throw new Error("Shop path not provided");
           apiUrl = `${backendUrl}/api/alldata/${pathSegment}`;
         } else {
@@ -64,6 +72,8 @@ const SubCategoryPage = () => {
           setSubCategory(data.subCategory);
           setItems(data.items || []);
           setActiveCategory(data.subCategory?._id || null);
+
+          setCategoryName(data?.category?.categoryName);
         } else {
           setError("Subcategory not found or has no products");
         }
@@ -94,31 +104,152 @@ const SubCategoryPage = () => {
     );
   }
 
+  // ✅ Empty state
   if (!subCategory || Items.length === 0) {
     return (
-      <div className="flex flex-col justify-center items-center h-[70vh]">
-        <p className="text-gray-500 text-lg mb-2">No products found in this subcategory.</p>
+      <div className="max-w-[1300px] relative min-h-auto mx-auto h-[100%]">
+        {/* 🔝 Sticky Navbar */}
+        <div className="sticky top-0 z-150 h-[10vh]">
+          <Navbar Shop={Shop} Categories={Categories} />
+        </div>
+        {/* 🔹 Centered Category Selector */}
+        <div className="sticky top-[9vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
+          <div className="flex justify-center">
+            <div
+              className="flex space-x-10 overflow-x-auto px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scroll-smooth"
+              style={{
+                scrollbarWidth: "thin", // Firefox
+                scrollbarColor: "#d1d5db transparent", // Firefox
+              }}
+            >
+              {Categories.map((cat) => (
+                <motion.div
+                  key={cat._id}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`flex flex-col items-center cursor-pointer flex-shrink-0 snap-center ${
+                    activeCategory === cat._id
+                      ? "text-blue-600 text-[0.8rem] font-bold"
+                      : "text-gray-700"
+                  }`}
+                  onClick={() =>
+                    navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+                  }
+                >
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-100 overflow-hidden shadow-sm">
+                    <img
+                      src={
+                        cat.ImageType === "Upload_Image"
+                          ? cat?.image?.url
+                          : cat.ImageType === "Paste_Image_Address"
+                          ? cat?.ImageAddress
+                          : cat?.IconLink
+                      }
+                      alt={cat.categoryName}
+                      className="w-12 h-12 object-cover rounded-full"
+                    />
+                  </div>
+                  <small className="text-[0.7rem] mt-1 text-center truncate w-auto font-medium">
+                    {cat.categoryName}
+                  </small>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-[1300px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
+          <div className="anime">
+            <Lottie
+              animationData={emptyAnime}
+              loop
+              autoplay
+              style={{ width: window.innerWidth > 776 ? "280px" : "180px" }}
+            />
+          </div>
+          <p className="text-gray-700 text-lg mb-2 font-semibold">
+            No products found in this subcategory!
+          </p>
+          <p className="text-gray-600">Try selecting a different category.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <>
-      <Navbar Shop={Shop} className="max-w-[1300px]" />
-      <div className="max-w-[1300px] mx-auto px-4 py-8">
-        <h2 className="text-3xl font-bold text-gray-800 mb-6 border-b pb-2">
-          {subCategory?.name || subCategory?.categoryName}
-        </h2>
-
-        <AllProducts
-          Categories={Categories}
-          Items={Items}
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          onAddToCart={(item) => console.log("Add to cart:", item)}
-        />
+    <div className="max-w-[1300px] relative min-h-auto mx-auto">
+      {/* 🔝 Sticky Navbar */}
+      <div className="sticky top-0 z-150">
+        <Navbar Shop={Shop} Categories={Categories} />
       </div>
-    </>
+      {/* 🔹 Centered Category Selector */}
+      <div className="sticky top-[9vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
+        <div className="flex justify-center">
+          <div
+            className="flex space-x-10 overflow-x-auto px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scroll-smooth"
+            style={{
+              scrollbarWidth: "thin", // Firefox
+              scrollbarColor: "#d1d5db transparent", // Firefox
+            }}
+          >
+            {Categories.map((cat) => (
+              <motion.div
+                key={cat._id}
+                whileHover={{ y: -4 }}
+                whileTap={{ scale: 0.95 }}
+                className={`flex flex-col items-center cursor-pointer flex-shrink-0 snap-center ${
+                  activeCategory === cat._id
+                    ? "text-blue-600 text-[0.8rem] font-bold"
+                    : "text-gray-700"
+                }`}
+                onClick={() =>
+                  navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+                }
+              >
+                <div className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-100 overflow-hidden shadow-sm">
+                  <img
+                    src={
+                      cat.ImageType === "Upload_Image"
+                        ? cat?.image?.url
+                        : cat.ImageType === "Paste_Image_Address"
+                        ? cat?.ImageAddress
+                        : cat?.IconLink
+                    }
+                    alt={cat.categoryName}
+                    className="w-12 h-12 object-cover rounded-full"
+                  />
+                </div>
+                <small className="text-[0.7rem] mt-1 text-center truncate w-auto font-medium">
+                  {cat.categoryName}
+                </small>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 🔹 Category Products */}
+      <div className="max-w-[1300px] mx-auto px-0 py-0">
+        <AnimatePresence>
+          <motion.div
+            key={categorySlug}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -30 }}
+            transition={{ duration: 0.4 }}
+          >
+            <AllProducts
+              Categories={Categories}
+              Items={Items}
+              activeCategory={activeCategory}
+              setActiveCategory={setActiveCategory}
+              CategoryName={CategoryName}
+              onAddToCart={(item) => console.log("Add to cart:", item)}
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
   );
 };
 

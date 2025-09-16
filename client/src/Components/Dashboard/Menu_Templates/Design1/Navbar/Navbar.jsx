@@ -1,19 +1,36 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Search, X, ShoppingCart, Heart, Link2, User } from "lucide-react";
 import "./Navbar.scss";
 import { TbCategory } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
-const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories,setshowBillModal,setShowWishList }) => {
-  let {totalItems}=useContext(AppContext)
+import { useParams } from "react-router-dom";
+const Navbar = ({
+  Items,
+  Shop,
+  hideTitle,
+  setHideTitle,
+  Categories,
+  setshowBillModal,
+  setShowWishList,
+}) => {
+  let { totalItems } = useContext(AppContext);
   let navigate = useNavigate();
+  const { categorySlug } = useParams(); // 👈 get category from URL
   const [category, setCategory] = useState("All Category");
   const [showSearch, setShowSearch] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHistory, setSearchHistory] = useState(
     JSON.parse(localStorage.getItem("searchHistory") || "[]")
   );
-
+  // ✅ Keep state in sync with URL param
+  useEffect(() => {
+    if (categorySlug) {
+      setCategory(categorySlug);
+    } else {
+      setCategory("all");
+    }
+  }, [categorySlug]);
   // Real-time filter (call this in useEffect or pass to parent to filter products)
   const filteredProducts = Items?.filter((item) => {
     // ✅ Match category (skip if "All")
@@ -72,12 +89,18 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories,setshowBillMo
               <select
                 value={category}
                 onChange={(e) => {
-                  navigate(`/${Shop.shopUsername}/category/${e.target.value}`)
-                   
+                  const value = e.target.value;
+                  setCategory(value);
+
+                  if (value === "all") {
+                    navigate(`/${Shop.shopUsername}`); // 👈 go to shop home
+                  } else {
+                    navigate(`/${Shop.shopUsername}/category/${value}`);
+                  }
                 }}
                 className="px-3 py-3 border-r border-gray-300 bg-gray-50 text-sm outline-none text-gray-700"
               >
-                <option value="all">All Categories</option>
+                <option value="all">All Products</option>
                 {Categories?.map((cat, index) => (
                   <option key={index} value={cat.slug}>
                     {cat.categoryName}
@@ -125,18 +148,24 @@ const Navbar = ({ Items, Shop, hideTitle, setHideTitle, Categories,setshowBillMo
           {/* Right: Icons */}
           <div className="flex items-center space-x-3 sm:space-x-6 text-xl pr-2 md:pr-0">
             <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
-              <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500 cursor-pointer"/>
+              <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500 cursor-pointer" />
             </div>
 
             <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
-              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600 cursor-pointer"  onClick={()=>setShowWishList(true)}>
+              <span
+                className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600 cursor-pointer"
+                onClick={() => setShowWishList(true)}
+              >
                 0
               </span>
             </div>
 
             <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm">
-              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500"     onClick={() => setshowBillModal(true)} />
+              <ShoppingCart
+                className="w-4 h-4 sm:w-5 sm:h-5 text-green-500"
+                onClick={() => setshowBillModal(true)}
+              />
               <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600">
                 {totalItems || 0}
               </span>

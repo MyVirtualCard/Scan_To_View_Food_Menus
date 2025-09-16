@@ -199,8 +199,11 @@
   &::-webkit-scrollbar-corner {
     background: transparent;
   }
+  &{
   scrollbar-color: rgba(0, 0, 0, 0.12) rgba(255, 255, 255, 0.8);
   scrollbar-width: thin;
+  }
+
 
   // 📱 Mobile — completely hide scrollbars
   @media (max-width: 768px) {

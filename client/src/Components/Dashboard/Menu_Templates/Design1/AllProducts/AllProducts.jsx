@@ -56,7 +56,7 @@ const ProductCard = ({ item, onAddToCart }) => {
   // ❤️ Wishlist Handling (localStorage)
   // likes states
   const [likedItems, setLikedItems] = useState([]);
-  const [showLikedPopup, setShowLikedPopup] = useState(false);
+  
 
   const toggleLike = (itemId) => {
     let updatedLikes = [...likedItems];
@@ -114,7 +114,7 @@ const ProductCard = ({ item, onAddToCart }) => {
 <motion.div
   whileHover={{ scale: 1.03 }}
   whileTap={{ scale: 0.98 }}
-  className="relative group product_card bg-white shadow-md rounded-2xl overflow-hidden cursor-pointer border border-gray-100 hover:shadow-lg transition"
+  className="relative group product_card bg-white  rounded-md overflow-hidden cursor-pointer border border-gray-100 hover:shadow-lg transition"
 >
   {/* 🔥 Badge */}
   {discount > 0 && (

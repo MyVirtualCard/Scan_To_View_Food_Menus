@@ -34,8 +34,8 @@ import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
 import aiRoute from './routes/ai.routes.js'
 import pixabyImageRoutes from "./routes/pixabyImage.route.js";
 import productRoutes from "./routes/Product.routes.js";
-
-
+import ExportDatasRoute from './routes/ExportDatas.route.js'
+import ImportDatasRoute from './routes/ImportDatas.route.js'
 
 
 // === Path setup ===
@@ -137,6 +137,8 @@ app.use("/api/chat", LiveChatRoute);
 app.use("/api/coupons", CouponRoute);
 app.use("/api/ai", aiRoute);
 app.use("/api/image", pixabyImageRoutes);
+app.use("/api/export", ExportDatasRoute);
+app.use("/api/import", ImportDatasRoute);
 //referal
 // server.js
 

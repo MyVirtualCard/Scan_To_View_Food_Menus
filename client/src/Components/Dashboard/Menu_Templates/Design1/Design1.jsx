@@ -1,6 +1,4 @@
-
-
-import React, { useContext, useState, useEffect,useRef } from "react";
+import React, { useContext, useState, useEffect, useRef } from "react";
 import "./Design1.scss";
 import { AppContext } from "../../../../../Context/Global_Context";
 import axios from "axios";
@@ -14,7 +12,7 @@ import { useReactToPrint } from "react-to-print";
 import Wishlist from "./WishList/WishList";
 const Design1 = () => {
   let { backendUrl } = useContext(AppContext);
-  let[showWishList,setShowWishList]=useState(false)
+  let [showWishList, setShowWishList] = useState(false);
   const [templateLoading, setTemplateLoading] = useState(true); // API templateLoading
   const [minLoadDone, setMinLoadDone] = useState(false); // 3s timer
   const [showLoader, setShowLoader] = useState(true); // final control
@@ -28,56 +26,54 @@ const Design1 = () => {
   const [activeCategory, setActiveCategory] = useState(null);
 
   // --- Fetch Shop Data ---
-      const fetchStoreData = async () => {
-      try {
-        const hostname = window.location.hostname
-          .replace(/^www\./, "")
-          .toLowerCase();
-        const pathnameSegments = window.location.pathname
-          .split("/")
-          .filter(Boolean);
+  const fetchStoreData = async () => {
+    try {
+      const hostname = window.location.hostname
+        .replace(/^www\./, "")
+        .toLowerCase();
+      const pathnameSegments = window.location.pathname
+        .split("/")
+        .filter(Boolean);
 
-        let apiUrl = "";
+      let apiUrl = "";
 
-        if (hostname === "localhost") {
-          if (pathnameSegments.length > 0) {
-            apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
-          } else {
-            console.error("❌ Localhost requires shop path");
-            return;
-          }
-        } else if (hostname === "onlineshop4u.in") {
-          if (pathnameSegments.length > 0) {
-            apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
-          } else {
-            console.error("❌ Shop path not provided on main domain");
-            return;
-          }
-        } else if (hostname.endsWith(".onlineshop4u.in")) {
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+      if (hostname === "localhost") {
+        if (pathnameSegments.length > 0) {
+          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
         } else {
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+          console.error("❌ Localhost requires shop path");
+          return;
         }
-
-        const res = await axios.get(apiUrl);
-        setItems(res.data.allItems || []);
-        setShop(res.data.shop || null);
-        setCategories(res.data.categories || []);
-      } catch (err) {
-        console.error("❌ Fetch error:", err);
-      } finally {
-        setTemplateLoading(false);
+      } else if (hostname === "onlineshop4u.in") {
+        if (pathnameSegments.length > 0) {
+          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
+        } else {
+          console.error("❌ Shop path not provided on main domain");
+          return;
+        }
+      } else if (hostname.endsWith(".onlineshop4u.in")) {
+        apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+      } else {
+        apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
       }
-    };
+
+      const res = await axios.get(apiUrl);
+      setItems(res.data.allItems || []);
+      setShop(res.data.shop || null);
+      setCategories(res.data.categories || []);
+    } catch (err) {
+      console.error("❌ Fetch error:", err);
+    } finally {
+      setTemplateLoading(false);
+    }
+  };
   useEffect(() => {
-
-
     fetchStoreData();
 
     // Minimum loader 3s
     const timer = setTimeout(() => {
       setMinLoadDone(true);
-    }, 2000);
+    }, 500);
 
     return () => clearTimeout(timer);
   }, []);
@@ -121,14 +117,14 @@ const Design1 = () => {
     let OrderHistry = JSON.parse(localStorage.getItem("orderHistory"));
     setOrderHistory(OrderHistry);
   }, [localStorage.getItem("recentOrder")]);
-    const handlePrint = useReactToPrint({
-      content: () => billRef.current,
-    });
-    const handlePlaceOrder = () => {
-      // You can also call your backend here to record the order
-      handlePrint();
-    };
-  
+  const handlePrint = useReactToPrint({
+    content: () => billRef.current,
+  });
+  const handlePlaceOrder = () => {
+    // You can also call your backend here to record the order
+    handlePrint();
+  };
+
   return (
     <div className="relative design1_container">
       <AnimatePresence mode="wait">
@@ -161,7 +157,6 @@ const Design1 = () => {
                 setshowBillModal={setshowBillModal}
                 showWishList={showWishList}
                 setShowWishList={setShowWishList}
-                    
               />
             </div>
 
@@ -209,11 +204,11 @@ const Design1 = () => {
             </div>
             {/* wishlist
              */}
-             {showWishList &&   <div className="wishlist absolute top-0 left-0 mx-auto">
-      <Wishlist/>
-             </div>}
-           
-       
+            {showWishList && (
+              <div className="wishlist absolute top-0 left-0 mx-auto">
+                <Wishlist />
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
