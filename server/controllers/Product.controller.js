@@ -909,6 +909,48 @@ export const UpdateSpecificItemById = async (req, res) => {
   }
 };
 
+// export const DeleteItemByCategoryName = async (req, res) => {
+//   const { categoryName, itemId } = req.params;
+
+//   try {
+//     // 1️⃣ Check category existence
+//     const category = await CategoryModel.findOne({ categoryName });
+//     if (!category) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Category not found!" });
+//     }
+
+//     // 2️⃣ Find and delete the item
+//     const deletedItem = await ItemModel.findOneAndDelete({
+//       _id: itemId,
+//       categoryName,
+//     });
+
+//     if (!deletedItem) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Item not found in this category!" });
+//     }
+
+//     // 3️⃣ Delete Cloudinary image if exists
+//     if (deletedItem.image?.public_id) {
+//       await cloudinary.uploader.destroy(deletedItem.image.public_id);
+//     }
+
+//     // 4️⃣ Send response
+//     res.status(200).json({
+//       success: true,
+//       message: "Item deleted successfully",
+//       data: deletedItem,
+//     });
+//   } catch (err) {
+//     console.error("Delete Item Error:", err.message);
+//     res.status(500).json({ success: false, message: "Internal Server Error" });
+//   }
+// };
+
+//Get Single Product By Id
 export const DeleteItemByCategoryName = async (req, res) => {
   const { categoryName, itemId } = req.params;
 
@@ -933,9 +975,19 @@ export const DeleteItemByCategoryName = async (req, res) => {
         .json({ success: false, message: "Item not found in this category!" });
     }
 
-    // 3️⃣ Delete Cloudinary image if exists
-    if (deletedItem.image?.public_id) {
-      await cloudinary.uploader.destroy(deletedItem.image.public_id);
+    // 3️⃣ Delete Cloudinary image(s) if exists
+    if (deletedItem.image) {
+      if (Array.isArray(deletedItem.image)) {
+        // Multiple images
+        await Promise.all(
+          deletedItem.image
+            .filter((img) => img?.public_id)
+            .map((img) => cloudinary.uploader.destroy(img.public_id))
+        );
+      } else if (deletedItem.image?.public_id) {
+        // Single image
+        await cloudinary.uploader.destroy(deletedItem.image.public_id);
+      }
     }
 
     // 4️⃣ Send response
@@ -950,7 +1002,6 @@ export const DeleteItemByCategoryName = async (req, res) => {
   }
 };
 
-//Get Single Product By Id
 export const GetSpecificProductById = async (req, res) => {
   const { id } = req.params;
 
