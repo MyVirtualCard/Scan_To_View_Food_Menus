@@ -73,7 +73,7 @@ const SubCategoryPage = () => {
           setItems(data.items || []);
           setActiveCategory(data.subCategory?._id || null);
 
-          setCategoryName(data?.category?.categoryName);
+          setCategoryName(data?.subCategory?.categoryName);
         } else {
           setError("Subcategory not found or has no products");
         }
