@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from "react";
 import "./styles/Template.scss";
-import Template1 from "../../../assets/Template_Image/1.png";
+import Template1 from "../../../assets/Template_Image/NewDesign1.png";
 import Template2 from "../../../assets/Template_Image/2.png";
 import Template3 from "../../../assets/Template_Image/3.png";
 import Template4 from "../../../assets/Template_Image/4.png";
@@ -28,13 +28,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { MdOutlineProductionQuantityLimits } from "react-icons/md";
 
 let Templates = [
-  //  {
-  //   id: 1,
-  //   name: "Template-1",
-  //   cat: "Hotel",
-  //   image: Template3,
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
+   {
+    id: 1,
+    name: "Template-1",
+    cat: "Hotel",
+    image: Template1,
+    note: "Place the Order to Shop Owner With Bill...",
+  },
   //  {
   //   id: 2,
   //   name: "Template-2",
@@ -58,62 +58,62 @@ let Templates = [
   //   image: Template2,
   //   note: "Place the Order to Shop Owner With Bill...",
   // },
-  {
-    id: 5,
-    name: "Template-1",
-    image: Template5,
-    cat: "Garment",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 6,
-    name: "Template-2",
-    image: Template7,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 7,
-    name: "Template-3",
-    image: Template6,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 8,
-    name: "Template-4",
-    image: Template8,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 9,
-    name: "Template-6",
-    image: Template9,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 10,
-    name: "Template-6",
-    image: Template10,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 11,
-    name: "Template-7",
-    image: Template11,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
-  {
-    id: 12,
-    name: "Template-8",
-    image: Template12,
-    cat: "Medical",
-    note: "Place the Order to Shop Owner With Bill...",
-  },
+  // {
+  //   id: 5,
+  //   name: "Template-1",
+  //   image: Template5,
+  //   cat: "Garment",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 6,
+  //   name: "Template-2",
+  //   image: Template7,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 7,
+  //   name: "Template-3",
+  //   image: Template6,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 8,
+  //   name: "Template-4",
+  //   image: Template8,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 9,
+  //   name: "Template-6",
+  //   image: Template9,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 10,
+  //   name: "Template-6",
+  //   image: Template10,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 11,
+  //   name: "Template-7",
+  //   image: Template11,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
+  // {
+  //   id: 12,
+  //   name: "Template-8",
+  //   image: Template12,
+  //   cat: "Medical",
+  //   note: "Place the Order to Shop Owner With Bill...",
+  // },
 ];
 
 const Template = () => {

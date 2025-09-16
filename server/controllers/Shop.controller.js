@@ -401,7 +401,8 @@ export const deleteSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
 
-    let ExistCategory = await CategoryModel.findOne({ shopId: id });
+    // ✅ Check if shop has categories
+    const ExistCategory = await CategoryModel.findOne({ shopId: id });
     if (ExistCategory) {
       return res.status(404).json({
         success: false,
@@ -409,26 +410,36 @@ export const deleteSpecificShopData = async (req, res) => {
       });
     }
 
-    const shop = await ShopModel.findByIdAndDelete({_id:id});
-
-    // ✅ Delete Cloudinary image if public_id exists
-    if (shop.logo?.public_id) {
-      await cloudinary.uploader.destroy(shop.logo.public_id);
-    }
-
+    // ✅ Find and delete shop
+    const shop = await ShopModel.findByIdAndDelete(id);
     if (!shop) {
       return res
         .status(404)
         .json({ success: false, message: "Shop not yet created!" });
     }
 
+    // ✅ Delete multiple banner images in parallel
+    if (Array.isArray(shop.banner) && shop.banner.length > 0) {
+      await Promise.all(
+        shop.banner
+          .filter((b) => b?.public_id) // only valid ones
+          .map((b) => cloudinary.uploader.destroy(b.public_id))
+      );
+    }
+
+    // ✅ Delete logo if exists
+    if (shop.logo?.public_id) {
+      await cloudinary.uploader.destroy(shop.logo.public_id);
+    }
+
     return res
       .status(200)
       .json({ success: true, message: "Shop Removed Successfully!" });
   } catch (error) {
-    console.error("Error fetching shop:", error);
+    console.error("Error deleting shop:", error);
     return res
       .status(500)
-      .json({ success: false, message: "Failed to fetch shop." });
+      .json({ success: false, message: "Failed to delete shop." });
   }
 };
+
