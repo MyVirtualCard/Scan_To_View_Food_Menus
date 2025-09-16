@@ -15,6 +15,8 @@ import {
   UpdateCategoryGenerate,
 } from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
+import { motion } from "framer-motion";
+import { Minus, Plus, RotateCcw } from "lucide-react"; // reset icon
 const UpdateCategoryForm = ({
   onSuccess,
   setCategoryFormToggle,
@@ -254,10 +256,8 @@ const UpdateCategoryForm = ({
 
       ImageAddress: Yup.string().when("ImageType", {
         is: "Paste_Image_Address",
-        then: (schema) =>
-          schema
-            .required("Image address is required!"),
-            
+        then: (schema) => schema.required("Image address is required!"),
+
         otherwise: (schema) => schema.notRequired(),
       }),
 
@@ -274,7 +274,6 @@ const UpdateCategoryForm = ({
       const toastId = toast.loading("Creating...");
 
       try {
-    
         // Final slug fallback:
         let finalSlug =
           values.slug && values.slug.trim() ? values.slug.trim() : "";
@@ -485,29 +484,28 @@ const UpdateCategoryForm = ({
               </div>
             )}
           </div>
-{/* //Description */}
-            <div className="form_group">
-              <label>Category Description</label>
-              <div className="relative w-full">
-                <textarea
-                  name="description"
-                  cols="30"
-                  rows="5"
-                  placeholder="Write something about this category!"
-                  className="w-full border p-2 pr-16"
-                  {...formik.getFieldProps("description")}
-                ></textarea>
-                <div className="absolute top-2 right-4">
-                  <CategoryGenerate backendUrl={backendUrl} formik={formik} />
-                </div>
+          {/* //Description */}
+          <div className="form_group">
+            <label>Category Description</label>
+            <div className="relative w-full">
+              <textarea
+                name="description"
+                cols="30"
+                rows="5"
+                placeholder="Write something about this category!"
+                className="w-full border p-2 pr-16"
+                {...formik.getFieldProps("description")}
+              ></textarea>
+              <div className="absolute top-2 right-4">
+                <CategoryGenerate backendUrl={backendUrl} formik={formik} />
               </div>
-              {formik.touched.description && formik.errors.description && (
-                <div className="text-red-500 text-sm">
-                  {formik.errors.description}
-                </div>
-              )}
             </div>
-      
+            {formik.touched.description && formik.errors.description && (
+              <div className="text-red-500 text-sm">
+                {formik.errors.description}
+              </div>
+            )}
+          </div>
 
           {/* Slug */}
           <div className="form_group">
@@ -535,7 +533,7 @@ const UpdateCategoryForm = ({
               <select
                 name="parentCategory"
                 id="parentCategory"
-                  value={formik.values.parentCategory}
+                value={formik.values.parentCategory}
                 onChange={formik.handleChange}
                 className="w-full border border-gray-400 outline-none rounded-md p-2 select text-gray-700"
               >
@@ -1016,7 +1014,7 @@ const UpdateCategoryForm = ({
           </div>
 
           {/* Sort Order */}
-          <div className="form_group">
+          {/* <div className="form_group">
             <label htmlFor="sortOrder">Sort Order</label>
             <input
               type="number"
@@ -1029,8 +1027,77 @@ const UpdateCategoryForm = ({
             <p className="text-xs text-gray-500">
               Lower numbers show first in listings
             </p>
-          </div>
+          </div> */}
+          <div className="flex flex-col gap-1">
+            {/* Label */}
+            <label
+              htmlFor="sortOrder"
+              className="text-sm font-medium text-gray-700"
+            >
+              Sort Order
+            </label>
 
+            {/* Input Controls */}
+            <div className="flex items-center gap-2">
+              {/* Decrement */}
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                onClick={() =>
+                  formik.setFieldValue(
+                    "sortOrder",
+                    Math.max((formik.values.sortOrder || 0) - 1, 0) // no negatives
+                  )
+                }
+                className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
+              >
+                <Minus size={16} />
+              </motion.button>
+
+              {/* Input */}
+              <motion.input
+                type="number"
+                name="sortOrder"
+                id="sortOrder"
+                min="0"
+                value={formik.values.sortOrder || 0}
+                onChange={formik.handleChange}
+                className="w-24 text-center border border-gray-300 outline-none p-2 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition font-medium"
+                whileFocus={{ scale: 1.05 }}
+              />
+
+              {/* Increment */}
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                onClick={() =>
+                  formik.setFieldValue(
+                    "sortOrder",
+                    (formik.values.sortOrder || 0) + 1
+                  )
+                }
+                className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
+              >
+                <Plus size={16} />
+              </motion.button>
+
+              {/* Reset to Default */}
+              <motion.button
+                type="button"
+                whileTap={{ rotate: -90, scale: 0.9 }}
+                onClick={() => formik.setFieldValue("sortOrder", 0)}
+                className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
+                title="Reset to Default"
+              >
+                <RotateCcw size={16} />
+              </motion.button>
+            </div>
+
+            {/* Helper Text */}
+            <p className="text-xs text-gray-500">
+              Lower numbers show first in listings
+            </p>
+          </div>
           {/* Status */}
           <div className="form_group flex items-center gap-2">
             <label htmlFor="status">Status</label>

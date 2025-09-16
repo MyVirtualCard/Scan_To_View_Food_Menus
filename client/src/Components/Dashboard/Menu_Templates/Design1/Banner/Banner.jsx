@@ -1,4 +1,3 @@
-
 import Slider from "react-slick";
 import "./Banner.scss";
 import { useState, useEffect, useRef } from "react";
@@ -54,129 +53,142 @@ const BannerSection = ({ Shop, Categories, Items }) => {
                 Categories
               </h2>
               <ul className="flex-1 overflow-y-auto custom-scroll pr-1">
-                {Categories.map((cat) => (
-                  <li
-                    key={cat._id}
-                    className="flex flex-col rounded-lg transition hover:bg-gray-50"
-                    onMouseEnter={() => setHoveredCategory(cat._id)}
-                    onMouseLeave={() => setHoveredCategory(null)}
-                  >
-                    {/* Parent Category */}
-                    <div
-                      onClick={() =>
-                        navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
-                      }
-                      className="flex items-center gap-4 px-3 py-2 rounded-lg cursor-pointer transition hover:border border-gray-300"
+                {Categories.slice() // clone so original isn't mutated
+                  .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)) // ascending order
+                  .map((cat) => (
+                    <li
+                      key={cat._id}
+                      className="flex flex-col rounded-lg transition hover:bg-gray-50"
+                      onMouseEnter={() => setHoveredCategory(cat._id)}
+                      onMouseLeave={() => setHoveredCategory(null)}
                     >
-                      <img
-                        src={
-                          cat.ImageType === "Upload_Image"
-                            ? cat?.image?.url
-                            : cat.ImageType === "Paste_Image_Address"
-                            ? cat?.ImageAddress
-                            : cat?.IconLink
+                      {/* Parent Category */}
+                      <div
+                        onClick={() =>
+                          navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
                         }
-                        alt={cat.categoryName}
-                        className="w-12 h-12 object-cover rounded-full shadow-sm"
-                      />
-                      <span className="text-gray-800 text-sm font-medium">
-                        {cat.categoryName}
-                      </span>
-                      {cat.subCategories?.some((sub) => hasItems(sub._id)) && (
-                        <span
-                          className={`ml-auto text-gray-400 transition-transform duration-200 ${
-                            hoveredCategory === cat._id
-                              ? "rotate-90"
-                              : "rotate-0"
-                          }`}
-                        >
-                          ▸
+                        className="flex items-center gap-4 px-3 py-2 rounded-lg cursor-pointer transition hover:border border-gray-300"
+                      >
+                        <img
+                          src={
+                            cat.ImageType === "Upload_Image"
+                              ? cat?.image?.url
+                              : cat.ImageType === "Paste_Image_Address"
+                              ? cat?.ImageAddress
+                              : cat?.IconLink
+                          }
+                          alt={cat.categoryName}
+                          className="w-12 h-12 object-cover rounded-full shadow-sm"
+                        />
+                        <span className="text-gray-800 text-sm font-medium">
+                          {cat.categoryName}
                         </span>
-                      )}
-                    </div>
 
-                    {/* Subcategories on hover */}
-                    {cat.subCategories?.length > 0 &&
-                      hoveredCategory === cat._id && (
-                        <div className="overflow-hidden mt-2">
-                          <ul className="ml-4 flex flex-col gap-2">
-                            {cat.subCategories
-                              .filter((sub) => hasItems(sub._id))
-                              .map((sub) => (
-                                <li
-                                  key={sub._id}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(
-                                      `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}` // ✅ parent + sub
-                                    );
-                                  }}
-                                  className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition hover:border border-gray-300 text-gray-800"
-                                >
-                                  <img
-                                    src={
-                                      sub.ImageType === "Upload_Image"
-                                        ? sub?.image?.url
-                                        : sub.ImageType ===
-                                          "Paste_Image_Address"
-                                        ? sub?.ImageAddress
-                                        : sub?.IconLink
-                                    }
-                                    alt={sub.categoryName}
-                                    className="w-8 h-8 object-cover rounded-full shadow-sm"
-                                  />
-                                  <span className="text-sm">
-                                    {sub.categoryName}
-                                  </span>
-                                </li>
-                              ))}
-                          </ul>
-                        </div>
-                      )}
-                  </li>
-                ))}
+                        {cat.subCategories?.some((sub) =>
+                          hasItems(sub._id)
+                        ) && (
+                          <span
+                            className={`ml-auto text-gray-400 transition-transform duration-200 ${
+                              hoveredCategory === cat._id
+                                ? "rotate-90"
+                                : "rotate-0"
+                            }`}
+                          >
+                            ▸
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Subcategories */}
+                      {cat.subCategories?.length > 0 &&
+                        hoveredCategory === cat._id && (
+                          <div className="overflow-hidden mt-2">
+                            <ul className="ml-4 flex flex-col gap-2">
+                              {cat.subCategories
+                                .filter((sub) => hasItems(sub._id))
+                                .sort(
+                                  (a, b) =>
+                                    (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+                                ) // ✅ also sort subcategories
+                                .map((sub) => (
+                                  <li
+                                    key={sub._id}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigate(
+                                        `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`
+                                      );
+                                    }}
+                                    className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition hover:border border-gray-300 text-gray-800"
+                                  >
+                                    <img
+                                      src={
+                                        sub.ImageType === "Upload_Image"
+                                          ? sub?.image?.url
+                                          : sub.ImageType ===
+                                            "Paste_Image_Address"
+                                          ? sub?.ImageAddress
+                                          : sub?.IconLink
+                                      }
+                                      alt={sub.categoryName}
+                                      className="w-8 h-8 object-cover rounded-full shadow-sm"
+                                    />
+                                    <span className="text-sm">
+                                      {sub.categoryName}
+                                    </span>
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
+                    </li>
+                  ))}
               </ul>
             </div>
           </div>
 
-          {/* Mobile Categories */}
-          <div className="block md:hidden col-span-12">
-            <div
-              ref={scrollRef}
-              className="flex space-x-12 overflow-x-auto no-scrollbar py-3 px-2"
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-            >
-              {Categories.map((cat) => (
-                <div
-                  key={cat._id}
-                  className={`flex flex-col items-center flex-shrink-0 w-16 cursor-pointer transition`}
-                >
-                  <div
-                    className={`w-14 h-14 flex items-center justify-center shadow-md transition bg-white`}
-                    onClick={() =>
-                      navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
-                    }
-                  >
-                    <img
-                      src={
-                        cat.ImageType === "Upload_Image"
-                          ? cat?.image?.url
-                          : cat.ImageType === "Paste_Image_Address"
-                          ? cat?.ImageAddress
-                          : cat?.IconLink
-                      }
-                      alt={cat.categoryName}
-                      className="w-12 h-12 object-cover"
-                    />
-                  </div>
-                  <small className="text-[11px] mt-1 text-gray-700 text-center truncate w-16">
-                    {cat.categoryName}
-                  </small>
-                </div>
-              ))}
-            </div>
+        {/* Mobile Categories */}
+<div className="block md:hidden col-span-12">
+  <div
+    ref={scrollRef}
+    className="flex space-x-12 overflow-x-auto no-scrollbar py-3 px-2"
+    onMouseEnter={() => setIsHovered(true)}
+    onMouseLeave={() => setIsHovered(false)}
+  >
+    {Categories
+      .slice() // clone array so original is not mutated
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)) // ✅ sort by sortOrder
+      .map((cat) => (
+        <div
+          key={cat._id}
+          className="flex flex-col items-center flex-shrink-0 w-16 cursor-pointer transition"
+        >
+          <div
+            className="w-14 h-14 flex items-center justify-center shadow-md transition bg-white rounded-full hover:scale-105 hover:shadow-lg"
+            onClick={() =>
+              navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+            }
+          >
+            <img
+              src={
+                cat.ImageType === "Upload_Image"
+                  ? cat?.image?.url
+                  : cat.ImageType === "Paste_Image_Address"
+                  ? cat?.ImageAddress
+                  : cat?.IconLink
+              }
+              alt={cat.categoryName}
+              className="w-12 h-12 object-cover rounded-full"
+            />
           </div>
+          <small className="text-[11px] mt-1 text-gray-700 text-center truncate w-16">
+            {cat.categoryName}
+          </small>
+        </div>
+      ))}
+  </div>
+</div>
+
         </>
       )}
 
@@ -199,7 +211,9 @@ const BannerSection = ({ Shop, Categories, Items }) => {
           {Shop?.banner?.map((banner, index) => (
             <div
               key={index}
-              className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${Categories?.length <=0 && 'md:h-auto lg:h-[500px]'} overflow-hidden`}
+              className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${
+                Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
+              } overflow-hidden`}
             >
               <img
                 src={banner.url}

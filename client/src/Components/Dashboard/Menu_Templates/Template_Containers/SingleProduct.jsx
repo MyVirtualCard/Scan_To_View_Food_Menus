@@ -121,11 +121,8 @@ const SingleProduct = () => {
     setLikedItems(storedLikes);
   }, []);
   //Cart Sidebar
-
   const [showBillModal, setshowBillModal] = useState(false);
-
   ///Get Local Storage Value
-
   let [RecentOrder, setRecentOrder] = useState([]);
   let [OrderHistory, setOrderHistory] = useState([]);
   let [showModal, setshowModal] = useState(false);
