@@ -86,21 +86,24 @@ const Design1 = () => {
   // Get current path
   const path = location.pathname; // e.g. "/shopUsername" or "/shopUsername/category/abc"
 
-  // Show footer only on main shop page
+
   let showFooter = false;
 
-  // ✅ Case 1: Localhost or main domain => shopUsername is in path
-  if (hostname === "localhost" || hostname.includes("onlineshop4u.in")) {
-    // Show footer only if path is "/shopUsername" (single segment)
+  // 🟢 Case 1: Localhost or main multi-store domain
+  if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+    // Footer only if path is "/shopUsername" (single segment)
     showFooter = /^\/[^/]+$/.test(path);
   }
 
-  // ✅ Case 2: Subdomain => shopUsername is in hostname
-  if (
-    hostname !== "localhost" &&
-    hostname.endsWith(".onlineshop4u.in")
-  ) {
-    // Show footer only on homepage "/"
+  // 🟢 Case 2: Subdomain (shopUsername.onlineshop4u.in)
+  else if (hostname.endsWith(".onlineshop4u.in")) {
+    // Footer only on homepage
+    showFooter = path === "/";
+  }
+
+  // 🟢 Case 3: Custom root domain (like bazzaroffers.com, supermarket.in)
+  else {
+    // Footer only on homepage
     showFooter = path === "/";
   }
   // ✅ Regex: path starting with / and only 1 segment (shopUsername)
