@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState,useRef } from "react";
+import React, { useContext, useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AppContext } from "../../../../../../Context/Global_Context";
@@ -192,18 +192,18 @@ const CategoryPage = () => {
         </div> */}
 
         <div className="max-w-[1300px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
+          <p className="text-gray-700 text-lg mb-2 font-semibold">
+            No products found in this category!
+          </p>
+          <p className="text-gray-600">Try selecting a different category.</p>
           <div className="anime">
             <Lottie
               animationData={emptyAnime}
               loop
               autoplay
-              style={{ width: window.innerWidth > 776 ? "280px" : "180px" }}
+              style={{ width: window.innerWidth > 776 ? "180px" : "180px" }}
             />
           </div>
-          <p className="text-gray-700 text-lg mb-2 font-semibold">
-            No products found in this category!
-          </p>
-          <p className="text-gray-600">Try selecting a different category.</p>
         </div>
       </div>
     );
