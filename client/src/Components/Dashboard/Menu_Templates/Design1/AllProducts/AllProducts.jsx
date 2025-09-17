@@ -375,7 +375,7 @@ const AllProducts = ({
   return (
     <div className="all_product_container my-6 md:my-4 px-0 md:px-0">
       {/* Header */}
-      <div className="header mb-4 flex items-center justify-between">
+      <div className="header mb-2 flex items-center justify-between">
         <h3 className="md:text-2xl text-black text-[1.5rem] font-semibold pl-1 sm:pl-0 sm:font-bold mb-6 capitalize">
           {CategoryName == "Related Products" ? (
             <> {"Related Products"}</>

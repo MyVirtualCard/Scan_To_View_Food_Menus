@@ -21,7 +21,7 @@ const BannerSection = ({ Shop, Categories, Items }) => {
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplay: true,
-    autoplaySpeed: 3000,
+    autoplaySpeed: 5000,
     arrows: false,
   };
 
@@ -35,7 +35,7 @@ const BannerSection = ({ Shop, Categories, Items }) => {
           else if (scrollLeft <= 0) setDirection(1);
           scrollRef.current.scrollLeft += direction * 2;
         }
-      }, 100);
+      }, 80);
     }
     return () => clearInterval(interval);
   }, [isHovered, direction, Categories.length]);

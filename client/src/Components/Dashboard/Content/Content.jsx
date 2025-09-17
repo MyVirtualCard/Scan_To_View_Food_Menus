@@ -125,29 +125,37 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </>
             )}
 
-        
-
             {/* <div className="support flex justify-center gap-3 place-items-center">
               <small>Support</small>
             </div> */}
             <div className="updation flex justify-between place-items-center">
-      <div className="screenfull" onClick={toggleFullscreen}>
-              {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
-            </div>
-            <div className="notify">
-              <IoMdNotificationsOutline />
-            </div>
-                <div className="setting">
-              <LuSettings/>
-            </div>
+              <div className="screenfull" onClick={toggleFullscreen}>
+                {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
+              </div>
+              <div className="notify">
+                <IoMdNotificationsOutline />
+              </div>
+              <div className="setting">
+                <LuSettings />
+              </div>
             </div>
 
-      
             <div
-              className="logo bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
+              className={`logo ${shop.length <= 0 && 'from-purple-500 to-indigo-500  bg-gradient-to-r'}  text-white shadow-md`}
               onClick={() => setShowLogout(!showLogout)}
             >
-              {user?.firstname?.charAt(0)?.toUpperCase()}
+              {shop.length > 0 ? (
+                <img
+                  src={
+                    shop[0].logo?.url ||
+                    "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+                  }
+                  alt="logo"
+                  className="w-12 h-12  rounded-full bg-white object-cover border border-gray-300 shadow-sm"
+                />
+              ) : (
+                <>{user?.firstname?.charAt(0)?.toUpperCase()}</>
+              )}
             </div>
             <div
               className="user_details"
