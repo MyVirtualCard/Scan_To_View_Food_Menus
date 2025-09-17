@@ -5,6 +5,7 @@ import { ItemModel } from "../models/Item.model.js";
 import Template_Model from "../models/Template.model.js";
 import OrdersModel from "../models/Orders.model.js";
 import EnquiryModel from "../models/Enquiry.model.js";
+import CustomDomainModel from "../models/CustomDomain.model.js";
 import mongoose from "mongoose";
 //Create New Shop
 export const createShop = async (req, res) => {
@@ -547,6 +548,11 @@ export const UpdateSpecificShopById = async (req, res) => {
           { $set: { shopUsername: newUsername } }
         ),
         OrdersModel.updateMany(
+          { shopUsername: oldUsername },
+          { $set: { shopUsername: newUsername } }
+        ),
+        CustomDomainModel.updateMany(
+          // ✅ NEW
           { shopUsername: oldUsername },
           { $set: { shopUsername: newUsername } }
         ),
