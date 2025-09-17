@@ -1,4 +1,5 @@
 import React, { Suspense, useMemo } from "react";
+import TemplateLoader from "./Components/Dashboard/Menu_Templates/Loader/TemplateLoader.jsx";
 
 const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
   if (!shopUsername || SelectedTemplate === null) {
@@ -28,7 +29,7 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
 
   // ✅ Suspense ensures smooth fallback while lazy loads
   return (
-    <Suspense fallback={<div>Loading Template...</div>}>
+    <Suspense fallback={''}>
       <SelectedComponent shopUsername={shopUsername} />
     </Suspense>
   );

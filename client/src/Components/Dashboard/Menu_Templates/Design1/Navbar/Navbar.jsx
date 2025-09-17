@@ -13,6 +13,7 @@ const Navbar = ({
   Categories,
   setshowBillModal,
   setShowWishList,
+  setOpenCart
 }) => {
   let { totalItems } = useContext(AppContext);
   let navigate = useNavigate();
@@ -64,14 +65,14 @@ const Navbar = ({
       <nav className="w-full border-b border-gray-100 shadow-lg">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center sm:space-x-1 cursor-pointer"  onClick={() => {
+                navigate(`/${Shop.shopUsername}`);
+              }}>
             <img
               src={Shop?.logo?.url ? Shop?.logo?.url : null}
               alt="Logo"
-              className="w-20 h-20 sm:w-18 sm:h-18 object-contain my-auto"
-              onClick={() => {
-                navigate(`/${Shop.shopUsername}`);
-              }}
+              className="w-18 h-18 sm:w-18 sm:h-18 object-contain my-auto cursor-pointer"
+             
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-sm sm:text-lg">
@@ -146,27 +147,27 @@ const Navbar = ({
           </div>
 
           {/* Right: Icons */}
-          <div className="flex items-center space-x-3 sm:space-x-6 text-xl pr-2 md:pr-0">
-            <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
+          <div className="flex items-center space-x-4 sm:space-x-6 text-xl pr-2 md:pr-0">
+            {/* <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
               <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500 cursor-pointer" />
-            </div>
+            </div> */}
 
             <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
               <span
-                className="absolute -top-1 -right-1 text-xs sm:text-sm text-red-600 cursor-pointer"
+                className="absolute -top-1 -right-2 bg-white w-4 h-4 rounded-full flex justify-center place-items-center text-xs sm:text-sm text-red-600 cursor-pointer"
                 onClick={() => setShowWishList(true)}
               >
                 0
               </span>
             </div>
 
-            <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm">
+            <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"   onClick={() => setshowBillModal(true)}>
               <ShoppingCart
                 className="w-4 h-4 sm:w-5 sm:h-5 text-green-500"
-                onClick={() => setshowBillModal(true)}
+              
               />
-              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600">
+              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600 -right-2 bg-white w-4 h-4 rounded-full flex justify-center place-items-center">
                 {totalItems || 0}
               </span>
             </div>

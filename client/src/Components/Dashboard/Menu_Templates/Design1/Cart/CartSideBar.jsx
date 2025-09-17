@@ -511,7 +511,7 @@ import { PiContactlessPayment } from "react-icons/pi";
 import { FaEnvelope } from "react-icons/fa";
 import { AppContext } from "../../../../../../Context/Global_Context";
 
-const CartSideBar = ({ Shop, setShowAddressInput, showAddressInput, setOpenCart }) => {
+const CartSideBar = ({ Shop, setShowAddressInput, showAddressInput, setOpenCart ,setshowBillModal}) => {
   const {
     cart,
     setCart,
@@ -567,7 +567,7 @@ const CartSideBar = ({ Shop, setShowAddressInput, showAddressInput, setOpenCart 
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <h4 className="font-semibold text-lg">My Cart</h4>
         <IoMdClose
-          onClick={() => setOpenCart(false)}
+          onClick={() => setshowBillModal(false)}
           className="cursor-pointer text-gray-600"
         />
       </div>

@@ -164,7 +164,7 @@ const BannerSection = ({ Shop, Categories, Items }) => {
           className="flex flex-col items-center flex-shrink-0 w-16 cursor-pointer transition"
         >
           <div
-            className="w-14 h-14 flex items-center justify-center shadow-md transition bg-white rounded-full hover:scale-105 hover:shadow-lg"
+            className="w-14 h-14 flex items-center justify-center  transition bg-white rounded-sm hover:scale-105 hover:shadow-lg"
             onClick={() =>
               navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
             }

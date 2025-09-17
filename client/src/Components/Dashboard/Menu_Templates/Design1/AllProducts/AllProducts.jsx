@@ -140,7 +140,7 @@ const ProductCard = ({ item, onAddToCart }) => {
       {/* 🏷️ Product Label Badge */}
       {item.productLabel && (
         <div
-          className={`relative max-w-fit ml-3 mb-2 px-3 py-1 rounded-xs text-xs font-semibold text-white shadow-md z-100
+          className={`relative max-w-fit ml-1 mb-2 px-1 sm:px-3 py-1 rounded-xs text-xs font-semibold text-white shadow-md z-100
       ${
         item.productLabel === "limited-time" &&
         "bg-gradient-to-r from-blue-500 to-indigo-500"
@@ -188,7 +188,7 @@ const ProductCard = ({ item, onAddToCart }) => {
       </div>
 
       {/* 📦 Product Content */}
-      <div className="relative flex flex-col h-[60%] justify-end sm:h-[70%] px-4 py-2 overflow-hidden ">
+      <div className="relative flex flex-col h-[60%] justify-end sm:h-[70%] px-1 sm:px-4 py-2 overflow-hidden ">
         <div className="sm:transition-transform duration-500 ease-in-out sm:group-hover:-translate-y-10">
           {/* 🔝 Product Info */}
           <h4
@@ -205,7 +205,7 @@ const ProductCard = ({ item, onAddToCart }) => {
           </h4>
 
           {/* ⭐ Rating */}
-          <div className="flex items-center gap-1 text-sm mt-1">
+          <div className="flex items-center sm:gap-1 text-sm mt-1">
             {[...Array(5)].map((_, i) => (
               <Star
                 key={i}
@@ -217,14 +217,14 @@ const ProductCard = ({ item, onAddToCart }) => {
                 }
               />
             ))}
-            <span className="text-gray-500 text-xs ml-1">
+            <span className="text-gray-500 text-xs sm:ml-1">
               {avgRating.toFixed(1)} ({ratingCount})
             </span>
           </div>
 
           {/* 📏 Units */}
           {hasUnits && (
-            <p className="text-xs text-gray-500 font-medium mt-1">
+            <p className="text-sm text-gray-500 font-medium mt-1">
               {item?.packOf} {item?.unit}
             </p>
           )}
@@ -256,8 +256,8 @@ const ProductCard = ({ item, onAddToCart }) => {
           )}
 
           {/* 💰 Price */}
-          <div className="mt-2 flex items-center gap-2">
-            <span className="text-lg text-[#80AB5E] font-semibold">
+          <div className="my-2 flex items-center gap-2">
+            <span className="text-lg text-[#80AB5E] font-medium">
               ₹{displayPrice}
             </span>
             {discount > 0 && (
@@ -290,7 +290,7 @@ const ProductCard = ({ item, onAddToCart }) => {
                   finalPrice: displayPrice,
                 });
               }}
-              className="w-full py-2 flex items-center justify-center gap-2 rounded-sm text-sm font-medium bg-[#80AB5E] text-white hover:bg-[#86aa6b] transition px-3"
+              className="w-full py-2 flex items-center justify-center gap-1 md:gap-2 rounded-sm text-sm font-medium bg-[#80AB5E] text-white hover:bg-[#86aa6b] transition px-2 sm:px-3"
             >
               <ShoppingCart size={16} /> Add To Cart
             </motion.button>
@@ -373,10 +373,10 @@ const AllProducts = ({
   };
 
   return (
-    <div className="all_product_container my-6 md:my-4 px-2 md:px-0">
+    <div className="all_product_container my-6 md:my-4 px-0 md:px-0">
       {/* Header */}
       <div className="header mb-4 flex items-center justify-between">
-        <h3 className="md:text-2xl text-black text-2xl font-bold mb-6 capitalize">
+        <h3 className="md:text-2xl text-black text-[1.5rem] font-semibold pl-1 sm:pl-0 sm:font-bold mb-6 capitalize">
           {CategoryName == "Related Products" ? (
             <> {"Related Products"}</>
           ) : (
@@ -389,7 +389,7 @@ const AllProducts = ({
       </div>
 
       {/* Products Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-5 gap-y-10">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-1 sm:gap-x-5 gap-y-5 sm:gap-y-10">
         {displayItems.length > 0 ? (
           displayItems.map((item, idx) => (
             <ProductCard key={idx} item={item} onAddToCart={onAddToCart} />

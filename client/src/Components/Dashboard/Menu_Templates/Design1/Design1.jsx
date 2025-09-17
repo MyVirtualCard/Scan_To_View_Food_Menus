@@ -157,6 +157,7 @@ const Design1 = () => {
                 setshowBillModal={setshowBillModal}
                 showWishList={showWishList}
                 setShowWishList={setShowWishList}
+                setOpenCart={setOpenCart}
               />
             </div>
 

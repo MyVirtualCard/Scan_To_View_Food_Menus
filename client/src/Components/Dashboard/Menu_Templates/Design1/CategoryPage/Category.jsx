@@ -89,7 +89,7 @@ const CategoryPage = () => {
   // ✅ Loading state
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[70vh]">
+      <div className="flex justify-center items-center min-h-screen place-items-center">
         <motion.p
           className="text-gray-500 text-lg"
           animate={{ opacity: [0.3, 1, 0.3] }}
