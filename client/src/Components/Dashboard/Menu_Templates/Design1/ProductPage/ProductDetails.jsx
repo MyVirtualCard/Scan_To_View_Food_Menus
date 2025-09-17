@@ -250,7 +250,7 @@ import { IoMdHeartEmpty } from "react-icons/io";
 import { BsEmojiFrown } from "react-icons/bs";
 import { CheckCheck, ScanEye } from "lucide-react";
 import { motion } from "framer-motion";
-
+import "./ProductDetails.scss";
 export default function ProductDetail({
   product,
   Shop,
@@ -279,7 +279,7 @@ export default function ProductDetail({
   );
 
   return (
-    <div className="product_content container mx-auto px-1 py-1">
+    <div className="product_content container mx-auto px-1 py-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white rounded-xl shadow-sm p-1">
         {/* 🔹 Left: Image Section */}
         <div className="flex flex-col items-center gap-4 relative">
@@ -287,7 +287,7 @@ export default function ProductDetail({
             key={selectedImage}
             src={selectedImage}
             alt={product?.itemName}
-            className="w-full max-w-md h-auto object-contain rounded-lg shadow-md"
+            className="w-full max-w-xs h-auto object-contain rounded-lg border border-gray-300"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4 }}
@@ -302,9 +302,9 @@ export default function ProductDetail({
                   key={i}
                   src={img}
                   alt={`thumb-${i}`}
-                  className={`w-16 h-16 object-cover rounded-lg cursor-pointer border-2 ${
+                  className={`w-16 h-16 object-cover rounded-lg cursor-pointer border-1 ${
                     selectedImage === img
-                      ? "border-blue-500"
+                      ? "border-[#80AB5E]"
                       : "border-gray-200"
                   }`}
                   onClick={() => setSelectedImage(img)}
@@ -416,7 +416,7 @@ export default function ProductDetail({
                   ₹{selectedSize ? selectedSize.price : product?.price}
                 </p>
               ) : (
-                <p className="text-xl font-semibold text-blue-600">
+                <p className="text-xl font-semibold text-[#80AB5E]">
                   ₹{selectedSize ? selectedSize.price : product?.price}
                 </p>
               )}
@@ -437,7 +437,7 @@ export default function ProductDetail({
           </div>
 
           {/* Cart Actions */}
-          <div className="flex items-center gap-4">
+          {/* <div className="flex items-center gap-4">
             {product?.outOfStock ? (
               <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-200 text-gray-600 cursor-not-allowed">
                 Out of Stock <BsEmojiFrown />
@@ -471,7 +471,7 @@ export default function ProductDetail({
                           getItemQuantity(product._id) + 1
                         )
                       }
-                      className="px-3 py-2 rounded-lg border bg-white hover:bg-gray-100"
+                      className="px-3 py-2 rounded-lg border border-gray-400 bg-white hover:bg-gray-100"
                     >
                       +
                     </motion.button>
@@ -493,7 +493,7 @@ export default function ProductDetail({
                           : product.offerPrice,
                       })
                     }
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600"
+                    className="flex items-center gap-2 px-4 py-2 rounded-xs bg-[#80AB5E] text-white hover:bg-green-500 hover:opacity-67"
                   >
                     <IoCartOutline size={20} />
                     Add to Cart
@@ -501,8 +501,59 @@ export default function ProductDetail({
                 )}
               </>
             )}
+          </div> */}
+          <div className="cart_row">
+            <div className={`action ${product?.outOfStock ? "fullwidth" : ""}`}>
+              {product?.outOfStock ? (
+                <button className="outofstock">
+                  Out Of Stock.. <BsEmojiFrown className="icon" />
+                </button>
+              ) : (
+                <>
+                  <div className="add">
+                    {getItemQuantity(product._id) != 0 && (
+                      <div className="qty-controls">
+                        <button
+                          onClick={() =>
+                            getItemQuantity(product._id) > 1
+                              ? updateQuantity(
+                                  product._id,
+                                  getItemQuantity(product._id) - 1
+                                )
+                              : removeFromCart(product._id)
+                          }
+                          className="qty-btn"
+                        >
+                          –
+                        </button>
+                        <div className="qty-display">
+                          {getItemQuantity(product._id)}
+                        </div>
+                        <button
+                          onClick={() =>
+                            updateQuantity(
+                              product._id,
+                              getItemQuantity(product._id) + 1
+                            )
+                          }
+                          className="qty-btn"
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
+                    <button
+                      onClick={() => addToCart(product)}
+                      className="add-button"
+                    >
+                      <IoCartOutline className="icon" />
+                      Add to Cart
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
-
           {/* Wishlist */}
           <div
             className="flex items-center gap-2 cursor-pointer"

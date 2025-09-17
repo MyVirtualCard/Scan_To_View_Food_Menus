@@ -177,10 +177,9 @@ const ProductCard = ({ item, onAddToCart }) => {
           className="w-full h-full object-contain transition-all duration-300"
           onClick={(e) => {
             e.stopPropagation();
-            window.open(
-              `/${item.shopUsername}/product/${item.slug || item._id}`,
-              "_blank"
-            );
+            navigate(
+                `/${item.shopUsername}/product/${item.slug || item._id}`
+              );
           }}
         />
       </div>
@@ -388,8 +387,8 @@ const AllProducts = ({
   return (
     <div className="all_product_container my-6 md:my-4 px-0 md:px-0">
       {/* Header */}
-      <div className="header mb-2 flex items-center justify-between">
-        <h3 className="md:text-2xl text-black text-[1.5rem] font-semibold pl-1 sm:pl-0 sm:font-bold mb-6 capitalize">
+      <div className="header sm:mb-2 flex items-center justify-between">
+        <h3 className="md:text-2xl text-black text-[1.5rem] font-medium pl-1 sm:pl-0 sm:font-semibold mb-6 capitalize">
           {CategoryName == "Related Products" ? (
             <> {"Related Products"}</>
           ) : (

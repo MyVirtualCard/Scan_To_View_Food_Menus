@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const AutoScrollCarousel = ({ suggestedProducts, item }) => {
+const AutoScrollCarousel = ({ suggestedProducts, item, setshowBillModal }) => {
   const navigate = useNavigate();
   const carouselRef = useRef(null);
 
@@ -49,14 +49,15 @@ const AutoScrollCarousel = ({ suggestedProducts, item }) => {
           <div
             key={product._id}
             className="min-w-[120px] bg-white shadow-sm rounded-xl p-2 flex-shrink-0 cursor-pointer hover:shadow-lg transition scroll-snap-align-start"
-            onClick={() =>
+            onClick={() => {
+              setshowBillModal(false);
               navigate(
                 `/${product.shopUsername}/product/${
                   product.slug || product._id
                 }`,
-                "_blank"
-              )
-            }
+              
+              );
+            }}
           >
             <img
               src={

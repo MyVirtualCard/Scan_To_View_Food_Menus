@@ -52,7 +52,7 @@ const EmptyCart = ({ Items,setshowBillModal }) => {
       </div>
 
       {/* Random Suggested Products Carousel */}
-      <AutoScrollCarousel suggestedProducts={suggestedProducts} />
+      <AutoScrollCarousel suggestedProducts={suggestedProducts} setshowBillModal={setshowBillModal}/>
 
       {/* Support Link */}
       <p className="absolute bottom-5 text-xs text-gray-400 mt-2">

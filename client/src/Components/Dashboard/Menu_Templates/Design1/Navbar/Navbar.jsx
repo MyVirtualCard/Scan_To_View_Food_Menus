@@ -112,14 +112,14 @@ const goToShopHome = () => {
     if (value === "all") {
       navigate(`/${Shop.shopUsername}`);
     } else {
-      navigate(`category/${value}`);
+      navigate(`/${Shop.shopUsername}/category/${value}`);
     }
   } else {
     // ✅ Subdomain or custom domain → no shopUsername in path
     if (value === "all") {
       navigate(`/`);
     } else {
-      navigate(`category/${value}`);
+      navigate(`/category/${value}`);
     }
   }
 }}
@@ -149,7 +149,7 @@ const goToShopHome = () => {
               {/* Search button */}
               <button
                 onClick={handleSearch}
-                className="bg-blue-600 px-4 text-white flex items-center justify-center"
+                className="bg-[#80AB5E] px-4 text-white flex items-center justify-center"
               >
                 <Search className="h-5 w-5" />
               </button>
