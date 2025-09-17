@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useState,
@@ -273,7 +272,15 @@ const App = () => {
               SelectedTemplate={SelectedTemplate}
             />
           }
-        />
+        >
+          <Route path=":id/:productName" element={<SingleProduct />} />
+          <Route path="category/:categorySlug" element={<CategoryPage />} />
+          <Route
+            path="category/:categorySlug/:subSlug"
+            element={<SubCategoryPage />}
+          />
+          <Route path="product/:productSlug" element={<ProductPage />} />
+        </Route>
 
         {!isMainDomain && (
           <Route
@@ -284,25 +291,16 @@ const App = () => {
                 SelectedTemplate={SelectedTemplate}
               />
             }
-          />
+          >
+            <Route path=":id/:productName" element={<SingleProduct />} />
+            <Route path="category/:categorySlug" element={<CategoryPage />} />
+            <Route
+              path="category/:categorySlug/:subSlug"
+              element={<SubCategoryPage />}
+            />
+            <Route path="product/:productSlug" element={<ProductPage />} />
+          </Route>
         )}
-
-        <Route
-          path="/:shopUsername/:id/:productName"
-          element={<SingleProduct />}
-        />
-        <Route
-          path="/:shopUsername/category/:categorySlug"
-          element={<CategoryPage />}
-        />
-        <Route
-          path="/:shopUsername/category/:categorySlug/:subSlug"
-          element={<SubCategoryPage />}
-        />
-        <Route
-          path="/:shopUsername/product/:productSlug"
-          element={<ProductPage />}
-        />
 
         {/* Super Admin */}
         <Route

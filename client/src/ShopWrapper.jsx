@@ -1,6 +1,6 @@
 import React, { Suspense, useMemo } from "react";
 import TemplateLoader from "./Components/Dashboard/Menu_Templates/Loader/TemplateLoader.jsx";
-
+import { Outlet } from "react-router-dom";
 const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
   if (!shopUsername || SelectedTemplate === null) {
     return <div>Loading...</div>;
@@ -9,7 +9,10 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
   // ✅ Map template IDs to dynamic imports
   const SelectedComponent = useMemo(() => {
     switch (SelectedTemplate) {
-      case 1: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx"));
+      case 1:
+        return React.lazy(() =>
+          import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx")
+        );
       // case 2: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template4.jsx"));
       // case 3: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template1.jsx"));
       // case 4: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template2.jsx"));
@@ -21,7 +24,8 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
       // case 10: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Template12.jsx"));
       // case 11: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx"));
       // case 12: return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Inquiry_Template.jsx"));
-      default: return null;
+      default:
+        return null;
     }
   }, [SelectedTemplate]);
 
@@ -29,8 +33,10 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
 
   // ✅ Suspense ensures smooth fallback while lazy loads
   return (
-    <Suspense fallback={''}>
+    <Suspense fallback={""}>
       <SelectedComponent shopUsername={shopUsername} />
+      {/* Child pages (CategoryPage, ProductPage, etc.) will render here */}
+      <Outlet />
     </Suspense>
   );
 };

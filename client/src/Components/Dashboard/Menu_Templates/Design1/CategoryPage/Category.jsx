@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState,useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AppContext } from "../../../../../../Context/Global_Context";
@@ -7,6 +7,7 @@ import AllProducts from "../AllProducts/AllProducts";
 import { motion, AnimatePresence } from "framer-motion";
 import Lottie from "lottie-react";
 import emptyAnime from "../../../../../assets/Lottie_Animation/Empty box.json";
+import { useReactToPrint } from "react-to-print";
 const CategoryPage = () => {
   const navigate = useNavigate();
   const { backendUrl } = useContext(AppContext);
@@ -86,6 +87,32 @@ const CategoryPage = () => {
     fetchCategoryItems();
   }, [shopUsername, categorySlug]);
 
+  // Cart
+  const [hideTitle, setHideTitle] = useState(false);
+  const billRef = useRef();
+  const [showBillModal, setshowBillModal] = useState(false);
+  let [OpenCart, setOpenCart] = useState(false);
+  let [showModal, setshowModal] = useState(false);
+  let [showAddressInput, setShowAddressInput] = useState(false);
+  let [showWishList, setShowWishList] = useState(false);
+  ///Get Local Storage Value
+
+  let [RecentOrder, setRecentOrder] = useState([]);
+  let [OrderHistory, setOrderHistory] = useState([]);
+
+  useEffect(() => {
+    let recentOrder = JSON.parse(localStorage.getItem("recentOrder"));
+    setRecentOrder(recentOrder);
+    let OrderHistry = JSON.parse(localStorage.getItem("orderHistory"));
+    setOrderHistory(OrderHistry);
+  }, [localStorage.getItem("recentOrder")]);
+  const handlePrint = useReactToPrint({
+    content: () => billRef.current,
+  });
+  const handlePlaceOrder = () => {
+    // You can also call your backend here to record the order
+    handlePrint();
+  };
   // ✅ Loading state
   if (loading) {
     return (
@@ -185,8 +212,19 @@ const CategoryPage = () => {
   return (
     <div className="max-w-[1300px] relative min-h-auto mx-auto">
       {/* 🔝 Sticky Navbar */}
-      <div className="sticky top-0 z-150">
-        <Navbar Shop={Shop} Categories={Categories} />
+      <div className="sticky top-0 z-450">
+        <Navbar
+          Shop={Shop}
+          hideTitle={hideTitle}
+          setHideTitle={setHideTitle}
+          Items={Items}
+          Categories={Categories}
+          setshowBillModal={setshowBillModal}
+          showWishList={showWishList}
+          setShowWishList={setShowWishList}
+          setOpenCart={setOpenCart}
+          showBillModal={showBillModal}
+        />
       </div>
 
       {/* 🔹 Centered Category Selector */}

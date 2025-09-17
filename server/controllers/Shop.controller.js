@@ -551,7 +551,7 @@ export const UpdateSpecificShopById = async (req, res) => {
           { shopUsername: oldUsername },
           { $set: { shopUsername: newUsername } }
         ),
-        CustomDomainModel.updateMany(
+        CustomDomainModel.updateOne(
           // ✅ NEW
           { shopUsername: oldUsername },
           { $set: { shopUsername: newUsername } }

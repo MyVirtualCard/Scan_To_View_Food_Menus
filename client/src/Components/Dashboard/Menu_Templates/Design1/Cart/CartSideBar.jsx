@@ -114,7 +114,6 @@
 //   );
 // };
 
-
 //   // ✅ Place Order (WhatsApp)
 //   const handleOrderFood = async () => {
 //     formik.handleSubmit();
@@ -501,244 +500,283 @@
 // export default CartSideBar;
 
 //.......................................................
-
-import React, { useContext, useState, useRef } from "react";
+import React, { useContext } from "react";
 import { IoMdClose } from "react-icons/io";
 import { FcFullTrash } from "react-icons/fc";
-import { FaArrowLeft } from "react-icons/fa6";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaArrowLeft, FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import { PiContactlessPayment } from "react-icons/pi";
-import { FaEnvelope } from "react-icons/fa";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import { motion, AnimatePresence } from "framer-motion";
+import { GoTrash } from "react-icons/go";
 
-const CartSideBar = ({ Shop, setShowAddressInput, showAddressInput, setOpenCart ,setshowBillModal}) => {
-  const {
-    cart,
-    setCart,
-    totalItems,
-    totalAmount,
-    offerAmount,
-  } = useContext(AppContext);
+import { useNavigate } from "react-router-dom";
+import EmptyCart from "./EmptyCart";
+import { Trash } from "lucide-react";
+const CartSideBar = ({
+  Shop,
+  setShowAddressInput,
+  showAddressInput,
+  setshowBillModal,
+  Items
+}) => {
+  let navigate = useNavigate();
+  const { cart, setCart, totalItems, totalAmount, offerAmount } =
+    useContext(AppContext);
 
   const GST_RATE = Number(Shop?.gst || 0);
-  const gstAmount = (GST_RATE / 100) * totalAmount;
-  const grandTotal = Math.floor(totalAmount + gstAmount);
+  const gstAmount = Number((GST_RATE / 100) * totalAmount);
+  const grandTotal = Number(totalAmount + gstAmount);
 
-  // ✅ Update quantity (size-aware)
+  // ✅ Update quantity
   const handleQuantityChange = (id, selectedSize, action) => {
-    const updated = cart.map((item) => {
-      if (
-        item._id === id &&
-        (item.productType === "Clothing" ? item.selectedSize === selectedSize : true)
-      ) {
-        const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
-        return { ...item, quantity: Math.max(newQty, 1) };
-      }
-      return item;
-    });
-    setCart(updated);
+    setCart((prev) =>
+      prev.map((item) => {
+        if (
+          item._id === id &&
+          (item.productType === "Clothing"
+            ? item.selectedSize?._id === selectedSize?._id
+            : true)
+        ) {
+          const newQty =
+            action === "inc" ? item.quantity + 1 : item.quantity - 1;
+          return { ...item, quantity: Math.max(newQty, 1) };
+        }
+        return item;
+      })
+    );
   };
 
-  // ✅ Remove item (size-aware)
+  // ✅ Remove item
   const handleRemoveItem = (id, selectedSize) => {
     setCart((prev) =>
       prev.filter(
         (i) =>
           !(
             i._id === id &&
-            (i.productType === "Clothing" ? i.selectedSize === selectedSize : true)
+            (i.productType === "Clothing"
+              ? i.selectedSize?._id === selectedSize?._id
+              : true)
           )
       )
     );
   };
 
-  // ✅ Price calculation per item
+  // ✅ Get item price
   const getItemPrice = (item) => {
+    if (item.finalPrice) return Number(item.finalPrice);
     if (item.productType === "Clothing" && item.selectedSize) {
-      const sizeData = item.sizes?.find((s) => s.size === item.selectedSize);
-      if (sizeData) return sizeData.offerPrice ?? sizeData.price;
+      const sizeData = item.sizes?.find(
+        (s) => s.size === item.selectedSize?.size
+      );
+      if (sizeData) return Number(sizeData.offerPrice ?? sizeData.price);
     }
-    return item.offerPrice ?? item.price ?? 0;
+    return Number(item.offerPrice ?? item.price ?? 0);
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-white">
+    <div className="w-full h-full flex flex-col bg-gradient-to-b from-white to-gray-50  rounded-xl shadow-lg">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b">
-        <h4 className="font-semibold text-lg">My Cart</h4>
+      <div className="flex items-center justify-between px-1 py-4 border-b border-gray-300 bg-white rounded-t-xl">
+        <h4 className="font-semibold text-lg text-gray-800">🛒 My Cart</h4>
         <IoMdClose
           onClick={() => setshowBillModal(false)}
-          className="cursor-pointer text-gray-600"
+          className="cursor-pointer text-gray-500 hover:text-red-500 transition"
+          size={22}
         />
       </div>
-
-      {/* Cart Items */}
+    {/* Cart Items */}
       {!showAddressInput && (
-        <div className="flex-1 overflow-y-auto p-4">
-          {cart.length > 0 ? (
-            <>
-              {cart.map((item, i) => {
-                const price = getItemPrice(item);
-                const total = price * item.quantity;
+        <div className="flex-1 overflow-y-auto py-2">
+          <AnimatePresence>
+            {cart.length > 0 ? (
+              <>
+                {cart.map((item) => {
+                  const price = getItemPrice(item);
+                  const total = Number(price * item.quantity);
 
-                return (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between mb-3 p-2 bg-gray-50 rounded-md shadow-sm"
-                  >
-                    {/* Image */}
-                    <div className="w-12 h-12 flex-shrink-0">
-                      {item.ImageType === "Upload_Image" && item?.image?.url && (
-                        <img
-                          src={item.image.url}
-                          className="w-full h-full object-cover rounded-full"
-                        />
-                      )}
-                      {item.ImageType === "Paste_Image_Address" &&
-                        item?.ImageAddress && (
+                  return (
+                    <motion.div
+                      key={`${item._id}-${item.selectedSize?._id || "default"}`}
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      className="flex items-start justify-between mb-4 px-2 py-1 bg-white rounded-xl shadow hover:shadow-md transition"
+                    >
+                      {/* Image */}
+                      <div className="w-20 h-20 flex-shrink-0 rounded-xs overflow-hidden border border-gray-200">
+                        {item.ImageType === "Upload_Image" && item?.image?.url && (
                           <img
-                            src={item.ImageAddress}
-                            className="w-full h-full object-cover rounded-full"
+                            src={item.image.url}
+                            className="w-full h-full object-cover"
+                            alt={item.itemName}
                           />
                         )}
-                      {item.ImageType === "Icon_Link" && item?.IconLink && (
-                        <img
-                          src={item.IconLink}
-                          className="w-full h-full object-cover rounded-full"
-                        />
-                      )}
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1 ml-3">
-                      <h3 className="text-sm font-semibold">
-                        {item.itemName}{" "}
-                        {item.productType === "Clothing" && item.selectedSize
-                          ? `(${item.selectedSize})`
-                          : ""}
-                      </h3>
-                      <p className="text-xs text-gray-500">{item.categoryName}</p>
-                      <p className="font-semibold">
-                        ₹{price} × {item.quantity} = ₹{total}
-                      </p>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex flex-col items-end">
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleRemoveItem(item._id, item.selectedSize);
-                        }}
-                      >
-                        <FcFullTrash className="text-2xl" />
-                      </button>
-                      <div className="flex items-center mt-1 bg-green-600 rounded text-white">
-                        <button
-                          disabled={item.quantity <= 1}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleQuantityChange(item._id, item.selectedSize, "dec");
-                          }}
-                          className="px-2"
-                        >
-                          −
-                        </button>
-                        <span className="px-2">{item.quantity}</span>
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleQuantityChange(item._id, item.selectedSize, "inc");
-                          }}
-                          className="px-2"
-                        >
-                          +
-                        </button>
+                        {item.ImageType === "Paste_Image_Address" && item?.ImageAddress && (
+                          <img
+                            src={item.ImageAddress}
+                            className="w-full h-full object-cover"
+                            alt={item.itemName}
+                          />
+                        )}
+                        {item.ImageType === "Icon_Link" && item?.IconLink && (
+                          <img
+                            src={item.IconLink}
+                            className="w-full h-full object-cover"
+                            alt={item.itemName}
+                          />
+                        )}
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
 
-              {/* Bill Summary */}
-              <div className="bg-gray-100 rounded p-3 mt-4 text-sm">
-                <div className="flex justify-between">
-                  <span>Items ({totalItems})</span>
-                  <span>₹{totalAmount + offerAmount}</span>
-                </div>
-                <div className="flex justify-between text-red-500">
-                  <span>Discount</span>
-                  <span>-₹{offerAmount}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Sub-Total</span>
-                  <span>₹{totalAmount}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>GST ({Shop?.gst}%)</span>
-                  <span>₹{Math.floor(gstAmount)}</span>
-                </div>
-                <div className="border-t border-dashed mt-2 pt-2 flex justify-between font-bold">
-                  <span>Grand Total</span>
-                  <span>₹{grandTotal}</span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="text-center text-gray-400">Your cart is empty!</p>
-          )}
+                      {/* Info */}
+                      <div className="flex-1 ml-2">
+                        <h3 className="text-md font-semibold text-gray-800">
+                          {item.itemName}{" "}
+                          <span className="text-[#80AB5E]">
+  {item.productType === "Clothing" && item.selectedSize
+                            ? `(${item.selectedSize.size})`
+                            : ""}
+                          </span>
+                        
+                        </h3>
+                        <p className="text-xs text-gray-500">{item.categoryName}</p>
+                        <p className="font-medium text-[#80AB5E] pt-1">
+                          ₹{price} × {item.quantity} = ₹{total}
+                        </p>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex flex-col items-end">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleRemoveItem(item._id, item.selectedSize);
+                          }}
+                        >
+                          <GoTrash className="text-2xl hover:scale-110 transition text-red-500" />
+                        </button>
+                        <div className="flex items-center mt-2 bg-[#80AB5E] rounded-xs text-white text-sm overflow-hidden shadow">
+                          <button
+                            disabled={item.quantity <= 1}
+                            onClick={() =>
+                              handleQuantityChange(item._id, item.selectedSize, "dec")
+                            }
+                            className="px-2 py-1 hover:bg-red-500 disabled:opacity-90"
+                          >
+                            −
+                          </button>
+                          <span className="px-2">{item.quantity}</span>
+                          <button
+                            onClick={() =>
+                              handleQuantityChange(item._id, item.selectedSize, "inc")
+                            }
+                            className="px-2 py-1 hover:bg-green-700"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+
+                {/* Bill Summary */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-gray-100 rounded-xl p-4 mt-10 text-sm shadow-inner"
+                >
+                  <div className="flex justify-between mb-1">
+                    <span>Items ({totalItems})</span>
+                    <span>₹{totalAmount + offerAmount}</span>
+                  </div>
+                  <div className="flex justify-between text-red-500 mb-1">
+                    <span>Discount</span>
+                    <span>-₹{offerAmount}</span>
+                  </div>
+                  <div className="flex justify-between mb-1">
+                    <span>Sub-Total</span>
+                    <span>₹{totalAmount}</span>
+                  </div>
+                  <div className="flex justify-between mb-1">
+                    <span>GST ({Shop?.gst}%)</span>
+                    <span>₹{gstAmount.toFixed(2)}</span>
+                  </div>
+                  <div className="border-t border-dashed mt-2 pt-2 flex justify-between font-bold text-gray-800">
+                    <span>Grand Total</span>
+                    <span className="text-green-700">₹{grandTotal.toFixed(2)}</span>
+                  </div>
+                </motion.div>
+              </>
+            ) : (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-center text-gray-400 mt-0"
+              >
+                <EmptyCart Items={Items} setshowBillModal={setshowBillModal} />
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
       )}
 
       {/* Sticky Footer */}
       {!showAddressInput && cart.length > 0 && (
-        <div className="fixed bottom-0 w-full bg-green-600 text-white px-4 py-3 flex items-center justify-between">
+        <motion.div
+          initial={{ y: 100 }}
+          animate={{ y: 0 }}
+          className="sticky bottom-0 w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2 flex items-center justify-between rounded-t-xl shadow-lg"
+        >
           <div>
-            <p className="font-semibold">₹{grandTotal}</p>
-            <p className="text-xs">Total</p>
+          
+            <p className="text-sm opacity-90">Total</p>
+              <p className="font-medium text-md">₹{grandTotal.toFixed(2)}</p>
           </div>
           <button
             type="button"
             onClick={() => setShowAddressInput(true)}
-            className="bg-white text-green-600 px-5 py-2 rounded-md font-semibold"
+            className="bg-white text-green-700 px-4 py-1 rounded-xs font-semibold shadow hover:shadow-md transition"
           >
             Proceed →
           </button>
-        </div>
+        </motion.div>
       )}
 
       {/* Address + Order Method */}
       {showAddressInput && (
-        <div className="p-4">
-          <div className="flex items-center gap-3 mb-4">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-5"
+        >
+          <div className="flex items-center gap-3 mb-5">
             <FaArrowLeft
               onClick={() => setShowAddressInput(false)}
-              className="cursor-pointer"
+              className="cursor-pointer text-gray-600 hover:text-green-700 transition"
             />
-            <h4 className="font-semibold">Enter Details</h4>
+            <h4 className="font-semibold text-lg text-gray-800">
+              Enter Details
+            </h4>
           </div>
 
-          <div className="flex gap-2 mb-4">
-            <button className="px-4 py-2 border rounded flex items-center gap-2 bg-green-600 text-white">
+          <div className="flex gap-3 mb-4">
+            <button className="flex-1 px-4 py-3 rounded-lg flex items-center justify-center gap-2 bg-green-600 text-white shadow hover:bg-green-700 transition">
               <FaWhatsapp /> WhatsApp
             </button>
             <button
               disabled
-              className="px-4 py-2 border rounded flex items-center gap-2 opacity-50 cursor-not-allowed"
+              className="flex-1 px-4 py-3 rounded-lg flex items-center justify-center gap-2 bg-gray-200 text-gray-500 cursor-not-allowed"
             >
               <PiContactlessPayment /> UPI
             </button>
             <button
               disabled
-              className="px-4 py-2 border rounded flex items-center gap-2 opacity-50 cursor-not-allowed"
+              className="flex-1 px-4 py-3 rounded-lg flex items-center justify-center gap-2 bg-gray-200 text-gray-500 cursor-not-allowed"
             >
               <FaEnvelope /> Email
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );

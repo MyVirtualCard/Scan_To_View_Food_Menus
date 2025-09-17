@@ -158,11 +158,12 @@ const Design1 = () => {
                 showWishList={showWishList}
                 setShowWishList={setShowWishList}
                 setOpenCart={setOpenCart}
+                showBillModal={showBillModal}
               />
             </div>
 
             {/* Banner session */}
-            <div className="banner_session pt-[10vh] md:pt-[10vh]">
+            <div className="banner_session pt-[10vh] md:pt-[10vh]" onClick={()=>setshowBillModal(false)}>
               <BannerSection
                 Shop={Shop}
                 Categories={Categories}
@@ -173,7 +174,7 @@ const Design1 = () => {
             </div>
 
             {/* All Products */}
-            <div className="all_product_session p-1">
+            <div className="all_product_session p-1"  onClick={()=>setshowBillModal(false)}>
               <AllProducts
                 Items={Items}
                 activeCategory={activeCategory}
@@ -201,6 +202,7 @@ const Design1 = () => {
                 billRef={billRef}
                 showAddressInput={showAddressInput}
                 setShowAddressInput={setShowAddressInput}
+                Items={Items}
               />
             </div>
             {/* wishlist

@@ -13,7 +13,8 @@ const Navbar = ({
   Categories,
   setshowBillModal,
   setShowWishList,
-  setOpenCart
+  setOpenCart,
+  showBillModal
 }) => {
   let { totalItems } = useContext(AppContext);
   let navigate = useNavigate();
@@ -162,7 +163,7 @@ const Navbar = ({
               </span>
             </div>
 
-            <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"   onClick={() => setshowBillModal(true)}>
+            <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"   onClick={() => setshowBillModal(!showBillModal)}>
               <ShoppingCart
                 className="w-4 h-4 sm:w-5 sm:h-5 text-green-500"
               
@@ -193,7 +194,7 @@ const Navbar = ({
               onChange={(e) => setCategory(e.target.value)}
               className="px-2 py-2 border border-gray-300 rounded bg-gray-50 text-xs outline-none"
             >
-              {categories.map((cat, index) => (
+              {Categories.map((cat, index) => (
                 <option key={index} value={cat}>
                   {cat}
                 </option>
