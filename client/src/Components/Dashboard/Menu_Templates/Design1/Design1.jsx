@@ -11,6 +11,7 @@ import CartSideBar from "./Cart/CartSideBar";
 import { useReactToPrint } from "react-to-print";
 import Wishlist from "./WishList/WishList";
 import { Helmet } from "react-helmet-async";
+import StoreFooter from "./Footer/StoreFooter";
 const Design1 = () => {
   let { backendUrl } = useContext(AppContext);
   let [showWishList, setShowWishList] = useState(false);
@@ -82,13 +83,19 @@ const Design1 = () => {
       setTemplateLoading(false);
     }
   };
+  // Get current path
+  const path = location.pathname; // e.g. "/shopUsername" or "/shopUsername/category/abc"
+
+  // Show footer only on main shop page
+  const showFooter = /^\/[^/]+$/.test(path);
+  // ✅ Regex: path starting with / and only 1 segment (shopUsername)
   useEffect(() => {
     fetchStoreData();
 
     // Minimum loader 3s
     const timer = setTimeout(() => {
       setMinLoadDone(true);
-    }, 500);
+    }, 100);
 
     return () => clearTimeout(timer);
   }, []);
@@ -142,7 +149,7 @@ const Design1 = () => {
 
   return (
     <div className="relative design1_container">
-       <Helmet>
+      <Helmet>
         {/* Dynamic Page Title */}
         <title>{Shop?.shopName || "My Online Shop"}</title>
 
@@ -150,8 +157,7 @@ const Design1 = () => {
         <meta
           name="description"
           content={
-            Shop?.description ||
-            "Discover amazing products at our online shop!"
+            Shop?.description || "Discover amazing products at our online shop!"
           }
         />
 
@@ -165,7 +171,10 @@ const Design1 = () => {
         />
 
         {/* Open Graph / Social Media Preview */}
-        <meta property="og:title" content={Shop?.shopName || "My Online Shop"} />
+        <meta
+          property="og:title"
+          content={Shop?.shopName || "My Online Shop"}
+        />
         <meta
           property="og:description"
           content={Shop?.description || "Shop the latest products now!"}
@@ -279,9 +288,21 @@ const Design1 = () => {
                 <Wishlist />
               </div>
             )}
+                  {Items.length > 0 && Categories.length > 0 ? (
+        <>
+          {showFooter && (
+            <div className="footer">
+              <StoreFooter Shop={Shop} />
+            </div>
+          )}
+        </>
+      ):''}
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Footer */}
+
+
     </div>
   );
 };

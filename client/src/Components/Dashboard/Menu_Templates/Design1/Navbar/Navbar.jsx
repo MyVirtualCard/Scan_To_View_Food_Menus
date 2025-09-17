@@ -14,7 +14,7 @@ const Navbar = ({
   setshowBillModal,
   setShowWishList,
   setOpenCart,
-  showBillModal
+  showBillModal,
 }) => {
   let { totalItems } = useContext(AppContext);
   let navigate = useNavigate();
@@ -59,17 +59,19 @@ const Navbar = ({
     setSearchHistory(updatedHistory);
     localStorage.setItem("searchHistory", JSON.stringify(updatedHistory));
   };
-const goToShopHome = () => {
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+  const goToShopHome = () => {
+    const hostname = window.location.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
 
-  if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-    // ✅ Path-based shop (localhost or main domain)
-    navigate(`/${Shop.shopUsername}`);
-  } else {
-    // ✅ Subdomain or custom domain → just go to root ("/")
-    navigate("/");
-  }
-};
+    if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+      // ✅ Path-based shop (localhost or main domain)
+      navigate(`/${Shop.shopUsername}`);
+    } else {
+      // ✅ Subdomain or custom domain → just go to root ("/")
+      navigate("/");
+    }
+  };
 
   return (
     <div className="navbar_container shadow-xs bg-white  max-w-[1300px] mx-auto px-1">
@@ -77,21 +79,23 @@ const goToShopHome = () => {
       <nav className="w-full border-b border-gray-100 shadow-lg">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
-          <div className="flex items-center sm:space-x-2 cursor-pointer"  onClick={() => {
-                goToShopHome()
-              }}>
+          <div
+            className="flex items-center sm:space-x-2 cursor-pointer"
+            onClick={() => {
+              goToShopHome();
+            }}
+          >
             <img
               src={Shop?.logo?.url ? Shop?.logo?.url : null}
               alt="Logo"
               className="w-18 h-18 sm:w-18 sm:h-18 object-contain my-auto cursor-pointer"
-             
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-sm sm:text-lg">
-                {Shop?.shopName || ''}
+                {Shop?.shopName || ""}
               </h1>
               <p className="text-xs sm:text-sm text-gray-500">
-                {Shop?.type || ''}
+                {Shop?.type || ""}
               </p>
             </div>
           </div>
@@ -101,29 +105,33 @@ const goToShopHome = () => {
             <div className="flex w-full max-w-2xl border border-gray-300 rounded-md overflow-hidden shadow-sm relative bg-white">
               <select
                 value={category}
-             onChange={(e) => {
-  const value = e.target.value;
-  setCategory(value);
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCategory(value);
 
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+                  const hostname = window.location.hostname
+                    .replace(/^www\./, "")
+                    .toLowerCase();
 
-  if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-    // ✅ Path-based shop
-    if (value === "all") {
-      navigate(`/${Shop.shopUsername}`);
-    } else {
-      navigate(`/${Shop.shopUsername}/category/${value}`);
-    }
-  } else {
-    // ✅ Subdomain or custom domain → no shopUsername in path
-    if (value === "all") {
-      navigate(`/`);
-    } else {
-      navigate(`/category/${value}`);
-    }
-  }
-}}
-
+                  if (
+                    hostname === "localhost" ||
+                    hostname === "onlineshop4u.in"
+                  ) {
+                    // ✅ Path-based shop
+                    if (value === "all") {
+                      navigate(`/${Shop.shopUsername}`);
+                    } else {
+                      navigate(`/${Shop.shopUsername}/category/${value}`);
+                    }
+                  } else {
+                    // ✅ Subdomain or custom domain → no shopUsername in path
+                    if (value === "all") {
+                      navigate(`/`);
+                    } else {
+                      navigate(`/category/${value}`);
+                    }
+                  }
+                }}
                 className="px-3 py-3 border-r border-gray-300 bg-gray-50 text-sm outline-none text-gray-700"
               >
                 <option value="all">All Products</option>
@@ -187,11 +195,11 @@ const goToShopHome = () => {
               </span>
             </div>
 
-            <div className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"   onClick={() => setshowBillModal(!showBillModal)}>
-              <ShoppingCart
-                className="w-4 h-4 sm:w-5 sm:h-5 text-green-500"
-              
-              />
+            <div
+              className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"
+              onClick={() => setshowBillModal(!showBillModal)}
+            >
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
               <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600 -right-2 bg-white w-4 h-4 rounded-full flex justify-center place-items-center">
                 {totalItems || 0}
               </span>
@@ -201,17 +209,17 @@ const goToShopHome = () => {
       </nav>
 
       {/* ---------- Mobile Floating Search ---------- */}
-      <div className="md:hidden">
+      {/* <div className="md:hidden">
         {!showSearch ? (
-          // Floating Button
+    
           <button
             onClick={() => setShowSearch(true)}
-            className="fixed bottom-5 right-5 bg-blue-600 text-white p-4 rounded-full shadow-lg z-50"
+            className="fixed top-3 right-30 bg-blue-600 text-white p-1 rounded-full shadow-lg z-50"
           >
-            <Search className="h-6 w-6" />
+            <Search className="h-7 w-7" />
           </button>
         ) : (
-          // Expanded Search Bar
+         
           <div className="fixed bottom-0 left-0 right-0 bg-white border-t  border-gray-300 shadow-lg px-3 py-2 z-50 flex items-center space-x-2">
             <select
               value={category}
@@ -239,7 +247,7 @@ const goToShopHome = () => {
             </button>
           </div>
         )}
-      </div>
+      </div> */}
     </div>
   );
 };

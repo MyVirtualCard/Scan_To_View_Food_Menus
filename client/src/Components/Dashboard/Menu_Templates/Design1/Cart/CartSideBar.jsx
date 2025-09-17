@@ -725,7 +725,7 @@ const CartSideBar = ({
         <motion.div
           initial={{ y: 100 }}
           animate={{ y: 0 }}
-          className="sticky bottom-0 w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2 flex items-center justify-between rounded-t-xl shadow-lg"
+          className="sticky bottom-0 w-full bg-gradient-to-r from-[#80AB5E] to-green-500 text-white px-5 py-2 flex items-center justify-between rounded-t-xl shadow-lg"
         >
           <div>
           
@@ -735,7 +735,7 @@ const CartSideBar = ({
           <button
             type="button"
             onClick={() => setShowAddressInput(true)}
-            className="bg-white text-green-700 px-4 py-1 rounded-xs font-semibold shadow hover:shadow-md transition"
+            className="bg-white text-[#80AB5E] px-4 py-1 rounded-xs font-semibold shadow hover:shadow-md transition"
           >
             Proceed →
           </button>

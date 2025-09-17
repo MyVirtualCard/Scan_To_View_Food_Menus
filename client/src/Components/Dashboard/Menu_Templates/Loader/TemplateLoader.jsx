@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 
 const TemplateLoader = () => {
   return (
-    <div className="template_loader">
+    <div className="template_loader z-10">
       <div className="loader_anime">
         <Lottie
           animationData={loaderAnime}

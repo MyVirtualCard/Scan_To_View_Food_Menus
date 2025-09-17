@@ -8,6 +8,7 @@ import Lottie from "lottie-react";
 import emptyAnime from "../../../../../assets/Lottie_Animation/Empty box.json";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import StoreFooter from "../Footer/StoreFooter";
 const SubCategoryPage = () => {
   let navigate = useNavigate();
   const { backendUrl } = useContext(AppContext);
@@ -246,6 +247,15 @@ const SubCategoryPage = () => {
               CategoryName={CategoryName}
               onAddToCart={(item) => console.log("Add to cart:", item)}
             />
+            {Items.length > 0 && Categories.length > 0 ? (
+              <>
+                <div className="footer">
+                  <StoreFooter Shop={Shop} />
+                </div>
+              </>
+            ) : (
+              ""
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

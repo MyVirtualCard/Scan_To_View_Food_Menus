@@ -11,6 +11,7 @@ import { IoCartOutline } from "react-icons/io5";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { CheckCheck, ScanEye, Search, TicketCheck } from "lucide-react"; // or any icon from react-icons
 import ProductDetail from "./ProductDetails";
+import StoreFooter from "../Footer/StoreFooter";
 const ProductPage = () => {
   let {
     backendUrl,
@@ -147,21 +148,21 @@ const ProductPage = () => {
         <Navbar Shop={Shop} Categories={Categories} />
       </div> */}
 
-<div className="details h-full">
-  {/* 🔹 Product Details Section */}
-      <ProductDetail
-        product={product}
-        Shop={Shop}
-        addToCart={addToCart}
-        removeFromCart={removeFromCart}
-        updateQuantity={updateQuantity}
-        getItemQuantity={getItemQuantity}
-        likedItems={likedItems}
-        toggleLike={toggleLike}
-        watching={watching}
-        Categories={Categories}
-      />
-</div>
+      <div className="details h-full">
+        {/* 🔹 Product Details Section */}
+        <ProductDetail
+          product={product}
+          Shop={Shop}
+          addToCart={addToCart}
+          removeFromCart={removeFromCart}
+          updateQuantity={updateQuantity}
+          getItemQuantity={getItemQuantity}
+          likedItems={likedItems}
+          toggleLike={toggleLike}
+          watching={watching}
+          Categories={Categories}
+        />
+      </div>
       {/* 🔹 Category Products */}
       <div className="max-w-[1300px] mx-auto px-0 py-0">
         <AnimatePresence>
@@ -180,6 +181,15 @@ const ProductPage = () => {
               CategoryName={CategoryName}
               onAddToCart={(item) => console.log("Add to cart:", item)}
             />
+            {relatedProducts.length > 0 && Categories.length > 0 ? (
+              <>
+                <div className="footer">
+                  <StoreFooter Shop={Shop} />
+                </div>
+              </>
+            ) : (
+              ""
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Lottie from "lottie-react";
 import emptyAnime from "../../../../../assets/Lottie_Animation/Empty box.json";
 import { useReactToPrint } from "react-to-print";
+import StoreFooter from "../Footer/StoreFooter";
 const CategoryPage = () => {
   const navigate = useNavigate();
   const { backendUrl } = useContext(AppContext);
@@ -294,6 +295,15 @@ const CategoryPage = () => {
           </motion.div>
         </AnimatePresence>
       </div>
+      {Items.length > 0 && Categories.length > 0 ? (
+        <>
+          <div className="footer">
+            <StoreFooter Shop={Shop} />
+          </div>
+        </>
+      ) : (
+        ""
+      )}
     </div>
   );
 };
