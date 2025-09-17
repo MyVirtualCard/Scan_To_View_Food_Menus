@@ -117,7 +117,7 @@ const ProductCard = ({ item, onAddToCart }) => {
     >
       {/* 🔥 Badge */}
       {discount > 0 && (
-        <div className="absolute top-35 right-3 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md z-10">
+        <div className="absolute top-37 right-3 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md z-10">
           {discount}% OFF
         </div>
       )}
