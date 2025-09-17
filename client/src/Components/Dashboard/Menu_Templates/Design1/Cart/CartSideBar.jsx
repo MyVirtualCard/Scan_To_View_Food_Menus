@@ -708,13 +708,13 @@ const CartSideBar = ({
                 </motion.div>
               </>
             ) : (
-              <motion.p
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="text-center text-gray-400 mt-0"
               >
                 <EmptyCart Items={Items} setshowBillModal={setshowBillModal} />
-              </motion.p>
+              </motion.div>
             )}
           </AnimatePresence>
         </div>

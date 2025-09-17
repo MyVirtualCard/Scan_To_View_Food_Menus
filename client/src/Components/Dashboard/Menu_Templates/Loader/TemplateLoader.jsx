@@ -18,7 +18,7 @@ const TemplateLoader = () => {
           loop
           autoplay
         ></Lottie>
-       <small class="loader-text">Get Ready For Shopping<span class="dots"></span></small>
+       <small className="loader-text">Get Ready For Shopping<span className="dots"></span></small>
       </div>
     </div>
   );

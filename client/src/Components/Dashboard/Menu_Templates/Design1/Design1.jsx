@@ -10,6 +10,7 @@ import AllProducts from "./AllProducts/AllProducts";
 import CartSideBar from "./Cart/CartSideBar";
 import { useReactToPrint } from "react-to-print";
 import Wishlist from "./WishList/WishList";
+import { Helmet } from "react-helmet-async";
 const Design1 = () => {
   let { backendUrl } = useContext(AppContext);
   let [showWishList, setShowWishList] = useState(false);
@@ -141,6 +142,45 @@ const Design1 = () => {
 
   return (
     <div className="relative design1_container">
+       <Helmet>
+        {/* Dynamic Page Title */}
+        <title>{Shop?.shopName || "My Online Shop"}</title>
+
+        {/* Meta Description */}
+        <meta
+          name="description"
+          content={
+            Shop?.description ||
+            "Discover amazing products at our online shop!"
+          }
+        />
+
+        {/* Keywords (optional for SEO, but can help) */}
+        <meta
+          name="keywords"
+          content={
+            Shop?.categories?.map((c) => c.name).join(", ") ||
+            "online shop, ecommerce, products"
+          }
+        />
+
+        {/* Open Graph / Social Media Preview */}
+        <meta property="og:title" content={Shop?.shopName || "My Online Shop"} />
+        <meta
+          property="og:description"
+          content={Shop?.description || "Shop the latest products now!"}
+        />
+        <meta
+          property="og:image"
+          content={Shop?.logo?.url || "/default-shop-logo.png"}
+        />
+        <meta property="og:type" content="website" />
+
+        {/* Favicon (Shop logo as favicon if available) */}
+        {Shop?.logo?.url && (
+          <link rel="icon" href={Shop.logo.url} type="image/png" />
+        )}
+      </Helmet>
       <AnimatePresence mode="wait">
         {showLoader ? (
           <motion.div
