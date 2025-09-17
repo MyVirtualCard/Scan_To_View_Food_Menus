@@ -76,10 +76,10 @@ const Navbar = ({
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-sm sm:text-lg">
-                National Market
+                {Shop?.shopName || ''}
               </h1>
               <p className="text-xs sm:text-sm text-gray-500">
-                Grocery & Essentials
+                {Shop?.type || ''}
               </p>
             </div>
           </div>
