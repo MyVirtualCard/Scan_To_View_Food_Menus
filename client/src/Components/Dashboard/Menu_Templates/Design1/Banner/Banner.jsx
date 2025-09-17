@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
-const BannerSection = ({ Shop, Categories, Items }) => {
+const BannerSection = ({ Shop, Categories, Items,fetchCategoryItems }) => {
   const [sliderRef, setSliderRef] = useState(null);
   const scrollRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -64,8 +64,10 @@ const BannerSection = ({ Shop, Categories, Items }) => {
                     >
                       {/* Parent Category */}
                       <div
-                        onClick={() =>
+                        onClick={() =>{
                           navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+                          fetchCategoryItems(Shop?.shopUsername,cat?.slug)
+                        }
                         }
                         className="flex items-center gap-4 px-3 py-2 rounded-sm cursor-pointer transition hover:border border-gray-300"
                       >

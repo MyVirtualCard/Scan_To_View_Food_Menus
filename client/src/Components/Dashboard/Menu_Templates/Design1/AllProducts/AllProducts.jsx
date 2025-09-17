@@ -26,10 +26,9 @@ const ProductCard = ({ item, onAddToCart }) => {
   const hasUnits = item?.productType === "Grocery";
   const hasSizes = item?.productType === "Clothing" && item?.sizes?.length > 0;
 
-const [selectedSize, setSelectedSize] = useState(
-  hasSizes && item?.sizes?.length > 0 ? item.sizes[0] : null
-);
-
+  const [selectedSize, setSelectedSize] = useState(
+    hasSizes && item?.sizes?.length > 0 ? item.sizes[0] : null
+  );
 
   const displayPrice = hasSizes
     ? selectedSize?.offerPrice || selectedSize?.price
@@ -192,11 +191,9 @@ const [selectedSize, setSelectedSize] = useState(
           {/* 🔝 Product Info */}
           <h4
             className="text-base font-semibold text-gray-800 line-clamp-1 cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.open(
-                `/${item.shopUsername}/product/${item.slug || item._id}`,
-                "_blank"
+            onClick={() => {
+              navigate(
+                `/${item.shopUsername}/product/${item.slug || item._id}`
               );
             }}
           >
@@ -266,88 +263,84 @@ const [selectedSize, setSelectedSize] = useState(
             )}
           </div>
         </div>
-{/* 🔽 Add to Cart Section */}
-<div className="sm:absolute sm:bottom-2 sm:left-0 w-full sm:px-4 transition-all duration-500 ease-in-out sm:opacity-0 sm:translate-y-8 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
-  {isOutOfStock ? (
-    <button
-      disabled
-      className="w-full py-2 rounded-sm bg-gray-300 text-gray-600 cursor-not-allowed flex items-center justify-center gap-2 text-sm font-medium"
-    >
-      <ShoppingCart size={16} /> Out of Stock
-    </button>
-  ) : getItemQuantity(item._id, selectedSize?._id) === 0 ? (
-  <motion.button
-  type="button"
-  whileTap={{ scale: 0.95 }}
-  onClick={(e) => {
-    e.preventDefault();
-    e.stopPropagation();
+        {/* 🔽 Add to Cart Section */}
+        <div className="sm:absolute sm:bottom-2 sm:left-0 w-full sm:px-4 transition-all duration-500 ease-in-out sm:opacity-0 sm:translate-y-8 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
+          {isOutOfStock ? (
+            <button
+              disabled
+              className="w-full py-2 rounded-sm bg-gray-300 text-gray-600 cursor-not-allowed flex items-center justify-center gap-2 text-sm font-medium"
+            >
+              <ShoppingCart size={16} /> Out of Stock
+            </button>
+          ) : getItemQuantity(item._id, selectedSize?._id) === 0 ? (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
 
-    const hasSizes = item.productType === "Clothing";
+                const hasSizes = item.productType === "Clothing";
 
-    // Block adding clothing without selecting size
-    if (hasSizes && !selectedSize) {
-      alert("Please select a size before adding to cart.");
-      return;
-    }
+                // Block adding clothing without selecting size
+                if (hasSizes && !selectedSize) {
+                  alert("Please select a size before adding to cart.");
+                  return;
+                }
 
-    // Calculate final price safely
-    const finalPrice = hasSizes
-      ? Number(selectedSize.offerPrice ?? selectedSize.price ?? 0)
-      : Number(item.offerPrice ?? item.price ?? 0);
+                // Calculate final price safely
+                const finalPrice = hasSizes
+                  ? Number(selectedSize.offerPrice ?? selectedSize.price ?? 0)
+                  : Number(item.offerPrice ?? item.price ?? 0);
 
-    // Pass full selectedSize object, not just size string
-    addToCart(item, hasSizes ? selectedSize : null);
-  }}
-  className="w-full py-2 flex items-center justify-center gap-1 md:gap-2 rounded-sm text-sm font-medium bg-[#80AB5E] text-white hover:bg-[#86aa6b] transition px-2 sm:px-3"
->
-  <ShoppingCart size={16} /> Add To Cart
-</motion.button>
+                // Pass full selectedSize object, not just size string
+                addToCart(item, hasSizes ? selectedSize : null);
+              }}
+              className="w-full py-2 flex items-center justify-center gap-1 md:gap-2 rounded-sm text-sm font-medium bg-[#80AB5E] text-white hover:bg-[#86aa6b] transition px-2 sm:px-3"
+            >
+              <ShoppingCart size={16} /> Add To Cart
+            </motion.button>
+          ) : (
+            <div className="flex items-center justify-between gap-3 bg-gray-100 rounded-sm p-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
 
-  ) : (
-    <div className="flex items-center justify-between gap-3 bg-gray-100 rounded-sm p-2">
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
+                  const quantity = getItemQuantity(item._id, selectedSize?._id);
 
-          const quantity = getItemQuantity(item._id, selectedSize?._id);
-
-          if (quantity > 1) {
-            updateQuantity(item._id, quantity - 1, selectedSize?._id);
-          } else {
-            removeFromCart(item._id, selectedSize?._id);
-          }
-        }}
-        className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md text-lg"
-      >
-        −
-      </button>
-      <div className="min-w-[30px] text-center font-semibold text-gray-700">
-        {getItemQuantity(item._id, selectedSize?._id)}
-      </div>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          updateQuantity(
-            item._id,
-            getItemQuantity(item._id, selectedSize?._id) + 1,
-            selectedSize?._id
-          );
-        }}
-        className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md text-lg"
-      >
-        +
-      </button>
-    </div>
-  )}
-</div>
-
-
-
+                  if (quantity > 1) {
+                    updateQuantity(item._id, quantity - 1, selectedSize?._id);
+                  } else {
+                    removeFromCart(item._id, selectedSize?._id);
+                  }
+                }}
+                className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md text-lg"
+              >
+                −
+              </button>
+              <div className="min-w-[30px] text-center font-semibold text-gray-700">
+                {getItemQuantity(item._id, selectedSize?._id)}
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  updateQuantity(
+                    item._id,
+                    getItemQuantity(item._id, selectedSize?._id) + 1,
+                    selectedSize?._id
+                  );
+                }}
+                className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md text-lg"
+              >
+                +
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </motion.div>
   );

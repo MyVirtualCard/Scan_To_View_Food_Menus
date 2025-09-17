@@ -2,7 +2,7 @@
 .design1_container {
   width: 100vw;
  max-width: 1300px;
-  height: 100vh;
+  height: auto;
   position: relative;
   margin: auto;
   font-family: "Montserrat", sans-serif;
@@ -11,11 +11,15 @@
   font-style: normal;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch; // smooth touch scrolling
+  // border: 1px solid rgb(219, 219, 219);
+box-sizing: border-box;
+
   .navbar {
     position: fixed;
     top: 0%;
+    margin: auto;
  
-    width: 100%;
+    width: 100vw;
     height: 10vh;
     z-index: 1000;
      max-width: 1300px;

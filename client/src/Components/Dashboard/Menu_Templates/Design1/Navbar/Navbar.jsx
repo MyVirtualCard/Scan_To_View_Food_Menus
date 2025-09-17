@@ -61,12 +61,12 @@ const Navbar = ({
   };
 
   return (
-    <div className="navbar_container shadow-xs bg-white max-w-[1300px] mx-auto px-1">
+    <div className="navbar_container shadow-xs bg-white  max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
       <nav className="w-full border-b border-gray-100 shadow-lg">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
-          <div className="flex items-center sm:space-x-1 cursor-pointer"  onClick={() => {
+          <div className="flex items-center sm:space-x-2 cursor-pointer"  onClick={() => {
                 navigate(`/${Shop.shopUsername}`);
               }}>
             <img

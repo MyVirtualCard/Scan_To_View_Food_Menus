@@ -142,11 +142,11 @@ const CategoryPage = () => {
     return (
       <div className="max-w-[1300px] relative min-h-auto mx-auto h-[100%]">
         {/* 🔝 Sticky Navbar */}
-        <div className="sticky top-0 z-150 h-[10vh]">
+        {/* <div className="sticky top-0 z-150 h-[10vh]">
           <Navbar Shop={Shop} Categories={Categories} />
-        </div>
+        </div> */}
         {/* 🔹 Centered Category Selector */}
-        <div className="sticky top-[9vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
+        {/* <div className="sticky top-[9vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
           <div className="flex justify-center">
             <div
               className="flex space-x-10 overflow-x-auto px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scroll-smooth"
@@ -189,7 +189,7 @@ const CategoryPage = () => {
               ))}
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div className="max-w-[1300px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
           <div className="anime">
@@ -212,7 +212,7 @@ const CategoryPage = () => {
   return (
     <div className="max-w-[1300px] relative min-h-auto mx-auto">
       {/* 🔝 Sticky Navbar */}
-      <div className="sticky top-0 z-450">
+      {/* <div className="sticky top-0 z-450">
         <Navbar
           Shop={Shop}
           hideTitle={hideTitle}
@@ -225,10 +225,10 @@ const CategoryPage = () => {
           setOpenCart={setOpenCart}
           showBillModal={showBillModal}
         />
-      </div>
+      </div> */}
 
       {/* 🔹 Centered Category Selector */}
-      <div className="sticky top-[9vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
+      {/* <div className="sticky top-[10vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
         <div className="flex justify-center">
           <div
             className="flex space-x-10 overflow-x-auto px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scroll-smooth"
@@ -271,10 +271,10 @@ const CategoryPage = () => {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* 🔹 Category Products */}
-      <div className="max-w-[1300px] mx-auto px-0 py-0">
+      <div className="max-w-[1300px] mx-auto px-0 pt-[0vh]">
         <AnimatePresence>
           <motion.div
             key={categorySlug}

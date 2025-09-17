@@ -24,7 +24,21 @@ const Design1 = () => {
 
   const [hideTitle, setHideTitle] = useState(false);
   const [activeCategory, setActiveCategory] = useState(null);
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
+  // ✅ Check if shop home
+  const isShopHome =
+    // Custom domain or subdomain → no extra path
+    (pathParts.length === 0 &&
+      hostname !== "localhost" &&
+      hostname !== "onlineshop4u.in") ||
+    // Path based shop → only 1 path segment (shopUsername)
+    (hostname === "localhost" && pathParts.length === 1) ||
+    (hostname === "onlineshop4u.in" && pathParts.length === 1);
+
+  // Hide banner if path includes `/product/`
+  const hideBanner = location.pathname.includes("/product/");
   // --- Fetch Shop Data ---
   const fetchStoreData = async () => {
     try {
@@ -163,26 +177,39 @@ const Design1 = () => {
             </div>
 
             {/* Banner session */}
-            <div className="banner_session pt-[10vh] md:pt-[10vh]" onClick={()=>setshowBillModal(false)}>
-              <BannerSection
-                Shop={Shop}
-                Categories={Categories}
-                Items={Items}
-                activeCategory={activeCategory}
-                setActiveCategory={setActiveCategory}
-              />
-            </div>
+            {!hideBanner && (
+              <div
+                className="banner_session pt-[10vh] md:pt-[10vh]"
+                onClick={() => setshowBillModal(false)}
+              >
+                <BannerSection
+                  Shop={Shop}
+                  Categories={Categories}
+                  Items={Items}
+                  activeCategory={activeCategory}
+                  setActiveCategory={setActiveCategory}
+                />
+              </div>
+            )}
 
-            {/* All Products */}
-            <div className="all_product_session p-1"  onClick={()=>setshowBillModal(false)}>
-              <AllProducts
-                Items={Items}
-                activeCategory={activeCategory}
-                setActiveCategory={setActiveCategory}
-                filteredItems={filteredItems}
-                Categories={Categories}
-              />
-            </div>
+            {isShopHome && (
+              <>
+                {/* All Products */}
+                <div
+                  className="all_product_session p-1"
+                  onClick={() => setshowBillModal(false)}
+                >
+                  <AllProducts
+                    Items={Items}
+                    activeCategory={activeCategory}
+                    setActiveCategory={setActiveCategory}
+                    filteredItems={filteredItems}
+                    Categories={Categories}
+                  />
+                </div>
+              </>
+            )}
+
             {/* //Cart Sidebar */}
             <div
               className={`cart_container ${

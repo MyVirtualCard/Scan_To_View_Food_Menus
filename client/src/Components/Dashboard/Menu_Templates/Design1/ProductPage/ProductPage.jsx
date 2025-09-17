@@ -143,9 +143,9 @@ const ProductPage = () => {
   return (
     <div className="max-w-[1300px] relative min-h-auto mx-auto">
       {/* 🔝 Sticky Navbar */}
-      <div className="sticky top-0 z-150">
+      {/* <div className="sticky top-0 z-150">
         <Navbar Shop={Shop} Categories={Categories} />
-      </div>
+      </div> */}
 
 <div className="details h-full">
   {/* 🔹 Product Details Section */}
