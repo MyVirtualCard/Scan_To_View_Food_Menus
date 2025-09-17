@@ -112,14 +112,14 @@ const goToShopHome = () => {
     if (value === "all") {
       navigate(`/${Shop.shopUsername}`);
     } else {
-      navigate(`/${Shop.shopUsername}/category/${value}`);
+      navigate(`category/${value}`);
     }
   } else {
     // ✅ Subdomain or custom domain → no shopUsername in path
     if (value === "all") {
       navigate(`/`);
     } else {
-      navigate(`/category/${value}`);
+      navigate(`category/${value}`);
     }
   }
 }}

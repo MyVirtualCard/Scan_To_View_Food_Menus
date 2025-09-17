@@ -65,7 +65,7 @@ const BannerSection = ({ Shop, Categories, Items,fetchCategoryItems }) => {
                       {/* Parent Category */}
                       <div
                         onClick={() =>{
-                          navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+                          navigate(`category/${cat.slug}`)
                           fetchCategoryItems(Shop?.shopUsername,cat?.slug)
                         }
                         }
