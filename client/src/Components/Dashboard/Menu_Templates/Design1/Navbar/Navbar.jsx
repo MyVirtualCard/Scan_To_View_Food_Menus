@@ -128,7 +128,7 @@ const Navbar = ({
                     if (value === "all") {
                       navigate(`/`);
                     } else {
-                      navigate(`/category/${value}`);
+                      navigate(`/${Shop.shopUsername}/category/${value}`);
                     }
                   }
                 }}

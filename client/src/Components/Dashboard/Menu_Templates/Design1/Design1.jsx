@@ -87,7 +87,22 @@ const Design1 = () => {
   const path = location.pathname; // e.g. "/shopUsername" or "/shopUsername/category/abc"
 
   // Show footer only on main shop page
-  const showFooter = /^\/[^/]+$/.test(path);
+  let showFooter = false;
+
+  // ✅ Case 1: Localhost or main domain => shopUsername is in path
+  if (hostname === "localhost" || hostname.includes("onlineshop4u.in")) {
+    // Show footer only if path is "/shopUsername" (single segment)
+    showFooter = /^\/[^/]+$/.test(path);
+  }
+
+  // ✅ Case 2: Subdomain => shopUsername is in hostname
+  if (
+    hostname !== "localhost" &&
+    hostname.endsWith(".onlineshop4u.in")
+  ) {
+    // Show footer only on homepage "/"
+    showFooter = path === "/";
+  }
   // ✅ Regex: path starting with / and only 1 segment (shopUsername)
   useEffect(() => {
     fetchStoreData();
@@ -207,7 +222,7 @@ const Design1 = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.2 }}
           >
             {/* header */}
             <div className="fixed top-0 navbar h-[10vh]">
@@ -288,21 +303,20 @@ const Design1 = () => {
                 <Wishlist />
               </div>
             )}
-                  {Items.length > 0 && Categories.length > 0 ? (
-        <>
-          {showFooter && (
-            <div className="footer">
-              <StoreFooter Shop={Shop} />
-            </div>
-          )}
-        </>
-      ):''}
+            {Items.length > 0 && Categories.length > 0 ? (
+              <>
+              {showFooter && <div className="footer">
+                  <StoreFooter Shop={Shop} />
+                </div>}
+                
+              </>
+            ) : (
+              ""
+            )}
           </motion.div>
         )}
       </AnimatePresence>
       {/* Footer */}
-
-
     </div>
   );
 };
