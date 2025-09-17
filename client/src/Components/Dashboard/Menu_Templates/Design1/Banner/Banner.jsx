@@ -49,8 +49,8 @@ const BannerSection = ({ Shop, Categories, Items }) => {
           {/* Desktop Categories */}
           <div className="hidden md:block col-span-12 md:col-span-3 lg:col-span-3">
             <div className="bg-white shadow rounded-xl h-[350px] flex flex-col">
-              <h2 className="px-4 py-2 mb-1 font-semibold text-gray-700 border-b border-gray-200">
-                Categories
+              <h2 className="px-4 py-2 mb-1 font-semibold text-orange-500 text-center border border-gray-200 bg-yellow-100 rounded-md">
+                Products Category
               </h2>
               <ul className="flex-1 overflow-y-auto custom-scroll pr-1">
                 {Categories.slice() // clone so original isn't mutated
@@ -67,7 +67,7 @@ const BannerSection = ({ Shop, Categories, Items }) => {
                         onClick={() =>
                           navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
                         }
-                        className="flex items-center gap-4 px-3 py-2 rounded-lg cursor-pointer transition hover:border border-gray-300"
+                        className="flex items-center gap-4 px-3 py-2 rounded-sm cursor-pointer transition hover:border border-gray-300"
                       >
                         <img
                           src={
@@ -78,7 +78,7 @@ const BannerSection = ({ Shop, Categories, Items }) => {
                               : cat?.IconLink
                           }
                           alt={cat.categoryName}
-                          className="w-12 h-12 object-cover rounded-full shadow-sm"
+                          className="w-12 h-12 object-cover rounded-sm shadow-sm"
                         />
                         <span className="text-gray-800 text-sm font-medium">
                           {cat.categoryName}
@@ -192,50 +192,79 @@ const BannerSection = ({ Shop, Categories, Items }) => {
         </>
       )}
 
-      {/* Banner Section */}
-      <div
-        className={`relative ${
-          Categories?.length > 0
-            ? "col-span-12 md:col-span-9 lg:col-span-9"
-            : "col-span-12"
-        }`}
+
+  {/* Banner Section */}
+<div
+  className={`relative ${
+    Categories?.length > 0
+      ? "col-span-12 md:col-span-9 lg:col-span-9"
+      : "col-span-12"
+  }`}
+>
+  {Shop?.banner?.length > 1 ? (
+    <>
+      {/* Prev Button */}
+      <button
+        onClick={() => sliderRef?.slickPrev()}
+        className="absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-white p-2 rounded-full shadow-md hover:bg-gray-100 transition"
       >
-        <button
-          onClick={() => sliderRef?.slickPrev()}
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-white p-2 rounded-full shadow-md hover:bg-gray-100 transition"
-        >
-          <FaChevronLeft className="text-gray-700" />
-        </button>
+        <FaChevronLeft className="text-gray-700" />
+      </button>
 
-        <Slider ref={setSliderRef} {...settings}>
-          {Shop?.banner?.map((banner, index) => (
-            <div
-              key={index}
-              className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${
-                Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
-              } overflow-hidden`}
-            >
-              <img
-                src={banner.url}
-                alt="Banner Background"
-                className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
-              />
-              <img
-                src={banner.url}
-                alt={`Banner ${index + 1}`}
-                className="relative z-10 w-full h-full object-cover object-top"
-              />
-            </div>
-          ))}
-        </Slider>
+      {/* Slider */}
+      <Slider ref={setSliderRef} {...settings}>
+        {Shop?.banner?.map((banner, index) => (
+          <div
+            key={index}
+            className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${
+              Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
+            } overflow-hidden`}
+          >
+            <img
+              src={banner.url}
+              alt="Banner Background"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
+            />
+            <img
+              src={banner.url}
+              alt={`Banner ${index + 1}`}
+              className="relative z-10 w-full h-full object-cover object-top"
+            />
+          </div>
+        ))}
+      </Slider>
 
-        <button
-          onClick={() => sliderRef?.slickNext()}
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-white p-2 rounded-full shadow-md hover:bg-gray-100 transition"
-        >
-          <FaChevronRight className="text-gray-700" />
-        </button>
+      {/* Next Button */}
+      <button
+        onClick={() => sliderRef?.slickNext()}
+        className="absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-white p-2 rounded-full shadow-md hover:bg-gray-100 transition"
+      >
+        <FaChevronRight className="text-gray-700" />
+      </button>
+    </>
+  ) : (
+    // ✅ If only one banner, show it normally without slider
+    Shop?.banner?.length === 1 && (
+      <div
+        className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${
+          Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
+        } overflow-hidden`}
+      >
+        <img
+          src={Shop.banner[0].url}
+          alt="Single Banner Background"
+          className="absolute inset-0 w-full h-full object-cover blur-2xl scale-100 "
+        />
+        <img
+          src={Shop.banner[0].url}
+          alt="Single Banner"
+          className="relative z-10 w-full h-full object-cover object-top"
+        />
       </div>
+    )
+  )}
+</div>
+
     </div>
   );
 };

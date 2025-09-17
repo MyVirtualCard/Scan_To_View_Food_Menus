@@ -5,6 +5,7 @@ import { ItemModel } from "../models/Item.model.js";
 import Template_Model from "../models/Template.model.js";
 import OrdersModel from "../models/Orders.model.js";
 import EnquiryModel from "../models/Enquiry.model.js";
+import mongoose from "mongoose";
 //Create New Shop
 export const createShop = async (req, res) => {
   try {
@@ -245,8 +246,159 @@ export const getSpecificShopData = async (req, res) => {
 //     });
 //   }
 // };
+// export const UpdateSpecificShopById = async (req, res) => {
+//   const { shopName, id } = req.params;
+//   const userId = req.user?.id || req.body.userId;
+
+//   if (!userId) {
+//     return res.status(400).json({ message: "User ID missing or unauthorized" });
+//   }
+
+//   const {
+//     type,
+//     themeColor,
+//     description,
+//     currency,
+//     gst,
+//     upiId,
+//     addressLine1,
+//     addressLine2,
+//     city,
+//     state,
+//     pincode,
+//     country,
+//     phone,
+//     locationUrl,
+//     instagram,
+//     facebook,
+//     linkedin,
+//     youtube,
+//     zomato,
+//     swiggy,
+//     shopUsername,
+//     acceptHomeDelivery,
+//     acceptTakeaway,
+//     deliveryFee,
+//     takeawayFee,
+//     banner,
+//     logo,
+//   } = req.body;
+
+//   try {
+//     const ExistShop = await ShopModel.findById(id);
+
+//     if (!ExistShop) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop not found!" });
+//     }
+
+//     const oldUsername = ExistShop.shopUsername;
+//     const newUsername = shopUsername?.toLowerCase().trim();
+
+//     // 🛑 Check if new shopUsername already exists in another shop
+//     if (newUsername !== oldUsername) {
+//       const usernameExists = await ShopModel.findOne({
+//         shopUsername: newUsername,
+//         _id: { $ne: id }, // Exclude the current shop
+//       });
+
+//       if (usernameExists) {
+//         return res.status(409).json({
+//           success: false,
+//           message:
+//             "Shop Username already exists. Please choose a different one.",
+//         });
+//       }
+//     }
+
+//     // 🧹 Remove old logo if replaced
+//     if (
+//       logo?.public_id &&
+//       ExistShop?.logo?.public_id &&
+//       logo.public_id !== ExistShop.logo.public_id
+//     ) {
+//       await cloudinary.uploader.destroy(ExistShop.logo.public_id);
+//     }
+
+//     // 🛠 Update Shop
+//     const updatedShop = await ShopModel.findByIdAndUpdate(
+//       id,
+//       {
+//         shopName: req.body.shopName,
+//         type,
+//         themeColor,
+//         description,
+//         currency,
+//         gst,
+//         upiId,
+//         addressLine1,
+//         addressLine2,
+//         city,
+//         state,
+//         pincode,
+//         country,
+//         phone,
+//         locationUrl,
+//         instagram,
+//         facebook,
+//         linkedin,
+//         youtube,
+//         zomato,
+//         swiggy,
+//         shopUsername: newUsername,
+//         acceptHomeDelivery,
+//         acceptTakeaway,
+//         deliveryFee,
+//         takeawayFee,
+//         banner,
+//         logo,
+//       },
+//       { new: true }
+//     );
+
+//     if (!updatedShop) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop update failed!" });
+//     }
+
+//     // 🔁 Update shopUsername in related categories/items
+//     if (oldUsername !== newUsername) {
+//       await CategoryModel.updateMany(
+//         { shopUsername: oldUsername },
+//         { $set: { shopUsername: newUsername } }
+//       );
+//       await ItemModel.updateMany(
+//         { shopUsername: oldUsername },
+//         { $set: { shopUsername: newUsername } }
+//       );
+//       await Template_Model.updateOne(
+//         { shopUsername: oldUsername },
+//         { $set: { shopUsername: newUsername } }
+//       );
+//       await OrdersModel.updateMany(
+//         { shopUsername: oldUsername },
+//         { $set: { shopUsername: newUsername } }
+//       );
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       data: updatedShop,
+//       message: "Shop updated successfully!",
+//     });
+//   } catch (err) {
+//     console.error("Update Shop Error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       message: err?.message || "Internal Server Error",
+//       error: err,
+//     });
+//   }
+// };
 export const UpdateSpecificShopById = async (req, res) => {
-  const { shopName, id } = req.params;
+  const { id } = req.params;
   const userId = req.user?.id || req.body.userId;
 
   if (!userId) {
@@ -254,6 +406,7 @@ export const UpdateSpecificShopById = async (req, res) => {
   }
 
   const {
+    shopName,
     type,
     themeColor,
     description,
@@ -295,11 +448,11 @@ export const UpdateSpecificShopById = async (req, res) => {
     const oldUsername = ExistShop.shopUsername;
     const newUsername = shopUsername?.toLowerCase().trim();
 
-    // 🛑 Check if new shopUsername already exists in another shop
+    // 🛑 Check if new shopUsername already exists
     if (newUsername !== oldUsername) {
       const usernameExists = await ShopModel.findOne({
         shopUsername: newUsername,
-        _id: { $ne: id }, // Exclude the current shop
+        _id: { $ne: id },
       });
 
       if (usernameExists) {
@@ -320,11 +473,27 @@ export const UpdateSpecificShopById = async (req, res) => {
       await cloudinary.uploader.destroy(ExistShop.logo.public_id);
     }
 
+    // 🧹 Remove old banners if replaced
+    if (Array.isArray(banner) && Array.isArray(ExistShop.banner)) {
+      // Collect all new public_ids
+      const newPublicIds = banner.map((b) => b.public_id);
+
+      // Find which old banners are no longer present
+      const bannersToDelete = ExistShop.banner.filter(
+        (oldB) => oldB?.public_id && !newPublicIds.includes(oldB.public_id)
+      );
+
+      // Delete them from Cloudinary
+      for (const b of bannersToDelete) {
+        await cloudinary.uploader.destroy(b.public_id);
+      }
+    }
+
     // 🛠 Update Shop
     const updatedShop = await ShopModel.findByIdAndUpdate(
       id,
       {
-        shopName: req.body.shopName,
+        shopName,
         type,
         themeColor,
         description,
@@ -362,24 +531,26 @@ export const UpdateSpecificShopById = async (req, res) => {
         .json({ success: false, message: "Shop update failed!" });
     }
 
-    // 🔁 Update shopUsername in related categories/items
+    // 🔁 Cascade updates if username changed
     if (oldUsername !== newUsername) {
-      await CategoryModel.updateMany(
-        { shopUsername: oldUsername },
-        { $set: { shopUsername: newUsername } }
-      );
-      await ItemModel.updateMany(
-        { shopUsername: oldUsername },
-        { $set: { shopUsername: newUsername } }
-      );
-      await Template_Model.updateOne(
-        { shopUsername: oldUsername },
-        { $set: { shopUsername: newUsername } }
-      );
-      await OrdersModel.updateMany(
-        { shopUsername: oldUsername },
-        { $set: { shopUsername: newUsername } }
-      );
+      await Promise.all([
+        CategoryModel.updateMany(
+          { shopUsername: oldUsername },
+          { $set: { shopUsername: newUsername } }
+        ),
+        ItemModel.updateMany(
+          { shopUsername: oldUsername },
+          { $set: { shopUsername: newUsername } }
+        ),
+        Template_Model.updateOne(
+          { shopUsername: oldUsername },
+          { $set: { shopUsername: newUsername } }
+        ),
+        OrdersModel.updateMany(
+          { shopUsername: oldUsername },
+          { $set: { shopUsername: newUsername } }
+        ),
+      ]);
     }
 
     return res.status(200).json({
@@ -442,4 +613,3 @@ export const deleteSpecificShopData = async (req, res) => {
       .json({ success: false, message: "Failed to delete shop." });
   }
 };
-
