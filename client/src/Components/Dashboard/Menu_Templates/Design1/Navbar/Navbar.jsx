@@ -59,6 +59,17 @@ const Navbar = ({
     setSearchHistory(updatedHistory);
     localStorage.setItem("searchHistory", JSON.stringify(updatedHistory));
   };
+const goToShopHome = () => {
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+
+  if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+    // ✅ Path-based shop (localhost or main domain)
+    navigate(`/${Shop.shopUsername}`);
+  } else {
+    // ✅ Subdomain or custom domain → just go to root ("/")
+    navigate("/");
+  }
+};
 
   return (
     <div className="navbar_container shadow-xs bg-white  max-w-[1300px] mx-auto px-1">
@@ -67,7 +78,7 @@ const Navbar = ({
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
           <div className="flex items-center sm:space-x-2 cursor-pointer"  onClick={() => {
-                navigate(`/${Shop.shopUsername}`);
+                goToShopHome()
               }}>
             <img
               src={Shop?.logo?.url ? Shop?.logo?.url : null}
@@ -90,16 +101,29 @@ const Navbar = ({
             <div className="flex w-full max-w-2xl border border-gray-300 rounded-md overflow-hidden shadow-sm relative bg-white">
               <select
                 value={category}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setCategory(value);
+             onChange={(e) => {
+  const value = e.target.value;
+  setCategory(value);
 
-                  if (value === "all") {
-                    navigate(`/${Shop.shopUsername}`); // 👈 go to shop home
-                  } else {
-                    navigate(`/${Shop.shopUsername}/category/${value}`);
-                  }
-                }}
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+
+  if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+    // ✅ Path-based shop
+    if (value === "all") {
+      navigate(`/${Shop.shopUsername}`);
+    } else {
+      navigate(`/${Shop.shopUsername}/category/${value}`);
+    }
+  } else {
+    // ✅ Subdomain or custom domain → no shopUsername in path
+    if (value === "all") {
+      navigate(`/`);
+    } else {
+      navigate(`/category/${value}`);
+    }
+  }
+}}
+
                 className="px-3 py-3 border-r border-gray-300 bg-gray-50 text-sm outline-none text-gray-700"
               >
                 <option value="all">All Products</option>
