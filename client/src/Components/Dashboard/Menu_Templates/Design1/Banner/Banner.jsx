@@ -26,20 +26,43 @@ const [selectedCategory, setSelectedCategory] = useState(null);
     arrows: false,
   };
 
-  useEffect(() => {
-    let interval;
-    if (!isHovered && Categories.length > 0) {
-      interval = setInterval(() => {
-        if (scrollRef.current) {
-          const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-          if (scrollLeft + clientWidth >= scrollWidth) setDirection(-1);
-          else if (scrollLeft <= 0) setDirection(1);
-          scrollRef.current.scrollLeft += direction * 2;
-        }
-      }, 80);
+  // useEffect(() => {
+  //   let interval;
+  //   if (!isHovered && Categories.length > 0) {
+  //     interval = setInterval(() => {
+  //       if (scrollRef.current) {
+  //         const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+  //         if (scrollLeft + clientWidth >= scrollWidth) setDirection(-1);
+  //         else if (scrollLeft <= 0) setDirection(1);
+  //         scrollRef.current.scrollLeft += direction * 2;
+  //       }
+  //     }, 80);
+  //   }
+  //   return () => clearInterval(interval);
+  // }, [isHovered, direction, Categories.length]);
+useEffect(() => {
+  let animationFrame;
+
+  const smoothScroll = () => {
+    if (!isHovered && Categories.length > 0 && scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+
+      if (scrollLeft + clientWidth >= scrollWidth) {
+        setDirection(-1);
+      } else if (scrollLeft <= 0) {
+        setDirection(1);
+      }
+
+      scrollRef.current.scrollLeft += direction * 1.2; // 👈 smaller step = smoother
     }
-    return () => clearInterval(interval);
-  }, [isHovered, direction, Categories.length]);
+
+    animationFrame = requestAnimationFrame(smoothScroll);
+  };
+
+  animationFrame = requestAnimationFrame(smoothScroll);
+
+  return () => cancelAnimationFrame(animationFrame);
+}, [isHovered, direction, Categories.length]);
 
   const hasItems = (subId) => Items.some((item) => item.subCategory === subId);
 
