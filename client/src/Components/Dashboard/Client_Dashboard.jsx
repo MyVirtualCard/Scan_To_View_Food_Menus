@@ -18,7 +18,6 @@ const Dashboard = () => {
     setShop,
     backendUrl,
     loading,
-    setLoading,
     reload,
     setReload,
     category,
@@ -100,9 +99,10 @@ const Dashboard = () => {
             error.response?.data?.message || "Failed to fetch data"
           );
         }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
+      } 
+      // finally {
+      //   if (isMounted) setLoading(false);
+      // }
     };
 
     fetchData();

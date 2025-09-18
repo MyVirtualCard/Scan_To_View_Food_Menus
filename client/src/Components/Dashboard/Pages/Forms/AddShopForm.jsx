@@ -15,6 +15,7 @@ import UploadBanners from "./UploadBanners";
 import { motion, AnimatePresence } from "framer-motion";
 import statesOptions from "./stateOptions";
 import { State, City } from "country-state-city";
+import CreatableSelect from "react-select/creatable";
 
 import {
   FaInstagram,
@@ -552,68 +553,7 @@ const AddShopForm = ({
     3: [], // Optional social links
     4: ["shopUsername", "deliveryFee", "takeawayFee"],
   };
-  const updateNextStep = async () => {
-    const currentFields = updateStepFields[step];
-    const touchedObj = {};
-    currentFields.forEach((field) => {
-      touchedObj[field] = true;
-    });
-    updateFormik.setTouched(touchedObj, true);
 
-    const errors = await updateFormik.validateForm();
-
-    const hasErrors = currentFields.some((field) => errors[field]);
-
-    if (!hasErrors) {
-      setStep((prev) => prev + 1);
-    } else {
-      toast.error("Please fill all required fields.");
-    }
-  };
-
-  const updatePrevStep = () => {
-    if (step > 1) setStep(step - 1);
-  };
-  const handleUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    setUploading(true);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // replace with your preset
-    formData.append("folder", "items"); // optional
-
-    try {
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await res.json();
-
-      if (data.secure_url && data.public_id) {
-        setUploadedUrl(data.secure_url); // show preview
-
-        // ✅ set both in Formik
-        updateFormik.setFieldValue("logo", {
-          url: data.secure_url,
-          public_id: data.public_id,
-        });
-      } else {
-        toast.error("Image Updation failed!");
-      }
-    } catch (err) {
-      toast.error("Upload failed");
-      console.error("Cloudinary error", err);
-    } finally {
-      setUploading(false);
-    }
-  };
   const updateFormik = useFormik({
     initialValues: {
       userId: data?.userId || "",
@@ -985,7 +925,7 @@ const AddShopForm = ({
                   📍 Address & Contact
                 </h3>
 
-              {/* State & City */}
+                {/* State & City */}
                 <div className="grid md:grid-cols-2 gap-6 mt-6">
                   {/* State Dropdown */}
                   <div className="relative">
@@ -1017,7 +957,7 @@ const AddShopForm = ({
                           borderRadius: "0.5rem",
                           padding: "0.5rem",
                           paddingLeft: "1.5rem",
-                      
+
                           borderColor:
                             formik.touched.state && formik.errors.state
                               ? "red"
@@ -1074,7 +1014,7 @@ const AddShopForm = ({
                           borderRadius: "0.5rem",
                           padding: "0.5rem",
                           paddingLeft: "1.5rem",
-                          zIndex:"5",
+                          zIndex: "5",
                           borderColor:
                             formik.touched.city && formik.errors.city
                               ? "red"
@@ -1096,64 +1036,76 @@ const AddShopForm = ({
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6 mt-6">
-                
                   {/* Pincode */}
                   <div className="relative">
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
                       📮
                     </span>
-                    <Select
-                      options={pincodeOptions}
-                      name="pincode"
-                      isLoading={loadingPincode}
-                      value={
-                        formik.values.pincode
-                          ? {
-                              value: formik.values.pincode,
-                              label: formik.values.pincode,
-                            }
-                          : null
-                      }
-                      onChange={(option) =>
-                        formik.setFieldValue("pincode", option.value)
-                      }
-                      onBlur={() => formik.setFieldTouched("pincode", true)}
-                      placeholder={
-                        loadingPincode
-                          ? "Loading pincodes..."
-                          : pincodeOptions.length > 0
-                          ? "Select Pincode"
-                          : "Select City first"
-                      }
-                      isDisabled={!formik.values.city}
-                      styles={{
-                        control: (base, state) => ({
-                          ...base,
-                          borderRadius: "0.5rem",
-                          padding: "0.5rem",
-                          paddingLeft: "0rem",
-                          borderColor:
-                            formik.touched.state && formik.errors.state
-                              ? "red"
-                              : state.isFocused
-                              ? "#9333ea"
-                              : "#d1d5db",
-                          boxShadow: state.isFocused
-                            ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
-                            : "none",
-                        }),
-                      }}
-                    />
+
+                    {pincodeOptions.length > 0 ? (
+                      // ✅ Dropdown if API returned options
+                      <Select
+                        options={pincodeOptions}
+                        name="pincode"
+                        isLoading={loadingPincode}
+                        value={
+                          formik.values.pincode
+                            ? {
+                                value: formik.values.pincode,
+                                label: formik.values.pincode,
+                              }
+                            : null
+                        }
+                        onChange={(option) =>
+                          formik.setFieldValue("pincode", option?.value || "")
+                        }
+                        onBlur={() => formik.setFieldTouched("pincode", true)}
+                        placeholder="Select Pincode"
+                        isDisabled={!formik.values.city}
+                        styles={{
+                          control: (base, state) => ({
+                            ...base,
+                            borderRadius: "0.5rem",
+                            padding: "0.5rem",
+                            paddingLeft: "0rem",
+                            borderColor:
+                              formik.touched.pincode && formik.errors.pincode
+                                ? "red"
+                                : state.isFocused
+                                ? "#9333ea"
+                                : "#d1d5db",
+                            boxShadow: state.isFocused
+                              ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                              : "none",
+                          }),
+                        }}
+                      />
+                    ) : (
+                      // ✅ Editable text input if no API options
+                      <input
+                        type="text"
+                        name="pincode"
+                        value={formik.values.pincode}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        placeholder="Enter Pincode"
+                        disabled={!formik.values.city}
+                        className={`w-full border rounded-md outline-none px-3 py-2 ${
+                          formik.touched.pincode && formik.errors.pincode
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
+                      />
+                    )}
 
                     {formik.touched.pincode && formik.errors.pincode && (
                       <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
                         {formik.errors.pincode}
                       </p>
                     )}
-
-                 
                   </div>
-                    {/* Address Line 1 */}
+
+                  {/* Address Line 1 */}
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                       🏠
@@ -1260,8 +1212,6 @@ const AddShopForm = ({
                   )}
                 </div>
               </div>
-
-          
 
               {/* Section: Social Links */}
               <div>
@@ -1553,7 +1503,7 @@ const AddShopForm = ({
       )}
       {ShopEditFormToggle && (
         <UpdateShopForm
-        updateFormik={updateFormik}
+          updateFormik={updateFormik}
           setOpenForm={setOpenForm}
           ShopEditFormToggle={ShopEditFormToggle}
           setShopEditFormToggle={setShopEditFormToggle}

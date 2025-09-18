@@ -50,6 +50,7 @@ import {
   Wrench,
 } from "lucide-react";
 import UpdateBanner from "./UpdateBanner";
+import CreatableSelect from "react-select/creatable";
 const UpdateShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -877,11 +878,11 @@ const UpdateShopForm = ({
 
               <div className="grid md:grid-cols-2 gap-6 mt-6">
                 {/* Pincode */}
-                <div className="relative">
+                {/* <div className="relative">
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
                     📮
                   </span>
-                  <Select
+                  <CreatableSelect
                     options={pincodeOptions}
                     name="pincode"
                     isLoading={loadingPincode}
@@ -894,15 +895,21 @@ const UpdateShopForm = ({
                         : null
                     }
                     onChange={(option) =>
-                      formik.setFieldValue("pincode", option.value)
+                      formik.setFieldValue("pincode", option?.value || "")
                     }
+                    onInputChange={(inputValue, action) => {
+                      // 👇 This allows manual typing & live update
+                      if (action.action === "input-change") {
+                        formik.setFieldValue("pincode", inputValue);
+                      }
+                    }}
                     onBlur={() => formik.setFieldTouched("pincode", true)}
                     placeholder={
                       loadingPincode
                         ? "Loading pincodes..."
                         : pincodeOptions.length > 0
-                        ? "Select Pincode"
-                        : "Select City first"
+                        ? "Select or enter Pincode"
+                        : "Type Pincode"
                     }
                     isDisabled={!formik.values.city}
                     styles={{
@@ -912,7 +919,7 @@ const UpdateShopForm = ({
                         padding: "0.5rem",
                         paddingLeft: "0rem",
                         borderColor:
-                          formik.touched.state && formik.errors.state
+                          formik.touched.pincode && formik.errors.pincode
                             ? "red"
                             : state.isFocused
                             ? "#9333ea"
@@ -922,6 +929,7 @@ const UpdateShopForm = ({
                           : "none",
                       }),
                     }}
+                    formatCreateLabel={(inputValue) => `Use "${inputValue}"`}
                   />
 
                   {formik.touched.pincode && formik.errors.pincode && (
@@ -929,7 +937,35 @@ const UpdateShopForm = ({
                       {formik.errors.pincode}
                     </p>
                   )}
-                </div>
+                </div> */}
+{pincodeOptions.length > 0 ? (
+  <Select
+    options={pincodeOptions}
+    name="pincode"
+    value={
+      formik.values.pincode
+        ? { value: formik.values.pincode, label: formik.values.pincode }
+        : null
+    }
+    onChange={(option) => formik.setFieldValue("pincode", option?.value || "")}
+    placeholder="Select Pincode"
+  />
+) : (
+  <input
+    type="text"
+    name="pincode"
+    value={formik.values.pincode}
+    onChange={formik.handleChange}
+    onBlur={formik.handleBlur}
+    placeholder="Enter Pincode"
+    className={`w-full border rounded-md outline-none px-3 py-2 ${
+      formik.touched.pincode && formik.errors.pincode
+        ? "border-red-500"
+        : "border-gray-300"
+    }`}
+  />
+)}
+
                 {/* Address Line 1 */}
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
