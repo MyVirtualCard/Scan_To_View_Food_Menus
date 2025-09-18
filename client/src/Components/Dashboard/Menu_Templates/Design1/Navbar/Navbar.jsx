@@ -80,7 +80,7 @@ const Navbar = ({
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
           <div
-            className="flex items-center sm:space-x-2 cursor-pointer"
+            className="flex items-center space-x-3 sm:space-x-2 cursor-pointer"
             onClick={() => {
               goToShopHome();
             }}
@@ -88,7 +88,7 @@ const Navbar = ({
             <img
               src={Shop?.logo?.url ? Shop?.logo?.url : null}
               alt="Logo"
-              className="w-18 h-18 sm:w-18 sm:h-18 rounded-full object-contain my-auto cursor-pointer"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-contain my-auto cursor-pointer"
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-sm sm:text-lg">
