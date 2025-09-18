@@ -341,7 +341,7 @@ import { useReactToPrint } from "react-to-print";
 import Wishlist from "./WishList/WishList";
 import { Helmet } from "react-helmet-async";
 import StoreFooter from "./Footer/StoreFooter";
-import CheckoutBar from "./Navbar/CheckOutBar";
+import CheckoutBar from "./CheckOutBar/CheckoutBar";
 
 // 🟢 Simple skeleton component
 const SkeletonBox = ({ className }) => (
@@ -420,7 +420,10 @@ const Design1 = () => {
   // --- Hide loader only when both done ---
   useEffect(() => {
     if (minLoadDone && !templateLoading) {
-      setShowLoader(false);
+      const timeout = setTimeout(() => {
+        setShowLoader(false);
+      }, 500); // smooth exit
+      return () => clearTimeout(timeout);
     }
   }, [minLoadDone, templateLoading]);
 
@@ -491,7 +494,7 @@ const Design1 = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.5 }}
           >
             <TemplateLoader templateLoading={templateLoading} />
           </motion.div>
@@ -501,7 +504,7 @@ const Design1 = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.5 }}
           >
             {/* Navbar */}
             <div className="fixed top-0 navbar h-[10vh]">
