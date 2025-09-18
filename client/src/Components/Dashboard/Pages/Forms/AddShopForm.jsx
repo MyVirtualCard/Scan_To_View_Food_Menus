@@ -1062,23 +1062,24 @@ const AddShopForm = ({
                         onBlur={() => formik.setFieldTouched("pincode", true)}
                         placeholder="Select Pincode"
                         isDisabled={!formik.values.city}
-                        styles={{
-                          control: (base, state) => ({
-                            ...base,
-                            borderRadius: "0.5rem",
-                            padding: "0.5rem",
-                            paddingLeft: "0rem",
-                            borderColor:
-                              formik.touched.pincode && formik.errors.pincode
-                                ? "red"
-                                : state.isFocused
-                                ? "#9333ea"
-                                : "#d1d5db",
-                            boxShadow: state.isFocused
-                              ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
-                              : "none",
-                          }),
-                        }}
+                            styles={{
+                        control: (base, state) => ({
+                          ...base,
+                          borderRadius: "0.5rem",
+                          padding: "0.5rem",
+                          paddingLeft: "1.5rem",
+                          zIndex: "5",
+                          borderColor:
+                            formik.touched.city && formik.errors.city
+                              ? "red"
+                              : state.isFocused
+                              ? "#9333ea"
+                              : "#d1d5db",
+                          boxShadow: state.isFocused
+                            ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                            : "none",
+                        }),
+                      }}
                       />
                     ) : (
                       // ✅ Editable text input if no API options
@@ -1095,6 +1096,24 @@ const AddShopForm = ({
                             ? "border-red-500"
                             : "border-gray-300"
                         }`}
+                             styles={{
+                        control: (base, state) => ({
+                          ...base,
+                          borderRadius: "0.5rem",
+                          padding: "0.5rem",
+                          paddingLeft: "1.5rem",
+                          zIndex: "5",
+                          borderColor:
+                            formik.touched.city && formik.errors.city
+                              ? "red"
+                              : state.isFocused
+                              ? "#9333ea"
+                              : "#d1d5db",
+                          boxShadow: state.isFocused
+                            ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                            : "none",
+                        }),
+                      }}
                       />
                     )}
 

@@ -88,7 +88,7 @@ const Navbar = ({
             <img
               src={Shop?.logo?.url ? Shop?.logo?.url : null}
               alt="Logo"
-              className="w-18 h-18 sm:w-18 sm:h-18 object-contain my-auto cursor-pointer"
+              className="w-18 h-18 sm:w-18 sm:h-18 rounded-full object-contain my-auto cursor-pointer"
             />
             <div className="leading-tight">
               <h1 className="font-semibold text-sm sm:text-lg">
