@@ -400,6 +400,10 @@ export const AppContextProvider = ({ children }) => {
   const [InvoiceData, setInvoiceData] = useState();
   const [SelectedTemplate, setSelectedTemplate] = useState(null);
 
+  //client
+
+  let[client,setClient]=useState([])
+
   useEffect(() => {
     let isMounted = true;
     const controller = new AbortController();
@@ -645,6 +649,7 @@ export const AppContextProvider = ({ children }) => {
     offerAmount,
     addedItemId,
     setAddedItemId,
+    client,setClient
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

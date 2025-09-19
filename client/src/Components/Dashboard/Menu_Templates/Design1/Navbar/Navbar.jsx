@@ -1,10 +1,20 @@
 import React, { useContext, useState, useEffect } from "react";
-import { Search, X, ShoppingCart, Heart, Link2, User } from "lucide-react";
+import {
+  Search,
+  X,
+  ShoppingCart,
+  Heart,
+  Link2,
+  User,
+  User2,
+} from "lucide-react";
 import "./Navbar.scss";
 import { TbCategory } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import { useParams } from "react-router-dom";
+import Cookies from "js-cookie";
+import axios from "axios";
 const Navbar = ({
   Items,
   Shop,
@@ -16,7 +26,7 @@ const Navbar = ({
   setOpenCart,
   showBillModal,
 }) => {
-  let { totalItems } = useContext(AppContext);
+  let { totalItems, backendUrl, client, setClient } = useContext(AppContext);
   let navigate = useNavigate();
   const { categorySlug } = useParams(); // 👈 get category from URL
   const [category, setCategory] = useState("All Category");
@@ -73,10 +83,42 @@ const Navbar = ({
     }
   };
 
+  const [showMenu, setShowMenu] = useState(false);
+
+  // ✅ On load check clientToken
+  useEffect(() => {
+    axios
+      .get(`${backendUrl}/api/clientAuth/me`, {
+        withCredentials: true,
+      })
+      .then((res) => {
+        console.log(res), setClient(res.data.client);
+      })
+      .catch((err) => {
+        console.log(err), setClient(null);
+      });
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await axios.post(
+        `${backendUrl}/api/clientAuth/logout`,
+        {},
+        { withCredentials: true }
+      );
+      Cookies.remove("clientToken");
+      setClient(null);
+      setShowMenu(false);
+      navigate(`/${Shop.shopUsername}`); // back home
+    } catch (error) {
+      console.error("Logout Error:", error);
+    }
+  };
+
   return (
     <div className="navbar_container shadow-xs bg-white  max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
-      <nav className="w-full border-b border-gray-100 shadow-lg">
+      <nav className="w-full border-b border-gray-100 shadow-sm">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
           {/* Left: Logo & Title */}
           <div
@@ -179,12 +221,9 @@ const Navbar = ({
             </div>
           </div>
 
-          {/* Right: Icons */}
+          {/* Right Section */}
           <div className="flex items-center space-x-4 sm:space-x-6 text-xl pr-2 md:pr-0">
-            {/* <div className="relative bg-purple-200 p-1.5 sm:p-2 rounded-sm">
-              <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500 cursor-pointer" />
-            </div> */}
-
+            {/* Wishlist */}
             <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
               <span
@@ -195,59 +234,73 @@ const Navbar = ({
               </span>
             </div>
 
+            {/* Cart */}
             <div
               className="relative bg-green-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"
               onClick={() => setshowBillModal(!showBillModal)}
             >
               <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
-              <span className="absolute -top-1 -right-1 text-xs sm:text-sm text-green-600 -right-2 bg-white w-4 h-4 rounded-full flex justify-center place-items-center">
+              <span className="absolute -top-1 text-xs sm:text-sm text-green-600 -right-2 bg-white w-4 h-4 rounded-full flex justify-center place-items-center">
                 {totalItems || 0}
               </span>
+            </div>
+
+            {/* User / Client */}
+            <div className="relative">
+              {!client ? (
+                <div
+                  className="bg-gray-200 p-1.5 sm:p-2 rounded-full cursor-pointer"
+                  onClick={() => navigate("signup")}
+                >
+                  <User2 className="w-5 h-5 sm:w-8 sm:h-8 text-gray-500" />
+                </div>
+              ) : (
+                <div>
+                  <div
+                    className="h-full  cursor-pointer flex justify-center items-center place-items-center space-x-1"
+                    onClick={() => navigate(`/${Shop?.shopUsername}/profile`)}
+                  >
+                    <img
+                      src="https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80"
+                      alt="logo"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex place-items-center justify-center"
+                    />
+                    
+                    <div className="hidden sm:block details h-full">
+                      <span className="hidden sm:inline text-gray-700 font-medium text-[0.9rem]">
+                        {client?.name?.split(" ")[0]}
+                      </span>
+                      <div className="span text-[0.9rem]  text-gray-700 font-medium">
+                        {client?.phone?.split(" ")[0]}
+                      </div>
+                    </div>
+                  </div>
+
+                  {showMenu && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+                      <div className="px-4 py-2 text-gray-700 border-b">
+                        Hi, {client.name.split(" ")[0]}
+                      </div>
+                      <button
+                        onClick={() => navigate("/account")}
+                        className="block w-full text-left px-4 py-2 text-gray-600 hover:bg-gray-100"
+                      >
+                        My Account
+                      </button>
+                      <button
+                        onClick={handleLogout}
+                        className="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </nav>
-
-      {/* ---------- Mobile Floating Search ---------- */}
-      {/* <div className="md:hidden">
-        {!showSearch ? (
-    
-          <button
-            onClick={() => setShowSearch(true)}
-            className="fixed top-3 right-30 bg-blue-600 text-white p-1 rounded-full shadow-lg z-50"
-          >
-            <Search className="h-7 w-7" />
-          </button>
-        ) : (
-         
-          <div className="fixed bottom-0 left-0 right-0 bg-white border-t  border-gray-300 shadow-lg px-3 py-2 z-50 flex items-center space-x-2">
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="px-2 py-2 border border-gray-300 rounded bg-gray-50 text-xs outline-none"
-            >
-              {Categories.map((cat, index) => (
-                <option key={index} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-            <input
-              onFocus={() => setHideTitle(true)}
-              onBlur={() => setHideTitle(false)}
-              type="text"
-              placeholder="Search..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded text-xs outline-none placeholder:text-gray-400"
-            />
-            <button
-              onClick={() => setShowSearch(false)}
-              className="bg-red-500 text-white p-2 rounded"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-      </div> */}
     </div>
   );
 };

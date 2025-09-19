@@ -36,7 +36,7 @@ import productRoutes from "./routes/Product.routes.js";
 import ExportDatasRoute from "./routes/ExportDatas.route.js";
 import ImportDatasRoute from "./routes/ImportDatas.route.js";
 import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
-
+import ClientAuthRoute from './routes/ClientsAuth.route.js'
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -120,6 +120,7 @@ app.use(
 
 // === API Routes ===
 app.use("/api/auth", UserRouter);
+app.use("/api/clientAuth", ClientAuthRoute);
 app.use("/api/shop", ShopRouter);
 app.use("/api/category", CategoryRouter);
 app.use("/api/item", ItemRouter);

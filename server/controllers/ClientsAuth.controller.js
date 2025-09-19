@@ -1,0 +1,228 @@
+import ClientsAuthModel from "../models/ClientsAuth.model.js";
+import ShopModel from "../models/Shop.model.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
+
+// Helper to generate 6-digit OTP
+const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
+
+export const registerClient = async (req, res) => {
+  try {
+    const { shopUsername, name, phone, email, password } = req.body;
+
+    // 1. Find shop
+    const shop = await ShopModel.findOne({ shopUsername });
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found!",
+      });
+    }
+
+    // 2. Check existing client (by email + shopId)
+    const exist = await ClientsAuthModel.findOne({
+      email,
+      shopId: shop._id,
+    });
+    if (exist) {
+      return res.status(400).json({
+        success: false,
+        message: "Client already registered!",
+      });
+    }
+
+    // 3. Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // 4. Generate OTP
+    const otp = generateOTP();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min expiry
+
+    // 5. Create client (unverified initially)
+    const client = new ClientsAuthModel({
+      shopId: shop._id,
+      shopUsername: shop.shopUsername,
+      name,
+      phone,
+      email,
+      password: hashedPassword,
+      otp,
+      otpExpiry,
+      isVerified: false,
+    });
+
+    await client.save();
+
+    // 6. Send OTP via email
+    const transporter = nodemailer.createTransport({
+      host: "smtp.hostinger.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
+      },
+    });
+
+    await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: client.email,
+      subject: `🔐 Verify your email - ${shop.shopName}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width:600px; margin:auto; padding:20px; background:#f9f9f9; border-radius:8px;">
+          <h2 style="color:#2563EB;">Hello ${client.name},</h2>
+          <p>Thank you for registering at <b>${shop.shopName}</b> 🛍</p>
+          <p>Please verify your email using the OTP below:</p>
+          <h1 style="text-align:center; color:#111827; letter-spacing:5px;">${otp}</h1>
+          <p style="text-align:center; color:#6B7280;">This OTP will expire in 10 minutes.</p>
+          <br/>
+          <p>If you did not request this, please ignore this email.</p>
+        </div>
+      `,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Client registered! Please verify OTP sent to your email.",
+      clientId: client._id,
+    });
+  } catch (error) {
+    console.error("Client Register Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+
+// ✅ Verify OTP
+export const verifyClientOtp = async (req, res) => {
+  try {
+    const { clientId, otp } = req.body;
+
+    const client = await ClientsAuthModel.findById(clientId);
+    if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
+
+    if (client.isVerified) return res.status(400).json({ success: false, message: "Already verified!" });
+
+    if (client.otp !== otp || client.otpExpiry < new Date()) {
+      return res.status(400).json({ success: false, message: "Invalid or expired OTP!" });
+    }
+
+    // ✅ Mark verified
+    client.isVerified = true;
+    client.otp = null;
+    client.otpExpiry = null;
+    await client.save();
+
+    // ✅ Generate JWT token after verification
+    const token = jwt.sign(
+      { clientId: client._id, shopId: client.shopId, shopUsername: client.shopUsername },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    res.json({ success: true, message: "Email verified & logged in!", client });
+  } catch (error) {
+    console.error("Verify OTP Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ Client Login (only if verified)
+export const loginClient = async (req, res) => {
+  try {
+    const { shopUsername, email, password } = req.body;
+
+    // 1. Find shop
+    const shop = await ShopModel.findOne({ shopUsername });
+    if (!shop) return res.status(404).json({ success: false, message: "Shop not found!" });
+
+    // 2. Find client
+    const client = await ClientsAuthModel.findOne({ email, shopId: shop._id });
+    if (!client) return res.status(400).json({ success: false, message: "Invalid email or password" });
+
+    // ✅ Must be verified first
+    if (!client.isVerified) {
+      return res.status(403).json({ success: false, message: "Please verify your email before login!" });
+    }
+
+    // 3. Compare password
+    const isMatch = await bcrypt.compare(password, client.password);
+    if (!isMatch) return res.status(400).json({ success: false, message: "Invalid email or password" });
+
+    // 4. Generate JWT
+    const token = jwt.sign(
+      { clientId: client._id, shopId: shop._id, shopUsername: shop.shopUsername },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    res.json({
+      success: true,
+      message: "Login successful!",
+      client: { id: client._id, name: client.name, email: client.email, phone: client.phone },
+    });
+  } catch (error) {
+    console.error("Client Login Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ Get all clients by shop (for shop owner)
+export const getClientsByShop = async (req, res) => {
+  try {
+    const { shopUsername } = req.params;
+    const shop = await ShopModel.findOne({ shopUsername });
+    if (!shop) return res.status(404).json({ success: false, message: "Shop not found" });
+
+    const clients = await ClientsAuthModel.find({ shopId: shop._id }).select("-password -otp -otpExpiry");
+    res.json({ success: true, clients });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ Get current client profile
+export const getClientMe = async (req, res) => {
+  try {
+    const client = await ClientsAuthModel.findById(req.clientId).select("name email phone isVerified");
+    if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
+
+    res.json({ success: true, client });
+  } catch (error) {
+    console.error("Get Client Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ Logout client
+export const logoutClient = async (req, res) => {
+  try {
+    res.clearCookie("clientToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    });
+    res.status(200).json({ success: true, message: "Logged out successfully" });
+  } catch (error) {
+    console.error("Logout Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};

@@ -98,3 +98,53 @@ export const impersonateUser = async (req, res) => {
 };
 
 
+// ✅ Middleware to check clientToken
+export const clientAuth = (req, res, next) => {
+  const token = req.cookies.clientToken;
+  console.log(token)
+  if (!token) return res.status(401).json({ success: false, message: "Not logged in" });
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
+    req.clientId = decoded.clientId;
+    next();
+  } catch {
+    return res.status(401).json({ success: false, message: "Invalid token" });
+  }
+};
+
+
+// ✅ Middleware to validate client token
+export const ValidateClientToken = async (req, res, next) => {
+  let token = req.cookies?.clientToken; // check cookie first
+
+  // Step 1: Fallback to Authorization header if cookie not found
+  if (!token) {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.split(" ")[1]; // extract after "Bearer "
+    }
+  }
+
+  // Step 2: If still no token → unauthorized
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: "Access token missing or unauthorized",
+    });
+  }
+
+  try {
+    // Step 3: Verify token
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_TOKEN_SECRET);
+
+    // ✅ Attach decoded clientId to request
+    req.clientId = decoded.clientId;
+    next();
+  } catch (err) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token",
+    });
+  }
+};
