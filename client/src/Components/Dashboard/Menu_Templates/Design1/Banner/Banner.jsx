@@ -72,7 +72,7 @@ useEffect(() => {
         <>
           {/* Desktop Categories */}
           <div className="hidden md:block col-span-12 md:col-span-3 lg:col-span-3">
-            <div className="bg-white shadow-lg rounded-2xl overflow-hidden w-full h-[220px] md:h-[350px] lg:h-[450px] flex flex-col border border-gray-200">
+            <div className="bg-white shadow-lg rounded-2xl overflow-hidden w-full h-[220px] md:h-[350px] lg:h-[400px] flex flex-col border border-gray-200">
               {/* Header */}
               <h2 className="px-4 py-3 font-bold text-gray-800 text-center bg-gradient-to-r from-[#91be6e] to-[#90c767] text-white">
                 Browse Categories
@@ -250,7 +250,7 @@ useEffect(() => {
 
       {/* Banner Section */}
       <div
-        className={`relative overflow-hidden ${
+        className={`relative overflow-hidden place-content-center ${
           Categories?.length > 0
             ? "col-span-12 md:col-span-9 lg:col-span-9"
             : "col-span-12"
@@ -271,7 +271,7 @@ useEffect(() => {
               {Shop?.banner?.map((banner, index) => (
                 <div
                   key={index}
-                  className={`relative w-full h-[220px] md:h-[350px] lg:h-[450px] ${
+                  className={`relative w-full h-[220px] md:h-[350px] lg:h-[400px] ${
                     Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
                   } overflow-hidden`}
                 >
@@ -319,6 +319,7 @@ useEffect(() => {
           )
         )}
       </div>
+
     </div>
   );
 };

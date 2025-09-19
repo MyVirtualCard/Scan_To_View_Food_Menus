@@ -18,7 +18,9 @@ import { motion } from "framer-motion";
 import { Crown, Calendar, Clock } from "lucide-react";
 import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
 import { LuSettings } from "react-icons/lu";
+import { useNavigate } from "react-router-dom";
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
+  let navigate=useNavigate();
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
   let { backendUrl, setUser, shop, plan } = useContext(AppContext);
@@ -135,7 +137,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               <div className="notify">
                 <IoMdNotificationsOutline />
               </div>
-              <div className="setting">
+              <div className="setting" onClick={()=>navigate('setting')}>
                 <LuSettings />
               </div>
             </div>

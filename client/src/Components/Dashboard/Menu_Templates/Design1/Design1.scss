@@ -30,7 +30,7 @@ box-sizing: border-box;
   }
 
     //Cart Session
-  .cart_container {
+  .design1_cart_container {
     width: 70%;
     max-width: 1024px;
     height: 100%;
@@ -51,8 +51,7 @@ box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      position: fixed;
-      top: 0;
+    
 
       overflow-x: hidden;
       z-index: 15;

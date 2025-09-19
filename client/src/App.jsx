@@ -48,6 +48,7 @@ import CategoryPage from "./Components/Dashboard/Menu_Templates/Design1/Category
 import SubCategoryPage from "./Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx";
 import ProductPage from "./Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx";
 import ShopWrapper from "./ShopWrapper.jsx";
+import Settings from "./Components/Dashboard/Pages/Settings.jsx";
 // ✅ Lazy imports (rare or heavy pages)
 const Template = React.lazy(() =>
   import("./Components/Dashboard/Pages/Template.jsx")
@@ -227,6 +228,7 @@ const App = () => {
             }
           />
           <Route path="checkout" element={<CheckoutPage />} />
+           <Route path="setting" element={<Settings />} />
           <Route
             path="Menu-Template"
             element={

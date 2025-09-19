@@ -1,4 +1,3 @@
-
 // server.js
 import express from "express";
 import dotenv from "dotenv";
@@ -31,12 +30,12 @@ import LiveChatRoute from "./routes/LiveChat.route.js";
 import CouponRoute from "./routes/Coupon.route.js";
 import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
 import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
-import aiRoute from './routes/ai.routes.js'
+import aiRoute from "./routes/ai.routes.js";
 import pixabyImageRoutes from "./routes/pixabyImage.route.js";
 import productRoutes from "./routes/Product.routes.js";
-import ExportDatasRoute from './routes/ExportDatas.route.js'
-import ImportDatasRoute from './routes/ImportDatas.route.js'
-
+import ExportDatasRoute from "./routes/ExportDatas.route.js";
+import ImportDatasRoute from "./routes/ImportDatas.route.js";
+import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
 
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
@@ -131,6 +130,9 @@ app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
 app.use("/api/subscription", SubscriptionRoute);
+//Client payment details route
+app.use("/api", paymentSettingsRoutes);
+//Super admin routes
 app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
 app.use("/api/support", SupportRoute);
 app.use("/api/chat", LiveChatRoute);

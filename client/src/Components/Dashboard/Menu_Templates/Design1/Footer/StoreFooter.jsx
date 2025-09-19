@@ -60,7 +60,7 @@ const StoreFooter = ({ Shop }) => {
       {showTopBtn && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-8 right-2 p-3 rounded-full bg-[#5F8745] text-white shadow-lg hover:bg-[#4E7237] transition z-50"
+          className="fixed bottom-8 right-2 p-3 rounded-full bg-[#5F8745] text-white shadow-lg hover:bg-[#4E7237] transition z-500"
         >
           <FaArrowUp className="w-5 h-5" />
         </button>

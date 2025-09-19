@@ -12,7 +12,7 @@ import { useReactToPrint } from "react-to-print";
 import Wishlist from "./WishList/WishList";
 import { Helmet } from "react-helmet-async";
 import StoreFooter from "./Footer/StoreFooter";
-import CheckoutBar from "./CheckOutBar/CheckoutBar";
+import CheckoutBar from "./Cart/PurchaseProductSession/CheckoutBar";
 
 // 🟢 Simple skeleton component
 const SkeletonBox = ({ className }) => (
@@ -237,7 +237,7 @@ const Design1 = () => {
 
             {/* Cart */}
             <div
-              className={`cart_container z-500 ${
+              className={`design1_cart_container z-500 ${
                 showBillModal ? "cartOpen" : "cartClose"
               }`}
             >

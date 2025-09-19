@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { AppContext } from "../../../../../../Context/Global_Context";
+import { AppContext } from "../../../../../../../Context/Global_Context";
 import { motion, AnimatePresence } from "framer-motion";
 
 const CheckoutBar = ({ setshowBillModal }) => {
