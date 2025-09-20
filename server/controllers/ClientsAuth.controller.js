@@ -137,7 +137,78 @@ export const verifyClientOtp = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+// ✅ Resend OTP
+export const resendClientOtp = async (req, res) => {
+  try {
+    const { clientId } = req.body;
 
+    const client = await ClientsAuthModel.findById(clientId);
+    if (!client) {
+      return res.status(404).json({ success: false, message: "Client not found!" });
+    }
+
+    if (client.isVerified) {
+      return res.status(400).json({ success: false, message: "Client already verified!" });
+    }
+
+    // Generate new OTP
+    const otp = generateOTP();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+    client.otp = otp;
+    client.otpExpiry = otpExpiry;
+    await client.save();
+
+    // Send OTP via email
+    const transporter = nodemailer.createTransport({
+      host: "smtp.hostinger.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
+      },
+    });
+
+    await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: client.email,
+      subject: `🔄 Resend OTP - Verify your email`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width:600px; margin:auto; padding:20px; background:#f9f9f9; border-radius:8px;">
+          <h2 style="color:#2563EB;">Hello ${client.name},</h2>
+          <p>You requested a new OTP for verification.</p>
+          <h1 style="text-align:center; color:#111827; letter-spacing:5px;">${otp}</h1>
+          <p style="text-align:center; color:#6B7280;">This OTP will expire in 10 minutes.</p>
+        </div>
+      `,
+    });
+
+    res.json({ success: true, message: "New OTP sent successfully!" });
+  } catch (error) {
+    console.error("Resend OTP Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ Get specific client (after login)
+export const getClientDetails = async (req, res) => {
+  try {
+    const { clientId } = req.params;
+
+    const client = await ClientsAuthModel.findById(clientId)
+      .select("-password -otp -otpExpiry"); // hide sensitive fields
+
+    if (!client) {
+      return res.status(404).json({ success: false, message: "Client not found!" });
+    }
+
+    res.json({ success: true, client });
+  } catch (error) {
+    console.error("Get Client Details Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 // ✅ Client Login (only if verified)
 export const loginClient = async (req, res) => {
   try {

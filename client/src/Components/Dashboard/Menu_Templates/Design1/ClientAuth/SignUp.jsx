@@ -1,125 +1,12 @@
-import React, { useState, useContext } from "react";
-import {
-  FaUser,
-  FaPhoneAlt,
-  FaEnvelope,
-  FaLock,
-  FaEye,
-  FaEyeSlash,
-} from "react-icons/fa";
-import axios from "axios";
+import React, { useContext, useState, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
-import { useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
 import toast from "react-hot-toast";
-import { motion, AnimatePresence } from "framer-motion";
 
-const OtpVerification = ({ clientId, email, onVerified, onClose, backendUrl }) => {
-  const [otp, setOtp] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  // Verify OTP
-  const handleVerifyOtp = async () => {
-    if (!otp) return toast.error("Enter OTP");
-    setLoading(true);
-    try {
-      const res = await axios.post(
-        `${backendUrl}/api/clientAuth/verify-otp`,
-        { clientId, otp },
-        { withCredentials: true }
-      );
-      toast.success(res.data.message || "Verification successful");
-      onVerified();
-      onClose();
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Resend OTP
-  const handleResendOtp = async () => {
-    try {
-      await axios.post(`${backendUrl}/api/clientAuth/resend-otp`, {
-        clientId,
-        email,
-      });
-      toast.success("OTP resent successfully");
-    } catch (err) {
-      toast.error("Failed to resend OTP");
-    }
-  };
-
-  return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 bg-gray-100 bg-opacity-50 flex justify-center items-center z-50"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        <motion.div
-          className="bg-white rounded-2xl p-6 shadow-lg w-full max-w-sm relative"
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-        >
-          <h2 className="text-xl font-bold text-center text-gray-800 mb-4">
-            Enter OTP
-          </h2>
-          <p className="text-sm text-center text-gray-600 mb-4">
-            Please enter the 6-digit OTP sent to your email
-          </p>
-
-          <input
-            type="text"
-            maxLength={6}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            className="w-full border rounded-lg text-center text-lg tracking-widest p-2 mb-4 focus:border-blue-500 outline-none"
-            placeholder="______"
-          />
-
-          <button
-            onClick={handleVerifyOtp}
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
-          >
-            {loading ? "Verifying..." : "Verify OTP"}
-          </button>
-
-          <p className="text-sm text-center mt-3">
-            Didn’t get OTP?{" "}
-            <button
-              onClick={handleResendOtp}
-              className="text-blue-600 font-medium hover:underline"
-            >
-              Resend
-            </button>
-          </p>
-
-          <button
-            onClick={onClose}
-            className="absolute top-2 right-3 text-gray-500 hover:text-gray-700"
-          >
-            ✕
-          </button>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  );
-};
-
-const AuthPage = () => {
-  const { shopUsername } = useParams();
-  const navigate = useNavigate();
+const Signup = ({ shopUsername }) => {
   const { backendUrl, setClient } = useContext(AppContext);
-
-  const [isLogin, setIsLogin] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  // Form state
+  const [Shop, setShop] = useState();
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -127,203 +14,226 @@ const AuthPage = () => {
     password: "",
   });
 
-  // OTP modal state
-  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpModal, setOtpModal] = useState(false);
+  const [otp, setOtp] = useState("");
   const [clientId, setClientId] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const inputRef = useRef(null);
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
+  // ✅ Fetch shop data
+  useEffect(() => {
+    inputRef.current.focus();
+    const fetchShopData = async () => {
+      try {
+        const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+        let apiUrl = "";
+
+        if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+          const pathSegment = window.location.pathname
+            .split("/")
+            .filter(Boolean)[0];
+          if (!pathSegment) throw new Error("Shop path not provided");
+          apiUrl = `${backendUrl}/api/alldata/${pathSegment}`;
+        } else {
+          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+        }
+
+        const res = await axios.get(apiUrl);
+        setShop(res.data.shop || null);
+      } catch (err) {
+        console.error("❌ Fetch error:", err);
+      }
+    };
+
+    fetchShopData();
+  }, []);
+
+  const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
 
-  // Submit register/login
+  // ✅ Signup -> Send OTP
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     try {
-      if (isLogin) {
-        // LOGIN
-        const res = await axios.post(
-          `${backendUrl}/api/clientAuth/login`,
-          { shopUsername, email: formData.email, password: formData.password },
-          { withCredentials: true }
-        );
+      setLoading(true);
+      const res = await axios.post(`${backendUrl}/api/clientAuth/register`, {
+        ...formData,
+        shopUsername: Shop?.shopUsername,
+      });
 
-        if (res.data.requiresVerification) {
-          // needs verification
-          setClientId(res.data.clientId);
-          setShowOtpModal(true);
-          toast("Please verify your account with OTP");
-        } else {
-          const profile = await axios.get(`${backendUrl}/api/clientAuth/me`, {
-            withCredentials: true,
-          });
-          if (profile.data.success) {
-            setClient(profile.data.client);
-            toast.success(res.data.message || "Login successful");
-            navigate(`/${shopUsername}`);
-          }
-        }
-      } else {
-        // REGISTER
-        const res = await axios.post(
-          `${backendUrl}/api/clientAuth/register`,
-          { ...formData, shopUsername },
-          { withCredentials: true }
-        );
+      if (res.data.success) {
         setClientId(res.data.clientId);
-        setShowOtpModal(true);
-        toast.success(res.data.message || "Registered successfully, verify OTP");
+        setOtpModal(true);
+      } else {
+        alert(res.data.message || "Signup failed!");
       }
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Something went wrong");
+    } catch (err) {
+      console.error(err);
+      alert("Server error while signup!");
     } finally {
       setLoading(false);
     }
   };
 
-  // After OTP verified
-  const handleVerified = async () => {
+  // ✅ Verify OTP
+  const handleVerifyOtp = async () => {
+    if (!otp) return alert("Enter OTP");
     try {
-      const profile = await axios.get(`${backendUrl}/api/clientAuth/me`, {
-        withCredentials: true,
-      });
-      if (profile.data.success) {
-        setClient(profile.data.client);
-        navigate(`/${shopUsername}`);
+      setLoading(true);
+      const res = await axios.post(
+        `${backendUrl}/api/clientAuth/verify-otp`,
+        {
+          clientId,
+          otp,
+        },
+        { withCredentials: true }
+      ); // important for cookie
+
+      if (res.data.success) {
+        setClient(res.data.client);
+        toast.success("✅ Email verified & logged in!");
+        setOtpModal(false);
+        navigate(`/${Shop?.shopUsername}`);
+      } else {
+        toast.error(res.data.message);
       }
     } catch (err) {
       console.error(err);
+      toast.error("Server error while verifying OTP!");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-blue-50 to-gray-100">
-      <motion.div
-        className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md"
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-      >
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          {isLogin ? "LOGIN" : "CREATE ACCOUNT"}
+    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
+        <h2 className="text-2xl font-semibold text-center mb-6">
+          CREATE YOUR ACCOUNT
         </h2>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-          {!isLogin && (
-            <>
-              <div className="relative">
-                <FaUser className="absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full pl-10 pr-3 py-2 border rounded-lg focus:border-blue-500 outline-none"
-                  placeholder="Name"
-                />
-              </div>
+          {/* Name */}
+          <div>
+            <label className="block text-sm mb-1">Name</label>
+            <input
+              ref={inputRef}
+              type="text"
+              name="name"
+              placeholder="Enter your name"
+              value={formData.name}
+              onChange={handleChange}
+              className="w-full border border-gray-400 outline-none rounded px-3 py-2"
+              required
+            />
+          </div>
 
-              <div className="relative">
-                <FaPhoneAlt className="absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="tel"
-                  name="phone"
-                  required
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full pl-10 pr-3 py-2 border rounded-lg focus:border-blue-500 outline-none"
-                  placeholder="Phone"
-                />
-              </div>
-            </>
-          )}
+          {/* Phone */}
+          <div>
+            <label className="block text-sm mb-1">Phone Number</label>
+            <div className="flex">
+              <span className="flex items-center px-3 border border-gray-400 rounded-l bg-gray-100 font-medium text-gray-600">
+                🇮🇳 +91
+              </span>
+              <input
+                type="text"
+                name="phone"
+                placeholder="Enter your phone"
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full border border-gray-400 rounded-r px-3 py-2 outline-none"
+                required
+              />
+            </div>
+          </div>
 
-          <div className="relative">
-            <FaEnvelope className="absolute left-3 top-3 text-gray-400" />
+          {/* Email */}
+          <div>
+            <label className="block text-sm mb-1">Email Address</label>
             <input
               type="email"
               name="email"
-              required
+              placeholder="Enter your email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full pl-10 pr-3 py-2 border rounded-lg focus:border-blue-500 outline-none"
-              placeholder="Email"
+              className="w-full border border-gray-400 outline-none rounded px-3 py-2"
+              required
             />
           </div>
 
-          <div className="relative">
-            <FaLock className="absolute left-3 top-3 text-gray-400" />
+          {/* Password */}
+          <div>
+            <label className="block text-sm mb-1">Password</label>
             <input
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
-              required
+              placeholder="Enter a password"
               value={formData.password}
               onChange={handleChange}
-              className="w-full pl-10 pr-10 py-2 border rounded-lg focus:border-blue-500 outline-none"
-              placeholder="Password"
+              className="w-full border border-gray-400 outline-none rounded px-3 py-2"
+              required
             />
-            <span
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-3 cursor-pointer text-gray-500"
-            >
-              {showPassword ? <FaEye /> : <FaEyeSlash />}
-            </span>
           </div>
 
+          {/* Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+            className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
           >
-            {loading
-              ? isLogin
-                ? "Logging in..."
-                : "Registering..."
-              : isLogin
-              ? "Login"
-              : "Register"}
+            {loading ? "Sending..." : "SEND OTP"}
           </button>
         </form>
 
-        {/* Switch */}
-        <p className="text-center mt-4 text-sm text-gray-600">
-          {isLogin ? (
-            <>
-              Don’t have an account?{" "}
-              <button
-                onClick={() => setIsLogin(false)}
-                className="text-blue-600 hover:underline"
-              >
-                Sign Up
-              </button>
-            </>
-          ) : (
-            <>
-              Already have an account?{" "}
-              <button
-                onClick={() => setIsLogin(true)}
-                className="text-blue-600 hover:underline"
-              >
-                Login
-              </button>
-            </>
-          )}
+        <p className="text-center text-sm mt-5">
+          Already have an account?{" "}
+          <Link
+            to={`/${Shop?.shopUsername}/login`}
+            className="text-blue-600 hover:underline"
+          >
+            Login
+          </Link>
         </p>
-      </motion.div>
+      </div>
 
       {/* OTP Modal */}
-      {showOtpModal && (
-        <OtpVerification
-          clientId={clientId}
-          email={formData.email}
-          backendUrl={backendUrl}
-          onVerified={handleVerified}
-          onClose={() => setShowOtpModal(false)}
-        />
+      {otpModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-gray-100  bg-opacity-50 z-40">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm">
+            <h3 className="text-xl font-semibold text-center mb-4">
+              Enter OTP
+            </h3>
+            <p className="text-gray-600 text-sm text-center mb-4">
+              An OTP has been sent to <b>{formData.email}</b>
+            </p>
+            <input
+              type="text"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              placeholder="Enter 6-digit OTP"
+              className="w-full border border-gray-400 outline-none rounded px-3 py-2 text-center tracking-widest text-lg mb-4"
+            />
+            <button
+              onClick={handleVerifyOtp}
+              disabled={loading}
+              className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 disabled:opacity-50"
+            >
+              {loading ? "Verifying..." : "Verify OTP"}
+            </button>
+            <button
+              onClick={() => setOtpModal(false)}
+              className="w-full mt-3 text-sm text-gray-500 hover:underline"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
 };
 
-export default AuthPage;
+export default Signup;

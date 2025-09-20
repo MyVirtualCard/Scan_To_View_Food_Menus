@@ -46,7 +46,7 @@ const Design1 = () => {
     (hostname === "onlineshop4u.in" && pathParts.length === 1);
 
   // Hide banner if path includes `/product/`
-  const hideBanner = location.pathname.includes("/product/") || location.pathname.includes("/signup") ||  location.pathname.includes("/profile");
+  const hideBanner = location.pathname.includes("/product/") || location.pathname.includes("/signup") || location.pathname.includes("/login") ||  location.pathname.includes("/profile");
 
   // States
   const [templateLoading, setTemplateLoading] = useState(true); // API

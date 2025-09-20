@@ -36,7 +36,7 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate }) => {
     <Suspense fallback={""}>
       <SelectedComponent shopUsername={shopUsername} />
       {/* Child pages (CategoryPage, ProductPage, etc.) will render here */}
-      <Outlet />
+      <Outlet shopUsername={shopUsername}/>
     </Suspense>
   );
 };
