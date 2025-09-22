@@ -167,6 +167,15 @@ const [showSuccess, setShowSuccess] = useState(false);
   } else {
     showFooter = path === "/";
   }
+  const [showTopBtn, setShowTopBtn] = useState(false);
+
+  // Show button when user scrolls down
+  useEffect(() => {
+    const handleScroll = () => setShowTopBtn(window.scrollY > 300);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
 
   return (
     <div className="relative design1_container">
@@ -252,6 +261,7 @@ const [showSuccess, setShowSuccess] = useState(false);
                     setActiveCategory={setActiveCategory}
                     filteredItems={filteredItems}
                     Categories={Categories}
+                    setshowBillModal={setshowBillModal}
                   />
                 )}
               </div>
@@ -295,8 +305,9 @@ const [showSuccess, setShowSuccess] = useState(false);
             </div>
            
           {/* Floating Cart Button */}
-<motion.div
-  className="fixed right-2 bottom-25 z-50 w-14 h-14 rounded-full bg-[#86AA6B] text-white flex items-center justify-center shadow-lg cursor-pointer"
+          {showTopBtn && <>
+          <motion.div
+  className="fixed right-2 bottom-30 sm:bottom-20 z-50 w-12 h-12 sm:w-12 sm:h-12 rounded-full bg-[#86AA6B] text-white flex items-center justify-center shadow-lg cursor-pointer"
   initial={{ scale: 0, opacity: 0 }}
   animate={{ scale: 1, opacity: 1 }}
   whileHover={{ scale: 1.1 }}
@@ -325,6 +336,8 @@ const [showSuccess, setShowSuccess] = useState(false);
     </span>
   )}
 </motion.div>
+          </>}
+
 
          
 
@@ -336,9 +349,9 @@ const [showSuccess, setShowSuccess] = useState(false);
             )}
 
             {/* CheckOutBar */}
-            <div className="checkout">
+            {/* <div className="checkout">
               <CheckoutBar setshowBillModal={setshowBillModal} />
-            </div>
+            </div> */}
           </motion.div>
         )}
       </AnimatePresence>
@@ -348,117 +361,3 @@ const [showSuccess, setShowSuccess] = useState(false);
 
 export default Design1;
 
-//  <AnimatePresence mode="wait">
-//         {showLoader ? (
-//           <motion.div
-//             key="loader"
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 1 }}
-//             exit={{ opacity: 0 }}
-//             transition={{ duration: 0.5 }}
-//           >
-//             <TemplateLoader templateLoading={templateLoading} />
-//           </motion.div>
-//         ) : (
-//           <motion.div
-//             key="content"
-//             initial={{ opacity: 0, y: 20 }}
-//             animate={{ opacity: 1, y: 0 }}
-//             exit={{ opacity: 0, y: -20 }}
-//             transition={{ duration: 0.5 }}
-//           >
-
-//             <div className="fixed top-0 navbar h-[10vh]">
-//               <Navbar
-//                 Shop={Shop}
-//                 hideTitle={hideTitle}
-//                 setHideTitle={setHideTitle}
-//                 Items={Items}
-//                 Categories={Categories}
-//                 setshowBillModal={setshowBillModal}
-//                 showWishList={showWishList}
-//                 setShowWishList={setShowWishList}
-//                 setOpenCart={setOpenCart}
-//                 showBillModal={showBillModal}
-//               />
-//             </div>
-
-//             {!hideBanner && (
-//               <div
-//                 className="banner_session pt-[10vh]"
-//                 onClick={() => setshowBillModal(false)}
-//               >
-//                 {templateLoading ? (
-//                   <SkeletonBox className="w-full h-40 mb-4" />
-//                 ) : (
-//                   <BannerSection
-//                     Shop={Shop}
-//                     Categories={Categories}
-//                     Items={Items}
-//                     activeCategory={activeCategory}
-//                     setActiveCategory={setActiveCategory}
-//                   />
-//                 )}
-//               </div>
-//             )}
-
-//             {isShopHome && (
-//               <div className="all_product_session p-1">
-//                 {templateLoading ? (
-//                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-//                     {Array.from({ length: 8 }).map((_, i) => (
-//                       <SkeletonBox key={i} className="w-full h-40" />
-//                     ))}
-//                   </div>
-//                 ) : (
-//                   <AllProducts
-//                     Items={Items}
-//                     activeCategory={activeCategory}
-//                     setActiveCategory={setActiveCategory}
-//                     filteredItems={filteredItems}
-//                     Categories={Categories}
-//                   />
-//                 )}
-//               </div>
-//             )}
-
-//             <div
-//               className={`cart_container z-500 ${
-//                 showBillModal ? "cartOpen" : "cartClose"
-//               }`}
-//             >
-//               <CartSideBar
-//                 setshowBillModal={setshowBillModal}
-//                 Shop={Shop}
-//                 showModal={showModal}
-//                 setshowModal={setshowModal}
-//                 RecentOrder={RecentOrder}
-//                 OrderHistory={OrderHistory}
-//                 setRecentOrder={setRecentOrder}
-//                 handlePlaceOrder={handlePlaceOrder}
-//                 setOpenCart={setOpenCart}
-//                 billRef={billRef}
-//                 showAddressInput={showAddressInput}
-//                 setShowAddressInput={setShowAddressInput}
-//                 Items={Items}
-//               />
-//             </div>
-
-//             {showWishList && (
-//               <div className="wishlist absolute top-0 left-0 mx-auto">
-//                 <Wishlist />
-//               </div>
-//             )}
-
-//             {showFooter && (
-//               <div className="footer">
-//                 <StoreFooter Shop={Shop} />
-//               </div>
-//             )}
-//             {/* CheckOutBar */}
-//             <div className="checkout">
-//               <CheckoutBar setshowBillModal={setshowBillModal} />
-//             </div>
-//           </motion.div>
-//         )}
-//       </AnimatePresence>

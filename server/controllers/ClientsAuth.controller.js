@@ -3,6 +3,7 @@ import ShopModel from "../models/Shop.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
+import crypto from "crypto";
 
 // Helper to generate 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
@@ -97,6 +98,89 @@ export const registerClient = async (req, res) => {
 };
 
 
+
+// 1️⃣ Request OTP for Reset Password
+export const resetPasswordRequest = async (req, res) => {
+  try {
+    const { email, shopUsername } = req.body;
+
+    const shop = await ShopModel.findOne({ shopUsername });
+    if (!shop) return res.status(404).json({ success: false, message: "Shop not found!" });
+
+    const client = await ClientsAuthModel.findOne({ email, shopId: shop._id });
+    if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
+
+    // Generate OTP and expiry
+    const otp = generateOTP();
+    client.otp = otp;
+    client.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    await client.save();
+
+    // Send OTP via email
+    const transporter = nodemailer.createTransport({
+      host: "smtp.hostinger.com",
+      port: 465,
+      secure: true,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
+    });
+
+    await transporter.sendMail({
+      from: "noreply@aristostechindia.com",
+      to: client.email,
+      subject: `🔑 Reset your password - ${shop.shopName}`,
+      html: `
+        <div style="font-family: Arial; max-width:600px; margin:auto; padding:20px; background:#f9f9f9; border-radius:8px;">
+          <h2 style="color:#2563EB;">Hello ${client.name},</h2>
+          <p>Use the OTP below to reset your password for <b>${shop.shopName}</b>:</p>
+          <h1 style="text-align:center; letter-spacing:5px;">${otp}</h1>
+          <p style="text-align:center; color:#6B7280;">OTP expires in 10 minutes</p>
+        </div>
+      `,
+    });
+
+    res.status(200).json({ success: true, message: "OTP sent to your email", clientId: client._id });
+  } catch (err) {
+    console.error("Reset Password Request Error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// 2️⃣ Create New Password
+export const createNewPassword = async (req, res) => {
+  try {
+    const { clientId, otp, newPassword } = req.body;
+
+    if (!clientId || !otp || !newPassword)
+      return res.status(400).json({ success: false, message: "All fields are required" });
+
+    const client = await ClientsAuthModel.findById(clientId);
+    if (!client) return res.status(404).json({ success: false, message: "Client not found" });
+
+    // ✅ Compare OTP as string and trim spaces
+    if (client.otp !== otp.trim()) return res.status(400).json({ success: false, message: "Invalid OTP" });
+
+    // Check OTP expiry
+    if (client.otpExpiry < new Date()) return res.status(400).json({ success: false, message: "OTP expired" });
+
+    // Hash new password
+    client.password = await bcrypt.hash(newPassword, 10);
+
+    // Reset OTP fields
+    client.otp = null;
+    client.otpExpiry = null;
+    client.isVerified = true;
+
+    await client.save();
+
+    res.status(200).json({ success: true, message: "Password updated successfully" });
+  } catch (err) {
+    console.error("Create New Password Error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
+
 // ✅ Verify OTP
 export const verifyClientOtp = async (req, res) => {
   try {
@@ -152,7 +236,7 @@ export const resendClientOtp = async (req, res) => {
     }
 
     // Generate new OTP
-    const otp = generateOTP();
+    const otp = Math.floor(100000 + Math.random() * 900000);
     const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
 
     client.otp = otp;
@@ -213,14 +297,15 @@ export const getClientDetails = async (req, res) => {
 export const loginClient = async (req, res) => {
   try {
     const { shopUsername, email, password } = req.body;
+    console.log(req.body)
 
     // 1. Find shop
     const shop = await ShopModel.findOne({ shopUsername });
     if (!shop) return res.status(404).json({ success: false, message: "Shop not found!" });
 
     // 2. Find client
-    const client = await ClientsAuthModel.findOne({ email, shopId: shop._id });
-    if (!client) return res.status(400).json({ success: false, message: "Invalid email or password" });
+    const client = await ClientsAuthModel.findOne({email:req.body.identifier});
+    if (!client) return res.status(400).json({ success: false, message: "User Not Found!" });
 
     // ✅ Must be verified first
     if (!client.isVerified) {
@@ -229,7 +314,7 @@ export const loginClient = async (req, res) => {
 
     // 3. Compare password
     const isMatch = await bcrypt.compare(password, client.password);
-    if (!isMatch) return res.status(400).json({ success: false, message: "Invalid email or password" });
+    if (!isMatch) return res.status(400).json({ success: false, message: "Invalid password!" });
 
     // 4. Generate JWT
     const token = jwt.sign(
@@ -248,7 +333,7 @@ export const loginClient = async (req, res) => {
     res.json({
       success: true,
       message: "Login successful!",
-      client: { id: client._id, name: client.name, email: client.email, phone: client.phone },
+      client: { _id: client._id, name: client.name, email: client.email, phone: client.phone },
     });
   } catch (error) {
     console.error("Client Login Error:", error);

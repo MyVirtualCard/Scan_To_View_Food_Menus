@@ -35,6 +35,19 @@ const Navbar = ({
   const [searchHistory, setSearchHistory] = useState(
     JSON.parse(localStorage.getItem("searchHistory") || "[]")
   );
+  const handleNavigateSignup = () => {
+    const hostname = window.location.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
+
+    if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+      // 👉 Subpath model: /shopUsername/signup
+      navigate(`/${Shop?.shopUsername}/signup`);
+    } else {
+      // 👉 Custom domain model: /signup
+      navigate(`/signup`);
+    }
+  };
   // ✅ Keep state in sync with URL param
   useEffect(() => {
     if (categorySlug) {
@@ -250,9 +263,9 @@ const Navbar = ({
               {!client ? (
                 <div
                   className="bg-gray-200 p-1.5 sm:p-2 rounded-full cursor-pointer"
-                  onClick={() => navigate("signup")}
+                  onClick={ handleNavigateSignup}
                 >
-                  <User2 className="w-5 h-5 sm:w-8 sm:h-8 text-gray-500" />
+                  <User2 className="w-7 h-7 sm:w-8 sm:h-8 text-gray-500" />
                 </div>
               ) : (
                 <div>
@@ -265,7 +278,7 @@ const Navbar = ({
                       alt="logo"
                       className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex place-items-center justify-center"
                     />
-                    
+
                     <div className="hidden sm:block details h-full">
                       <span className="hidden sm:inline text-gray-700 font-medium text-[0.9rem]">
                         {client?.name?.split(" ")[0]}

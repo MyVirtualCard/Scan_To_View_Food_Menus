@@ -12,7 +12,7 @@ import { IoMdHeartEmpty } from "react-icons/io";
 import { CheckCheck, ScanEye, Search, TicketCheck } from "lucide-react"; // or any icon from react-icons
 import ProductDetail from "./ProductDetails";
 import StoreFooter from "../Footer/StoreFooter";
-const ProductPage = () => {
+const ProductPage = ({setshowBillModal}) => {
   let {
     backendUrl,
     addToCart,
@@ -27,6 +27,7 @@ const ProductPage = () => {
     getItemQuantity,
     updateQuantity,
     removeFromCart,
+
   } = useContext(AppContext);
   const { shopUsername, productSlug } = useParams();
   const [product, setProduct] = useState(null);
@@ -181,6 +182,7 @@ const ProductPage = () => {
               CategoryName={CategoryName}
               onAddToCart={(item) => console.log("Add to cart:", item)}
             />
+          
             {relatedProducts.length > 0 && Categories.length > 0 ? (
               <>
                 <div className="footer">

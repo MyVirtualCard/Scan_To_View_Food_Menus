@@ -4,8 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShoppingCart, Heart, Star } from "lucide-react";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import CheckoutBar from "../Cart/PurchaseProductSession/CheckoutBar";
 
-const ProductCard = ({ item, onAddToCart }) => {
+const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
   const navigate = useNavigate();
   let {
     backendUrl,
@@ -177,9 +178,7 @@ const ProductCard = ({ item, onAddToCart }) => {
           className="w-full h-full object-contain transition-all duration-300"
           onClick={(e) => {
             e.stopPropagation();
-            navigate(
-                `/${item.shopUsername}/product/${item.slug || item._id}`
-              );
+            navigate(`/${item.shopUsername}/product/${item.slug || item._id}`);
           }}
         />
       </div>
@@ -352,6 +351,7 @@ const AllProducts = ({
   activeCategory,
   setActiveCategory,
   CategoryName,
+  setshowBillModal,
 }) => {
   const [displayItems, setDisplayItems] = useState([]);
 
@@ -385,7 +385,7 @@ const AllProducts = ({
   };
 
   return (
-    <div className="all_product_container my-6 md:my-4 px-0 md:px-0">
+    <div className="all_product_container my-6 md:my-4 px-0 md:px-0 relative">
       {/* Header */}
       <div className="header sm:mb-2 flex items-center justify-between">
         <h3 className="md:text-2xl text-black text-[1.5rem] font-medium pl-1 sm:pl-0 sm:font-semibold mb-6 capitalize">
@@ -404,13 +404,22 @@ const AllProducts = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-1 sm:gap-x-5 gap-y-5 sm:gap-y-10">
         {displayItems.length > 0 ? (
           displayItems.map((item, idx) => (
-            <ProductCard key={idx} item={item} onAddToCart={onAddToCart} />
+            <ProductCard
+              key={idx}
+              item={item}
+              onAddToCart={onAddToCart}
+              setshowBillModal={setshowBillModal}
+            />
           ))
         ) : (
           <p className="col-span-full text-center text-gray-500">
             No products found
           </p>
         )}
+      </div>
+      {/* CheckOutBar */}
+      <div className="checkout">
+        <CheckoutBar setshowBillModal={setshowBillModal} />
       </div>
     </div>
   );

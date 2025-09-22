@@ -8,6 +8,8 @@ import {
   loginClient,
   resendClientOtp,
   getClientDetails,
+  resetPasswordRequest,
+  createNewPassword,
 } from "../controllers/ClientsAuth.controller.js";
 import { ValidateClientToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -17,6 +19,8 @@ const router = express.Router();
 router.post("/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
 router.post("/login", loginClient);
+router.post("/forgot-password", resetPasswordRequest);
+router.post('/create-new-password',createNewPassword);
 router.get("/:shopUsername/clients", getClientsByShop);
 router.get("/me", ValidateClientToken, getClientMe);
 router.get("/logout", logoutClient);

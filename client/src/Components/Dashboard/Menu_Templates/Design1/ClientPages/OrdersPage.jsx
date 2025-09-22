@@ -75,10 +75,17 @@ const OrdersPage = () => {
       setClient(null);
       toast.dismiss(toastId); // ✅ remove loading
       toast.success("Logout Successfully!");
-      // Optionally redirect or clear state
-      // setTimeout(() => {
-      //   // window.location.href = "/login"; // or use navigate("/login")
-      // }, 1000);
+            const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+
+        if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+          // 👉 Subpath model: /shopUsername/signup
+          navigate(`/${shop?.shopUsername}`);
+        } else {
+          // 👉 Custom domain model: /login
+          navigate(`/`);
+        }
     } catch (error) {
       toast.dismiss(toastId); // ✅ remove loading
       toast.error(error.response.data.message);
@@ -122,7 +129,22 @@ const OrdersPage = () => {
             </button>
 
             <button
-              onClick={() => navigate(`/${shop?.shopUsername}`)}
+             onClick={() => {
+                const hostname = window.location.hostname
+                  .replace(/^www\./, "")
+                  .toLowerCase();
+
+                if (
+                  hostname === "localhost" ||
+                  hostname === "onlineshop4u.in"
+                ) {
+                  // 👉 Subpath model: /shopUsername/signup
+                  navigate(`/${shop?.shopUsername}`);
+                } else {
+                  // 👉 Custom domain model: /login
+                  navigate(`/`);
+                }
+              }}
               className="sm:hidden absolute -left-10 -top-5 flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600"
             >
               <FaHandPointLeft className="mr-0" /> Back
@@ -147,7 +169,7 @@ const OrdersPage = () => {
             <button className="flex items-center w-full p-3 rounded-lg transition hover:bg-pink-50">
               <FaHeart className="mr-3 text-pink-500" /> Wishlists
             </button>
-            <button className="flex items-center w-full p-3 rounded-lg transition hover:bg-red-50 text-red-600">
+            <button  onClick={logout} className="flex items-center w-full p-3 rounded-lg transition hover:bg-red-50 text-red-600">
               <FaSignOutAlt className="mr-3" /> Logout
             </button>
           </div>

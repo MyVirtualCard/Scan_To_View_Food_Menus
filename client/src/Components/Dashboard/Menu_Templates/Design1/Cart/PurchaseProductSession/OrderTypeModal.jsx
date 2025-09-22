@@ -442,9 +442,21 @@ export default function OrderTypeModal({
       toast.error("⚠️ Please fill all required address fields!");
       return;
     }
+    const goToSignup = (shopUsername) => {
+      const hostname = window.location.hostname
+        .replace(/^www\./, "")
+        .toLowerCase();
 
+      if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+        // ✅ Subdomain/path based
+        navigate(`/${shopUsername}/signup`);
+      } else {
+        // ✅ Custom domain → no need for shopUsername
+        navigate(`/signup`);
+      }
+    };
     if (!client) {
-      navigate(`/${shopUsername}/signup`);
+      goToSignup(shopUsername);
       return;
     }
 
@@ -490,15 +502,15 @@ export default function OrderTypeModal({
     <motion.div
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full h-full flex flex-col bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg"
+      className="w-full h-full flex flex-col bg-gradient-to-b from-white to-gray-50"
     >
       {/* Free Delivery Progress */}
       <div className="mb-5">
         {/* 🔹 User Note */}
         <div className="flex justify-between text-sm mb-1">
           {totalAmount >= FREE_LIMIT ? (
-            <span className="text-green-600 font-medium">
-              🎉 Congrats! You’ve unlocked <b>FREE Delivery</b> 🚚
+            <span className="text-green-600 font-medium text-xs sm:text-sm">
+              🎉 Congrats! You’ve unlocked <b className="font-medium">FREE Delivery</b> 🚚
             </span>
           ) : (
             <span className="text-gray-600">
@@ -519,15 +531,7 @@ export default function OrderTypeModal({
           />
         </div>
 
-        {/* 🔹 Car Icon Floating Above Bar */}
-        <motion.div
-          className="absolute top-35" // float above the progress bar
-          style={{ left: 0 }}
-          animate={{ left: `calc(${progress}% - 12px)` }} // subtract half of car width for center alignment
-          transition={{ duration: 0.6 }}
-        >
-          <FaCarSide className="text-[#678153] text-2xl drop-shadow-md animate-bounce" />
-        </motion.div>
+      
       </div>
 
       {/* Form */}
@@ -576,11 +580,11 @@ export default function OrderTypeModal({
         </div>
 
         {/* Payment Methods */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid relative w-full sm:grid-cols-2 grid-cols-1 gap-3">
           {methods.map((m) => (
             <label
               key={m.key}
-              className={`p-2 rounded-md border flex items-center text-sm gap-2 cursor-pointer transition ${
+              className={`sm:p-2 p-3 rounded-md border flex items-center text-sm gap-2 cursor-pointer transition ${
                 selected === m.key
                   ? `border-${m.color}-600 bg-${m.color}-50`
                   : "border-gray-300 bg-white"
@@ -598,7 +602,7 @@ export default function OrderTypeModal({
                 className="hidden"
               />
               <span
-                className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                className={`w-4 h-4 relative rounded-full border-2 flex items-center justify-center ${
                   selected === m.key
                     ? `border-${m.color}-600 bg-${m.color}-600`
                     : "border-gray-400"
@@ -607,11 +611,21 @@ export default function OrderTypeModal({
                 {selected === m.key && (
                   <span className="w-2 h-2 bg-white rounded-full" />
                 )}
+                 {/* Right-side highlight */}
+      {selected === m.key && (
+        <span
+          className={`sm:hidden block absolute top-2 left-65 text-${m.color}-600 text-xs font-semibold w-full`}
+        >
+          Selected
+        </span>
+      )}
               </span>
               <span className="text-gray-800 font-medium">{m.label}</span>
             </label>
           ))}
         </div>
+
+
         {/* Summary */}
         <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-700 space-y-1">
           <div className="flex justify-between">
