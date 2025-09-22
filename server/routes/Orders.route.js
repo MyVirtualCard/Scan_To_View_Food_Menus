@@ -11,7 +11,6 @@
 // export default router;
 
 //......................................................................................................
-
 import express from "express";
 import {
   createOrder,
@@ -20,12 +19,18 @@ import {
   updateOrderStatus,
   confirmDelivery,
   verifyOrderOtp,
+  createRazorpayOrder,   // ✅ new
+  verifyRazorpayPayment, // ✅ new
 } from "../controllers/Orders.controller.js";
 
 const router = express.Router();
 
-// 🔹 Create order
+// 🔹 COD / General order
 router.post("/", createOrder);
+
+// 🔹 Razorpay routes
+router.post("/razorpay/create", createRazorpayOrder);   // ✅ create Razorpay order
+router.post("/razorpay/verify", verifyRazorpayPayment); // ✅ verify Razorpay payment
 
 // 🔹 Get all orders
 router.get("/", getOrders);
@@ -38,5 +43,8 @@ router.put("/update-status/:id", updateOrderStatus);
 
 // 🔹 Confirm delivery with OTP
 router.post("/:id/deliver", confirmDelivery);
+
+// 🔹 Verify OTP
 router.post("/verify-otp", verifyOrderOtp);
+
 export default router;

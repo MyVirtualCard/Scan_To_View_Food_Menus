@@ -13,6 +13,7 @@ import Wishlist from "./WishList/WishList";
 import { Helmet } from "react-helmet-async";
 import StoreFooter from "./Footer/StoreFooter";
 import CheckoutBar from "./Cart/PurchaseProductSession/CheckoutBar";
+import OrderSuccessPopup from "./Cart/OrderSuccessPopup";
 
 // 🟢 Simple skeleton component
 const SkeletonBox = ({ className }) => (
@@ -29,7 +30,7 @@ const Design1 = () => {
   const [Categories, setCategories] = useState([]);
   const [Items, setItems] = useState([]);
   const [Shop, setShop] = useState(null);
-
+const [showSuccess, setShowSuccess] = useState(false);
   const [hideTitle, setHideTitle] = useState(false);
   const [activeCategory, setActiveCategory] = useState(null);
 
@@ -276,6 +277,7 @@ const Design1 = () => {
                 showAddressInput={showAddressInput}
                 setShowAddressInput={setShowAddressInput}
                 Items={Items}
+                 showSuccess={showSuccess} setShowSuccess={setShowSuccess}
               />
             </div>
 
@@ -285,10 +287,15 @@ const Design1 = () => {
                 <Wishlist />
               </div>
             )}
-            {/* Order success popup */}
-            <div className="order_success_popup absolute top-[50%] left=[50%] transform translate-full">
-
+            
+         
+               {/* Order success popup */}
+            <div className="order_success_popup  z-50">
+                  <OrderSuccessPopup Shop={Shop} showSuccess={showSuccess} setShowSuccess={setShowSuccess}/>
             </div>
+           
+          
+         
 
             {/* Footer */}
             {showFooter && (

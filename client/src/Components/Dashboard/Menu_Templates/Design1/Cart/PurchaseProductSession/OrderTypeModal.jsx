@@ -1,22 +1,35 @@
-
-
 import React, { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-
+import { TbGardenCartFilled } from "react-icons/tb";
+import { FaCarSide } from "react-icons/fa";
+import { useEffect } from "react";
+import axios from "axios";
 export default function OrderTypeModal({
   onClose,
   onEmail,
-  onRazorpay,
   onStripe,
   Shop,
   totalItems,
-  setshowBillModal
+  setshowBillModal,
+  setShowSuccess,
 }) {
-  let { cart, backendUrl, client, offerAmount, totalAmount,setCart } =
+  let { cart, backendUrl, client, offerAmount, totalAmount, setCart } =
     useContext(AppContext);
+
+    let[apiKey,setApiKey]=useState()
+
+  useEffect(() => {
+    axios.get(`${backendUrl}/api/payment-settings/${Shop._id}`).then((res)=>{
+      console.log(res.data.settings)
+      setApiKey(res.data.settings)
+    }).catch((error)=>{
+      console.log(error)
+      setApiKey(null)
+    })
+  }, []);
   const [selected, setSelected] = useState("razorpay");
   const [stage, setStage] = useState("form");
   const [address, setAddress] = useState({
@@ -47,25 +60,43 @@ export default function OrderTypeModal({
     { key: "razorpay", label: "Pay with Razorpay", color: "indigo" },
   ];
 
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   // ✅ Handle Continue Button
-  //   const handleSubmit = async(e) => {
-  //     e.preventDefault();
 
-  //     if (!client) {
-  //       // Redirect to signup if no client
-  //       navigate(`/${shopUsername}/signup`);
-  //       return;
-  //     }
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setIsPlacingOrder(true); // ✅ button enters loading state
 
-  //   if (selected === "cod") {
+  // // ✅ validate address before continuing
+  // if (
+  //   !address?.name?.trim() ||
+  //   !address?.phone?.trim() ||
+  //   !address?.line1?.trim() ||
+  //   !address?.city?.trim() ||
+  //   !address?.pincode?.trim()
+  // ) {
+  //   toast.error("⚠️ Please fill all required address fields!");
+  //   setIsPlacingOrder(false);
+  //   return;
+  // }
+
+  // let load = toast.loading("Placing Your Order...");
+
+  // if (!client) {
+  //   navigate(`/${shopUsername}/signup`);
+  //   setIsPlacingOrder(false);
+  //   toast.dismiss(load);
+  //   return;
+  // }
+
+  // if (selected === "cod") {
   //   try {
   //     const res = await fetch(`${backendUrl}/api/orders`, {
   //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
+  //       headers: { "Content-Type": "application/json" },
   //       body: JSON.stringify({
   //         clientId: client?._id,
+  //         email: client?.email,
   //         shopId: Shop?._id,
   //         shopUsername,
   //         items: cart,
@@ -78,73 +109,341 @@ export default function OrderTypeModal({
   //     const data = await res.json();
 
   //     if (data.success) {
-  //       alert("✅ Order placed successfully with Cash on Delivery!");
-  //       // Optionally clear cart
-  //       // dispatch({ type: "CLEAR_CART" });
+  //       toast.success("✅ Order placed successfully with Cash on Delivery!");
   //       navigate(`/${shopUsername}`);
+  //       setshowBillModal(false);
+  //       setCart([]);
   //       onClose();
+  //       setShowSuccess(true)
   //     } else {
-  //       alert("❌ Failed to place order: " + data.message);
+  //       toast.error("❌ Failed to place order: " + data.message);
   //     }
   //   } catch (error) {
-  //     alert("⚠️ Something went wrong while placing COD order");
+  //     toast.error("⚠️ Error while placing order");
   //     console.error(error);
+  //   } finally {
+  //     setIsPlacingOrder(false);
+  //     toast.dismiss(load);
   //   }
-  // }
-  // else if (selected === "razorpay") {
-  //       onRazorpay({ cart, totalAmount: grandTotal, address });
-  //     } else if (selected === "stripe") {
-  //       onStripe({ cart, totalAmount: grandTotal, address });
-  //     }
-  //   };
-  // ✅ Handle Continue Button
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // }else if (selected === "razorpay") {
+  //     onRazorpay({ cart, totalAmount: grandTotal, address });
+  //     setIsPlacingOrder(false);
+  //     toast.dismiss(load);
+  //   } else if (selected === "stripe") {
+  //     onStripe({ cart, totalAmount: grandTotal, address });
+  //     setIsPlacingOrder(false);
+  //     toast.dismiss(load);
+  //   }
+  // };
 
-    if (!client) {
-      // Redirect to signup if no client
-      navigate(`/${shopUsername}/signup`);
-      return;
+
+// const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
+//   try {
+//     // 1️⃣ Create Razorpay order on backend
+//     const { data } = await axios.post(`${backendUrl}/api/orders`, {
+//       clientId: client._id,
+//       shopId: Shop?._id,
+//       shopUsername: Shop?.shopUsername,
+//       items: cart,
+//       address,
+//       totalAmount,
+//       paymentMethod: "razorpay",
+//       email: client.email,
+//     });
+
+//     if (!data.success) {
+//       return alert("Failed to create order: " + data.message);
+//     }
+
+
+
+//     const { razorpayOrder, order,key } = data;
+
+//     // 2️⃣ Initialize Razorpay Checkout
+//     const options = {
+//    key: key,
+//       amount: razorpayOrder.amount,
+//       currency: razorpayOrder.currency,
+//       name: Shop.name || Shop.shopName,
+//       description: "Order Payment",
+//       order_id: razorpayOrder.id,
+//       prefill: {
+//         name: address.name,
+//         email: client.email,
+//         contact: address.phone || "",
+//       },
+//       handler: async function (response) {
+//         // 3️⃣ Payment successful → verify signature on backend
+//         try {
+//           const verifyRes = await axios.post(`${backendUrl}/api/orders`, {
+//             razorpay_order_id: response.razorpay_order_id,
+//             razorpay_payment_id: response.razorpay_payment_id,
+//             razorpay_signature: response.razorpay_signature,
+//             clientId: client._id,
+//             shopId: Shop._id,
+//             shopUsername: Shop.shopUsername,
+//             items: cart,
+//             address,
+//             totalAmount,
+//             paymentMethod: "razorpay",
+//             email: client.email,
+//           });
+
+//           if (verifyRes.data.success) {
+//             toast.success("Payment successful! Order confirmed.");
+       
+//           setshowBillModal(false);
+//           setCart([]);
+//           onClose();
+//           setShowSuccess(true);
+//           navigate(`/${shopUsername}`);
+//           } else {
+//             toast.error("Payment verification failed: " + verifyRes.data.message);
+//           }
+//         } catch (err) {
+//           console.error("Payment verification error:", err);
+//           toast.error("Payment verification failed, please contact support.");
+//         }
+//       },
+//       theme: {
+//         color: "#3498db",
+//       },
+//     };
+
+//     const rzp = new window.Razorpay(options);
+//     rzp.open();
+//   } catch (error) {
+//     console.error("Razorpay checkout error:", error);
+//     alert("Failed to initiate payment: " + error.message);
+//   }
+// };
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+
+//     // Validate address
+//     if (
+//       !address?.name?.trim() ||
+//       !address?.phone?.trim() ||
+//       !address?.line1?.trim() ||
+//       !address?.city?.trim() ||
+//       !address?.pincode?.trim()
+//     ) {
+//       toast.error("⚠️ Please fill all required address fields!");
+//       return;
+//     }
+
+//     if (!client) {
+//       navigate(`/${shopUsername}/signup`);
+//       return;
+//     }
+
+//     // Start loader
+//     setIsPlacingOrder(true);
+//     let load = toast.loading("Processing your order...");
+
+//     try {
+//       if (selected === "cod") {
+//         // 🔹 COD flow
+//         const res = await fetch(`${backendUrl}/api/orders`, {
+//           method: "POST",
+//           headers: { "Content-Type": "application/json" },
+//           body: JSON.stringify({
+//             clientId: client?._id,
+//             email: client?.email,
+//             shopId: Shop?._id,
+//             shopUsername,
+//             items: cart,
+//             address,
+//             totalAmount: grandTotal,
+//             paymentMethod: "cod",
+//           }),
+//         });
+
+//         const data = await res.json();
+
+//         if (data.success) {
+//           toast.success("✅ Order placed successfully with Cash on Delivery!");
+//           setshowBillModal(false);
+//           setCart([]);
+//           onClose();
+//           setShowSuccess(true);
+//           navigate(`/${shopUsername}`);
+//         } else {
+//           toast.error("❌ Failed to place order: " + data.message);
+//         }
+//       } 
+//       else if (selected === "razorpay") {
+//         // 🔹 Razorpay flow → create payment order from scratch
+//         onRazorpay({
+//           cart,
+//           totalAmount: grandTotal,
+//           address,
+//           client,
+//           Shop: Shop,
+//         });
+//       } else if (selected === "stripe") {
+//         // 🔹 Stripe flow → create payment session from scratch
+//         onStripe({
+//           cart,
+//           totalAmount: grandTotal,
+//           address,
+//           client,
+//           Shop: Shop,
+//         });
+//       }
+//     } catch (error) {
+//       console.error(error);
+//       toast.error("⚠️ Error while placing order");
+//     } finally {
+//       setIsPlacingOrder(false);
+//       toast.dismiss(load);
+//     }
+//   };
+
+  // 🔹 COD Flow
+const placeCodOrder = async ({ cart, totalAmount, address, client, Shop }) => {
+  try {
+    const res = await fetch(`${backendUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        clientId: client?._id,
+        email: client?.email,
+        shopId: Shop?._id,
+        shopUsername: Shop?.shopUsername,
+        items: cart,
+        address,
+        totalAmount,
+        paymentMethod: "cod",
+      }),
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      toast.success("✅ Order placed successfully with Cash on Delivery!");
+      setshowBillModal(false);
+      setCart([]);
+      onClose();
+      setShowSuccess(true);
+      navigate(`/${Shop?.shopUsername}`);
+    } else {
+      toast.error("❌ Failed to place order: " + data.message);
+    }
+  } catch (err) {
+    console.error("COD order error:", err);
+    toast.error("⚠️ COD order failed, please try again!");
+  }
+};
+
+// 🔹 Razorpay Flow
+const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
+  try {
+    // 1️⃣ Create Razorpay order from backend
+    const { data } = await axios.post(`${backendUrl}/api/orders/razorpay/create`, {
+      clientId: client._id,
+      shopId: Shop?._id,
+      shopUsername: Shop?.shopUsername,
+      items: cart,
+      address,
+      totalAmount,
+      email: client.email,
+    });
+
+    if (!data.success) {
+      return toast.error("Failed to create Razorpay order: " + data.message);
     }
 
-    if (selected === "cod") {
-      // 🔹 COD flow → create order
-      try {
-        const res = await fetch(`${backendUrl}/api/orders`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            clientId: client?._id,
-            shopId: Shop?._id,
-            shopUsername,
-            items: cart,
-            address,
-            totalAmount: grandTotal,
-            paymentMethod: "cod",
-          }),
-        });
+  const { razorpayOrder, order, key } = data;
 
-        const data = await res.json();
-
-        if (data.success) {
-          toast.success("✅ Order placed successfully with Cash on Delivery!");
-          navigate(`/${shopUsername}`);
-          setshowBillModal(false)
-          setCart([])
-          onClose();
-        } else {
-          toast.error("❌ Failed to place order: " + data.message);
-        }
-      } catch (error) {
-        toast.error("⚠️ Error while placing order");
-        console.error(error);
+const options = {
+  key: key || apiKey?.apiKey,
+  amount: razorpayOrder.amount,
+  currency: razorpayOrder.currency,
+  order_id: razorpayOrder.id,
+  handler: async function (response) {
+    try {
+      if (!order?._id) {
+        toast.error("Order reference missing. Cannot verify payment.");
+        return;
       }
-    } else if (selected === "razorpay") {
-      onRazorpay({ cart, totalAmount: grandTotal, address });
-    } else if (selected === "stripe") {
-      onStripe({ cart, totalAmount: grandTotal, address });
+
+      const verifyRes = await axios.post(`${backendUrl}/api/orders/razorpay/verify`, {
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+        orderId: order._id, // pass DB _id
+        email: client?.email, // MUST be included
+      });
+
+      if (verifyRes.data.success) {
+        toast.success("✅ Payment successful! Order confirmed.");
+        setshowBillModal(false);
+        setCart([]);
+        onClose();
+        setShowSuccess(true);
+        navigate(`/${Shop?.shopUsername}`);
+      } else {
+        toast.error("❌ Payment verification failed: " + (verifyRes.data?.message || "Unknown error"));
+      }
+    } catch (err) {
+      console.error("Payment verification error:", err);
+      toast.error("⚠️ Payment verification failed, please contact support.");
     }
-  };
+  },
+};
+
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } catch (error) {
+    console.error("Razorpay checkout error:", error);
+    toast.error("⚠️ Failed to initiate Razorpay payment");
+  }
+};
+
+// 🔹 Main form submit handler
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  // Validate address
+  if (
+    !address?.name?.trim() ||
+    !address?.phone?.trim() ||
+    !address?.line1?.trim() ||
+    !address?.city?.trim() ||
+    !address?.pincode?.trim()
+  ) {
+    toast.error("⚠️ Please fill all required address fields!");
+    return;
+  }
+
+  if (!client) {
+    navigate(`/${shopUsername}/signup`);
+    return;
+  }
+
+  setIsPlacingOrder(true);
+  let load = toast.loading("Processing your order...");
+
+  try {
+    if (selected === "cod") {
+      await placeCodOrder({ cart, totalAmount: grandTotal, address, client, Shop });
+    } else if (selected === "razorpay") {
+      await onRazorpay({ cart, totalAmount: grandTotal, address, client, Shop });
+    } else if (selected === "stripe") {
+      await onStripe({ cart, totalAmount: grandTotal, address, client, Shop });
+    }
+  } catch (error) {
+    console.error(error);
+    toast.error("⚠️ Error while placing order");
+  } finally {
+    setIsPlacingOrder(false);
+    toast.dismiss(load);
+  }
+};
+
 
   return (
     <motion.div
@@ -154,31 +453,40 @@ export default function OrderTypeModal({
     >
       {/* Free Delivery Progress */}
       <div className="mb-5">
+        {/* 🔹 User Note */}
         <div className="flex justify-between text-sm mb-1">
           {totalAmount >= FREE_LIMIT ? (
             <span className="text-green-600 font-medium">
-              🎉Your order is eligible for FREE Delivery!
+              🎉 Congrats! You’ve unlocked <b>FREE Delivery</b> 🚚
             </span>
           ) : (
             <span className="text-gray-600">
-              Add ₹{FREE_LIMIT - totalAmount} more for Free Delivery
+              Add <b>₹{FREE_LIMIT - totalAmount}</b> more to get Free Delivery!
             </span>
           )}
           <span className="text-gray-600">{progress.toFixed(0)}%</span>
         </div>
-        <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden relative">
+
+        {/* 🔹 Progress Bar with Car */}
+        {/* 🔹 Progress Bar */}
+        <div className="relative w-full h-2 bg-gray-200 rounded-full overflow-hidden">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.6 }}
-            className={`h-full bg-gradient-to-r from-green-400 to-green-600`}
-          />
-          <motion.div
-            animate={{ x: ["0%", "100%"] }}
-            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-            className="absolute top-0 h-full w-12 bg-white/30 blur-md"
+            className="h-full bg-gradient-to-r from-green-400 to-green-600"
           />
         </div>
+
+        {/* 🔹 Car Icon Floating Above Bar */}
+        <motion.div
+          className="absolute top-35" // float above the progress bar
+          style={{ left: 0 }}
+          animate={{ left: `calc(${progress}% - 12px)` }} // subtract half of car width for center alignment
+          transition={{ duration: 0.6 }}
+        >
+          <FaCarSide className="text-[#678153] text-2xl drop-shadow-md animate-bounce" />
+        </motion.div>
       </div>
 
       {/* Form */}
@@ -330,15 +638,28 @@ export default function OrderTypeModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-1/2 px-3 py-2 rounded-md border border-gray-400 text-gray-700 hover:bg-gray-100 hover:text-red-500"
+            className="w-1/2 px-3 py-2 rounded-md text-sm border border-gray-400 text-gray-700 hover:bg-gray-100 hover:text-red-500"
           >
             Cancel
           </button>
-          <button
+          {/* <button
             type="submit"
             className="w-1/2 px-3 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700"
           >
             Place Order
+          </button> */}
+          <button
+            onClick={handleSubmit}
+            disabled={isPlacingOrder}
+            className={`px-4 py-2 flex gap-1 justify-center text-sm place-items-center rounded-xs text-white font-medium transition 
+              ${
+                isPlacingOrder
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-[#86AA6B] hover:bg-[#678153]"
+              }`}
+          >
+            <TbGardenCartFilled className="text-xl" />
+            {!isPlacingOrder ? "Placing Order..." : "Place Order"}
           </button>
         </div>
       </form>

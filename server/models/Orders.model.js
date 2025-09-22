@@ -88,6 +88,8 @@ const orderSchema = new mongoose.Schema(
   {
     clientId: { type: mongoose.Schema.Types.ObjectId, ref: "Client", required: true },
     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
+  
+
     shopUsername: { type: String, required: true },
  orderId: { type: String, unique: true }, // ✅ custom orderId
     items: {
@@ -109,7 +111,7 @@ const orderSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["pending", "Confirmed", "Shipped", "Delivered", "Cancelled"],
+      enum: ["pending","Paid", "Confirmed", "Shipped", "Delivered", "Cancelled"],
       default: "pending",
     },
 

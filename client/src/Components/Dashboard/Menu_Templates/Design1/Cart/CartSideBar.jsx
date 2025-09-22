@@ -271,7 +271,7 @@ import { useNavigate } from "react-router-dom";
 import EmptyCart from "./EmptyCart";
 import OrderTypeModal from "./PurchaseProductSession/OrderTypeModal"; // or path used above
 
-const CartSideBar = ({ Shop, setshowBillModal, Items }) => {
+const CartSideBar = ({ Shop, setshowBillModal, Items,showSuccess,setShowSuccess }) => {
   let navigate = useNavigate();
   const { cart, setCart, totalItems, totalAmount, offerAmount } =
     useContext(AppContext);
@@ -674,6 +674,7 @@ const CartSideBar = ({ Shop, setshowBillModal, Items }) => {
             Shop={Shop}
             totalItems={totalItems}
             setshowBillModal={setshowBillModal}
+              showSuccess={showSuccess} setShowSuccess={setShowSuccess}
 
           />
           {loading && <div className="text-sm mt-2">Processing...</div>}
