@@ -123,7 +123,7 @@ const ClientLogin = () => {
               placeholder="Phone or Email"
               value={formData.identifier}
               onChange={handleChange}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 outline-none"
               required
             />
           </div>
@@ -137,7 +137,7 @@ const ClientLogin = () => {
               placeholder="Enter password"
               value={formData.password}
               onChange={handleChange}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 outline-none"
               required
             />
             <div className="text-right mt-1">
@@ -181,7 +181,7 @@ const ClientLogin = () => {
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder="Enter 6-digit OTP"
-              className="w-full border border-gray-400 rounded px-3 py-2 text-center tracking-widest text-lg mb-4"
+              className="w-full border border-gray-400 rounded outline-none px-3 py-2 text-center tracking-widest text-lg mb-4"
             />
             <button
               onClick={handleVerifyOtp}

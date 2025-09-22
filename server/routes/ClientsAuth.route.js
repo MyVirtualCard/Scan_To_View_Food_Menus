@@ -19,7 +19,7 @@ router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
 router.post("/login", loginClient);
 router.get("/:shopUsername/clients", getClientsByShop);
 router.get("/me", ValidateClientToken, getClientMe);
-router.post("/logout", logoutClient);
+router.get("/logout", logoutClient);
 router.post("/client/resend-otp", resendClientOtp);
 router.get("/client/:clientId", ValidateClientToken, getClientDetails);
 export default router;

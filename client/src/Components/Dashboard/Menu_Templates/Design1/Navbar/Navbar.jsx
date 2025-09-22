@@ -258,7 +258,7 @@ const Navbar = ({
                 <div>
                   <div
                     className="h-full  cursor-pointer flex justify-center items-center place-items-center space-x-1"
-                    onClick={() => navigate(`/${Shop?.shopUsername}/profile`)}
+                    onClick={() => navigate(`/${Shop?.shopUsername}/orders`)}
                   >
                     <img
                       src="https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80"
