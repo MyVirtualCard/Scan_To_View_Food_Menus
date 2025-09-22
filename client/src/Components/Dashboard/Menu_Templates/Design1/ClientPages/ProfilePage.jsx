@@ -12,6 +12,7 @@ import { AppContext } from "../../../../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
+import toast from "react-hot-toast";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -82,7 +83,25 @@ const ProfilePage = () => {
     alert("Changes saved ✅");
     console.log(formData);
   };
-
+  const logout = async () => {
+    const toastId = toast.loading("Logging Out...");
+    try {
+      await axios.get(backendUrl + "/api/clientAuth/logout", {
+        withCredentials: true, // ✅ so it sends cookie to backend
+      });
+      // Optional: clear global auth state and navigate
+      setClient(null);
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.success("Logout Successfully!");
+      // Optionally redirect or clear state
+      // setTimeout(() => {
+      //   // window.location.href = "/login"; // or use navigate("/login")
+      // }, 1000);
+    } catch (error) {
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.error(error.response.data.message);
+    }
+  };
   return (
     <div className="bg-gray-50 min-h-screen pt-[10vh]">
       <div className="max-w-[1300px] mx-auto px-4 flex flex-col lg:flex-row gap-6">
