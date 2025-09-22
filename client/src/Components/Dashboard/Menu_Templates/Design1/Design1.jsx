@@ -21,7 +21,7 @@ const SkeletonBox = ({ className }) => (
 );
 
 const Design1 = () => {
-  let { backendUrl,setClient } = useContext(AppContext);
+  let { backendUrl,setClient,cart } = useContext(AppContext);
 
   // State
   const [showWishList, setShowWishList] = useState(false);
@@ -294,7 +294,38 @@ const [showSuccess, setShowSuccess] = useState(false);
                   <OrderSuccessPopup Shop={Shop} showSuccess={showSuccess} setShowSuccess={setShowSuccess}/>
             </div>
            
-          
+          {/* Floating Cart Button */}
+<motion.div
+  className="fixed right-2 bottom-25 z-50 w-14 h-14 rounded-full bg-[#86AA6B] text-white flex items-center justify-center shadow-lg cursor-pointer"
+  initial={{ scale: 0, opacity: 0 }}
+  animate={{ scale: 1, opacity: 1 }}
+  whileHover={{ scale: 1.1 }}
+  whileTap={{ scale: 0.95 }}
+  onClick={() => setshowBillModal(true)}
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className="h-7 w-7"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 3h2l.4 2M7 13h14l1-5H8.4M7 13L5.6 6H3M7 13l-2 9h14l-2-9M16 21a2 2 0 100-4 2 2 0 000 4zm-8 0a2 2 0 100-4 2 2 0 000 4z"
+    />
+  </svg>
+
+  {/* Optional: Badge with number of items */}
+  {Items.length > 0 && (
+    <span className="absolute top-0 -right-1 bg-white text-[#86AA6B] w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold">
+      {cart.length}
+    </span>
+  )}
+</motion.div>
+
          
 
             {/* Footer */}
