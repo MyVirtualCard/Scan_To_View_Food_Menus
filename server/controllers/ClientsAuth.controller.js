@@ -10,7 +10,8 @@ const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
 export const registerClient = async (req, res) => {
   try {
-    const { shopUsername, name, phone, email, password } = req.body;
+    let {shopUsername}=req.params;
+    const { name, phone, email, password } = req.body;
 
     // 1. Find shop
     const shop = await ShopModel.findOne({ shopUsername });
@@ -102,7 +103,8 @@ export const registerClient = async (req, res) => {
 // 1️⃣ Request OTP for Reset Password
 export const resetPasswordRequest = async (req, res) => {
   try {
-    const { email, shopUsername } = req.body;
+    let{shopUsername}=req.params;
+    const { email } = req.body;
 
     const shop = await ShopModel.findOne({ shopUsername });
     if (!shop) return res.status(404).json({ success: false, message: "Shop not found!" });
@@ -296,7 +298,8 @@ export const getClientDetails = async (req, res) => {
 // ✅ Client Login (only if verified)
 export const loginClient = async (req, res) => {
   try {
-    const { shopUsername, email, password } = req.body;
+    let{shopUsername}=req.params;
+    const {email, password } = req.body;
     console.log(req.body)
 
     // 1. Find shop

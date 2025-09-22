@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate,useParams } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -11,10 +11,13 @@ import {
   FaPhoneAlt,
   FaRedoAlt,
 } from "react-icons/fa";
+
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { MdOutlineLogin } from "react-icons/md";
 const ClientLogin = () => {
   const { backendUrl, setClient } = useContext(AppContext);
+  let{shopUsername}=useParams();
+
   const inputRef = useRef(null);
   const [Shop, setShop] = useState();
   const [formData, setFormData] = useState({ identifier: "", password: "" });
@@ -75,8 +78,8 @@ const ClientLogin = () => {
     try {
       setLoading(true);
       const res = await axios.post(
-        `${backendUrl}/api/clientAuth/login`,
-        { shopUsername: Shop?.shopUsername, ...formData },
+        `${backendUrl}/api/clientAuth/${shopUsername}/login`,
+        {...formData },
         { withCredentials: true }
       );
 
@@ -143,36 +146,7 @@ const ClientLogin = () => {
       toast.error("Error resending OTP");
     }
   };
-  // State
-  // const [forgotMode, setForgotMode] = useState(false);
-
-  // // Handle Forgot Password
-  // const handleForgotPassword = async (e) => {
-  //   e.preventDefault();
-  //   if (!formData.identifier) {
-  //     return toast.error("Enter your email to reset password");
-  //   }
-
-  //   try {
-  //     setLoading(true);
-  //     const res = await axios.post(`${backendUrl}/api/clientAuth/forgot-password`, {
-  //       email: formData.identifier, // using identifier field
-  //       shopUsername: Shop?.shopUsername,
-  //     });
-
-  //     if (res.data.success) {
-  //       toast.success("Reset link sent to your email!");
-  //       setForgotMode(false); // back to normal login
-  //       setFormData({ identifier: "", password: "" });
-  //     } else {
-  //       toast.error(res.data.message || "Failed to send reset link");
-  //     }
-  //   } catch (err) {
-  //     toast.error(err.response?.data?.message || "Server error");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+  
   // State
   const [forgotMode, setForgotMode] = useState(false);
   const [resetOtpModal, setResetOtpModal] = useState(false);
@@ -190,10 +164,9 @@ const ClientLogin = () => {
     try {
       setLoading(true);
       const res = await axios.post(
-        `${backendUrl}/api/clientAuth/forgot-password`,
+        `${backendUrl}/api/clientAuth/${shopUsername}/forgot-password`,
         {
-          email: formData.identifier,
-          shopUsername: Shop?.shopUsername,
+          email: formData.identifier
         }
       );
 
@@ -251,10 +224,10 @@ const ClientLogin = () => {
 
         if (hostname === "localhost" || hostname === "onlineshop4u.in") {
           // 👉 Subpath model: /shopUsername/signup
-          navigate(`/${Shop?.shopUsername}/login`);
+          navigate(`/${shopUsername}/login`);
         } else {
           // 👉 Custom domain model: /login
-          navigate(`/login`);
+          navigate(`/${shopUsername}/login`);
         }
       } else {
         toast.error(res.data.message || "Failed to update password");

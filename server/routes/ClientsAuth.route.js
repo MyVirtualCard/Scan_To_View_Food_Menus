@@ -16,10 +16,10 @@ import { ValidateClientToken } from "../middleware/ValidateTokenHandler.js";
 const router = express.Router();
 
 // ✅ Client auth routes
-router.post("/register", registerClient);
+router.post("/:shopUsername/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
-router.post("/login", loginClient);
-router.post("/forgot-password", resetPasswordRequest);
+router.post("/:shopUsername/login", loginClient);
+router.post("/:shopUsername/forgot-password", resetPasswordRequest);
 router.post('/create-new-password',createNewPassword);
 router.get("/:shopUsername/clients", getClientsByShop);
 router.get("/me", ValidateClientToken, getClientMe);

@@ -45,7 +45,7 @@ const Navbar = ({
       navigate(`/${Shop?.shopUsername}/signup`);
     } else {
       // 👉 Custom domain model: /signup
-      navigate(`/signup`);
+      navigate(`/${Shop?.shopUsername}/signup`);
     }
   };
   // ✅ Keep state in sync with URL param
@@ -122,7 +122,7 @@ const Navbar = ({
       Cookies.remove("clientToken");
       setClient(null);
       setShowMenu(false);
-      navigate(`/${Shop.shopUsername}`); // back home
+      navigate(`/${Shop?.shopUsername}`); // back home
     } catch (error) {
       console.error("Logout Error:", error);
     }

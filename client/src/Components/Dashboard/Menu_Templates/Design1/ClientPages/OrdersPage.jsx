@@ -107,7 +107,7 @@ const OrdersPage = () => {
           initial={{ x: -80, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.4 }}
-          className="bg-white shadow-md rounded-2xl p-6 flex-shrink-0 w-full lg:w-72"
+          className="bg-white  sm:p-6 p-4 flex-shrink-0 w-full lg:w-72"
         >
           {/* Profile */}
           <div className="flex relative flex-col items-center text-center mb-6 w-full">
@@ -202,7 +202,7 @@ const OrdersPage = () => {
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="flex-1 bg-white rounded-2xl shadow-md p-6 overflow-x-auto mt-6 lg:mt-0"
+          className="flex-1 bg-white sm:rounded-2xl sm:shadow-md sm:p-6 p-4 overflow-x-auto mt-6 lg:mt-0"
         >
           <h2 className="text-2xl font-semibold mb-6 text-gray-800">
             All Orders -{" "}
