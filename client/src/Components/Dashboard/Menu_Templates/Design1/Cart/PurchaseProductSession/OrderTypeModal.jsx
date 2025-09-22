@@ -196,6 +196,7 @@ import React, { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 
 export default function OrderTypeModal({
   onClose,
@@ -205,7 +206,7 @@ export default function OrderTypeModal({
   Shop,
   totalItems,
 }) {
-  let { cart, backendUrl, client, offerAmount, totalAmount } =
+  let { cart, backendUrl, client, offerAmount, totalAmount,setCart } =
     useContext(AppContext);
   const [selected, setSelected] = useState("razorpay");
   const [stage, setStage] = useState("form");
@@ -216,7 +217,6 @@ export default function OrderTypeModal({
     city: "",
     pincode: "",
   });
-console.log(cart)
   const navigate = useNavigate();
   const { shopUsername } = useParams();
 
@@ -239,7 +239,57 @@ console.log(cart)
   ];
 
   // ✅ Handle Continue Button
-  const handleSubmit = (e) => {
+  //   const handleSubmit = async(e) => {
+  //     e.preventDefault();
+
+  //     if (!client) {
+  //       // Redirect to signup if no client
+  //       navigate(`/${shopUsername}/signup`);
+  //       return;
+  //     }
+
+  //   if (selected === "cod") {
+  //   try {
+  //     const res = await fetch(`${backendUrl}/api/orders`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         clientId: client?._id,
+  //         shopId: Shop?._id,
+  //         shopUsername,
+  //         items: cart,
+  //         address,
+  //         totalAmount: grandTotal,
+  //         paymentMethod: "cod",
+  //       }),
+  //     });
+
+  //     const data = await res.json();
+
+  //     if (data.success) {
+  //       alert("✅ Order placed successfully with Cash on Delivery!");
+  //       // Optionally clear cart
+  //       // dispatch({ type: "CLEAR_CART" });
+  //       navigate(`/${shopUsername}`);
+  //       onClose();
+  //     } else {
+  //       alert("❌ Failed to place order: " + data.message);
+  //     }
+  //   } catch (error) {
+  //     alert("⚠️ Something went wrong while placing COD order");
+  //     console.error(error);
+  //   }
+  // }
+  // else if (selected === "razorpay") {
+  //       onRazorpay({ cart, totalAmount: grandTotal, address });
+  //     } else if (selected === "stripe") {
+  //       onStripe({ cart, totalAmount: grandTotal, address });
+  //     }
+  //   };
+  // ✅ Handle Continue Button
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!client) {
@@ -249,9 +299,38 @@ console.log(cart)
     }
 
     if (selected === "cod") {
-      // Cash on Delivery flow
-      alert("✅ Order placed with Cash on Delivery!");
-      onClose();
+      // 🔹 COD flow → create order
+      try {
+        const res = await fetch(`${backendUrl}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientId: client?._id,
+            shopId: Shop?._id,
+            shopUsername,
+            items: cart,
+            address,
+            totalAmount: grandTotal,
+            paymentMethod: "cod",
+          }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          toast.success("✅ Order placed successfully with Cash on Delivery!");
+          // Optionally clear cart context here
+          // setCart([]);
+          navigate(`/${shopUsername}`);
+          setCart([])
+          onClose();
+        } else {
+          toast.error("❌ Failed to place order: " + data.message);
+        }
+      } catch (error) {
+        toast.error("⚠️ Error while placing order");
+        console.error(error);
+      }
     } else if (selected === "razorpay") {
       onRazorpay({ cart, totalAmount: grandTotal, address });
     } else if (selected === "stripe") {
@@ -430,7 +509,8 @@ console.log(cart)
             <span className="text-green-600">
               ₹
               {(
-                totalAmount +gstAmount+
+                totalAmount +
+                gstAmount +
                 deliveryCharge +
                 (selected === "cod" ? COD_CHARGE : 0)
               ).toFixed(2)}

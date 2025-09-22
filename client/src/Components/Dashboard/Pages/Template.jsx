@@ -136,7 +136,7 @@ const Template = () => {
         setSelectedTemplate(null);
       } else {
         setTemplateAdded(true); // template exists
-        setSelectedTemplate(template.SelectedTemplate);
+        setSelectedTemplate(template?.SelectedTemplate);
         
       }
     } catch (error) {
@@ -255,7 +255,7 @@ const Template = () => {
   return (
     <>
       <div className="template_container">
-        {items.length <= 0 ? (
+        {shop.length <= 0 ? (
           <div className="no_category_content">
             <div className="icon">
               <Lottie
@@ -272,11 +272,11 @@ const Template = () => {
             <div className="note">
               <p>
                 <span>
-                  Store Items{" "}
+                  Store {" "}
                   <MdOutlineProductionQuantityLimits className="text-gray-800 text-2xl" />{" "}
                   Not Found!
                 </span>{" "}
-                Please Create Items in Products/Items Section....{" "}
+                Please Create Store in My Store Section....{" "}
                 <Link
                   to={"/client/My-Items"}
                   className="text-sm text-blue-700 flex gap-1 place-items-center"

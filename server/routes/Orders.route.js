@@ -1,16 +1,42 @@
-import express from 'express';
-import { CreateOrder,GetOrder, GetOrderFormShop } from '../controllers/Orders.controller.js';
+// import express from 'express';
+// import { CreateOrder,GetOrder, GetOrderFormShop } from '../controllers/Orders.controller.js';
 
-let router=express.Router();
+// let router=express.Router();
 
-router.post('/send-to-owner',CreateOrder);
-router.get('/allOrderShop/:shopUsername',GetOrderFormShop);
+// router.post('/send-to-owner',CreateOrder);
+// router.get('/allOrderShop/:shopUsername',GetOrderFormShop);
 
+// router.get('/:orderId',GetOrder);
 
+// export default router;
 
+//......................................................................................................
 
-router.get('/:orderId',GetOrder);
+import express from "express";
+import {
+  createOrder,
+  getOrders,
+  getOrderById,
+  updateOrderStatus,
+  confirmDelivery,
+  verifyOrderOtp,
+} from "../controllers/Orders.controller.js";
 
+const router = express.Router();
 
+// 🔹 Create order
+router.post("/", createOrder);
 
+// 🔹 Get all orders
+router.get("/", getOrders);
+
+// 🔹 Get single order
+router.get("/:id", getOrderById);
+
+// 🔹 Update order status
+router.put("/update-status/:id", updateOrderStatus);
+
+// 🔹 Confirm delivery with OTP
+router.post("/:id/deliver", confirmDelivery);
+router.post("/verify-otp", verifyOrderOtp);
 export default router;
