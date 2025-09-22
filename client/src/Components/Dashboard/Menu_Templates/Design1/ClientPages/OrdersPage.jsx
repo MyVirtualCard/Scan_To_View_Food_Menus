@@ -351,7 +351,7 @@ const OrdersPage = () => {
             <h2 className="mt-4 font-semibold text-lg">{formData.name}</h2>
             <p className="text-gray-500 text-sm break-words">{formData.email}</p>
 
-              <button className="sm:hidden absolute -right-10 -top-5 flex items-center gap-2  p-3 rounded-lg transition hover:bg-red-50 text-red-600"  onClick={() => logout()}>
+              <button  onClick={() =>logout()}I className="sm:hidden absolute -right-10 -top-5 flex items-center gap-2  p-3 rounded-lg transition hover:bg-red-50 text-red-600">
               Logout<FaSignOutAlt className="mr-3" /> 
             </button>
              <button onClick={()=>navigate(`/${shop?.shopUsername}`)} className="sm:hidden absolute -left-10 -top-5 flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600">
