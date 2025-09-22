@@ -450,9 +450,11 @@ export default function OrderTypeModal({
       if (hostname === "localhost" || hostname === "onlineshop4u.in") {
         // ✅ Subdomain/path based
         navigate(`/${shopUsername}/signup`);
+               setshowBillModal(false)
       } else {
         // ✅ Custom domain → no need for shopUsername
-        navigate(`/signup`);
+        navigate(`/${shopUsername}/signup`);
+        setshowBillModal(false)
       }
     };
     if (!client) {
@@ -704,9 +706,10 @@ export default function OrderTypeModal({
             Place Order
           </button> */}
           <button
+          type="submit"
             onClick={handleSubmit}
             disabled={isPlacingOrder}
-            className={`w-1/2 px-4 py-2 flex gap-1 justify-center text-sm place-items-center rounded-xs text-white font-medium transition 
+            className={`w-1/2 px-4 py-2 flex gap-1 justify-center text-sm place-items-center rounded-xs text-white font-medium transition z-300
               ${
                 isPlacingOrder
                   ? "bg-gray-400 cursor-not-allowed"
