@@ -109,12 +109,9 @@
 //     }
 //   };
 
-
-
 //   if(user?.role === 'user'){
 //   fetchData();
 //   }
-
 
 //   return () => {
 //     isMounted = false;
@@ -189,7 +186,6 @@
 //     }
 //   });
 // };
-
 
 // const [addedItemId, setAddedItemId] = useState(null);
 
@@ -402,8 +398,26 @@ export const AppContextProvider = ({ children }) => {
 
   //client
 
-  let[client,setClient]=useState([])
+  let [client, setClient] = useState([]);
 
+  const fetchClient = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+        withCredentials: true, // important if using cookies
+      });
+      if (res.data.success) {
+        setClient(res.data.client);
+      } else {
+        setClient(null);
+      }
+    } catch (err) {
+      setClient(null);
+    }
+  };
+
+  useEffect(() => {
+    fetchClient();
+  }, []);
   useEffect(() => {
     let isMounted = true;
     const controller = new AbortController();
@@ -493,7 +507,7 @@ export const AppContextProvider = ({ children }) => {
       : true);
 
   const addToCart = (item, selectedSize = null) => {
-    console.log(selectedSize)
+    console.log(selectedSize);
     setCart((prev) => {
       const existing = prev.find((i) => isSameItem(i, item._id, selectedSize));
 
@@ -649,7 +663,8 @@ export const AppContextProvider = ({ children }) => {
     offerAmount,
     addedItemId,
     setAddedItemId,
-    client,setClient
+    client,
+    setClient,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -196,7 +196,7 @@ export const getClientDetails = async (req, res) => {
   try {
     const { clientId } = req.params;
 
-    const client = await ClientsAuthModel.findById(clientId)
+    const client = await ClientsAuthModel.findById({_id:clientId})
       .select("-password -otp -otpExpiry"); // hide sensitive fields
 
     if (!client) {
@@ -274,6 +274,7 @@ export const getClientsByShop = async (req, res) => {
 export const getClientMe = async (req, res) => {
   try {
     const client = await ClientsAuthModel.findById(req.clientId).select("name email phone isVerified");
+    
     if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
 
     res.json({ success: true, client });

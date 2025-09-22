@@ -20,7 +20,7 @@ const SkeletonBox = ({ className }) => (
 );
 
 const Design1 = () => {
-  let { backendUrl } = useContext(AppContext);
+  let { backendUrl,setClient } = useContext(AppContext);
 
   // State
   const [showWishList, setShowWishList] = useState(false);
@@ -97,6 +97,27 @@ const Design1 = () => {
   }, [minLoadDone, templateLoading]);
 
   // --- Start fetch on mount ---
+    useEffect(() => {
+    const checkClientLogin = async () => {
+      try {
+        const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+          withCredentials: true, // 🔥 important to send cookies
+        });
+
+        console.log(res)
+        if (res.data.success) {
+          setClient(res.data.client);
+        } else {
+          setClient(null);
+        }
+      } catch (err) {
+        setClient(null);
+      } 
+    };
+
+    checkClientLogin();
+  }, [backendUrl]);
+
   useEffect(() => {
     fetchStoreData();
   }, []);

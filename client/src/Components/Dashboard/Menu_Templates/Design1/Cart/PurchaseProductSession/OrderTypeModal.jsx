@@ -1,16 +1,20 @@
-// import React, { useState, useEffect } from "react";
+// import React, { useContext, useState } from "react";
 // import { motion } from "framer-motion";
+// import { AppContext } from "../../../../../../../Context/Global_Context";
 
 // export default function OrderTypeModal({
 //   cart,
 //   totalAmount,
 //   onClose,
-//   onWhatsApp,
 //   onEmail,
 //   onRazorpay,
 //   onStripe,
+//   Shop,
+//   totalItems,
 // }) {
+//   let {backendUrl,client}=useContext(AppContext)
 //   const [selected, setSelected] = useState("whatsapp");
+//   const [stage, setStage] = useState("form"); // form → confirm (for WhatsApp only)
 //   const [address, setAddress] = useState({
 //     name: "",
 //     phone: "",
@@ -18,28 +22,14 @@
 //     city: "",
 //     pincode: "",
 //   });
-
 //   // Delivery logic
 //   const DELIVERY_CHARGE = 49;
 //   const FREE_LIMIT = 250;
-
 //   const deliveryCharge = totalAmount >= FREE_LIMIT ? 0 : DELIVERY_CHARGE;
 //   const grandTotal = totalAmount + deliveryCharge;
-
 //   const progress = Math.min((totalAmount / FREE_LIMIT) * 100, 100);
 
-//   const handleSubmit = (e) => {
-//     e.preventDefault();
-//     const payload = { address, method: selected, cart, totalAmount, grandTotal };
-//     if (selected === "whatsapp") onWhatsApp(payload);
-//     else if (selected === "email") onEmail(payload);
-//     else if (selected === "razorpay") onRazorpay(payload);
-//     else if (selected === "stripe") onStripe(payload);
-//   };
-
 //   const methods = [
-//     { key: "whatsapp", label: "WhatsApp Order", color: "green" },
-//     { key: "email", label: "Email Enquiry", color: "blue" },
 //     { key: "razorpay", label: "Pay with Razorpay", color: "indigo" },
 //     { key: "stripe", label: "Pay with Stripe", color: "purple" },
 //   ];
@@ -48,9 +38,8 @@
 //     <motion.div
 //       initial={{ opacity: 0, y: 40 }}
 //       animate={{ opacity: 1, y: 0 }}
-//       className="w-full h-full flex flex-col bg-gradient-to-b from-white to-gray-50  rounded-xl shadow-lg"
+//       className="w-full h-full flex flex-col bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-lg"
 //     >
-
 //       {/* Free Delivery Progress */}
 //       <div className="mb-5">
 //         <div className="flex justify-between text-sm mb-1">
@@ -73,44 +62,38 @@
 //             className={`h-full bg-gradient-to-r from-green-400 to-green-600`}
 //           />
 //           <motion.div
-//             animate={{
-//               x: ["0%", "100%"],
-//             }}
-//             transition={{
-//               repeat: Infinity,
-//               duration: 2,
-//               ease: "linear",
-//             }}
+//             animate={{ x: ["0%", "100%"] }}
+//             transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
 //             className="absolute top-0 h-full w-12 bg-white/30 blur-md"
 //           />
 //         </div>
 //       </div>
 
 //       {/* Form */}
-//       <form onSubmit={handleSubmit} className="space-y-4">
-//         <label htmlFor="fullname" className="text-xs text-gray-500">FullName</label>
+//       <form  className="space-y-3">
+//         <label className="text-xs text-gray-500">Full Name</label>
 //         <input
 //           required
 //           value={address.name}
 //           onChange={(e) => setAddress({ ...address, name: e.target.value })}
-//           placeholder="Enter Your FullName!"
-//           className="w-full px-4 py-2 rounded-xs border placeholder:text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
+//           placeholder="Enter your full name"
+//           className="w-full px-4 py-2 rounded-md border text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
 //         />
-//            <label htmlFor="fullname" className="text-xs text-gray-500">Mobile Number</label>
+//         <label className="text-xs text-gray-500">Mobile Number</label>
 //         <input
 //           required
 //           value={address.phone}
 //           onChange={(e) => setAddress({ ...address, phone: e.target.value })}
 //           placeholder="Phone"
-//  className="w-full px-4 py-2 rounded-xs border placeholder:text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
+//           className="w-full px-4 py-2 rounded-md border text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
 //         />
-//                    <label htmlFor="fullname" className="text-xs text-gray-500">Delivery Address</label>
+//         <label className="text-xs text-gray-500">Delivery Address</label>
 //         <input
 //           required
 //           value={address.line1}
 //           onChange={(e) => setAddress({ ...address, line1: e.target.value })}
 //           placeholder="Address line"
-//  className="w-full px-4 py-2 rounded-xs border placeholder:text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
+//           className="w-full px-4 py-2 rounded-md border text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
 //         />
 //         <div className="flex gap-2">
 //           <input
@@ -118,7 +101,7 @@
 //             value={address.city}
 //             onChange={(e) => setAddress({ ...address, city: e.target.value })}
 //             placeholder="City"
-//          className="w-full px-4 py-2 rounded-xs border placeholder:text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
+//             className="w-full px-4 py-2 rounded-md border text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
 //           />
 //           <input
 //             required
@@ -127,7 +110,7 @@
 //               setAddress({ ...address, pincode: e.target.value })
 //             }
 //             placeholder="Pincode"
-// className="w-full px-4 py-2 rounded-xs border placeholder:text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
+//             className="w-full px-4 py-2 rounded-md border text-sm border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-200 outline-none"
 //           />
 //         </div>
 
@@ -136,7 +119,7 @@
 //           {methods.map((m) => (
 //             <label
 //               key={m.key}
-//               className={`p-2 rounded-sm border-1 flex items-center text-xs gap-2 cursor-pointer transition ${
+//               className={`p-2 rounded-md border flex items-center text-sm gap-2 cursor-pointer transition ${
 //                 selected === m.key
 //                   ? `border-${m.color}-600 bg-${m.color}-50`
 //                   : "border-gray-300 bg-white"
@@ -147,7 +130,10 @@
 //                 name="method"
 //                 value={m.key}
 //                 checked={selected === m.key}
-//                 onChange={() => setSelected(m.key)}
+//                 onChange={() => {
+//                   setSelected(m.key);
+//                   setStage("form");
+//                 }}
 //                 className="hidden"
 //               />
 //               <span
@@ -171,16 +157,18 @@
 //           <button
 //             type="button"
 //             onClick={onClose}
-//             className="w-1/2 px-2 py-1 rounded-xs border border-gray-400 text-gray-700 hover:bg-gray-100 hover:text-red-500"
+//             className="w-1/2 px-3 py-2 rounded-md border border-gray-400 text-gray-700 hover:bg-gray-100 hover:text-red-500"
 //           >
 //             Cancel
 //           </button>
-//           <button
-//             type="submit"
-//             className="w-1/2 px-2 py-1 rounded-xs bg-green-600 text-white font-semibold hover:bg-green-700"
-//           >
-//             Continue
-//           </button>
+
+//             <button
+//               type="submit"
+//               className="w-1/2 px-3 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700"
+//             >
+//               Continue
+//             </button>
+
 //         </div>
 //       </form>
 
@@ -196,22 +184,20 @@
 //             `₹${deliveryCharge}`
 //           )}
 //         </div>
-//         <div className="font-semibold text-lg">
-//           ✅ Payable: ₹{grandTotal}
-//         </div>
+//         <div className="font-semibold text-lg">✅ Payable: ₹{grandTotal}</div>
 //       </div>
 //     </motion.div>
 //   );
 // }
 
-//..................................
+//..................
 
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { motion } from "framer-motion";
+import { AppContext } from "../../../../../../../Context/Global_Context";
+import { useNavigate, useParams } from "react-router-dom";
 
 export default function OrderTypeModal({
-  cart,
-  totalAmount,
   onClose,
   onEmail,
   onRazorpay,
@@ -219,8 +205,10 @@ export default function OrderTypeModal({
   Shop,
   totalItems,
 }) {
-  const [selected, setSelected] = useState("whatsapp");
-  const [stage, setStage] = useState("form"); // form → confirm (for WhatsApp only)
+  let { cart, backendUrl, client, offerAmount, totalAmount } =
+    useContext(AppContext);
+  const [selected, setSelected] = useState("razorpay");
+  const [stage, setStage] = useState("form");
   const [address, setAddress] = useState({
     name: "",
     phone: "",
@@ -228,59 +216,48 @@ export default function OrderTypeModal({
     city: "",
     pincode: "",
   });
+console.log(cart)
+  const navigate = useNavigate();
+  const { shopUsername } = useParams();
+
   // Delivery logic
   const DELIVERY_CHARGE = 49;
   const FREE_LIMIT = 250;
+  const COD_CHARGE = 7;
+  const GST_RATE = Number(Shop?.gst || 0);
+  const gstAmount = Number((GST_RATE / 100) * totalAmount);
   const deliveryCharge = totalAmount >= FREE_LIMIT ? 0 : DELIVERY_CHARGE;
-  const grandTotal = totalAmount + deliveryCharge;
+  const codCharge = selected === "cod" ? COD_CHARGE : 0;
+  const grandTotal = Number(
+    totalAmount + deliveryCharge + codCharge + gstAmount
+  );
   const progress = Math.min((totalAmount / FREE_LIMIT) * 100, 100);
 
-  const shopPhone = `91${Shop.phone.trim()}`; // <-- Replace with shop owner number (with country code, e.g. 91 for India)
+  const methods = [
+    { key: "cod", label: "Cash on Delivery", color: "green" },
+    { key: "razorpay", label: "Pay with Razorpay", color: "indigo" },
+  ];
 
+  // ✅ Handle Continue Button
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (selected === "whatsapp") {
-      setStage("confirm"); // change button to "Send Order"
-    } else if (selected === "email") {
-      onEmail({ address, cart, totalAmount, grandTotal });
+    if (!client) {
+      // Redirect to signup if no client
+      navigate(`/${shopUsername}/signup`);
+      return;
+    }
+
+    if (selected === "cod") {
+      // Cash on Delivery flow
+      alert("✅ Order placed with Cash on Delivery!");
+      onClose();
     } else if (selected === "razorpay") {
-      onRazorpay({ address, cart, totalAmount, grandTotal });
+      onRazorpay({ cart, totalAmount: grandTotal, address });
     } else if (selected === "stripe") {
-      onStripe({ address, cart, totalAmount, grandTotal });
+      onStripe({ cart, totalAmount: grandTotal, address });
     }
   };
-  console.log(cart);
-
-  const handleWhatsAppSend = () => {
-    let itemsList = cart
-      .map(
-        (item) =>
-          `• *${item.itemName}* x ${item.qty} = ₹${item.price * item.qty}`
-      )
-      .join("%0A");
-
-    const msg = `🛒 *New Order*%0A%0A
-👤 *Name:* ${address.name}%0A
-📞 *Phone:* ${address.phone}%0A
-🏠 *Address:* ${address.line1}, ${address.city} - ${address.pincode}%0A
-━━━━━━━━━━━━━━%0A
-${itemsList}%0A
-━━━━━━━━━━━━━━%0A
-💰 *Amount:* ₹${totalAmount}%0A
-🚚 *Delivery:* ${deliveryCharge === 0 ? "Free" : "₹" + deliveryCharge}%0A
-✅ *Payable:* ₹${grandTotal}%0A`;
-
-    const url = `https://wa.me/${shopPhone}?text=${msg}`;
-    window.open(url, "_blank");
-  };
-
-  const methods = [
-    { key: "whatsapp", label: "WhatsApp Order", color: "green" },
-    { key: "email", label: "Email Enquiry", color: "blue" },
-    { key: "razorpay", label: "Pay with Razorpay", color: "indigo" },
-    { key: "stripe", label: "Pay with Stripe", color: "purple" },
-  ];
 
   return (
     <motion.div
@@ -293,7 +270,7 @@ ${itemsList}%0A
         <div className="flex justify-between text-sm mb-1">
           {totalAmount >= FREE_LIMIT ? (
             <span className="text-green-600 font-medium">
-              🎉 You unlocked Free Delivery!
+              🎉Your order is eligible for FREE Delivery!
             </span>
           ) : (
             <span className="text-gray-600">
@@ -399,7 +376,67 @@ ${itemsList}%0A
             </label>
           ))}
         </div>
+        {/* Summary */}
+        <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-700 space-y-1">
+          <div className="flex justify-between">
+            <span>🛒 Items ({cart.length})</span>
+            <span>₹{totalAmount + offerAmount}</span>
+          </div>
 
+          <div className="flex justify-between text-red-500">
+            <span>Discount</span>
+            <span>-₹{offerAmount || 0}</span>
+          </div>
+
+          <div className="flex justify-between">
+            <span>Sub-Total</span>
+            <span>₹{totalAmount}</span>
+          </div>
+
+          <div className="flex justify-between">
+            <span>GST (12%)</span>
+            <span>₹{gstAmount.toFixed(2)}</span>
+          </div>
+
+          {/* Delivery + COD */}
+          <div className="flex justify-between">
+            <span>🚚 Delivery</span>
+            <span>
+              {deliveryCharge === 0 ? (
+                <span className="text-green-600 font-medium">Free</span>
+              ) : (
+                `₹${deliveryCharge}`
+              )}
+            </span>
+          </div>
+
+          {selected === "cod" && (
+            <div className="flex justify-between relative group">
+              <span>💵 COD Charges</span>
+              <span>₹{COD_CHARGE}</span>
+              {/* Tooltip */}
+              <div className="absolute -left-5 mt-5 w-64 p-2 text-xs text-gray-700 bg-white border border-gray-400 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10">
+                A fee of ₹{COD_CHARGE}.00 will be charged for Cash/Pay on
+                Delivery orders to cover handling costs. Pay online to avoid
+                this fee.
+              </div>
+            </div>
+          )}
+
+          <hr className="border-dashed my-2" />
+
+          <div className="flex justify-between font-semibold text-lg">
+            <span>Grand Total</span>
+            <span className="text-green-600">
+              ₹
+              {(
+                totalAmount +gstAmount+
+                deliveryCharge +
+                (selected === "cod" ? COD_CHARGE : 0)
+              ).toFixed(2)}
+            </span>
+          </div>
+        </div>
         {/* Buttons */}
         <div className="flex items-center justify-between gap-3">
           <button
@@ -409,40 +446,14 @@ ${itemsList}%0A
           >
             Cancel
           </button>
-
-          {selected === "whatsapp" && stage === "confirm" ? (
-            <button
-              type="button"
-              onClick={handleWhatsAppSend}
-              className="w-1/2 px-3 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700"
-            >
-              Send Order
-            </button>
-          ) : (
-            <button
-              type="submit"
-              className="w-1/2 px-3 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700"
-            >
-              Continue
-            </button>
-          )}
+          <button
+            type="submit"
+            className="w-1/2 px-3 py-2 rounded-md bg-green-600 text-white font-semibold hover:bg-green-700"
+          >
+            Place Order
+          </button>
         </div>
       </form>
-
-      {/* Summary */}
-      <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-700 space-y-1">
-        <div>🛒 Items: {cart.length}</div>
-        <div>💰 Amount: ₹{totalAmount}</div>
-        <div>
-          🚚 Delivery:{" "}
-          {deliveryCharge === 0 ? (
-            <span className="text-green-600 font-medium">Free</span>
-          ) : (
-            `₹${deliveryCharge}`
-          )}
-        </div>
-        <div className="font-semibold text-lg">✅ Payable: ₹{grandTotal}</div>
-      </div>
     </motion.div>
   );
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 import toast from "react-hot-toast";
+import StoreFooter from "../Footer/StoreFooter";
 
 const ClientLogin = () => {
   const { backendUrl } = useContext(AppContext);
@@ -104,7 +105,8 @@ const ClientLogin = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+    <>
+       <div className="flex items-center justify-center min-h-screen bg-gray-50">
       <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
         <h2 className="text-2xl font-semibold text-center mb-6">
           LOGIN TO YOUR ACCOUNT
@@ -198,6 +200,11 @@ const ClientLogin = () => {
         </div>
       )}
     </div>
+       <div className="footer">
+          <StoreFooter Shop={Shop}/>
+    </div>
+    </>
+ 
   );
 };
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 import toast from "react-hot-toast";
+import StoreFooter from "../Footer/StoreFooter";
 
 const Signup = ({ shopUsername }) => {
   const { backendUrl, setClient } = useContext(AppContext);
@@ -109,7 +110,8 @@ const Signup = ({ shopUsername }) => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+    <>
+       <div className="flex items-center justify-center min-h-screen bg-gray-50 z-15">
       <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
         <h2 className="text-2xl font-semibold text-center mb-6">
           CREATE YOUR ACCOUNT
@@ -232,7 +234,13 @@ const Signup = ({ shopUsername }) => {
           </div>
         </div>
       )}
+  
     </div>
+    <div className="footer z-20">
+          <StoreFooter Shop={Shop}/>
+    </div>
+    </>
+ 
   );
 };
 

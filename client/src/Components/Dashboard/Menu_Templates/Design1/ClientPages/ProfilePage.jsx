@@ -4,14 +4,29 @@ import StoreFooter from "../Footer/StoreFooter";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 const ProfilePage = () => {
-  let { backendUrl } = useContext(AppContext);
+  let { backendUrl, client, setClient } = useContext(AppContext);
   const [Shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [CategoryName, setCategoryName] = useState();
 
   const [Categories, setCategories] = useState([]);
+  let FetchUserData = async () => {
+    axios
+      .get(`${backendUrl}/api/clientAuth/client/${client?._id}`, {
+        withCredentials: true,
+      })
+      .then((res) => {
+        setClient(res.data.client);
+       
+      })
+      .catch((error) => {
+        console.log(error);
+        setClient(null);
+      });
+  };
   // ✅ Fetch shop data
   useEffect(() => {
+    FetchUserData();
     const fetchShopData = async () => {
       setLoading(true);
 
@@ -43,11 +58,11 @@ const ProfilePage = () => {
 
     fetchShopData();
   }, []);
+
   const [formData, setFormData] = useState({
-    name: "Kodiyarasu",
-    phone: "8825457794",
-    email: "kodiyarasu01@gmail.com",
-    photo: "/default-avatar.png",
+    name: client?.name || '',
+    phone: client?.phone || '',
+    email: client?.email || '',
   });
 
   const handleChange = (e) => {
@@ -73,7 +88,7 @@ const ProfilePage = () => {
         <div className="w-72 bg-white  p-6">
           <div className="flex flex-col items-center text-center">
             <img
-              src={formData.photo}
+              src={'https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80'}
               alt="Profile"
               className="w-24 h-24 rounded-full border"
             />
@@ -109,7 +124,7 @@ const ProfilePage = () => {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full border rounded p-2 mt-1"
+                className="w-full border border-gray-400 outline-none focus:border-[#80AB5E] rounded p-2 mt-1"
               />
             </div>
 
@@ -120,7 +135,7 @@ const ProfilePage = () => {
                 name="email"
                 value={formData.email}
                 readOnly
-                className="w-full border rounded p-2 mt-1 bg-gray-100"
+                className="w-full border  border-gray-400 outline-none focus:border-[#80AB5E] rounded p-2 mt-1 bg-gray-100"
               />
             </div>
 
@@ -131,27 +146,13 @@ const ProfilePage = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                className="w-full border rounded p-2 mt-1"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium">Photo</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                className="w-full border rounded p-2 mt-1"
+                className="w-full border border-gray-400 outline-none focus:border-[#80AB5E]  rounded p-2 mt-1"
               />
             </div>
           </div>
 
           <div className="mt-6 flex items-center space-x-4">
-            <img
-              src={formData.photo}
-              alt="Preview"
-              className="w-16 h-16 rounded-full border"
-            />
+         
             <button
               onClick={handleSave}
               className="bg-blue-600 text-white px-6 py-2 rounded-lg"
