@@ -54,6 +54,7 @@ import ProfilePage from "./Components/Dashboard/Menu_Templates/Design1/ClientPag
 import Signup from "./Components/Dashboard/Menu_Templates/Design1/ClientAuth/SignUp.jsx";
 import ClientLogin from "./Components/Dashboard/Menu_Templates/Design1/ClientAuth/Login.jsx";
 import Clients_Orders from "./Components/Dashboard/Pages/Clients_Orders.jsx";
+import OrdersPage from "./Components/Dashboard/Menu_Templates/Design1/ClientPages/OrdersPage.jsx";
 // ✅ Lazy imports (rare or heavy pages)
 const Template = React.lazy(() =>
   import("./Components/Dashboard/Pages/Template.jsx")
@@ -283,6 +284,7 @@ const App = () => {
           <Route path="signup" element={<Signup />} />
           <Route path="login" element={<ClientLogin />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="orders" element={<OrdersPage />} />
           <Route path=":id/:productName" element={<SingleProduct />} />
           <Route path="category/:categorySlug" element={<CategoryPage />} />
           <Route

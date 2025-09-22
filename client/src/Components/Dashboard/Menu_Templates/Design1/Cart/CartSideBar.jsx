@@ -673,6 +673,7 @@ const CartSideBar = ({ Shop, setshowBillModal, Items }) => {
             onStripe={onStripe}
             Shop={Shop}
             totalItems={totalItems}
+            setshowBillModal={setshowBillModal}
 
           />
           {loading && <div className="text-sm mt-2">Processing...</div>}

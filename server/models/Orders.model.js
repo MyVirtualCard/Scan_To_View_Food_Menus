@@ -89,7 +89,7 @@ const orderSchema = new mongoose.Schema(
     clientId: { type: mongoose.Schema.Types.ObjectId, ref: "Client", required: true },
     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
     shopUsername: { type: String, required: true },
-
+ orderId: { type: String, unique: true }, // ✅ custom orderId
     items: {
       type:Array,
       required:true
@@ -127,5 +127,35 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+// 🔹 Auto-generate incremental orderId
+// orderSchema.pre("save", async function (next) {
+//   if (!this.orderId) {
+//     // Count total orders
+//     const count = await mongoose.models.Order.countDocuments();
+//     this.orderId = `${shopUsername.slice(0,5)}-${String(count + 1).padStart(5, "0")}`; // e.g., ORD00001
+//   }
+//   next();
+// });
+// 🔹 Generate per-client incremental orderId
+orderSchema.pre("save", async function (next) {
+  if (!this.orderId) {
+    const lastOrder = await mongoose.models.Order.findOne({ clientId: this.clientId })
+      .sort({ createdAt: -1 })
+      .select("orderId");
+
+    let nextNumber = 1;
+    if (lastOrder && lastOrder.orderId) {
+      // take the numeric part after the last '-' (handles formats like "shopu-001")
+      const parts = lastOrder.orderId.split("-");
+      const numPart = parts[parts.length - 1];
+      const parsed = parseInt(numPart, 10);
+      if (!isNaN(parsed)) nextNumber = parsed + 1;
+    }
+
+    this.orderId = `${(this.shopUsername || "").slice(0, 5)}-${String(nextNumber).padStart(3, "0")}`;
+  }
+  next();
+});
+
 
 export default mongoose.model("Order", orderSchema);

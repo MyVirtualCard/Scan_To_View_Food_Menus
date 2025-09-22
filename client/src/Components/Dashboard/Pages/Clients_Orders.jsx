@@ -550,7 +550,7 @@ const Clients_Orders = () => {
             No orders found for this client.
           </p>
         ) : (
-          <div className="space-y-6 max-h-[700px] overflow-y-auto">
+          <div className="space-y-6 max-h-[70vh] overflow-y-auto">
             {orders.map((order) => {
               const currentStatusIndex = STATUS_FLOW.indexOf(order.status);
               const nextStatus =
@@ -567,7 +567,16 @@ const Clients_Orders = () => {
                   <div className="flex justify-between items-start mb-3">
                     <div>
                       <p className="font-medium text-gray-700">
-                        Order ID: {order._id}
+                        Order ID: {order.orderId}
+                      </p>
+                              <p className="text-sm text-gray-600">
+                        Payment Mode:{" "}
+                        <span
+                          className={`font-semibold ${
+                            order.paymentMethod}`}
+                        >
+                          {order.paymentMethod.toUpperCase()}
+                        </span>
                       </p>
                       <p className="text-sm text-gray-600">
                         Status:{" "}
@@ -630,7 +639,7 @@ const Clients_Orders = () => {
                               : item?.image?.url || "/placeholder.png"
                           }
                           alt={item.itemName}
-                          className="w-25 h-18  rounded-md object-cover"
+                          className="w-25 h-auto  rounded-md object-cover"
                         />
                         <div className="flex-1/2">
                           <p className="font-semibold text-gray-800">

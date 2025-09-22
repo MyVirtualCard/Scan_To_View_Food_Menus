@@ -2,8 +2,11 @@ import React, { useContext, useState, useEffect } from "react";
 import { FaUser, FaBox, FaHeart, FaSignOutAlt } from "react-icons/fa";
 import StoreFooter from "../Footer/StoreFooter";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { motion } from "framer-motion";
 const ProfilePage = () => {
+  let navigate=useNavigate();
   let { backendUrl, client, setClient } = useContext(AppContext);
   const [Shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -84,33 +87,47 @@ const ProfilePage = () => {
   return (
     <>
       <div className="flex bg-gray-50 min-h-auto py-[10vh] h-[100%] max-w-[1300px] mx-auto relative">
-        {/* Sidebar */}
-        <div className="w-72 bg-white  p-6">
-          <div className="flex flex-col items-center text-center">
-            <img
-              src={'https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80'}
-              alt="Profile"
-              className="w-24 h-24 rounded-full border"
-            />
-            <h2 className="mt-4 font-semibold text-lg">{formData.name}</h2>
-            <p className="text-gray-500 text-sm">{formData.email}</p>
-          </div>
-
-          <div className="mt-6 space-y-3">
-            <button className="flex items-center w-full p-3 rounded-lg bg-blue-100 text-blue-600">
-              <FaUser className="mr-3" /> My Profile
-            </button>
-            <button className="flex items-center w-full p-3 rounded-lg hover:bg-gray-100">
-              <FaBox className="mr-3" /> My Orders
-            </button>
-            <button className="flex items-center w-full p-3 rounded-lg hover:bg-gray-100">
-              <FaHeart className="mr-3" /> Wishlists
-            </button>
-            <button className="flex items-center w-full p-3 rounded-lg hover:bg-gray-100 text-red-600">
-              <FaSignOutAlt className="mr-3" /> Logout
-            </button>
-          </div>
-        </div>
+           {/* Sidebar */}
+               <motion.div
+                 initial={{ x: -80, opacity: 0 }}
+                 animate={{ x: 0, opacity: 1 }}
+                 transition={{ duration: 0.4 }}
+                 className="lg:w-72 w-full bg-white shadow-md rounded-2xl p-6"
+               >
+                 <div className="flex flex-col items-center text-center">
+                   <img
+                     src={
+                       "https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg"
+                     }
+                     alt="Profile"
+                     className="w-24 h-24 rounded-full border shadow"
+                   />
+                   <h2 className="mt-4 font-semibold text-lg">{formData.name}</h2>
+                   <p className="text-gray-500 text-sm">{formData.email}</p>
+                 </div>
+       
+                 <div className="mt-6 space-y-3">
+                   <button
+                     className="flex items-center w-full p-3 rounded-lg transition hover:bg-blue-50 bg-blue-100 text-blue-600 "
+                     onClick={() => navigate(`/${Shop?.shopUsername}/profile`)}
+                   >
+                     <FaUser className="mr-3 text-blue-600" /> My Profile
+                   </button>
+                   <button
+                     className="flex items-center w-full p-3 rounded-lg font-medium shadow-sm"
+                     onClick={() => navigate(`/${Shop?.shopUsername}/orders`)}
+                   >
+                     <FaBox className="mr-3 text-green-600" /> My Orders
+                   </button>
+                   <button className="flex items-center w-full p-3 rounded-lg transition hover:bg-pink-50">
+                     <FaHeart className="mr-3 text-pink-500" /> Wishlists
+                   </button>
+                   <button className="flex items-center w-full p-3 rounded-lg transition hover:bg-red-50 text-red-600">
+                     <FaSignOutAlt className="mr-3" /> Logout
+                   </button>
+                 </div>
+               </motion.div>
+       
 
         {/* Main Content */}
         <div className="flex-1 bg-white p-6 ml-6">

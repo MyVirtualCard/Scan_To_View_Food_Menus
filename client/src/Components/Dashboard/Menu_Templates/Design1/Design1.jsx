@@ -46,7 +46,7 @@ const Design1 = () => {
     (hostname === "onlineshop4u.in" && pathParts.length === 1);
 
   // Hide banner if path includes `/product/`
-  const hideBanner = location.pathname.includes("/product/") || location.pathname.includes("/signup") || location.pathname.includes("/login") ||  location.pathname.includes("/profile");
+  const hideBanner = location.pathname.includes("/product/") || location.pathname.includes("/signup") || location.pathname.includes("/login") ||  location.pathname.includes("/profile")||  location.pathname.includes("/orders");
 
   // States
   const [templateLoading, setTemplateLoading] = useState(true); // API
@@ -285,6 +285,10 @@ const Design1 = () => {
                 <Wishlist />
               </div>
             )}
+            {/* Order success popup */}
+            <div className="order_success_popup absolute top-[50%] left=[50%] transform translate-full">
+
+            </div>
 
             {/* Footer */}
             {showFooter && (
