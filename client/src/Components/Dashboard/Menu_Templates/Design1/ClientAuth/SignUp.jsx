@@ -255,7 +255,7 @@ const Signup = () => {
 
       {/* OTP Modal */}
       {otpModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-40">
+        <div className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-40 z-40">
           <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-sm">
             <h3 className="text-xl font-semibold text-center mb-4 text-gray-800">
               Enter OTP
@@ -273,7 +273,7 @@ const Signup = () => {
             <button
               onClick={handleVerifyOtp}
               disabled={loading}
-              className="w-full bg-green-600 text-white py-2 rounded-lg font-medium hover:bg-green-700 transition disabled:opacity-50"
+              className="w-full bg-[#80AB5E] text-white py-2 rounded-sm font-medium hover:bg-[#65854e] transition disabled:opacity-50"
             >
               {loading ? "Verifying..." : "Verify OTP"}
             </button>
