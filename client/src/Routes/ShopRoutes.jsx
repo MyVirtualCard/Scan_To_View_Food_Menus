@@ -91,6 +91,7 @@
 // );
 
 // export default ShopRoutes;
+
 import React, { Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import ShopWrapper from "../ShopWrapper.jsx";
@@ -119,14 +120,14 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
           path={"/*"}
           element={<ShopWrapper shopUsername={shopUsername} SelectedTemplate={SelectedTemplate} plan={plan} />}
         >
-          <Route path="signup" element={<Signup />} />
-          <Route path="login" element={<ClientLogin />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path=":id/:productName" element={<SingleProduct />} />
-          <Route path="category/:categorySlug" element={<CategoryPage />} />
-          <Route path="category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
-          <Route path="product/:productSlug" element={<ProductPage />} />
+          <Route path=":shopUsername/signup" element={<Signup />} />
+          <Route path=":shopUsername/login" element={<ClientLogin />} />
+          <Route path=":shopUsername/profile" element={<ProfilePage />} />
+          <Route path=":shopUsername/orders" element={<OrdersPage />} />
+          <Route path=":shopUsername/:id/:productName" element={<SingleProduct />} />
+          <Route path=":shopUsername/category/:categorySlug" element={<CategoryPage />} />
+          <Route path=":shopUsername/category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
+          <Route path=":shopUsername/product/:productSlug" element={<ProductPage />} />
         </Route>
       )}
 

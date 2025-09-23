@@ -559,3 +559,47 @@ const App = () => {
 };
 
 export default App;
+
+
+
+//         <Route
+//           path="/:shopUsername"
+//           element={
+//             <ShopWrapper
+//               shopUsername={shopUsername}
+//               SelectedTemplate={SelectedTemplate}
+//             />
+//           }
+//         >
+//           <Route path="signup" element={<Signup />} />
+//           <Route path="login" element={<ClientLogin />} />
+//           <Route path="profile" element={<ProfilePage />} />
+//           <Route path="orders" element={<OrdersPage />} />
+//           <Route path=":id/:productName" element={<SingleProduct />} />
+//           <Route path="category/:categorySlug" element={<CategoryPage />} />
+//           <Route
+//             path="category/:categorySlug/:subSlug"
+//             element={<SubCategoryPage />}
+//           />
+//           <Route path="product/:productSlug" element={<ProductPage />} />
+//         </Route>
+
+//         {!isMainDomain && (
+//           <Route
+//             path="/"
+//             element={
+//               <ShopWrapper
+//                 shopUsername={shopUsername}
+//                 SelectedTemplate={SelectedTemplate}
+//               />
+//             }
+//           >
+//             <Route path=":id/:productName" element={<SingleProduct />} />
+//             <Route path="category/:categorySlug" element={<CategoryPage />} />
+//             <Route
+//               path="category/:categorySlug/:subSlug"
+//               element={<SubCategoryPage />}
+//             />
+//             <Route path="product/:productSlug" element={<ProductPage />} />
+//           </Route>
+//         )}
