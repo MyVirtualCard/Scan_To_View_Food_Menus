@@ -59,142 +59,35 @@ const CategoryPage = () => {
   }, []);
 
   // ✅ Fetch category-specific items
-  // useEffect(() => {
-  //   if (!shopUsername || !categorySlug) return;
+  useEffect(() => {
+    if (!shopUsername || !categorySlug) return;
 
-  //   const fetchCategoryItems = async () => {
-  //     setLoading(true);
-  //     setError(null);
-  //     try {
-  //       const { data } = await axios.get(
-  //         `${backendUrl}/api/alldata/${shopUsername}/category/${categorySlug}`
-  //       );
-  //       if (data.success) {
-  //         setCategory(data.category);
-  //         setItems(data.items || []);
-  //         setActiveCategory(data.category._id);
-  //         setCategoryName(data?.category?.categoryName);
-  //       } else {
-  //         setError("Category not found");
-  //       }
-  //     } catch (err) {
-  //       console.error(err);
-  //       setError("Failed to load category items.");
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchCategoryItems();
-  // }, [shopUsername, categorySlug]);
-  // ✅ Fetch category-specific items
-useEffect(() => {
-  if (!categorySlug) return;
-
-  const fetchCategoryItems = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const hostname = window.location.hostname
-        .replace(/^www\./, "")
-        .toLowerCase();
-
-      const pathSegment = window.location.pathname
-        .split("/")
-        .filter(Boolean)[0]; // shopUsername if present
-
-      let apiUrl = "";
-
-      if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-        // ✅ Main domain → needs shopUsername from URL
-        if (!pathSegment) throw new Error("Shop path not provided");
-        apiUrl = `${backendUrl}/api/alldata/${pathSegment}/category/${categorySlug}`;
-      } else {
-        // ✅ Custom domains
-        if (pathSegment && pathSegment !== categorySlug) {
-          // e.g. bazzaroffers.com/arunstore/category/fruits
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}/${pathSegment}/category/${categorySlug}`;
+    const fetchCategoryItems = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const { data } = await axios.get(
+          `${backendUrl}/api/alldata/${shopUsername}/category/${categorySlug}`
+        );
+        if (data.success) {
+          setCategory(data.category);
+          setItems(data.items || []);
+          setActiveCategory(data.category._id);
+          setCategoryName(data?.category?.categoryName);
         } else {
-          // e.g. bazzaroffers.com/category/fruits
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}/category/${categorySlug}`;
+          setError("Category not found");
         }
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load category items.");
+      } finally {
+        setLoading(false);
       }
+    };
 
-      const { data } = await axios.get(apiUrl);
+    fetchCategoryItems();
+  }, [shopUsername, categorySlug]);
 
-      if (data.success) {
-        setCategory(data.category);
-        setItems(data.items || []);
-        setActiveCategory(data.category._id);
-        setCategoryName(data?.category?.categoryName);
-      } else {
-        setError("Category not found");
-      }
-    } catch (err) {
-      console.error("❌ Category fetch error:", err);
-      setError("Failed to load category items.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchCategoryItems();
-}, [categorySlug, backendUrl]);
-
-// useEffect(() => {
-//   if (!categorySlug) return;
-
-//   const fetchCategoryItems = async () => {
-//     setLoading(true);
-//     setError(null);
-
-//     try {
-//       const hostname = window.location.hostname
-//         .replace(/^www\./, "")
-//         .toLowerCase();
-
-//       const pathSegment = window.location.pathname
-//         .split("/")
-//         .filter(Boolean)[0]; // shopUsername if present
-
-//       let apiUrl = "";
-
-//       if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-//         // ✅ Path-based shops
-//         if (!pathSegment) throw new Error("Shop path not provided");
-//         apiUrl = `${backendUrl}/api/alldata/${pathSegment}/category/${categorySlug}`;
-//       } else {
-//         // ✅ Custom domains / Subdomains
-//         if (pathSegment && pathSegment !== categorySlug) {
-//           // e.g. bazzaroffers.com/arunstore/category/fruits
-//           apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}/${pathSegment}/category/${categorySlug}`;
-//         } else {
-//           // e.g. bazzaroffers.com/category/fruits
-//           apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}/category/${categorySlug}`;
-//         }
-//       }
-
-//       const { data } = await axios.get(apiUrl);
-
-//       if (data.success) {
-//         setCategory(data.category);
-//         setItems(data.items || []);
-//         setActiveCategory(data.category._id);
-//         setCategoryName(data?.category?.categoryName);
-//       } else {
-//         setError("Category not found");
-//       }
-//     } catch (err) {
-//       console.error("❌ Category fetch error:", err);
-//       setError("Failed to load category items.");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   fetchCategoryItems();
-// }, [categorySlug]);
 
   // Cart
   const [hideTitle, setHideTitle] = useState(false);
