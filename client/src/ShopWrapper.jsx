@@ -33,21 +33,50 @@
 
 // export default ShopWrapper;
 
-import React, { Suspense, useMemo, useEffect } from "react";
-import TemplateLoader from "./Components/Dashboard/Menu_Templates/Loader/TemplateLoader.jsx";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import PlanGuard from "./Components/PlanGuard.jsx";
 
-const ShopWrapper = ({ shopUsername, SelectedTemplate,plan }) => {
+
+
+// import React, { Suspense, useMemo } from "react";
+// import { Outlet } from "react-router-dom";
+// import TemplateLoader from "./Components/Dashboard/Menu_Templates/Loader/TemplateLoader.jsx";
+
+// const ShopWrapper = ({ shopUsername, SelectedTemplate, plan }) => {
+//   if (!shopUsername || SelectedTemplate === null) return <TemplateLoader />;
+
+//   const SelectedComponent = useMemo(() => {
+//     switch (SelectedTemplate) {
+//       case 1:
+//         return React.lazy(() => import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx"));
+//       default:
+//         return null;
+//     }
+//   }, [SelectedTemplate]);
+
+//   if (!SelectedComponent) return <TemplateLoader />;
+
+//   return (
+//     <Suspense fallback={<TemplateLoader />}>
+//       <SelectedComponent shopUsername={shopUsername} />
+//       <Outlet context={{ shopUsername, SelectedTemplate, plan }} />
+//     </Suspense>
+//   );
+// };
+
+// export default ShopWrapper;
+
+
+import React, { Suspense, useMemo, useEffect } from "react";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import TemplateLoader from "./Components/Dashboard/Menu_Templates/Loader/TemplateLoader.jsx";
+
+const ShopWrapper = ({ shopUsername, SelectedTemplate, plan, isMainDomain }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ✅ Show loader while shopUsername or template is missing
-  if (!shopUsername || SelectedTemplate === null) {
-    return <TemplateLoader />;
-  }
+  // Show loader until shopUsername and template are ready
+  if (!shopUsername || SelectedTemplate === null) return <TemplateLoader />;
 
-  // ✅ Map template IDs to dynamic imports
+  // Map template IDs to components
   const SelectedComponent = useMemo(() => {
     switch (SelectedTemplate) {
       case 1:
@@ -59,15 +88,18 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate,plan }) => {
     }
   }, [SelectedTemplate]);
 
-  if (!SelectedComponent) return <div>Invalid Template Selected</div>;
+  if (!SelectedComponent) return <TemplateLoader />;
+
+  // ✅ Redirect root "/" on custom domains to shop landing page
+  useEffect(() => {
+    if (!isMainDomain && location.pathname === "/") {
+      navigate("/", { replace: true }); // can adjust to landing route if needed
+    }
+  }, [isMainDomain, location.pathname, navigate]);
 
   return (
     <Suspense fallback={<TemplateLoader />}>
-      {/* ✅ Wrap the shop template with PlanGuard for paid features */}
-
       <SelectedComponent shopUsername={shopUsername} />
-
-      {/* ✅ Render nested client routes */}
       <Outlet context={{ shopUsername, SelectedTemplate, plan }} />
     </Suspense>
   );

@@ -312,12 +312,143 @@
 
 ///............................................................................
 
+// import React, { Suspense, useContext, useEffect, useState } from "react";
+// import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+// import { Toaster } from "react-hot-toast";
+
+// import PageLoader from "./PageLoad/PageLoader.jsx";
+// // ✅ Eager imports (must-load instantly)
+// import LandingPage from "./Components/LandingPage/LandingPage";
+// import AffiliateLandingPage from "./Components/LandingPage/AllilicateLandingPage.jsx";
+// import Login from "./Components/Authentication/Login";
+// import Register from "./Components/Authentication/Register";
+// import VerifyEmail from "./Components/Authentication/VerifyEmail.jsx";
+// import EmailNote from "./Components/Authentication/EmailNote.jsx";
+// import ResetPassword from "./Components/Authentication/ResetPassword.jsx";
+// import { AppContext } from "../Context/Global_Context.jsx";
+// import useNetworkToast from "./NetworkStatusPopup.jsx";
+// import axios from "axios";
+// import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
+
+// // ✅ Lazy imports (code-split)
+// const DashboardRoutes = React.lazy(() =>
+//   import("./Routes/DashboardRoutes.jsx")
+// );
+// const ShopRoutes = React.lazy(() => import("./Routes/ShopRoutes.jsx"));
+// const SuperAdminRoutes = React.lazy(() =>
+//   import("./Routes/SuperAdminRoutes.jsx")
+// );
+
+// const App = () => {
+//   useNetworkToast();
+//   const location = useLocation();
+//   const navigate = useNavigate();
+//   const {
+//     Shop,
+//     backendUrl,
+//     shopUsername,
+//     setShopUsername,
+//     SelectedTemplate,
+//     setSelectedTemplate,
+//     plan,
+//   } = useContext(AppContext);
+
+//   const [isMainDomain, setIsMainDomain] = useState(null);
+
+//   // ✅ Fetch template
+//   useEffect(() => {
+//     const fetchMenuTemplate = async () => {
+//       try {
+//         const hostname = window.location.hostname.toLowerCase();
+//         const pathSegments = window.location.pathname
+//           .split("/")
+//           .filter(Boolean);
+
+//         const apiUrl =
+//           pathSegments.length > 0
+//             ? `${backendUrl}/api/menu_template/${pathSegments[0]}`
+//             : `${backendUrl}/api/menu_template/customTemp/${hostname}`;
+
+//         const res = await axios.get(apiUrl);
+//         if (res.data?.data) {
+//           setShopUsername(res.data.data.shopUsername);
+//           setSelectedTemplate(res.data.data.SelectedTemplate);
+//         }
+//       } catch (error) {
+//         console.error("❌ Error fetching menu template:", error);
+//       }
+//     };
+
+//     fetchMenuTemplate();
+//   }, [backendUrl, setShopUsername, setSelectedTemplate]);
+
+//   // ✅ Detect main domain
+//   useEffect(() => {
+//     const host = window.location.hostname.toLowerCase();
+//     setIsMainDomain(host === "localhost" || host === "onlineshop4u.in");
+//   }, []);
+
+//   return (
+//     <>
+//       <Toaster position="top-center" />
+//       <Suspense fallback={<PageLoader />}>
+//         <Routes>
+//           {/* Public */}
+//           {/* Landing page only on main domain */}
+         
+//           {isMainDomain && <Route path="/" element={<LandingPage />} />}
+//           <Route path="/affiliate" element={<AffiliateLandingPage />} />
+//           <Route path="/login" element={<Login />} />
+//           <Route path="/register" element={<Register />} />
+//           <Route path="/verify-email" element={<VerifyEmail />} />
+//           <Route path="/email_note" element={<EmailNote />} />
+//           <Route path="/reset-password" element={<ResetPassword />} />
+
+//           {/* Client Dashboard */}
+//           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
+
+
+       
+
+//           <Route
+//             path="/*"
+//             element={
+//               <ShopRoutes
+//                 shopUsername={shopUsername}
+//                 SelectedTemplate={SelectedTemplate}
+//                 isMainDomain={isMainDomain}
+//                 plan={plan}
+//               />
+//             }
+//           />
+          
+
+//           {/* Super Admin */}
+//           <Route
+//             path="/super-admin/*"
+//             element={
+//               <ProtectedRoute>
+//                 <SuperAdminRoutes />
+//               </ProtectedRoute>
+//             }
+//           />
+//         </Routes>
+//       </Suspense>
+//     </>
+//   );
+// };
+
+// export default App;
+
+
+//..................
+
 import React, { Suspense, useContext, useEffect, useState } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import axios from "axios";
 
 import PageLoader from "./PageLoad/PageLoader.jsx";
-// ✅ Eager imports (must-load instantly)
 import LandingPage from "./Components/LandingPage/LandingPage";
 import AffiliateLandingPage from "./Components/LandingPage/AllilicateLandingPage.jsx";
 import Login from "./Components/Authentication/Login";
@@ -327,24 +458,15 @@ import EmailNote from "./Components/Authentication/EmailNote.jsx";
 import ResetPassword from "./Components/Authentication/ResetPassword.jsx";
 import { AppContext } from "../Context/Global_Context.jsx";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
-import axios from "axios";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 
-// ✅ Lazy imports (code-split)
-const DashboardRoutes = React.lazy(() =>
-  import("./Routes/DashboardRoutes.jsx")
-);
+const DashboardRoutes = React.lazy(() => import("./Routes/DashboardRoutes.jsx"));
 const ShopRoutes = React.lazy(() => import("./Routes/ShopRoutes.jsx"));
-const SuperAdminRoutes = React.lazy(() =>
-  import("./Routes/SuperAdminRoutes.jsx")
-);
+const SuperAdminRoutes = React.lazy(() => import("./Routes/SuperAdminRoutes.jsx"));
 
 const App = () => {
   useNetworkToast();
-  const location = useLocation();
-  const navigate = useNavigate();
   const {
-    Shop,
     backendUrl,
     shopUsername,
     setShopUsername,
@@ -355,14 +477,18 @@ const App = () => {
 
   const [isMainDomain, setIsMainDomain] = useState(null);
 
-  // ✅ Fetch template
+  // Detect main domain
+  useEffect(() => {
+    const host = window.location.hostname.toLowerCase();
+    setIsMainDomain(host === "localhost" || host === "onlineshop4u.in");
+  }, []);
+
+  // Fetch shop template
   useEffect(() => {
     const fetchMenuTemplate = async () => {
       try {
         const hostname = window.location.hostname.toLowerCase();
-        const pathSegments = window.location.pathname
-          .split("/")
-          .filter(Boolean);
+        const pathSegments = window.location.pathname.split("/").filter(Boolean);
 
         const apiUrl =
           pathSegments.length > 0
@@ -382,18 +508,14 @@ const App = () => {
     fetchMenuTemplate();
   }, [backendUrl, setShopUsername, setSelectedTemplate]);
 
-  // ✅ Detect main domain
-  useEffect(() => {
-    const host = window.location.hostname.toLowerCase();
-    setIsMainDomain(host === "localhost" || host === "onlineshop4u.in");
-  }, []);
+  // Only render routes after isMainDomain is detected
+  if (isMainDomain === null) return <PageLoader />;
 
   return (
     <>
       <Toaster position="top-center" />
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          {/* Public */}
           {/* Landing page only on main domain */}
           {isMainDomain && <Route path="/" element={<LandingPage />} />}
           <Route path="/affiliate" element={<AffiliateLandingPage />} />
@@ -406,24 +528,20 @@ const App = () => {
           {/* Client Dashboard */}
           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
 
-          {/* Shop */}
-          {/* <Route path="/*" element={<ShopRoutes 
-            shopUsername={shopUsername}
-                SelectedTemplate={SelectedTemplate}
-                isMainDomain={isMainDomain}
-          />} /> */}
-
-          <Route
-            path="/*"
-            element={
-              <ShopRoutes
-                shopUsername={shopUsername}
-                SelectedTemplate={SelectedTemplate}
-                isMainDomain={isMainDomain}
-                plan={plan}
-              />
-            }
-          />
+          {/* Shop routes */}
+          {shopUsername && SelectedTemplate && (
+            <Route
+              path="/*"
+              element={
+                <ShopRoutes
+                  shopUsername={shopUsername}
+                  SelectedTemplate={SelectedTemplate}
+                  isMainDomain={isMainDomain}
+                  plan={plan}
+                />
+              }
+            />
+          )}
 
           {/* Super Admin */}
           <Route
