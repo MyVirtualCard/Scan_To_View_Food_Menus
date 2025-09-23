@@ -92,7 +92,6 @@
 
 // export default ShopRoutes;
 
-
 import React, { Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import ShopWrapper from "../ShopWrapper.jsx";
@@ -142,7 +141,7 @@ const OrdersPage = React.lazy(() =>
   )
 );
 
-const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain ,plan}) => {
+const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
@@ -150,8 +149,8 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain ,plan}) => {
         <Route path="bill" element={<PrintPage />} />
 
         {/* If main domain: use /:shopUsername */}
-        {isMainDomain ? (
-          <Route
+
+        {/* <Route
             path="/:shopUsername/*"
             element={
               <ShopWrapper
@@ -173,30 +172,31 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain ,plan}) => {
             />
             <Route path="product/:productSlug" element={<ProductPage />} />
           </Route>
-        ) : (
-          // Custom domain: render shop at root "/"
-          <Route
-            path="/*"
-            element={
-              <ShopWrapper
-                shopUsername={shopUsername}
-                SelectedTemplate={SelectedTemplate}
-              />
-            }
-          >
-            <Route path="signup" element={<Signup />} />
-            <Route path="login" element={<ClientLogin />} />
-            <Route path="profile" element={<ProfilePage />} />
-            <Route path="orders" element={<OrdersPage />} />
-            <Route path=":id/:productName" element={<SingleProduct />} />
-            <Route path="category/:categorySlug" element={<CategoryPage />} />
-            <Route
-              path="category/:categorySlug/:subSlug"
-              element={<SubCategoryPage />}
+       */}
+        {/* Shop Wrapper */}
+        <Route
+          path={isMainDomain ? "/:shopUsername/*" : "/*"}
+          element={
+            <ShopWrapper
+              shopUsername={shopUsername}
+              SelectedTemplate={SelectedTemplate}
+              plan={plan}
             />
-            <Route path="product/:productSlug" element={<ProductPage />} />
-          </Route>
-        )}
+          }
+        >
+          {/* Nested Routes */}
+          <Route path="signup" element={<Signup />} />
+          <Route path="login" element={<ClientLogin />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path=":id/:productName" element={<SingleProduct />} />
+          <Route path="category/:categorySlug" element={<CategoryPage />} />
+          <Route
+            path="category/:categorySlug/:subSlug"
+            element={<SubCategoryPage />}
+          />
+          <Route path="product/:productSlug" element={<ProductPage />} />
+        </Route>
       </Routes>
     </Suspense>
   );

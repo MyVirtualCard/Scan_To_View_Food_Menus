@@ -47,13 +47,6 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate,plan }) => {
     return <TemplateLoader />;
   }
 
-  // ✅ Redirect root "/" on custom domain to shop landing page
-  useEffect(() => {
-    if (location.pathname === "/" && shopUsername) {
-      navigate("/", { replace: true });
-    }
-  }, [location.pathname, shopUsername, navigate]);
-
   // ✅ Map template IDs to dynamic imports
   const SelectedComponent = useMemo(() => {
     switch (SelectedTemplate) {

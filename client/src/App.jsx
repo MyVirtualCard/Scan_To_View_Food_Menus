@@ -394,7 +394,8 @@ const App = () => {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public */}
-          <Route path="/" element={<LandingPage />} />
+          {/* Landing page only on main domain */}
+          {isMainDomain && <Route path="/" element={<LandingPage />} />}
           <Route path="/affiliate" element={<AffiliateLandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -411,19 +412,18 @@ const App = () => {
                 SelectedTemplate={SelectedTemplate}
                 isMainDomain={isMainDomain}
           />} /> */}
-          {isMainDomain !== null && (
-            <Route
-              path="/*"
-              element={
-                <ShopRoutes
-                  shopUsername={shopUsername}
-                  SelectedTemplate={SelectedTemplate}
-                  isMainDomain={isMainDomain}
-                  plan={plan}
-                />
-              }
-            />
-          )}
+
+          <Route
+            path="/*"
+            element={
+              <ShopRoutes
+                shopUsername={shopUsername}
+                SelectedTemplate={SelectedTemplate}
+                isMainDomain={isMainDomain}
+                plan={plan}
+              />
+            }
+          />
 
           {/* Super Admin */}
           <Route
