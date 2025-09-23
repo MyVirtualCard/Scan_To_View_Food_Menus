@@ -388,7 +388,6 @@ const App = () => {
     setIsMainDomain(host === "localhost" || host === "onlineshop4u.in");
   }, []);
 
-  console.log(plan)
   return (
     <>
       <Toaster position="top-center" />
@@ -407,14 +406,34 @@ const App = () => {
           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
 
           {/* Shop */}
-          <Route path="/*" element={<ShopRoutes 
+          {/* <Route path="/*" element={<ShopRoutes 
             shopUsername={shopUsername}
                 SelectedTemplate={SelectedTemplate}
                 isMainDomain={isMainDomain}
-          />} />
+          />} /> */}
+          {isMainDomain !== null && (
+            <Route
+              path="/*"
+              element={
+                <ShopRoutes
+                  shopUsername={shopUsername}
+                  SelectedTemplate={SelectedTemplate}
+                  isMainDomain={isMainDomain}
+                  plan={plan}
+                />
+              }
+            />
+          )}
 
           {/* Super Admin */}
-          <Route path="/super-admin/*" element={<ProtectedRoute><SuperAdminRoutes /></ProtectedRoute>} />
+          <Route
+            path="/super-admin/*"
+            element={
+              <ProtectedRoute>
+                <SuperAdminRoutes />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </Suspense>
     </>
