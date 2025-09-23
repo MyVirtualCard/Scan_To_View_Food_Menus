@@ -101,7 +101,7 @@ const OrdersPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen pt-[10vh]">
-      <div className="max-w-[1300px] mx-auto px-4 flex flex-col lg:flex-row gap-6">
+      <div className="max-w-[1300px] mx-auto sm:px-4 px-1 flex flex-col lg:flex-row gap-6">
         {/* Sidebar */}
         <motion.div
           initial={{ x: -80, opacity: 0 }}
@@ -177,13 +177,13 @@ const OrdersPage = () => {
           {/* Mobile: horizontal scroll menu */}
           <div className="lg:hidden flex overflow-x-auto gap-3 py-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
             <button
-              className="flex-shrink-0 flex items-center p-3 rounded-lg bg-white shadow hover:bg-blue-50"
+              className="flex-shrink-0 flex items-center px-2 py-2 rounded-lg bg-white shadow hover:bg-blue-50"
               onClick={() => navigate(`/${shop?.shopUsername}/profile`)}
             >
               <FaUser className="mr-2 text-blue-600" /> Profile
             </button>
             <button
-              className="flex-shrink-0 flex items-center p-3 rounded-lg bg-blue-100 text-blue-600 font-medium shadow-sm"
+              className="flex-shrink-0 flex items-center px-2 py-2 text-sm rounded-lg bg-blue-100 text-blue-600 font-medium shadow-sm"
               onClick={() => navigate(`/${shop?.shopUsername}/orders`)}
             >
               <FaBox className="mr-2" /> Orders
@@ -202,7 +202,7 @@ const OrdersPage = () => {
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="flex-1 bg-white sm:rounded-2xl sm:shadow-md sm:p-6 p-4 overflow-x-auto mt-6 lg:mt-0"
+          className="flex-1 bg-white sm:rounded-2xl sm:shadow-md sm:p-6 p-1 overflow-x-auto mt-6 lg:mt-0"
         >
           <h2 className="text-2xl font-semibold mb-6 text-gray-800">
             All Orders -{" "}
@@ -223,7 +223,7 @@ const OrdersPage = () => {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3 }}
-                  className="bg-gray-50 shadow rounded-xl p-5 border border-gray-300 hover:shadow-lg transition"
+                  className="bg-gray-50 shadow rounded-xl sm:p-5 p-4 border border-gray-300 hover:shadow-lg transition"
                 >
                   {/* Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">

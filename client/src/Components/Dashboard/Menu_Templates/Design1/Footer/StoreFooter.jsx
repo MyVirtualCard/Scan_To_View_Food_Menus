@@ -1,7 +1,15 @@
-import { useState, useEffect } from "react";
-import { FaArrowUp, FaFacebookF, FaInstagram, FaTwitter, FaLinkedinIn } from "react-icons/fa";
+import { useState, useEffect, useContext } from "react";
+import {
+  FaArrowUp,
+  FaFacebookF,
+  FaInstagram,
+  FaTwitter,
+  FaLinkedinIn,
+} from "react-icons/fa";
+import { AppContext } from "../../../../../../Context/Global_Context";
 
 const StoreFooter = ({ Shop }) => {
+  let { cart } = useContext(AppContext);
   const [showTopBtn, setShowTopBtn] = useState(false);
 
   // Show button when user scrolls down
@@ -17,7 +25,6 @@ const StoreFooter = ({ Shop }) => {
     <footer className="relative mt-12">
       <div className="bg-[#80AB5E] text-white">
         <div className="max-w-7xl mx-auto px-4 py-10 flex flex-col md:flex-row md:justify-between md:items-start">
-
           {/* Store Info */}
           <div className="mb-6 md:mb-0 flex flex-col items-center md:items-start">
             {Shop?.logo && (
@@ -35,16 +42,28 @@ const StoreFooter = ({ Shop }) => {
 
           {/* Social Icons */}
           <div className="flex gap-3 justify-center md:justify-start mt-4 md:mt-0">
-            <a href={Shop?.facebook || "#"} className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition">
+            <a
+              href={Shop?.facebook || "#"}
+              className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition"
+            >
               <FaFacebookF className="text-[#80AB5E]" />
             </a>
-            <a href={Shop?.instagram || "#"} className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition">
+            <a
+              href={Shop?.instagram || "#"}
+              className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition"
+            >
               <FaInstagram className="text-[#80AB5E]" />
             </a>
-            <a href={Shop?.twitter || "#"} className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition">
+            <a
+              href={Shop?.twitter || "#"}
+              className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition"
+            >
               <FaTwitter className="text-[#80AB5E]" />
             </a>
-            <a href={Shop?.linkedin || "#"} className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition">
+            <a
+              href={Shop?.linkedin || "#"}
+              className="p-3 bg-white text-[#80AB5E] rounded-full shadow hover:bg-gray-200 transition"
+            >
               <FaLinkedinIn className="text-[#80AB5E]" />
             </a>
           </div>
@@ -52,7 +71,8 @@ const StoreFooter = ({ Shop }) => {
 
         {/* Copyright */}
         <div className="bg-[#6F9C52] text-center text-sm py-3">
-          &copy; {new Date().getFullYear()} {Shop?.shopName}. All rights reserved.
+          &copy; {new Date().getFullYear()} {Shop?.shopName}. All rights
+          reserved.
         </div>
       </div>
 
@@ -60,7 +80,7 @@ const StoreFooter = ({ Shop }) => {
       {showTopBtn && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-18 sm:bottom-8 right-2 p-3 rounded-full bg-[#5F8745] text-white shadow-lg hover:bg-[#4E7237] transition z-500"
+          className={`fixed ${cart?.length > 0 ? 'bottom-18 sm:bottom-2 right-1' : 'bottom-2 right-1'} p-3 rounded-full bg-[#ff8b3e] text-white shadow-lg hover:bg-[#ff9946] transition z-500`}
         >
           <FaArrowUp className="w-5 h-5" />
         </button>

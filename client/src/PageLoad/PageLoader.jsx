@@ -1,9 +1,17 @@
-import React from 'react'
-import './PageLoader.scss'
+import React from "react";
+import "./PageLoader.scss";
+
 const PageLoader = () => {
   return (
-    <div>PageLoader</div>
-  )
-}
+    <div className="page-loader">
+      <div className="loader">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <p>Loading...</p>
+    </div>
+  );
+};
 
 export default PageLoader;

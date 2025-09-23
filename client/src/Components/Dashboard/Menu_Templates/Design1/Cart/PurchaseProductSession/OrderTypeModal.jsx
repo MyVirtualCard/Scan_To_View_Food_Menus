@@ -336,7 +336,7 @@ export default function OrderTypeModal({
       const data = await res.json();
 
       if (data.success) {
-        toast.success("✅ Order placed successfully with Cash on Delivery!");
+        // toast.success("✅ Order placed successfully with Cash on Delivery!");
         setshowBillModal(false);
         setCart([]);
         onClose();
@@ -398,7 +398,7 @@ export default function OrderTypeModal({
             );
 
             if (verifyRes.data.success) {
-              toast.success("✅ Payment successful! Order confirmed.");
+              // toast.success("✅ Payment successful! Order confirmed.");
               setshowBillModal(false);
               setCart([]);
               onClose();
