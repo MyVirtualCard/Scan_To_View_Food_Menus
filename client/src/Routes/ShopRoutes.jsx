@@ -113,26 +113,39 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
       {/* Bill page */}
       <Route path="bill" element={<PrintPage />} />
 
-      {/* Shop wrapper */}
-      <Route
-        path={isMainDomain ? "/:shopUsername/*" : "/*"}
-        element={
-          <ShopWrapper
-            shopUsername={shopUsername}
-            SelectedTemplate={SelectedTemplate}
-            plan={plan}
-          />
-        }
-      >
-        <Route path="signup" element={<Signup />} />
-        <Route path="login" element={<ClientLogin />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="orders" element={<OrdersPage />} />
-        <Route path=":id/:productName" element={<SingleProduct />} />
-        <Route path="category/:categorySlug" element={<CategoryPage />} />
-        <Route path="category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
-        <Route path="product/:productSlug" element={<ProductPage />} />
-      </Route>
+      {/* Custom domain: shop at root "/" */}
+      {!isMainDomain && (
+        <Route
+          path={"/*"}
+          element={<ShopWrapper shopUsername={shopUsername} SelectedTemplate={SelectedTemplate} plan={plan} />}
+        >
+          <Route path="signup" element={<Signup />} />
+          <Route path="login" element={<ClientLogin />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path=":id/:productName" element={<SingleProduct />} />
+          <Route path="category/:categorySlug" element={<CategoryPage />} />
+          <Route path="category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
+          <Route path="product/:productSlug" element={<ProductPage />} />
+        </Route>
+      )}
+
+      {/* Main domain: shop under /:shopUsername */}
+      {isMainDomain && (
+        <Route
+          path=":shopUsername/*"
+          element={<ShopWrapper shopUsername={shopUsername} SelectedTemplate={SelectedTemplate} plan={plan} />}
+        >
+          <Route path="signup" element={<Signup />} />
+          <Route path="login" element={<ClientLogin />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path=":id/:productName" element={<SingleProduct />} />
+          <Route path="category/:categorySlug" element={<CategoryPage />} />
+          <Route path="category/:categorySlug/:subSlug" element={<SubCategoryPage />} />
+          <Route path="product/:productSlug" element={<ProductPage />} />
+        </Route>
+      )}
     </Routes>
   </Suspense>
 );
