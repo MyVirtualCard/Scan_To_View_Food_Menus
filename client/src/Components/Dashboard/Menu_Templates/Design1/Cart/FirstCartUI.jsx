@@ -2,6 +2,7 @@ import React from "react";
 import { IoMdClose } from "react-icons/io";
 import { GoTrash } from "react-icons/go";
 import { motion,AnimatePresence } from "framer-motion";
+import EmptyCart from "./EmptyCart";
 const FirstCartUI = ({
   cart,
   setshowBillModal,
@@ -14,7 +15,8 @@ const FirstCartUI = ({
   gstAmount,
   grandTotal,
   Shop,
-  setShowAddressInput
+  setShowAddressInput,
+  Items
 
 }) => {
   return (

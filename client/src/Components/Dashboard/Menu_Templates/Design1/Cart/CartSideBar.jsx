@@ -233,6 +233,7 @@ const CartSideBar = ({ Shop, setshowBillModal, Items,showSuccess,setShowSuccess 
           handleRemoveItem={handleRemoveItem}
           handleQuantityChange={handleQuantityChange}
           setShowAddressInput={setShowAddressInput}
+          Items={Items}
         />
       )}
 
