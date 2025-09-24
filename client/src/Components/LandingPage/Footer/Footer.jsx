@@ -147,7 +147,17 @@ export default function Footer({ refs, handleScrollTo }) {
       {/* Bottom Bar */}
       <div className="border-t border-white/20 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 py-6 text-xs flex flex-wrap items-center justify-between gap-4">
-          <div>© 2025 OnlineShop4U. All rights reserved.</div>
+          <div className="flex flex-col gap-2 place-items-start justify-start">
+
+            <p>
+   © 2025 OnlineShop4U. All rights reserved.
+            </p>
+            <a href="
+            https://carrotadworks.com/" target="_blank" className="cursor-pointer hover:underline">
+              Designed by Carrot Ad Works
+            </a>
+         
+            </div>
           <div className="flex flex-wrap gap-4">
             <a href="#" className="hover:text-white dark:hover:text-violet-400">
               Terms & Conditions
