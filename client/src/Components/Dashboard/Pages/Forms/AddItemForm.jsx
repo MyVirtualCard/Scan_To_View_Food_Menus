@@ -37,7 +37,7 @@ const AddItemForm = ({
   let [data, setData] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState("");
-
+  const [uploadProgress, setUploadProgress] = useState(0);
   let HandleFetchItem = async () => {
     const toastId = toast.loading("Fetching...");
     try {
@@ -67,6 +67,7 @@ const AddItemForm = ({
   }, []);
 
   //Upload Image
+
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -79,22 +80,29 @@ const AddItemForm = ({
     }
 
     setUploading(true);
+    setUploadProgress(0); // reset progress
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // replace with your preset
-    formData.append("folder", "items"); // optional
+    formData.append("upload_preset", "zap_dine"); // your preset
+    formData.append("folder", "items"); // optional folder
 
     try {
-      const res = await fetch(
+      const res = await axios.post(
         "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
         {
-          method: "POST",
-          body: formData,
+          headers: { "Content-Type": "multipart/form-data" },
+          onUploadProgress: (progressEvent) => {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setUploadProgress(percent);
+          },
         }
       );
 
-      const data = await res.json();
+      const data = res.data;
 
       if (data.secure_url && data.public_id) {
         setUploadedUrl(data.secure_url); // show preview
@@ -114,132 +122,7 @@ const AddItemForm = ({
       setUploading(false);
     }
   };
-  //Update Session
-  const handleUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("folder", "items"); // Optional: upload to specific folder
-
-    try {
-      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Image size should be under 2MB");
-        return;
-      }
-      setUploading(true);
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-        formData
-      );
-
-      const uploadedImage = {
-        url: response.data.secure_url,
-        public_id: response.data.public_id,
-      };
-
-      setUploadedUrl(uploadedImage.url); // preview
-      Updateformik.setFieldValue("image", uploadedImage); // full object
-    } catch (err) {
-      console.error("Image upload failed", err);
-      toast.error("Image upload failed");
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const Updateformik = useFormik({
-    initialValues: {
-      itemName: data?.itemName || "",
-      productImageName: data?.productImageName || "",
-      description: data?.description || "",
-      price: data?.price || "",
-      offerPrice: data?.offerPrice || "",
-      qty: data?.qty || "",
-      unit: data?.unit || "",
-      packOf: data?.packOf || "",
-      showItem: data?.showItem || false,
-      outOfStock: data?.outOfStock || false,
-      ImageType: data?.ImageType || "",
-      image: {
-        url: data?.image?.url,
-        public_id: data?.image?.public_id,
-      },
-      ImageAddress: data?.ImageAddress || "",
-      IconLink: data?.IconLink || "",
-    },
-    enableReinitialize: true, // <- This is mandatory for edit mode
-
-    validationSchema: Yup.object({
-      itemName: Yup.string().required("Item Name is required"),
-      description: Yup.string().required("Description is required"),
-      price: Yup.number().required("Price is required").positive(),
-      offerPrice: Yup.number().nullable(),
-      qty: Yup.string().required("Quantity is required!"),
-      sizes: Yup.array()
-        .of(
-          Yup.object().shape({
-            size: Yup.string().required("Size is required"),
-            price: Yup.number().min(0, "Price must be positive"),
-            offerPrice: Yup.number().min(0, "Offer Price must be positive"),
-            stock: Yup.number().min(0, "Stock must be positive"),
-            selected: Yup.boolean(),
-          })
-        )
-        .test(
-          "at-least-one-selected",
-          "At least one clothing size must be selected!",
-          function (sizes) {
-            const { activeSize } = this.parent;
-            return (
-              activeSize !== null || sizes?.some((s) => s.selected === true)
-            );
-          }
-        ),
-    }),
-
-    onSubmit: async (values, { resetForm }) => {
-      const toastId = toast.loading("Updating...");
-      try {
-        const payload = {
-          ...values,
-          // image: uploadedUrl || values.image, // fallback to original if no new image uploaded
-        };
-
-        const res = await axios.put(
-          `${backendUrl}/api/item/update-singleItem/${selectedCategory?.categoryName}/${SingleItemId}`,
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        toast.dismiss(toastId);
-        fetchItems();
-        toast.success(res.data.message || "Item updated successfully!");
-        setSelectedCategory(res.data?.data);
-        resetForm();
-        setReload((prev) => !prev); // refresh list
-        // setSelectedCategory(res.data?.category);
-
-        setTimeout(() => {
-          setItemEditFormToggle(false); // close the edit form
-        }, 1000);
-
-        onSuccess && onSuccess(); // callback (optional)
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error(error?.response?.data?.message || "Error updating item");
-      }
-    },
-  });
   const units = ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"];
   const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -462,7 +345,268 @@ const AddItemForm = ({
     }),
   });
 
-  // Create 
+  // Create
+  // const formik = useFormik({
+  //   initialValues: {
+  //     categoryName: selectedCategory?.categoryName || "",
+  //     shopUsername: shop[0]?.shopUsername || "",
+  //     parentCategory: "",
+  //     subCategory: "",
+  //     productType: "Grocery", // default
+  //     productLabel: "",
+  //     // Common
+  //     itemName: "",
+  //     description: "",
+  //     showItem: true,
+  //     outOfStock: false,
+
+  //     ImageType: "Upload_Image",
+  //     ImageAddress: "",
+  //     IconLink: "",
+  //     image: { url: "", public_id: "" },
+
+  //     // Clothing
+  //     sizes: [
+  //       {
+  //         size: "S",
+  //         selected: false,
+  //         price: "",
+  //         offerPrice: "",
+  //         discount: 0,
+  //         stock: 0,
+  //       },
+  //       {
+  //         size: "M",
+  //         selected: false,
+  //         price: "",
+  //         offerPrice: "",
+  //         discount: 0,
+  //         stock: 0,
+  //       },
+  //       {
+  //         size: "L",
+  //         selected: false,
+  //         price: "",
+  //         offerPrice: "",
+  //         discount: 0,
+  //         stock: 0,
+  //       },
+  //       {
+  //         size: "XL",
+  //         selected: false,
+  //         price: "",
+  //         offerPrice: "",
+  //         discount: 0,
+  //         stock: 0,
+  //       },
+  //       {
+  //         size: "2XL",
+  //         selected: false,
+  //         price: "",
+  //         offerPrice: "",
+  //         discount: 0,
+  //         stock: 0,
+  //       },
+  //       {
+  //         size: "3XL",
+  //         selected: false,
+  //         price: "",
+  //         offerPrice: "",
+  //         discount: 0,
+  //         stock: 0,
+  //       },
+  //     ],
+
+  //     // Grocery
+  //     unit: "Kg",
+  //     packOf: 1,
+  //     qty: 1,
+  //     price: "",
+  //     offerPrice: "",
+  //     discount: 0,
+  //     stock: "",
+  //     expiryDate: "",
+  //     manufactureDate: "",
+  //     organic: false,
+
+  //     // Electronics
+  //     brand: "",
+  //     model: "",
+  //     warranty: "",
+  //     color: "",
+  //     features: "",
+  //     qtyElectronics: 1,
+  //     priceElectronics: "",
+  //     offerPriceElectronics: "",
+  //     discountElectronics: 0,
+  //     stockElectronics: "",
+
+  //     // Furniture
+  //     material: "",
+  //     dimensions: "",
+  //     weightCapacity: "",
+  //     furnitureColor: "",
+  //     qtyFurniture: 1,
+  //     priceFurniture: "",
+  //     offerPriceFurniture: "",
+  //     discountFurniture: 0,
+  //     stockFurniture: "",
+  //   },
+
+  //   validationSchema: validationSchema,
+
+  //   onSubmit: async (values, { resetForm }) => {
+  //     let payload = {
+  //       itemName: values.itemName,
+  //       description: values.description,
+  //       productType: values.productType,
+  //       shopUsername: shop[0]?.shopUsername,
+  //       parentCategory: values.parentCategory,
+  //       subCategory: values.subCategory,
+  //       showItem: values.showItem,
+  //       image: values.image,
+  //       ImageType: values.ImageType,
+  //       ImageAddress: values.ImageAddress,
+  //       IconLink: values.IconLink,
+  //       productLabel: values.productLabel,
+  //     };
+
+  //     // ✅ Build type-specific data
+  //     switch (values.productType) {
+  //       case "Clothing":
+  //         payload.clothing = {
+  //           sizes: values.sizes
+  //             .filter((s) => s.selected && s.price) // only valid sizes
+  //             .map((s) => ({
+  //               size: s.size,
+  //               price: Number(s.price),
+  //               offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
+  //               discount: s.discount ? Number(s.discount) : 0,
+  //               stock: s.stock ? Number(s.stock) : 0,
+  //               finalPrice: s.offerPrice
+  //                 ? Number(s.offerPrice)
+  //                 : Number(s.price) -
+  //                   (Number(s.price) * (Number(s.discount) || 0)) / 100,
+  //             })),
+  //         };
+  //         break;
+
+  //       case "Grocery":
+  //         payload.grocery = {
+  //           unit: values.unit, // e.g. "kg", "litre"
+  //           packOf: values.packOf,
+  //           qty: values.qty ? Number(values.qty) : 0,
+  //           price: values.price ? Number(values.price) : 0,
+  //           offerPrice: values.offerPrice ? Number(values.offerPrice) : null,
+  //           discount: values.discount ? Number(values.discount) : 0,
+  //           stock: values.stock ? Number(values.stock) : 0,
+  //           expiryDate: values.expiryDate || null,
+  //           manufactureDate: values.manufactureDate || null,
+  //           organic: values.organic || false,
+  //           finalPrice: values.offerPrice
+  //             ? Number(values.offerPrice)
+  //             : values.price
+  //             ? Number(values.price) -
+  //               (Number(values.price) * (values.discount || 0)) / 100
+  //             : 0,
+  //         };
+  //         break;
+
+  //       case "Electronics":
+  //         payload.electronics = {
+  //           brand: values.brand,
+  //           model: values.model,
+  //           warranty: values.warranty,
+  //           color: values.color,
+  //           features: values.features,
+  //           qty: values.qtyElectronics ? Number(values.qtyElectronics) : 0,
+  //           price: values.priceElectronics
+  //             ? Number(values.priceElectronics)
+  //             : 0,
+  //           offerPrice: values.offerPriceElectronics
+  //             ? Number(values.offerPriceElectronics)
+  //             : null,
+  //           discount: values.discountElectronics
+  //             ? Number(values.discountElectronics)
+  //             : 0,
+  //           stock: values.stockElectronics
+  //             ? Number(values.stockElectronics)
+  //             : 0,
+  //           finalPrice: values.offerPriceElectronics
+  //             ? Number(values.offerPriceElectronics)
+  //             : values.priceElectronics
+  //             ? Number(values.priceElectronics) -
+  //               (Number(values.priceElectronics) *
+  //                 (values.discountElectronics || 0)) /
+  //                 100
+  //             : 0,
+  //         };
+  //         break;
+
+  //       case "Furniture":
+  //         payload.furniture = {
+  //           material: values.material,
+  //           dimensions: values.dimensions,
+  //           weightCapacity: values.weightCapacity || "",
+  //           color: values.furnitureColor,
+  //           qty: values.qtyFurniture ? Number(values.qtyFurniture) : 0,
+  //           price: values.priceFurniture ? Number(values.priceFurniture) : 0,
+  //           offerPrice: values.offerPriceFurniture
+  //             ? Number(values.offerPriceFurniture)
+  //             : null,
+  //           discount: values.discountFurniture
+  //             ? Number(values.discountFurniture)
+  //             : 0,
+  //           stock: values.stockFurniture ? Number(values.stockFurniture) : 0,
+  //           finalPrice: values.offerPriceFurniture
+  //             ? Number(values.offerPriceFurniture)
+  //             : values.priceFurniture
+  //             ? Number(values.priceFurniture) -
+  //               (Number(values.priceFurniture) *
+  //                 (values.discountFurniture || 0)) /
+  //                 100
+  //             : 0,
+  //         };
+  //         break;
+
+  //       default:
+  //         // "Other"
+  //         payload.price = values.price ? Number(values.price) : 0;
+  //         payload.offerPrice = values.offerPrice
+  //           ? Number(values.offerPrice)
+  //           : null;
+  //         payload.discount = values.discount ? Number(values.discount) : 0;
+  //         break;
+  //     }
+
+  //     // API Call
+  //     const toastId = toast.loading("Creating...");
+  //     try {
+  //       const res = await axios.post(`${backendUrl}/api/item`, payload, {
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //           "Content-Type": "application/json",
+  //         },
+  //         withCredentials: true,
+  //       });
+
+  //       toast.dismiss(toastId);
+  //       toast.success(res.data.message);
+  //       resetForm();
+  //       fetchItems();
+  //       setReload((prev) => !prev);
+  //       setSelectedCategory(res.data?.category);
+  //       setUsage((prev) => prev + 1);
+  //       setTimeout(() => setItemFormToggle(false), 500);
+  //       onSuccess && onSuccess();
+  //     } catch (error) {
+  //       toast.dismiss(toastId);
+  //       toast.error(error?.response?.data?.message || "Error creating item");
+  //     }
+  //   },
+
+  // });
+  // Create
   const formik = useFormik({
     initialValues: {
       categoryName: selectedCategory?.categoryName || "",
@@ -471,6 +615,7 @@ const AddItemForm = ({
       subCategory: "",
       productType: "Grocery", // default
       productLabel: "",
+
       // Common
       itemName: "",
       description: "",
@@ -481,6 +626,17 @@ const AddItemForm = ({
       ImageAddress: "",
       IconLink: "",
       image: { url: "", public_id: "" },
+
+      // 🔹 Product Codes
+      sku: "",
+      barcode: "",
+      hsnCode: "",
+
+      // 🔹 SEO / Meta
+      metaTitle: "",
+      metaDescription: "",
+      metaKeywords: "",
+      tags: "",
 
       // Clothing
       sizes: [
@@ -586,14 +742,25 @@ const AddItemForm = ({
         ImageAddress: values.ImageAddress,
         IconLink: values.IconLink,
         productLabel: values.productLabel,
+
+        // 🔹 New fields
+        sku: values.sku || undefined, // optional, backend will auto if missing
+        barcode: values.barcode,
+        hsnCode: values.hsnCode,
+        metaTitle: values.metaTitle,
+        metaDescription: values.metaDescription,
+        metaKeywords: values.metaKeywords
+          ? values.metaKeywords.split(",").map((kw) => kw.trim())
+          : [],
+        tags: values.tags ? values.tags.split(",").map((t) => t.trim()) : [],
       };
 
-      // ✅ Build type-specific data
+      // ✅ Type-specific
       switch (values.productType) {
         case "Clothing":
           payload.clothing = {
             sizes: values.sizes
-              .filter((s) => s.selected && s.price) // only valid sizes
+              .filter((s) => s.selected && s.price)
               .map((s) => ({
                 size: s.size,
                 price: Number(s.price),
@@ -610,7 +777,7 @@ const AddItemForm = ({
 
         case "Grocery":
           payload.grocery = {
-            unit: values.unit, // e.g. "kg", "litre"
+            unit: values.unit,
             packOf: values.packOf,
             qty: values.qty ? Number(values.qty) : 0,
             price: values.price ? Number(values.price) : 0,
@@ -687,7 +854,6 @@ const AddItemForm = ({
           break;
 
         default:
-          // "Other"
           payload.price = values.price ? Number(values.price) : 0;
           payload.offerPrice = values.offerPrice
             ? Number(values.offerPrice)
@@ -732,6 +898,59 @@ const AddItemForm = ({
       .replace(/[^a-z0-9\-\/]+/g, "") // remove invalid chars (keep / for hierarchy)
       .replace(/\-+/g, "-"); // collapse multiple dashes
   };
+  const [manualEdit, setManualEdit] = useState({
+    sku: false,
+    metaTitle: false,
+    metaDescription: false,
+    metaKeywords: false,
+    tags: false,
+  });
+
+  useEffect(() => {
+    const category = formik.values.productType || "Other";
+    const itemName = formik.values.itemName || "";
+
+    // 🔹 SKU
+    if (!manualEdit.sku) {
+      const shortId = Math.random().toString(36).substring(2, 6).toUpperCase();
+      formik.setFieldValue(
+        "sku",
+        `${itemName.slice(0, 3).toUpperCase()}-${shortId}`
+      );
+    }
+
+    // 🔹 Meta Title
+    if (!manualEdit.metaTitle) {
+      formik.setFieldValue(
+        "metaTitle",
+        `${itemName} | ${category} | ${shop[0]?.shopName || ""}`
+      );
+    }
+
+    // 🔹 Meta Description
+    if (!manualEdit.metaDescription) {
+      formik.setFieldValue(
+        "metaDescription",
+        `Buy ${itemName} from our ${category} collection at ${
+          shop[0]?.shopName || ""
+        }. Best prices and quality guaranteed.`
+      );
+    }
+
+    // 🔹 Meta Keywords
+    if (!manualEdit.metaKeywords) {
+      const keywords = [itemName, category, shop[0]?.shopName]
+        .filter(Boolean)
+        .map((k) => k.toLowerCase());
+      formik.setFieldValue("metaKeywords", keywords.join(", "));
+    }
+
+    // 🔹 Tags
+    if (!manualEdit.tags) {
+      const tags = [itemName, category].filter(Boolean);
+      formik.setFieldValue("tags", tags.join(", "));
+    }
+  }, [formik.values.itemName, formik.values.productType, shop]);
 
   return (
     <>
@@ -864,6 +1083,7 @@ const AddItemForm = ({
                 </small>
               </div>
             </div>
+
             {/* Decription */}
             <ProductDescriptionEditor formik={formik} />
 
@@ -1712,7 +1932,7 @@ const AddItemForm = ({
                 )}
               </div>
             )}
-{/* Label */}
+            {/* Label */}
             <div className="mt-4">
               <label className="block text-gray-700 font-medium mb-2">
                 Product Highlight
@@ -1843,54 +2063,73 @@ const AddItemForm = ({
               </div>
             </div>
 
-            {formik.values.ImageType == "Upload_Image" ? (
-              <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-                {uploading ? (
-                  <div className="text-blue-500 font-medium">
-                    Uploading Image...
-                  </div>
-                ) : (
-                  <div className="flex w-full items-center justify-between">
-                    <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-                      <div className="text-4xl mb-2">📷</div>
-                      <span className="block text-sm font-medium">
-                        Click to Upload item image
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </label>
+{formik.values.ImageType === "Upload_Image" && (
+  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
+    <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
+      {/* Upload Button */}
+      <label className="cursor-pointer text-center sm:w-48 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
+        <div className="text-4xl mb-2">📷</div>
+        <span className="block text-sm font-medium">
+          Click to Upload item image
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+      </label>
 
-                    <div className="flex flex-col justify-center items-center gap-1">
-                      <img
-                        src={
-                          formik.values?.image?.url ||
-                          "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                        }
-                        alt="image"
-                        className="w-auto h-25 object-cover rounded shadow"
-                      />
-                      <p className="text-xs text-gray-500">
-                        <sup className="text-red-500">*</sup>Only files up to{" "}
-                        <strong>2MB</strong> are allowed.
-                      </p>
-                      {/* Display validation error */}
-                      {formik.touched.image?.url &&
-                        formik.errors.image?.url && (
-                          <div className="error text-red-500 text-sm mt-1">
-                            {formik.errors.image?.url}
-                          </div>
-                        )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              ""
-            )}
+      {/* Preview */}
+      <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
+        <img
+          src={
+            formik.values?.image?.url ||
+            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+          }
+          alt="item preview"
+          className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
+            uploading ? "filter blur-sm brightness-90" : ""
+          }`}
+        />
+
+        {/* Overlay with spinner */}
+        {uploading && (
+          <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+            <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+          </div>
+        )}
+
+        <p className="text-xs text-gray-500 text-center">
+          <sup className="text-red-500">*</sup>Only files up to{" "}
+          <strong>2MB</strong> are allowed.
+        </p>
+
+        {/* Validation error */}
+        {formik.touched.image?.url && formik.errors.image?.url && (
+          <div className="error text-red-500 text-sm mt-1 text-center">
+            {formik.errors.image?.url}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* Upload Progress */}
+    {uploading && (
+      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
+        <div
+          className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
+          style={{ width: `${uploadProgress}%` }}
+        >
+          {uploadProgress}%
+        </div>
+      </div>
+    )}
+  </div>
+)}
+
+
+
             {/* //ImageAddress Upload */}
             {formik.values.ImageType == "Paste_Image_Address" ? (
               <div className="form_group serviceImage">
@@ -2082,6 +2321,159 @@ const AddItemForm = ({
             ) : (
               ""
             )}
+            {/* ===== Product Codes & SEO / Meta Fields ===== */}
+            <div className="space-y-4">
+              {/* ===== Product Codes Row ===== */}
+              <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+                {/* SKU */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    SKU{" "}
+                    <small className="text-gray-500 text-sm">
+                      (Leave blank for auto)
+                    </small>
+                  </label>
+                  <input
+                    type="text"
+                    name="sku"
+                    className="w-full border p-2"
+                    placeholder="Auto-generated if left blank"
+                    {...formik.getFieldProps("sku")}
+                  />
+                  {formik.touched.sku && formik.errors.sku && (
+                    <div className="text-red-500 text-sm error">
+                      {formik.errors.sku}
+                    </div>
+                  )}
+                </div>
+
+                {/* Barcode */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    Barcode
+                  </label>
+                  <input
+                    type="text"
+                    name="barcode"
+                    className="w-full border p-2"
+                    {...formik.getFieldProps("barcode")}
+                  />
+                  {formik.touched.barcode && formik.errors.barcode && (
+                    <div className="text-red-500 text-sm error">
+                      {formik.errors.barcode}
+                    </div>
+                  )}
+                </div>
+
+                {/* HSN Code */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    HSN Code
+                  </label>
+                  <input
+                    type="text"
+                    name="hsnCode"
+                    className="w-full border p-2"
+                    {...formik.getFieldProps("hsnCode")}
+                  />
+                  {formik.touched.hsnCode && formik.errors.hsnCode && (
+                    <div className="text-red-500 text-sm error">
+                      {formik.errors.hsnCode}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* ===== Meta Title & Keywords Row ===== */}
+              <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+                {/* Meta Title */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    Meta Title
+                  </label>
+                  <input
+                    type="text"
+                    name="metaTitle"
+                    className="w-full border p-2"
+                    placeholder="Auto-generated from Item Name & Category"
+                    {...formik.getFieldProps("metaTitle")}
+                  />
+                  {formik.touched.metaTitle && formik.errors.metaTitle && (
+                    <div className="text-red-500 text-sm error">
+                      {formik.errors.metaTitle}
+                    </div>
+                  )}
+                </div>
+
+                {/* Meta Keywords */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    Meta Keywords{" "}
+                    <small className="text-gray-500 text-sm">
+                      (comma separated)
+                    </small>
+                  </label>
+                  <input
+                    type="text"
+                    name="metaKeywords"
+                    className="w-full border p-2"
+                    placeholder="Auto-generated from Item Name & Category"
+                    {...formik.getFieldProps("metaKeywords")}
+                  />
+                  {formik.touched.metaKeywords &&
+                    formik.errors.metaKeywords && (
+                      <div className="text-red-500 text-sm error">
+                        {formik.errors.metaKeywords}
+                      </div>
+                    )}
+                </div>
+              </div>
+
+              {/* ===== Meta Description & Tags Row ===== */}
+              <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+                {/* Meta Description */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    Meta Description
+                  </label>
+                  <textarea
+                    name="metaDescription"
+                    rows={3}
+                    className="w-full border p-2"
+                    placeholder="Auto-generated from Item Name & Category"
+                    {...formik.getFieldProps("metaDescription")}
+                  ></textarea>
+                  {formik.touched.metaDescription &&
+                    formik.errors.metaDescription && (
+                      <div className="text-red-500 text-sm error">
+                        {formik.errors.metaDescription}
+                      </div>
+                    )}
+                </div>
+
+                {/* Tags */}
+                <div className="flex-1 form_group relative">
+                  <label className="text-gray-500 text-1xl font-medium">
+                    Tags{" "}
+                    <small className="text-gray-500 text-sm">
+                      (comma separated)
+                    </small>
+                  </label>
+                  <input
+                    type="text"
+                    name="tags"
+                    className="w-full border p-2"
+                    placeholder="Auto-generated from Item Name & Category"
+                    {...formik.getFieldProps("tags")}
+                  />
+                  {formik.touched.tags && formik.errors.tags && (
+                    <div className="text-red-500 text-sm error">
+                      {formik.errors.tags}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
 
             <div className="flex justify-between w-full">
               <div className="form_group ">

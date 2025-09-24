@@ -18,11 +18,11 @@ import {
   // GetSpecificCategoryProducts,
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
-
+//Memory storage (buffer) for Cloudinary
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
 const router = express.Router();
 
-// ✅ Multer setup for file uploads (future-proof, if needed for product images)
-const upload = multer({ dest: "uploads/" });
 
 /**
  * -------------------------

@@ -64,8 +64,6 @@ const PlanGuard = ({ plan, children }) => {
   // plan object has: { hasActivePlan, subscription }
   const subscription = plan?.subscription;
 
-  console.log("Subscription data:", subscription);
-
   const noPlan = !subscription || subscription.status !== "active";
 
   const expired =

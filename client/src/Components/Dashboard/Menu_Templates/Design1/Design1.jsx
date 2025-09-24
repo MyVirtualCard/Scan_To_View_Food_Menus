@@ -479,7 +479,7 @@ const Design1 = () => {
   }, []);
 
   return (
-    <div className="relative design1_container">
+    <div className={`relative design1_container`}>
       <Helmet>
         <title>{Shop?.shopName || "My Online Shop"}</title>
         <meta
@@ -532,26 +532,7 @@ const Design1 = () => {
               </div>
             )}
 
-            {/* Cart */}
-            <div className={`design1_cart_container z-500 ${showBillModal ? "cartOpen" : "cartClose"}`}>
-              <CartSideBar
-                setshowBillModal={setshowBillModal}
-                Shop={Shop}
-                showModal={showModal}
-                setshowModal={setshowModal}
-                RecentOrder={RecentOrder}
-                OrderHistory={OrderHistory}
-                setRecentOrder={setRecentOrder}
-                handlePlaceOrder={handlePlaceOrder}
-                setOpenCart={setOpenCart}
-                billRef={billRef}
-                showAddressInput={showAddressInput}
-                setShowAddressInput={setShowAddressInput}
-                Items={Items}
-                showSuccess={showSuccess}
-                setShowSuccess={setShowSuccess}
-              />
-            </div>
+          
 
             {/* Wishlist */}
             {showWishList && <div className="wishlist absolute top-0 left-0 mx-auto"><Wishlist /></div>}
@@ -584,6 +565,26 @@ const Design1 = () => {
           </motion.div>
         )}
       </AnimatePresence>
+        {/* Cart */}
+            <div className={`${showBillModal ? "cartOpen" : "cartClose"}`}>
+              <CartSideBar
+                setshowBillModal={setshowBillModal}
+                Shop={Shop}
+                showModal={showModal}
+                setshowModal={setshowModal}
+                RecentOrder={RecentOrder}
+                OrderHistory={OrderHistory}
+                setRecentOrder={setRecentOrder}
+                handlePlaceOrder={handlePlaceOrder}
+                setOpenCart={setOpenCart}
+                billRef={billRef}
+                showAddressInput={showAddressInput}
+                setShowAddressInput={setShowAddressInput}
+                Items={Items}
+                showSuccess={showSuccess}
+                setShowSuccess={setShowSuccess}
+              />
+            </div>
     </div>
   );
 };

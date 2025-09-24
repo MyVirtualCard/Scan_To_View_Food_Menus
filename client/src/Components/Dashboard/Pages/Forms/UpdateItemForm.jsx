@@ -35,7 +35,7 @@ const UpdateItemForm = ({
   const [uploadedUrl, setUploadedUrl] = useState("");
   const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
   const [initialValues, setInitialValues] = useState(null);
-
+    const [uploadProgress, setUploadProgress] = useState(0);
   useEffect(() => {
     if (SingleItemId) {
       HandleFetchItem();
@@ -52,7 +52,6 @@ const UpdateItemForm = ({
 
       toast.dismiss(toastId);
       const item = res.data.item;
-      console.log(item._id);
       setId(item._id);
       // ✅ Map parentCategory and subCategory by name
       const parentCatName = item.parentCategoryName || "";
@@ -64,7 +63,7 @@ const UpdateItemForm = ({
         parentCategory: parentCatName,
         subCategory: subCatName,
         productType: item.productType || "Grocery",
-        productLabel:item?.productLabel || '',
+        productLabel: item?.productLabel || "",
         itemName: item.itemName || "",
         description: item.description || "",
         showItem: item.showItem ?? true,
@@ -74,6 +73,18 @@ const UpdateItemForm = ({
         IconLink: item.IconLink || "",
         image: item.image || { url: "", public_id: "" },
 
+        slug:item.slug || '',
+
+        // 🔹 Product Codes
+        sku: item?.sku || "",
+        barcode: item?.barcode || "",
+        hsnCode: item?.hsnCode || "",
+
+        // 🔹 SEO / Meta
+        metaTitle: item?.metaTitle || "",
+        metaDescription: item?.metaDescription || "",
+        metaKeywords: item?.metaKeywords || "",
+        tags: item?.tags || "",
         // Clothing
         // sizes: item?.sizes || initialValues?.sizes,
         sizes: item?.sizes?.map((s) => ({ ...s, selected: true })) || [],
@@ -119,12 +130,17 @@ const UpdateItemForm = ({
     }
   };
 
-  //Upload Image
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  //Update Session
+const handleUpdateFileChange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
 
-    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine");
+  formData.append("folder", "items");
+
+  try {
     const maxSize = 2 * 1024 * 1024;
     if (file.size > maxSize) {
       toast.error("Image size should be under 2MB");
@@ -133,77 +149,39 @@ const UpdateItemForm = ({
 
     setUploading(true);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // replace with your preset
-    formData.append("folder", "items"); // optional
-
-    try {
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await res.json();
-
-      if (data.secure_url && data.public_id) {
-        setUploadedUrl(data.secure_url); // show preview
-
-        // ✅ set both in Formik
-        formik.setFieldValue("image", {
-          url: data.secure_url,
-          public_id: data.public_id,
-        });
-      } else {
-        toast.error("Image upload failed");
+    const response = await axios.post(
+      `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (progressEvent) => {
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          setUploadProgress(percent);
+        },
       }
-    } catch (err) {
-      toast.error("Upload failed");
-      console.error("Cloudinary error", err);
-    } finally {
-      setUploading(false);
-    }
-  };
-  //Update Session
-  const handleUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    );
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("folder", "items"); // Optional: upload to specific folder
+    const uploadedImage = {
+      url: response.data.secure_url,
+      public_id: response.data.public_id,
+    };
 
-    try {
-      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Image size should be under 2MB");
-        return;
-      }
-      setUploading(true);
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-        formData
-      );
+    setUploadedUrl(uploadedImage.url); // for preview
 
-      const uploadedImage = {
-        url: response.data.secure_url,
-        public_id: response.data.public_id,
-      };
+    // ✅ Update Formik so the new image is saved
+    formik.setFieldValue("image", uploadedImage);
+  } catch (err) {
+    console.error("Image upload failed", err);
+    toast.error("Image upload failed");
+  } finally {
+    setUploading(false);
+    setUploadProgress(0); // reset progress after upload
+  }
+};
 
-      setUploadedUrl(uploadedImage.url); // preview
 
-    } catch (err) {
-      console.error("Image upload failed", err);
-      toast.error("Image upload failed");
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const units = ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"];
   const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -220,6 +198,7 @@ const UpdateItemForm = ({
   const [parentCategory, setParentCategory] = useState("");
   const [subCategories, setSubCategories] = useState([]);
   const [subCategory, setSubCategory] = useState("");
+
   let [Id, setId] = useState(null);
   const loaderRef = useRef(null);
   const HandleFetchCategoryNames = async () => {
@@ -267,31 +246,6 @@ const UpdateItemForm = ({
     fetchCategories();
   }, [shop[0]?.shopUsername]);
 
-  const [sizes, setSizes] = useState([
-    { size: "S", selected: false, price: "", discount: "" },
-    { size: "M", selected: false, price: "", discount: "" },
-    { size: "L", selected: false, price: "", discount: "" },
-    { size: "XL", selected: false, price: "", discount: "" },
-    { size: "2XL", selected: false, price: "", discount: "" },
-    { size: "3XL", selected: false, price: "", discount: "" },
-  ]);
-
-  const [activeSize, setActiveSize] = useState(null); // which size form is visible
-
-  const toggleSize = (index) => {
-    const updated = [...sizes];
-    updated[index].selected = true; // keep it selected once clicked
-    setSizes(updated);
-
-    setActiveSize(index); // only one open at a time
-  };
-
-  const updateField = (index, field, value) => {
-    const updated = [...sizes];
-    updated[index][field] = value;
-    setSizes(updated);
-  };
-
   const validationSchema = Yup.object().shape({
     itemName: Yup.string().required("Item name is required!"),
     description: Yup.string().required("Description is required!"),
@@ -319,24 +273,23 @@ const UpdateItemForm = ({
     }),
 
     stock: Yup.number()
-  .transform((value, originalValue) =>
-    String(originalValue).trim() === "" ? undefined : value
-  )
-  .when("productType", {
-    is: "Grocery",
-    then: (schema) =>
-      schema
-        .typeError("Stock must be a number")
-        .min(0, "Stock cannot be negative")
-        .required("Stock is required")
-        .test(
-          "not-empty",
-          "Stock is required",
-          (value) => value !== undefined && value !== null
-        ),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-
+      .transform((value, originalValue) =>
+        String(originalValue).trim() === "" ? undefined : value
+      )
+      .when("productType", {
+        is: "Grocery",
+        then: (schema) =>
+          schema
+            .typeError("Stock must be a number")
+            .min(0, "Stock cannot be negative")
+            .required("Stock is required")
+            .test(
+              "not-empty",
+              "Stock is required",
+              (value) => value !== undefined && value !== null
+            ),
+        otherwise: (schema) => schema.notRequired(),
+      }),
 
     price: Yup.number().when("productType", {
       is: "Grocery",
@@ -433,7 +386,16 @@ const UpdateItemForm = ({
         ImageType: values.ImageType,
         ImageAddress: values.ImageAddress,
         IconLink: values.IconLink,
-        productLabel:values.productLabel
+        productLabel: values.productLabel,
+        slug:values.slug,
+        // 🔹 New fields
+        sku: values.sku || undefined, // optional, backend will auto if missing
+        barcode: values.barcode,
+        hsnCode: values.hsnCode,
+        metaTitle: values.metaTitle,
+        metaDescription: values.metaDescription,
+        metaKeywords: values.metaKeywords ? values.metaKeywords : [],
+        tags: values.tags ? values.tags : [],
       };
 
       // Build type-specific data (same logic as create)
@@ -1524,115 +1486,113 @@ const UpdateItemForm = ({
           </div>
         )}
 
+        <div className="mt-4">
+          <label className="block text-gray-700 font-medium mb-2">
+            Product Highlight
+          </label>
 
-            <div className="mt-4">
-              <label className="block text-gray-700 font-medium mb-2">
-                Product Highlight
-              </label>
+          <div className="flex flex-wrap gap-4">
+            {/* None */}
+            <label className="relative flex items-center space-x-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="productLabel"
+                value=""
+                checked={formik.values.productLabel === ""}
+                onChange={formik.handleChange}
+                className="form-radio text-gray-600"
+              />
+              <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded">
+                None
+              </span>
+              {/* Tooltip */}
+              <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                No highlight badge will be shown
+              </span>
+            </label>
 
-              <div className="flex flex-wrap gap-4">
-                {/* None */}
-                <label className="relative flex items-center space-x-2 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="productLabel"
-                    value=""
-                    checked={formik.values.productLabel === ""}
-                    onChange={formik.handleChange}
-                    className="form-radio text-gray-600"
-                  />
-                  <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded">
-                    None
-                  </span>
-                  {/* Tooltip */}
-                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
-                    No highlight badge will be shown
-                  </span>
-                </label>
+            {/* Limited Time */}
+            <label className="relative flex items-center space-x-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="productLabel"
+                value="limited-time"
+                checked={formik.values.productLabel === "limited-time"}
+                onChange={formik.handleChange}
+                className="form-radio text-blue-500"
+              />
+              <span className="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-semibold rounded">
+                ⏳ Limited Time
+              </span>
+              {/* Tooltip */}
+              <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                Available only for a short period
+              </span>
+            </label>
 
-                {/* Limited Time */}
-                <label className="relative flex items-center space-x-2 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="productLabel"
-                    value="limited-time"
-                    checked={formik.values.productLabel === "limited-time"}
-                    onChange={formik.handleChange}
-                    className="form-radio text-blue-500"
-                  />
-                  <span className="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-semibold rounded">
-                    ⏳ Limited Time
-                  </span>
-                  {/* Tooltip */}
-                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
-                    Available only for a short period
-                  </span>
-                </label>
+            {/* Limited Stock */}
+            <label className="relative flex items-center space-x-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="productLabel"
+                value="limited-stock"
+                checked={formik.values.productLabel === "limited-stock"}
+                onChange={formik.handleChange}
+                className="form-radio text-red-500"
+              />
+              <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-semibold rounded">
+                📦 Limited Stock
+              </span>
+              {/* Tooltip */}
+              <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                Hurry! Only a few left in stock
+              </span>
+            </label>
 
-                {/* Limited Stock */}
-                <label className="relative flex items-center space-x-2 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="productLabel"
-                    value="limited-stock"
-                    checked={formik.values.productLabel === "limited-stock"}
-                    onChange={formik.handleChange}
-                    className="form-radio text-red-500"
-                  />
-                  <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-semibold rounded">
-                    📦 Limited Stock
-                  </span>
-                  {/* Tooltip */}
-                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
-                    Hurry! Only a few left in stock
-                  </span>
-                </label>
+            {/* New Arrival */}
+            <label className="relative flex items-center space-x-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="productLabel"
+                value="new-arrival"
+                checked={formik.values.productLabel === "new-arrival"}
+                onChange={formik.handleChange}
+                className="form-radio text-green-500"
+              />
+              <span className="px-2 py-1 bg-green-100 text-green-600 text-xs font-semibold rounded">
+                🆕 New Arrival
+              </span>
+              {/* Tooltip */}
+              <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                Recently added to the store
+              </span>
+            </label>
 
-                {/* New Arrival */}
-                <label className="relative flex items-center space-x-2 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="productLabel"
-                    value="new-arrival"
-                    checked={formik.values.productLabel === "new-arrival"}
-                    onChange={formik.handleChange}
-                    className="form-radio text-green-500"
-                  />
-                  <span className="px-2 py-1 bg-green-100 text-green-600 text-xs font-semibold rounded">
-                    🆕 New Arrival
-                  </span>
-                  {/* Tooltip */}
-                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
-                    Recently added to the store
-                  </span>
-                </label>
+            {/* Best Seller */}
+            <label className="relative flex items-center space-x-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="productLabel"
+                value="best-seller"
+                checked={formik.values.productLabel === "best-seller"}
+                onChange={formik.handleChange}
+                className="form-radio text-orange-500"
+              />
+              <span className="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-semibold rounded">
+                🔥 Best Seller
+              </span>
+              {/* Tooltip */}
+              <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
+                Customer favorite product
+              </span>
+            </label>
+          </div>
 
-                {/* Best Seller */}
-                <label className="relative flex items-center space-x-2 cursor-pointer group">
-                  <input
-                    type="radio"
-                    name="productLabel"
-                    value="best-seller"
-                    checked={formik.values.productLabel === "best-seller"}
-                    onChange={formik.handleChange}
-                    className="form-radio text-orange-500"
-                  />
-                  <span className="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-semibold rounded">
-                    🔥 Best Seller
-                  </span>
-                  {/* Tooltip */}
-                  <span className="absolute hidden group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-8 left-0 whitespace-nowrap">
-                    Customer favorite product
-                  </span>
-                </label>
-              </div>
-
-              <small className="block text-gray-500 mt-2 italic">
-                Pick one highlight (optional). Customers will see this badge on
-                the product card.
-              </small>
-            </div>
-
+          <small className="block text-gray-500 mt-2 italic">
+            Pick one highlight (optional). Customers will see this badge on the
+            product card.
+          </small>
+        </div>
 
         <label htmlFor="image" className="text-gray-600">
           Product Image
@@ -1654,7 +1614,7 @@ const UpdateItemForm = ({
           </div>
         </div>
 
-        {formik.values.ImageType == "Upload_Image" ? (
+        {/* {formik.values.ImageType == "Upload_Image" ? (
           <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
             {uploading ? (
               <div className="text-blue-500 font-medium">
@@ -1694,8 +1654,72 @@ const UpdateItemForm = ({
           </div>
         ) : (
           ""
+        )} */}
+        {formik.values.ImageType === "Upload_Image" && (
+  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
+    <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
+      {/* Upload Button */}
+      <label className="cursor-pointer text-center sm:w-48 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
+        <div className="text-4xl mb-2">📷</div>
+        <span className="block text-sm font-medium">
+          Click to Upload item image
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleUpdateFileChange}
+          className="hidden"
+        />
+      </label>
+
+      {/* Preview */}
+      <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
+        <img
+          src={
+            formik.values?.image?.url ||
+            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+          }
+          alt="item preview"
+          className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
+            uploading ? "filter blur-sm brightness-90" : ""
+          }`}
+        />
+
+        {/* Overlay with spinner */}
+        {uploading && (
+          <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+            <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+          </div>
         )}
-        {/* //ImageAddress Upload */}
+
+        <p className="text-xs text-gray-500 text-center">
+          <sup className="text-red-500">*</sup>Only files up to{" "}
+          <strong>2MB</strong> are allowed.
+        </p>
+
+        {/* Validation error */}
+        {formik.touched.image?.url && formik.errors.image?.url && (
+          <div className="error text-red-500 text-sm mt-1 text-center">
+            {formik.errors.image?.url}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* Upload Progress */}
+    {uploading && (
+      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
+        <div
+          className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
+          style={{ width: `${uploadProgress}%` }}
+        >
+          {uploadProgress}%
+        </div>
+      </div>
+    )}
+  </div>
+)}
+   
 
         {/* //ImageAddress Upload */}
         {formik.values.ImageType == "Paste_Image_Address" ? (
@@ -1883,6 +1907,159 @@ const UpdateItemForm = ({
         ) : (
           ""
         )}
+
+        {/* ===== Product Codes & SEO / Meta Fields ===== */}
+        <div className="space-y-4">
+          {/* ===== Product Codes Row ===== */}
+          <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+            {/* SKU */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                SKU{" "}
+                <small className="text-gray-500 text-sm">
+                  (Leave blank for auto)
+                </small>
+              </label>
+              <input
+                type="text"
+                name="sku"
+                className="w-full border p-2"
+                placeholder="Auto-generated if left blank"
+                {...formik.getFieldProps("sku")}
+              />
+              {formik.touched.sku && formik.errors.sku && (
+                <div className="text-red-500 text-sm error">
+                  {formik.errors.sku}
+                </div>
+              )}
+            </div>
+
+            {/* Barcode */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                Barcode
+              </label>
+              <input
+                type="text"
+                name="barcode"
+                className="w-full border p-2"
+                {...formik.getFieldProps("barcode")}
+              />
+              {formik.touched.barcode && formik.errors.barcode && (
+                <div className="text-red-500 text-sm error">
+                  {formik.errors.barcode}
+                </div>
+              )}
+            </div>
+
+            {/* HSN Code */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                HSN Code
+              </label>
+              <input
+                type="text"
+                name="hsnCode"
+                className="w-full border p-2"
+                {...formik.getFieldProps("hsnCode")}
+              />
+              {formik.touched.hsnCode && formik.errors.hsnCode && (
+                <div className="text-red-500 text-sm error">
+                  {formik.errors.hsnCode}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ===== Meta Title & Keywords Row ===== */}
+          <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+            {/* Meta Title */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                Meta Title
+              </label>
+              <input
+                type="text"
+                name="metaTitle"
+                className="w-full border p-2"
+                placeholder="Auto-generated from Item Name & Category"
+                {...formik.getFieldProps("metaTitle")}
+              />
+              {formik.touched.metaTitle && formik.errors.metaTitle && (
+                <div className="text-red-500 text-sm error">
+                  {formik.errors.metaTitle}
+                </div>
+              )}
+            </div>
+
+            {/* Meta Keywords */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                Meta Keywords{" "}
+                <small className="text-gray-500 text-sm">
+                  (comma separated)
+                </small>
+              </label>
+              <input
+                type="text"
+                name="metaKeywords"
+                className="w-full border p-2"
+                placeholder="Auto-generated from Item Name & Category"
+                {...formik.getFieldProps("metaKeywords")}
+              />
+              {formik.touched.metaKeywords && formik.errors.metaKeywords && (
+                <div className="text-red-500 text-sm error">
+                  {formik.errors.metaKeywords}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ===== Meta Description & Tags Row ===== */}
+          <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
+            {/* Meta Description */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                Meta Description
+              </label>
+              <textarea
+                name="metaDescription"
+                rows={3}
+                className="w-full border p-2"
+                placeholder="Auto-generated from Item Name & Category"
+                {...formik.getFieldProps("metaDescription")}
+              ></textarea>
+              {formik.touched.metaDescription &&
+                formik.errors.metaDescription && (
+                  <div className="text-red-500 text-sm error">
+                    {formik.errors.metaDescription}
+                  </div>
+                )}
+            </div>
+
+            {/* Tags */}
+            <div className="flex-1 form_group relative">
+              <label className="text-gray-500 text-1xl font-medium">
+                Tags{" "}
+                <small className="text-gray-500 text-sm">
+                  (comma separated)
+                </small>
+              </label>
+              <input
+                type="text"
+                name="tags"
+                className="w-full border p-2"
+                placeholder="Auto-generated from Item Name & Category"
+                {...formik.getFieldProps("tags")}
+              />
+              {formik.touched.tags && formik.errors.tags && (
+                <div className="text-red-500 text-sm error">
+                  {formik.errors.tags}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
 
         <div className="flex justify-between w-full">
           <div className="form_group ">

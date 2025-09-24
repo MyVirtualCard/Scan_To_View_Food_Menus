@@ -59,7 +59,18 @@ const ItemBaseSchema = new mongoose.Schema(
       average: { type: Number, default: 0 },
       count: { type: Number, default: 0 },
     },
+    // 🔹 Product Codes
+    sku: { type: String, unique: true },   // Stock Keeping Unit
+    barcode: { type: String },             // EAN/UPC/QR if needed
+    hsnCode: { type: String },             // (Optional, for GST compliance in India)
+
+    // 🔹 SEO & Meta Tags
+    metaTitle: { type: String },
+    metaDescription: { type: String },
+    metaKeywords: [{ type: String }], // list of keywords
+    tags: [{ type: String }],         // user-defined tags for search/filter
   },
+  
   { timestamps: true, discriminatorKey: "productType" }
 );
 
@@ -75,6 +86,43 @@ ItemBaseSchema.pre("save", function (next) {
   if (!this.slug) {
     this.slug = slugify(this.itemName, { lower: true, strict: true });
   }
+  next();
+});
+// ================= Slug + SKU Auto-generate =================
+ItemBaseSchema.pre("save", async function (next) {
+  // 🔹 Generate slug if missing
+  if (!this.slug && this.itemName) {
+    this.slug = slugify(this.itemName, { lower: true, strict: true });
+  }
+
+  // 🔹 Generate SKU if missing
+  if (!this.sku) {
+    let unique = false;
+    let newSku;
+
+    while (!unique) {
+      const shortId = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      // prefix → last 4 of shopId, else first 4 of itemName, else "ITEM"
+      let prefix = "ITEM";
+      if (this.shopId) {
+        prefix = this.shopId.toString().slice(-4);
+      } else if (this.itemName) {
+        prefix = this.itemName.substring(0, 4).toUpperCase();
+      }
+
+      newSku = `${prefix}-${shortId}`;
+
+      // check if SKU already exists
+      const existing = await mongoose.models.Item.findOne({ sku: newSku });
+      if (!existing) {
+        unique = true;
+      }
+    }
+
+    this.sku = newSku;
+  }
+
   next();
 });
 
