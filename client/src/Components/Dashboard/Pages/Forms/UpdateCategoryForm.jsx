@@ -324,7 +324,7 @@ const handleUpdateFileChange = async (e) => {
 
     onSubmit: async (values, { resetForm, setErrors, setSubmitting }) => {
       setSubmitting(true);
-      const toastId = toast.loading("Creating...");
+      const toastId = toast.loading("Updating...");
 
       try {
         // Final slug fallback:

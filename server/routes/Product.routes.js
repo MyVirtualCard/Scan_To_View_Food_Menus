@@ -13,8 +13,6 @@ import {
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
 let router = express.Router();
-// Multer setup for file uploads
-const upload = multer({ dest: "uploads/" });
 router.post("/", ValidateToken, CreateItem);
 router.get("/specificItem/:categoryName",ValidateToken, GetItemByCategoryName);
 router.get("/singleItem/:categoryName/:id",ValidateToken, GetSpecificItemById);

@@ -55,17 +55,6 @@ router.get("/type/:type", getItemsByProductType);
 // ❌ Delete single item
 router.delete("/delete/:id", ValidateToken, DeleteItemById);
 
-// // 📂 Get items by category (inside shop)
-// router.get("/category/:categoryName", ValidateToken, GetItemByCategoryName);
-
-// // 📦 Get single product by ID (global, no login required)
-// // router.get("/product/:id", GetSpecificProductById);
-
-// // 🔗 Get recommended products in same category
-// router.get("/product/:id/recommended", GetSpecificCategoryProducts);
-
-// // ✏️ Update single item
-// router.put("/item/:id", ValidateToken, UpdateSpecificItemById);
 
 
 

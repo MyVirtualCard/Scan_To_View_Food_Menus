@@ -7,140 +7,6 @@ import { PLAN_CATEGORY_LIMITS } from "../config/planLimits.js";
 import mongoose from "mongoose";
 import slugify from "slugify";
 //Create Category
-
-
-
-// export const CreateCategory = async (req, res) => {
-//   try {
-//     const {
-//       categoryName,
-//       availableDays,
-//       categoryImageName,
-//       startTime,
-//       endTime,
-//       showCategory,
-//       shopUsername,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       banner,
-//       BannerImageType,
-//       BannerImageAddress,
-//       description,
-//       IconLink,
-//     } = req.body || {};
-
-//     const userId = req.user.id;
-
-  
-
-//     // ✅ Validation
-//     if (!categoryName || !shopUsername) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "All fields including shopUsername are mandatory!",
-//       });
-//     }
-
-//     // ✅ Check if shop exists
-//     const shop = await ShopModel.findOne({ userId, shopUsername });
-//     if (!shop) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Shop not found!",
-//       });
-//     }
-
-//     // ✅ Get active subscription (Free Plan shouldn't require endDate check)
-//     let activeSub = await SubscriptionModel.findOne({
-//       userId,
-//       status: "active",
-//     });
-
-//     if (!activeSub) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Plan not purchased yet. Please subscribe to create categories!",
-//       });
-//     }
-
-//     // ✅ If not Free Plan → ensure still valid (endDate check)
-//     if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Your subscription has expired. Please renew to create categories!",
-//       });
-//     }
-
-//     const planName = activeSub.planName;
-//     const maxCategories = PLAN_CATEGORY_LIMITS[planName];
-
-//     if (!maxCategories) {
-//       return res.status(403).json({
-//         success: false,
-//         message: `Your current plan (${planName}) does not support category creation.`,
-//       });
-//     }
-
-//     // ✅ Count existing categories for this shop
-//     const currentCategoryCount = await CategoryModel.countDocuments({
-//       shopId: shop._id,
-//     });
-
-//     if (currentCategoryCount >= maxCategories) {
-//       return res.status(403).json({
-//         success: false,
-//         message: `Your ${planName} allows only ${maxCategories} categories. Upgrade your plan to add more.`,
-//       });
-//     }
-
-//     // ✅ Prevent duplicate category names
-//     const duplicateCategory = await CategoryModel.findOne({
-//       shopId: shop._id,
-//       categoryName,
-//     });
-
-//     if (duplicateCategory) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Category name already exists!",
-//       });
-//     }
-
-//     // ✅ Create category
-//     const category = await CategoryModel.create({
-//       userId,
-//       shopId: shop._id,
-//       shopUsername: shop.shopUsername,
-//       categoryName,
-//       availableDays,
-//       startTime,
-//       endTime,
-//       showCategory,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       banner,
-//       BannerImageType,
-//       BannerImageAddress,
-//       description,
-//       categoryImageName,
-//     });
-
-//     res.status(201).json({
-//       success: true,
-//       message: "Category created successfully",
-//       category,
-//     });
-//   } catch (err) {
-//     console.error("CreateCategory Error:", err.message);
-//     res.status(500).json({
-//       success: false,
-//       message: "Server Error while creating category",
-//     });
-//   }
-// };
 export const CreateCategory = async (req, res) => {
   try {
     const {
@@ -288,50 +154,6 @@ export const CreateCategory = async (req, res) => {
     res.status(500).json({ success: false, message: "Server Error while creating category" });
   }
 };
-
-// export const GetCategoryNamesByShop = async (req, res) => {
-//   try {
-//     const { shopUsername } = req.params; // or req.query
-//     const userId = req.user?.id; // ✅ safe access
-//     if (!shopUsername) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "shopUsername is required!",
-//       });
-//     }
-
-//     // Find the shop first
-//     const shop = await ShopModel.findOne({ shopUsername,userId });
-//     if (!shop) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Shop not found!",
-//       });
-//     }
-
-//     // Fetch all category names for this shop
-//     const categories = await CategoryModel.find(
-//       { shopId: shop._id },
-//       { categoryName: 1, _id: 0 } // only return categoryName
-//     ).sort({ categoryName: 1 }); // optional: sort alphabetically
-
-//     // Map to array of names
-//     const categoryNames = categories.map(cat => cat.categoryName);
-
-//     res.status(200).json({
-//       success: true,
-//       categoryNames,
-//     });
-//   } catch (err) {
-//     console.error("GetCategoryNamesByShop Error:", err);
-//     res.status(500).json({
-//       success: false,
-//       message: "Server error fetching categories",
-//     });
-//   }
-// };
-
-
 // controllers/Category.controller.js
 export const GetCategoryNamesByShop = async (req, res) => {
   try {
@@ -391,9 +213,6 @@ export const GetCategoryNamesByShop = async (req, res) => {
     });
   }
 };
-
-
-
 export const GetCategoriesByShop = async (req, res) => {
   try {
     const { shopUsername } = req.params;
@@ -531,143 +350,6 @@ export const GetAllTypeCategories= async (req, res) => {
     });
   }
 };
-
-
-
-
-// export const GetSpecificCategoryById = async (req, res) => {
-//   const { shopUsername, id } = req.params;
-
-//   try {
-//     const Category = await ShopModel.findOne({
-//       shopUsername: shopUsername,
-//     });
-//     if (!Category) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category not found!" });
-//     }
-
-//     const category = await CategoryModel.find({ _id: id });
-
-//      // 3️⃣ If it has a parentCategory ID, fetch its name
-//     if (category.parentCategory) {
-//       const parent = await CategoryModel.findById(category.parentCategory).select("categoryName");
-//       category.parentCategoryName = parent ? parent.categoryName : null;
-//     } else {
-//       category.parentCategoryName = null;
-//     }
-
-
-//     res.status(200).json({ success: true, data: category });
-//   } catch (err) {
-//     console.error("Get Items ByCategory Error:", err.message);
-//     res.status(500).json({ success: false, message: "Internal Server Error" });
-//   }
-// };
-
-// export const UpdateSpecificCategoryById = async (req, res) => {
-//   const { id } = req.params;
-//   const {
-//     availableDays,
-//     startTime,
-//     endTime,
-//     showCategory,
-//     image,
-//     ImageType,
-//     ImageAddress,
-//     IconLink,
-//     banner,
-//     BannerImageType,
-//     BannerImageAddress,
-//     description,
-//     categoryName, // ✅ allow categoryName update
-//     categoryImageName
-//   } = req.body;
-
-//   try {
-//     const selectedItem = await CategoryModel.findById(id);
-//     if (!selectedItem) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category not found!" });
-//     }
-
-//     // ✅ Remove old images if updated
-//     if (selectedItem.ImageType === "Upload_Image") {
-//       if (
-//         image?.public_id &&
-//         selectedItem?.image?.public_id &&
-//         image.public_id !== selectedItem.image.public_id
-//       ) {
-//         await cloudinary.uploader.destroy(selectedItem.image.public_id);
-//       }
-//     }
-
-//     if (selectedItem.BannerImageType === "Upload_Image") {
-//       if (
-//         banner?.public_id &&
-//         selectedItem?.banner?.public_id &&
-//         banner.public_id !== selectedItem.banner.public_id
-//       ) {
-//         await cloudinary.uploader.destroy(selectedItem.banner.public_id);
-//       }
-//     }
-
-//     const FinalshowCategory = showCategory === "on" || showCategory === true;
-
-//     // ✅ Update Category
-//     const updatedItem = await CategoryModel.findByIdAndUpdate(
-//       id,
-//       {
-//         availableDays,
-//         startTime,
-//         endTime,
-//         showCategory: FinalshowCategory,
-//         image,
-//         ImageType,
-//         ImageAddress,
-//         IconLink,
-//         banner,
-//         BannerImageType,
-//         BannerImageAddress,
-//         description,
-//         categoryName, // ✅ update new name
-//         categoryImageName
-//       },
-//       { new: true }
-//     );
-
-//     if (!updatedItem) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category Updation Failed!" });
-//     }
-
-//     // ✅ Update all items belonging to this category (by shopId + old categoryName)
-//     if (categoryName && categoryName !== selectedItem.categoryName) {
-//       await ItemModel.updateMany(
-//         { shopId: selectedItem.shopId, categoryName: selectedItem.categoryName },
-//         { $set: { categoryName: categoryName } }
-//       );
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       data: updatedItem,
-//       message: "Category & related items updated!",
-//     });
-//   } catch (err) {
-//     console.error("Update Category Error:", err);
-
-//     res.status(500).json({
-//       success: false,
-//       message: err?.message || "Internal Server Error",
-//       error: err,
-//     });
-//   }
-// };
-
 export const GetSpecificCategoryById = async (req, res) => {
   const { shopUsername, id } = req.params;
 
@@ -697,7 +379,6 @@ export const GetSpecificCategoryById = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
-
 // Utility function to recursively update child slugs
 const updateChildSlugs = async (parentId, parentSlug) => {
   const children = await CategoryModel.find({ parentCategory: parentId });
@@ -716,134 +397,9 @@ const updateChildSlugs = async (parentId, parentSlug) => {
   }
 };
 
-
-// export const UpdateSpecificCategoryById = async (req, res) => {
-//   const { id } = req.params;
-//   const {
-//     availableDays,
-//     startTime,
-//     endTime,
-//     showCategory,
-//     image,
-//     ImageType,
-//     ImageAddress,
-//     IconLink,
-//     banner,
-//     BannerImageType,
-//     BannerImageAddress,
-//     description,
-//     categoryName, // may change
-//     categoryImageName,
-//     parentCategory, // new field
-//     slug, // optional
-//     sortOrder,
-//     status,
-//     metaTitle,
-//     metaDescription,
-//     metaKeywords,
-//   } = req.body;
-
-//   try {
-//     // ✅ Fetch current category
-//     const selectedItem = await CategoryModel.findById(id);
-//     if (!selectedItem) {
-//       return res.status(404).json({ success: false, message: "Category not found!" });
-//     }
-
-//     // ✅ Remove old images if replaced
-//     if (selectedItem.ImageType === "Upload_Image" && image?.public_id && selectedItem.image?.public_id && image.public_id !== selectedItem.image.public_id) {
-//       await cloudinary.uploader.destroy(selectedItem.image.public_id);
-//     }
-
-//     if (selectedItem.BannerImageType === "Upload_Image" && banner?.public_id && selectedItem.banner?.public_id && banner.public_id !== selectedItem.banner.public_id) {
-//       await cloudinary.uploader.destroy(selectedItem.banner.public_id);
-//     }
-
-//     const finalShowCategory = showCategory === "on" || showCategory === true;
-
-//     // ✅ Handle parentCategory
-//     let parentCategoryId = null;
-//     let parentSlug = "";
-//     if (parentCategory) {
-//       if (mongoose.Types.ObjectId.isValid(parentCategory)) {
-//         const parent = await CategoryModel.findById(parentCategory);
-//         if (!parent) return res.status(400).json({ success: false, message: "Invalid parent category ID" });
-//         parentCategoryId = parent._id;
-//         parentSlug = parent.slug;
-//       } else {
-//         const parent = await CategoryModel.findOne({ categoryName: parentCategory, shopId: selectedItem.shopId });
-//         if (!parent) return res.status(400).json({ success: false, message: "Invalid parent category name" });
-//         parentCategoryId = parent._id;
-//         parentSlug = parent.slug;
-//       }
-//     }
-
-//     // ✅ Build final slug
-//     let finalSlug = slug?.trim() || categoryName?.trim() || selectedItem.categoryName;
-//     finalSlug = slugify(finalSlug, { lower: true, strict: true });
-//     if (parentSlug) finalSlug = `${parentSlug}/${finalSlug}`;
-
-//     // ✅ Check duplicate slug
-//     const slugExists = await CategoryModel.findOne({ shopId: selectedItem.shopId, slug: finalSlug, _id: { $ne: id } });
-//     if (slugExists) return res.status(400).json({ success: false, message: "Slug already exists for this shop." });
-
-//     // ✅ Check duplicate categoryName
-//     if (categoryName && categoryName !== selectedItem.categoryName) {
-//       const nameExists = await CategoryModel.findOne({ shopId: selectedItem.shopId, categoryName, _id: { $ne: id } });
-//       if (nameExists) return res.status(400).json({ success: false, message: "Category name already exists for this shop." });
-//     }
-
-//     // ✅ Update category
-//     const updatedItem = await CategoryModel.findByIdAndUpdate(
-//       id,
-//       {
-//         availableDays,
-//         startTime,
-//         endTime,
-//         showCategory: finalShowCategory,
-//         image,
-//         ImageType,
-//         ImageAddress,
-//         IconLink,
-//         banner,
-//         BannerImageType,
-//         BannerImageAddress,
-//         description,
-//         categoryName,
-//         categoryImageName,
-//         parentCategory: parentCategoryId,
-//         slug: finalSlug,
-//         sortOrder: sortOrder || selectedItem.sortOrder,
-//         status: status || selectedItem.status,
-//         metaTitle,
-//         metaDescription,
-//         metaKeywords,
-//       },
-//       { new: true }
-//     );
-
-//     // ✅ Update all related items if categoryName changed
-//     if (categoryName && categoryName !== selectedItem.categoryName) {
-//       await ItemModel.updateMany(
-//         { shopId: selectedItem.shopId, categoryName: selectedItem.categoryName },
-//         { $set: { categoryName } }
-//       );
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       data: updatedItem,
-//       message: ` ${selectedItem.categoryName} updated successfully!`,
-//     });
-//   } catch (err) {
-//     console.error("Update Category Error:", err);
-//     res.status(500).json({ success: false, message: "Server Error while updating category", error: err });
-//   }
-// };
 export const UpdateSpecificCategoryById = async (req, res) => {
   const { id } = req.params;
   const {
-   
     showCategory,
     image,
     ImageType,
@@ -867,7 +423,9 @@ export const UpdateSpecificCategoryById = async (req, res) => {
   try {
     const selectedItem = await CategoryModel.findById(id);
     if (!selectedItem) {
-      return res.status(404).json({ success: false, message: "Category not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Category not found!" });
     }
 
     // ✅ Handle parentCategory lookup
@@ -876,37 +434,81 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     if (parentCategory) {
       if (mongoose.Types.ObjectId.isValid(parentCategory)) {
         const parent = await CategoryModel.findById(parentCategory);
-        if (!parent) return res.status(400).json({ success: false, message: "Invalid parent category ID" });
+        if (!parent)
+          return res
+            .status(400)
+            .json({ success: false, message: "Invalid parent category ID" });
         parentCategoryId = parent._id;
         parentSlug = parent.slug;
       } else {
-        const parent = await CategoryModel.findOne({ categoryName: parentCategory, shopId: selectedItem.shopId });
-        if (!parent) return res.status(400).json({ success: false, message: "Invalid parent category name" });
+        const parent = await CategoryModel.findOne({
+          categoryName: parentCategory,
+          shopId: selectedItem.shopId,
+        });
+        if (!parent)
+          return res
+            .status(400)
+            .json({ success: false, message: "Invalid parent category name" });
         parentCategoryId = parent._id;
         parentSlug = parent.slug;
       }
     }
 
     // ✅ Build new slug
-    let finalSlug = slug?.trim() || categoryName?.trim() || selectedItem.categoryName;
+    let finalSlug =
+      slug?.trim() || categoryName?.trim() || selectedItem.categoryName;
     finalSlug = slugify(finalSlug, { lower: true, strict: true });
     if (parentSlug) finalSlug = `${finalSlug}`;
 
     // ✅ Check duplicate slug
-    const slugExists = await CategoryModel.findOne({ shopId: selectedItem.shopId, slug: finalSlug, _id: { $ne: id } });
-    if (slugExists) return res.status(400).json({ success: false, message: "Slug already exists for this shop." });
+    const slugExists = await CategoryModel.findOne({
+      shopId: selectedItem.shopId,
+      slug: finalSlug,
+      _id: { $ne: id },
+    });
+    if (slugExists)
+      return res.status(400).json({
+        success: false,
+        message: "Slug already exists for this shop.",
+      });
+
+    // ✅ Handle Cloudinary Image Update
+    let updatedImage = selectedItem.image;
+    if (image && image.public_id && image.url) {
+      // If new image public_id !== old one → delete old
+      if (
+        selectedItem.image?.public_id &&
+        selectedItem.image.public_id !== image.public_id
+      ) {
+        await cloudinary.uploader.destroy(selectedItem.image.public_id);
+      }
+      updatedImage = image;
+    }
+
+    // ✅ Handle Cloudinary Banner Update
+    let updatedBanner = selectedItem.banner;
+    if (banner && banner.public_id && banner.url) {
+      if (
+        selectedItem.banner?.public_id &&
+        selectedItem.banner.public_id !== banner.public_id
+      ) {
+
+        await cloudinary.uploader.destroy(selectedItem.banner.public_id);
+      }
+      
+      updatedBanner = banner;
+    }
 
     // ✅ Update category
     const updatedItem = await CategoryModel.findByIdAndUpdate(
       id,
       {
-       
         showCategory: showCategory === "on" || showCategory === true,
-        image,
+        image: updatedImage,
         ImageType,
         ImageAddress,
         IconLink,
-        banner,
+        banner: updatedBanner,
         BannerImageType,
         BannerImageAddress,
         description,
@@ -943,70 +545,18 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     });
   } catch (err) {
     console.error("Update Category Error:", err);
-    res.status(500).json({ success: false, message: "Server Error while updating category", error: err });
+    res.status(500).json({
+      success: false,
+      message: "Server Error while updating category",
+      error: err,
+    });
   }
 };
 
-// export const deleteSpecificCategoryData = async (req, res) => {
-//   try {
-//     const { categoryName, id } = req.params; // ✅ FIXED
-
-//     // Check if items exist in the category
-//     const ExistCategory = await ItemModel.findOne({ categoryName });
-//     if (ExistCategory) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Please delete all Items before deleting this Category!",
-//       });
-//     }
-
-//     // Delete the category
-//     const Category = await CategoryModel.findById(id); // ✅ FIXED
-
-//     if(Category){
-//         if (Category.ImageType == "Upload_Image") {
-//       if (
-    
-//         Category?.image?.public_id
- 
-//       ) {
-//         await cloudinary.uploader.destroy(Category.image.public_id);
-//       }
-//     }
-
-//     if (Category.BannerImageType == "Upload_Image") {
-//       if (
- 
-//         Category?.banner?.public_id 
-     
-//       ) {
-//         await cloudinary.uploader.destroy(Category.banner.public_id);
-//       }
-//     };
-//  await CategoryModel.findByIdAndDelete(id); // ✅ FIXED
-//     }else{
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Category not yet created!" });
-//     }
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Category Removed Successfully!",
-//     });
-//   } catch (error) {
-//     console.error("Error fetching Category:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Failed to fetch Category.",
-//     });
-//   }
-// };
 export const deleteSpecificCategoryData = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // ✅ Find the category
     const Category = await CategoryModel.findById(id);
     if (!Category) {
       return res
@@ -1014,11 +564,10 @@ export const deleteSpecificCategoryData = async (req, res) => {
         .json({ success: false, message: "Category not found!" });
     }
 
-    // ✅ Check if products exist under this category
+    // Check for items under this category or subcategories
     const ExistItems = await ItemModel.findOne({
       $or: [{ parentCategory: id }, { subCategory: id }],
     });
-
     if (ExistItems) {
       return res.status(400).json({
         success: false,
@@ -1027,15 +576,13 @@ export const deleteSpecificCategoryData = async (req, res) => {
       });
     }
 
-    // ✅ Optionally: check if this is a parent with subcategories
+    // Delete subcategories and check items under them
     const SubCategories = await CategoryModel.find({ parentCategory: id });
     if (SubCategories.length > 0) {
       const subCategoryIds = SubCategories.map((s) => s._id);
-
       const ExistSubItems = await ItemModel.findOne({
         subCategory: { $in: subCategoryIds },
       });
-
       if (ExistSubItems) {
         return res.status(400).json({
           success: false,
@@ -1043,24 +590,32 @@ export const deleteSpecificCategoryData = async (req, res) => {
             "Please delete all products under Subcategories before deleting this Category!",
         });
       }
-
-      // Optionally auto-delete subcategories too
       await CategoryModel.deleteMany({ parentCategory: id });
     }
 
-    // ✅ Delete Category Images if uploaded
-    if (Category.ImageType === "Upload_Image" && Category?.image?.public_id) {
-      await cloudinary.uploader.destroy(Category.image.public_id);
+    // Delete main image if uploaded
+    if (Category.ImageType === "Upload_Image") {
+      if (Array.isArray(Category.image)) {
+        for (const img of Category.image) {
+          if (img.public_id) await cloudinary.uploader.destroy(img.public_id);
+        }
+      } else if (Category.image?.public_id) {
+        await cloudinary.uploader.destroy(Category.image.public_id);
+      }
     }
 
-    if (
-      Category.BannerImageType === "Upload_Image" &&
-      Category?.banner?.public_id
-    ) {
-      await cloudinary.uploader.destroy(Category.banner.public_id);
+    // Delete banner(s) if uploaded
+    if (Category.BannerImageType === "Upload_Image") {
+      if (Array.isArray(Category.banner)) {
+        for (const b of Category.banner) {
+          if (b.public_id) await cloudinary.uploader.destroy(b.public_id);
+        }
+      } else if (Category.banner?.public_id) {
+        await cloudinary.uploader.destroy(Category.banner.public_id);
+      }
     }
 
-    // ✅ Finally delete category
+    // Finally delete the category
     await CategoryModel.findByIdAndDelete(id);
 
     return res.status(200).json({
@@ -1075,3 +630,4 @@ export const deleteSpecificCategoryData = async (req, res) => {
     });
   }
 };
+

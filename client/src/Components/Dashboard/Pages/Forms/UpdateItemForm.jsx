@@ -1614,47 +1614,7 @@ const handleUpdateFileChange = async (e) => {
           </div>
         </div>
 
-        {/* {formik.values.ImageType == "Upload_Image" ? (
-          <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-            {uploading ? (
-              <div className="text-blue-500 font-medium">
-                Uploading Image...
-              </div>
-            ) : (
-              <div className="flex w-full items-center justify-between">
-                <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-                  <div className="text-4xl mb-2">📷</div>
-                  <span className="block text-sm font-medium">
-                    Click to Upload item image
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleUpdateFileChange}
-                    className="hidden"
-                  />
-                </label>
-
-                <div className="flex flex-col justify-center items-center gap-1">
-                  <img
-                    src={
-                      formik.values?.image?.url ||
-                      "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                    }
-                    alt="image"
-                    className="w-auto h-25 object-cover rounded shadow"
-                  />
-                  <p className="text-xs text-gray-500">
-                    <sup className="text-red-500">*</sup>Only files up to{" "}
-                    <strong>2MB</strong> are allowed.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          ""
-        )} */}
+       
         {formik.values.ImageType === "Upload_Image" && (
   <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
     <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
@@ -1662,7 +1622,7 @@ const handleUpdateFileChange = async (e) => {
       <label className="cursor-pointer text-center sm:w-48 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
         <div className="text-4xl mb-2">📷</div>
         <span className="block text-sm font-medium">
-          Click to Upload item image
+          Click to Update Product image
         </span>
         <input
           type="file"
