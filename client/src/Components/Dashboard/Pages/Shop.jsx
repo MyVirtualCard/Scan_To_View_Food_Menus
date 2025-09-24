@@ -158,8 +158,6 @@ const Shop_Content = () => {
       </div>
     );
   }
-
-  console.log(shop);
   return (
     <>
       <AnimatePresence mode="wait">

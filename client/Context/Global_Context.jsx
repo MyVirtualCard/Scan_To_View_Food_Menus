@@ -449,10 +449,11 @@ export const AppContextProvider = ({ children }) => {
               withCredentials: true,
               signal: controller.signal,
             }),
-            axios.get(
-              `${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`,
-              { withCredentials: true, signal: controller.signal }
-            ),
+
+            axios.get(`${backendUrl}/api/orders/${shopData._id}`, {
+              withCredentials: true,
+              signal: controller.signal,
+            }),
             axios.get(
               `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
               { withCredentials: true, signal: controller.signal }
@@ -466,7 +467,7 @@ export const AppContextProvider = ({ children }) => {
         if (isMounted) {
           setCategory(categoryRes.data?.data || []);
           setItems(itemRes.data?.data || []);
-          setOrders(orderRes.data?.data || []);
+          setOrders(orderRes.data?.order || []);
           setEnquiries(enquiryRes.data?.data || []);
           setPlan(planRes.data || []);
         }
@@ -507,7 +508,6 @@ export const AppContextProvider = ({ children }) => {
       : true);
 
   const addToCart = (item, selectedSize = null) => {
-    console.log(selectedSize);
     setCart((prev) => {
       const existing = prev.find((i) => isSameItem(i, item._id, selectedSize));
 

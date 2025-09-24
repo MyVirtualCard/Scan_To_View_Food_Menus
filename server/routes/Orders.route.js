@@ -22,6 +22,7 @@ import {
   createRazorpayOrder,   // ✅ new
   verifyRazorpayPayment, // ✅ new
 } from "../controllers/Orders.controller.js";
+import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
 const router = express.Router();
 
@@ -36,7 +37,7 @@ router.post("/razorpay/verify", verifyRazorpayPayment); // ✅ verify Razorpay p
 router.get("/", getOrders);
 
 // 🔹 Get single order
-router.get("/:id", getOrderById);
+router.get("/:id",ValidateToken, getOrderById);
 
 // 🔹 Update order status
 router.put("/update-status/:id", updateOrderStatus);

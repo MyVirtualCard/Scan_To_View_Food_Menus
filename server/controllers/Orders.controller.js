@@ -814,7 +814,7 @@ export const getOrders = async (req, res) => {
 // 🔹 Get single order by ID
 export const getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate(
+    const order = await Order.findOne({shopId:req.params.id}).populate(
       "clientId shopId"
     );
     if (!order)

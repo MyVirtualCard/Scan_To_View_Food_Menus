@@ -67,7 +67,7 @@ const Dashboard = () => {
               signal: controller.signal,
             }),
             axios.get(
-              `${backendUrl}/api/orders/allOrderShop/${shopData.shopUsername}`,
+              `${backendUrl}/api/orders/${shopData._id}`,
               {
                 withCredentials: true,
                 signal: controller.signal,
@@ -89,7 +89,8 @@ const Dashboard = () => {
         if (isMounted) {
           setCategory(categoryRes.data?.data);
           setItems(itemRes.data?.data);
-          setOrders(orderRes.data?.data);
+        
+          setOrders(orderRes.data?.order);
           setEnquiries(enquiryRes.data?.data);
           setPlan(planRes.data);
         }
