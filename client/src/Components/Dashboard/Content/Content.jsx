@@ -139,8 +139,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                 <IoMdNotificationsOutline />
               </div>
 
-              {plan.subscription.planName === "Business Plan" ||
-                (plan.subscription.planName === "Premium Plan" && (
+              {plan?.subscription?.planName === "Business Plan" ||
+                (plan?.subscription?.planName === "Premium Plan" && (
                   <div className="setting" onClick={() => navigate("setting")}>
                     <LuSettings />
                   </div>

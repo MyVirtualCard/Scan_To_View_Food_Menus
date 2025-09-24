@@ -36,7 +36,7 @@ const SubscriptionCard = ({ subscription }) => {
   return (
     <div className="py-6 px-2 bg-white shadow-xl rounded-2xl border border-gray-200 w-full my-1">
       <h2 className="text-xl md:text-2xl font-bold text-indigo-600 flex items-center gap-2 flex-wrap">
-        <BadgeCheck className="w-6 h-6 text-green-500" /> {subscription.planName}
+        <BadgeCheck className="w-6 h-6 text-green-500" /> {subscription?.planName}
       </h2>
 
       {/* Progress bar */}
