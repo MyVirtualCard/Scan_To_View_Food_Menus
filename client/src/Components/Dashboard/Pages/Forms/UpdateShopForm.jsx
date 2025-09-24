@@ -314,151 +314,289 @@ const UpdateShopForm = ({
     }
   };
 
-  const formik = useFormik({
-    initialValues: {
-      userId: data?.userId || "",
-      // Step 1
-      shopName: data?.shopName || "",
-      type: data?.type || "",
-      description: data?.description || "",
-      currency: data?.currency || "INR (₹)",
-      gst: data?.gst || "",
-      upiId: data?.upiId || "",
+  // const formik = useFormik({
+  //   initialValues: {
+  //     userId: data?.userId || "",
+  //     // Step 1
+  //     shopName: data?.shopName || "",
+  //     type: data?.type || "",
+  //     description: data?.description || "",
+  //     currency: data?.currency || "INR (₹)",
+  //     gst: data?.gst || "",
+  //     upiId: data?.upiId || "",
 
-      // Step 2
-      addressLine1: data?.addressLine1 || "",
-      city: data?.city || "",
-      state: data?.state || "",
-      pincode: data?.pincode || "",
-      country: data?.country || "India",
-      phone: data?.phone || "",
-      locationUrl: data?.locationUrl || "",
+  //     // Step 2
+  //     addressLine1: data?.addressLine1 || "",
+  //     city: data?.city || "",
+  //     state: data?.state || "",
+  //     pincode: data?.pincode || "",
+  //     country: data?.country || "India",
+  //     phone: data?.phone || "",
+  //     locationUrl: data?.locationUrl || "",
 
-      // Step 3
-      instagram: data?.instagram || "",
-      facebook: data?.facebook || "",
-      linkedin: data?.linkedin || "",
-      youtube: data?.youtube || "",
-      zomato: data?.zomato || "",
-      swiggy: data?.swiggy || "",
+  //     // Step 3
+  //     instagram: data?.instagram || "",
+  //     facebook: data?.facebook || "",
+  //     linkedin: data?.linkedin || "",
+  //     youtube: data?.youtube || "",
+  //     zomato: data?.zomato || "",
+  //     swiggy: data?.swiggy || "",
 
-      // Step 4
-      shopUsername: data?.shopUsername || "",
-      acceptHomeDelivery: data?.acceptHomeDelivery || false,
-      acceptTakeaway: data?.acceptTakeaway || false,
-      // ✅ FIXED: only set real banners (empty array if none)
-      banner: data?.banner?.length ? data.banner : [],
+  //     // Step 4
+  //     shopUsername: data?.shopUsername || "",
+  //     acceptHomeDelivery: data?.acceptHomeDelivery || false,
+  //     acceptTakeaway: data?.acceptTakeaway || false,
+  //     // ✅ FIXED: only set real banners (empty array if none)
+  //     banner: data?.banner?.length ? data.banner : [],
 
-      logo: data?.logo || {
-        url: "",
-        public_id: "",
-      },
-      deliveryFee: data?.deliveryFee || "",
-      takeawayFee: data?.takeawayFee || "",
-    },
-    enableReinitialize: true, // 👈 ADD THIS LINE
-    validationSchema: Yup.object({
-      shopName: Yup.string().required("ShopName is required!"),
-      type: Yup.string().required("Category is required!"),
-      description: Yup.string().required("Description is required!"),
-      currency: Yup.string().required("Currency is required!"),
-      gst: Yup.number()
-        .min(0, "GST cannot be negative")
-        .max(100, "GST cannot exceed 100%")
-        .nullable(),
+  //     logo: data?.logo || {
+  //       url: "",
+  //       public_id: "",
+  //     },
+  //     deliveryFee: data?.deliveryFee || "",
+  //     takeawayFee: data?.takeawayFee || "",
+  //   },
+  //   enableReinitialize: true, // 👈 ADD THIS LINE
+  //   validationSchema: Yup.object({
+  //     shopName: Yup.string().required("ShopName is required!"),
+  //     type: Yup.string().required("Category is required!"),
+  //     description: Yup.string().required("Description is required!"),
+  //     currency: Yup.string().required("Currency is required!"),
+  //     gst: Yup.number()
+  //       .min(0, "GST cannot be negative")
+  //       .max(100, "GST cannot exceed 100%")
+  //       .nullable(),
 
-      addressLine1: Yup.string().required("Address1 is required!"),
-      city: Yup.string().required("City is required!"),
-      state: Yup.string().required("State is required!"),
-      pincode: Yup.string()
-        .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
-        .required("Pincode is required!"),
-      phone: Yup.string()
-        .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
-        .required("Mobile Number is required!"),
+  //     addressLine1: Yup.string().required("Address1 is required!"),
+  //     city: Yup.string().required("City is required!"),
+  //     state: Yup.string().required("State is required!"),
+  //     pincode: Yup.string()
+  //       .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
+  //       .required("Pincode is required!"),
+  //     phone: Yup.string()
+  //       .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
+  //       .required("Mobile Number is required!"),
 
-      shopUsername: Yup.string()
-        .matches(
-          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-          "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
-        )
-        .min(3, "Shop username must be at least 3 characters")
-        .max(30, "Shop username must be under 30 characters")
-        .required("Shop UserName is required!"),
+  //     shopUsername: Yup.string()
+  //       .matches(
+  //         /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  //         "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
+  //       )
+  //       .min(3, "Shop username must be at least 3 characters")
+  //       .max(30, "Shop username must be under 30 characters")
+  //       .required("Shop UserName is required!"),
 
-      upiId: Yup.string()
-        .matches(
-          /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
-          "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
-        )
-        .required("UPI ID is required!"),
+  //     upiId: Yup.string()
+  //       .matches(
+  //         /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
+  //         "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
+  //       )
+  //       .required("UPI ID is required!"),
 
-      deliveryFee: Yup.string().when("acceptHomeDelivery", {
-        is: true,
-        then: Yup.string().required("Delivery Fees required!"),
-      }),
-      takeawayFee: Yup.string().when("acceptTakeaway", {
-        is: true,
-        then: Yup.string().required("TakeAway Fees required!"),
-      }),
+  //     deliveryFee: Yup.string().when("acceptHomeDelivery", {
+  //       is: true,
+  //       then: Yup.string().required("Delivery Fees required!"),
+  //     }),
+  //     takeawayFee: Yup.string().when("acceptTakeaway", {
+  //       is: true,
+  //       then: Yup.string().required("TakeAway Fees required!"),
+  //     }),
 
-      // ✅ Conditional logo validation
-      logo: Yup.object().shape({
-        url: Yup.string().when([], {
-          is: () => !data?.logo?.url, // only validate if no existing logo
-          then: (schema) => schema.required("Logo is required!"),
-          otherwise: (schema) => schema.notRequired(),
-        }),
-        public_id: Yup.string().when([], {
-          is: () => !data?.logo?.public_id,
-          then: (schema) => schema.required("Logo public_id is required!"),
-          otherwise: (schema) => schema.notRequired(),
-        }),
-        size: Yup.number()
-          .max(2 * 1024 * 1024, "Logo must be less than 2MB..")
-          .notRequired(),
-      }),
+  //     // ✅ Conditional logo validation
+  //     logo: Yup.object().shape({
+  //       url: Yup.string().when([], {
+  //         is: () => !data?.logo?.url, // only validate if no existing logo
+  //         then: (schema) => schema.required("Logo is required!"),
+  //         otherwise: (schema) => schema.notRequired(),
+  //       }),
+  //       public_id: Yup.string().when([], {
+  //         is: () => !data?.logo?.public_id,
+  //         then: (schema) => schema.required("Logo public_id is required!"),
+  //         otherwise: (schema) => schema.notRequired(),
+  //       }),
+  //       size: Yup.number().notRequired(),
+  //     }),
 
-      // ✅ Banner validation
-      banner: Yup.array()
-        .of(
-          Yup.object().shape({
-            url: Yup.string().required("URL is required"),
-            public_id: Yup.string().required("Public ID is required"),
-            size: Yup.number().required("Size is required"),
-          })
-        )
-        .min(1, "At least 1 banner is required!")
-        .max(5, "You can upload up to 5 banners!"),
+  //     // ✅ Banner validation
+  //     banner: Yup.array()
+  //       .of(
+  //         Yup.object().shape({
+  //           url: Yup.string().required("URL is required"),
+  //           public_id: Yup.string().required("Public ID is required"),
+            
+  //           size: Yup.number().notRequired(),
+
+  //         })
+  //       )
+  //       .min(1, "At least 1 banner is required!")
+  //       .max(5, "You can upload up to 5 banners!"),
+  //   }),
+  //   onSubmit: async (values) => {
+  //     const toastId = toast.loading("Updating...");
+  //     values.banner = updatedBannerImages; // 🔄 inject updated banners
+  //     try {
+  //       const response = await axios.put(
+  //         `${backendUrl}/api/shop/update/${data._id}`,
+  //         values,
+  //         {
+  //           headers: {
+  //             Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //             "Content-Type": "application/json",
+  //           },
+  //           withCredentials: true,
+  //         } // Important if backend sets httpOnly cookie
+  //       );
+  //       toast.dismiss(toastId); // ✅ remove loading
+  //       toast.success(response.data.message);
+  //       setReload((prev) => !prev); // toggle to re-fetch
+  //       setTimeout(() => {
+  //         setOpenForm(false);
+  //         setShopEditFormToggle(false);
+  //       }, [1000]);
+  //     } catch (error) {
+  //       toast.dismiss(toastId); // ✅ remove loading
+  //       toast.error(error.response.data.message); // ✅ remove loading
+  //     }
+  //   },
+  // });
+const formik = useFormik({
+  initialValues: {
+    userId: data?.userId || "",
+    // Step 1
+    shopName: data?.shopName || "",
+    type: data?.type || "",
+    description: data?.description || "",
+    currency: data?.currency || "INR (₹)",
+    gst: data?.gst || "",
+    upiId: data?.upiId || "",
+
+    // Step 2
+    addressLine1: data?.addressLine1 || "",
+    city: data?.city || "",
+    state: data?.state || "",
+    pincode: data?.pincode || "",
+    country: data?.country || "India",
+    phone: data?.phone || "",
+    locationUrl: data?.locationUrl || "",
+
+    // Step 3
+    instagram: data?.instagram || "",
+    facebook: data?.facebook || "",
+    linkedin: data?.linkedin || "",
+    youtube: data?.youtube || "",
+    zomato: data?.zomato || "",
+    swiggy: data?.swiggy || "",
+
+    // Step 4
+    shopUsername: data?.shopUsername || "",
+    acceptHomeDelivery: data?.acceptHomeDelivery || false,
+    acceptTakeaway: data?.acceptTakeaway || false,
+    banner: data?.banner?.length ? data.banner : [], // ✅ DB banners load here
+    logo: data?.logo || { url: "", public_id: "" },
+    deliveryFee: data?.deliveryFee || "",
+    takeawayFee: data?.takeawayFee || "",
+  },
+  enableReinitialize: true,
+
+  validationSchema: Yup.object({
+    shopName: Yup.string().required("ShopName is required!"),
+    type: Yup.string().required("Category is required!"),
+    description: Yup.string().required("Description is required!"),
+    currency: Yup.string().required("Currency is required!"),
+    gst: Yup.number()
+      .min(0, "GST cannot be negative")
+      .max(100, "GST cannot exceed 100%")
+      .nullable(),
+
+    addressLine1: Yup.string().required("Address1 is required!"),
+    city: Yup.string().required("City is required!"),
+    state: Yup.string().required("State is required!"),
+    pincode: Yup.string()
+      .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
+      .required("Pincode is required!"),
+    phone: Yup.string()
+      .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
+      .required("Mobile Number is required!"),
+
+    shopUsername: Yup.string()
+      .matches(
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
+      )
+      .min(3, "Shop username must be at least 3 characters")
+      .max(30, "Shop username must be under 30 characters")
+      .required("Shop UserName is required!"),
+
+    upiId: Yup.string()
+  .nullable()
+  .notRequired()
+  .matches(
+    /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
+    "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
+  ),
+
+    deliveryFee: Yup.string().when("acceptHomeDelivery", {
+      is: true,
+      then: Yup.string().required("Delivery Fees required!"),
     }),
-    onSubmit: async (values) => {
-      const toastId = toast.loading("Updating...");
-      values.banner = updatedBannerImages; // 🔄 inject updated banners
-      try {
-        const response = await axios.put(
-          `${backendUrl}/api/shop/update/${data._id}`,
-          values,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-            withCredentials: true,
-          } // Important if backend sets httpOnly cookie
-        );
-        toast.dismiss(toastId); // ✅ remove loading
-        toast.success(response.data.message);
-        setReload((prev) => !prev); // toggle to re-fetch
-        setTimeout(() => {
-          setOpenForm(false);
-          setShopEditFormToggle(false);
-        }, [1000]);
-      } catch (error) {
-        toast.dismiss(toastId); // ✅ remove loading
-        toast.error(error.response.data.message); // ✅ remove loading
-      }
-    },
-  });
+    takeawayFee: Yup.string().when("acceptTakeaway", {
+      is: true,
+      then: Yup.string().required("TakeAway Fees required!"),
+    }),
+
+    logo: Yup.object().shape({
+      url: Yup.string().when([], {
+        is: () => !data?.logo?.url,
+        then: (schema) => schema.required("Logo is required!"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+      public_id: Yup.string().when([], {
+        is: () => !data?.logo?.public_id,
+        then: (schema) => schema.required("Logo public_id is required!"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+      size: Yup.number().max(2 * 1024 * 1024, "Logo must be less than 2MB.."),
+    }),
+
+    banner: Yup.array()
+      .of(
+        Yup.object().shape({
+          url: Yup.string().required("URL is required"),
+          public_id: Yup.string().required("Public ID is required"),
+          size: Yup.number().notRequired(), // ✅ make optional
+        })
+      )
+      .min(1, "At least 1 banner is required!")
+      .max(5, "You can upload up to 5 banners!"),
+  }),
+
+  onSubmit: async (values) => {
+    const toastId = toast.loading("Updating...");
+    try {
+      const response = await axios.put(
+        `${backendUrl}/api/shop/update/${data._id}`,
+        values, // ✅ now values.banner is already correct
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+          withCredentials: true,
+        }
+      );
+      toast.dismiss(toastId);
+      toast.success(response.data.message);
+      setReload((prev) => !prev);
+      setTimeout(() => {
+        setOpenForm(false);
+        setShopEditFormToggle(false);
+      }, 1000); // ✅ fixed delay
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error(error.response.data.message);
+    }
+  },
+});
 
   const socialInputs = [
     {
@@ -523,7 +661,6 @@ const UpdateShopForm = ({
 
   // debounce the API call (500ms delay after stop typing)
   const debouncedCheckUsername = debounce(checkUsername, 500);
-
   useEffect(() => {
     if (formik.values.shopUsername) {
       debouncedCheckUsername(formik.values.shopUsername.toLowerCase());
@@ -1273,7 +1410,7 @@ const UpdateShopForm = ({
                 ShopEditFormToggle={ShopEditFormToggle}
                 updatedBannerImages={updatedBannerImages}
                 setUpdatedBannerImages={setUpdatedBannerImages}
-                existingBanners={formik.values.banner || []} // from DB data
+                existingBanners={data?.banner?.length > 0 ? data?.banner : []} // from DB data
               />
 
               {/* Logo Upload */}
