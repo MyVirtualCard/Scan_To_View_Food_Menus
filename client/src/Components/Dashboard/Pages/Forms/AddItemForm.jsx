@@ -2327,7 +2327,7 @@ const AddItemForm = ({
               <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
                 {/* SKU */}
                 <div className="flex-1 form_group relative">
-                  <label className="text-gray-500 text-1xl font-medium">
+                  <label className="text-gray-500 text-sm font-medium">
                     SKU{" "}
                     <small className="text-gray-500 text-sm">
                       (Leave blank for auto)
@@ -2336,8 +2336,8 @@ const AddItemForm = ({
                   <input
                     type="text"
                     name="sku"
-                    className="w-full border p-2"
-                    placeholder="Auto-generated if left blank"
+                    className="w-full border border-gray-300 p-2"
+                    placeholder="Auto-generated  if left blank"
                     {...formik.getFieldProps("sku")}
                   />
                   {formik.touched.sku && formik.errors.sku && (
@@ -2349,13 +2349,16 @@ const AddItemForm = ({
 
                 {/* Barcode */}
                 <div className="flex-1 form_group relative">
-                  <label className="text-gray-500 text-1xl font-medium">
+                  <label className="text-gray-500 text-sm font-medium">
                     Barcode
+                       <small className="text-gray-500 text-sm">
+                      (optional)
+                    </small>
                   </label>
                   <input
                     type="text"
                     name="barcode"
-                    className="w-full border p-2"
+                    className="w-full border border-gray-300 p-2"
                     {...formik.getFieldProps("barcode")}
                   />
                   {formik.touched.barcode && formik.errors.barcode && (
@@ -2369,11 +2372,14 @@ const AddItemForm = ({
                 <div className="flex-1 form_group relative">
                   <label className="text-gray-500 text-1xl font-medium">
                     HSN Code
+                       <small className="text-gray-500 text-sm">
+                      (optional)
+                    </small>
                   </label>
                   <input
                     type="text"
                     name="hsnCode"
-                    className="w-full border p-2"
+                    className="w-full border border-gray-300 p-2"
                     {...formik.getFieldProps("hsnCode")}
                   />
                   {formik.touched.hsnCode && formik.errors.hsnCode && (
@@ -2388,13 +2394,13 @@ const AddItemForm = ({
               <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
                 {/* Meta Title */}
                 <div className="flex-1 form_group relative">
-                  <label className="text-gray-500 text-1xl font-medium">
+                  <label className="text-gray-500 text-sm font-medium">
                     Meta Title
                   </label>
                   <input
                     type="text"
                     name="metaTitle"
-                    className="w-full border p-2"
+                    className="w-full border border-gray-300 p-2"
                     placeholder="Auto-generated from Item Name & Category"
                     {...formik.getFieldProps("metaTitle")}
                   />
@@ -2407,7 +2413,7 @@ const AddItemForm = ({
 
                 {/* Meta Keywords */}
                 <div className="flex-1 form_group relative">
-                  <label className="text-gray-500 text-1xl font-medium">
+                  <label className="text-gray-500 text-sm font-medium">
                     Meta Keywords{" "}
                     <small className="text-gray-500 text-sm">
                       (comma separated)
@@ -2416,7 +2422,7 @@ const AddItemForm = ({
                   <input
                     type="text"
                     name="metaKeywords"
-                    className="w-full border p-2"
+                    className="w-full border border-gray-300 p-2"
                     placeholder="Auto-generated from Item Name & Category"
                     {...formik.getFieldProps("metaKeywords")}
                   />
@@ -2433,13 +2439,13 @@ const AddItemForm = ({
               <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
                 {/* Meta Description */}
                 <div className="flex-1 form_group relative">
-                  <label className="text-gray-500 text-1xl font-medium">
+                  <label className="text-gray-500 text-sm font-medium">
                     Meta Description
                   </label>
                   <textarea
                     name="metaDescription"
                     rows={3}
-                    className="w-full border p-2"
+                    className="w-full border border-gray-400 rounded-sm p-2"
                     placeholder="Auto-generated from Item Name & Category"
                     {...formik.getFieldProps("metaDescription")}
                   ></textarea>

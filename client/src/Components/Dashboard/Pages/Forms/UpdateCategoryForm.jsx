@@ -39,6 +39,7 @@ const UpdateCategoryForm = ({
   const [categories, setCategories] = useState([]);
   const [selectedParent, setSelectedParent] = useState(null);
   let [data, setData] = useState();
+      const [uploadProgress, setUploadProgress] = useState(0);
   // Fetch Specific Category data
   let HandleFetchCategory = async () => {
     const toastId = toast.loading("Fetching...");
@@ -102,43 +103,95 @@ const UpdateCategoryForm = ({
       .replace(/^-+|-+$/g, "");
 
   //Update Session
-  const handleUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  // const handleUpdateFileChange = async (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("folder", "items"); // Optional: upload to specific folder
+  //   const formData = new FormData();
+  //   formData.append("file", file);
+  //   formData.append("upload_preset", "zap_dine"); // Cloudinary preset
+  //   formData.append("folder", "items"); // Optional: upload to specific folder
 
-    try {
-      // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Image size should be under 2MB");
-        return;
+  //   try {
+  //     // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
+  //     const maxSize = 2 * 1024 * 1024;
+  //     if (file.size > maxSize) {
+  //       toast.error("Image size should be under 2MB");
+  //       return;
+  //     }
+
+  //     setUploading(true);
+  //     const response = await axios.post(
+  //       `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
+  //       formData
+  //     );
+
+  //     const uploadedImage = {
+  //       url: response.data.secure_url,
+  //       public_id: response.data.public_id,
+  //     };
+
+  //     setUploadedUrl(uploadedImage.url); // preview
+  //     Updateformik.setFieldValue("image", uploadedImage); // full object
+  //   } catch (err) {
+  //     console.error("Image upload failed", err);
+  //     toast.error("Image upload failed");
+  //   } finally {
+  //     setUploading(false);
+  //   }
+  // };
+  // Category Image Upload
+const handleUpdateFileChange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const maxSize = 2 * 1024 * 1024; // 2MB
+  if (file.size > maxSize) {
+    toast.error("Image size should be under 2MB");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine"); // Cloudinary preset
+  formData.append("folder", "categories"); // folder for category images
+
+  try {
+    setUploading(true);
+    const response = await axios.post(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (progressEvent) => {
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          setUploadProgress(percent); // update progress bar
+        },
       }
+    );
 
-      setUploading(true);
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-        formData
-      );
-
+    if (response.data.secure_url && response.data.public_id) {
       const uploadedImage = {
         url: response.data.secure_url,
         public_id: response.data.public_id,
       };
 
-      setUploadedUrl(uploadedImage.url); // preview
-      Updateformik.setFieldValue("image", uploadedImage); // full object
-    } catch (err) {
-      console.error("Image upload failed", err);
+      setUploadedUrl(uploadedImage.url); // show preview
+      formik.setFieldValue("image", uploadedImage); // update Formik
+    } else {
       toast.error("Image upload failed");
-    } finally {
-      setUploading(false);
     }
-  };
+  } catch (err) {
+    console.error("Category image upload failed", err);
+    toast.error("Image upload failed");
+  } finally {
+    setUploading(false);
+    setUploadProgress(0); // reset progress
+  }
+};
+
   const handleBannerUpdateFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -637,6 +690,8 @@ const UpdateCategoryForm = ({
               ) : (
                 ""
               )}
+
+
               {/* //ImageAddress Upload */}
               {formik.values.BannerImageType == "Paste_Image_Address" ? (
                 <div className="form_group serviceImage">
@@ -712,54 +767,72 @@ const UpdateCategoryForm = ({
                 </div>
               </div>
               {/* //Image Upload */}
-              {formik.values.ImageType == "Upload_Image" ? (
-                <div className="my-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md">
-                  {uploading ? (
-                    <div className="text-blue-500 font-medium">
-                      Uploading Image...
-                    </div>
-                  ) : (
-                    <div className="flex w-full items-center justify-between">
-                      <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-                        <div className="text-4xl mb-2">📷</div>
-                        <span className="block text-sm font-medium">
-                          Click to Upload Category Image
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleUpdateFileChange}
-                          className="hidden"
-                        />
-                      </label>
 
-                      <div className="flex flex-col justify-center items-center gap-1">
-                        <img
-                          src={
-                            formik.values?.image?.url ||
-                            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                          }
-                          alt="image"
-                          className="w-40 h-32 object-cover  shadow rounded-sm"
-                        />
-                        <p className="text-xs text-gray-500">
-                          <sup className="text-red-500">*</sup>Only files up to{" "}
-                          <strong>2MB</strong> are allowed.
-                        </p>
-                        {/* Display validation error */}
-                        {formik.touched.image?.url &&
-                          formik.errors.image?.url && (
-                            <div className="error text-red-500 text-sm mt-1">
-                              {formik.errors.image?.url}
-                            </div>
-                          )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                ""
-              )}
+
+  {formik.values.ImageType === "Upload_Image" && (
+  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
+    <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
+      {/* Upload Button */}
+      <label className="cursor-pointer text-center sm:w-60 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
+        <div className="text-4xl mb-2">📷</div>
+        <span className="block text-sm font-medium">
+         Click to Update Category Image
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleUpdateFileChange}
+          className="hidden"
+        />
+      </label>
+
+      {/* Preview */}
+      <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
+        <img
+          src={
+            formik.values?.image?.url ||
+            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+          }
+          alt="item preview"
+          className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
+            uploading ? "filter blur-sm brightness-90" : ""
+          }`}
+        />
+
+        {/* Overlay with spinner */}
+        {uploading && (
+          <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+            <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+          </div>
+        )}
+
+        <p className="text-xs text-gray-500 text-center">
+          <sup className="text-red-500">*</sup>Only files up to{" "}
+          <strong>2MB</strong> are allowed.
+        </p>
+
+        {/* Validation error */}
+        {formik.touched.image?.url && formik.errors.image?.url && (
+          <div className="error text-red-500 text-sm mt-1 text-center">
+            {formik.errors.image?.url}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* Upload Progress */}
+    {uploading && (
+      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
+        <div
+          className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
+          style={{ width: `${uploadProgress}%` }}
+        >
+          {uploadProgress}%
+        </div>
+      </div>
+    )}
+  </div>
+)}
               {/* //ImageAddress Upload */}
               {formik.values.ImageType == "Paste_Image_Address" ? (
                 <div className="form_group serviceImage">
