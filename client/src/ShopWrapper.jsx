@@ -98,7 +98,7 @@ const ShopWrapper = ({ shopUsername, SelectedTemplate, plan, isMainDomain }) => 
   }, [isMainDomain, location.pathname, navigate]);
 
   return (
-    <Suspense fallback={<TemplateLoader />}>
+    <Suspense fallback={''}>
       <SelectedComponent shopUsername={shopUsername} />
       <Outlet context={{ shopUsername, SelectedTemplate, plan }} />
     </Suspense>

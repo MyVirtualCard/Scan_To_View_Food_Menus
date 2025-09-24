@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Lottie from "lottie-react";
-import loaderAnime from "../../../../assets/Lottie_Animation/Cute Bird Flapping Animation.json";
+import loaderAnime from "../../../../assets/Lottie_Animation/TempLoader2.json";
 import "./TemplateLoader.scss";
 import { motion, AnimatePresence } from "framer-motion";
 
