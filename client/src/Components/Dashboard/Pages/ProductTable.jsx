@@ -40,7 +40,7 @@ const ProductTable = ({
               {products?.length > 0 ? (
                 products.map((data, index) => (
                   <motion.tr
-                    key={data._id}
+                    key={index}
                     className="text-sm text-gray-700"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}

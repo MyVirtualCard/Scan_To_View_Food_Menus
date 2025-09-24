@@ -13,7 +13,6 @@ const modules = {
     [{ color: [] }, { background: [] }],
     ["blockquote", "code-block"],
     ["link", "image"],
-    [{ table: [] }],   // ✅ table support
     ["clean"],
   ],
   table: true,
@@ -23,7 +22,7 @@ const modules = {
 const formats = [
   "header",
   "bold", "italic", "underline", "strike",
-  "list", "bullet",
+  "list",
   "align",
   "color", "background",
   "blockquote", "code-block",

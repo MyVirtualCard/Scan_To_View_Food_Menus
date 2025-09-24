@@ -20,7 +20,7 @@ import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
 import { LuSettings } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
-  let navigate=useNavigate();
+  let navigate = useNavigate();
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
   let { backendUrl, setUser, shop, plan } = useContext(AppContext);
@@ -76,6 +76,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
   const remainingDays = plan?.subscription?.endDate
     ? dayjs(plan.subscription.endDate).diff(dayjs(), "day")
     : null;
+
   return (
     <>
       <div className="content_container relative">
@@ -137,13 +138,20 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               <div className="notify">
                 <IoMdNotificationsOutline />
               </div>
-              <div className="setting" onClick={()=>navigate('setting')}>
-                <LuSettings />
-              </div>
+
+              {plan.subscription.planName === "Business Plan" ||
+                (plan.subscription.planName === "Premium Plan" && (
+                  <div className="setting" onClick={() => navigate("setting")}>
+                    <LuSettings />
+                  </div>
+                ))}
             </div>
 
             <div
-              className={`logo ${shop.length <= 0 && 'from-purple-500 to-indigo-500  bg-gradient-to-r'}  text-white shadow-md`}
+              className={`logo ${
+                shop.length <= 0 &&
+                "from-purple-500 to-indigo-500  bg-gradient-to-r"
+              }  text-white shadow-md`}
               onClick={() => setShowLogout(!showLogout)}
             >
               {shop.length > 0 ? (
