@@ -11,7 +11,7 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
   const [direction, setDirection] = useState(1);
   const [hoveredCategory, setHoveredCategory] = useState(null);
   const [mobileDropdown, setMobileDropdown] = useState(null);
-const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   const navigate = useNavigate();
 
@@ -25,47 +25,32 @@ const [selectedCategory, setSelectedCategory] = useState(null);
     autoplaySpeed: 5000,
     arrows: false,
   };
+  useEffect(() => {
+    let animationFrame;
 
-  // useEffect(() => {
-  //   let interval;
-  //   if (!isHovered && Categories.length > 0) {
-  //     interval = setInterval(() => {
-  //       if (scrollRef.current) {
-  //         const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-  //         if (scrollLeft + clientWidth >= scrollWidth) setDirection(-1);
-  //         else if (scrollLeft <= 0) setDirection(1);
-  //         scrollRef.current.scrollLeft += direction * 2;
-  //       }
-  //     }, 80);
-  //   }
-  //   return () => clearInterval(interval);
-  // }, [isHovered, direction, Categories.length]);
-useEffect(() => {
-  let animationFrame;
+    const smoothScroll = () => {
+      if (!isHovered && Categories.length > 0 && scrollRef.current) {
+        const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
 
-  const smoothScroll = () => {
-    if (!isHovered && Categories.length > 0 && scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+        if (scrollLeft + clientWidth >= scrollWidth) {
+          setDirection(-1);
+        } else if (scrollLeft <= 0) {
+          setDirection(1);
+        }
 
-      if (scrollLeft + clientWidth >= scrollWidth) {
-        setDirection(-1);
-      } else if (scrollLeft <= 0) {
-        setDirection(1);
+        scrollRef.current.scrollLeft += direction * 1.2; // 👈 smaller step = smoother
       }
 
-      scrollRef.current.scrollLeft += direction * 1.2; // 👈 smaller step = smoother
-    }
+      animationFrame = requestAnimationFrame(smoothScroll);
+    };
 
     animationFrame = requestAnimationFrame(smoothScroll);
-  };
 
-  animationFrame = requestAnimationFrame(smoothScroll);
-
-  return () => cancelAnimationFrame(animationFrame);
-}, [isHovered, direction, Categories.length]);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [isHovered, direction, Categories.length]);
 
   const hasItems = (subId) => Items.some((item) => item.subCategory === subId);
-
+  let [arrowShow, setArrowShow] = useState(false);
   return (
     <div className="grid grid-cols-12 gap-4 px-0 py-2 md:px-1 md:py-6">
       {Categories?.length > 0 && (
@@ -257,13 +242,16 @@ useEffect(() => {
         }`}
       >
         {Shop?.banner?.length > 1 ? (
-          <>
+          <div className="relative group">
             {/* Prev Button */}
             <button
               onClick={() => sliderRef?.slickPrev()}
-              className="absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-white p-2 rounded-full shadow-md hover:bg-gray-100 transition"
+              className="absolute -left-2 top-1/2 -translate-y-1/2 z-20 
+               bg-white p-2 py-4 rounded-sm shadow-md transition-all duration-300
+               opacity-0 group-hover:opacity-100 group-hover:translate-x-0 
+               -translate-x-3"
             >
-              <FaChevronLeft className="text-gray-700" />
+              <FaChevronLeft className="text-gray-800 text-lg" />
             </button>
 
             {/* Slider */}
@@ -277,13 +265,8 @@ useEffect(() => {
                 >
                   <img
                     src={banner.url}
-                    alt="Banner Background"
-                    className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
-                  />
-                  <img
-                    src={banner.url}
                     alt={`Banner ${index + 1}`}
-                    className="relative z-10 w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
               ))}
@@ -292,11 +275,14 @@ useEffect(() => {
             {/* Next Button */}
             <button
               onClick={() => sliderRef?.slickNext()}
-              className="absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-white p-2 rounded-full shadow-md hover:bg-gray-100 transition"
+              className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 
+               bg-white p-2 py-4 rounded-sm shadow-md transition-all duration-300
+               opacity-0 group-hover:opacity-100 group-hover:translate-x-0 
+               translate-x-3"
             >
-              <FaChevronRight className="text-gray-700" />
+              <FaChevronRight className="text-gray-800 text-lg" />
             </button>
-          </>
+          </div>
         ) : (
           // ✅ If only one banner, show it normally without slider
           Shop?.banner?.length === 1 && (
@@ -308,7 +294,7 @@ useEffect(() => {
               <img
                 src={Shop.banner[0].url}
                 alt="Single Banner Background"
-                className="absolute inset-0 w-full h-full object-cover blur-2xl scale-100 "
+                className="absolute inset-0 w-full h-full object-cover"
               />
               <img
                 src={Shop.banner[0].url}
@@ -319,7 +305,6 @@ useEffect(() => {
           )
         )}
       </div>
-
     </div>
   );
 };

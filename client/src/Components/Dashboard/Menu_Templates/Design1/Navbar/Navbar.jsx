@@ -129,7 +129,7 @@ const Navbar = ({
   };
 
   return (
-    <div className="navbar_container shadow-xs bg-white  max-w-[1300px] mx-auto px-1">
+    <div className="navbar_container bg-white  max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
       <nav className="w-full border-b border-gray-100 shadow-sm">
         <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
@@ -235,7 +235,7 @@ const Navbar = ({
           </div>
 
           {/* Right Section */}
-          <div className="flex items-center space-x-4 sm:space-x-6 text-xl pr-2 md:pr-0">
+          <div className="flex items-center space-x-4 sm:space-x-6 text-xl pr-0 md:pr-0">
             {/* Wishlist */}
             <div className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
