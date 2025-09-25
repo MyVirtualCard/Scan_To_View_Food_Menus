@@ -418,75 +418,81 @@ export const AppContextProvider = ({ children }) => {
   useEffect(() => {
     fetchClient();
   }, []);
-  useEffect(() => {
-    let isMounted = true;
-    const controller = new AbortController();
+useEffect(() => {
+  let isMounted = true;
+  const controller = new AbortController();
 
-    const fetchData = async () => {
-      try {
-        // Fetch shop first
-        const shopRes = await axios.get(`${backendUrl}/api/shop`, {
-          withCredentials: true,
-          signal: controller.signal,
-        });
+  const fetchData = async () => {
+    try {
+      // Fetch shop first
+      const shopRes = await axios.get(`${backendUrl}/api/shop`, {
+        withCredentials: true,
+        signal: controller.signal,
+      });
 
-        const shopData = shopRes?.data?.data?.[0];
-        if (!shopData) throw new Error("Shop data not found");
+      const shopData = shopRes?.data?.data?.[0];
+      if (!shopData) throw new Error("Shop data not found");
 
-        if (isMounted) {
-          setShop(shopRes.data.data);
-          setShopUsername(shopData.shopUsername);
-        }
-
-        // Fetch other data in parallel
-        const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
-          await Promise.all([
-            axios.get(`${backendUrl}/api/category/${shopData.shopUsername}`, {
-              withCredentials: true,
-              signal: controller.signal,
-            }),
-            axios.get(`${backendUrl}/api/item/shop/${shopData.shopUsername}`, {
-              withCredentials: true,
-              signal: controller.signal,
-            }),
-
-            axios.get(`${backendUrl}/api/orders/${shopData._id}`, {
-              withCredentials: true,
-              signal: controller.signal,
-            }),
-            axios.get(
-              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
-              { withCredentials: true, signal: controller.signal }
-            ),
-            axios.get(`${backendUrl}/api/subscription/check`, {
-              withCredentials: true,
-              signal: controller.signal,
-            }),
-          ]);
-
-        if (isMounted) {
-          setCategory(categoryRes.data?.data || []);
-          setItems(itemRes.data?.data || []);
-          setOrders(orderRes.data?.order || []);
-          setEnquiries(enquiryRes.data?.data || []);
-          setPlan(planRes.data || []);
-        }
-      } catch (err) {
-        if (!axios.isCancel(err)) {
-          console.error(err.response?.data?.message || err.message);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
+      if (isMounted) {
+        setShop(shopRes.data.data);
+        setShopUsername(shopData.shopUsername);
       }
-    };
 
-    if (!loading && user?.role === "user") fetchData();
+      // Safe fetch wrapper (returns [] if 404 or error)
+      const safeFetch = async (url) => {
+        try {
+          const res = await axios.get(url, {
+            withCredentials: true,
+            signal: controller.signal,
+          });
+          return res.data;
+        } catch (err) {
+          if (err.response?.status === 404) {
+            return {}; // fallback if not found
+          }
+          if (!axios.isCancel(err)) {
+            console.error("Error fetching:", url, err.message);
+          }
+          return {};
+        }
+      };
 
-    return () => {
-      isMounted = false;
-      controller.abort();
-    };
-  }, [user, loading, location.pathname, reload]);
+      // Fetch in parallel
+      const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
+        await Promise.all([
+          safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
+          safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
+          safeFetch(`${backendUrl}/api/orders/${shopData._id}`),
+          safeFetch(
+            `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`
+          ),
+          safeFetch(`${backendUrl}/api/subscription/check`),
+        ]);
+
+      if (isMounted) {
+        setCategory(categoryRes?.data || []);
+        setItems(itemRes?.data || []);
+        setOrders(orderRes?.order || []); // empty if 404
+        setEnquiries(enquiryRes?.data || []);
+        setPlan(planRes || []);
+      }
+    } catch (err) {
+      if (!axios.isCancel(err)) {
+        console.error(err.response?.data?.message || err.message);
+      }
+    } finally {
+      if (isMounted) setLoading(false);
+    }
+  };
+
+  if (!loading && user?.role === "user") fetchData();
+
+  return () => {
+    isMounted = false;
+    controller.abort();
+  };
+}, [user, loading, location.pathname, reload]);
+
 
   // -----------------------------
   // Cart
