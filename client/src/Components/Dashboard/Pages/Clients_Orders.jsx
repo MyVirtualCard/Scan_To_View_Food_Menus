@@ -408,8 +408,8 @@ const Clients_Orders = () => {
   const updateOrderStatus = async (orderId, nextStatus, otp = null) => {
     try {
       const { data } = await axios.put(
-        `${backendUrl}/api/orders/update-status/${orderId}`,
-        { status: nextStatus, otp }
+        `${backendUrl}/api/orders/${orderId}/status`,
+        { status: nextStatus, otp },{withCredentials:true}
       );
       if (data.success) {
         toast.success(`Order ${nextStatus}!`);

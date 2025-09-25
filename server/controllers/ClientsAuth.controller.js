@@ -8,9 +8,92 @@ import crypto from "crypto";
 // Helper to generate 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
+// ✅ Create or reuse guest client
+// ClientController.js
+
+export const createGuestClient = async (req, res) => {
+  try {
+    const {
+      shopId,
+      email,
+      phone,
+      firstName,
+      lastName,
+      line1,
+      line2,
+      city,
+      // state,
+      pincode,
+    } = req.body;
+
+    if (!email && !phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Email or phone number is required",
+      });
+    }
+
+    // 🔍 Check if client already exists
+    let client = await ClientsAuthModel.findOne({
+      $or: [{ email }, { phone }],
+    });
+
+    if (!client) {
+      // 🆕 Create guest client
+      client = await ClientsAuthModel.create({
+        shopId,
+        email,
+        phone,
+        firstName,
+        lastName,
+        line1,
+        line2,
+        city,
+        // state,
+        pincode,
+        isGuest: true,
+        isVerified: true, // ✅ auto verified
+      });
+    }
+
+    // 🔑 Generate JWT token
+    const token = jwt.sign(
+      {
+        clientId: client._id,
+        shopId: client.shopId,
+        shopUsername: client.shopUsername,
+        firstName:client.firstName,
+        lastName:client.lastName,
+        phone:client.phone,
+        email:client.email,
+        isGuest: client.isGuest,
+      },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // 🍪 Set cookie
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+    });
+
+    return res.json({
+      success: true,
+      message: "Guest client created & authenticated",
+      client,
+    });
+  } catch (err) {
+    console.error("❌ Error creating guest client:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 export const registerClient = async (req, res) => {
   try {
-    let {shopUsername}=req.params;
+    let { shopUsername } = req.params;
     const { name, phone, email, password } = req.body;
 
     // 1. Find shop
@@ -98,19 +181,23 @@ export const registerClient = async (req, res) => {
   }
 };
 
-
-
 // 1️⃣ Request OTP for Reset Password
 export const resetPasswordRequest = async (req, res) => {
   try {
-    let{shopUsername}=req.params;
+    let { shopUsername } = req.params;
     const { email } = req.body;
 
     const shop = await ShopModel.findOne({ shopUsername });
-    if (!shop) return res.status(404).json({ success: false, message: "Shop not found!" });
+    if (!shop)
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found!" });
 
     const client = await ClientsAuthModel.findOne({ email, shopId: shop._id });
-    if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
+    if (!client)
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found!" });
 
     // Generate OTP and expiry
     const otp = generateOTP();
@@ -140,7 +227,13 @@ export const resetPasswordRequest = async (req, res) => {
       `,
     });
 
-    res.status(200).json({ success: true, message: "OTP sent to your email", clientId: client._id });
+    res
+      .status(200)
+      .json({
+        success: true,
+        message: "OTP sent to your email",
+        clientId: client._id,
+      });
   } catch (err) {
     console.error("Reset Password Request Error:", err);
     res.status(500).json({ success: false, message: "Server error" });
@@ -153,16 +246,23 @@ export const createNewPassword = async (req, res) => {
     const { clientId, otp, newPassword } = req.body;
 
     if (!clientId || !otp || !newPassword)
-      return res.status(400).json({ success: false, message: "All fields are required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "All fields are required" });
 
     const client = await ClientsAuthModel.findById(clientId);
-    if (!client) return res.status(404).json({ success: false, message: "Client not found" });
+    if (!client)
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
 
     // ✅ Compare OTP as string and trim spaces
-    if (client.otp !== otp.trim()) return res.status(400).json({ success: false, message: "Invalid OTP" });
+    if (client.otp !== otp.trim())
+      return res.status(400).json({ success: false, message: "Invalid OTP" });
 
     // Check OTP expiry
-    if (client.otpExpiry < new Date()) return res.status(400).json({ success: false, message: "OTP expired" });
+    if (client.otpExpiry < new Date())
+      return res.status(400).json({ success: false, message: "OTP expired" });
 
     // Hash new password
     client.password = await bcrypt.hash(newPassword, 10);
@@ -174,14 +274,14 @@ export const createNewPassword = async (req, res) => {
 
     await client.save();
 
-    res.status(200).json({ success: true, message: "Password updated successfully" });
+    res
+      .status(200)
+      .json({ success: true, message: "Password updated successfully" });
   } catch (err) {
     console.error("Create New Password Error:", err);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-
 
 // ✅ Verify OTP
 export const verifyClientOtp = async (req, res) => {
@@ -189,12 +289,20 @@ export const verifyClientOtp = async (req, res) => {
     const { clientId, otp } = req.body;
 
     const client = await ClientsAuthModel.findById(clientId);
-    if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
+    if (!client)
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found!" });
 
-    if (client.isVerified) return res.status(400).json({ success: false, message: "Already verified!" });
+    if (client.isVerified)
+      return res
+        .status(400)
+        .json({ success: false, message: "Already verified!" });
 
     if (client.otp !== otp || client.otpExpiry < new Date()) {
-      return res.status(400).json({ success: false, message: "Invalid or expired OTP!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid or expired OTP!" });
     }
 
     // ✅ Mark verified
@@ -205,7 +313,11 @@ export const verifyClientOtp = async (req, res) => {
 
     // ✅ Generate JWT token after verification
     const token = jwt.sign(
-      { clientId: client._id, shopId: client.shopId, shopUsername: client.shopUsername },
+      {
+        clientId: client._id,
+        shopId: client.shopId,
+        shopUsername: client.shopUsername,
+      },
       process.env.JWT_ACCESS_TOKEN_SECRET,
       { expiresIn: "7d" }
     );
@@ -230,11 +342,15 @@ export const resendClientOtp = async (req, res) => {
 
     const client = await ClientsAuthModel.findById(clientId);
     if (!client) {
-      return res.status(404).json({ success: false, message: "Client not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found!" });
     }
 
     if (client.isVerified) {
-      return res.status(400).json({ success: false, message: "Client already verified!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Client already verified!" });
     }
 
     // Generate new OTP
@@ -282,11 +398,14 @@ export const getClientDetails = async (req, res) => {
   try {
     const { clientId } = req.params;
 
-    const client = await ClientsAuthModel.findById({_id:clientId})
-      .select("-password -otp -otpExpiry"); // hide sensitive fields
+    const client = await ClientsAuthModel.findById({ _id: clientId }).select(
+      "-password -otp -otpExpiry"
+    ); // hide sensitive fields
 
     if (!client) {
-      return res.status(404).json({ success: false, message: "Client not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found!" });
     }
 
     res.json({ success: true, client });
@@ -298,30 +417,50 @@ export const getClientDetails = async (req, res) => {
 // ✅ Client Login (only if verified)
 export const loginClient = async (req, res) => {
   try {
-    let{shopUsername}=req.params;
-    const {email, password } = req.body;
-    console.log(req.body)
+    let { shopUsername } = req.params;
+    const { email, password } = req.body;
+    console.log(req.body);
 
     // 1. Find shop
     const shop = await ShopModel.findOne({ shopUsername });
-    if (!shop) return res.status(404).json({ success: false, message: "Shop not found!" });
+    if (!shop)
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found!" });
 
     // 2. Find client
-    const client = await ClientsAuthModel.findOne({email:req.body.identifier});
-    if (!client) return res.status(400).json({ success: false, message: "User Not Found!" });
+    const client = await ClientsAuthModel.findOne({
+      email: req.body.identifier,
+    });
+    if (!client)
+      return res
+        .status(400)
+        .json({ success: false, message: "User Not Found!" });
 
     // ✅ Must be verified first
     if (!client.isVerified) {
-      return res.status(403).json({ success: false, message: "Please verify your email before login!" });
+      return res
+        .status(403)
+        .json({
+          success: false,
+          message: "Please verify your email before login!",
+        });
     }
 
     // 3. Compare password
     const isMatch = await bcrypt.compare(password, client.password);
-    if (!isMatch) return res.status(400).json({ success: false, message: "Invalid password!" });
+    if (!isMatch)
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid password!" });
 
     // 4. Generate JWT
     const token = jwt.sign(
-      { clientId: client._id, shopId: shop._id, shopUsername: shop.shopUsername },
+      {
+        clientId: client._id,
+        shopId: shop._id,
+        shopUsername: shop.shopUsername,
+      },
       process.env.JWT_ACCESS_TOKEN_SECRET,
       { expiresIn: "7d" }
     );
@@ -336,7 +475,12 @@ export const loginClient = async (req, res) => {
     res.json({
       success: true,
       message: "Login successful!",
-      client: { _id: client._id, name: client.name, email: client.email, phone: client.phone },
+      client: {
+        _id: client._id,
+        name: client.name,
+        email: client.email,
+        phone: client.phone,
+      },
     });
   } catch (error) {
     console.error("Client Login Error:", error);
@@ -349,9 +493,14 @@ export const getClientsByShop = async (req, res) => {
   try {
     const { shopUsername } = req.params;
     const shop = await ShopModel.findOne({ shopUsername });
-    if (!shop) return res.status(404).json({ success: false, message: "Shop not found" });
+    if (!shop)
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found" });
 
-    const clients = await ClientsAuthModel.find({ shopId: shop._id }).select("-password -otp -otpExpiry");
+    const clients = await ClientsAuthModel.find({ shopId: shop._id }).select(
+      "-password -otp -otpExpiry"
+    );
     res.json({ success: true, clients });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server error" });
@@ -361,9 +510,14 @@ export const getClientsByShop = async (req, res) => {
 // ✅ Get current client profile
 export const getClientMe = async (req, res) => {
   try {
-    const client = await ClientsAuthModel.findById(req.clientId).select("name email phone isVerified");
-    
-    if (!client) return res.status(404).json({ success: false, message: "Client not found!" });
+    const client = await ClientsAuthModel.findById(req.clientId).select(
+      "name email phone isVerified"
+    );
+
+    if (!client)
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found!" });
 
     res.json({ success: true, client });
   } catch (error) {

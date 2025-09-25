@@ -12,7 +12,7 @@ const EmptyCart = ({ Items, setshowBillModal }) => {
 
   // Pick 5 random products each render
   useEffect(() => {
-    if (Items.length > 0) {
+    if (Items?.length > 0) {
       const shuffled = [...Items].sort(() => 0.5 - Math.random());
       setSuggestedProducts(shuffled.slice(0, 25));
     }

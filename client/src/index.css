@@ -8,6 +8,13 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+/* Tailwind + custom */
+.label-fixed {
+  top: 0.25rem !important; /* small top offset */
+  font-size: 0.75rem !important;
+  color: #2563eb !important;
+  transform: translateY(0) !important;
+}
 
   /* Custom thin scrollbar */
   .scrollbar-thin::-webkit-scrollbar {

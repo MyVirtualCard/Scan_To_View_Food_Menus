@@ -10,12 +10,14 @@ import {
   getClientDetails,
   resetPasswordRequest,
   createNewPassword,
+  createGuestClient,
 } from "../controllers/ClientsAuth.controller.js";
 import { ValidateClientToken } from "../middleware/ValidateTokenHandler.js";
 
 const router = express.Router();
 
 // ✅ Client auth routes
+router.post("/guest/:shopUsername", createGuestClient);
 router.post("/:shopUsername/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
 router.post("/:shopUsername/login", loginClient);

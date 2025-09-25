@@ -281,7 +281,7 @@ const Navbar = ({
 
                     <div className="hidden sm:block details h-full">
                       <span className="hidden sm:inline text-gray-700 font-medium text-[0.9rem]">
-                        {client?.name?.split(" ")[0]}
+                        {client?.firstName}
                       </span>
                       <div className="span text-[0.9rem]  text-gray-700 font-medium">
                         {client?.phone?.split(" ")[0]}

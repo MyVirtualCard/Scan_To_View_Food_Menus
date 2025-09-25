@@ -1,5 +1,3 @@
-
-
 // src/components/Cart/CartSideBar.jsx
 import React, { useContext, useState } from "react";
 import { IoMdClose } from "react-icons/io";
@@ -11,7 +9,13 @@ import EmptyCart from "./EmptyCart";
 import OrderTypeModal from "./PurchaseProductSession/OrderTypeModal"; // or path used above
 import FirstCartUI from "./FirstCartUI";
 
-const CartSideBar = ({ Shop, setshowBillModal, Items,showSuccess,setShowSuccess }) => {
+const CartSideBar = ({
+  Shop,
+  setshowBillModal,
+  Items,
+  showSuccess,
+  setShowSuccess,
+}) => {
   let navigate = useNavigate();
   const { cart, setCart, totalItems, totalAmount, offerAmount } =
     useContext(AppContext);
@@ -208,9 +212,6 @@ const CartSideBar = ({ Shop, setshowBillModal, Items,showSuccess,setShowSuccess 
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-to-b from-white to-gray-50 z-[1000] ">
- 
-   
-
       {!showAddressInput && (
         <FirstCartUI
           getItemPrice={getItemPrice}
@@ -237,7 +238,6 @@ const CartSideBar = ({ Shop, setshowBillModal, Items,showSuccess,setShowSuccess 
         />
       )}
 
-
       {/* Address + Order Method */}
       {showAddressInput && (
         <motion.div
@@ -257,8 +257,16 @@ const CartSideBar = ({ Shop, setshowBillModal, Items,showSuccess,setShowSuccess 
             Shop={Shop}
             totalItems={totalItems}
             setshowBillModal={setshowBillModal}
-              showSuccess={showSuccess} setShowSuccess={setShowSuccess}
-
+            showSuccess={showSuccess}
+            setShowSuccess={setShowSuccess}
+            setShowAddressInput={setShowAddressInput}
+            getItemPrice={getItemPrice}
+            handleQuantityChange={handleQuantityChange}
+               gstAmount={gstAmount}
+       
+          offerAmount={offerAmount}
+          handleRemoveItem={handleRemoveItem}
+          Items={Items}
           />
           {loading && <div className="text-sm mt-2">Processing...</div>}
         </motion.div>

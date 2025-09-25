@@ -71,7 +71,7 @@
 //   ];
 
 //   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
- 
+
 //   // 🔹 COD Flow
 //   const placeCodOrder = async ({
 //     cart,
@@ -296,7 +296,6 @@
 //           />
 //         </div>
 
-      
 //       </div>
 
 //       {/* Form */}
@@ -389,7 +388,6 @@
 //             </label>
 //           ))}
 //         </div>
-
 
 //         {/* Summary */}
 //         <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-700 space-y-1">
@@ -488,36 +486,621 @@
 //   );
 // }
 
-
 //.......................................
 
+// import React, { useState, useContext, useEffect } from "react";
+// import { AppContext } from "../../../../../../../Context/Global_Context";
+// import { Link, useNavigate, useParams } from "react-router-dom";
+// import toast from "react-hot-toast";
+// import axios from "axios";
+// import { IoMdClose } from "react-icons/io";
+// import { GoTrash } from "react-icons/go";
+// import { FaArrowLeft, FaChevronDown, FaChevronUp } from "react-icons/fa";
+// import { motion, AnimatePresence } from "framer-motion";
+// import EmptyCart from "../EmptyCart";
+// import ShippingProgress from "./ShippingProgress";
+// import DeliveryForm from "./DeliveryForm";
+// import { Mail } from "lucide-react";
+
+// export default function OrderTypeModal({
+//   setShowSuccess,
+//   setshowBillModal,
+//   setShowAddressInput,
+//   getItemPrice,
+//   handleQuantityChange,
+//   handleRemoveItem,
+//   offerAmount,
+//   totalAmount,
+//   totalItems,
+//   Shop,
+//   Items,
+// }) {
+//   const { cart, backendUrl, client, setCart,setClient } = useContext(AppContext);
+
+//   const navigate = useNavigate();
+//   const { shopUsername } = useParams();
+//   let [ordersToggle, setOrdersToggle] = useState(false);
+
+//   const [apiKey, setApiKey] = useState(null);
+//   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+//   // Delivery logic
+
+//   const FREE_LIMIT = 250;
+//   const COD_CHARGE = 7;
+//   const progress = Math.min((totalAmount / FREE_LIMIT) * 100, 100);
+//   const DELIVERY_CHARGE = 49;
+//   const deliveryCharge = totalAmount >= FREE_LIMIT ? 0 : DELIVERY_CHARGE;
+//   const methods = [
+//     { key: "cod", label: "Cash on Delivery", color: "green" },
+//     ...(apiKey
+//       ? [{ key: "razorpay", label: "Pay with Razorpay", color: "indigo" }]
+//       : []),
+//   ];
+//   const [address, setAddress] = useState({
+//     email: client?.email || "",
+//     firstName: "",
+//     lastName: "",
+//     line1: "",
+//     line2: "",
+//     city: "",
+//     state: "",
+//     pincode: "",
+//     phone: "",
+//   });
+
+//   const [errors, setErrors] = useState({});
+
+//   useEffect(() => {
+//     axios
+//       .get(`${backendUrl}/api/payment-settings/${cart[0]?.shopId}`)
+//       .then((res) => {
+//         if (res.data.success) setApiKey(res.data.settings);
+//       })
+//       .catch(() => setApiKey(null));
+//   }, [backendUrl, cart]);
+
+//   // charges
+//   const GST_RATE = 0.12;
+//   const gstAmount = Number((GST_RATE / 100) * totalAmount);
+//   // const grandTotal = totalAmount + DELIVERY_CHARGE + gstAmount;
+//   const grandTotal = Number(totalAmount + deliveryCharge + gstAmount);
+//   // 🔹 Razorpay Payment Flow
+//   // const handleRazorpay = async (e) => {
+//   //   e.preventDefault();
+
+//   //   if (
+//   //     !address.firstName ||
+//   //     !address.lastName ||
+//   //     !address.phone ||
+//   //     !address.line1 ||
+//   //     !address.city ||
+//   //     !address.pincode
+//   //   ) {
+//   //     toast.error("⚠️ Please fill all required fields");
+//   //     return;
+//   //   }
+
+//   //   if (!client) {
+//   //     navigate(`/${shopUsername}/signup`);
+//   //     setshowBillModal(false);
+//   //     return;
+//   //   }
+
+//   //   setIsPlacingOrder(true);
+//   //   toast.loading("Redirecting to Razorpay...");
+
+//   //   try {
+//   //     const { data } = await axios.post(
+//   //       `${backendUrl}/api/orders/razorpay/create`,
+//   //       {
+//   //         clientId: client._id,
+//   //         shopId: cart[0]?.shopId,
+//   //         shopUsername,
+//   //         items: cart,
+//   //         address,
+//   //         totalAmount: grandTotal,
+//   //         email: client.email,
+//   //       }
+//   //     );
+
+//   //     if (!data.success) {
+//   //       toast.error("Failed to create order");
+//   //       return;
+//   //     }
+
+//   //     const { razorpayOrder, order, key } = data;
+
+//   //     const options = {
+//   //       key: key || apiKey?.apiKey,
+//   //       amount: razorpayOrder.amount,
+//   //       currency: razorpayOrder.currency,
+//   //       order_id: razorpayOrder.id,
+//   //       name: "Checkout",
+//   //       description: "Complete your payment",
+//   //       handler: async function (response) {
+//   //         try {
+//   //           const verifyRes = await axios.post(
+//   //             `${backendUrl}/api/orders/razorpay/verify`,
+//   //             {
+//   //               razorpay_order_id: response.razorpay_order_id,
+//   //               razorpay_payment_id: response.razorpay_payment_id,
+//   //               razorpay_signature: response.razorpay_signature,
+//   //               orderId: order._id,
+//   //               email: client.email,
+//   //             }
+//   //           );
+
+//   //           if (verifyRes.data.success) {
+//   //             setCart([]);
+//   //             setshowBillModal(false);
+//   //             setShowSuccess(true);
+//   //             navigate(`/${shopUsername}`);
+//   //           } else {
+//   //             toast.error("Payment verification failed");
+//   //           }
+//   //         } catch {
+//   //           toast.error("⚠️ Payment verification error");
+//   //         }
+//   //       },
+//   //       theme: { color: "#2563eb" },
+//   //     };
+
+//   //     const rzp = new window.Razorpay(options);
+//   //     rzp.open();
+//   //   } catch (err) {
+//   //     toast.error("⚠️ Razorpay initiation failed");
+//   //   } finally {
+//   //     setIsPlacingOrder(false);
+//   //     toast.dismiss();
+//   //   }
+//   // };
+
+// const handleRazorpay = async (e) => {
+//   e.preventDefault();
+
+//   if (
+//     !address.firstName ||
+//     !address.lastName ||
+//     !address.phone ||
+//     !address.line1 ||
+//     !address.city ||
+//     !address.pincode
+//   ) {
+//     toast.error("⚠️ Please fill all required fields");
+//     return;
+//   }
+
+//   setIsPlacingOrder(true);
+//   toast.loading("Redirecting to Razorpay...");
+
+//   try {
+//     let activeClient = client;
+
+//     // 🔹 Auto-create guest client if not logged in
+//     if (!activeClient) {
+//       const { data: guestRes } = await axios.post(
+//         `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
+//         {
+//           shopId:Shop._id,
+//           email: address.email || undefined,
+//           phone: address.phone,
+//           firstName: address.firstName,
+//           lastName: address.lastName,
+//           address,
+//         },
+//         { withCredentials: true } // ✅ stores JWT cookie automatically
+//       );
+
+//       if (!guestRes.success) {
+//         toast.error("⚠️ Could not create guest account");
+//         setIsPlacingOrder(false);
+//         toast.dismiss();
+//         return;
+//       }
+
+//       activeClient = guestRes.client;
+
+//       // ✅ Save client in React state for reuse
+//       setClient(activeClient);
+//     }
+
+//     // 🔹 Create Razorpay order
+//     const { data } = await axios.post(
+//       `${backendUrl}/api/orders/razorpay/create`,
+//       {
+//         clientId: activeClient._id,
+//         shopId: cart[0]?.shopId,
+//         shopUsername,
+//         items: cart,
+//         address,
+//         totalAmount: grandTotal,
+//         email: activeClient.email,
+//       },
+//       { withCredentials: true } // ensure cookie is sent
+//     );
+
+//     if (!data.success) {
+//       toast.error("⚠️ Failed to create order");
+//       setIsPlacingOrder(false);
+//       toast.dismiss();
+//       return;
+//     }
+
+//     const { razorpayOrder, order, key } = data;
+
+//     const options = {
+//       key: key || apiKey?.apiKey,
+//       amount: razorpayOrder.amount,
+//       currency: razorpayOrder.currency,
+//       order_id: razorpayOrder.id,
+//       name: "Checkout",
+//       description: "Complete your payment",
+//       handler: async function (response) {
+//         try {
+//           const verifyRes = await axios.post(
+//             `${backendUrl}/api/orders/razorpay/verify`,
+//             {
+//               razorpay_order_id: response.razorpay_order_id,
+//               razorpay_payment_id: response.razorpay_payment_id,
+//               razorpay_signature: response.razorpay_signature,
+//               orderId: order._id,
+//               email: activeClient.email,
+//             },
+//             { withCredentials: true }
+//           );
+
+//           if (verifyRes.data.success) {
+//             setCart([]);
+//             setshowBillModal(false);
+//             setShowSuccess(true);
+//             navigate(`/${shopUsername}`);
+//           } else {
+//             toast.error("⚠️ Payment verification failed");
+//           }
+//         } catch (err) {
+//           console.error("❌ Payment verify error:", err);
+//           toast.error("⚠️ Payment verification error");
+//         }
+//       },
+//       theme: { color: "#2563eb" },
+//     };
+
+//     const rzp = new window.Razorpay(options);
+//     rzp.open();
+//   } catch (err) {
+//     console.error("❌ Razorpay initiation error:", err);
+//     toast.error("⚠️ Razorpay initiation failed");
+//   } finally {
+//     setIsPlacingOrder(false);
+//     toast.dismiss();
+//   }
+// };
+
+//   return (
+//     <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
+//       <div className="flex items-center justify-between min-h-[10vh] px-1 py-2 bg-white">
+//         <FaArrowLeft
+//           className="text-blue-500 cursor-pointer"
+//           onClick={() => setShowAddressInput(false)}
+//         />
+//         <h2 className="text-xl font-semibold">Delivery & Payment</h2>
+//         <IoMdClose
+//           onClick={() => setshowBillModal(false)}
+//           className="cursor-pointer text-gray-500 hover:text-red-500 transition"
+//           size={22}
+//         />
+//       </div>
+
+//       <div className="orders flex w-full justify-between place-items-center">
+//         <div className="left">
+//           <p
+//             className="flex w-full justify-start gap-3 place-items-center text-blue-500 cursor-pointer"
+//             onClick={() => setOrdersToggle(!ordersToggle)}
+//           >
+//             Order Summary{" "}
+//             {ordersToggle ? (
+//               <FaChevronUp className="text-sm" />
+//             ) : (
+//               <FaChevronDown className="text-sm" />
+//             )}
+//           </p>
+//         </div>
+//         <div className="right">₹{grandTotal.toFixed(2)}</div>
+//       </div>
+//       {ordersToggle && (
+//         <>
+//           {/* Cart Items */}
+//           <div className="flex-1 py-1">
+//             <AnimatePresence>
+//               {cart.length > 0 ? (
+//                 <>
+//                   <div className="header border-b border-gray-300 w-[95%] flex justify-between place-items-center mx-auto">
+//                     <div className="left mb-3">
+//                       <p className="text-gray-500">Product</p>
+//                     </div>
+//                     <div className="right mb-3">
+//                       <p className="text-gray-500">Total</p>
+//                     </div>
+//                   </div>
+//                   <>
+//                     {cart.map((item) => {
+//                       const price = getItemPrice(item);
+//                       const total = Number(price * item.quantity);
+
+//                       return (
+//                         <motion.div
+//                           key={`${item._id}-${
+//                             item.selectedSize?._id || "default"
+//                           }`}
+//                           initial={{ opacity: 0, y: 15 }}
+//                           animate={{ opacity: 1, y: 0 }}
+//                           exit={{ opacity: 0, scale: 0.9 }}
+//                           className="flex w-full flex-col items-start justify-between mt-4 mb-0 px-2 py-1 bg-white rounded-xl shadow hover:shadow-md transition"
+//                         >
+//                           <div className="row1 w-[100%] flex justify-between place-items-start">
+//                             {/* Image */}
+//                             <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-gray-300 flex items-center justify-center shadow-sm bg-green-500">
+//                               {item.ImageType === "Upload_Image" &&
+//                                 item?.image?.url && (
+//                                   <img
+//                                     src={item.image.url}
+//                                     alt={item.itemName}
+//                                     className="w-full h-full object-cover "
+//                                   />
+//                                 )}
+//                               {item.ImageType === "Paste_Image_Address" &&
+//                                 item?.ImageAddress && (
+//                                   <img
+//                                     src={item.ImageAddress}
+//                                     alt={item.itemName}
+//                                     className="w-full h-full object-cover "
+//                                   />
+//                                 )}
+//                               {item.ImageType === "Icon_Link" &&
+//                                 item?.IconLink && (
+//                                   <img
+//                                     src={item.IconLink}
+//                                     alt={item.itemName}
+//                                     className="w-15 h-15 object-cover"
+//                                   />
+//                                 )}
+//                             </div>
+//                             {/* Info */}
+//                             <div className="ml-2 flex-1 w-60">
+//                               <h3 className="text-md font-semibold text-gray-800">
+//                                 {item.itemName}{" "}
+//                                 <span className="text-[#80AB5E]">
+//                                   {item.productType === "Clothing" &&
+//                                   item.selectedSize
+//                                     ? `(${item.selectedSize.size})`
+//                                     : ""}
+//                                 </span>
+//                               </h3>
+//                               <p className="text-xs text-gray-500">
+//                                 {item.productType}
+//                               </p>
+//                               <p className="font-medium text-gray-500  pt-1">
+//                                 {item?.quantity}
+//                                 {item?.unit} x {price}
+//                               </p>
+//                             </div>
+
+//                             <div className="total w-20 text-[#616097] justify-start place-items-end flex flex-col">
+//                               <p>Rs.{total}</p>
+//                               {/* Actions */}
+//                               <div className="flex flex-1 w-full justify-end place-items-center gap-6 my-2">
+//                                 <div className="flex items-center  border border-gray-400 rounded-full px-2 text-gray-600 text-sm overflow-hidden shadow">
+//                                   <button
+//                                     disabled={item.quantity <= 1}
+//                                     onClick={() =>
+//                                       handleQuantityChange(
+//                                         item._id,
+//                                         item.selectedSize,
+//                                         "dec"
+//                                       )
+//                                     }
+//                                     className="px-2 py-1 text-lg  disabled:opacity-40"
+//                                   >
+//                                     −
+//                                   </button>
+//                                   <span className="px-2">{item.quantity}</span>
+//                                   <button
+//                                     onClick={() =>
+//                                       handleQuantityChange(
+//                                         item._id,
+//                                         item.selectedSize,
+//                                         "inc"
+//                                       )
+//                                     }
+//                                     className="px-2 py-1 text-lg"
+//                                   >
+//                                     +
+//                                   </button>
+//                                 </div>
+//                               </div>
+//                             </div>
+//                           </div>
+//                         </motion.div>
+//                       );
+//                     })}
+//                   </>
+//                 </>
+//               ) : (
+//                 <motion.div
+//                   initial={{ opacity: 0 }}
+//                   animate={{ opacity: 1 }}
+//                   className="text-center text-gray-400 mt-0"
+//                 >
+//                   <EmptyCart
+//                     Items={Items}
+//                     setshowBillModal={setshowBillModal}
+//                   />
+//                 </motion.div>
+//               )}
+//             </AnimatePresence>
+//           </div>
+//         </>
+//       )}
+//       {/* Contact Section */}
+//        <div className="w-full bg-white mt-4 p-0 border border-gray-200 rounded-lg shadow-sm">
+//       {/* Header */}
+//       <div className="flex justify-between items-center mb-4">
+//         <h2 className="text-lg font-semibold text-gray-800">Contact</h2>
+//         <p
+//          onClick={()=>{navigate(`/${shopUsername}/login`),setshowBillModal(false)}}
+//           className="text-blue-600 text-sm font-medium hover:underline cursor-pointer"
+//         >
+//           Sign in
+//         </p>
+//       </div>
+
+//       {/* Email / Phone Input */}
+//       <div className="relative">
+//         {/* Icon */}
+//         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+
+//         <input
+//           type="email"
+//           id="email"
+//           value={address.email}
+//           onChange={(e) => setAddress({ ...address, email: e.target.value })}
+//           placeholder=" " // 👈 required for floating label
+//           className={`peer w-full border rounded-sm px-9 py-3 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition ${
+//             errors.email ? "border-red-500" : "border-gray-300"
+//           }`}
+//         />
+
+//         {/* Floating Label */}
+//         <label
+//           htmlFor="email"
+//           className="absolute left-9 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600"
+//         >
+//           Email or Mobile Number
+//         </label>
+
+//         {/* Error Message */}
+//         {errors.email && (
+//           <p className="text-xs text-red-500 mt-1">{errors.email}</p>
+//         )}
+//       </div>
+//     </div>
+
+//       {/* Delivery */}
+//       <DeliveryForm address={address} setAddress={setAddress} errors={errors}/>
+
+//       {/* Free Delivery Progress */}
+//       <div className="mb-0">
+//         <div className="flex justify-between text-sm my-1">
+//           <ShippingProgress totalAmount={totalAmount} progress={progress} />
+//         </div>
+//       </div>
+
+//       {/* Payment */}
+//       <h3 className="text-lg font-semibold">Payment</h3>
+//       <div className="p-4 border rounded bg-blue-50 border-blue-500">
+//         Razorpay Secure (UPI, Cards, Wallets, NetBanking)
+//       </div>
+
+//       {/* Billing address */}
+//       <label className="flex items-center gap-2 text-sm">
+//         <input type="checkbox" className="w-4 h-4" defaultChecked />
+//         Same as shipping address
+//       </label>
+
+//       {/* Bill Summary */}
+//       <motion.div
+//         initial={{ opacity: 0, y: 20 }}
+//         animate={{ opacity: 1, y: 0 }}
+//         className="bg-gray-100 rounded-xl p-0 mt-0 text-sm shadow-inner"
+//       >
+//         <div className="flex justify-between mb-1">
+//           <span>Items ({totalItems})</span>
+//           <span>₹{totalAmount + offerAmount}</span>
+//         </div>
+//         <div className="flex justify-between text-red-500 mb-1">
+//           <span>Discount</span>
+//           <span>-₹{offerAmount}</span>
+//         </div>
+//         <div className="flex justify-between mb-1">
+//           <span>Sub-Total</span>
+//           <span>₹{totalAmount}</span>
+//         </div>
+//         <div className="flex justify-between mb-1">
+//           <span>GST ({Shop?.gst}%)</span>
+//           <span>₹{gstAmount.toFixed(2)}</span>
+//         </div>
+//         {/* Delivery + COD */}
+//         <div className="flex justify-between">
+//           <span>🚚 Delivery</span>
+//           <span>
+//             {deliveryCharge === 0 ? (
+//               <span className="text-green-600 font-medium">Free</span>
+//             ) : (
+//               `₹${deliveryCharge}`
+//             )}
+//           </span>
+//         </div>
+//         <div className="border-t border-dashed mt-2 pt-2 flex justify-between font-bold text-gray-800">
+//           <span>Grand Total</span>
+//           <span className="text-green-700">₹{grandTotal.toFixed(2)}</span>
+//         </div>
+//       </motion.div>
+
+//       {/* Pay button */}
+//       <button
+//         onClick={handleRazorpay}
+//         disabled={isPlacingOrder}
+//         className={`w-full py-3 mt-2 text-white font-semibold rounded ${
+//           isPlacingOrder ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+//         }`}
+//       >
+//         {isPlacingOrder ? "Processing..." : "Pay now"}
+//       </button>
+//     </div>
+//   );
+// }
 import React, { useState, useContext, useEffect } from "react";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
+import { IoMdClose } from "react-icons/io";
+import { FaArrowLeft, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { motion, AnimatePresence } from "framer-motion";
+import EmptyCart from "../EmptyCart";
+import ShippingProgress from "./ShippingProgress";
+import { Mail } from "lucide-react";
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
 
-export default function OrderTypeModal({ setShowSuccess, setshowBillModal }) {
-  const { cart, backendUrl, client, totalAmount, setCart } =
+export default function OrderTypeModal({
+  setShowSuccess,
+  setshowBillModal,
+  setShowAddressInput,
+  getItemPrice,
+  handleQuantityChange,
+  offerAmount,
+  totalAmount,
+  totalItems,
+  Shop,
+  Items,
+  onClose,
+}) {
+  const { cart, backendUrl, client, setCart, setClient } =
     useContext(AppContext);
-
   const navigate = useNavigate();
   const { shopUsername } = useParams();
-
+  const [ordersToggle, setOrdersToggle] = useState(false);
   const [apiKey, setApiKey] = useState(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
-  const [address, setAddress] = useState({
-    email: client?.email || "",
-    firstName: "",
-    lastName: "",
-    line1: "",
-    line2: "",
-    city: "",
-    state: "",
-    pincode: "",
-    phone: "",
-  });
+  const FREE_LIMIT = 250;
+  const DELIVERY_CHARGE = 49;
+  const deliveryCharge = totalAmount >= FREE_LIMIT ? 0 : DELIVERY_CHARGE;
+  const progress = Math.min((totalAmount / FREE_LIMIT) * 100, 100);
+  const GST_RATE = Shop?.gst || 12;
+  const gstAmount = Number((GST_RATE / 100) * totalAmount);
+  const grandTotal = Number(totalAmount + deliveryCharge + gstAmount);
 
   useEffect(() => {
     axios
@@ -528,54 +1111,47 @@ export default function OrderTypeModal({ setShowSuccess, setshowBillModal }) {
       .catch(() => setApiKey(null));
   }, [backendUrl, cart]);
 
-  // charges
-  const DELIVERY_CHARGE = 40;
-  const GST_RATE = 0.12;
-  const gstAmount = Number((GST_RATE / 100) * totalAmount);
-  const grandTotal = totalAmount + DELIVERY_CHARGE + gstAmount;
+  const validationSchema = Yup.object().shape({
+    firstName: Yup.string().required("First name is required"),
+    lastName: Yup.string().required("Last name is required"),
+    email: Yup.string().email("Invalid email"),
+    phone: Yup.string().required("Phone number is required"),
+    line1: Yup.string().required("Address is required"),
+    city: Yup.string().required("City is required"),
+    pincode: Yup.string().required("Pincode is required"),
+  });
 
-  // 🔹 Razorpay Payment Flow
-  const handleRazorpay = async (e) => {
-    e.preventDefault();
+  const initialValues = {
+    email: client?.email || "",
+    firstName: client?.firstName || "",
+    lastName: client?.lastName || "",
+    phone: client?.phone || "",
+    line1:client?.line1 || "",
+    line2:client.line2|| "",
+    city: client?.city||"",
+    state:client?.state|| "",
+    pincode:client?.pincode|| "",
+  };
 
-    if (
-      !address.firstName ||
-      !address.lastName ||
-      !address.phone ||
-      !address.line1 ||
-      !address.city ||
-      !address.pincode
-    ) {
-      toast.error("⚠️ Please fill all required fields");
-      return;
-    }
-
-    if (!client) {
-      navigate(`/${shopUsername}/signup`);
-      setshowBillModal(false);
-      return;
-    }
-
-    setIsPlacingOrder(true);
-    toast.loading("Redirecting to Razorpay...");
-
+  // 🔹 Razorpay Flow
+  const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
     try {
+      // 1️⃣ Create Razorpay order from backend
       const { data } = await axios.post(
         `${backendUrl}/api/orders/razorpay/create`,
         {
           clientId: client._id,
-          shopId: cart[0]?.shopId,
-          shopUsername,
+          shopId: Shop?._id,
+          shopUsername: Shop?.shopUsername,
           items: cart,
           address,
-          totalAmount: grandTotal,
+          totalAmount,
           email: client.email,
         }
       );
 
       if (!data.success) {
-        toast.error("Failed to create order");
-        return;
+        return toast.error("Failed to create Razorpay order: " + data.message);
       }
 
       const { razorpayOrder, order, key } = data;
@@ -585,39 +1161,133 @@ export default function OrderTypeModal({ setShowSuccess, setshowBillModal }) {
         amount: razorpayOrder.amount,
         currency: razorpayOrder.currency,
         order_id: razorpayOrder.id,
-        name: "Checkout",
-        description: "Complete your payment",
         handler: async function (response) {
           try {
+            if (!order?._id) {
+              toast.error("Order reference missing. Cannot verify payment.");
+              return;
+            }
+
             const verifyRes = await axios.post(
               `${backendUrl}/api/orders/razorpay/verify`,
               {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                orderId: order._id,
-                email: client.email,
+                orderId: order._id, // pass DB _id
+                email: client?.email, // MUST be included
               }
             );
 
             if (verifyRes.data.success) {
-              setCart([]);
+              // toast.success("✅ Payment successful! Order confirmed.");
               setshowBillModal(false);
+              setCart([]);
+              onClose();
               setShowSuccess(true);
-              navigate(`/${shopUsername}`);
+              navigate(`/${Shop?.shopUsername}`);
             } else {
-              toast.error("Payment verification failed");
+              toast.error(
+                "❌ Payment verification failed: " +
+                  (verifyRes.data?.message || "Unknown error")
+              );
             }
-          } catch {
-            toast.error("⚠️ Payment verification error");
+          } catch (err) {
+            console.error("Payment verification error:", err);
+            toast.error(
+              "⚠️ Payment verification failed, please contact support."
+            );
           }
         },
-        theme: { color: "#2563eb" },
       };
 
       const rzp = new window.Razorpay(options);
       rzp.open();
+    } catch (error) {
+      console.error("Razorpay checkout error:", error);
+      toast.error("⚠️ Failed to initiate Razorpay payment");
+    }
+  };
+
+
+  const handleRazorpay = async (values) => {
+    setIsPlacingOrder(true);
+    toast.loading("Redirecting to Razorpay...");
+
+    try {
+      let activeClient = client;
+
+      // Auto-create guest client if not logged in
+      if (!activeClient) {
+        const { data: guestRes } = await axios.post(
+          `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
+          {
+            shopId: Shop._id,
+            email: values.email || undefined,
+            phone: values.phone,
+            firstName: values.firstName,
+            lastName: values.lastName,
+            pincode:values.pincode,
+            city:values.city,
+            line1:values.line1,
+            line2:values.line2,
+            
+            
+          },
+          { withCredentials: true }
+        );
+
+        if (!guestRes.success) {
+          toast.error("⚠️ Could not create guest account");
+          setIsPlacingOrder(false);
+          toast.dismiss();
+          return;
+        }
+
+        activeClient = guestRes.client;
+        setClient(activeClient);
+
+        // Open Razorpay automatically after guest creation
+           await onRazorpay({
+          cart,
+          totalAmount: grandTotal,
+          address:{
+              email: values.email || undefined,
+            phone: values.phone,
+            firstName: values.firstName,
+            lastName: values.lastName,
+            pincode:values.pincode,
+            city:values.city,
+            line1:values.line1,
+            line2:values.line2,
+          },
+          client,
+          Shop,
+        });
+        return;
+      }
+
+      // Existing client, open Razorpay
+      if (client != null) {
+         await onRazorpay({
+          cart,
+          totalAmount: grandTotal,
+          address:{
+              email: values.email || undefined,
+            phone: values.phone,
+            firstName: values.firstName,
+            lastName: values.lastName,
+            pincode:values.pincode,
+            city:values.city,
+            line1:values.line1,
+            line2:values.line2,
+          },
+          client,
+          Shop,
+        });
+      }
     } catch (err) {
+      console.error("❌ Razorpay initiation error:", err);
       toast.error("⚠️ Razorpay initiation failed");
     } finally {
       setIsPlacingOrder(false);
@@ -627,158 +1297,366 @@ export default function OrderTypeModal({ setShowSuccess, setshowBillModal }) {
 
   return (
     <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
-      <h2 className="text-xl font-semibold">Delivery & Payment</h2>
-
-      {/* Email */}
-      <input
-        type="email"
-        placeholder="Email"
-        value={address.email}
-        onChange={(e) => setAddress({ ...address, email: e.target.value })}
-        className="w-full border p-3 rounded"
-      />
-
-      {/* News & offers */}
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="w-4 h-4" />
-        Email me with news and offers
-      </label>
-
-      {/* Delivery */}
-      <h3 className="text-lg font-semibold">Delivery</h3>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          placeholder="First name"
-          value={address.firstName}
-          onChange={(e) =>
-            setAddress({ ...address, firstName: e.target.value })
-          }
-          className="w-1/2 border p-3 rounded"
+      {/* Header */}
+      <div className="flex items-center justify-between min-h-[10vh] px-1 py-2 bg-white">
+        <FaArrowLeft
+          className="text-blue-500 cursor-pointer"
+          onClick={() => setShowAddressInput(false)}
         />
-        <input
-          type="text"
-          placeholder="Last name"
-          value={address.lastName}
-          onChange={(e) =>
-            setAddress({ ...address, lastName: e.target.value })
-          }
-          className="w-1/2 border p-3 rounded"
-        />
-      </div>
-      <input
-        type="text"
-        placeholder="Address"
-        value={address.line1}
-        onChange={(e) => setAddress({ ...address, line1: e.target.value })}
-        className="w-full border p-3 rounded"
-      />
-      <input
-        type="text"
-        placeholder="Apartment, suite, etc. (optional)"
-        value={address.line2}
-        onChange={(e) => setAddress({ ...address, line2: e.target.value })}
-        className="w-full border p-3 rounded"
-      />
-      <div className="flex gap-2">
-        <input
-          type="text"
-          placeholder="City"
-          value={address.city}
-          onChange={(e) => setAddress({ ...address, city: e.target.value })}
-          className="w-1/2 border p-3 rounded"
-        />
-        <input
-          type="text"
-          placeholder="State"
-          value={address.state}
-          onChange={(e) => setAddress({ ...address, state: e.target.value })}
-          className="w-1/2 border p-3 rounded"
-        />
-      </div>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          placeholder="PIN Code"
-          value={address.pincode}
-          onChange={(e) =>
-            setAddress({ ...address, pincode: e.target.value })
-          }
-          className="w-1/2 border p-3 rounded"
-        />
-        <input
-          type="text"
-          placeholder="Phone"
-          value={address.phone}
-          onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-          className="w-1/2 border p-3 rounded"
+        <h2 className="text-xl font-semibold">Delivery & Payment</h2>
+        <IoMdClose
+          onClick={() => setshowBillModal(false)}
+          className="cursor-pointer text-gray-500 hover:text-red-500 transition"
+          size={22}
         />
       </div>
 
-      {/* Offers checkbox */}
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="w-4 h-4" />
-        Text me with news and offers
-      </label>
-
-      {/* Shipping */}
-      <h3 className="text-lg font-semibold">Shipping method</h3>
-      <div className="border p-3 rounded flex justify-between">
-        <span>Standard Delivery</span>
-        <span>₹{DELIVERY_CHARGE}</span>
-      </div>
-
-      {/* Payment */}
-      <h3 className="text-lg font-semibold">Payment</h3>
-      <div className="p-4 border rounded bg-blue-50 border-blue-500">
-        Razorpay Secure (UPI, Cards, Wallets, NetBanking)
-      </div>
-
-      {/* Billing address */}
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="w-4 h-4" defaultChecked />
-        Same as shipping address
-      </label>
-
-      {/* Order summary */}
-      <h3 className="text-lg font-semibold">Order summary</h3>
-      {cart.map((item, idx) => (
-        <div key={idx} className="flex justify-between mb-2 text-sm">
-          <span>
-            {item.itemName} × {item.qty}
-          </span>
-          <span>₹{item.price * item.qty}</span>
+      {/* Order Summary */}
+      <div className="orders flex w-full justify-between place-items-center">
+        <div className="left">
+          <p
+            className="flex w-full justify-start gap-3 place-items-center text-blue-500 cursor-pointer"
+            onClick={() => setOrdersToggle(!ordersToggle)}
+          >
+            Order Summary{" "}
+            {ordersToggle ? (
+              <FaChevronUp className="text-sm" />
+            ) : (
+              <FaChevronDown className="text-sm" />
+            )}
+          </p>
         </div>
-      ))}
-      <hr />
-      <div className="flex justify-between text-sm">
-        <span>Subtotal</span>
-        <span>₹{totalAmount}</span>
-      </div>
-      <div className="flex justify-between text-sm">
-        <span>Shipping</span>
-        <span>₹{DELIVERY_CHARGE}</span>
-      </div>
-      <div className="flex justify-between text-sm">
-        <span>GST (12%)</span>
-        <span>₹{gstAmount.toFixed(2)}</span>
-      </div>
-      <hr />
-      <div className="flex justify-between font-semibold text-lg">
-        <span>Total</span>
-        <span>₹{grandTotal.toFixed(2)}</span>
+        <div className="right">₹{grandTotal.toFixed(2)}</div>
       </div>
 
-      {/* Pay button */}
-      <button
-        onClick={handleRazorpay}
-        disabled={isPlacingOrder}
-        className={`w-full py-3 mt-2 text-white font-semibold rounded ${
-          isPlacingOrder ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
-        }`}
+      {ordersToggle && (
+        <div className="flex-1 py-1">
+          <AnimatePresence>
+            {cart.length > 0 ? (
+              <>
+                <div className="header border-b border-gray-300 w-[95%] flex justify-between place-items-center mx-auto">
+                  <div className="left mb-3">
+                    <p className="text-gray-500">Product</p>
+                  </div>
+                  <div className="right mb-3">
+                    <p className="text-gray-500">Total</p>
+                  </div>
+                </div>
+                {cart.map((item) => {
+                  const price = getItemPrice(item);
+                  const total = Number(price * item.quantity);
+                  return (
+                    <motion.div
+                      key={`${item._id}-${item.selectedSize?._id || "default"}`}
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      className="flex w-full flex-col items-start justify-between mt-4 mb-0 px-2 py-1 bg-white rounded-xl shadow hover:shadow-md transition"
+                    >
+                      <div className="row1 w-[100%] flex justify-between place-items-start">
+                        <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-gray-300 flex items-center justify-center shadow-sm bg-green-500">
+                          {item.ImageType === "Upload_Image" &&
+                            item?.image?.url && (
+                              <img
+                                src={item.image.url}
+                                alt={item.itemName}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
+                          {item.ImageType === "Paste_Image_Address" &&
+                            item?.ImageAddress && (
+                              <img
+                                src={item.ImageAddress}
+                                alt={item.itemName}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
+                          {item.ImageType === "Icon_Link" && item?.IconLink && (
+                            <img
+                              src={item.IconLink}
+                              alt={item.itemName}
+                              className="w-15 h-15 object-cover"
+                            />
+                          )}
+                        </div>
+                        <div className="ml-2 flex-1 w-60">
+                          <h3 className="text-md font-semibold text-gray-800">
+                            {item.itemName}{" "}
+                            <span className="text-[#80AB5E]">
+                              {item.productType === "Clothing" &&
+                              item.selectedSize
+                                ? `(${item.selectedSize.size})`
+                                : ""}
+                            </span>
+                          </h3>
+                          <p className="text-xs text-gray-500">
+                            {item.productType}
+                          </p>
+                          <p className="font-medium text-gray-500 pt-1">
+                            {item?.quantity} {item?.unit} x {price}
+                          </p>
+                        </div>
+
+                        <div className="total w-20 text-[#616097] justify-start place-items-end flex flex-col">
+                          <p>Rs.{total}</p>
+                          <div className="flex flex-1 w-full justify-end place-items-center gap-6 my-2">
+                            <div className="flex items-center border border-gray-400 rounded-full px-2 text-gray-600 text-sm overflow-hidden shadow">
+                              <button
+                                disabled={item.quantity <= 1}
+                                onClick={() =>
+                                  handleQuantityChange(
+                                    item._id,
+                                    item.selectedSize,
+                                    "dec"
+                                  )
+                                }
+                                className="px-2 py-1 text-lg disabled:opacity-40"
+                              >
+                                −
+                              </button>
+                              <span className="px-2">{item.quantity}</span>
+                              <button
+                                onClick={() =>
+                                  handleQuantityChange(
+                                    item._id,
+                                    item.selectedSize,
+                                    "inc"
+                                  )
+                                }
+                                className="px-2 py-1 text-lg"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-center text-gray-400 mt-0"
+              >
+                <EmptyCart Items={Items} setshowBillModal={setshowBillModal} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Formik Delivery & Contact Form */}
+      <Formik
+        initialValues={initialValues}
+        validationSchema={validationSchema}
+        onSubmit={handleRazorpay}
       >
-        {isPlacingOrder ? "Processing..." : "Pay now"}
-      </button>
+        {({ isSubmitting, values }) => (
+          <Form className="space-y-4">
+            {/** Email Input */}
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Field
+                name="email"
+                type="email"
+                placeholder=" "
+                className="peer w-full border rounded-sm px-9 py-3 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+              />
+              <label
+                className={`absolute left-9 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+                  peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+                  peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+                  ${
+                    values.email
+                      ? "top-2 text-xs text-blue-600 -translate-y-0"
+                      : ""
+                  }`}
+              >
+                Email or Mobile Number
+              </label>
+              <ErrorMessage
+                name="email"
+                component="div"
+                className="text-xs text-red-500 mt-1"
+              />
+            </div>
+
+            {/* Name Inputs */}
+            <div className="grid grid-cols-2 gap-2">
+              {["firstName", "lastName"].map((field) => (
+                <div className="relative" key={field}>
+                  <Field
+                    name={field}
+                    type="text"
+                    placeholder=" "
+                    className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                  />
+                  <label
+                    className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+                      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+                      ${
+                        values[field]
+                          ? "top-2 text-xs text-blue-600 -translate-y-0"
+                          : ""
+                      }`}
+                  >
+                    {field === "firstName" ? "First Name" : "Last Name"}
+                  </label>
+                  <ErrorMessage
+                    name={field}
+                    component="div"
+                    className="text-xs text-red-500 mt-1"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Phone */}
+            <div className="relative">
+              <Field
+                name="phone"
+                type="text"
+                placeholder=" "
+                className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+              />
+              <label
+                className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+                  peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+                  peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+                  ${
+                    values.phone
+                      ? "top-2 text-xs text-blue-600 -translate-y-0"
+                      : ""
+                  }`}
+              >
+                Phone
+              </label>
+              <ErrorMessage
+                name="phone"
+                component="div"
+                className="text-xs text-red-500 mt-1"
+              />
+            </div>
+
+            {/* Address */}
+            <div className="relative">
+              <Field
+                name="line1"
+                type="text"
+                placeholder=" "
+                className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+              />
+              <label
+                className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+                  peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+                  peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+                  ${
+                    values.line1
+                      ? "top-2 text-xs text-blue-600 -translate-y-0"
+                      : ""
+                  }`}
+              >
+                Address
+              </label>
+              <ErrorMessage
+                name="line1"
+                component="div"
+                className="text-xs text-red-500 mt-1"
+              />
+            </div>
+
+            {/* City & Pincode */}
+            <div className="grid grid-cols-2 gap-2">
+              {["city", "pincode"].map((field) => (
+                <div className="relative" key={field}>
+                  <Field
+                    name={field}
+                    type="text"
+                    placeholder=" "
+                    className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                  />
+                  <label
+                    className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+                      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+                      ${
+                        values[field]
+                          ? "top-2 text-xs text-blue-600 -translate-y-0"
+                          : ""
+                      }`}
+                  >
+                    {field === "city" ? "City" : "Pincode"}
+                  </label>
+                  <ErrorMessage
+                    name={field}
+                    component="div"
+                    className="text-xs text-red-500 mt-1"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting || isPlacingOrder}
+              className={`w-full py-3 mt-2 text-white font-semibold rounded ${
+                isSubmitting || isPlacingOrder
+                  ? "bg-gray-400"
+                  : "bg-blue-600 hover:bg-blue-700"
+              }`}
+            >
+              {isSubmitting || isPlacingOrder ? "Processing..." : "Pay now"}
+            </button>
+          </Form>
+        )}
+      </Formik>
+
+      {/* Free Delivery Progress */}
+      <div className="mb-0">
+        <ShippingProgress totalAmount={totalAmount} progress={progress} />
+      </div>
+
+      {/* Bill Summary */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gray-100 rounded-xl p-3 mt-0 text-sm shadow-inner"
+      >
+        <div className="flex justify-between mb-1">
+          <span>Items ({totalItems})</span>
+          <span>₹{totalAmount + offerAmount}</span>
+        </div>
+        <div className="flex justify-between text-red-500 mb-1">
+          <span>Discount</span>
+          <span>-₹{offerAmount}</span>
+        </div>
+        <div className="flex justify-between mb-1">
+          <span>Sub-Total</span>
+          <span>₹{totalAmount}</span>
+        </div>
+        <div className="flex justify-between mb-1">
+          <span>GST ({GST_RATE}%)</span>
+          <span>₹{gstAmount.toFixed(2)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span>🚚 Delivery</span>
+          <span>
+            {deliveryCharge === 0 ? (
+              <span className="text-green-600 font-medium">Free</span>
+            ) : (
+              `₹${deliveryCharge}`
+            )}
+          </span>
+        </div>
+        <div className="border-t border-dashed mt-2 pt-2 flex justify-between font-bold text-gray-800">
+          <span>Grand Total</span>
+          <span className="text-green-700">₹{grandTotal.toFixed(2)}</span>
+        </div>
+      </motion.div>
     </div>
   );
 }

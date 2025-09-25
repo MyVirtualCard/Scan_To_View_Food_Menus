@@ -18,34 +18,28 @@ import {
   getOrderById,
   updateOrderStatus,
   confirmDelivery,
-  verifyOrderOtp,
-  createRazorpayOrder,   // ✅ new
-  verifyRazorpayPayment, // ✅ new
+  createRazorpayOrder,
+  verifyRazorpayPayment,
 } from "../controllers/Orders.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
 const router = express.Router();
 
-// 🔹 COD / General order
+// 🔹 Place order (COD or guest order)
 router.post("/", createOrder);
 
 // 🔹 Razorpay routes
-router.post("/razorpay/create", createRazorpayOrder);   // ✅ create Razorpay order
-router.post("/razorpay/verify", verifyRazorpayPayment); // ✅ verify Razorpay payment
+router.post("/razorpay/create", createRazorpayOrder);
+router.post("/razorpay/verify", verifyRazorpayPayment);
 
-// 🔹 Get all orders
-router.get("/", getOrders);
-
-// 🔹 Get single order
-router.get("/:id",ValidateToken, getOrderById);
+// 🔹 Get orders
+router.get("/", ValidateToken, getOrders);        // ✅ protect
+router.get("/:id", ValidateToken, getOrderById);
 
 // 🔹 Update order status
-router.put("/update-status/:id", updateOrderStatus);
+router.put("/:id/status", ValidateToken, updateOrderStatus); // ✅ cleaner path
 
 // 🔹 Confirm delivery with OTP
-router.post("/:id/deliver", confirmDelivery);
-
-// 🔹 Verify OTP
-router.post("/verify-otp", verifyOrderOtp);
+router.post("/:id/deliver", ValidateToken, confirmDelivery); // ✅ scoped
 
 export default router;
