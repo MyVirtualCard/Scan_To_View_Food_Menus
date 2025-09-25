@@ -113,7 +113,7 @@ const FirstCartUI = ({
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-1 w-full justify-center place-items-center gap-6 my-2">
+                      <div className="flex flex-1 w-full justify-between place-items-center gap-6 my-2">
                         <div className="flex items-center  border border-gray-400 rounded-full px-2 text-gray-600 text-sm overflow-hidden shadow">
                           <button
                             disabled={item.quantity <= 1}
@@ -148,7 +148,7 @@ const FirstCartUI = ({
                             handleRemoveItem(item._id, item.selectedSize);
                           }}
                         >
-                          <GoTrash className="text-2xl hover:scale-110 transition text-red-500" />
+                          <GoTrash className="text-lg hover:scale-110 transition text-red-500" />
                         </button>
                       </div>
                     </motion.div>
