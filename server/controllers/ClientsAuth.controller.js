@@ -4,42 +4,109 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
-
+import { v4 as uuidv4 } from "uuid";
 // Helper to generate 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
 // ✅ Create or reuse guest client
 // ClientController.js
 
+// export const createGuestClient = async (req, res) => {
+//   try {
+//     const {
+//       shopId,
+//       email,
+//       phone,
+//       firstName,
+//       lastName,
+//       line1,
+//       line2,
+//       city,
+//       // state,
+//       pincode,
+//     } = req.body;
+
+//     if (!email && !phone) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email or phone number is required",
+//       });
+//     }
+
+//     // 🔍 Check if client already exists
+//     let client = await ClientsAuthModel.findOne({
+//       $or: [{ email }, { phone }],
+//     });
+
+//     if (!client) {
+//       // 🆕 Create guest client
+//       client = await ClientsAuthModel.create({
+//         shopId,
+//         email,
+//         phone,
+//         firstName,
+//         lastName,
+//         line1,
+//         line2,
+//         city,
+//         // state,
+//         pincode,
+//         isGuest: true,
+//         isVerified: true, // ✅ auto verified
+//       });
+//     }
+
+//     // 🔑 Generate JWT token
+//     const token = jwt.sign(
+//       {
+//         clientId: client._id,
+//         shopId: client.shopId,
+//         shopUsername: client.shopUsername,
+//         firstName:client.firstName,
+//         lastName:client.lastName,
+//         phone:client.phone,
+//         email:client.email,
+//         isGuest: client.isGuest,
+//       },
+//       process.env.JWT_ACCESS_TOKEN_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     // 🍪 Set cookie
+//     res.cookie("clientToken", token, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+//     });
+
+//     return res.json({
+//       success: true,
+//       message: "Guest client created & authenticated",
+//       client,
+//     });
+//   } catch (err) {
+//     console.error("❌ Error creating guest client:", err);
+//     res.status(500).json({ success: false, message: err.message });
+//   }
+// };
+
+
 export const createGuestClient = async (req, res) => {
   try {
-    const {
-      shopId,
-      email,
-      phone,
-      firstName,
-      lastName,
-      line1,
-      line2,
-      city,
-      // state,
-      pincode,
-    } = req.body;
+    const { shopId, email, phone, firstName, lastName, line1, line2, city, pincode } = req.body;
 
-    if (!email && !phone) {
-      return res.status(400).json({
-        success: false,
-        message: "Email or phone number is required",
-      });
+    // 🍪 Check guestId from cookies
+    let guestId = req.cookies.guestId;
+
+    let client;
+
+    if (guestId) {
+      client = await ClientsAuthModel.findOne({ shopId, _id: guestId, isGuest: true });
     }
 
-    // 🔍 Check if client already exists
-    let client = await ClientsAuthModel.findOne({
-      $or: [{ email }, { phone }],
-    });
-
     if (!client) {
-      // 🆕 Create guest client
+      // 🆕 Create new guest only if not already in cookie
       client = await ClientsAuthModel.create({
         shopId,
         email,
@@ -49,40 +116,45 @@ export const createGuestClient = async (req, res) => {
         line1,
         line2,
         city,
-        // state,
         pincode,
         isGuest: true,
-        isVerified: true, // ✅ auto verified
+        isVerified: true,
+      });
+
+      // Save guestId cookie for future requests
+      res.cookie("guestId", client._id.toString(), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+        maxAge: 30 * 24 * 60 * 60 * 1000,
       });
     }
 
-    // 🔑 Generate JWT token
+    // 🔑 Issue clientToken JWT for session auth
     const token = jwt.sign(
       {
         clientId: client._id,
         shopId: client.shopId,
-        shopUsername: client.shopUsername,
-        firstName:client.firstName,
-        lastName:client.lastName,
-        phone:client.phone,
-        email:client.email,
         isGuest: client.isGuest,
+        email: client.email,
+        phone: client.phone,
+        firstName: client.firstName,
+        lastName: client.lastName,
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
       { expiresIn: "7d" }
     );
 
-    // 🍪 Set cookie
     res.cookie("clientToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
     return res.json({
       success: true,
-      message: "Guest client created & authenticated",
+      message: "Guest client linked to browser session",
       client,
     });
   } catch (err) {
@@ -511,7 +583,7 @@ export const getClientsByShop = async (req, res) => {
 export const getClientMe = async (req, res) => {
   try {
     const client = await ClientsAuthModel.findById(req.clientId).select(
-      "name email phone isVerified"
+      "name email phone firstName lastName line1 line2 city pincode  isVerified"
     );
 
     if (!client)

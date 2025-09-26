@@ -105,7 +105,7 @@ const Navbar = ({
         withCredentials: true,
       })
       .then((res) => {
-        console.log(res), setClient(res.data.client);
+        console.log(res.data.client), setClient(res.data.client);
       })
       .catch((err) => {
         console.log(err), setClient(null);

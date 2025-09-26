@@ -1126,11 +1126,11 @@ export default function OrderTypeModal({
     firstName: client?.firstName || "",
     lastName: client?.lastName || "",
     phone: client?.phone || "",
-    line1:client?.line1 || "",
-    line2:client.line2|| "",
-    city: client?.city||"",
-    state:client?.state|| "",
-    pincode:client?.pincode|| "",
+    line1: client?.line1 || "",
+    line2: client?.line2 || "",
+    city: client?.city || "",
+    state: client?.state || "",
+    pincode: client?.pincode || "",
   };
 
   // 🔹 Razorpay Flow
@@ -1140,13 +1140,13 @@ export default function OrderTypeModal({
       const { data } = await axios.post(
         `${backendUrl}/api/orders/razorpay/create`,
         {
-          clientId: client._id,
+          clientId: client?._id,
           shopId: Shop?._id,
           shopUsername: Shop?.shopUsername,
           items: cart,
           address,
           totalAmount,
-          email: client.email,
+          email: client?.email,
         }
       );
 
@@ -1209,7 +1209,6 @@ export default function OrderTypeModal({
     }
   };
 
-
   const handleRazorpay = async (values) => {
     setIsPlacingOrder(true);
     toast.loading("Redirecting to Razorpay...");
@@ -1218,7 +1217,7 @@ export default function OrderTypeModal({
       let activeClient = client;
 
       // Auto-create guest client if not logged in
-      if (!activeClient) {
+      if (activeClient == null) {
         const { data: guestRes } = await axios.post(
           `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
           {
@@ -1227,12 +1226,10 @@ export default function OrderTypeModal({
             phone: values.phone,
             firstName: values.firstName,
             lastName: values.lastName,
-            pincode:values.pincode,
-            city:values.city,
-            line1:values.line1,
-            line2:values.line2,
-            
-            
+            pincode: values.pincode,
+            city: values.city,
+            line1: values.line1,
+            line2: values.line2,
           },
           { withCredentials: true }
         );
@@ -1248,39 +1245,40 @@ export default function OrderTypeModal({
         setClient(activeClient);
 
         // Open Razorpay automatically after guest creation
-           await onRazorpay({
+        await onRazorpay({
           cart,
           totalAmount: grandTotal,
-          address:{
-              email: values.email || undefined,
+          address: {
+            email: values.email || undefined,
             phone: values.phone,
             firstName: values.firstName,
             lastName: values.lastName,
-            pincode:values.pincode,
-            city:values.city,
-            line1:values.line1,
-            line2:values.line2,
+            pincode: values.pincode,
+            city: values.city,
+            line1: values.line1,
+            line2: values.line2,
           },
-          client,
+          client: activeClient, // ✅ Corrected
           Shop,
         });
+
         return;
       }
 
       // Existing client, open Razorpay
       if (client != null) {
-         await onRazorpay({
+        await onRazorpay({
           cart,
           totalAmount: grandTotal,
-          address:{
-              email: values.email || undefined,
+          address: {
+            email: values.email || undefined,
             phone: values.phone,
             firstName: values.firstName,
             lastName: values.lastName,
-            pincode:values.pincode,
-            city:values.city,
-            line1:values.line1,
-            line2:values.line2,
+            pincode: values.pincode,
+            city: values.city,
+            line1: values.line1,
+            line2: values.line2,
           },
           client,
           Shop,

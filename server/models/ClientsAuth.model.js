@@ -59,6 +59,7 @@ const clientSchema = new mongoose.Schema(
 );
 
 // Indexing to prevent duplicate users per shop
-clientSchema.index({ shopId: 1, email: 1 }, { unique: true });
+// clientSchema.index({ shopId: 1, email: 1 }, { unique: true });
+clientSchema.index({ shopId: 1, email: 1 }, { unique: true, partialFilterExpression: { isGuest: false } });
 
 export default mongoose.model("Client", clientSchema);
