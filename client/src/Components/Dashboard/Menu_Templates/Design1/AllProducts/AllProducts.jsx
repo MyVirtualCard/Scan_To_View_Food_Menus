@@ -385,7 +385,7 @@ const AllProducts = ({
   };
 
   return (
-    <div className="all_product_container my-6 md:my-4 px-0 md:px-0 relative">
+    <div className="all_product_container my-0 md:my-1 px-0 md:px-0 relative">
       {/* Header */}
       <div className="header sm:mb-2 flex items-center justify-between">
         <h3 className="md:text-2xl text-black text-[1.5rem] font-medium pl-1 sm:pl-0 sm:font-semibold mb-6 capitalize">

@@ -1,17 +1,6 @@
 import React, { useContext, useState, useEffect } from "react";
 import "./styles/Template.scss";
 import Template1 from "../../../assets/Template_Image/NewDesign1.png";
-import Template2 from "../../../assets/Template_Image/2.png";
-import Template3 from "../../../assets/Template_Image/3.png";
-import Template4 from "../../../assets/Template_Image/4.png";
-import Template5 from "../../../assets/Template_Image/5.png";
-import Template6 from "../../../assets/Template_Image/6.png";
-import Template7 from "../../../assets/Template_Image/7.png";
-import Template8 from "../../../assets/Template_Image/8.png";
-import Template9 from "../../../assets/Template_Image/9.png";
-import Template10 from "../../../assets/Template_Image/10.png";
-import Template11 from "../../../assets/Template_Image/11.png";
-import Template12 from "../../../assets/Template_Image/12.png";
 import { AppContext } from "../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import selected_gif from "../../../assets/emojii/vcard_selected.gif";
@@ -35,85 +24,6 @@ let Templates = [
     image: Template1,
     note: "Place the Order to Shop Owner With Bill...",
   },
-  //  {
-  //   id: 2,
-  //   name: "Template-2",
-  //   image: Template4,
-  //   cat: "Grocery",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-
-  //  {
-  //   id: 3,
-  //   name: "Template-3",
-  //   image: Template1,
-  //   cat: "Hotel",
-  //   note: "Directly Order Share on Whatsup...",
-  // },
-
-  //  {
-  //   id: 4,
-  //   name: "Template-4",
-  //   cat: "Hotel",
-  //   image: Template2,
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 5,
-  //   name: "Template-1",
-  //   image: Template5,
-  //   cat: "Garment",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 6,
-  //   name: "Template-2",
-  //   image: Template7,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 7,
-  //   name: "Template-3",
-  //   image: Template6,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 8,
-  //   name: "Template-4",
-  //   image: Template8,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 9,
-  //   name: "Template-6",
-  //   image: Template9,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 10,
-  //   name: "Template-6",
-  //   image: Template10,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 11,
-  //   name: "Template-7",
-  //   image: Template11,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
-  // {
-  //   id: 12,
-  //   name: "Template-8",
-  //   image: Template12,
-  //   cat: "Medical",
-  //   note: "Place the Order to Shop Owner With Bill...",
-  // },
 ];
 
 const Template = () => {

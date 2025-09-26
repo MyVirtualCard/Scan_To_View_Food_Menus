@@ -52,7 +52,7 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
   const hasItems = (subId) => Items.some((item) => item.subCategory === subId);
   let [arrowShow, setArrowShow] = useState(false);
   return (
-    <div className="grid grid-cols-12 gap-4 px-0 py-2 md:px-1 md:py-6">
+    <div className="grid grid-cols-12 gap-4 px-0 py-2 md:px-1 md:py-6 ">
       {Categories?.length > 0 && (
         <>
           {/* Desktop Categories */}
@@ -233,78 +233,91 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
         </>
       )}
 
-      {/* Banner Section */}
-      <div
-        className={`relative overflow-hidden place-content-center ${
-          Categories?.length > 0
-            ? "col-span-12 md:col-span-9 lg:col-span-9"
-            : "col-span-12"
-        }`}
+   
+{/* Banner Section */}
+<div
+  className={`relative overflow-hidden place-content-center ${
+    Categories?.length > 0
+      ? "col-span-12 md:col-span-9 lg:col-span-9"
+      : "col-span-12"
+  }`}
+>
+  {!Shop?.banner ? (
+    // Generic skeleton before banner data arrives
+    <div className="relative w-full h-[220px] md:h-[350px] lg:h-[400px] overflow-hidden rounded-md bg-gray-200 animate-pulse" />
+  ) : Shop.banner.length > 1 ? (
+    <div className="relative group">
+      {/* Prev Button */}
+      <button
+        onClick={() => sliderRef?.slickPrev()}
+        className="absolute -left-2 top-1/2 -translate-y-1/2 z-20 
+        bg-white p-2 py-4 rounded-sm shadow-md transition-all duration-300
+        opacity-0 group-hover:opacity-100 group-hover:translate-x-0 
+        -translate-x-3"
       >
-        {Shop?.banner?.length > 1 ? (
-          <div className="relative group">
-            {/* Prev Button */}
-            <button
-              onClick={() => sliderRef?.slickPrev()}
-              className="absolute -left-2 top-1/2 -translate-y-1/2 z-20 
-               bg-white p-2 py-4 rounded-sm shadow-md transition-all duration-300
-               opacity-0 group-hover:opacity-100 group-hover:translate-x-0 
-               -translate-x-3"
-            >
-              <FaChevronLeft className="text-gray-800 text-lg" />
-            </button>
+        <FaChevronLeft className="text-gray-800 text-lg" />
+      </button>
 
-            {/* Slider */}
-            <Slider ref={setSliderRef} {...settings}>
-              {Shop?.banner?.map((banner, index) => (
-                <div
-                  key={index}
-                  className={`relative w-full h-[220px] md:h-[350px] lg:h-[400px] ${
-                    Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
-                  } overflow-hidden`}
-                >
-                  <img
-                    src={banner.url}
-                    alt={`Banner ${index + 1}`}
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-              ))}
-            </Slider>
+      {/* Slider */}
+      <Slider ref={setSliderRef} {...settings}>
+        {Shop.banner.map((banner, index) => (
+          <div
+            key={index}
+            className={`relative w-full h-[220px] md:h-[350px] lg:h-[400px] ${
+              Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
+            } overflow-hidden`}
+          >
+            {/* Skeleton image placeholder */}
+            <img
+              src={banner.lqip || banner.url} // lqip: small blurred image
+              alt={`Banner ${index + 1}`}
+              className="absolute inset-0 w-full h-full object-cover filter blur-sm scale-105"
+            />
 
-            {/* Next Button */}
-            <button
-              onClick={() => sliderRef?.slickNext()}
-              className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 
-               bg-white p-2 py-4 rounded-sm shadow-md transition-all duration-300
-               opacity-0 group-hover:opacity-100 group-hover:translate-x-0 
-               translate-x-3"
-            >
-              <FaChevronRight className="text-gray-800 text-lg" />
-            </button>
+            {/* Full image lazy loaded */}
+            <img
+              src={banner.url}
+              alt={`Banner ${index + 1}`}
+              loading="lazy"
+              className="relative w-full h-full object-cover object-top transition-opacity duration-700"
+            />
           </div>
-        ) : (
-          // ✅ If only one banner, show it normally without slider
-          Shop?.banner?.length === 1 && (
-            <div
-              className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${
-                Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
-              } overflow-hidden`}
-            >
-              <img
-                src={Shop.banner[0].url}
-                alt="Single Banner Background"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <img
-                src={Shop.banner[0].url}
-                alt="Single Banner"
-                className="relative z-10 w-full h-full object-cover object-top"
-              />
-            </div>
-          )
-        )}
-      </div>
+        ))}
+      </Slider>
+
+      {/* Next Button */}
+      <button
+        onClick={() => sliderRef?.slickNext()}
+        className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 
+        bg-white p-2 py-4 rounded-sm shadow-md transition-all duration-300
+        opacity-0 group-hover:opacity-100 group-hover:translate-x-0 
+        translate-x-3"
+      >
+        <FaChevronRight className="text-gray-800 text-lg" />
+      </button>
+    </div>
+  ) : Shop.banner.length === 1 ? (
+    <div
+      className={`relative w-full h-[220px] md:h-[350px] lg:h-[350px] ${
+        Categories?.length <= 0 && "md:h-auto lg:h-[500px]"
+      } overflow-hidden`}
+    >
+      <img
+        src={Shop.banner[0].lqip || Shop.banner[0].url}
+        alt="Single Banner Background"
+        className="absolute inset-0 w-full h-full object-cover filter blur-sm scale-105"
+      />
+      <img
+        src={Shop.banner[0].url}
+        alt="Single Banner"
+        loading="lazy"
+        className="relative z-10 w-full h-full object-cover object-top transition-opacity duration-700"
+      />
+    </div>
+  ) : null}
+</div>
+
+
     </div>
   );
 };

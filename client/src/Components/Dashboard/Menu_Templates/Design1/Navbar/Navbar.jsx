@@ -121,10 +121,10 @@ const Navbar = ({
 
 
   return (
-    <div className="navbar_container bg-white  max-w-[1300px] mx-auto px-1">
+    <div className="navbar_container bg-white  max-w-[1300px] mx-auto px-0">
       {/* ---------- Top Bar ---------- */}
       <nav className="w-full border-b border-gray-100 shadow-sm">
-        <div className="container mx-auto flex items-center justify-between px-0 sm:px-3 ">
+        <div className="container mx-auto flex items-center justify-between px-0 sm:px-0 ">
           {/* Left: Logo & Title */}
           <div
             className="flex items-center space-x-3 sm:space-x-2 cursor-pointer"
