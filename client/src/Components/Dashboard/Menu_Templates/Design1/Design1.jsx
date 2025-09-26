@@ -201,8 +201,6 @@
 //               </div>
 //             )}
 
-          
-
 //             {/* Wishlist */}
 //             {showWishList && <div className="wishlist absolute top-0 left-0 mx-auto"><Wishlist /></div>}
 
@@ -260,8 +258,15 @@
 
 // export default Design1;
 
-
-import React, { useContext, useState, useEffect, useRef, Suspense, lazy, memo } from "react";
+import React, {
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  Suspense,
+  lazy,
+  memo,
+} from "react";
 import "./Design1.scss";
 import { AppContext } from "../../../../../Context/Global_Context";
 import axios from "axios";
@@ -273,20 +278,25 @@ import OrderSuccessPopup from "./Cart/OrderSuccessPopup";
 import CartSideBar from "./Cart/CartSideBar";
 import { Helmet } from "react-helmet-async";
 import { BiSolidCart } from "react-icons/bi";
+import TemplateLoader from "../Loader/TemplateLoader";
 // Lazy load heavy sections
 const BannerSection = lazy(() => import("./Banner/Banner"));
 const AllProducts = lazy(() => import("./AllProducts/AllProducts"));
 const Navbar = lazy(() => import("./Navbar/Navbar"));
 
 // Memoized skeleton component
-const SkeletonBox = memo(({ className }) => <div className={`bg-gray-200 animate-pulse rounded ${className}`} />);
+const SkeletonBox = memo(({ className }) => (
+  <div className={`bg-gray-200 animate-pulse rounded ${className}`} />
+));
 
 // Animated skeletons for navbar links
 const NavbarSkeleton = () => (
   <div className="flex items-center justify-between h-full px-4 bg-gray-100">
     <div className="flex items-center gap-4">
       <SkeletonBox className="w-24 h-8" /> {/* Logo */}
-      {Array.from({ length: 4 }).map((_, i) => <SkeletonBox key={i} className="w-16 h-6 rounded-full" />)}
+      {Array.from({ length: 4 }).map((_, i) => (
+        <SkeletonBox key={i} className="w-16 h-6 rounded-full" />
+      ))}
     </div>
     <SkeletonBox className="w-10 h-10 rounded-full" /> {/* Cart icon */}
   </div>
@@ -298,7 +308,9 @@ const FooterSkeleton = () => (
     {Array.from({ length: 4 }).map((_, col) => (
       <div key={col} className="flex flex-col gap-2">
         <SkeletonBox className="w-20 h-5" /> {/* Column title */}
-        {Array.from({ length: 4 }).map((_, row) => <SkeletonBox key={row} className="w-16 h-4" />)}
+        {Array.from({ length: 4 }).map((_, row) => (
+          <SkeletonBox key={row} className="w-16 h-4" />
+        ))}
       </div>
     ))}
   </div>
@@ -307,14 +319,18 @@ const FooterSkeleton = () => (
 // Category skeleton
 const CategorySkeleton = ({ count = 5 }) => (
   <div className="flex gap-2 mb-4">
-    {Array.from({ length: count }).map((_, i) => <SkeletonBox key={i} className="w-24 h-8 rounded-full" />)}
+    {Array.from({ length: count }).map((_, i) => (
+      <SkeletonBox key={i} className="w-24 h-8 rounded-full" />
+    ))}
   </div>
 );
 
 // Product skeleton
 const ProductSkeletonGrid = ({ count = 8 }) => (
   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-    {Array.from({ length: count }).map((_, i) => <SkeletonBox key={i} className="w-full h-40" />)}
+    {Array.from({ length: count }).map((_, i) => (
+      <SkeletonBox key={i} className="w-full h-40" />
+    ))}
   </div>
 );
 
@@ -341,10 +357,19 @@ const Design1 = () => {
   // Detect domain & shop identifier
   const pathParts = window.location.pathname.split("/").filter(Boolean);
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-  const isCustomDomain = hostname !== "localhost" && hostname !== "onlineshop4u.in";
+  const isCustomDomain =
+    hostname !== "localhost" && hostname !== "onlineshop4u.in";
   const shopIdentifier = isCustomDomain ? hostname : pathParts[0];
-  const isShopHome = (isCustomDomain && pathParts.length === 0) || (!isCustomDomain && pathParts.length === 1);
-  const hideBanner = ["/product/", "/signup", "/login", "/profile", "/orders"].some((p) => window.location.pathname.includes(p));
+  const isShopHome =
+    (isCustomDomain && pathParts.length === 0) ||
+    (!isCustomDomain && pathParts.length === 1);
+  const hideBanner = [
+    "/product/",
+    "/signup",
+    "/login",
+    "/profile",
+    "/orders",
+  ].some((p) => window.location.pathname.includes(p));
 
   // Fetch Shop Data
   const fetchStoreData = async () => {
@@ -367,7 +392,9 @@ const Design1 = () => {
   useEffect(() => {
     const checkClientLogin = async () => {
       try {
-        const res = await axios.get(`${backendUrl}/api/clientAuth/me`, { withCredentials: true });
+        const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+          withCredentials: true,
+        });
         setClient(res.data.success ? res.data.client : null);
       } catch {
         setClient(null);
@@ -385,11 +412,15 @@ const Design1 = () => {
 
   const getCategoryAndSubIds = (categoryId) => {
     const category = Categories.find((cat) => cat._id === categoryId);
-    return category ? [categoryId, ...(category.subCategories?.map((sub) => sub._id) || [])] : [];
+    return category
+      ? [categoryId, ...(category.subCategories?.map((sub) => sub._id) || [])]
+      : [];
   };
 
   const filteredItems = activeCategory
-    ? Items.filter((item) => getCategoryAndSubIds(activeCategory).includes(item.categoryId))
+    ? Items.filter((item) =>
+        getCategoryAndSubIds(activeCategory).includes(item.categoryId)
+      )
     : Items;
 
   const handlePrint = () => billRef.current && billRef.current.print();
@@ -402,79 +433,188 @@ const Design1 = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
+  const [minLoadDone, setMinLoadDone] = useState(false);
+  const [showLoader, setShowLoader] = useState(true);
+    // --- Minimum loader (1.2s) ---
+  useEffect(() => {
+    const timer = setTimeout(() => setMinLoadDone(true), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+  // --- Hide loader when both done ---
+  useEffect(() => {
+    if (minLoadDone && !templateLoading) {
+      const t = setTimeout(() => setShowLoader(false), 200);
+      return () => clearTimeout(t);
+    }
+  }, [minLoadDone, templateLoading]);
   return (
     <div className="relative design1_container">
       <Helmet>
         <title>{Shop?.shopName || "My Online Shop"}</title>
-        <meta name="description" content={Shop?.description || "Discover amazing products!"} />
+        <meta
+          name="description"
+          content={Shop?.description || "Discover amazing products!"}
+        />
       </Helmet>
 
       <AnimatePresence mode="wait">
-        <motion.div key="content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-          
-          {/* Navbar */}
-          <div className="fixed top-0 navbar h-[10vh] w-full z-50">
-            <Suspense fallback={<NavbarSkeleton />}>
-              <Navbar Shop={Shop} Items={Items} Categories={Categories} setshowBillModal={setshowBillModal} showWishList={showWishList} setShowWishList={setShowWishList} setOpenCart={setOpenCart} showBillModal={showBillModal} />
-            </Suspense>
-          </div>
+        {showLoader ? (
+          <motion.div
+            key="loader"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <TemplateLoader templateLoading={templateLoading} />
+          </motion.div>
+        ) : (
+          <>
+            <motion.div
+              key="content"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.25 }}
+            >
+              {/* Navbar */}
+              <div className="fixed top-0 navbar h-[10vh] w-full z-50">
+                <Suspense fallback={<NavbarSkeleton />}>
+                  <Navbar
+                    Shop={Shop}
+                    Items={Items}
+                    Categories={Categories}
+                    setshowBillModal={setshowBillModal}
+                    showWishList={showWishList}
+                    setShowWishList={setShowWishList}
+                    setOpenCart={setOpenCart}
+                    showBillModal={showBillModal}
+                  />
+                </Suspense>
+              </div>
 
-          {/* Banner */}
-          {!hideBanner && (
-            <div className="banner_session pt-[10vh]">
-              <Suspense fallback={<SkeletonBox className="w-full  h-auto sm:h-48 sm:mb-4" />}>
-                <BannerSection Shop={Shop} Categories={Categories} Items={Items} activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
-              </Suspense>
-            </div>
-          )}
+              {/* Banner */}
+              {!hideBanner && (
+                <div className="banner_session pt-[10vh]">
+                  <Suspense
+                    fallback={
+                      <SkeletonBox className="w-full  h-auto sm:h-48 sm:mb-4" />
+                    }
+                  >
+                    <BannerSection
+                      Shop={Shop}
+                      Categories={Categories}
+                      Items={Items}
+                      activeCategory={activeCategory}
+                      setActiveCategory={setActiveCategory}
+                    />
+                  </Suspense>
+                </div>
+              )}
 
-          {/* Categories */}
-          <div className="category_tabs my-0 flex gap-2">
-            {Categories.length > 0
-              ? Categories.map(cat => <button key={cat._id} className="px-4 py-1 bg-gray-100 rounded" onClick={() => setActiveCategory(cat._id)}>{cat.name}</button>)
-              : <CategorySkeleton />
-            }
-          </div>
+              {/* Categories */}
+              <div className="category_tabs my-0 flex gap-2">
+                {Categories.length > 0 ? (
+                  Categories.map((cat) => (
+                    <button
+                      key={cat._id}
+                      className="px-4 py-1 bg-gray-100 rounded"
+                      onClick={() => setActiveCategory(cat._id)}
+                    >
+                      {cat.name}
+                    </button>
+                  ))
+                ) : (
+                  <CategorySkeleton />
+                )}
+              </div>
 
-          {/* Products */}
-          {isShopHome && (
-            <div className="all_product_session p-1">
-              <Suspense fallback={<ProductSkeletonGrid />}>
-                {Items.length > 0 
-                  ? <AllProducts Items={Items} activeCategory={activeCategory} setActiveCategory={setActiveCategory} filteredItems={filteredItems} Categories={Categories} setshowBillModal={setshowBillModal} />
-                  : <ProductSkeletonGrid />
-                }
-              </Suspense>
-            </div>
-          )}
+              {/* Products */}
+              {isShopHome && (
+                <div className="all_product_session p-1">
+                  <Suspense fallback={<ProductSkeletonGrid />}>
+                    {Items.length > 0 ? (
+                      <AllProducts
+                        Items={Items}
+                        activeCategory={activeCategory}
+                        setActiveCategory={setActiveCategory}
+                        filteredItems={filteredItems}
+                        Categories={Categories}
+                        setshowBillModal={setshowBillModal}
+                      />
+                    ) : (
+                      <ProductSkeletonGrid />
+                    )}
+                  </Suspense>
+                </div>
+              )}
 
-          {/* Wishlist */}
-          {showWishList && <div className="wishlist absolute top-0 left-0 mx-auto"><Wishlist /></div>}
+              {/* Wishlist */}
+              {showWishList && (
+                <div className="wishlist absolute top-0 left-0 mx-auto">
+                  <Wishlist />
+                </div>
+              )}
 
-          {/* Order Success */}
-          <OrderSuccessPopup Shop={Shop} showSuccess={showSuccess} setShowSuccess={setShowSuccess} />
+              {/* Order Success */}
+              <OrderSuccessPopup
+                Shop={Shop}
+                showSuccess={showSuccess}
+                setShowSuccess={setShowSuccess}
+              />
 
-          {/* Floating Cart Button */}
-          {showTopBtn && (
-            <motion.div className={`fixed ${cart?.length > 0 ? "right-1 text-white bottom-30 sm:bottom-15" : "bottom-15 right-1"} z-50 w-12 h-12 rounded-full bg-[#86AA6B] flex items-center justify-center cursor-pointer`} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }} onClick={() => setshowBillModal(true)}>
-            <BiSolidCart className="w-6 h-6 text-white"/>
-              {cart?.length > 0 && <span className="absolute top-0 -right-1 bg-white text-[#86AA6B] w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold">{cart.length}</span>}
+              {/* Floating Cart Button */}
+              {showTopBtn && (
+                <motion.div
+                  className={`fixed ${
+                    cart?.length > 0
+                      ? "right-1 text-white bottom-30 sm:bottom-15"
+                      : "bottom-15 right-1"
+                  } z-50 w-12 h-12 rounded-full bg-[#86AA6B] flex items-center justify-center cursor-pointer`}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setshowBillModal(true)}
+                >
+                  <BiSolidCart className="w-6 h-6 text-white" />
+                  {cart?.length > 0 && (
+                    <span className="absolute top-0 -right-1 bg-white text-[#86AA6B] w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold">
+                      {cart.length}
+                    </span>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Footer */}
+              {showFooter && (
+                <Suspense fallback={<FooterSkeleton />}>
+                  <StoreFooter Shop={Shop} />
+                </Suspense>
+              )}
             </motion.div>
-          )}
-
-          {/* Footer */}
-          {showFooter && (
-            <Suspense fallback={<FooterSkeleton />}>
-              <StoreFooter Shop={Shop} />
-            </Suspense>
-          )}
-        </motion.div>
+          </>
+        )}
       </AnimatePresence>
 
       {/* Cart Sidebar */}
       <div className={`${showBillModal ? "cartOpen" : "cartClose"}`}>
-        <CartSideBar setshowBillModal={setshowBillModal} Shop={Shop} showModal={showModal} setshowModal={setshowModal} RecentOrder={RecentOrder} OrderHistory={OrderHistory} setRecentOrder={setRecentOrder} handlePlaceOrder={handlePrint} setOpenCart={setOpenCart} billRef={billRef} showAddressInput={showAddressInput} setShowAddressInput={setShowAddressInput} Items={Items} showSuccess={showSuccess} setShowSuccess={setShowSuccess} />
+        <CartSideBar
+          setshowBillModal={setshowBillModal}
+          Shop={Shop}
+          showModal={showModal}
+          setshowModal={setshowModal}
+          RecentOrder={RecentOrder}
+          OrderHistory={OrderHistory}
+          setRecentOrder={setRecentOrder}
+          handlePlaceOrder={handlePrint}
+          setOpenCart={setOpenCart}
+          billRef={billRef}
+          showAddressInput={showAddressInput}
+          setShowAddressInput={setShowAddressInput}
+          Items={Items}
+          showSuccess={showSuccess}
+          setShowSuccess={setShowSuccess}
+        />
       </div>
     </div>
   );
