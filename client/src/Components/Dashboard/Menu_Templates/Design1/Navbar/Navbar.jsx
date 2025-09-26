@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect, useRef } from "react";
 import {
   Search,
   X,
@@ -15,6 +15,10 @@ import { AppContext } from "../../../../../../Context/Global_Context";
 import { useParams } from "react-router-dom";
 import Cookies from "js-cookie";
 import axios from "axios";
+import { FaChevronDown } from "react-icons/fa";
+import UserDetail from "./UserDetail";
+import { FaUser, FaBell, FaShoppingCart } from "react-icons/fa";
+import GuestDropdown from "./GuestDropDown";
 const Navbar = ({
   Items,
   Shop,
@@ -30,8 +34,9 @@ const Navbar = ({
   let navigate = useNavigate();
   const { categorySlug } = useParams(); // 👈 get category from URL
   const [category, setCategory] = useState("All Category");
-  const [showSearch, setShowSearch] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
+  const [guestDropdown, setGuestDropdown] = useState(false);
   const [searchHistory, setSearchHistory] = useState(
     JSON.parse(localStorage.getItem("searchHistory") || "[]")
   );
@@ -56,21 +61,7 @@ const Navbar = ({
       setCategory("all");
     }
   }, [categorySlug]);
-  // Real-time filter (call this in useEffect or pass to parent to filter products)
-  const filteredProducts = Items?.filter((item) => {
-    // ✅ Match category (skip if "All")
-    const inCategory =
-      category === "All" ||
-      item.parentCategoryName === category ||
-      item.subCategoryName === category;
 
-    // ✅ Match search term
-    const inSearch = item.itemName
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-
-    return inCategory && inSearch;
-  });
 
   // ✅ Save search term history
   const handleSearch = () => {
@@ -127,7 +118,8 @@ const Navbar = ({
       console.error("Logout Error:", error);
     }
   };
-console.log(client)
+
+
   return (
     <div className="navbar_container bg-white  max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
@@ -260,48 +252,10 @@ console.log(client)
 
             {/* User / Client */}
             <div className="relative">
-              {client !=null && (
-                <div>
-                  <div
-                    className="h-full  cursor-pointer flex justify-center items-center place-items-center space-x-1"
-                    onClick={() => navigate(`/${Shop?.shopUsername}/orders`)}
-                  >
-                    <img
-                      src="https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg?uid=R128523969&ga=GA1.1.797873182.1752061799&semt=ais_incoming&w=740&q=80"
-                      alt="logo"
-                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex place-items-center justify-center"
-                    />
-
-                    <div className="hidden sm:block details h-full">
-                      <span className="hidden sm:inline text-gray-700 font-medium text-[0.9rem]">
-                        {client?.fullName}
-                      </span>
-                      <div className="span text-[0.9rem]  text-gray-700 font-medium">
-                        {client?.phone?.split(" ")[0]}
-                      </div>
-                    </div>
-                  </div>
-
-                  {showMenu && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
-                      <div className="px-4 py-2 text-gray-700 border-b">
-                        Hi, {client.name.split(" ")[0]}
-                      </div>
-                      <button
-                        onClick={() => navigate("/account")}
-                        className="block w-full text-left px-4 py-2 text-gray-600 hover:bg-gray-100"
-                      >
-                        My Account
-                      </button>
-                      <button
-                        onClick={handleLogout}
-                        className="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  )}
-                </div>
+              {client ? (
+                <UserDetail client={client} Shop={Shop} />
+              ) : (
+        <GuestDropdown Shop={Shop}/>
               )}
             </div>
           </div>

@@ -20,7 +20,7 @@ const ClientLogin = () => {
 
   const inputRef = useRef(null);
   const [Shop, setShop] = useState();
-  const [formData, setFormData] = useState({ identifier: "", password: "" });
+const [formData, setFormData] = useState({ identifier: "" });
   const [otpModal, setOtpModal] = useState(false);
   const [otp, setOtp] = useState("");
   const [clientId, setClientId] = useState(null);
@@ -78,7 +78,7 @@ const ClientLogin = () => {
     try {
       setLoading(true);
       const res = await axios.post(
-        `${backendUrl}/api/clientAuth/${shopUsername}/login`,
+        `${backendUrl}/api/clientAuth/${shopUsername}/guestlogin`,
         {...formData },
         { withCredentials: true }
       );
@@ -158,7 +158,7 @@ const ClientLogin = () => {
   const handleForgotPassword = async (e) => {
     e.preventDefault();
     if (!formData.identifier) {
-      return toast.error("Enter your email to reset password");
+      return toast.error("Enter your identifier to reset password");
     }
 
     try {
@@ -166,7 +166,7 @@ const ClientLogin = () => {
       const res = await axios.post(
         `${backendUrl}/api/clientAuth/${shopUsername}/forgot-password`,
         {
-          email: formData.identifier
+          identifier: formData.identifier
         }
       );
 
@@ -176,7 +176,7 @@ const ClientLogin = () => {
 
         setResetOtpModal(true); // open OTP modal
         setForgotMode(false);
-        setFormData({ identifier: "", password: "" });
+        setFormData({ email: ""});
       } else {
         toast.error(res.data.message || "Failed to send reset OTP");
       }
@@ -284,7 +284,7 @@ const ClientLogin = () => {
             )}
 
             {/* Password (normal login only) */}
-            {!forgotMode && (
+            {/* {!forgotMode && (
               <div>
                 <label className="block text-sm mb-1 font-medium text-gray-600">
                   Password
@@ -329,7 +329,7 @@ const ClientLogin = () => {
                   </button>
                 </div>
               </div>
-            )}
+            )} */}
 
             {/* New Password Form */}
             {forgotMode === "setPassword" && (

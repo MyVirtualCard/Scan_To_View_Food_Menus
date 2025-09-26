@@ -12,6 +12,7 @@ import {
   createNewPassword,
   createGuestClient,
   getClientByEmail,
+  loginGuestClient
 } from "../controllers/ClientsAuth.controller.js";
 import { ValidateClientToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -22,6 +23,7 @@ router.post("/guest/:shopUsername", createGuestClient);
 router.post("/:shopUsername/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
 router.post("/:shopUsername/login", loginClient);
+router.post("/:shopUsername/guestlogin", loginGuestClient);
 router.post("/:shopUsername/forgot-password", resetPasswordRequest);
 router.post('/create-new-password',createNewPassword);
 router.get("/:shopUsername/clients", getClientsByShop);

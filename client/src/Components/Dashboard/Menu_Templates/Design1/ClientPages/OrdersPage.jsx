@@ -112,7 +112,7 @@ const OrdersPage = () => {
           {/* Profile */}
           <div className="flex relative flex-col items-center text-center mb-6 w-full">
             <img
-              src="https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg"
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"
               alt="Profile"
               className="w-24 h-24 rounded-full border shadow"
             />
@@ -123,7 +123,7 @@ const OrdersPage = () => {
 
             <button
               onClick={logout}
-              className="sm:hidden absolute -right-10 -top-5 flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-100 text-red-600"
+              className="sm:hidden absolute -right-7 -top-5 text-lg flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-100 text-red-600"
             >
               Logout <FaSignOutAlt className="mr-3" />
             </button>
@@ -145,7 +145,7 @@ const OrdersPage = () => {
                   navigate(`/`);
                 }
               }}
-              className="sm:hidden absolute -left-10 -top-5 flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600"
+              className="sm:hidden absolute -left-5 -top-5 text-lg flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600"
             >
               <FaHandPointLeft className="mr-0" /> Back
             </button>

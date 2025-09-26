@@ -20,7 +20,7 @@ const Signup = () => {
   let{shopUsername}=useParams();
   const [Shop, setShop] = useState();
   const [formData, setFormData] = useState({
-    name: "",
+    fullName: "",
     phone: "",
     email: "",
     password: "",
@@ -77,7 +77,8 @@ const Signup = () => {
   }, []);
 
   const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  setFormData({ ...formData, [e.target.name]: e.target.value });
+
 
   // ✅ Signup -> Send OTP
   const handleSubmit = async (e) => {
@@ -153,9 +154,9 @@ const Signup = () => {
                 <input
                   ref={inputRef}
                   type="text"
-                  name="name"
-                  placeholder="Enter your name"
-                  value={formData.name}
+                  name="fullName"
+                  placeholder="Enter your fullName"
+                  value={formData.fullName}
                   onChange={handleChange}
                   className="w-full px-3 py-2 outline-none"
                   required

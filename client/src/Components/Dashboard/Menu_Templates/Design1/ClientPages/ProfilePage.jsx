@@ -21,7 +21,7 @@ const ProfilePage = () => {
   const [categories, setCategories] = useState([]);
 
   const [formData, setFormData] = useState({
-    name: client?.name || "",
+    name: client?.fullName || "",
     phone: client?.phone || "",
     email: client?.email || "",
   });
@@ -123,7 +123,7 @@ const ProfilePage = () => {
             <img
               src={
                 formData.photo ||
-                "https://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg"
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&stps://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg"
               }
               alt="Profile"
               className="w-24 h-24 rounded-full border shadow object-cover"
@@ -133,33 +133,34 @@ const ProfilePage = () => {
               {formData.email}
             </p>
 
-            <button
-              onClick={logout}
-              className="sm:hidden absolute -right-10 -top-5 flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-100 text-red-600"
-            >
-              Logout <FaSignOutAlt className="mr-3" />
-            </button>
-            <button
-              onClick={() => {
-                const hostname = window.location.hostname
-                  .replace(/^www\./, "")
-                  .toLowerCase();
-
-                if (
-                  hostname === "localhost" ||
-                  hostname === "onlineshop4u.in"
-                ) {
-                  // 👉 Subpath model: /shopUsername/signup
-                  navigate(`/${shop?.shopUsername}`);
-                } else {
-                  // 👉 Custom domain model: /login
-                  navigate(`/`);
-                }
-              }}
-              className="sm:hidden absolute -left-10 -top-5 flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600"
-            >
-              <FaHandPointLeft className="mr-0" /> Back
-            </button>
+              <button
+                        onClick={logout}
+                        className="sm:hidden absolute -right-7 -top-5 text-lg flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-100 text-red-600"
+                      >
+                        Logout <FaSignOutAlt className="mr-3" />
+                      </button>
+          
+                      <button
+                       onClick={() => {
+                          const hostname = window.location.hostname
+                            .replace(/^www\./, "")
+                            .toLowerCase();
+          
+                          if (
+                            hostname === "localhost" ||
+                            hostname === "onlineshop4u.in"
+                          ) {
+                            // 👉 Subpath model: /shopUsername/signup
+                            navigate(`/${shop?.shopUsername}`);
+                          } else {
+                            // 👉 Custom domain model: /login
+                            navigate(`/`);
+                          }
+                        }}
+                        className="sm:hidden absolute -left-5 -top-5 text-lg flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600"
+                      >
+                        <FaHandPointLeft className="mr-0" /> Back
+                      </button>
           </div>
 
           {/* Desktop Vertical Menu */}
@@ -221,7 +222,7 @@ const ProfilePage = () => {
             Edit Profile
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-1 gap-6">
             <div>
               <label className="block text-sm font-medium">Name</label>
               <input
@@ -255,25 +256,10 @@ const ProfilePage = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium">Profile Photo</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                className="w-full mt-1"
-              />
-            </div>
+         
           </div>
 
-          <div className="mt-6 flex items-center space-x-4">
-            <button
-              onClick={handleSave}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg"
-            >
-              Save Changes
-            </button>
-          </div>
+      
         </motion.div>
       </div>
 

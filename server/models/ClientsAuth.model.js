@@ -44,14 +44,21 @@ const clientSchema = new mongoose.Schema(
 
     // Delivery details
     fullName: { type: String, required: true, trim: true },
-      line1: { type: String, required: true }, // Street address
+      line1: { type: String }, // Street address
       line2: { type: String }, // Apartment, suite, etc.
-      city: { type: String, required: true },
+      city: { type: String },
       // state: { type: String, required: true },
-      pincode: { type: String, required: true },
+      pincode: { type: String },
    
     // For guest checkout
     isGuest: { type: Boolean, default: false },
+    password:{
+      type:String
+    },
+    //     // ✅ OTP-based verification
+    otp: { type: String },            // 6-digit OTP
+    otpExpiry: { type: Date },        // Expiry time
+    isVerified: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

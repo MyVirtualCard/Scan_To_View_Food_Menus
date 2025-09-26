@@ -14,7 +14,7 @@ const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 export const registerClient = async (req, res) => {
   try {
     let { shopUsername } = req.params;
-    const { name, phone, email, password } = req.body;
+    const { fullName, phone, email, password } = req.body;
 
     // 1. Find shop
     const shop = await ShopModel.findOne({ shopUsername });
@@ -48,7 +48,7 @@ export const registerClient = async (req, res) => {
     const client = new ClientsAuthModel({
       shopId: shop._id,
       shopUsername: shop.shopUsername,
-      name,
+      fullName,
       phone,
       email,
       password: hashedPassword,
@@ -498,6 +498,7 @@ export const getClientsByShop = async (req, res) => {
 //     res.status(500).json({ success: false, message: err.message });
 //   }
 // };
+
 export const createGuestClient = async (req, res) => {
   try {
     const { shopId, email, phone, fullName, line1, line2, city, pincode } = req.body;
@@ -593,6 +594,70 @@ export const createGuestClient = async (req, res) => {
     });
   } catch (err) {
     console.error("❌ Error creating guest client:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+// POST /api/clients/login
+export const loginGuestClient = async (req, res) => {
+  try {
+    const { identifier } = req.body; // can be email or phone
+
+    if (!identifier) {
+      return res.status(400).json({ success: false, message: "Email or phone required" });
+    }
+
+    // find by email OR phone
+    const client = await ClientsAuthModel.findOne({
+      $or: [{ email: identifier }, { phone: identifier }]
+    });
+
+    if (!client) {
+      return res.status(404).json({ success: false, message: "Client not found" });
+    }
+
+    // generate JWT or OTP flow
+    const token = jwt.sign(
+      { clientId: client._id, shopId: client.shopId, email: client.email, phone: client.phone },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+
+    res.json({ success: true, message: "Login successful", client, token });
+
+  } catch (err) {
+    console.error("❌ Guest login error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// POST /api/clients/set-password
+export const setGuestPassword = async (req, res) => {
+  try {
+    const { clientId, password } = req.body;
+
+    if (!clientId || !password) {
+      return res.status(400).json({ success: false, message: "Client ID and password are required" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const client = await ClientsAuthModel.findByIdAndUpdate(
+      clientId,
+      { password, isGuest: false },
+      { new: true }
+    );
+
+    res.json({ success: true, message: "Password set successfully", client });
+
+  } catch (err) {
+    console.error("❌ Set password error:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
