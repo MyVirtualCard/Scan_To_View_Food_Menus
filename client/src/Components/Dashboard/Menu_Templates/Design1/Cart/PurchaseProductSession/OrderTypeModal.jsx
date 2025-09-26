@@ -1059,7 +1059,7 @@
 //     </div>
 //   );
 // }
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect,useRef } from "react";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -1072,6 +1072,7 @@ import ShippingProgress from "./ShippingProgress";
 import { Mail } from "lucide-react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { CiMenuKebab } from "react-icons/ci";
 
 export default function OrderTypeModal({
   setShowSuccess,
@@ -1086,6 +1087,7 @@ export default function OrderTypeModal({
   Items,
   onClose,
 }) {
+  const formikRef = useRef();
   const { cart, backendUrl, client, setCart, setClient } =
     useContext(AppContext);
   const navigate = useNavigate();
@@ -1093,7 +1095,7 @@ export default function OrderTypeModal({
   const [ordersToggle, setOrdersToggle] = useState(false);
   const [apiKey, setApiKey] = useState(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-
+  const [showMenu, setShowMenu] = useState(false);
   const FREE_LIMIT = 250;
   const DELIVERY_CHARGE = 49;
   const deliveryCharge = totalAmount >= FREE_LIMIT ? 0 : DELIVERY_CHARGE;
@@ -1112,13 +1114,13 @@ export default function OrderTypeModal({
   }, [backendUrl, cart]);
 
   const validationSchema = Yup.object().shape({
-    firstName: Yup.string().required("First name is required"),
-    lastName: Yup.string().required("Last name is required"),
-    email: Yup.string().email("Invalid email"),
-    phone: Yup.string().required("Phone number is required"),
-    line1: Yup.string().required("Address is required"),
-    city: Yup.string().required("City is required"),
-    pincode: Yup.string().required("Pincode is required"),
+    firstName: Yup.string().required("First name is required!"),
+    lastName: Yup.string().required("Last name is required!"),
+    email: Yup.string().email("Invalid email").required('Email is required!'),
+    phone: Yup.string().required("Phone number is required!"),
+    line1: Yup.string().required("Address is required!"),
+    city: Yup.string().required("City is required!"),
+    pincode: Yup.string().required("Pincode is required!"),
   });
 
   const initialValues = {
@@ -1292,7 +1294,32 @@ export default function OrderTypeModal({
       toast.dismiss();
     }
   };
+  const logout = async () => {
+    const toastId = toast.loading("Logging Out...");
+    try {
+      await axios.get(backendUrl + "/api/clientAuth/logout", {
+        withCredentials: true, // ✅ so it sends cookie to backend
+      });
+      // Optional: clear global auth state and navigate
+      setClient(null);
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.success("Logout Successfully!");
+            const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
 
+        if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+          // 👉 Subpath model: /shopUsername/signup
+          navigate(`/${Shop?.shopUsername}`);
+        } else {
+          // 👉 Custom domain model: /login
+          navigate(`/`);
+        }
+    } catch (error) {
+      toast.dismiss(toastId); // ✅ remove loading
+      toast.error(error.response.data.message);
+    }
+  };
   return (
     <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
       {/* Header */}
@@ -1313,7 +1340,7 @@ export default function OrderTypeModal({
       <div className="orders flex w-full justify-between place-items-center">
         <div className="left">
           <p
-            className="flex w-full justify-start gap-3 place-items-center text-blue-500 cursor-pointer"
+            className="flex w-full text-sm justify-start gap-3 place-items-center text-blue-500 cursor-pointer"
             onClick={() => setOrdersToggle(!ordersToggle)}
           >
             Order Summary{" "}
@@ -1448,6 +1475,7 @@ export default function OrderTypeModal({
 
       {/* Formik Delivery & Contact Form */}
       <Formik
+       innerRef={formikRef}
         initialValues={initialValues}
         validationSchema={validationSchema}
         onSubmit={handleRazorpay}
@@ -1461,7 +1489,7 @@ export default function OrderTypeModal({
                 name="email"
                 type="email"
                 placeholder=" "
-                className="peer w-full border rounded-sm px-9 py-3 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                className="peer w-full border rounded-sm px-9 py-3 text-sm border-gray-400 text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
               />
               <label
                 className={`absolute left-9 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
@@ -1475,22 +1503,52 @@ export default function OrderTypeModal({
               >
                 Email or Mobile Number
               </label>
+              {/* <div className="logout absolute bottom-4 cursor-pointer hover:text-blue-600 text-gray-700 right-2">
+              <CiMenuKebab/>
+              </div> */}
+              <div className="absolute bottom-4 right-2">
+      {/* Kebab Icon */}
+      <div
+        className="cursor-pointer text-gray-700 hover:text-blue-600"
+        onClick={() => setShowMenu((prev) => !prev)}
+      >
+        <CiMenuKebab size={22} />
+      </div>
+
+      {/* Dropdown */}
+      {showMenu && (
+        <div className="absolute bottom-8 right-0 bg-white border border-gray-200 shadow-md rounded-md">
+          <button
+            onClick={() => {
+              setShowMenu(false); // close menu
+              
+              logout(); // run logout function
+            }}
+            className="block w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100"
+          >
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
               <ErrorMessage
                 name="email"
                 component="div"
-                className="text-xs text-red-500 mt-1"
+                className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
               />
             </div>
 
+            <h4 className="font-semibold text-lg">Delivery</h4>
+
             {/* Name Inputs */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-4">
               {["firstName", "lastName"].map((field) => (
                 <div className="relative" key={field}>
                   <Field
                     name={field}
                     type="text"
                     placeholder=" "
-                    className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                    className="peer w-full border rounded-sm px-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                   />
                   <label
                     className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
@@ -1507,7 +1565,7 @@ export default function OrderTypeModal({
                   <ErrorMessage
                     name={field}
                     component="div"
-                    className="text-xs text-red-500 mt-1"
+                    className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
                   />
                 </div>
               ))}
@@ -1519,7 +1577,7 @@ export default function OrderTypeModal({
                 name="phone"
                 type="text"
                 placeholder=" "
-                className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                className="peer w-full border rounded-sm px-3 py-3 text-sm border-gray-400 text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
               />
               <label
                 className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
@@ -1536,46 +1594,51 @@ export default function OrderTypeModal({
               <ErrorMessage
                 name="phone"
                 component="div"
-                className="text-xs text-red-500 mt-1"
+                className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
               />
             </div>
 
-            {/* Address */}
-            <div className="relative">
-              <Field
-                name="line1"
-                type="text"
-                placeholder=" "
-                className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-              />
-              <label
-                className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-                  peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-                  peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-                  ${
-                    values.line1
-                      ? "top-2 text-xs text-blue-600 -translate-y-0"
-                      : ""
-                  }`}
-              >
-                Address
-              </label>
-              <ErrorMessage
-                name="line1"
-                component="div"
-                className="text-xs text-red-500 mt-1"
-              />
-            </div>
+{/* Address */}
+<div className="relative w-full">
+  <Field
+    as="textarea"
+    rows={4}
+    id="line1"
+    name="line1"
+    placeholder=" "
+    className="peer w-full border rounded-sm px-3 py-4 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+  />
+
+  <label
+    htmlFor="line1"
+    className={`absolute left-3 text-gray-400 text-sm transition-all border-gray-400
+      ${values.line1
+        ? "top-0 text-xs text-blue-600"
+        : "top-2 peer-placeholder-shown:top-2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm"}
+      peer-focus:top-0 peer-focus:text-xs 
+    `}
+  >
+    Address
+  </label>
+
+  <ErrorMessage
+    name="line1"
+    component="div"
+    className="text-xs text-red-500 mt-1 absolute bottom-4 right-2"
+  />
+</div>
+
+
 
             {/* City & Pincode */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-4">
               {["city", "pincode"].map((field) => (
                 <div className="relative" key={field}>
                   <Field
                     name={field}
                     type="text"
                     placeholder=" "
-                    className="peer w-full border rounded-sm px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                    className="peer w-full border rounded-sm px-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                   />
                   <label
                     className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
@@ -1592,27 +1655,11 @@ export default function OrderTypeModal({
                   <ErrorMessage
                     name={field}
                     component="div"
-                    className="text-xs text-red-500 mt-1"
+                    className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
                   />
                 </div>
               ))}
             </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting || isPlacingOrder}
-              className={`w-full py-3 mt-2 text-white font-semibold rounded ${
-                isSubmitting || isPlacingOrder
-                  ? "bg-gray-400"
-                  : "bg-blue-600 hover:bg-blue-700"
-              }`}
-            >
-              {isSubmitting || isPlacingOrder ? "Processing..." : "Pay now"}
-            </button>
-          </Form>
-        )}
-      </Formik>
-
       {/* Free Delivery Progress */}
       <div className="mb-0">
         <ShippingProgress totalAmount={totalAmount} progress={progress} />
@@ -1655,6 +1702,22 @@ export default function OrderTypeModal({
           <span className="text-green-700">₹{grandTotal.toFixed(2)}</span>
         </div>
       </motion.div>
+            <button
+              type="submit"
+              disabled={isSubmitting || isPlacingOrder}
+              className={`w-full py-3 mt-2 text-white font-semibold rounded ${
+                isSubmitting || isPlacingOrder
+                  ? "bg-gray-400"
+                  : "bg-blue-600 hover:bg-blue-700"
+              }`}
+            >
+              {isSubmitting || isPlacingOrder ? "Processing..." : "Pay now"}
+            </button>
+          </Form>
+        )}
+      </Formik>
+
+
     </div>
   );
 }
