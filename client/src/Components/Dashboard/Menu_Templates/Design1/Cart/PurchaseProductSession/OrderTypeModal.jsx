@@ -143,7 +143,17 @@ export default function OrderTypeModal({
               setCart([]);
               onClose();
               setShowSuccess(true);
-              navigate(`/${Shop?.shopUsername}`);
+              const hostname = window.location.hostname
+                .replace(/^www\./, "")
+                .toLowerCase();
+
+              if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+                // 👉 Subpath model: /shopUsername/signup
+                navigate(`/${Shop?.shopUsername}`);
+              } else {
+                // 👉 Custom domain model: /login
+                navigate(`/`);
+              }
             } else {
               toast.error(
                 "❌ Payment verification failed: " +
@@ -365,55 +375,55 @@ export default function OrderTypeModal({
   const [emailClient, setEmailClient] = useState(null);
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [loginEmail, setLoginEmail] = useState(false);
-const [emailError, setEmailError] = useState(""); // New state for error
+  const [emailError, setEmailError] = useState(""); // New state for error
 
-useEffect(() => {
-  if (!formikRef.current) return;
+  useEffect(() => {
+    if (!formikRef.current) return;
 
-  const email = formikRef.current.values.email;
-  if (!email) {
-    setEmailClient(null);
-    setEmailError(""); // clear error if email field is empty
-    return;
-  }
-
-  // debounce function
-  const timeout = setTimeout(async () => {
-    setCheckingEmail(true);
-
-    try {
-      const { data } = await axios.get(
-        `${backendUrl}/api/clientAuth/byEmail/${email}`,
-        { withCredentials: true }
-      );
-
-      if (data.success && data.client) {
-        setEmailClient(data.client); // store client info
-        setClient(data.client); // set global client
-        setEmailError(""); // clear error since user exists
-        if (data.token) {
-          Cookies.set("clientToken", data.token, {
-            expires: 7,
-            path: "/",
-            sameSite: "strict",
-            secure: true,
-          });
-        }
-      } else {
-        setEmailClient(null); // user not found
-        setEmailError("User not found with this email"); // 🚨 show error
-      }
-    } catch (err) {
-      console.log(err)
+    const email = formikRef.current.values.email;
+    if (!email) {
       setEmailClient(null);
-      setEmailError(err.response.data.message); // optional
-    } finally {
-      setCheckingEmail(false);
+      setEmailError(""); // clear error if email field is empty
+      return;
     }
-  }, 500); // 500ms debounce
 
-  return () => clearTimeout(timeout); // cleanup previous timeout
-}, [formikRef.current?.values.email, loginEmail]);
+    // debounce function
+    const timeout = setTimeout(async () => {
+      setCheckingEmail(true);
+
+      try {
+        const { data } = await axios.get(
+          `${backendUrl}/api/clientAuth/byEmail/${email}`,
+          { withCredentials: true }
+        );
+
+        if (data.success && data.client) {
+          setEmailClient(data.client); // store client info
+          setClient(data.client); // set global client
+          setEmailError(""); // clear error since user exists
+          if (data.token) {
+            Cookies.set("clientToken", data.token, {
+              expires: 7,
+              path: "/",
+              sameSite: "strict",
+              secure: true,
+            });
+          }
+        } else {
+          setEmailClient(null); // user not found
+          setEmailError("User not found with this email"); // 🚨 show error
+        }
+      } catch (err) {
+        console.log(err);
+        setEmailClient(null);
+        setEmailError(err.response.data.message); // optional
+      } finally {
+        setCheckingEmail(false);
+      }
+    }, 500); // 500ms debounce
+
+    return () => clearTimeout(timeout); // cleanup previous timeout
+  }, [formikRef.current?.values.email, loginEmail]);
   return (
     <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
       {/* Header */}
@@ -631,10 +641,10 @@ useEffect(() => {
                 </span>
               )} */}
               {emailError && !checkingEmail && (
-  <span className="absolute right-3 -bottom-2 -translate-y-1/2 text-red-600 text-xs">
-    {emailError}
-  </span>
-)}
+                <span className="absolute right-3 -bottom-2 -translate-y-1/2 text-red-600 text-xs">
+                  {emailError}
+                </span>
+              )}
             </div>
 
             <h4 className="font-semibold text-lg">Delivery</h4>
