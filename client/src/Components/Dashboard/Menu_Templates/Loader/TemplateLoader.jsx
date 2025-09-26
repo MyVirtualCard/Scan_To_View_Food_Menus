@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
 import Lottie from "lottie-react";
-import loaderAnime from "../../../../assets/Lottie_Animation/TempLoader2.json";
-import "./TemplateLoader.scss";
+import loaderAnime1 from "../../../../assets/Lottie_Animation/TempLoader2.json";
+import loaderAnime2 from "../../../../assets/Lottie_Animation/TempLoader1.json";
+import loaderAnime3 from "../../../../assets/Lottie_Animation/TempLoader4.json";
 import { motion, AnimatePresence } from "framer-motion";
+import "./TemplateLoader.scss";
 
+const animations = [loaderAnime1, loaderAnime3, loaderAnime2];
 const messages = [
   "Preparing your shop",
   "Fetching the best deals",
@@ -14,6 +17,8 @@ const messages = [
 const TemplateLoader = ({ templateLoading }) => {
   const [messageIndex, setMessageIndex] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [animeIndex, setAnimeIndex] = useState(0);
+  const [lottieSpeed, setLottieSpeed] = useState(1); // Speed state
 
   // Cycle messages
   useEffect(() => {
@@ -23,40 +28,51 @@ const TemplateLoader = ({ templateLoading }) => {
     return () => clearInterval(interval);
   }, []);
 
-  // Fake progress (until API done)
+  // Cycle Lottie animations and control speed
   useEffect(() => {
-    if (!templateLoading) {
-      // Once fetch done, animate to 100
-      setProgress(100);
-      return;
-    }
-
     const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev < 90) {
-          return prev + Math.floor(Math.random() * 5 + 1); // 1–5% boost
-        }
-        return prev;
-      });
-    }, 400);
-
+      setAnimeIndex((prev) => (prev + 1) % animations.length);
+      // Optional: Randomize speed each time animation changes
+      setLottieSpeed(Math.random() * 1.5 + 0.5); // 0.5x - 2x
+    }, 3000); // change every 3s
     return () => clearInterval(interval);
-  }, [templateLoading]);
+  }, []);
+
+  // Fake progress
+  useEffect(() => {
+    let interval;
+    if (templateLoading) {
+      interval = setInterval(() => {
+        setProgress((prev) => Math.min(prev + Math.floor(Math.random() * 5 + 1), 90));
+      }, 400);
+    } else {
+      const step = () => {
+        setProgress((prev) => Math.min(prev + 2, 100));
+      };
+      interval = setInterval(() => {
+        step();
+        if (progress >= 100) clearInterval(interval);
+      }, 30);
+    }
+    return () => clearInterval(interval);
+  }, [templateLoading, progress]);
 
   return (
     <motion.div
-      className="template_loader z-50 fixed inset-0 flex items-center justify-center bg-gradient-to-br from-white to-gray-100"
+      className="template_loader fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-white to-gray-100"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      role="status"
+      aria-busy="true"
     >
       <div className="loader_anime flex flex-col items-center w-4/5 max-w-md">
-        {/* Bird Animation */}
+        {/* Lottie Animation */}
         <Lottie
-          animationData={loaderAnime}
+          animationData={animations[animeIndex]}
           background="transparent"
-          speed="1"
-          style={window.innerWidth > 776 ? { width: "280px" } : { width: "65%" }}
+          speed={lottieSpeed} // controlled speed
+          className="w-64 sm:w-72 md:w-80"
           loop
           autoplay
         />
@@ -65,7 +81,7 @@ const TemplateLoader = ({ templateLoading }) => {
         <AnimatePresence mode="wait">
           <motion.small
             key={messageIndex}
-            className="loader-text text-gray-700 font-medium mt-4 text-lg"
+            className="loader-text text-gray-700 font-medium mt-4 text-lg flex items-center"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -82,7 +98,7 @@ const TemplateLoader = ({ templateLoading }) => {
             className="progress-bar h-full bg-gradient-to-r from-blue-400 to-blue-600"
             initial={{ width: "0%" }}
             animate={{ width: `${progress}%` }}
-            transition={{ ease: "easeInOut", duration: 0.5 }}
+            transition={{ ease: "easeInOut", duration: 0.3 }}
           />
         </div>
 
