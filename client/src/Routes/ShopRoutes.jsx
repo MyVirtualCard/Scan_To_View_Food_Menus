@@ -14,13 +14,13 @@ const OrdersPage = React.lazy(() => import("../Components/Dashboard/Menu_Templat
 const CategoryPage = React.lazy(() => import("../Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx"));
 const SubCategoryPage = React.lazy(() => import("../Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx"));
 const ProductPage = React.lazy(() => import("../Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx"));
-const PrintPage = React.lazy(() => import("../Components/Dashboard/Menu_Templates/Print/PrintPage.jsx"));
+// const PrintPage = React.lazy(() => import("../Components/Dashboard/Menu_Templates/Print/PrintPage.jsx"));
 
 const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
   <Suspense fallback={<PageLoader />}>
     <Routes>
       {/* Bill page */}
-      <Route path="bill" element={<PrintPage />} />
+      {/* <Route path="bill" element={<PrintPage />} /> */}
 
       {/* Custom domain: shop at root "/" */}
       {!isMainDomain && (
