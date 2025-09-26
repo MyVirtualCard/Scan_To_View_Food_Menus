@@ -11,6 +11,7 @@ import {
   resetPasswordRequest,
   createNewPassword,
   createGuestClient,
+  getClientByEmail,
 } from "../controllers/ClientsAuth.controller.js";
 import { ValidateClientToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -25,6 +26,7 @@ router.post("/:shopUsername/forgot-password", resetPasswordRequest);
 router.post('/create-new-password',createNewPassword);
 router.get("/:shopUsername/clients", getClientsByShop);
 router.get("/me", ValidateClientToken, getClientMe);
+router.get("/byEmail/:email", getClientByEmail);
 router.get("/logout", logoutClient);
 router.post("/client/resend-otp", resendClientOtp);
 router.get("/client/:clientId", ValidateClientToken, getClientDetails);

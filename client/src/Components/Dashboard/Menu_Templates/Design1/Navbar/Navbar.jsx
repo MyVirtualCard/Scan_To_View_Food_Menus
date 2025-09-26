@@ -105,7 +105,7 @@ const Navbar = ({
         withCredentials: true,
       })
       .then((res) => {
-        console.log(res.data.client), setClient(res.data.client);
+        console.log(res.data), setClient(res.data.client);
       })
       .catch((err) => {
         console.log(err), setClient(null);
@@ -127,7 +127,7 @@ const Navbar = ({
       console.error("Logout Error:", error);
     }
   };
-
+console.log(client)
   return (
     <div className="navbar_container bg-white  max-w-[1300px] mx-auto px-1">
       {/* ---------- Top Bar ---------- */}
@@ -260,14 +260,7 @@ const Navbar = ({
 
             {/* User / Client */}
             <div className="relative">
-              {!client ? (
-                <div
-                  className="bg-gray-200 p-1.5 sm:p-2 rounded-full cursor-pointer"
-                  onClick={ handleNavigateSignup}
-                >
-                  <User2 className="w-7 h-7 sm:w-8 sm:h-8 text-gray-500" />
-                </div>
-              ) : (
+              {client !=null && (
                 <div>
                   <div
                     className="h-full  cursor-pointer flex justify-center items-center place-items-center space-x-1"

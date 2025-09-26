@@ -8,160 +8,8 @@ import { v4 as uuidv4 } from "uuid";
 // Helper to generate 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
-// ✅ Create or reuse guest client
-// ClientController.js
-
-// export const createGuestClient = async (req, res) => {
-//   try {
-//     const {
-//       shopId,
-//       email,
-//       phone,
-//       firstName,
-//       lastName,
-//       line1,
-//       line2,
-//       city,
-//       // state,
-//       pincode,
-//     } = req.body;
-
-//     if (!email && !phone) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Email or phone number is required",
-//       });
-//     }
-
-//     // 🔍 Check if client already exists
-//     let client = await ClientsAuthModel.findOne({
-//       $or: [{ email }, { phone }],
-//     });
-
-//     if (!client) {
-//       // 🆕 Create guest client
-//       client = await ClientsAuthModel.create({
-//         shopId,
-//         email,
-//         phone,
-//         firstName,
-//         lastName,
-//         line1,
-//         line2,
-//         city,
-//         // state,
-//         pincode,
-//         isGuest: true,
-//         isVerified: true, // ✅ auto verified
-//       });
-//     }
-
-//     // 🔑 Generate JWT token
-//     const token = jwt.sign(
-//       {
-//         clientId: client._id,
-//         shopId: client.shopId,
-//         shopUsername: client.shopUsername,
-//         firstName:client.firstName,
-//         lastName:client.lastName,
-//         phone:client.phone,
-//         email:client.email,
-//         isGuest: client.isGuest,
-//       },
-//       process.env.JWT_ACCESS_TOKEN_SECRET,
-//       { expiresIn: "7d" }
-//     );
-
-//     // 🍪 Set cookie
-//     res.cookie("clientToken", token, {
-//       httpOnly: true,
-//       secure: process.env.NODE_ENV === "production",
-//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
-//       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-//     });
-
-//     return res.json({
-//       success: true,
-//       message: "Guest client created & authenticated",
-//       client,
-//     });
-//   } catch (err) {
-//     console.error("❌ Error creating guest client:", err);
-//     res.status(500).json({ success: false, message: err.message });
-//   }
-// };
 
 
-export const createGuestClient = async (req, res) => {
-  try {
-    const { shopId, email, phone, firstName, lastName, line1, line2, city, pincode } = req.body;
-
-    // 🍪 Check guestId from cookies
-    let guestId = req.cookies.guestId;
-
-    let client;
-
-    if (guestId) {
-      client = await ClientsAuthModel.findOne({ shopId, _id: guestId, isGuest: true });
-    }
-
-    if (!client) {
-      // 🆕 Create new guest only if not already in cookie
-      client = await ClientsAuthModel.create({
-        shopId,
-        email,
-        phone,
-        firstName,
-        lastName,
-        line1,
-        line2,
-        city,
-        pincode,
-        isGuest: true,
-        isVerified: true,
-      });
-
-      // Save guestId cookie for future requests
-      res.cookie("guestId", client._id.toString(), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-      });
-    }
-
-    // 🔑 Issue clientToken JWT for session auth
-    const token = jwt.sign(
-      {
-        clientId: client._id,
-        shopId: client.shopId,
-        isGuest: client.isGuest,
-        email: client.email,
-        phone: client.phone,
-        firstName: client.firstName,
-        lastName: client.lastName,
-      },
-      process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.cookie("clientToken", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-    });
-
-    return res.json({
-      success: true,
-      message: "Guest client linked to browser session",
-      client,
-    });
-  } catch (err) {
-    console.error("❌ Error creating guest client:", err);
-    res.status(500).json({ success: false, message: err.message });
-  }
-};
 
 export const registerClient = async (req, res) => {
   try {
@@ -579,7 +427,177 @@ export const getClientsByShop = async (req, res) => {
   }
 };
 
+
+
+
+
+
 // ✅ Get current client profile
+// export const createGuestClient = async (req, res) => {
+//   try {
+//     const { shopId, email, phone, firstName, lastName, line1, line2, city, pincode } = req.body;
+//     let guestId = req.cookies.guestId;
+//     let client;
+
+//     if (guestId) {
+//       client = await ClientsAuthModel.findOne({ shopId, _id: guestId, isGuest: true });
+//     }
+
+//     if (!client) {
+//       client = await ClientsAuthModel.create({
+//         shopId,
+//         email,
+//         phone,
+//         firstName,
+//         lastName,
+//         line1,
+//         line2,
+//         city,
+//         pincode,
+//         isGuest: true,
+//         isVerified: true,
+//       });
+
+//       res.cookie("guestId", client._id.toString(), {
+//         httpOnly: true,
+//         secure: process.env.NODE_ENV === "production",
+//         sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//         maxAge: 30 * 24 * 60 * 60 * 1000,
+//       });
+//     }
+
+//     // 🔑 Issue JWT token
+//     const token = jwt.sign(
+//       {
+//         clientId: client._id,
+//         shopId: client.shopId,
+//         isGuest: client.isGuest,
+//         email: client.email,
+//         phone: client.phone,
+//         firstName: client.firstName,
+//         lastName: client.lastName,
+//       },
+//       process.env.JWT_ACCESS_TOKEN_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     res.cookie("clientToken", token, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       maxAge: 30 * 24 * 60 * 60 * 1000,
+//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//     });
+
+//     return res.json({
+//       success: true,
+//       message: "Guest client linked to browser session",
+//       client,
+//       token, // optionally send token in response
+//     });
+//   } catch (err) {
+//     console.error("❌ Error creating guest client:", err);
+//     res.status(500).json({ success: false, message: err.message });
+//   }
+// };
+export const createGuestClient = async (req, res) => {
+  try {
+    const { shopId, email, phone, firstName, lastName, line1, line2, city, pincode } = req.body;
+
+    let client;
+
+    // 1️⃣ Check if a client with this email already exists
+    if (email) {
+      client = await ClientsAuthModel.findOne({ email });
+
+      if (client) {
+        // ✅ Email exists → treat as "auto login"
+        const token = jwt.sign(
+          {
+            clientId: client._id,
+            shopId: client.shopId,
+            isGuest: client.isGuest,
+            email: client.email,
+            phone: client.phone,
+            firstName: client.firstName,
+            lastName: client.lastName,
+          },
+          process.env.JWT_ACCESS_TOKEN_SECRET,
+          { expiresIn: "7d" }
+        );
+
+        res.cookie("clientToken", token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          maxAge: 30 * 24 * 60 * 60 * 1000,
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+        });
+
+        return res.json({
+          success: true,
+          message: "Existing client logged in",
+          client,
+          token,
+        });
+      }
+    }
+
+    // 2️⃣ If no existing client → create new guest
+    client = await ClientsAuthModel.create({
+      shopId,
+      email,
+      phone,
+      firstName,
+      lastName,
+      line1,
+      line2,
+      city,
+      pincode,
+      isGuest: true,
+      isVerified: true,
+    });
+
+    // 🔑 Generate JWT for new guest
+    const token = jwt.sign(
+      {
+        clientId: client._id,
+        shopId: client.shopId,
+        isGuest: client.isGuest,
+        email: client.email,
+        phone: client.phone,
+        firstName: client.firstName,
+        lastName: client.lastName,
+      },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // 💾 Set cookies
+    res.cookie("guestId", client._id.toString(), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    res.json({
+      success: true,
+      message: "Guest client created and linked",
+      client,
+      token,
+    });
+  } catch (err) {
+    console.error("❌ Error creating guest client:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 export const getClientMe = async (req, res) => {
   try {
     const client = await ClientsAuthModel.findById(req.clientId).select(
@@ -598,6 +616,55 @@ export const getClientMe = async (req, res) => {
   }
 };
 
+// ✅ Get client by email (login if exists)
+export const getClientByEmail = async (req, res) => {
+  try {
+    const { email } = req.params;
+
+    if (!email) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Email is required" });
+    }
+
+    // 🔍 Search client by email
+    const client = await ClientsAuthModel.findOne({ email }).select(
+      "name email phone firstName lastName line1 line2 city pincode isVerified shopId shopUsername"
+    );
+
+    if (!client) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
+    }
+
+    // 🔑 Generate JWT token
+    const token = jwt.sign(
+      {
+        clientId: client._id,
+        shopId: client.shopId,
+        shopUsername: client.shopUsername,
+      },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // 💾 Save token in cookie
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    // ✅ Return client data + optional token in response
+    res.json({ success: true, client, token });
+  } catch (error) {
+    console.error("Get Client by Email Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 // ✅ Logout client
 export const logoutClient = async (req, res) => {
   try {
@@ -606,6 +673,8 @@ export const logoutClient = async (req, res) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
     });
+    res.clearCookie("guestId", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" });
+
     res.status(200).json({ success: true, message: "Logged out successfully" });
   } catch (error) {
     console.error("Logout Error:", error);
