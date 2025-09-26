@@ -13,6 +13,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { CiMenuKebab } from "react-icons/ci";
 import Cookies from "js-cookie";
+import { HiOutlineLogin } from "react-icons/hi";
 
 export default function OrderTypeModal({
   setShowSuccess,
@@ -74,7 +75,22 @@ export default function OrderTypeModal({
     state: client?.state || "",
     pincode: client?.pincode || "",
   };
+  useEffect(() => {
+    if (!formikRef.current || !client) return;
 
+    // Set Formik values based on client info
+    formikRef.current.setValues({
+      email: client.email || "",
+      firstName: client.firstName || "",
+      lastName: client.lastName || "",
+      phone: client.phone || "",
+      line1: client.line1 || "",
+      line2: client.line2 || "",
+      city: client.city || "",
+      state: client.state || "",
+      pincode: client.pincode || "",
+    });
+  }, [client]);
   // 🔹 Razorpay Flow
   const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
     try {
@@ -329,7 +345,7 @@ export default function OrderTypeModal({
       toast.dismiss(toastId); // ✅ remove loading
       toast.success("Logout Successfully!");
       setShowAddressInput(false);
-      setshowBillModal(false)
+      setshowBillModal(false);
       const hostname = window.location.hostname
         .replace(/^www\./, "")
         .toLowerCase();
@@ -348,49 +364,56 @@ export default function OrderTypeModal({
   };
   const [emailClient, setEmailClient] = useState(null);
   const [checkingEmail, setCheckingEmail] = useState(false);
+  const [loginEmail, setLoginEmail] = useState(false);
+const [emailError, setEmailError] = useState(""); // New state for error
 
-  useEffect(() => {
-    if (!formikRef.current) return;
+useEffect(() => {
+  if (!formikRef.current) return;
 
-    const email = formikRef.current.values.email;
-    if (!email) {
-      setEmailClient(null);
-      return;
-    }
+  const email = formikRef.current.values.email;
+  if (!email) {
+    setEmailClient(null);
+    setEmailError(""); // clear error if email field is empty
+    return;
+  }
 
-    // debounce function
-    const timeout = setTimeout(async () => {
-      setCheckingEmail(true);
+  // debounce function
+  const timeout = setTimeout(async () => {
+    setCheckingEmail(true);
 
-      try {
-        const { data } = await axios.get(
-          `${backendUrl}/api/clientAuth/byEmail/${email}`,
-          { withCredentials: true }
-        );
+    try {
+      const { data } = await axios.get(
+        `${backendUrl}/api/clientAuth/byEmail/${email}`,
+        { withCredentials: true }
+      );
 
-        if (data.success && data.client) {
-          setEmailClient(data.client); // store client info
-          setClient(data.client); // set global client
-          if (data.token) {
-            Cookies.set("clientToken", data.token, {
-              expires: 7,
-              path: "/",
-              sameSite: "strict",
-              secure: true,
-            });
-          }
-        } else {
-          setEmailClient(null); // email not found
+      if (data.success && data.client) {
+        setEmailClient(data.client); // store client info
+        setClient(data.client); // set global client
+        setEmailError(""); // clear error since user exists
+        if (data.token) {
+          Cookies.set("clientToken", data.token, {
+            expires: 7,
+            path: "/",
+            sameSite: "strict",
+            secure: true,
+          });
         }
-      } catch (err) {
-        setEmailClient(null); // ignore errors silently
-      } finally {
-        setCheckingEmail(false);
+      } else {
+        setEmailClient(null); // user not found
+        setEmailError("User not found with this email"); // 🚨 show error
       }
-    }, 500); // 500ms debounce
+    } catch (err) {
+      console.log(err)
+      setEmailClient(null);
+      setEmailError(err.response.data.message); // optional
+    } finally {
+      setCheckingEmail(false);
+    }
+  }, 500); // 500ms debounce
 
-    return () => clearTimeout(timeout); // cleanup previous timeout
-  }, [formikRef.current?.values.email]);
+  return () => clearTimeout(timeout); // cleanup previous timeout
+}, [formikRef.current?.values.email, loginEmail]);
   return (
     <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
       {/* Header */}
@@ -587,22 +610,31 @@ export default function OrderTypeModal({
                   <IoIosLogOut className="w-4 h-4" />
                 </div>
               )}
-                 {client == null && (
-                <div
-                  onClick={() => logout()}
-                  className="logout absolute bottom-4 right-3 flex items-center gap-2 cursor-pointer text-orange-500 hover:text-red-600"
-                  type="button"
-                >
-                  <small className="text-xs">Login</small>
-                  <IoIosLogOut className="w-4 h-4" />
-                </div>
-              )}
+              {client == null &&
+                formikRef.current?.values.email &&
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+                  formikRef.current.values.email
+                ) && (
+                  <div
+                    onClick={() => setLoginEmail(!loginEmail)}
+                    className="logout absolute bottom-4 right-3 flex items-center gap-1 cursor-pointer text-green-700 hover:text-green-600"
+                    type="button"
+                  >
+                    <small className="text-xs">Login</small>
+                    <HiOutlineLogin className="w-4 h-4" />
+                  </div>
+                )}
 
-              {emailClient && !checkingEmail && (
+              {/* {emailClient && !checkingEmail && (
                 <span className="absolute right-3 -bottom-2 -translate-y-1/2 text-green-600 text-xs">
                   Existing account detected
                 </span>
-              )}
+              )} */}
+              {emailError && !checkingEmail && (
+  <span className="absolute right-3 -bottom-2 -translate-y-1/2 text-red-600 text-xs">
+    {emailError}
+  </span>
+)}
             </div>
 
             <h4 className="font-semibold text-lg">Delivery</h4>
