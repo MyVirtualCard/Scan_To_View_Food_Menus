@@ -57,11 +57,11 @@ export default function PayNowButton({ isSubmitting, isPlacingOrder }) {
         )}
       </motion.button>
 
-      <div className="flex items-center justify-between text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md mt-2 px-3 py-2">
+      <div className="flex sm:flex-col flex-col items-center justify-between text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md mt-2 px-3 py-2">
         <span>All payment modes and COD available</span>
         <span className="flex items-center gap-1 italic text-gray-500">
           Secured by
-          <SiRazorpay/>
+          Razorpay<SiRazorpay/>
         </span>
       </div>
     </div>
