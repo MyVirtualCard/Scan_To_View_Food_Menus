@@ -15,7 +15,7 @@ import { CiMenuKebab } from "react-icons/ci";
 import Cookies from "js-cookie";
 import { HiOutlineLogin } from "react-icons/hi";
 import PayNowButton from "./PayNowButton";
-
+import { User, Phone, MapPin, Home } from "lucide-react";
 export default function OrderTypeModal({
   setShowSuccess,
   setshowBillModal,
@@ -56,19 +56,28 @@ export default function OrderTypeModal({
   }, [backendUrl, cart]);
 
   const validationSchema = Yup.object().shape({
-    firstName: Yup.string().required("First name is required!"),
-    lastName: Yup.string().required("Last name is required!"),
+    fullName: Yup.string()
+      .required("Full Name is required!")
+      .min(3, "Full Name must be at least 3 characters"),
+
     email: Yup.string().email("Invalid email").required("Email is required!"),
-    phone: Yup.string().required("Phone number is required!"),
+
+    phone: Yup.string()
+      .required("Phone number is required!")
+      .matches(/^[0-9]{10}$/, "Phone number must be exactly 10 digits"),
+
     line1: Yup.string().required("Address is required!"),
+
     city: Yup.string().required("City is required!"),
-    pincode: Yup.string().required("Pincode is required!"),
+
+    pincode: Yup.string()
+      .required("Pincode is required!")
+      .matches(/^[0-9]{6}$/, "Pincode must be exactly 6 digits"),
   });
 
   const initialValues = {
     email: client?.email || "",
-    firstName: client?.firstName || "",
-    lastName: client?.lastName || "",
+    fullName: client?.fullName || "",
     phone: client?.phone || "",
     line1: client?.line1 || "",
     line2: client?.line2 || "",
@@ -76,14 +85,14 @@ export default function OrderTypeModal({
     state: client?.state || "",
     pincode: client?.pincode || "",
   };
+  
   useEffect(() => {
     if (!formikRef.current || !client) return;
 
     // Set Formik values based on client info
     formikRef.current.setValues({
       email: client.email || "",
-      firstName: client.firstName || "",
-      lastName: client.lastName || "",
+      fullName: client.fullName || "",
       phone: client.phone || "",
       line1: client.line1 || "",
       line2: client.line2 || "",
@@ -93,91 +102,90 @@ export default function OrderTypeModal({
     });
   }, [client]);
   // 🔹 Razorpay Flow
-  const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
-    try {
-      // 1️⃣ Create Razorpay order from backend
-      const { data } = await axios.post(
-        `${backendUrl}/api/orders/razorpay/create`,
-        {
-          clientId: client?._id,
-          shopId: Shop?._id,
-          shopUsername: Shop?.shopUsername,
-          items: cart,
-          address,
-          totalAmount,
-          email: client?.email,
-        }
-      );
+  // const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
+  //   try {
+  //     // 1️⃣ Create Razorpay order from backend
+  //     const { data } = await axios.post(
+  //       `${backendUrl}/api/orders/razorpay/create`,
+  //       {
+  //         clientId: client?._id,
+  //         shopId: Shop?._id,
+  //         shopUsername: Shop?.shopUsername,
+  //         items: cart,
+  //         address,
+  //         totalAmount,
+  //         email: client?.email,
+  //       }
+  //     );
 
-      if (!data.success) {
-        return toast.error("Failed to create Razorpay order: " + data.message);
-      }
+  //     if (!data.success) {
+  //       return toast.error("Failed to create Razorpay order: " + data.message);
+  //     }
 
-      const { razorpayOrder, order, key } = data;
+  //     const { razorpayOrder, order, key } = data;
 
-      const options = {
-        key: key || apiKey?.apiKey,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-        order_id: razorpayOrder.id,
-        handler: async function (response) {
-          try {
-            if (!order?._id) {
-              toast.error("Order reference missing. Cannot verify payment.");
-              return;
-            }
+  //     const options = {
+  //       key: key || apiKey?.apiKey,
+  //       amount: razorpayOrder.amount,
+  //       currency: razorpayOrder.currency,
+  //       order_id: razorpayOrder.id,
+  //       handler: async function (response) {
+  //         try {
+  //           if (!order?._id) {
+  //             toast.error("Order reference missing. Cannot verify payment.");
+  //             return;
+  //           }
 
-            const verifyRes = await axios.post(
-              `${backendUrl}/api/orders/razorpay/verify`,
-              {
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                orderId: order._id, // pass DB _id
-                email: client?.email, // MUST be included
-              }
-            );
+  //           const verifyRes = await axios.post(
+  //             `${backendUrl}/api/orders/razorpay/verify`,
+  //             {
+  //               razorpay_order_id: response.razorpay_order_id,
+  //               razorpay_payment_id: response.razorpay_payment_id,
+  //               razorpay_signature: response.razorpay_signature,
+  //               orderId: order._id, // pass DB _id
+  //               email: client?.email, // MUST be included
+  //             }
+  //           );
 
-            if (verifyRes.data.success) {
-              // toast.success("✅ Payment successful! Order confirmed.");
-              setshowBillModal(false);
-              setCart([]);
-              onClose();
-              setShowSuccess(true);
-              const hostname = window.location.hostname
-                .replace(/^www\./, "")
-                .toLowerCase();
+  //           if (verifyRes.data.success) {
+  //             // toast.success("✅ Payment successful! Order confirmed.");
+  //             setshowBillModal(false);
+  //             setCart([]);
+  //             onClose();
+  //             setShowSuccess(true);
+  //             const hostname = window.location.hostname
+  //               .replace(/^www\./, "")
+  //               .toLowerCase();
 
-              if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-                // 👉 Subpath model: /shopUsername/signup
-                navigate(`/${Shop?.shopUsername}`);
-              } else {
-                // 👉 Custom domain model: /login
-                navigate(`/`);
-              }
-            } else {
-              toast.error(
-                "❌ Payment verification failed: " +
-                  (verifyRes.data?.message || "Unknown error")
-              );
-            }
-          } catch (err) {
-            console.error("Payment verification error:", err);
-            toast.error(
-              "⚠️ Payment verification failed, please contact support."
-            );
-          }
-        },
-      };
+  //             if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+  //               // 👉 Subpath model: /shopUsername/signup
+  //               navigate(`/${Shop?.shopUsername}`);
+  //             } else {
+  //               // 👉 Custom domain model: /login
+  //               navigate(`/`);
+  //             }
+  //           } else {
+  //             toast.error(
+  //               "❌ Payment verification failed: " +
+  //                 (verifyRes.data?.message || "Unknown error")
+  //             );
+  //           }
+  //         } catch (err) {
+  //           console.error("Payment verification error:", err);
+  //           toast.error(
+  //             "⚠️ Payment verification failed, please contact support."
+  //           );
+  //         }
+  //       },
+  //     };
 
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    } catch (error) {
-      console.error("Razorpay checkout error:", error);
-      toast.error("⚠️ Failed to initiate Razorpay payment");
-    }
-  };
-
+  //     const rzp = new window.Razorpay(options);
+  //     rzp.open();
+  //   } catch (error) {
+  //     console.error("Razorpay checkout error:", error);
+  //     toast.error("⚠️ Failed to initiate Razorpay payment");
+  //   }
+  // };
   // const handleRazorpay = async (values) => {
   //   setIsPlacingOrder(true);
   //   toast.loading("Redirecting to Razorpay...");
@@ -185,78 +193,52 @@ export default function OrderTypeModal({
   //   try {
   //     let activeClient = client;
 
-  //     // Auto-create guest client if not logged in
-  //     if (activeClient == null) {
-  //       try {
-  //         const { data: guestRes } = await axios.post(
-  //           `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
-  //           {
-  //             shopId: Shop._id,
-  //             email: values.email || undefined,
-  //             phone: values.phone,
-  //             firstName: values.firstName,
-  //             lastName: values.lastName,
-  //             pincode: values.pincode,
-  //             city: values.city,
-  //             line1: values.line1,
-  //             line2: values.line2,
-  //           },
-  //           { withCredentials: true }
-  //         );
+  //     // ✅ Auto-create guest client if not logged in OR login existing client
+  //     if (!activeClient) {
+  //       const { data: guestRes } = await axios.post(
+  //         `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
+  //         {
+  //           shopId: Shop._id,
+  //           email: values.email || undefined,
+  //           phone: values.phone,
+  //           fullName: values.fullName,
+  //           pincode: values.pincode,
+  //           city: values.city,
+  //           line1: values.line1,
+  //           line2: values.line2,
+  //         },
+  //         { withCredentials: true }
+  //       );
 
-  //         if (!guestRes.success) {
-  //           throw new Error(guestRes.message || "Guest registration failed");
-  //         }
+  //       if (!guestRes.success) {
+  //         toast.error(guestRes.message || "Guest registration/login failed");
+  //         setIsPlacingOrder(false);
+  //         toast.dismiss();
+  //         return;
+  //       }
 
-  //         activeClient = guestRes.client;
-  //         setClient(activeClient);
+  //       activeClient = guestRes.client;
+  //       setClient(activeClient);
 
-  //         // ✅ Set client token in cookie
-  //         if (guestRes.token) {
-  //           // Cookies.set("clientToken", guestRes.token, { expires: 7, path: "/" });
-  //           Cookies.set("clientToken", guestRes.token, { expires: 7, path: "/", sameSite: "strict", secure: true });
-
-  //         }
-  //       } catch (err) {
-  //         // 🔹 Handle duplicate email (already registered)
-  //         if (err.response?.data?.message?.includes("duplicate key error")) {
-  //           const { data: existingRes } = await axios.get(
-  //             `${backendUrl}/api/clientAuth/byEmail/${values.email}`
-  //           );
-
-  //           if (!existingRes.success) {
-  //             toast.error("⚠️ Could not fetch existing account");
-  //             setIsPlacingOrder(false);
-  //             toast.dismiss();
-  //             return;
-  //           }
-
-  //           activeClient = existingRes.client;
-  //           setClient(activeClient);
-
-  //           // ✅ Set token for existing client (if returned by backend)
-  //           if (existingRes.token) {
-  //             Cookies.set("clientToken", existingRes.token, { expires: 7, path: "/" });
-  //           }
-  //         } else {
-  //           console.error("Guest account error:", err);
-  //           toast.error("⚠️ Could not create guest account");
-  //           setIsPlacingOrder(false);
-  //           toast.dismiss();
-  //           return;
-  //         }
+  //       // ✅ Set client token in cookie (from backend)
+  //       if (guestRes.token) {
+  //         Cookies.set("clientToken", guestRes.token, {
+  //           expires: 7,
+  //           path: "/",
+  //           sameSite: "strict",
+  //           secure: true,
+  //         });
   //       }
   //     }
 
-  //     // ✅ Open Razorpay (works for both new guest or existing client)
+  //     // ✅ Open Razorpay
   //     await onRazorpay({
   //       cart,
   //       totalAmount: grandTotal,
   //       address: {
   //         email: values.email || undefined,
   //         phone: values.phone,
-  //         firstName: values.firstName,
-  //         lastName: values.lastName,
+  //         fullName: values.fullName,
   //         pincode: values.pincode,
   //         city: values.city,
   //         line1: values.line1,
@@ -273,77 +255,175 @@ export default function OrderTypeModal({
   //     toast.dismiss();
   //   }
   // };
+// 🔹 Razorpay Checkout
+const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
+  try {
+    // Calculate amounts
+    const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const discount = 0; // or apply coupon logic
+    const deliveryCharge = Shop?.deliveryCharge || 0;
+    // const gst = parseFloat(((subtotal - discount) * 0.05).toFixed(2)); // Example 5%
+    // const grandTotal = subtotal - discount + deliveryCharge + gst;
+
+    // 1️⃣ Create only Razorpay order (no DB order yet)
+    const { data } = await axios.post(`${backendUrl}/api/orders/razorpay/create`, {
+      clientId: client?._id,
+      shopId: Shop?._id,
+      shopUsername: Shop?.shopUsername,
+      items: cart,
+      address,
+      subTotal: subtotal,
+      discount,
+      deliveryCharge,
+      gst:gstAmount,
+      grandTotal,
+      totalAmount: grandTotal,
+      email: client?.email,
+      isGuest: !client,
+    });
+
+    if (!data.success) {
+      return toast.error("Failed to create Razorpay order: " + data.message);
+    }
+
+    const { razorpayOrder, key } = data;
+
+    const options = {
+      key,
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+      order_id: razorpayOrder.id,
+      name: Shop?.shopName || "My Online Shop",
+      description: "Order Payment",
+      handler: async function (response) {
+        try {
+          // 2️⃣ Verify + Place order in DB
+          const verifyRes = await axios.post(
+            `${backendUrl}/api/orders/razorpay/verify`,
+            {
+              ...response,
+              clientId: client?._id,
+              shopId: Shop?._id,
+              shopUsername: Shop?.shopUsername,
+              items: cart,
+              address,
+              subTotal: subtotal,
+              discount,
+              deliveryCharge,
+              gst:gstAmount,
+              grandTotal,
+              totalAmount: grandTotal,
+              email: client?.email,
+              isGuest: !client,
+            }
+          );
+
+          if (verifyRes.data.success) {
+            toast.success("✅ Payment successful! Order placed.");
+            setshowBillModal(false);
+            setCart([]);
+            onClose();
+            setShowSuccess(true);
+
+            const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+            if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+              navigate(`/${Shop?.shopUsername}`);
+            } else {
+              navigate(`/`);
+            }
+          } else {
+            toast.error(
+              "❌ Payment verification failed: " +
+                (verifyRes.data?.message || "Unknown error")
+            );
+          }
+        } catch (err) {
+          console.error("Payment verification error:", err);
+          toast.error("⚠️ Payment verification failed, please contact support.");
+        }
+      },
+      theme: { color: "#3399cc" },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } catch (error) {
+    console.error("Razorpay checkout error:", error);
+    toast.error("⚠️ Failed to initiate Razorpay payment");
+  }
+};
+
+
   const handleRazorpay = async (values) => {
-    setIsPlacingOrder(true);
-    toast.loading("Redirecting to Razorpay...");
+  setIsPlacingOrder(true);
+  toast.loading("Redirecting to Razorpay...");
 
-    try {
-      let activeClient = client;
+  try {
+    let activeClient = client;
 
-      // ✅ Auto-create guest client if not logged in OR login existing client
-      if (!activeClient) {
-        const { data: guestRes } = await axios.post(
-          `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
-          {
-            shopId: Shop._id,
-            email: values.email || undefined,
-            phone: values.phone,
-            firstName: values.firstName,
-            lastName: values.lastName,
-            pincode: values.pincode,
-            city: values.city,
-            line1: values.line1,
-            line2: values.line2,
-          },
-          { withCredentials: true }
-        );
-
-        if (!guestRes.success) {
-          toast.error(guestRes.message || "Guest registration/login failed");
-          setIsPlacingOrder(false);
-          toast.dismiss();
-          return;
-        }
-
-        activeClient = guestRes.client;
-        setClient(activeClient);
-
-        // ✅ Set client token in cookie (from backend)
-        if (guestRes.token) {
-          Cookies.set("clientToken", guestRes.token, {
-            expires: 7,
-            path: "/",
-            sameSite: "strict",
-            secure: true,
-          });
-        }
-      }
-
-      // ✅ Open Razorpay
-      await onRazorpay({
-        cart,
-        totalAmount: grandTotal,
-        address: {
+    // Auto-create guest client if not logged in
+    if (!activeClient) {
+      const { data: guestRes } = await axios.post(
+        `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
+        {
+          shopId: Shop._id,
           email: values.email || undefined,
           phone: values.phone,
-          firstName: values.firstName,
-          lastName: values.lastName,
+          fullName: values.fullName,
           pincode: values.pincode,
           city: values.city,
           line1: values.line1,
           line2: values.line2,
         },
-        client: activeClient,
-        Shop,
-      });
-    } catch (err) {
-      console.error("❌ Razorpay initiation error:", err);
-      toast.error("⚠️ Razorpay initiation failed");
-    } finally {
-      setIsPlacingOrder(false);
-      toast.dismiss();
+        { withCredentials: true }
+      );
+
+      if (!guestRes.success) {
+        toast.error(guestRes.message || "Guest registration/login failed");
+        setIsPlacingOrder(false);
+        toast.dismiss();
+        return;
+      }
+
+      activeClient = guestRes.client;
+      setClient(activeClient);
+
+      // Save token in cookie
+      if (guestRes.token) {
+        Cookies.set("clientToken", guestRes.token, {
+          expires: 7,
+          path: "/",
+          sameSite: "strict",
+          secure: true,
+        });
+      }
     }
-  };
+
+    // ✅ Open Razorpay
+  await onRazorpay({
+  cart,
+  totalAmount: grandTotal, // or let onRazorpay recalc
+  address: {
+    email: values.email || undefined,
+    phone: values.phone,
+    fullName: values.fullName,
+    pincode: values.pincode,
+    city: values.city,
+    line1: values.line1,
+    line2: values.line2,
+  },
+  client: activeClient,
+  Shop,
+});
+
+  } catch (err) {
+    console.error("❌ Razorpay initiation error:", err);
+    toast.error("⚠️ Razorpay initiation failed");
+  } finally {
+    setIsPlacingOrder(false);
+    toast.dismiss();
+  }
+};
 
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
@@ -435,7 +515,9 @@ export default function OrderTypeModal({
         />
         <h2 className="text-xl font-semibold">Delivery & Payment</h2>
         <IoMdClose
-          onClick={() => setshowBillModal(false)}
+          onClick={() => {
+            setshowBillModal(false);
+          }}
           className="cursor-pointer text-gray-500 hover:text-red-500 transition"
           size={22}
         />
@@ -587,8 +669,60 @@ export default function OrderTypeModal({
       >
         {({ isSubmitting, values }) => (
           <Form className="space-y-4">
-            {/** Email Input */}
+            {/* Name Input */}
+            <div className="grid grid-cols-1 gap-4">
+              {["fullName"].map((field) => (
+                <div className="relative" key={field}>
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Field
+                    name={field}
+                    type="text"
+                    placeholder=" "
+                    className="peer w-full border rounded-sm pl-10 pr-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                  />
+                  <label
+                    className={`absolute left-10 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+          peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+          ${values[field] ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}
+        `}
+                  >
+                    Full Name
+                  </label>
+                  <ErrorMessage
+                    name={field}
+                    component="div"
+                    className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
+                  />
+                </div>
+              ))}
+            </div>
 
+            {/* Phone */}
+            <div className="relative">
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Field
+                name="phone"
+                type="text"
+                placeholder=" "
+                className="peer w-full border rounded-sm pl-10 pr-3 py-3 text-sm border-gray-400 text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+              />
+              <label
+                className={`absolute left-10 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+      ${values.phone ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}
+    `}
+              >
+                Phone
+              </label>
+              <ErrorMessage
+                name="phone"
+                component="div"
+                className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
+              />
+            </div>
+            {/** Email Input */}
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Field
@@ -611,16 +745,7 @@ export default function OrderTypeModal({
                   Checking...
                 </span>
               )}
-              {client != null && (
-                <div
-                  onClick={() => logout()}
-                  className="logout absolute bottom-4 right-3 flex items-center gap-2 cursor-pointer text-orange-500 hover:text-red-600"
-                  type="button"
-                >
-                  <small className="text-xs">LogOut</small>
-                  <IoIosLogOut className="w-4 h-4" />
-                </div>
-              )}
+{/* 
               {client == null &&
                 formikRef.current?.values.email &&
                 /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
@@ -634,99 +759,36 @@ export default function OrderTypeModal({
                     <small className="text-xs">Login</small>
                     <HiOutlineLogin className="w-4 h-4" />
                   </div>
-                )}
+                )} */}
 
-              {/* {emailClient && !checkingEmail && (
-                <span className="absolute right-3 -bottom-2 -translate-y-1/2 text-green-600 text-xs">
-                  Existing account detected
-                </span>
-              )} */}
-              {emailError && !checkingEmail && (
+              {/* {emailError && !checkingEmail && (
                 <span className="absolute right-3 -bottom-2 -translate-y-1/2 text-red-600 text-xs">
                   {emailError}
                 </span>
-              )}
-                <ErrorMessage
-                    name='email'
-                    component="div"
-                    className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
-                  />
-            </div>
-
-            <h4 className="font-semibold text-lg">Delivery</h4>
-
-            {/* Name Inputs */}
-            <div className="grid grid-cols-1 gap-4">
-              {["firstName", "lastName"].map((field) => (
-                <div className="relative" key={field}>
-                  <Field
-                    name={field}
-                    type="text"
-                    placeholder=" "
-                    className="peer w-full border rounded-sm px-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                  />
-                  <label
-                    className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-                      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-                      ${
-                        values[field]
-                          ? "top-2 text-xs text-blue-600 -translate-y-0"
-                          : ""
-                      }`}
-                  >
-                    {field === "firstName" ? "First Name" : "Last Name"}
-                  </label>
-                  <ErrorMessage
-                    name={field}
-                    component="div"
-                    className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Phone */}
-            <div className="relative">
-              <Field
-                name="phone"
-                type="text"
-                placeholder=" "
-                className="peer w-full border rounded-sm px-3 py-3 text-sm border-gray-400 text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-              />
-              <label
-                className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-                  peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-                  peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-                  ${
-                    values.phone
-                      ? "top-2 text-xs text-blue-600 -translate-y-0"
-                      : ""
-                  }`}
-              >
-                Phone
-              </label>
+              )} */}
               <ErrorMessage
-                name="phone"
+                name="email"
                 component="div"
                 className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
               />
             </div>
 
+            <h4 className="font-semibold text-lg">Delivery</h4>
+
             {/* Address */}
             <div className="relative w-full">
+              <Home className="absolute left-3 top-4 text-gray-400 w-4 h-4" />
               <Field
                 as="textarea"
                 rows={4}
                 id="line1"
                 name="line1"
                 placeholder=" "
-                className="peer w-full border rounded-sm px-3 py-4 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                className="peer w-full border rounded-sm pl-10 pr-3 py-4 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
               />
-
               <label
                 htmlFor="line1"
-                className={`absolute left-3 text-gray-400 text-sm transition-all border-gray-400
+                className={`absolute left-10 text-gray-400 text-sm transition-all
       ${
         values.line1
           ? "top-0 text-xs text-blue-600"
@@ -737,7 +799,6 @@ export default function OrderTypeModal({
               >
                 Address
               </label>
-
               <ErrorMessage
                 name="line1"
                 component="div"
@@ -749,21 +810,19 @@ export default function OrderTypeModal({
             <div className="grid grid-cols-1 gap-4">
               {["city", "pincode"].map((field) => (
                 <div className="relative" key={field}>
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Field
                     name={field}
                     type="text"
                     placeholder=" "
-                    className="peer w-full border rounded-sm px-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                    className="peer w-full border rounded-sm pl-10 pr-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                   />
                   <label
-                    className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-                      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-                      ${
-                        values[field]
-                          ? "top-2 text-xs text-blue-600 -translate-y-0"
-                          : ""
-                      }`}
+                    className={`absolute left-10 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
+          peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
+          peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
+          ${values[field] ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}
+        `}
                   >
                     {field === "city" ? "City" : "Pincode"}
                   </label>
@@ -817,7 +876,10 @@ export default function OrderTypeModal({
                 <span className="text-green-700">₹{grandTotal.toFixed(2)}</span>
               </div>
             </motion.div>
-           <PayNowButton isSubmitting={isSubmitting} isPlacingOrder={isPlacingOrder}/>
+            <PayNowButton
+              isSubmitting={isSubmitting}
+              isPlacingOrder={isPlacingOrder}
+            />
           </Form>
         )}
       </Formik>

@@ -435,7 +435,7 @@ export const getClientsByShop = async (req, res) => {
 // ✅ Get current client profile
 // export const createGuestClient = async (req, res) => {
 //   try {
-//     const { shopId, email, phone, firstName, lastName, line1, line2, city, pincode } = req.body;
+//     const { shopId, email, phone, fullName line1, line2, city, pincode } = req.body;
 //     let guestId = req.cookies.guestId;
 //     let client;
 
@@ -448,8 +448,7 @@ export const getClientsByShop = async (req, res) => {
 //         shopId,
 //         email,
 //         phone,
-//         firstName,
-//         lastName,
+//         fullName,
 //         line1,
 //         line2,
 //         city,
@@ -474,8 +473,8 @@ export const getClientsByShop = async (req, res) => {
 //         isGuest: client.isGuest,
 //         email: client.email,
 //         phone: client.phone,
-//         firstName: client.firstName,
-//         lastName: client.lastName,
+//         fullName: client.fullName,
+
 //       },
 //       process.env.JWT_ACCESS_TOKEN_SECRET,
 //       { expiresIn: "7d" }
@@ -501,7 +500,7 @@ export const getClientsByShop = async (req, res) => {
 // };
 export const createGuestClient = async (req, res) => {
   try {
-    const { shopId, email, phone, firstName, lastName, line1, line2, city, pincode } = req.body;
+    const { shopId, email, phone, fullName, line1, line2, city, pincode } = req.body;
 
     let client;
 
@@ -518,8 +517,8 @@ export const createGuestClient = async (req, res) => {
             isGuest: client.isGuest,
             email: client.email,
             phone: client.phone,
-            firstName: client.firstName,
-            lastName: client.lastName,
+            fullName: client.fullName,
+          
           },
           process.env.JWT_ACCESS_TOKEN_SECRET,
           { expiresIn: "7d" }
@@ -546,8 +545,8 @@ export const createGuestClient = async (req, res) => {
       shopId,
       email,
       phone,
-      firstName,
-      lastName,
+      fullName,
+ 
       line1,
       line2,
       city,
@@ -564,8 +563,8 @@ export const createGuestClient = async (req, res) => {
         isGuest: client.isGuest,
         email: client.email,
         phone: client.phone,
-        firstName: client.firstName,
-        lastName: client.lastName,
+        fullName: client.fullName,
+      
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
       { expiresIn: "7d" }
@@ -601,7 +600,7 @@ export const createGuestClient = async (req, res) => {
 export const getClientMe = async (req, res) => {
   try {
     const client = await ClientsAuthModel.findById(req.clientId).select(
-      "name email phone firstName lastName line1 line2 city pincode  isVerified"
+      "name email phone fullName line1 line2 city pincode  isVerified"
     );
 
     if (!client)
@@ -629,7 +628,7 @@ export const getClientByEmail = async (req, res) => {
 
     // 🔍 Search client by email
     const client = await ClientsAuthModel.findOne({ email }).select(
-      "name email phone firstName lastName line1 line2 city pincode isVerified shopId shopUsername"
+      "name email phone fullName line1 line2 city pincode isVerified shopId shopUsername"
     );
 
     if (!client) {

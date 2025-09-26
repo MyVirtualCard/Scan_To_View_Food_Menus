@@ -15,11 +15,11 @@ export default function PayNowButton({ isSubmitting, isPlacingOrder }) {
         type="submit"
         disabled={isLoading}
         whileTap={{ scale: 0.95 }}
-        className={`w-full flex items-center justify-center gap-3 py-3 mt-2 font-semibold rounded-full transition-all duration-300 
+        className={`w-full flex items-center justify-center gap-3 py-3 mt-2 font-semibold rounded-sm transition-all duration-300 
         ${
           isLoading
             ? "bg-gray-400 text-white cursor-not-allowed"
-            : "bg-black text-white hover:bg-gray-900"
+            : " bg-gradient-to-r from-[#7e9440] to-[#75832a] hover:from-[#405f99] hover:to-[#4466c4]  text-white "
         }`}
       >
         {isLoading ? (
@@ -30,8 +30,8 @@ export default function PayNowButton({ isSubmitting, isPlacingOrder }) {
         ) : (
           <>
             <FaShoppingCart className="w-5 h-5" />
-            Buy Now
-            <span className="flex items-center gap-1">
+            Place Order
+            {/* <span className="flex items-center gap-1">
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png"
                 alt="Visa"
@@ -52,7 +52,7 @@ export default function PayNowButton({ isSubmitting, isPlacingOrder }) {
                   )
                 }
               />
-            </span>
+            </span> */}
           </>
         )}
       </motion.button>

@@ -43,9 +43,7 @@ const clientSchema = new mongoose.Schema(
     },
 
     // Delivery details
-    firstName: { type: String, required: true, trim: true },
-    lastName: { type: String, required: true, trim: true },
-
+    fullName: { type: String, required: true, trim: true },
       line1: { type: String, required: true }, // Street address
       line2: { type: String }, // Apartment, suite, etc.
       city: { type: String, required: true },

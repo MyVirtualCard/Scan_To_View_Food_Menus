@@ -222,11 +222,11 @@ const FirstCartUI = ({
             type="button"
             onClick={() => setShowAddressInput(true)}
             className="group w-full h-full px-4 py-3 font-semibold  
-             bg-gradient-to-r from-[#3574c7] to-[#3b80ff] 
-             hover:from-[#5075b9] hover:to-[#4f6dc0] 
-             rounded-full flex justify-center items-center gap-4"
+             bg-gradient-to-r from-[#4f6dc0] to-[#435ea8]
+             hover:from-[#405f99] hover:to-[#4466c4] 
+             rounded-sm flex justify-center items-center gap-4"
           >
-            Check out
+            Proceed Check out
             <IoArrowForward className="text-2xl transform transition-transform duration-300 group-hover:translate-x-2" />
           </button>
         </motion.div>
