@@ -14,6 +14,7 @@ import * as Yup from "yup";
 import { CiMenuKebab } from "react-icons/ci";
 import Cookies from "js-cookie";
 import { HiOutlineLogin } from "react-icons/hi";
+import PayNowButton from "./PayNowButton";
 
 export default function OrderTypeModal({
   setShowSuccess,
@@ -645,6 +646,11 @@ export default function OrderTypeModal({
                   {emailError}
                 </span>
               )}
+                <ErrorMessage
+                    name='email'
+                    component="div"
+                    className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
+                  />
             </div>
 
             <h4 className="font-semibold text-lg">Delivery</h4>
@@ -811,17 +817,7 @@ export default function OrderTypeModal({
                 <span className="text-green-700">₹{grandTotal.toFixed(2)}</span>
               </div>
             </motion.div>
-            <button
-              type="submit"
-              disabled={isSubmitting || isPlacingOrder}
-              className={`w-full py-3 mt-2 text-white font-semibold rounded ${
-                isSubmitting || isPlacingOrder
-                  ? "bg-gray-400"
-                  : "bg-blue-600 hover:bg-blue-700"
-              }`}
-            >
-              {isSubmitting || isPlacingOrder ? "Processing..." : "Pay now"}
-            </button>
+           <PayNowButton isSubmitting={isSubmitting} isPlacingOrder={isPlacingOrder}/>
           </Form>
         )}
       </Formik>

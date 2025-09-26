@@ -607,7 +607,7 @@ export const getClientMe = async (req, res) => {
     if (!client)
       return res
         .status(404)
-        .json({ success: false, message: "Client not found!" });
+        .json({ success: false, message: "User not found!" });
 
     res.json({ success: true, client });
   } catch (error) {
@@ -624,7 +624,7 @@ export const getClientByEmail = async (req, res) => {
     if (!email) {
       return res
         .status(400)
-        .json({ success: false, message: "Email is required" });
+        .json({ success: false, message: "Email is required!" });
     }
 
     // 🔍 Search client by email
@@ -635,7 +635,7 @@ export const getClientByEmail = async (req, res) => {
     if (!client) {
       return res
         .status(404)
-        .json({ success: false, message: "Client not found" });
+        .json({ success: false, message: "User not found!" });
     }
 
     // 🔑 Generate JWT token
