@@ -124,9 +124,9 @@ const OrdersPage = () => {
         >
           <div className="flex flex-col items-center text-center mb-6 relative">
             <img
-              src={client?.profileImage || "/default-avatar.png"}
+              src={client?.profileImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"}
               alt="Profile"
-              className="w-20 h-20 rounded-full border shadow-sm object-cover"
+              className="w-20 h-20 rounded-full border border-gray-300 shadow-sm object-cover"
             />
             <h2 className="mt-3 font-semibold text-lg">{client?.name}</h2>
             <p className="text-gray-500 text-sm break-words">{client?.email}</p>
@@ -211,7 +211,7 @@ const OrdersPage = () => {
                   className="bg-white rounded-xl shadow-sm border border-gray-200 p-1 sm:p-4"
                 >
                   {/* Order Header */}
-                  <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-2 mb-2">
+                  <div className="flex justify-between items-start sm:items-center flex-row sm:flex-row sm:gap-2 mb-2">
                     <div>
                       <p className="font-medium text-gray-700">
                         Order ID:{" "}

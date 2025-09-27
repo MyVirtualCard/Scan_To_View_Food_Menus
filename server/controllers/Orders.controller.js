@@ -451,7 +451,7 @@ export const verifyRazorpayPayment = async (req, res) => {
       totalAmount,
       deliveryOtp: otp,
       paymentMethod: "razorpay",
-      status: "Paid",
+      status: "pending",
       isGuest,
       email,
       paymentInfo: {

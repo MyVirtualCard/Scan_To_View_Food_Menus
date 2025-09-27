@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 
 export const StatusStepper = ({ status }) => {
   const steps = [
-    { label: "Pending", icon: <FaClipboardList /> },
+    { label: "pending", icon: <FaClipboardList /> },
     { label: "Confirmed", icon: <FaClipboardCheck /> },
     { label: "Shipped", icon: <FaTruck /> },
     { label: "Delivered", icon: <FaCheckCircle /> },
@@ -17,12 +17,11 @@ export const StatusStepper = ({ status }) => {
   const currentStep = steps.findIndex((s) => s.label === status);
 
   return (
-    <div className="flex items-center justify-between mt-4 relative px-4">
+    <div className="flex items-center justify-between mt-4 relative px-0">
       {steps.map((step, index) => {
         const isActive = index <= currentStep;
         const isCurrent = index === currentStep;
 
-        // Icon animation: subtle scale & rotation for current step
         const iconAnimation = isCurrent
           ? {
               animate: { scale: [1, 1.2, 1], rotate: [0, 5, -5, 0] },
@@ -33,10 +32,6 @@ export const StatusStepper = ({ status }) => {
         const bgColor = isActive ? "bg-blue-600" : "bg-gray-200";
         const textColor = isActive ? "text-white" : "text-gray-400";
         const borderColor = isActive ? "border-blue-600" : "border-gray-300";
-
-        // Determine if progress line should move
-        const shouldAnimateLine =
-          index < currentStep && ["Confirmed", "Shipped", "Delivered"].includes(status);
 
         return (
           <div key={index} className="flex-1 flex flex-col items-center relative">
@@ -55,26 +50,23 @@ export const StatusStepper = ({ status }) => {
               {step.label}
             </p>
 
-            {/* Animated Progress Line */}
-            {index < steps.length - 1 && (
-              <div className="absolute top-5 right-[-50%] w-full h-1 overflow-hidden">
-                <motion.div
-                  initial={{ x: "-100%" }}
-                  animate={{ x: shouldAnimateLine ? "0%" : "-100%" }}
-                  transition={{ duration: 1.5, ease: "easeInOut" }}
-                  className={`h-1 w-full rounded-full bg-gradient-to-r from-blue-400 via-blue-600 to-blue-400`}
-                >
-                  {/* Pulse glow effect */}
-                  {shouldAnimateLine && (
-                    <motion.div
-                      className="absolute top-0 left-0 h-1 w-full bg-blue-400 rounded-full blur-md opacity-50"
-                      animate={{ opacity: [0.3, 0.6, 0.3] }}
-                      transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                    />
-                  )}
-                </motion.div>
-              </div>
-            )}
+       {/* Progress Line */}
+{index < steps.length - 1 && (
+  <div className="absolute top-5 right-[-50%] w-full h-1">
+    <div className="h-1 w-full rounded-full bg-gray-300 relative overflow-hidden">
+      {/* Blue progress only for completed steps */}
+      {index < currentStep && (
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: "100%" }}
+          transition={{ duration: 1.2, ease: "easeInOut" }}
+          className="h-1 w-full rounded-full bg-gradient-to-r from-blue-400 via-blue-600 to-blue-400 absolute top-0 left-0"
+        />
+      )}
+    </div>
+  </div>
+)}
+
           </div>
         );
       })}

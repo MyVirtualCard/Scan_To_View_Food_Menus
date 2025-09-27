@@ -255,7 +255,8 @@ export default function OrderTypeModal({
   //     toast.dismiss();
   //   }
   // };
-// 🔹 Razorpay Checkout
+
+  // 🔹 Razorpay Checkout
 const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
   try {
     // Calculate amounts
