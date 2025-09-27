@@ -5,6 +5,7 @@ import {
   FaBoxOpen,
   FaUser,
   FaSignOutAlt,
+  FaHeart,
 } from "react-icons/fa";
 import toast from "react-hot-toast";
 import { AppContext } from "../../../../../../Context/Global_Context";
@@ -39,27 +40,47 @@ export default function UserDetail({ client, Shop }) {
       toast.error(error.response?.data?.message || "Logout failed");
     }
   };
-
+  // Define all menu items
   const menuItems = [
     {
       label: "My Orders",
       icon: <FaBoxOpen className="text-blue-500" />,
+      path: `/${Shop?.shopUsername}/orders`,
       action: () => navigate(`/${Shop?.shopUsername}/orders`),
-      hover: "hover:bg-gradient-to-r hover:from-blue-100 hover:to-indigo-100 hover:text-indigo-700",
+      hover:
+        "hover:bg-gradient-to-r hover:from-blue-100 hover:to-indigo-100 hover:text-indigo-700",
     },
     {
       label: "Profile",
       icon: <FaUser className="text-green-500" />,
+      path: `/${Shop?.shopUsername}/profile`,
       action: () => navigate(`/${Shop?.shopUsername}/profile`),
-      hover: "hover:bg-gradient-to-r hover:from-green-100 hover:to-emerald-100 hover:text-green-700",
+      hover:
+        "hover:bg-gradient-to-r hover:from-green-100 hover:to-emerald-100 hover:text-green-700",
+    },
+    {
+      label: "WishList",
+      icon: <FaHeart className="text-pink-500" />,
+      path: `/${Shop?.shopUsername}/wishlist`,
+      action: () => navigate(`/${Shop?.shopUsername}/wishlist`),
+      hover:
+        "hover:bg-gradient-to-r hover:from-pink-100 hover:to-emerald-100 hover:text-pink-700",
     },
     {
       label: "Logout",
       icon: <FaSignOutAlt className="text-red-500" />,
+      path: null, // no path since it's just logout
       action: logout,
-      hover: "hover:bg-gradient-to-r hover:from-red-100 hover:to-pink-100 hover:text-red-700",
+      hover:
+        "hover:bg-gradient-to-r hover:from-red-100 hover:to-pink-100 hover:text-red-700",
     },
   ];
+
+  // Filter out menu item if its path matches current page
+  const visibleMenu = menuItems.filter(
+    (item) => !item.path || location.pathname !== item.path
+  );
+
 
   const handleMouseEnter = () => {
     if (window.innerWidth < 768) return;
@@ -109,7 +130,7 @@ export default function UserDetail({ client, Shop }) {
       {/* Dropdown Menu */}
       {dropdownOpen && (
         <div className="absolute top-full right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-gray-200 z-50 transform scale-95 opacity-0 animate-dropdown">
-          {menuItems.map((item, idx) => (
+          {visibleMenu.map((item, idx) => (
             <button
               key={idx}
               onClick={() => {

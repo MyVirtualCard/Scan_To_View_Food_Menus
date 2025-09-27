@@ -1063,3 +1063,38 @@ export const GetSpecificCategoryProducts = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
+
+
+
+// Fetch multiple products by IDs
+// Fetch multiple products by IDs
+export const GetMultipleProductsByIds = async (req, res) => {
+  const { ids } = req.body; // Expecting { "ids": ["id1", "id2", ...] }
+
+  try {
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res
+        .status(400)
+        .json({ success: false, message: "No product IDs provided!" });
+    }
+
+    // Validate IDs (remove null/undefined/empty)
+    const validIds = ids.filter((id) => id && id !== "null");
+
+    if (validIds.length === 0) {
+      return res
+        .status(400)
+        .json({ success: false, message: "No valid product IDs!" });
+    }
+
+    const products = await ItemModel.find({ _id: { $in: validIds } });
+
+    res.status(200).json({
+      success: true,
+      products: products || [],
+    });
+  } catch (err) {
+    console.error("GetMultipleProductsByIds Error:", err.message);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+};

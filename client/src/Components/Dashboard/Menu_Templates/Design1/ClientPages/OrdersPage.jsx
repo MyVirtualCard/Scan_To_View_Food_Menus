@@ -9,6 +9,7 @@ import {
   FaClock,
   FaPhone,
   FaPhoneAlt,
+  FaCartArrowDown,
 } from "react-icons/fa";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
@@ -124,7 +125,10 @@ const OrdersPage = () => {
         >
           <div className="flex flex-col items-center text-center mb-6 relative">
             <img
-              src={client?.profileImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"}
+              src={
+                client?.profileImage ||
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"
+              }
               alt="Profile"
               className="w-20 h-20 rounded-full border border-gray-300 shadow-sm object-cover"
             />
@@ -175,6 +179,7 @@ const OrdersPage = () => {
                w-full px-3 py-2 rounded-lg 
                hover:bg-pink-50 transition 
                text-gray-700 font-medium"
+                 onClick={() => navigate(`/${shop?.shopUsername}/wishlist`)}
             >
               <FaHeart className="mr-2 text-pink-500  sm:inline" />
               <span className="text-sm sm:text-base">Wishlist</span>
@@ -211,7 +216,7 @@ const OrdersPage = () => {
                   className="bg-white rounded-xl shadow-sm border border-gray-200 p-1 sm:p-4"
                 >
                   {/* Order Header */}
-                  <div className="flex justify-between items-start sm:items-center flex-row sm:flex-row sm:gap-2 mb-2">
+                  <div className="flex relative justify-between items-start sm:items-center flex-row sm:flex-row sm:gap-2 mb-2">
                     <div>
                       <p className="font-medium text-gray-700">
                         Order ID:{" "}
@@ -220,6 +225,14 @@ const OrdersPage = () => {
                       <p className="text-gray-500 text-sm flex items-center gap-1">
                         <FaClock /> {new Date(order.createdAt).toLocaleString()}
                       </p>
+                      {/* Total Items Badge */}
+                      <div className="text-blue-400 px-0 py-1 rounded-sm font-medium z-20 text-sm flex place-items-center gap-1 ">
+                        <FaCartArrowDown />
+                        <small>
+                          Ordered {order.items.length}{" "}
+                          {order.items.length > 1 ? "Products" : "Product"}
+                        </small>
+                      </div>
                     </div>
                     {order.status === "Delivered" ? (
                       <div className="flex items-center gap-2 px-3 py-2 bg-green-100 border border-green-300 rounded-xl shadow-sm">
@@ -273,14 +286,13 @@ const OrdersPage = () => {
                     ) : null}
                   </div>
 
+                  {/* Status Stepper */}
+                  <StatusStepper status={order.status} />
                   {/* Items Horizontal Scroll */}
                   <ItemsCarousel order={order} navigate={navigate} />
 
-                  {/* Status Stepper */}
-                  <StatusStepper status={order.status} />
-
                   {/* Summary */}
-                  <div className="mt-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-sm text-gray-600">
+                  <div className="mt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-sm text-gray-600">
                     <p className="flex items-center gap-1">
                       <FaMapMarkerAlt className="text-blue-500" />{" "}
                       {order?.address?.line1 +
@@ -290,8 +302,8 @@ const OrdersPage = () => {
                         order?.address?.pincode || "N/A"}
                     </p>
                     <small className="flex justify-start place-items-center gap-2 text-md">
-                           <FaPhoneAlt className="text-green-500" />{" "}
-                      {order?.address?.phone || 'N/A'}
+                      <FaPhoneAlt className="text-green-500" />{" "}
+                      {order?.address?.phone || "N/A"}
                     </small>
                     <div className="text-gray-900 font-semibold">
                       Total: ₹{order.totalAmount}

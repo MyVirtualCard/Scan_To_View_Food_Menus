@@ -111,105 +111,76 @@ const ProfilePage = () => {
   return (
     <div className="bg-gray-50 min-h-screen pt-[10vh]">
       <div className="max-w-[1300px] mx-auto px-4 flex flex-col lg:flex-row gap-6">
-        {/* Sidebar */}
-        <motion.div
-          initial={{ x: -80, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.4 }}
-          className="bg-white p-4 sm:p-6 flex-shrink-0 w-full lg:w-72"
-        >
-          {/* Profile */}
-          <div className="flex relative flex-col items-center text-center mb-6">
-            <img
-              src={
-                formData.photo ||
-                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&stps://img.freepik.com/premium-photo/color-user-icon-white-background_961147-8.jpg"
-              }
-              alt="Profile"
-              className="w-24 h-24 rounded-full border shadow object-cover"
-            />
-            <h2 className="mt-4 font-semibold text-lg">{formData.name}</h2>
-            <p className="text-gray-500 text-sm break-words">
-              {formData.email}
-            </p>
-
-              <button
-                        onClick={logout}
-                        className="sm:hidden absolute -right-7 -top-5 text-lg flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-100 text-red-600"
-                      >
-                        Logout <FaSignOutAlt className="mr-3" />
-                      </button>
-          
-                      <button
-                       onClick={() => {
-                          const hostname = window.location.hostname
-                            .replace(/^www\./, "")
-                            .toLowerCase();
-          
-                          if (
-                            hostname === "localhost" ||
-                            hostname === "onlineshop4u.in"
-                          ) {
-                            // 👉 Subpath model: /shopUsername/signup
-                            navigate(`/${shop?.shopUsername}`);
-                          } else {
-                            // 👉 Custom domain model: /login
-                            navigate(`/`);
+         {/* Sidebar */}
+                    <motion.div
+                      initial={{ x: -50, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ duration: 0.3 }}
+                      className="bg-white rounded-xl shadow-sm p-4 w-full lg:w-72 flex-shrink-0"
+                    >
+                      <div className="flex flex-col items-center text-center mb-6 relative">
+                        <img
+                          src={
+                            client?.profileImage ||
+                            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"
                           }
-                        }}
-                        className="sm:hidden absolute -left-5 -top-5 text-lg flex items-center gap-2 p-3 rounded-lg transition hover:bg-red-50 text-blue-600"
+                          alt="Profile"
+                          className="w-20 h-20 rounded-full border border-gray-300 shadow-sm object-cover"
+                        />
+                        <h2 className="mt-3 font-semibold text-lg">{client?.name}</h2>
+                        <p className="text-gray-500 text-sm break-words">{client?.email}</p>
+                        <div className="absolute flex gap-2 -top-5 -left-5 sm:-left-20">
+                          <button
+                            onClick={() => navigate(`/${shop?.shopUsername}`)}
+                            className="text-blue-600 bg-blue-50 hover:bg-blue-100 p-2  flex justify-center place-items-center gap-2"
+                          >
+                            <FaHandPointLeft /> Back to Order
+                          </button>
+                        </div>
+                      </div>
+            
+                      <div
+                        className="flex flex-row lg:flex-col w-full 
+                            justify-around lg:justify-start 
+                            space-x-1 lg:space-x-0 lg:space-y-2 
+                            bg-white rounded-xl shadow-sm p-0 lg:p-4"
                       >
-                        <FaHandPointLeft className="mr-0" /> Back
-                      </button>
-          </div>
-
-          {/* Desktop Vertical Menu */}
-          <div className="hidden lg:flex flex-col space-y-3">
-            <button
-              className="flex items-center w-full p-3 rounded-lg transition hover:bg-blue-50 bg-blue-100 text-blue-600"
-              onClick={() => navigate(`/${shop?.shopUsername}/profile`)}
-            >
-              <FaUser className="mr-3" /> My Profile
-            </button>
-            <button
-              className="flex items-center w-full p-3 rounded-lg font-medium shadow-sm"
-              onClick={() => navigate(`/${shop?.shopUsername}/orders`)}
-            >
-              <FaBox className="mr-3 text-green-600" /> My Orders
-            </button>
-            <button className="flex items-center w-full p-3 rounded-lg transition hover:bg-pink-50">
-              <FaHeart className="mr-3 text-pink-500" /> Wishlists
-            </button>
-            <button
-              onClick={logout}
-              className="flex items-center w-full p-3 rounded-lg transition hover:bg-red-50 text-red-600"
-            >
-              <FaSignOutAlt className="mr-3" /> Logout
-            </button>
-          </div>
-
-          {/* Mobile Horizontal Menu */}
-          <div className="lg:hidden flex overflow-x-auto gap-3 py-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-            <button
-              className="flex-shrink-0 flex items-center p-3 rounded-lg bg-white shadow hover:bg-blue-50"
-              onClick={() => navigate(`/${shop?.shopUsername}/profile`)}
-            >
-              <FaUser className="mr-2 text-blue-600" /> Profile
-            </button>
-            <button
-              className="flex-shrink-0 flex items-center p-3 rounded-lg bg-blue-100 text-blue-600 font-medium shadow-sm"
-              onClick={() => navigate(`/${shop?.shopUsername}/orders`)}
-            >
-              <FaBox className="mr-2" /> Orders
-            </button>
-            <button className="flex-shrink-0 flex items-center p-3 rounded-lg bg-white shadow hover:bg-pink-50">
-              <FaHeart className="mr-2 text-pink-500" /> Wishlist
-            </button>
-            <button className="flex-shrink-0 flex items-center p-3 rounded-lg bg-white shadow hover:bg-red-50 text-red-600">
-              <FaSignOutAlt className="mr-2" /> Logout
-            </button>
-          </div>
-        </motion.div>
+                        {/* Profile */}
+                        <button
+                          className="flex items-center justify-center lg:justify-start 
+                           w-full px-3 py-2 rounded-lg 
+                           hover:bg-blue-50 transition 
+                           text-gray-700 font-medium"
+                          onClick={() => navigate(`/${shop?.shopUsername}/profile`)}
+                        >
+                          <FaUser className="mr-2 text-blue-600  sm:inline" />
+                          <span className="text-sm sm:text-base">Profile</span>
+                        </button>
+            
+                        {/* Orders (active state example) */}
+                        <button
+                          className="flex items-center justify-center lg:justify-start 
+                           w-full px-3 py-2 rounded-lg 
+                           bg-blue-100 text-blue-600 font-semibold shadow-sm"
+                          onClick={() => navigate(`/${shop?.shopUsername}/orders`)}
+                        >
+                          <FaBox className="mr-2  sm:inline" />
+                          <span className="text-sm sm:text-base">Orders</span>
+                        </button>
+            
+                        {/* Wishlist */}
+                        <button
+                          className="flex items-center justify-center lg:justify-start 
+                           w-full px-3 py-2 rounded-lg 
+                           hover:bg-pink-50 transition 
+                           text-gray-700 font-medium"
+                             onClick={() => navigate(`/${shop?.shopUsername}/wishlist`)}
+                        >
+                          <FaHeart className="mr-2 text-pink-500  sm:inline" />
+                          <span className="text-sm sm:text-base">Wishlist</span>
+                        </button>
+                      </div>
+                    </motion.div>
 
         {/* Main Content */}
         <motion.div

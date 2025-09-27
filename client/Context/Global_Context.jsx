@@ -1,4 +1,3 @@
-
 import React, { createContext, useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
@@ -10,7 +9,7 @@ export const AppContext = createContext();
 export const AppContextProvider = ({ children }) => {
   const location = useLocation();
   const backendUrl = import.meta.env.VITE_APP_BACKEND_API_URL;
- const [socket, setSocket] = useState(null);
+  const [socket, setSocket] = useState(null);
 
   useEffect(() => {
     const newSocket = io(backendUrl, {
@@ -83,81 +82,80 @@ export const AppContextProvider = ({ children }) => {
   useEffect(() => {
     fetchClient();
   }, []);
-useEffect(() => {
-  let isMounted = true;
-  const controller = new AbortController();
+  useEffect(() => {
+    let isMounted = true;
+    const controller = new AbortController();
 
-  const fetchData = async () => {
-    try {
-      // Fetch shop first
-      const shopRes = await axios.get(`${backendUrl}/api/shop`, {
-        withCredentials: true,
-        signal: controller.signal,
-      });
+    const fetchData = async () => {
+      try {
+        // Fetch shop first
+        const shopRes = await axios.get(`${backendUrl}/api/shop`, {
+          withCredentials: true,
+          signal: controller.signal,
+        });
 
-      const shopData = shopRes?.data?.data?.[0];
-      if (!shopData) throw new Error("Shop data not found");
+        const shopData = shopRes?.data?.data?.[0];
+        if (!shopData) throw new Error("Shop data not found");
 
-      if (isMounted) {
-        setShop(shopRes.data.data);
-        setShopUsername(shopData.shopUsername);
-      }
-
-      // Safe fetch wrapper (returns [] if 404 or error)
-      const safeFetch = async (url) => {
-        try {
-          const res = await axios.get(url, {
-            withCredentials: true,
-            signal: controller.signal,
-          });
-          return res.data;
-        } catch (err) {
-          if (err.response?.status === 404) {
-            return {}; // fallback if not found
-          }
-          if (!axios.isCancel(err)) {
-            console.error("Error fetching:", url, err.message);
-          }
-          return {};
+        if (isMounted) {
+          setShop(shopRes.data.data);
+          setShopUsername(shopData.shopUsername);
         }
-      };
 
-      // Fetch in parallel
-      const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
-        await Promise.all([
-          safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
-          safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
-          safeFetch(`${backendUrl}/api/orders/${shopData._id}`),
-          safeFetch(
-            `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`
-          ),
-          safeFetch(`${backendUrl}/api/subscription/check`),
-        ]);
+        // Safe fetch wrapper (returns [] if 404 or error)
+        const safeFetch = async (url) => {
+          try {
+            const res = await axios.get(url, {
+              withCredentials: true,
+              signal: controller.signal,
+            });
+            return res.data;
+          } catch (err) {
+            if (err.response?.status === 404) {
+              return {}; // fallback if not found
+            }
+            if (!axios.isCancel(err)) {
+              console.error("Error fetching:", url, err.message);
+            }
+            return {};
+          }
+        };
 
-      if (isMounted) {
-        setCategory(categoryRes?.data || []);
-        setItems(itemRes?.data || []);
-        setOrders(orderRes?.order || []); // empty if 404
-        setEnquiries(enquiryRes?.data || []);
-        setPlan(planRes || []);
+        // Fetch in parallel
+        const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
+          await Promise.all([
+            safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
+            safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
+            safeFetch(`${backendUrl}/api/orders/${shopData._id}`),
+            safeFetch(
+              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`
+            ),
+            safeFetch(`${backendUrl}/api/subscription/check`),
+          ]);
+
+        if (isMounted) {
+          setCategory(categoryRes?.data || []);
+          setItems(itemRes?.data || []);
+          setOrders(orderRes?.order || []); // empty if 404
+          setEnquiries(enquiryRes?.data || []);
+          setPlan(planRes || []);
+        }
+      } catch (err) {
+        if (!axios.isCancel(err)) {
+          console.error(err.response?.data?.message || err.message);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
       }
-    } catch (err) {
-      if (!axios.isCancel(err)) {
-        console.error(err.response?.data?.message || err.message);
-      }
-    } finally {
-      if (isMounted) setLoading(false);
-    }
-  };
+    };
 
-  if (!loading && user?.role === "user") fetchData();
+    if (!loading && user?.role === "user") fetchData();
 
-  return () => {
-    isMounted = false;
-    controller.abort();
-  };
-}, [user, loading, location.pathname, reload]);
-
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [user, loading, location.pathname, reload]);
 
   // -----------------------------
   // Cart
@@ -285,6 +283,32 @@ useEffect(() => {
     return sum + (i.quantity ?? 0) * (basePrice - sellingPrice);
   }, 0);
 
+  //WishList
+  const [wishlist, setWishlist] = useState([]);
+
+  // Load from localStorage
+  useEffect(() => {
+    const storedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+    setWishlist(storedWishlist);
+  }, []);
+
+  // Update localStorage whenever wishlist changes
+  useEffect(() => {
+    localStorage.setItem("wishlist", JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  const toggleWishlist = (productId) => {
+    setWishlist((prev) => {
+      if (prev.includes(productId)) {
+        return prev.filter((id) => id !== productId); // Remove
+      } else {
+        return [...prev, productId]; // Add
+      }
+    });
+  };
+
+  const isInWishlist = (productId) => wishlist.includes(productId);
+
   // -----------------------------
   // Expose context
   // -----------------------------
@@ -337,6 +361,12 @@ useEffect(() => {
     setAddedItemId,
     client,
     setClient,
+
+    // wishlist
+    wishlist,
+    toggleWishlist,
+    isInWishlist,
+    count: wishlist.length,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

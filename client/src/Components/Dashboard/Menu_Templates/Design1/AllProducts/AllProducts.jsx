@@ -22,6 +22,8 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
     getItemQuantity,
     updateQuantity,
     removeFromCart,
+    toggleWishlist,
+    isInWishlist,
   } = useContext(AppContext);
 
   const hasUnits = item?.productType === "Grocery";
@@ -73,29 +75,52 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
     setLikedItems(storedLikes);
   }, []);
   // ⭐ Ratings logic
-  const ratingOptions = [1, 1.5, 2.5, 3, 3.5, 4, 4.5, 4.8];
+  const ratingOptions = [4, 4.2, 4.3, 4.5, 4.7, 4.8, 4.9, 5]; // High ratings only
   const [avgRating, setAvgRating] = useState(item?.ratings?.average || 0);
   const [ratingCount, setRatingCount] = useState(item?.ratings?.count || 0);
 
+  // Function to shuffle an array
+  const shuffleArray = (arr) => {
+    const array = [...arr];
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  };
+
+  // Function to generate realistic review counts
+  const generateRatingCount = () => {
+    const ranges = [
+      [20, 100], // low
+      [100, 300], // medium
+      [300, 500], // high
+    ];
+    const selectedRange = ranges[Math.floor(Math.random() * ranges.length)];
+    return (
+      Math.floor(Math.random() * (selectedRange[1] - selectedRange[0] + 1)) +
+      selectedRange[0]
+    );
+  };
+
   useEffect(() => {
-    // If product already has rating → keep it
     if (item?.ratings?.average > 0) {
       setAvgRating(item.ratings.average);
       setRatingCount(item.ratings.count || 0);
       return;
     }
 
-    // Check if we already stored a fake rating for this product
     const storedRatings =
       JSON.parse(localStorage.getItem("productRatings")) || {};
+
     if (storedRatings[item._id]) {
       setAvgRating(storedRatings[item._id].avgRating);
       setRatingCount(storedRatings[item._id].ratingCount);
     } else {
-      // Generate and store random rating
-      const randomRating =
-        ratingOptions[Math.floor(Math.random() * ratingOptions.length)];
-      const randomCount = Math.floor(Math.random() * 500) + 1; // 1–500 reviews
+      // Shuffle rating options and pick first value
+      const shuffledRatings = shuffleArray(ratingOptions);
+      const randomRating = shuffledRatings[0];
+      const randomCount = generateRatingCount(); // realistic count
 
       storedRatings[item._id] = {
         avgRating: randomRating,
@@ -108,6 +133,7 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
       setRatingCount(randomCount);
     }
   }, [item]);
+
   return (
     <motion.div
       whileHover={{ scale: 1.03 }}
@@ -124,16 +150,15 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
       {/* ❤️ Wishlist */}
       <button
         type="button"
-        onClick={() => toggleLike(item._id)}
+        onClick={(e) => {
+          e.stopPropagation(); // prevent navigating
+          toggleWishlist(item._id);
+        }}
         className="absolute top-3 right-3 p-2 rounded-full bg-white shadow z-10"
       >
-        <Heart
+          <Heart
           size={18}
-          className={
-            likedItems.includes(item._id)
-              ? "text-red-500 fill-red-500"
-              : "text-gray-500"
-          }
+          className={isInWishlist(item._id) ? "text-red-500 fill-red-500" : "text-gray-400"}
         />
       </button>
       {/* 🏷️ Product Label Badge */}
@@ -165,7 +190,7 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
         </div>
       )}
       {/* 🖼 Product Image */}
-      <div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300 ">
+      {/* <div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300 ">
         <img
           src={
             item.ImageType === "Upload_Image"
@@ -181,7 +206,83 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
             navigate(`/${item.shopUsername}/product/${item.slug || item._id}`);
           }}
         />
+        <div className="outofstock absolute">
+
+
+
+        </div>
+      </div> */}
+{/* 🖼 Product Image */}
+<div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300">
+  <img
+    src={
+      item.ImageType === "Upload_Image"
+        ? item.image?.url
+        : item.ImageType === "Paste_Image_Address"
+        ? item.ImageAddress
+        : item.IconLink
+    }
+    alt={item.itemName}
+    className={`w-full h-full object-contain transition-all duration-300 ${
+      isOutOfStock ? "opacity-50" : ""
+    }`}
+    onClick={(e) => {
+      e.stopPropagation();
+      navigate(`/${item.shopUsername}/product/${item.slug || item._id}`);
+    }}
+  />
+
+  {/* ⚠️ Bouncing & Glowing Out of Stock Badge */}
+  {isOutOfStock && (
+    <motion.div
+      initial={{ scale: 0.8, y: -5, opacity: 0 }}
+      animate={{
+        scale: [1, 1.1, 1],
+        y: [0, -6, 0],
+        opacity: 1,
+        boxShadow: [
+          "0 0 5px rgba(255,0,0,0.3)",
+          "0 0 15px rgba(255,0,0,0.6)",
+          "0 0 5px rgba(255,0,0,0.3)"
+        ]
+      }}
+      transition={{
+        duration: 1.2,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }}
+      className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
+    >
+      <div className="relative bg-gradient-to-r from-red-500 to-pink-500 text-white font-semibold px-3 py-1 rounded-full flex items-center gap-1 text-xs shadow-lg">
+        <ShoppingCart size={12} /> Out of Stock
+
+        {/* ✨ Tiny Sparkles */}
+        {[...Array(5)].map((_, i) => (
+          <motion.span
+            key={i}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{
+              scale: [0, 1, 0],
+              opacity: [0, 1, 0],
+              x: [-6 + i * 3, -6 + i * 3, -6 + i * 3],
+              y: [-6 + i * 2, -6 + i * 2, -6 + i * 2]
+            }}
+            transition={{
+              duration: 1.5,
+              repeat: Infinity,
+              delay: i * 0.2,
+              ease: "easeInOut"
+            }}
+            className="absolute w-1 h-1 bg-white rounded-full"
+          />
+        ))}
       </div>
+    </motion.div>
+  )}
+</div>
+
+
+
 
       {/* 📦 Product Content */}
       <div className="relative flex flex-col h-[60%] justify-end sm:h-[70%] px-1 sm:px-4 py-2 overflow-hidden ">
@@ -263,7 +364,7 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
         </div>
         {/* 🔽 Add to Cart Section */}
         <div className="sm:absolute sm:bottom-2 sm:left-0 w-full sm:px-4 transition-all duration-500 ease-in-out sm:opacity-0 sm:translate-y-8 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
-          {isOutOfStock ? (
+          {isOutOfStock || item?.outOfStock ? (
             <button
               disabled
               className="w-full py-2 rounded-sm bg-gray-300 text-gray-600 cursor-not-allowed flex items-center justify-center gap-2 text-sm font-medium"

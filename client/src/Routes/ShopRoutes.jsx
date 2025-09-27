@@ -81,6 +81,11 @@ const OrdersPage = React.lazy(() =>
     "../Components/Dashboard/Menu_Templates/Design1/ClientPages/OrdersPage.jsx"
   )
 );
+const WishListPage = React.lazy(() =>
+  import(
+    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/WishListPage.jsx"
+  )
+);
 const CategoryPage = React.lazy(() =>
   import(
     "../Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx"
@@ -104,6 +109,7 @@ const getShopChildRoutes = () => (
     <Route path="login" element={<ClientLogin />} />
     <Route path="profile" element={<ProfilePage />} />
     <Route path="orders" element={<OrdersPage />} />
+     <Route path="wishlist" element={<WishListPage />} />
     <Route path="category/:categorySlug" element={<CategoryPage />} />
     <Route
       path="category/:categorySlug/:subSlug"

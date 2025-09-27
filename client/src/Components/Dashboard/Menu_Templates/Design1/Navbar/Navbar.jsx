@@ -62,7 +62,6 @@
 //     }
 //   }, [categorySlug]);
 
-
 //   // ✅ Save search term history
 //   const handleSearch = () => {
 //     if (!searchTerm.trim()) return;
@@ -249,7 +248,6 @@
 
 // export default Navbar;
 
-
 import React, { useContext, useState, useEffect } from "react";
 import { Search, ShoppingCart, Heart } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -257,7 +255,7 @@ import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 import UserDetail from "./UserDetail";
 import GuestDropdown from "./GuestDropDown";
-import './Navbar.scss'
+import "./Navbar.scss";
 const Navbar = ({
   Shop,
   Categories,
@@ -267,7 +265,8 @@ const Navbar = ({
 }) => {
   const navigate = useNavigate();
   const { categorySlug } = useParams();
-let { totalItems, backendUrl, client, setClient } = useContext(AppContext);
+  let { totalItems, backendUrl, client, setClient, count } =
+    useContext(AppContext);
   const [category, setCategory] = useState("All Category");
   const loading = !Shop || !Categories; // ✅ Skeleton condition
 
@@ -310,7 +309,9 @@ let { totalItems, backendUrl, client, setClient } = useContext(AppContext);
                 className="w-10 h-10 sm:w-14 sm:h-14 rounded-full object-contain cursor-pointer"
               />
               <div className="leading-tight">
-                <h1 className="font-semibold text-sm sm:text-lg">{Shop?.shopName}</h1>
+                <h1 className="font-semibold text-sm sm:text-lg">
+                  {Shop?.shopName}
+                </h1>
                 <p className="text-xs sm:text-sm text-gray-500">{Shop?.type}</p>
               </div>
             </div>
@@ -359,11 +360,11 @@ let { totalItems, backendUrl, client, setClient } = useContext(AppContext);
                 {/* Wishlist */}
                 <div
                   className="relative bg-red-200 p-1.5 sm:p-2 rounded-sm cursor-pointer"
-                  onClick={() => setShowWishList(true)}
+                  onClick={() => navigate(`/${Shop?.shopUsername}/wishlist`)}
                 >
                   <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
                   <span className="absolute -top-1 -right-2 bg-white w-4 h-4 rounded-full flex justify-center items-center text-xs sm:text-sm text-red-600">
-                    0
+                    {count || 0}
                   </span>
                 </div>
 
@@ -380,7 +381,11 @@ let { totalItems, backendUrl, client, setClient } = useContext(AppContext);
 
                 {/* User */}
                 <div className="relative">
-                  {client ? <UserDetail client={client} Shop={Shop} /> : <GuestDropdown Shop={Shop} />}
+                  {client ? (
+                    <UserDetail client={client} Shop={Shop} />
+                  ) : (
+                    <GuestDropdown Shop={Shop} />
+                  )}
                 </div>
               </>
             )}

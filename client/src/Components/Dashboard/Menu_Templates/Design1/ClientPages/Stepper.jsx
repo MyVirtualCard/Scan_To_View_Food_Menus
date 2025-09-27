@@ -17,7 +17,7 @@ export const StatusStepper = ({ status }) => {
   const currentStep = steps.findIndex((s) => s.label === status);
 
   return (
-    <div className="flex items-center justify-between mt-4 relative px-0">
+    <div className="flex items-center justify-between my-0 relative px-0">
       {steps.map((step, index) => {
         const isActive = index <= currentStep;
         const isCurrent = index === currentStep;
