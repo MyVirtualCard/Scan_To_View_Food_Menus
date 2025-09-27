@@ -1,4 +1,3 @@
-
 import Order from "../models/Orders.model.js";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
@@ -38,7 +37,9 @@ export const createOrder = async (req, res) => {
     } = req.body;
 
     if (!items || items.length === 0) {
-      return res.status(400).json({ success: false, message: "No items in order" });
+      return res
+        .status(400)
+        .json({ success: false, message: "No items in order" });
     }
 
     const otp = crypto.randomInt(100000, 999999).toString();
@@ -68,14 +69,16 @@ export const createOrder = async (req, res) => {
       // Email OTP
       if (email || address?.email) {
         const shopUrl = `${process.env.FRONTEND_URL}/${shopUsername}`;
-        const itemsHtml = items.map(
-          (it) => `
+        const itemsHtml = items
+          .map(
+            (it) => `
           <tr>
             <td>${it.itemName}</td>
             <td>${it.qty}${it.unit}</td>
             <td>₹${it.price}</td>
           </tr>`
-        ).join("");
+          )
+          .join("");
 
         const mailHtml = `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;">
@@ -100,19 +103,35 @@ export const createOrder = async (req, res) => {
         });
       }
 
-      return res.status(201).json({ success: true, message: "Order placed (COD)", order: newOrder });
+      return res
+        .status(201)
+        .json({
+          success: true,
+          message: "Order placed (COD)",
+          order: newOrder,
+        });
     }
 
     // Razorpay flow
     if (paymentMethod === "razorpay") {
       const shopObjectId = new mongoose.Types.ObjectId(shopId);
-      const paymentSettings = await PaymentSettingModel.findOne({ shopId: shopObjectId });
-      if (!paymentSettings) return res.status(404).json({ success: false, message: "Payment settings not found!" });
+      const paymentSettings = await PaymentSettingModel.findOne({
+        shopId: shopObjectId,
+      });
+      if (!paymentSettings)
+        return res
+          .status(404)
+          .json({ success: false, message: "Payment settings not found!" });
 
       const credentials =
-        paymentSettings.mode === "live" ? paymentSettings.liveCredentials : paymentSettings.testCredentials;
+        paymentSettings.mode === "live"
+          ? paymentSettings.liveCredentials
+          : paymentSettings.testCredentials;
 
-      const razorpay = new Razorpay({ key_id: credentials.apiKey, key_secret: credentials.secretKey });
+      const razorpay = new Razorpay({
+        key_id: credentials.apiKey,
+        key_secret: credentials.secretKey,
+      });
 
       const options = {
         amount: Math.round((grandTotal || totalAmount) * 100),
@@ -153,7 +172,9 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    return res.status(400).json({ success: false, message: "Invalid payment method" });
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid payment method" });
   } catch (error) {
     console.error("Create order error:", error);
     res.status(500).json({ success: false, message: error.message });
@@ -458,11 +479,18 @@ export const verifyCodOtp = async (req, res) => {
   try {
     const { orderId, otp } = req.body;
     const order = await Order.findById(orderId);
-    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (!order)
+      return res
+        .status(404)
+        .json({ success: false, message: "Order not found" });
 
-    if (order.paymentMethod !== "cod") return res.status(400).json({ success: false, message: "Not a COD order" });
+    if (order.paymentMethod !== "cod")
+      return res
+        .status(400)
+        .json({ success: false, message: "Not a COD order" });
 
-    if (order.deliveryOtp !== otp) return res.status(400).json({ success: false, message: "Invalid OTP" });
+    if (order.deliveryOtp !== otp)
+      return res.status(400).json({ success: false, message: "Invalid OTP" });
 
     order.status = "Delivered";
     order.deliveryOtp = null;
@@ -489,8 +517,15 @@ export const getOrders = async (req, res) => {
 // 🔹 Get Single Order
 export const getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate("clientId shopId");
-    if (!order) return res.json({ success: true, order: null, message: "No order found" });
+    const order = await Order.findById(req.params.id).populate(
+      "clientId shopId"
+    );
+    if (!order)
+      return res.json({
+        success: true,
+        order: null,
+        message: "No order found",
+      });
     res.json({ success: true, order });
   } catch (error) {
     console.error("getOrderById Error:", error);
@@ -499,29 +534,81 @@ export const getOrderById = async (req, res) => {
 };
 
 // 🔹 Update order status
+// export const updateOrderStatus = async (req, res) => {
+//   try {
+//     const { status, otp } = req.body;
+//     const order = await Order.findById(req.params.id);
+
+//     if (!order)
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Order not found" });
+
+//     const STATUS_FLOW = ["Confirmed", "Shipped", "Delivered"];
+//     const currentIndex = STATUS_FLOW.indexOf(order.status);
+//     const nextIndex = STATUS_FLOW.indexOf(status);
+
+//     // ❌ Validate status transition
+//     if (nextIndex === -1 || nextIndex !== currentIndex + 1) {
+//       return res.status(400).json({
+//         success: false,
+//         message: `Invalid status transition from ${order.status} to ${status}`,
+//       });
+//     }
+
+//     // 🔹 OTP check for Delivered status
+//     if (status === "Delivered") {
+//       if (!otp) {
+//         return res.status(400).json({
+//           success: false,
+//           message: "OTP is required to mark as Delivered",
+//         });
+//       }
+//       if (otp !== order.deliveryOtp) {
+//         return res.status(400).json({ success: false, message: "Invalid OTP" });
+//       }
+//     }
+
+//     order.status = status;
+//     // Clear OTP if delivered
+//     if (status === "Delivered") order.deliveryOtp = null;
+
+//     await order.save();
+
+//     res.json({ success: true, message: `Order marked as ${status}`, order });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: error.message });
+//   }
+// };
+// 🔹 Update order status controller
 export const updateOrderStatus = async (req, res) => {
   try {
     const { status, otp } = req.body;
-    const order = await Order.findById(req.params.id);
+    const { id } = req.params;
 
-    if (!order)
-      return res
-        .status(404)
-        .json({ success: false, message: "Order not found" });
+    // 🔍 Fetch order
+    const order = await Order.findById(id);
+ 
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
 
     const STATUS_FLOW = ["Confirmed", "Shipped", "Delivered"];
     const currentIndex = STATUS_FLOW.indexOf(order.status);
     const nextIndex = STATUS_FLOW.indexOf(status);
 
-    // ❌ Validate status transition
+    // ❌ Invalid transition
     if (nextIndex === -1 || nextIndex !== currentIndex + 1) {
       return res.status(400).json({
         success: false,
-        message: `Invalid status transition from ${order.status} to ${status}`,
+        message: `Invalid status transition from "${order.status}" to "${status}"`,
       });
     }
 
-    // 🔹 OTP check for Delivered status
+    // 🔐 OTP validation for Delivered status
     if (status === "Delivered") {
       if (!otp) {
         return res.status(400).json({
@@ -530,21 +617,41 @@ export const updateOrderStatus = async (req, res) => {
         });
       }
       if (otp !== order.deliveryOtp) {
-        return res.status(400).json({ success: false, message: "Invalid OTP" });
+        return res.status(400).json({
+          success: false,
+          message: "Invalid OTP",
+        });
       }
+      order.deliveryOtp = null; // Clear OTP after delivery
     }
 
+    // ✅ Update status
     order.status = status;
-    // Clear OTP if delivered
-    if (status === "Delivered") order.deliveryOtp = null;
-
     await order.save();
 
-    res.json({ success: true, message: `Order marked as ${status}`, order });
+    // 🔔 Emit event via socket.io if integrated
+    if (req.io) {
+      req.io.to(order.userId.toString()).emit("orderStatusUpdated", {
+        orderId: order._id,
+        status: order.status,
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: `Order marked as ${status}`,
+      order,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error("Error updating order:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong while updating order status",
+      error: error.message,
+    });
   }
 };
+
 export const confirmDelivery = async (req, res) => {
   try {
     const { otp, deliveryPerson, note } = req.body;
