@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useState, useEffect } from "react";
 import { Search, ShoppingCart, Heart } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -36,7 +34,15 @@ const Navbar = ({
       .then((res) => setClient(res.data.client))
       .catch(() => setClient(null));
   }, []);
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
+  // Compute paths safely
+  const homePath =
+    hostname === "localhost" || hostname === "onlineshop4u.in"
+      ? Shop?.shopUsername
+        ? `/${Shop.shopUsername}`
+        : "/"
+      : "/";
   return (
     <div className="navbar_container bg-white max-w-[1300px] mx-auto px-0">
       <nav className="w-full border-b border-gray-100 shadow-sm">
@@ -53,7 +59,7 @@ const Navbar = ({
           ) : (
             <div
               className="flex items-center space-x-2 sm:space-x-3 cursor-pointer"
-              onClick={() => navigate(Shop ? `/${Shop.shopUsername}` : "/")}
+              onClick={() => navigate(homePath)}
             >
               <img
                 src={Shop?.logo?.url || ""}
