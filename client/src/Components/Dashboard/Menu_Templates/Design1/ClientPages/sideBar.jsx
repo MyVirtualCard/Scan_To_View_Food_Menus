@@ -109,9 +109,7 @@ const Sidebar = ({ client, shop, loading }) => {
         </div>
 
         {/* Menu */}
-        {loading ? (
-          renderSkeleton()
-        ) : (
+     
           <div className="flex flex-col gap-3">
             {menuItems.map((item) => {
               const active = isActive(item.path);
@@ -137,7 +135,7 @@ const Sidebar = ({ client, shop, loading }) => {
               );
             })}
           </div>
-        )}
+     
       </motion.div>
 
       {/* Mobile Top Menu */}
