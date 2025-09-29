@@ -108,9 +108,49 @@ const OrdersPage = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-gray-600 text-lg font-medium animate-pulse">
-        Fetching your orders...
+     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
+      {/* Spinner */}
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 1 }}
+        className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full mb-6"
+      ></motion.div>
+
+      {/* Animated Text */}
+      <div className="flex space-x-2 text-gray-700 text-lg font-semibold">
+        <span>Fetching your orders</span>
+        <motion.span
+          animate={{ y: [0, -5, 0] }}
+          transition={{ repeat: Infinity, duration: 0.6, delay: 0 }}
+          className="inline-block"
+        >
+          .
+        </motion.span>
+        <motion.span
+          animate={{ y: [0, -5, 0] }}
+          transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }}
+          className="inline-block"
+        >
+          .
+        </motion.span>
+        <motion.span
+          animate={{ y: [0, -5, 0] }}
+          transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }}
+          className="inline-block"
+        >
+          .
+        </motion.span>
       </div>
+
+      {/* Optional: bouncing emoji */}
+      <motion.div
+        animate={{ y: [0, -15, 0] }}
+        transition={{ repeat: Infinity, duration: 0.8, delay: 0.6 }}
+        className="mt-4 text-4xl"
+      >
+        🛒
+      </motion.div>
+    </div>
     );
   }
 

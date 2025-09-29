@@ -79,7 +79,7 @@ const Sidebar = ({ client, shop, loading }) => {
       <motion.div
         initial={{ x: -60, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.1 }}
         className="hidden lg:flex flex-col bg-white rounded-2xl shadow-lg p-5 w-72 flex-shrink-0 sticky top-[10vh]"
       >
         {/* Profile Header */}
@@ -109,70 +109,62 @@ const Sidebar = ({ client, shop, loading }) => {
         </div>
 
         {/* Menu */}
-     
-          <div className="flex flex-col gap-3">
-            {menuItems.map((item) => {
-              const active = isActive(item.path);
-              return (
-                <button
-                  key={item.label}
-                  onClick={() => navigate(item.path)}
-                  className={`flex items-center px-4 py-3 rounded-xl font-medium text-sm transition-all ${
-                    active
-                      ? `bg-gray-100 ${item.activeColor} shadow-sm`
-                      : "text-gray-600 hover:bg-gray-50"
+
+        <div className="flex flex-col gap-3">
+          {menuItems.map((item) => {
+            const active = isActive(item.path);
+            return (
+              <button
+                key={item.label}
+                onClick={() => navigate(item.path)}
+                className={`flex items-center px-4 py-3 rounded-xl font-medium text-sm transition-all ${
+                  active
+                    ? `bg-gray-100 ${item.activeColor} shadow-sm`
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                <span
+                  className={`mr-3 text-lg ${
+                    active ? item.activeColor : "text-gray-400"
                   }`}
                 >
-                  <span
-                    className={`mr-3 text-lg ${
-                      active ? item.activeColor : "text-gray-400"
-                    }`}
-                  >
-                    {item.icon}
-                  </span>
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-     
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </motion.div>
 
       {/* Mobile Top Menu */}
       <motion.div
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.1 }}
         className="lg:hidden fixed top-0 pt-[12vh] left-0 right-0 bg-white shadow-md flex justify-around items-center py-3 border-b border-gray-300 rounded-b-2xl z-50"
       >
-        {loading
-          ? [1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="w-12 h-12 bg-gray-200 rounded-full animate-pulse"
-              />
-            ))
-          : menuItems.map((item) => {
-              const active = isActive(item.path);
-              return (
-                <button
-                  key={item.label}
-                  onClick={() => navigate(item.path)}
-                  className={`flex flex-col items-center text-xs transition ${
-                    active ? item.activeColor : "text-gray-500"
-                  }`}
-                >
-                  <span
-                    className={`text-lg mb-1 ${
-                      active ? item.activeColor : "text-gray-400"
-                    }`}
-                  >
-                    {item.icon}
-                  </span>
-                  {item.label}
-                </button>
-              );
-            })}
+        {menuItems.map((item) => {
+          const active = isActive(item.path);
+          return (
+            <button
+              key={item.label}
+              onClick={() => navigate(item.path)}
+              className={`flex flex-col items-center text-xs transition ${
+                active ? item.activeColor : "text-gray-500"
+              }`}
+            >
+              <span
+                className={`text-lg mb-1 ${
+                  active ? item.activeColor : "text-gray-400"
+                }`}
+              >
+                {item.icon}
+              </span>
+              {item.label}
+            </button>
+          );
+        })}
       </motion.div>
     </>
   );
