@@ -1,5 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { FaUser, FaBox, FaHeart, FaHandPointLeft } from "react-icons/fa";
+import {
+  FaUser,
+  FaBox,
+  FaHeart,
+  FaHandPointLeft,
+  FaHome,
+} from "react-icons/fa";
 import { motion } from "framer-motion";
 
 const Sidebar = ({ client, shop }) => {
@@ -7,8 +13,19 @@ const Sidebar = ({ client, shop }) => {
   const navigate = useNavigate();
 
   const isActive = (path) => location.pathname === path;
-
+  // ✅ Dynamic Home path based on hostname
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+  const homePath =
+    hostname === "localhost" || hostname === "onlineshop4u.in"
+      ? `/${shop?.shopUsername}`
+      : `/`;
   const menuItems = [
+    {
+      label: "Home",
+      path: homePath,
+      icon: <FaHome />,
+      activeColor: "text-green-600",
+    },
     {
       label: "Profile",
       path: `/${shop?.shopUsername}/profile`,
@@ -48,13 +65,27 @@ const Sidebar = ({ client, shop }) => {
             alt="Profile"
             className="w-24 h-24 rounded-full border-4 border-gray-200 shadow-md object-cover"
           />
-          <h2 className="mt-4 font-bold text-lg text-gray-800">{client?.name}</h2>
+          <h2 className="mt-4 font-bold text-lg text-gray-800">
+            {client?.name}
+          </h2>
           <p className="text-gray-500 text-sm break-words">{client?.email}</p>
 
           {/* Back button */}
           <div className="absolute flex gap-2 -top-6 -left-6 sm:-left-20">
             <button
-              onClick={() => navigate(`/${shop?.shopUsername}`)}
+              onClick={() => {
+                const hostname = window.location.hostname
+                  .replace(/^www\./, "")
+                  .toLowerCase();
+                if (
+                  hostname === "localhost" ||
+                  hostname === "onlineshop4u.in"
+                ) {
+                  navigate(`/${shop?.shopUsername}`);
+                } else {
+                  navigate(`/`);
+                }
+              }}
               className="text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg flex justify-center items-center gap-2 shadow-sm"
             >
               <FaHandPointLeft /> Back
@@ -71,7 +102,11 @@ const Sidebar = ({ client, shop }) => {
                 key={item.label}
                 onClick={() => navigate(item.path)}
                 className={`flex items-center px-4 py-3 rounded-xl font-medium text-sm transition-all
-                  ${active ? `bg-gray-100 ${item.activeColor} shadow-sm` : "text-gray-600 hover:bg-gray-50"}
+                  ${
+                    active
+                      ? `bg-gray-100 ${item.activeColor} shadow-sm`
+                      : "text-gray-600 hover:bg-gray-50"
+                  }
                 `}
               >
                 <span
@@ -88,12 +123,12 @@ const Sidebar = ({ client, shop }) => {
         </div>
       </motion.div>
 
-      {/* Mobile Bottom Menu */}
+      {/* Mobile Top Menu */}
       <motion.div
-        initial={{ y: 60, opacity: 0 }}
+        initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4 }}
-        className="lg:hidden fixed top-0 pt-[10vh] left-0 right-0 bg-white shadow-inner flex justify-around items-center py-3 border-b border-gray-400 rounded-b-2xl z-50"
+        className="lg:hidden fixed top-0 pt-[12vh] left-0 right-0 bg-white shadow-md flex justify-around items-center py-3 border-b border-gray-300 rounded-b-2xl z-50"
       >
         {menuItems.map((item) => {
           const active = isActive(item.path);
@@ -105,7 +140,11 @@ const Sidebar = ({ client, shop }) => {
                 active ? item.activeColor : "text-gray-500"
               }`}
             >
-              <span className={`text-lg mb-1 ${active ? item.activeColor : "text-gray-400"}`}>
+              <span
+                className={`text-lg mb-1 ${
+                  active ? item.activeColor : "text-gray-400"
+                }`}
+              >
                 {item.icon}
               </span>
               {item.label}

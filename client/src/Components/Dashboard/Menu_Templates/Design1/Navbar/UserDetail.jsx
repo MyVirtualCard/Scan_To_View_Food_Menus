@@ -106,7 +106,7 @@ export default function UserDetail({ client, Shop }) {
     >
       {/* User Avatar + Info */}
       <div
-        className="flex items-center gap-2 bg-gradient-to-r sm:from-indigo-500 from-gray-300 to-gray-400 sm:to-purple-500 text-white rounded-sm sm:rounded-full px-3 py-1 shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer"
+        className="flex items-center gap-2 bg-gradient-to-r sm:from-indigo-500 from-[#ffffff] to-[#ffffff] sm:to-purple-500 text-white rounded-sm sm:rounded-full sm:px-3 py-1 sm:shadow-md sm:hover:shadow-lg transition-all duration-300 cursor-pointer"
         onClick={toggleDropdown} // Mobile toggle
       >
         <img
@@ -115,13 +115,13 @@ export default function UserDetail({ client, Shop }) {
             "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"
           }
           alt="User Avatar"
-          className="w-7 h-7 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-white"
+          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border-1 border-white"
         />
         <span className="hidden sm:inline font-semibold text-sm">
           {client?.fullName || "User"}
         </span>
         <FaChevronDown
-          className={`text-white text-xs transition-transform duration-300 ${
+          className={`sm:text-white text-[#5dbe8e] text-xs transition-transform duration-300 ${
             dropdownOpen ? "rotate-180" : "rotate-0"
           }`}
         />
