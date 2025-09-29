@@ -48,7 +48,7 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
     <AnimatePresence>
       {progress < 100 && (
         <motion.div
-          className="template_loader fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-white via-blue-50 to-gray-100"
+          className="template_loader fixed inset-0 z-50 flex items-center justify-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
