@@ -140,7 +140,7 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
     {/* ✅ Custom domain → shop at root "/*" */}
     {!isMainDomain && (
       <Route
-        path="/*"
+        path=":shopUsername/*"
         element={
           <ShopWrapper
             shopUsername={shopUsername}
