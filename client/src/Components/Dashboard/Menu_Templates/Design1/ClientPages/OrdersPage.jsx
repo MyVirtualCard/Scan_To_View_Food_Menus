@@ -27,7 +27,27 @@ const OrdersPage = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shop, setShop] = useState(null);
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
+    // Fetch shop data
+  const fetchShopData = async () => {
+    try {
+      const apiUrl =
+        hostname === "localhost" || hostname === "onlineshop4u.in"
+          ? `${backendUrl}/api/alldata/${
+              window.location.pathname.split("/").filter(Boolean)[0]
+            }`
+          : `${backendUrl}/api/alldata/customShop/${hostname}`;
+
+      const res = await axios.get(apiUrl);
+      setShop(res.data.shop || null);
+    } catch (err) {
+      console.error("❌ Fetch shop error:", err);
+      setShop(null);
+    } finally {
+      setLoading(false);
+    }
+  };
   // Fetch orders
   useEffect(() => {
     if (!client?._id) return;
@@ -44,6 +64,7 @@ const OrdersPage = () => {
       }
     };
     fetchOrders();
+    fetchShopData();
   }, [client?._id, backendUrl]);
 
   // Live updates
@@ -60,27 +81,6 @@ const OrdersPage = () => {
     return () => socket.off("orderStatusUpdated");
   }, [socket, client?._id]);
 
-  // Fetch shop
-  useEffect(() => {
-    const fetchShopData = async () => {
-      try {
-        const hostname = window.location.hostname
-          .replace(/^www\./, "")
-          .toLowerCase();
-        let apiUrl =
-          hostname === "localhost" || hostname === "onlineshop4u.in"
-            ? `${backendUrl}/api/alldata/${
-                window.location.pathname.split("/").filter(Boolean)[0]
-              }`
-            : `${backendUrl}/api/alldata/customShop/${hostname}`;
-        const res = await axios.get(apiUrl);
-        setShop(res.data.shop || null);
-      } catch (err) {
-        console.error("❌ Fetch shop error:", err);
-      }
-    };
-    fetchShopData();
-  }, [backendUrl]);
 
   // Logout
   const logout = async () => {
@@ -116,9 +116,9 @@ const OrdersPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen pt-[10vh] px-2 sm:px-4">
-      <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-4">
+      <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-4 relative">
         {/* Sidebar */}
-          <Sidebar client={client} shop={shop}/>
+          <Sidebar client={client} shop={shop} loading={loading}/>
 
         {/* Orders Section */}
         <motion.div

@@ -66,7 +66,7 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
                 animationData={loaderAnime}
                 loop
                 autoplay
-                className="w-44 sm:w-72 md:w-80"
+                className="w-44 sm:w-72 md:w-70"
               />
             </motion.div>
 

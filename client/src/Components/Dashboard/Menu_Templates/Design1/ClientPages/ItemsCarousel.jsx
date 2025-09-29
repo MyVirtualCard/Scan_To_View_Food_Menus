@@ -1,17 +1,27 @@
+import { useState,useEffect } from "react";
 import { FaEye } from "react-icons/fa";
-import { useState } from "react";
+
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 const ItemsCarousel = ({ order, navigate }) => {
   if (!order?.items?.length) return null;
 
   const [showAll, setShowAll] = useState(false);
+  // Inside your component
 
-  const itemsToShow = showAll ? order.items : order.items.slice(0, 2);
+  const [isAboveSm, setIsAboveSm] = useState(window.innerWidth > 767);
 
+  useEffect(() => {
+    const handleResize = () => setIsAboveSm(window.innerWidth > 767);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const visibleCount = isAboveSm ? 4 : 2;
+  const itemsToShow = showAll
+    ? order.items
+    : order.items.slice(0, visibleCount);
   return (
     <div className="relative py-6 w-full">
- 
-
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {itemsToShow.map((item) => (
@@ -33,7 +43,9 @@ const ItemsCarousel = ({ order, navigate }) => {
               <div className="hidden sm:block absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition" />
               <button
                 onClick={() =>
-                  navigate(`/${item?.shopUsername}/product/${item?.slug || item?._id}`)
+                  navigate(
+                    `/${item?.shopUsername}/product/${item?.slug || item?._id}`
+                  )
                 }
                 className="absolute flex items-center justify-center text-white transition sm:opacity-0 sm:group-hover:opacity-100 sm:bottom-2 sm:right-2 sm:bg-black/40 sm:rounded-full sm:p-2 inset-0 sm:inset-auto"
               >
@@ -47,7 +59,9 @@ const ItemsCarousel = ({ order, navigate }) => {
                 {item.itemName}
               </p>
               {item.selectedSize?.size && (
-                <p className="text-xs text-gray-500">Size: {item.selectedSize.size}</p>
+                <p className="text-xs text-gray-500">
+                  Size: {item.selectedSize.size}
+                </p>
               )}
               <p className="text-xs text-gray-500">
                 Qty: {item.quantity} × {item.packOf}
@@ -58,11 +72,17 @@ const ItemsCarousel = ({ order, navigate }) => {
             {/* Price + Status */}
             <div className="mt-2 sm:mt-3 flex items-center justify-between">
               <p className="text-green-600 font-bold text-sm sm:text-base">
-                ₹{((item.selectedSize?.offerPrice || item.finalPrice) * item.quantity).toFixed(2)}
+                ₹
+                {(
+                  (item.selectedSize?.offerPrice || item.finalPrice) *
+                  item.quantity
+                ).toFixed(2)}
               </p>
               <span
                 className={`px-2 py-0.5 text-[10px] sm:text-xs font-semibold rounded-full ${
-                  item.outofStock ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"
+                  item.outofStock
+                    ? "bg-red-100 text-red-600"
+                    : "bg-green-100 text-green-600"
                 }`}
               >
                 {item.outofStock ? "Out of Stock" : "Purchased"}
@@ -72,31 +92,29 @@ const ItemsCarousel = ({ order, navigate }) => {
         ))}
       </div>
 
-  {/* Show All Button */}
-{order.items.length > 2 && !showAll && (
-  <div className="flex justify-center mt-4">
-    <button
-      onClick={() => setShowAll(true)}
-      className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-full shadow-md hover:bg-indigo-700 hover:scale-105 transition transform duration-200"
-    >
-      Show All
-      <FaChevronDown className="w-4 h-4" />
-    </button>
-  </div>
-)}
+      {/* Show All Button */}
+      {!showAll && order.items.length > visibleCount && (
+        <div className="flex justify-center mt-4">
+          <button
+            onClick={() => setShowAll(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-full shadow-md hover:bg-indigo-700 hover:scale-105 transition"
+          >
+            Show All <FaChevronDown className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
-{/* Show Less Button */}
-{order.items.length > 2 && showAll && (
-  <div className="flex justify-center mt-4">
-    <button
-      onClick={() => setShowAll(false)}
-      className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-full shadow-md hover:bg-indigo-700 hover:scale-105 transition transform duration-200"
-    >
-      <FaChevronUp className="w-4 h-4" />
-      Show Less
-    </button>
-  </div>
-)}
+      {/* Show Less Button */}
+      {showAll && (
+        <div className="flex justify-center mt-4">
+          <button
+            onClick={() => setShowAll(false)}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-full shadow-md hover:bg-indigo-700 hover:scale-105 transition"
+          >
+            <FaChevronUp className="w-4 h-4" /> Show Less
+          </button>
+        </div>
+      )}
     </div>
   );
 };

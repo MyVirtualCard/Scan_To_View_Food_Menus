@@ -680,6 +680,78 @@ export const getClientMe = async (req, res) => {
   }
 };
 
+// ✏️ Edit Client Auth Details
+export const editClientAuthDetails = async (req, res) => {
+  try {
+    const clientId = req.user?.clientId || req.body.clientId; 
+    // req.user should come from JWT middleware
+    if (!clientId) {
+      return res.status(400).json({ success: false, message: "Client ID missing" });
+    }
+
+    const {
+      email,
+      phone,
+      fullName,
+      line1,
+      line2,
+      city,
+      pincode,
+    } = req.body;
+
+    // 🔄 Update allowed fields
+    const updatedClient = await ClientsAuthModel.findByIdAndUpdate(
+      clientId,
+      {
+        ...(email && { email }),
+        ...(phone && { phone }),
+        ...(fullName && { fullName }),
+        ...(line1 && { line1 }),
+        ...(line2 && { line2 }),
+        ...(city && { city }),
+        ...(pincode && { pincode }),
+      },
+      { new: true } // return updated doc
+    );
+
+    if (!updatedClient) {
+      return res.status(404).json({ success: false, message: "Client not found" });
+    }
+
+    // 🔑 Refresh JWT with new details
+    const token = jwt.sign(
+      {
+        clientId: updatedClient._id,
+        shopId: updatedClient.shopId,
+        isGuest: updatedClient.isGuest,
+        email: updatedClient.email,
+        phone: updatedClient.phone,
+        fullName: updatedClient.fullName,
+      },
+      process.env.JWT_ACCESS_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // 🍪 Reset cookie
+    res.cookie("clientToken", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    });
+
+    res.json({
+      success: true,
+      message: "Client details updated successfully",
+      client: updatedClient,
+      token,
+    });
+  } catch (err) {
+    console.error("❌ Error updating client details:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // ✅ Get client by email (login if exists)
 export const getClientByEmail = async (req, res) => {
   try {

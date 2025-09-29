@@ -12,7 +12,8 @@ import {
   createNewPassword,
   createGuestClient,
   getClientByEmail,
-  loginGuestClient
+  loginGuestClient,
+  editClientAuthDetails
 } from "../controllers/ClientsAuth.controller.js";
 import { ValidateClientToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -20,6 +21,8 @@ const router = express.Router();
 
 // ✅ Client auth routes
 router.post("/guest/:shopUsername", createGuestClient);
+// Edit client details (requires login or clientId)
+router.put("/guest/edit", ValidateClientToken, editClientAuthDetails);
 router.post("/:shopUsername/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
 router.post("/:shopUsername/login", loginClient);

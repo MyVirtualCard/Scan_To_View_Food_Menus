@@ -29,25 +29,29 @@ const WishlistPage = () => {
   const handleSizeSelect = (productId, size) => {
     setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
   };
+    const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+  // Fetch shop data
+  const fetchShopData = async () => {
+    try {
+      const apiUrl =
+        hostname === "localhost" || hostname === "onlineshop4u.in"
+          ? `${backendUrl}/api/alldata/${
+              window.location.pathname.split("/").filter(Boolean)[0]
+            }`
+          : `${backendUrl}/api/alldata/customShop/${hostname}`;
 
+      const res = await axios.get(apiUrl);
+      setShop(res.data.shop || null);
+    } catch (err) {
+      console.error("❌ Fetch shop error:", err);
+      setShop(null);
+    } finally {
+      setLoading(false);
+    }
+  };
   // Fetch shop data
   useEffect(() => {
-    const fetchShopData = async () => {
-      try {
-        const hostname = window.location.hostname
-          .replace(/^www\./, "")
-          .toLowerCase();
-        const shopPath = window.location.pathname.split("/").filter(Boolean)[0];
-        const apiUrl =
-          hostname === "localhost" || hostname === "onlineshop4u.in"
-            ? `${backendUrl}/api/alldata/${shopPath}`
-            : `${backendUrl}/api/alldata/customShop/${hostname}`;
-        const res = await axios.get(apiUrl);
-        setShop(res.data.shop || null);
-      } catch (err) {
-        console.error("Fetch shop error:", err);
-      }
-    };
+
     fetchShopData();
   }, [backendUrl]);
 
@@ -127,7 +131,7 @@ const WishlistPage = () => {
     <div className="bg-gray-50 min-h-screen pt-[15vh] px-2 sm:px-4">
       <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-4">
         {/* Sidebar */}
-        <Sidebar client={client} shop={shop} />
+        <Sidebar client={client} shop={shop} loading={loading} />
 
         <div className="content flex flex-col grap-4 w-full sm:p-0 pt-[5vh]">
           <h2 className="text-xl sm:text-2xl font-semibold mb-4 text-gray-800 flex items-center gap-2">
