@@ -12,9 +12,10 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
-
+import Sidebar from "./sideBar";
 const ProfilePage = () => {
   const navigate = useNavigate();
+
   const { backendUrl, client, setClient } = useContext(AppContext);
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,6 +25,9 @@ const ProfilePage = () => {
     name: client?.fullName || "",
     phone: client?.phone || "",
     email: client?.email || "",
+    line1: client?.line1 || "",
+    city: client?.city || "",
+    pincode: client?.pincode || "",
   });
 
   // Fetch client data
@@ -112,88 +116,19 @@ const ProfilePage = () => {
     <div className="bg-gray-50 min-h-screen pt-[10vh]">
       <div className="max-w-[1300px] mx-auto px-4 flex flex-col lg:flex-row gap-6">
          {/* Sidebar */}
-                    <motion.div
-                      initial={{ x: -50, opacity: 0 }}
-                      animate={{ x: 0, opacity: 1 }}
-                      transition={{ duration: 0.3 }}
-                      className="bg-white rounded-xl shadow-sm p-4 w-full lg:w-72 flex-shrink-0"
-                    >
-                      <div className="flex flex-col items-center text-center mb-6 relative">
-                        <img
-                          src={
-                            client?.profileImage ||
-                            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhVSHxKxeD9Tdg65juWHA_tU_Hyt89DgJ3qQ&s"
-                          }
-                          alt="Profile"
-                          className="w-20 h-20 rounded-full border border-gray-300 shadow-sm object-cover"
-                        />
-                        <h2 className="mt-3 font-semibold text-lg">{client?.name}</h2>
-                        <p className="text-gray-500 text-sm break-words">{client?.email}</p>
-                        <div className="absolute flex gap-2 -top-5 -left-5 sm:-left-20">
-                          <button
-                            onClick={() => navigate(`/${shop?.shopUsername}`)}
-                            className="text-blue-600 bg-blue-50 hover:bg-blue-100 p-2  flex justify-center place-items-center gap-2"
-                          >
-                            <FaHandPointLeft /> Back to Order
-                          </button>
-                        </div>
-                      </div>
-            
-                      <div
-                        className="flex flex-row lg:flex-col w-full 
-                            justify-around lg:justify-start 
-                            space-x-1 lg:space-x-0 lg:space-y-2 
-                            bg-white rounded-xl shadow-sm p-0 lg:p-4"
-                      >
-                        {/* Profile */}
-                        <button
-                          className="flex items-center justify-center lg:justify-start 
-                           w-full px-3 py-2 rounded-lg 
-                           hover:bg-blue-50 transition 
-                           text-gray-700 font-medium"
-                          onClick={() => navigate(`/${shop?.shopUsername}/profile`)}
-                        >
-                          <FaUser className="mr-2 text-blue-600  sm:inline" />
-                          <span className="text-sm sm:text-base">Profile</span>
-                        </button>
-            
-                        {/* Orders (active state example) */}
-                        <button
-                          className="flex items-center justify-center lg:justify-start 
-                           w-full px-3 py-2 rounded-lg 
-                           bg-blue-100 text-blue-600 font-semibold shadow-sm"
-                          onClick={() => navigate(`/${shop?.shopUsername}/orders`)}
-                        >
-                          <FaBox className="mr-2  sm:inline" />
-                          <span className="text-sm sm:text-base">Orders</span>
-                        </button>
-            
-                        {/* Wishlist */}
-                        <button
-                          className="flex items-center justify-center lg:justify-start 
-                           w-full px-3 py-2 rounded-lg 
-                           hover:bg-pink-50 transition 
-                           text-gray-700 font-medium"
-                             onClick={() => navigate(`/${shop?.shopUsername}/wishlist`)}
-                        >
-                          <FaHeart className="mr-2 text-pink-500  sm:inline" />
-                          <span className="text-sm sm:text-base">Wishlist</span>
-                        </button>
-                      </div>
-                    </motion.div>
-
+        <Sidebar client={client} shop={shop}/>
         {/* Main Content */}
         <motion.div
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="flex-1 bg-white sm:rounded-2xl sm:shadow-md sm:p-6 p-4"
+          className="flex-1 bg-white sm:rounded-2xl sm:shadow-md sm:p-6 pt-[10vh]"
         >
           <h2 className="text-2xl font-semibold mb-6 text-gray-800">
             Edit Profile
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium">Name</label>
               <input
@@ -226,7 +161,37 @@ const ProfilePage = () => {
                 className="w-full border border-gray-400 outline-none focus:border-[#80AB5E] rounded p-2 mt-1"
               />
             </div>
-
+            
+            <div>
+              <label className="block text-sm font-medium">Address</label>
+              <input
+                type="line1"
+                name="line1"
+                value={formData.line1}
+                readOnly
+                className="w-full border border-gray-400 outline-none focus:border-[#80AB5E] rounded p-2 mt-1 bg-gray-100"
+              />
+            </div>
+   <div>
+              <label className="block text-sm font-medium">City</label>
+              <input
+                type="city"
+                name="city"
+                value={formData.city}
+                readOnly
+                className="w-full border border-gray-400 outline-none focus:border-[#80AB5E] rounded p-2 mt-1 bg-gray-100"
+              />
+            </div>
+               <div>
+              <label className="block text-sm font-medium">PinCode</label>
+              <input
+                type="pincode"
+                name="pincode"
+                value={formData.pincode}
+                readOnly
+                className="w-full border border-gray-400 outline-none focus:border-[#80AB5E] rounded p-2 mt-1 bg-gray-100"
+              />
+            </div>
          
           </div>
 
