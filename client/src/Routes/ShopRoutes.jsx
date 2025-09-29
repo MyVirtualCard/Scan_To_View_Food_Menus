@@ -118,7 +118,21 @@ const getShopChildRoutes = () => (
     <Route path="product/:productSlug" element={<ProductPage />} />
   </>
 );
-
+const getCustomChildRoutes = () => (
+  <>
+    <Route path=":shopUsername/signup" element={<Signup />} />
+    <Route path=":shopUsername/login" element={<ClientLogin />} />
+    <Route path=":shopUsername/profile" element={<ProfilePage />} />
+    <Route path=":shopUsername/orders" element={<OrdersPage />} />
+     <Route path=":shopUsername/wishlist" element={<WishListPage />} />
+    <Route path=":shopUsername/category/:categorySlug" element={<CategoryPage />} />
+    <Route
+      path=":shopUsername/category/:categorySlug/:subSlug"
+      element={<SubCategoryPage />}
+    />
+    <Route path=":shopUsername/product/:productSlug" element={<ProductPage />} />
+  </>
+);
 const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
   <Routes>
     {/* ✅ Main domain → shop under /:shopUsername */}
@@ -140,7 +154,7 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
     {/* ✅ Custom domain → shop at root "/*" */}
     {!isMainDomain && (
       <Route
-        path=":shopUsername/*"
+        path="/*"
         element={
           <ShopWrapper
             shopUsername={shopUsername}
@@ -150,7 +164,7 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
         }
       >
         {/* children mounted inside root */}
-        {getShopChildRoutes()}
+        {getCustomChildRoutes()}
       </Route>
     )}
   </Routes>
