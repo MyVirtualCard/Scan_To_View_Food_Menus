@@ -7,11 +7,36 @@ import {
   FaHome,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
-
-const Sidebar = ({ client, shop }) => {
+import { useContext, useEffect, useState } from "react";
+import { AppContext } from "../../../../../../Context/Global_Context";
+import axios from "axios";
+const Sidebar = ({ client }) => {
   const location = useLocation();
+  let{backendUrl}=useContext(AppContext)
   const navigate = useNavigate();
+  const [shop, setShop] = useState(null);
+      const fetchShopData = async () => {
+      try {
+        const hostname = window.location.hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+        let apiUrl =
+          hostname === "localhost" || hostname === "onlineshop4u.in"
+            ? `${backendUrl}/api/alldata/${
+                window.location.pathname.split("/").filter(Boolean)[0]
+              }`
+            : `${backendUrl}/api/alldata/customShop/${hostname}`;
+        const res = await axios.get(apiUrl);
+        setShop(res.data.shop || null);
+      } catch (err) {
+        console.error("❌ Fetch shop error:", err);
+      }
+    };
+    // Fetch shop
+  useEffect(() => {
 
+    fetchShopData();
+  }, [backendUrl]);
   const isActive = (path) => location.pathname === path;
   // ✅ Dynamic Home path based on hostname
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
@@ -45,7 +70,7 @@ const Sidebar = ({ client, shop }) => {
       activeColor: "text-pink-600",
     },
   ];
-
+console.log(shop)
   return (
     <>
       {/* Desktop Sidebar */}
