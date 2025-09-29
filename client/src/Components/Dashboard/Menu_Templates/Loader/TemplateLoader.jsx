@@ -66,7 +66,7 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
                 animationData={loaderAnime}
                 loop
                 autoplay
-                className="w-64 sm:w-72 md:w-80"
+                className="w-44 sm:w-72 md:w-80"
               />
             </motion.div>
 
@@ -74,7 +74,7 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
             <AnimatePresence mode="wait">
               <motion.small
                 key={messageIndex}
-                className="loader-text text-gray-700 font-medium mt-4 text-lg flex items-center"
+                className="loader-text text-gray-700 font-medium mt-4 sm:text-lg text-sm flex items-center"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
