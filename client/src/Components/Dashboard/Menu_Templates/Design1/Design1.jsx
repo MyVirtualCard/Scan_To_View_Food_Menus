@@ -92,7 +92,7 @@ const Design1 = () => {
   const [showAddressInput, setShowAddressInput] = useState(false);
   const [RecentOrder, setRecentOrder] = useState([]);
   const [OrderHistory, setOrderHistory] = useState([]);
-
+const [searchTerm, setSearchTerm] = useState("");
   const billRef = useRef();
 
   // Detect domain & shop identifier
@@ -230,6 +230,7 @@ const Design1 = () => {
                     setShowWishList={setShowWishList}
                     setOpenCart={setOpenCart}
                     showBillModal={showBillModal}
+                    searchTerm={searchTerm} setSearchTerm={setSearchTerm}
                   />
                 </Suspense>
               </div>

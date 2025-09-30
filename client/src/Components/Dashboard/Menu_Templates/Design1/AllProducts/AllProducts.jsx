@@ -164,7 +164,7 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
       {/* 🏷️ Product Label Badge */}
       {item.productLabel && (
         <div
-          className={`relative max-w-fit ml-1 mb-2 px-1 sm:px-3 py-1 rounded-xs text-xs font-semibold text-white shadow-md z-100
+          className={`absolute max-w-fit ml-1 mb-2 px-1 sm:px-3 py-1 rounded-xs text-xs font-semibold text-white shadow-md z-100
       ${
         item.productLabel === "limited-time" &&
         "bg-gradient-to-r from-blue-500 to-indigo-500"
