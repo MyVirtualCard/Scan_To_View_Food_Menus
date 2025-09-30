@@ -15,6 +15,8 @@ import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import ProductDescriptionEditor from "./ProductDescriptionEditor";
 import { motion, AnimatePresence } from "framer-motion";
+import ProductTypeSelector from "./ProductTypeSelector";
+import ProductTypeUpdateSelector from "./ProductTypeUpdateSelector";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -35,7 +37,7 @@ const UpdateItemForm = ({
   const [uploadedUrl, setUploadedUrl] = useState("");
   const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
   const [initialValues, setInitialValues] = useState(null);
-    const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadProgress, setUploadProgress] = useState(0);
   useEffect(() => {
     if (SingleItemId) {
       HandleFetchItem();
@@ -73,7 +75,7 @@ const UpdateItemForm = ({
         IconLink: item.IconLink || "",
         image: item.image || { url: "", public_id: "" },
 
-        slug:item.slug || '',
+        slug: item.slug || "",
 
         // 🔹 Product Codes
         sku: item?.sku || "",
@@ -95,6 +97,8 @@ const UpdateItemForm = ({
         qty: item?.qty || 1,
         price: item?.price || "",
         offerPrice: item?.offerPrice || "",
+        gst: item?.gst || 0,
+        gstType: item?.gstType || "exclusive",
         discount: item?.discount || 0,
         stock: item?.stock || "",
         expiryDate: item?.expiryDate || "",
@@ -131,59 +135,106 @@ const UpdateItemForm = ({
   };
 
   //Update Session
-const handleUpdateFileChange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const handleUpdateFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine");
-  formData.append("folder", "items");
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("folder", "items");
 
-  try {
-    const maxSize = 2 * 1024 * 1024;
-    if (file.size > maxSize) {
-      toast.error("Image size should be under 2MB");
-      return;
-    }
-
-    setUploading(true);
-
-    const response = await axios.post(
-      `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        onUploadProgress: (progressEvent) => {
-          const percent = Math.round(
-            (progressEvent.loaded * 100) / progressEvent.total
-          );
-          setUploadProgress(percent);
-        },
+    try {
+      const maxSize = 2 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast.error("Image size should be under 2MB");
+        return;
       }
-    );
 
-    const uploadedImage = {
-      url: response.data.secure_url,
-      public_id: response.data.public_id,
-    };
+      setUploading(true);
 
-    setUploadedUrl(uploadedImage.url); // for preview
+      const response = await axios.post(
+        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          onUploadProgress: (progressEvent) => {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setUploadProgress(percent);
+          },
+        }
+      );
 
-    // ✅ Update Formik so the new image is saved
-    formik.setFieldValue("image", uploadedImage);
-  } catch (err) {
-    console.error("Image upload failed", err);
-    toast.error("Image upload failed");
-  } finally {
-    setUploading(false);
-    setUploadProgress(0); // reset progress after upload
-  }
-};
+      const uploadedImage = {
+        url: response.data.secure_url,
+        public_id: response.data.public_id,
+      };
 
+      setUploadedUrl(uploadedImage.url); // for preview
 
+      // ✅ Update Formik so the new image is saved
+      formik.setFieldValue("image", uploadedImage);
+    } catch (err) {
+      console.error("Image upload failed", err);
+      toast.error("Image upload failed");
+    } finally {
+      setUploading(false);
+      setUploadProgress(0); // reset progress after upload
+    }
+  };
 
-  const units = ["Kg", "Gram", "Litre", "Ml", "Piece", "Pack"];
+  const units = [
+    // General
+    "Piece",
+    "Pack",
+    "Set",
+    "Pair",
+    "Combo",
+
+    // Weight
+    "Kg",
+    "Gram",
+    "mg",
+    "Quintal",
+    "Tonne",
+
+    // Volume
+    "Litre",
+    "ml",
+    "Gallon",
+    "Pint",
+
+    // Length / Dimension
+    "mm",
+    "cm",
+    "Inch",
+    "Foot",
+    "Meter",
+    "Yard",
+
+    // Quantity / Bulk
+    "Nos",
+    "Dozen",
+    "Gross",
+    "Roll",
+    "Sheet",
+    "Box",
+    "Carton",
+    "Case",
+
+    // Clothing / Footwear
+    "Size",
+    "Pair",
+
+    // Jewelry
+    "Carat",
+    "Gram",
+
+    // Electronics
+    "Unit",
+  ];
   const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   //auto image
@@ -387,7 +438,7 @@ const handleUpdateFileChange = async (e) => {
         ImageAddress: values.ImageAddress,
         IconLink: values.IconLink,
         productLabel: values.productLabel,
-        slug:values.slug,
+        slug: values.slug,
         // 🔹 New fields
         sku: values.sku || undefined, // optional, backend will auto if missing
         barcode: values.barcode,
@@ -409,6 +460,8 @@ const handleUpdateFileChange = async (e) => {
                 price: Number(s.price),
                 offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
                 discount: s.discount ? Number(s.discount) : 0,
+                gst: s?.gst || 0,
+                gstType: s?.gstType || "exclusive",
                 stock: s.stock ? Number(s.stock) : 0,
                 finalPrice: s.offerPrice
                   ? Number(s.offerPrice)
@@ -424,6 +477,8 @@ const handleUpdateFileChange = async (e) => {
             qty: Number(values.qty),
             price: Number(values.price),
             offerPrice: values.offerPrice ? Number(values.offerPrice) : null,
+            gst: values?.gst || 0,
+            gstType: values?.gstType || "exclusive",
             discount: Number(values.discount),
             stock: Number(values.stock),
             expiryDate: values.expiryDate || null,
@@ -447,6 +502,8 @@ const handleUpdateFileChange = async (e) => {
             offerPrice: values.offerPriceElectronics
               ? Number(values.offerPriceElectronics)
               : null,
+            gst: values?.gst || 0,
+            gstType: values?.gstType || "exclusive",
             discount: Number(values.discountElectronics),
             stock: Number(values.stockElectronics),
             finalPrice: values.offerPriceElectronics
@@ -476,6 +533,8 @@ const handleUpdateFileChange = async (e) => {
                 (Number(values.priceFurniture) *
                   (values.discountFurniture || 0)) /
                   100,
+            gst: values?.gst || 0,
+            gstType: values?.gstType || "exclusive",
           };
           break;
         default:
@@ -525,7 +584,17 @@ const handleUpdateFileChange = async (e) => {
       .replace(/[^a-z0-9\-\/]+/g, "") // remove invalid chars (keep / for hierarchy)
       .replace(/\-+/g, "-"); // collapse multiple dashes
   };
-
+  // ✅ Place Row here, not inside JSX
+  const Row = ({ label, value, bold, highlight }) => (
+    <div
+      className={`flex justify-between ${
+        bold ? "font-semibold" : "font-normal"
+      } ${highlight ? "text-green-700" : "text-gray-700"}`}
+    >
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
   return (
     <>
       <form
@@ -661,7 +730,7 @@ const handleUpdateFileChange = async (e) => {
         <ProductDescriptionEditor formik={formik} />
 
         {/* Product Type */}
-        <div className="form_group">
+        {/* <div className="form_group">
           <label className="text-gray-500 text-1xl font-medium">
             Product Type <small className="text-red-700 text-md">*</small>
           </label>
@@ -680,9 +749,9 @@ const handleUpdateFileChange = async (e) => {
               </label>
             ))}
           </div>
-        </div>
+        </div> */}
+        <ProductTypeUpdateSelector formik={formik} />
 
-        {/* Clothing Product Fields */}
         {/* Clothing Product Fields */}
         {formik.values.productType === "Clothing" && (
           <div className="form_group mt-4 space-y-4 relative">
@@ -914,6 +983,59 @@ const handleUpdateFileChange = async (e) => {
                         </div>
                       )}
                   </div>
+                  {/* GST Section */}
+                  <div className="relative flex-1 group">
+                    <span className="absolute left-2 top-2 text-gray-400 cursor-pointer">
+                      💰
+                    </span>
+                    <select
+                      name="gst"
+                      value={
+                        formik.values.sizes?.[formik.values.activeSize]?.gst ||
+                        ""
+                      }
+                      onChange={(e) => {
+                        const updated = [...formik.values.sizes];
+                        const gst = Number(e.target.value);
+                        updated[formik.values.activeSize].gst =
+                          gst >= 0 ? gst : 0;
+                        formik.setFieldValue("sizes", updated);
+                      }}
+                      className="w-full border rounded-lg p-2 pl-8 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
+                    >
+                      <option value="">GST %</option>
+                      <option value="0">0%</option>
+                      <option value="2">2%</option>
+                      <option value="5">5%</option>
+                      <option value="12">12%</option>
+                      <option value="18">18%</option>
+                      <option value="28">28%</option>
+                    </select>
+                  </div>
+
+                  {/* GST Type Selector */}
+                  <div className="relative flex-1 group">
+                    <span className="absolute left-2 top-2 text-gray-400">
+                      ⚖️
+                    </span>
+                    <select
+                      value={
+                        formik.values.sizes?.[formik.values.activeSize]
+                          ?.gstType || ""
+                      }
+                      onChange={(e) => {
+                        const updated = [...formik.values.sizes];
+                        updated[formik.values.activeSize].gstType =
+                          e.target.value;
+                        formik.setFieldValue("sizes", updated);
+                      }}
+                      className="w-full border rounded-lg p-2 pl-8 bg-white"
+                    >
+                      {/* <option value="">Select GST Type</option> */}
+                      <option value="exclusive">Exclusive</option>
+                      <option value="inclusive">Inclusive</option>
+                    </select>
+                  </div>
                 </div>
               )}
 
@@ -922,27 +1044,34 @@ const handleUpdateFileChange = async (e) => {
               formik.values.sizes?.[formik.values.activeSize] && (
                 <>
                   <small>Preview Data</small>
-                  <div className="mt-0 p-3 rounded-lg border border-gray-400 bg-gray-50  flex items-center justify-between gap-4">
-                    <span className="text-gray-700 font-medium">
-                      {formik.values.itemName} (
-                      {formik.values.sizes?.[formik.values.activeSize]?.size ||
-                        "—"}{" "}
-                      - <small>size</small>)
-                    </span>
-                    <p>|</p>
-                    <div className="flex items-center gap-2">
+                  <div className="mt-0 p-3 rounded-lg border border-gray-400 bg-gray-50 flex flex-col gap-2">
+                    {/* Name & Size */}
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-700 font-medium">
+                        {formik.values.itemName} (
+                        {formik.values.sizes?.[formik.values.activeSize]
+                          ?.size || "—"}{" "}
+                        - <small>size</small>)
+                      </span>
                       {formik.values.sizes?.[formik.values.activeSize]
-                        ?.outOfStock ? (
+                        ?.outOfStock && (
                         <span className="bg-red-100 text-red-600 px-2 py-0.5 rounded-sm text-xs font-medium">
                           Out of Stock
                         </span>
-                      ) : formik.values.sizes?.[formik.values.activeSize]
-                          ?.offerPrice ? (
+                      )}
+                    </div>
+
+                    {/* Price Block */}
+                    <div className="flex items-center gap-2">
+                      {formik.values.sizes?.[formik.values.activeSize]
+                        ?.offerPrice ? (
                         <>
                           <span className="line-through text-gray-400">
                             ₹
-                            {formik.values.sizes?.[formik.values.activeSize]
-                              ?.price || "—"}
+                            {
+                              formik.values.sizes?.[formik.values.activeSize]
+                                ?.price
+                            }
                           </span>
                           <span className="text-green-700 font-bold">
                             ₹
@@ -970,6 +1099,33 @@ const handleUpdateFileChange = async (e) => {
                         </span>
                       )}
                     </div>
+
+                    {/* GST Calculation */}
+                    {formik.values.sizes?.[formik.values.activeSize]?.gst >
+                      0 && (
+                      <div className="text-sm text-gray-600">
+                        GST:{" "}
+                        {formik.values.sizes?.[formik.values.activeSize]?.gst}%
+                        (
+                        {formik.values.sizes?.[formik.values.activeSize]
+                          ?.gstType || "—"}
+                        )
+                        <br />
+                        Final Price:{" "}
+                        <span className="font-semibold text-blue-700">
+                          ₹
+                          {(() => {
+                            const active =
+                              formik.values.sizes[formik.values.activeSize];
+                            const base = active.offerPrice || active.price || 0;
+                            const gstAmt = (base * active.gst) / 100;
+                            return active.gstType === "exclusive"
+                              ? base + gstAmt
+                              : base;
+                          })()}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </>
               )}
@@ -1175,6 +1331,42 @@ const handleUpdateFileChange = async (e) => {
                     )}
                 </AnimatePresence>
               </div>
+              
+                  {/* GST Section */}
+                  <div className="relative flex-1 group">
+                    <span className="absolute left-2 top-2 text-gray-400 cursor-pointer">
+                      🧾
+                    </span>
+                    <select
+                      name="gst"
+                      value={formik.values.gst || ""}
+                      onChange={(e) => {
+                        const gst = Number(e.target.value);
+                        formik.setFieldValue("gst", gst);
+                      }}
+                      className="w-full border rounded-lg p-2 pl-8 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
+                    >
+                      <option value="">GST %</option>
+                      <option value="0">0%</option>
+                      <option value="5">5%</option>
+                      <option value="12">12%</option>
+                      <option value="18">18%</option>
+                      <option value="28">28%</option>
+                    </select>
+                  </div>
+
+                  {/* GST Type: Inclusive or Exclusive */}
+                  <div className="relative flex-1 group">
+                    <select
+                      name="gstType"
+                      value={formik.values.gstType || "exclusive"}
+                      onChange={formik.handleChange}
+                      className="w-full border rounded-lg p-2 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
+                    >
+                      <option value="inclusive">Inclusive</option>
+                      <option value="exclusive">Exclusive</option>
+                    </select>
+                  </div>
             </div>
             {/* Stock Quantity */}
             <div className="flex items-center gap-4 min-w-[200px]">
@@ -1212,48 +1404,109 @@ const handleUpdateFileChange = async (e) => {
                 )}
               </div>
             </div>
-            {/* Compact Preview */}
-            {(formik.values.price || formik.values.offerPrice) && (
-              <div className="mt-4 p-3 rounded-lg border bg-gray-50 shadow-sm flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-green-500 text-lg">🛒</span>
-                  <p className="text-gray-700 font-medium">
-                    {formik.values.itemName || "Unnamed Product"}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4 text-sm">
-                  <div className="flex items-center gap-1">
-                    <span className="font-medium text-gray-700">
-                      {formik.values.qty || 1}
-                    </span>
-                    <span className="text-gray-500">{formik.values.unit}</span>
-                  </div>
-                  {formik.values.outOfStock ? (
-                    <span className="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
-                      Out of Stock
-                    </span>
-                  ) : formik.values.offerPrice ? (
-                    <div className="flex items-center gap-1">
-                      <span className="line-through text-gray-400 text-base">
-                        ₹{formik.values.price || "—"}
-                      </span>
-                      <span className="text-green-700 font-bold text-lg">
-                        ₹{formik.values.offerPrice}
-                      </span>
-                      {formik.values.discount > 0 && (
-                        <span className="ml-1 bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
-                          {formik.values.discount}% off
+                  {/* Compact Preview */}
+                {(formik.values.price || formik.values.offerPrice) && (
+                  <div className="mt-4 rounded-xl border border-gray-300 bg-white shadow-md p-4 text-sm space-y-3">
+                    {/* Header */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-green-600 text-lg">🛒</span>
+                        <p className="text-gray-800 font-semibold truncate max-w-[180px]">
+                          {formik.values.itemName || "Unnamed Product"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 text-gray-600 text-xs bg-gray-100 px-2 py-0.5 rounded-full">
+                        <span className="font-medium">
+                          {formik.values.qty || 1}
+                        </span>
+                        <span>{formik.values.unit}</span>
+                      </div>
+                    </div>
+
+                    {/* MRP & Offer Price */}
+                    <div className="pt-0">
+                      {formik.values.offerPrice &&
+                      formik.values.price &&
+                      formik.values.offerPrice < formik.values.price ? (
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500 line-through text-md">
+                            ₹{formik.values.price}
+                          </span>
+                          <span className="text-green-600 font-bold text-base">
+                            ₹{formik.values.offerPrice}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-gray-800 font-bold text-base">
+                          ₹{formik.values.offerPrice || formik.values.price}
                         </span>
                       )}
                     </div>
-                  ) : (
-                    <span className="text-gray-700 font-semibold text-lg">
-                      ₹{formik.values.price || "—"}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
+
+                    {/* Price Breakdown */}
+                    <div className="border-t border-gray-400 pt-1 space-y-1.5">
+                      {(() => {
+                        const basePrice =
+                          formik.values.offerPrice || formik.values.price || 0;
+                        const gstRate = formik.values.gst || 0;
+                        const gstType = formik.values.gstType || "exclusive";
+
+                        if (gstRate > 0 && gstType === "exclusive") {
+                          const gstAmount = (basePrice * gstRate) / 100;
+                          const total = basePrice + gstAmount;
+                          return (
+                            <>
+                              <Row label="Base Price" value={`₹${basePrice}`} />
+                              <Row
+                                label={`GST (${gstRate}%)`}
+                                value={`₹${gstAmount.toFixed(2)}`}
+                              />
+                              <Row
+                                label="Total (Incl. GST)"
+                                value={`₹${total.toFixed(2)}`}
+                                bold
+                                highlight
+                              />
+                            </>
+                          );
+                        }
+
+                        if (gstRate > 0 && gstType === "inclusive") {
+                          const baseWithoutGST =
+                            basePrice / (1 + gstRate / 100);
+                          const gstAmount = basePrice - baseWithoutGST;
+                          return (
+                            <>
+                              <Row
+                                label="Base Price (Excl. GST)"
+                                value={`₹${baseWithoutGST.toFixed(2)}`}
+                              />
+                              <Row
+                                label={`GST (${gstRate}%)`}
+                                value={`₹${gstAmount.toFixed(2)}`}
+                              />
+                              <Row
+                                label="Total (Incl. GST)"
+                                value={`₹${basePrice.toFixed(2)}`}
+                                bold
+                                highlight
+                              />
+                            </>
+                          );
+                        }
+
+                        return (
+                          <Row
+                            label="Total"
+                            value={`₹${basePrice}`}
+                            bold
+                            highlight
+                          />
+                        );
+                      })()}
+                    </div>
+                  </div>
+                )}
           </div>
         )}
 
@@ -1614,72 +1867,70 @@ const handleUpdateFileChange = async (e) => {
           </div>
         </div>
 
-       
         {formik.values.ImageType === "Upload_Image" && (
-  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
-    <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
-      {/* Upload Button */}
-      <label className="cursor-pointer text-center sm:w-48 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
-        <div className="text-4xl mb-2">📷</div>
-        <span className="block text-sm font-medium">
-          Click to Update Product image
-        </span>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleUpdateFileChange}
-          className="hidden"
-        />
-      </label>
+          <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
+            <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
+              {/* Upload Button */}
+              <label className="cursor-pointer text-center sm:w-48 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
+                <div className="text-4xl mb-2">📷</div>
+                <span className="block text-sm font-medium">
+                  Click to Update Product image
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUpdateFileChange}
+                  className="hidden"
+                />
+              </label>
 
-      {/* Preview */}
-      <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
-        <img
-          src={
-            formik.values?.image?.url ||
-            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-          }
-          alt="item preview"
-          className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
-            uploading ? "filter blur-sm brightness-90" : ""
-          }`}
-        />
+              {/* Preview */}
+              <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
+                <img
+                  src={
+                    formik.values?.image?.url ||
+                    "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                  }
+                  alt="item preview"
+                  className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
+                    uploading ? "filter blur-sm brightness-90" : ""
+                  }`}
+                />
 
-        {/* Overlay with spinner */}
-        {uploading && (
-          <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
-            <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+                {/* Overlay with spinner */}
+                {uploading && (
+                  <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+                    <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+                  </div>
+                )}
+
+                <p className="text-xs text-gray-500 text-center">
+                  <sup className="text-red-500">*</sup>Only files up to{" "}
+                  <strong>2MB</strong> are allowed.
+                </p>
+
+                {/* Validation error */}
+                {formik.touched.image?.url && formik.errors.image?.url && (
+                  <div className="error text-red-500 text-sm mt-1 text-center">
+                    {formik.errors.image?.url}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Upload Progress */}
+            {uploading && (
+              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
+                <div
+                  className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
+                  style={{ width: `${uploadProgress}%` }}
+                >
+                  {uploadProgress}%
+                </div>
+              </div>
+            )}
           </div>
         )}
-
-        <p className="text-xs text-gray-500 text-center">
-          <sup className="text-red-500">*</sup>Only files up to{" "}
-          <strong>2MB</strong> are allowed.
-        </p>
-
-        {/* Validation error */}
-        {formik.touched.image?.url && formik.errors.image?.url && (
-          <div className="error text-red-500 text-sm mt-1 text-center">
-            {formik.errors.image?.url}
-          </div>
-        )}
-      </div>
-    </div>
-
-    {/* Upload Progress */}
-    {uploading && (
-      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
-        <div
-          className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
-          style={{ width: `${uploadProgress}%` }}
-        >
-          {uploadProgress}%
-        </div>
-      </div>
-    )}
-  </div>
-)}
-   
 
         {/* //ImageAddress Upload */}
         {formik.values.ImageType == "Paste_Image_Address" ? (

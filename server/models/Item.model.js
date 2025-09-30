@@ -1,5 +1,3 @@
-
-
 import mongoose from "mongoose";
 import slugify from "slugify";
 
@@ -42,6 +40,13 @@ const ItemBaseSchema = new mongoose.Schema(
     // 🔹 Pricing
     price: { type: Number },
     offerPrice: { type: Number },
+    gst: {
+      type: Number,
+    },
+    gstType: {
+      type: String,
+      default: "exclusive",
+    },
     discount: { type: Number, default: 0 },
     stock: { type: Number, default: 0 },
 
@@ -60,17 +65,17 @@ const ItemBaseSchema = new mongoose.Schema(
       count: { type: Number, default: 0 },
     },
     // 🔹 Product Codes
-    sku: { type: String, unique: true },   // Stock Keeping Unit
-    barcode: { type: String },             // EAN/UPC/QR if needed
-    hsnCode: { type: String },             // (Optional, for GST compliance in India)
+    sku: { type: String, unique: true }, // Stock Keeping Unit
+    barcode: { type: String }, // EAN/UPC/QR if needed
+    hsnCode: { type: String }, // (Optional, for GST compliance in India)
 
     // 🔹 SEO & Meta Tags
     metaTitle: { type: String },
     metaDescription: { type: String },
     metaKeywords: [{ type: String }], // list of keywords
-    tags: [{ type: String }],         // user-defined tags for search/filter
+    tags: [{ type: String }], // user-defined tags for search/filter
   },
-  
+
   { timestamps: true, discriminatorKey: "productType" }
 );
 
@@ -139,6 +144,14 @@ const ClothingSchema = new mongoose.Schema({
       price: { type: Number, required: true },
       offerPrice: { type: Number },
       discount: { type: Number, default: 0 },
+      gst: {
+        type: String,
+        default:0
+      },
+      gstType: {
+        type: String,
+        default: "exclusive",
+      }
     },
   ],
 });
