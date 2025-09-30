@@ -189,7 +189,7 @@ const FirstCartUI = ({
                   <h4 className="text-lg text-gray-800 font-semibold flex gap-4">
                     Estimated Total{" "}
                     <span className="text-gray-600 text-lg font-medium">
-                      Rs. {totalAmount + offerAmount}{" "}
+                      Rs. {totalAmount}{" "}
                     </span>
                   </h4>
 

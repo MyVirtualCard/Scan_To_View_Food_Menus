@@ -1348,6 +1348,7 @@ const UpdateItemForm = ({
                     >
                       <option value="">GST %</option>
                       <option value="0">0%</option>
+                         <option value="2">2%</option>
                       <option value="5">5%</option>
                       <option value="12">12%</option>
                       <option value="18">18%</option>

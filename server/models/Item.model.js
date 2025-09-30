@@ -85,6 +85,34 @@ ItemBaseSchema.virtual("finalPrice").get(function () {
   if (this.discount > 0) return this.price - (this.price * this.discount) / 100;
   return this.price;
 });
+ItemBaseSchema.virtual("gstCalculation").get(function () {
+  const base = this.offerPrice || this.price || 0;
+  const gstPercent = this.gst || 0;
+
+  let basePrice = base;
+  let gstValue = 0;
+  let total = base;
+
+  if (this.gstType === "exclusive") {
+    // Price entered is excl. GST → add GST
+    gstValue = (base * gstPercent) / 100;
+    total = base + gstValue;
+    basePrice = base; // remains excl. GST
+  } else {
+    // Price entered is incl. GST → extract GST
+    gstValue = (base * gstPercent) / (100 + gstPercent);
+    basePrice = base - gstValue;
+    total = base; // stays same
+  }
+
+  return {
+    basePrice: Number(basePrice.toFixed(2)),
+    gstValue: Number(gstValue.toFixed(2)),
+    gstPercent,
+    gstType: this.gstType,
+    total: Number(total.toFixed(2)),
+  };
+});
 
 // ================= Slug Auto-generate =================
 ItemBaseSchema.pre("save", function (next) {
