@@ -203,6 +203,11 @@ const UpdateShopForm = ({
     { value: "18", label: "18%", icon: "💰" },
     { value: "28", label: "28%", icon: "💰" },
   ];
+    const deliveryOptions = [
+    { value: "", label: "Add Delivery Type", icon: "⚡" },
+    { value: "free", label: "Free Delivery", icon: "🚚" },
+    { value: "custom", label: "Add Delivery Price", icon: "💰" },
+  ];
   const customSelectStyles = {
     control: (base, state) => ({
       ...base,
@@ -468,6 +473,9 @@ const formik = useFormik({
     description: data?.description || "",
     currency: data?.currency || "INR (₹)",
     gst: data?.gst || "",
+    deliveryType:data?.deliveryType ||'',
+    deliveryPrice:data?.deliveryPrice || 0 ,
+    freeDeliveryLimit:data?.freeDeliveryLimit || 0,
     upiId: data?.upiId || "",
 
     // Step 2
@@ -1363,7 +1371,7 @@ const formik = useFormik({
               </div>
 
               {/* GST */}
-              <div className="relative">
+              {/* <div className="relative">
                 <Select
                   options={gstOptions}
                   value={
@@ -1402,7 +1410,104 @@ const formik = useFormik({
                     {formik.errors.gst}
                   </p>
                 )}
-              </div>
+              </div> */}
+{/* Delivery Charges */}
+<div className="relative z-50 w-full">
+  <label className="block text-gray-700 font-semibold mb-4 text-lg">
+    Delivery Options
+  </label>
+
+  {/* Toggle-style selection for Free vs Custom */}
+  <div className="flex gap-4 mb-4">
+    <button
+      type="button"
+      className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
+        formik.values.deliveryType === "free"
+          ? "bg-green-500 text-white"
+          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+      }`}
+      onClick={() => {
+        formik.setFieldValue("deliveryType", "free");
+        formik.setFieldValue("deliveryPrice", 0);
+      }}
+    >
+      Free Delivery
+    </button>
+
+    <button
+      type="button"
+      className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
+        formik.values.deliveryType === "custom"
+          ? "bg-blue-500 text-white"
+          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+      }`}
+      onClick={() => {
+        formik.setFieldValue("deliveryType", "custom");
+        formik.setFieldValue("deliveryPrice", "");
+      }}
+    >
+      Custom Price
+    </button>
+  </div>
+
+  {/* Custom Delivery Price Input */}
+  {formik.values.deliveryType === "custom" && (
+    <div className="mt-4 w-full space-y-4">
+      <div className="relative">
+        <label className="block text-gray-700 font-medium mb-1">
+          Delivery Price (₹)
+        </label>
+                <span className="text-gray-600 absolute left-1 bottom-2">₹</span>
+        <input
+          type="number"
+          min={0}
+          placeholder="Enter delivery price"
+          className="w-full border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          value={formik.values.deliveryPrice || ""}
+          onChange={(e) =>
+            formik.setFieldValue("deliveryPrice", e.target.value)
+          }
+        />
+        {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
+          <p className="text-red-500 text-sm mt-1">{formik.errors.deliveryPrice}</p>
+        )}
+      </div>
+
+      {/* Free Delivery Limit Input */}
+      <div>
+        <label className="block text-gray-700 font-medium mb-1">
+          Free Delivery Limit (Optional)
+        </label>
+        <div className="flex items-center gap-2 relative">
+          <span className="text-gray-600 absolute left-1">₹</span>
+          <input
+            type="number"
+            min={0}
+            placeholder="Enter minimum cart value for free delivery"
+            className="flex-1 border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-green-400"
+            value={formik.values.freeDeliveryLimit || ""}
+            onChange={(e) =>
+              formik.setFieldValue("freeDeliveryLimit", e.target.value)
+            }
+          />
+        </div>
+        <p className="text-gray-500 text-sm mt-1">
+          Customers will see: "Add ₹
+          {formik.values.freeDeliveryLimit
+            ? Math.max(
+                0,
+                formik.values.freeDeliveryLimit - (formik.values.cartSubTotal || 0)
+              )
+            : 0}{" "}
+          more to unlock Free Delivery"
+        </p>
+      </div>
+    </div>
+  )}
+</div>
+
+
+
 
               {/* Banner Upload */}
               <UpdateBanner

@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
 import { Truck, Gift, Star } from "lucide-react";
 
-const FREE_LIMIT = 250;
 
-export default function ShippingProgress({ totalAmount }) {
+
+export default function ShippingProgress({ totalAmount ,Shop}) {
+   const FREE_LIMIT = Shop?.freeDeliveryLimit || 0;
   const progress = Math.min((totalAmount / FREE_LIMIT) * 100, 100);
   const remaining = FREE_LIMIT - totalAmount;
 

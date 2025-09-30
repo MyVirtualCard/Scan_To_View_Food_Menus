@@ -744,8 +744,8 @@ export default function OrderTypeModal({
   const [apiKey, setApiKey] = useState(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
-  const FREE_LIMIT = 250;
-  const DELIVERY_CHARGE = 49;
+  const FREE_LIMIT = Shop?.freeDeliveryLimit || 0;
+  const DELIVERY_CHARGE = Shop?.deliveryPrice || 0;
   const progress = Math.min((totalAmount / FREE_LIMIT) * 100, 100);
   // =====================================
   // 1️⃣ Helper to calculate GST per product
@@ -778,6 +778,7 @@ export default function OrderTypeModal({
 
     return { gstAmount, totalPrice };
   };
+
 
   // =====================================
   // 2️⃣ Cart totals
@@ -825,9 +826,22 @@ export default function OrderTypeModal({
     }
   );
 
+ const deliveryCharge = (() => {
+  // If FREE_LIMIT is not set or zero, always apply DELIVERY_CHARGE
+  if (!FREE_LIMIT || FREE_LIMIT <= 0) {
+    return DELIVERY_CHARGE;
+  }
 
-  const deliveryCharge =
-    cartTotals.grandTotal >= FREE_LIMIT ? 0 : DELIVERY_CHARGE;
+  // If grandTotal >= free limit, delivery is free
+  if (cartTotals.grandTotal >= FREE_LIMIT) {
+    return 0;
+  }
+
+  // Otherwise, apply delivery charge
+  return DELIVERY_CHARGE;
+})();
+
+
   const finalGrandTotal = cartTotals.grandTotal + deliveryCharge;
 
   // =====================================
@@ -1362,13 +1376,19 @@ export default function OrderTypeModal({
                       </div>
                     ))}
                   </div>
-                  {/* Free Delivery Progress */}
-                  <div className="mb-0">
-                    <ShippingProgress
-                      totalAmount={totalAmount}
-                      progress={progress}
-                    />
-                  </div>
+        
+              {/* Free Delivery Progress */}
+{(Shop?.freeDeliveryLimit != null && Shop?.deliveryType != 'free' && Shop?.deliveryPrice !=null) && (
+  <div className="mb-0">
+    <ShippingProgress
+      totalAmount={totalAmount}
+      progress={progress}
+      Shop={Shop}
+    />
+  </div>
+)}
+
+
                   {/* Bill Summary */}
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}

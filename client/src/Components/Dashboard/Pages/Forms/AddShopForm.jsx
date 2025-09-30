@@ -218,6 +218,11 @@ const AddShopForm = ({
     { value: "18", label: "18%", icon: "💰" },
     { value: "28", label: "28%", icon: "💰" },
   ];
+  const deliveryOptions = [
+    { value: "", label: "Add Delivery Type", icon: "⚡" },
+    { value: "free", label: "Free Delivery", icon: "🚚" },
+    { value: "custom", label: "Add Delivery Price", icon: "💰" },
+  ];
   const customSelectStyles = {
     control: (base, state) => ({
       ...base,
@@ -430,7 +435,9 @@ const AddShopForm = ({
       currency: "INR (₹)",
       gst: "",
       upiId: "",
-
+      deliveryType: "", // <-- initially "Add Delivery Type"
+      deliveryPrice: 0,
+freeDeliveryLimit:0,
       // Step 2
       addressLine1: "",
       addressLine2: "",
@@ -467,10 +474,15 @@ const AddShopForm = ({
       type: Yup.string().required("Category is required!"),
       description: Yup.string().required("Description is required!"),
       currency: Yup.string().required("Currency is required!"),
-      gst: Yup.number()
-        .min(0, "GST cannot be negative")
-        .max(100, "GST cannot exceed 100%")
-        .nullable(),
+      // deliveryType: Yup.string().required("Delivery type is required"),
+      // deliveryPrice: Yup.number().when("deliveryType", {
+      //   is: "custom",
+      //   then: Yup.number()
+      //     .typeError("Delivery price must be a number")
+      //     .min(0, "Price cannot be negative")
+      //     .required("Delivery price is required"),
+      //   otherwise: Yup.number().notRequired(),
+      // }),
 
       addressLine1: Yup.string().required("Address1 is required!"),
       // addressLine2: Yup.string().required("Address2 is required!"),
@@ -563,7 +575,9 @@ const AddShopForm = ({
       type: data?.type || "",
       description: data?.description || "",
       currency: data?.currency || "INR (₹)",
-      gst: data?.gst || "",
+      deliveryType: data?.deliveryType || "",
+      deliveryPrice:data?.deliveryPrice || 0,
+      freeDeliveryLimit:data?.freeDeliveryLimit ||0,
       upiId: data?.upiId || "",
 
       // Step 2
@@ -1369,7 +1383,7 @@ const AddShopForm = ({
                 </div>
 
                 {/* GST */}
-                <div className="relative">
+                {/* <div className="relative">
                   <Select
                     options={gstOptions}
                     value={
@@ -1408,7 +1422,101 @@ const AddShopForm = ({
                       {formik.errors.gst}
                     </p>
                   )}
-                </div>
+                </div> */}
+               {/* Delivery Charges */}
+<div className="relative z-50 w-full bg-white p-6 rounded-xl shadow-md">
+  <label className="block text-gray-700 font-semibold mb-4 text-lg">
+    Delivery Options
+  </label>
+
+  {/* Toggle-style selection for Free vs Custom */}
+  <div className="flex gap-4 mb-4">
+    <button
+      type="button"
+      className={`flex-1 py-2 rounded-lg text-center font-medium transition-colors ${
+        formik.values.deliveryType === "free"
+          ? "bg-green-500 text-white"
+          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+      }`}
+      onClick={() => {
+        formik.setFieldValue("deliveryType", "free");
+        formik.setFieldValue("deliveryPrice", 0);
+      }}
+    >
+      Free Delivery
+    </button>
+
+    <button
+      type="button"
+      className={`flex-1 py-2 rounded-lg text-center font-medium transition-colors ${
+        formik.values.deliveryType === "custom"
+          ? "bg-blue-500 text-white"
+          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+      }`}
+      onClick={() => {
+        formik.setFieldValue("deliveryType", "custom");
+        formik.setFieldValue("deliveryPrice", "");
+      }}
+    >
+      Custom Price
+    </button>
+  </div>
+
+  {/* Custom Delivery Price Input */}
+  {formik.values.deliveryType === "custom" && (
+    <div className="mt-4 w-full space-y-4">
+      <div>
+        <label className="block text-gray-700 font-medium mb-1">
+          Delivery Price (₹)
+        </label>
+        <input
+          type="number"
+          min={0}
+          placeholder="Enter delivery price"
+          className="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          value={formik.values.deliveryPrice || ""}
+          onChange={(e) =>
+            formik.setFieldValue("deliveryPrice", e.target.value)
+          }
+        />
+        {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
+          <p className="text-red-500 text-sm mt-1">{formik.errors.deliveryPrice}</p>
+        )}
+      </div>
+
+      {/* Free Delivery Limit Input */}
+      <div>
+        <label className="block text-gray-700 font-medium mb-1">
+          Free Delivery Limit (Optional)
+        </label>
+        <div className="flex items-center gap-2">
+          <span className="text-gray-600">₹</span>
+          <input
+            type="number"
+            min={0}
+            placeholder="Enter minimum cart value for free delivery"
+            className="flex-1 border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-green-400"
+            value={formik.values.freeDeliveryLimit || ""}
+            onChange={(e) =>
+              formik.setFieldValue("freeDeliveryLimit", e.target.value)
+            }
+          />
+        </div>
+        <p className="text-gray-500 text-sm mt-1">
+          Customers will see: "Add ₹
+          {formik.values.freeDeliveryLimit
+            ? Math.max(
+                0,
+                formik.values.freeDeliveryLimit - (formik.values.cartSubTotal || 0)
+              )
+            : 0}{" "}
+          more to unlock Free Delivery"
+        </p>
+      </div>
+    </div>
+  )}
+</div>
+
 
                 {/* Banner Upload */}
                 <UploadBanners

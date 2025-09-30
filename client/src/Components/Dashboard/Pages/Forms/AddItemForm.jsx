@@ -438,6 +438,7 @@ const AddItemForm = ({
           offerPrice: "",
           discount: 0,
           stock: 0,
+           gstType: "exclusive",
         },
         {
           size: "L",

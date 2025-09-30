@@ -15,6 +15,17 @@ const shopSchema = new mongoose.Schema(
     currency: { type: String, default: "INR (₹)" },
     gst: { type: String },
     upiId: { type: String },
+    deliveryType: {
+      type: String,
+    },
+    deliveryPrice: {
+      type: Number,
+      default: 0,
+    },
+    freeDeliveryLimit:{
+type: Number,
+      default: 0,
+    },
 
     // Location
     addressLine1: { type: String, required: true },
