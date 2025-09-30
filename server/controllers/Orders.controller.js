@@ -4,6 +4,7 @@ import nodemailer from "nodemailer";
 import Razorpay from "razorpay";
 import PaymentSettingModel from "../models/PaymentSetting.model.js";
 import mongoose from "mongoose";
+import ClientsAuthModel from "../models/ClientsAuth.model.js";
 
 // ✅ Mail transporter
 const transporter = nodemailer.createTransport({
@@ -517,14 +518,14 @@ export const getOrders = async (req, res) => {
 // 🔹 Get Single Order
 export const getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate(
+    const order = await Order.findById({shopId:req.params.shopId}).populate(
       "clientId shopId"
     );
     if (!order)
       return res.json({
         success: true,
         order: null,
-        message: "No order found",
+        message: "No orders found!",
       });
     res.json({ success: true, order });
   } catch (error) {
@@ -532,6 +533,26 @@ export const getOrderById = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+// export const getOrdersByShopId = async (req, res) => {
+//   try {
+//     const orders = await Order.find({ shopId: req.params.shopId }).populate(
+//       "clientId shopId"
+//     );
+
+//     if (!orders || orders.length === 0) {
+//       return res.json({
+//         success: true,
+//         orders: [],
+//         message: "No orders found for this shop!",
+//       });
+//     }
+
+//     res.json({ success: true, orders });
+//   } catch (error) {
+//     console.error("getOrdersByShopId Error:", error);
+//     res.status(500).json({ success: false, message: error.message });
+//   }
+// };
 
 // 🔹 Update order status
 // export const updateOrderStatus = async (req, res) => {
@@ -581,6 +602,41 @@ export const getOrderById = async (req, res) => {
 //   }
 // };
 // 🔹 Update order status controller
+export const getOrdersByShopId = async (req, res) => {
+  try {
+    const orders = await Order.find({ shopId: req.params.shopId });
+
+    if (!orders || orders.length === 0) {
+      return res.json({
+        success: true,
+        orders: [],
+        message: "No orders found for this shop!",
+      });
+    }
+
+    // Fetch all client details and map by ID
+    const clientIds = orders.map((o) => o.clientId);
+    const clients = await ClientsAuthModel.find({ _id: { $in: clientIds } });
+
+    const clientMap = clients.reduce((acc, client) => {
+      acc[client._id] = client;
+      return acc;
+    }, {});
+
+    // Merge client details into each order
+    const ordersWithClient = orders.map((order) => ({
+      ...order.toObject(),
+      clientDetails: clientMap[order.clientId] || null,
+    }));
+
+    res.json({ success: true, orders: ordersWithClient });
+  } catch (error) {
+    console.error("getOrdersByShopId Error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
 export const updateOrderStatus = async (req, res) => {
   try {
     const { status, otp } = req.body;

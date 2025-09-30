@@ -1,0 +1,28 @@
+.users_container {
+  max-width: 1000px;
+  margin: auto;
+
+  .search_input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+    transition: border 0.2s;
+    &:focus {
+      border-color: #3b82f6; // blue
+    }
+  }
+
+  .users_table {
+    width: 100%;
+    border-collapse: collapse;
+    th, td {
+      text-align: left;
+    }
+  }
+
+  .pagination button {
+    cursor: pointer;
+  }
+}

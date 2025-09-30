@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../Components/ProtectedRoute/ProtectedRoute.jsx";
 import PlanGuard from "../Components/PlanGuard.jsx";
+import Users from "../Components/Dashboard/Pages/Users.jsx";
 
 // ✅ Lazy imports for dashboard pages
 const Client_Dashboard = React.lazy(() => import("../Components/Dashboard/Client_Dashboard"));
@@ -38,6 +39,7 @@ const DashboardRoutes = ({plan}) => (
       <Route path="checkout" element={<CheckoutPage />} />
       <Route path="setting" element={<Settings />} />
       <Route path="Menu-Template" element={<PlanGuard plan={plan}><Template /></PlanGuard>} />
+      <Route path="users" element={<PlanGuard plan={plan}><Users /></PlanGuard>} />
       <Route path="My-Orders" element={<PlanGuard plan={plan}><Clients_Orders /></PlanGuard>} />
       <Route path="My-Enquiry" element={<PlanGuard plan={plan}><Enquiry /></PlanGuard>} />
       <Route path="Domain" element={<PlanGuard plan={plan}><CustomDomainMappingSettings /></PlanGuard>} />

@@ -20,6 +20,7 @@ import {
   confirmDelivery,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  getOrdersByShopId,
 } from "../controllers/Orders.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -34,7 +35,7 @@ router.post("/razorpay/verify", verifyRazorpayPayment);
 
 // 🔹 Get orders
 router.get("/", ValidateToken, getOrders);        // ✅ protect
-router.get("/:id", ValidateToken, getOrderById);
+router.get("/shop/:shopId", ValidateToken, getOrdersByShopId);
 
 // 🔹 Update order status
 router.put("/:id/status", ValidateToken, updateOrderStatus); // ✅ cleaner path

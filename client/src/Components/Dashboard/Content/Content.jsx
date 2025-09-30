@@ -82,12 +82,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
       <div className="content_container relative">
         <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side flex gap-2 justify-start place-content-center my-auto">
-            {/* <div
-              className="menu_icon"
-              onClick={() => setsideMenuclose(!sideMenuclose)}
-            >
-              {sideMenuclose ? <RiMenu2Line /> : <RiMenu2Line />}
-            </div> */}
+         
             <h3>
               <Link to={"/"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
@@ -196,64 +191,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
           className="page_container relative"
           onClick={() => setShowLogout(false)}
         >
-          {/* <div className="absolute top-4 left-45 plan_tooltip z-100">
-            {plan?.subscription?.planName ? (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                className="flex items-center gap-3 px-5 py-2 rounded-sm bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-              >
-        
-                <motion.div
-                  animate={{ scale: [1, 1.15, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="p-2 bg-white/20 rounded-full shadow-md"
-                >
-                  <Crown size={15} className="text-yellow-300" />
-                </motion.div>
-
-        
-                <div className="flex flex-col leading-tight">
-                  <span className="text-xs font-bold tracking-wide uppercase">
-                    {plan?.subscription?.planName}
-                  </span>
-
-             
-
-                  {plan?.subscription?.planName === "Free Plan" ? (
-                    <div className="flex items-center gap-1 text-xs text-green-100">
-                      <Calendar size={14} className="animate-pulse" />
-                      <span>
-                       Life Time Access
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-1 text-xs text-green-100">
-                      <Calendar size={14} className="animate-pulse" />
-                      <span>
-                        {plan?.subscription?.duration?.split("")[0]}{" "}
-                        {plan?.subscription?.duration?.split("")[1] === "M"
-                          ? "Month"
-                          : "Year"}
-                      </span>
-                    </div>
-                  )}
-
-     
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
-                className="flex items-center gap-2 px-6 py-2 rounded-sm bg-gray-200 text-gray-700 shadow-sm hover:shadow-md transition-all"
-              >
-                <span className="text-sm font-medium">No Active Plan</span>
-              </motion.div>
-            )}
-          </div> */}
+         
           <Outlet />
         </div>
       </div>

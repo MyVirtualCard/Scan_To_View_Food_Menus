@@ -679,7 +679,21 @@ export const getClientMe = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+export const getAllClients = async (req, res) => {
+  try {
+    const clients = await ClientsAuthModel.find({})
 
+    if (!clients)
+      return res
+        .status(404)
+        .json({ success: false, message: "Clients not found!" });
+
+    res.json({ success: true, clients });
+  } catch (error) {
+    console.error("Get All Clients Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 // ✏️ Edit Client Auth Details
 export const editClientAuthDetails = async (req, res) => {
   try {

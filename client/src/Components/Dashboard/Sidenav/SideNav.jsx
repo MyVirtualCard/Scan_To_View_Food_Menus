@@ -1,165 +1,3 @@
-// import React, { useState, useEffect, useContext } from "react";
-// import "./SideNav.scss";
-// import logo from "../../../assets/logo/Shop4u.png";
-// import small_logo from "../../../assets/logo/shop4ufav.png";
-// import { Link, NavLink, useLocation } from "react-router-dom";
-// import { MdCategory, MdSpaceDashboard } from "react-icons/md";
-// import { FaRegCreditCard, FaRegHandPointDown, FaShop } from "react-icons/fa6";
-// import { CgMenuBoxed } from "react-icons/cg";
-// import { BsQrCodeScan } from "react-icons/bs";
-// import { FcPrint } from "react-icons/fc";
-// import { MdLocalPrintshop } from "react-icons/md";
-// import { GrTemplate } from "react-icons/gr";
-// import axios from "axios";
-// import { AppContext } from "../../../../Context/Global_Context";
-// const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
-//   const location = useLocation();
-//   let { setLoading,backendUrl } = useContext(AppContext);
-
-//   const [hasActivePlan, setHasActivePlan] = useState(false);
-//     // 🔹 Extract fetchSubs into a reusable function
-//   const fetchSubs = async () => {
-//     try {
-//       const { data } = await axios.get(`${backendUrl}/api/subscription/check`, {
-//         withCredentials: true,
-//         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-//       });
-//       setHasActivePlan(data?.hasActivePlan);
-//     } catch (err) {
-//       console.error("❌ Failed to fetch subscription:", err);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchSubs();
-//   }, [hasActivePlan,location.pathname]);
-//   return (
-//     <div className={`sidenav_container ${sideMenuclose ? "centeralign" : ""}`}>
-//       <Link to={import.meta.env.VITE_APP_FRONTEND_API_URL} className="logo">
-//         {sideMenuclose ? (
-//           <img src={small_logo} alt="logo" />
-//         ) : (
-//           <img src={logo} alt="logo" />
-//         )}
-//       </Link>
-
-//       <div className="menu_list">
-//         <div className="menu_name">
-//          {!sideMenuclose && <small>Build your store</small>}
-//           <FaRegHandPointDown />
-//         </div>
-//         <NavLink
-//           to={`/client/dashboard`}
-//           className={` menu ${
-//             location.pathname === "/client/dashboard" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <MdSpaceDashboard /> */}
-//             📊
-//           </div>
-//           {!sideMenuclose && "Dashboard"}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/My-Shop`}
-//           className={` menu ${
-//             location.pathname === "/client/My-Shop" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <FaShop /> */}
-//             {hasActivePlan ? "🏪" : '👑'}
-//           </div>
-//           {!sideMenuclose && (
-//             <>{hasActivePlan ? "My Store" : "Subscription Plans"}</>
-//           )}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/My-Category`}
-//           className={` menu ${
-//             location.pathname === "/client/My-Category" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <MdCategory /> */}
-//             🗂️
-//           </div>
-//           {!sideMenuclose && "Product Categories"}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/My-Items`}
-//           className={` menu ${
-//             location.pathname === "/client/My-Items" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <CgMenuBoxed /> */}
-//             📦
-//           </div>
-//           {!sideMenuclose && "Products / Items"}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/Menu-Template`}
-//           className={` menu ${
-//             location.pathname === "/client/Menu-Template" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <GrTemplate /> */}
-//             🎨
-//           </div>
-//           {!sideMenuclose && "Store Themes"}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/My-Orders`}
-//           className={` menu ${
-//             location.pathname === "/client/My-Orders" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <MdLocalPrintshop /> */}
-//             🧾
-//           </div>
-//           {!sideMenuclose && "Orders"}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/My-Enquiry`}
-//           className={` menu ${
-//             location.pathname === "/client/My-Enquiry" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <MdLocalPrintshop /> */}
-//             📋
-//           </div>
-//           {!sideMenuclose && "Enquiries"}
-//         </NavLink>
-//         <NavLink
-//           to={`/client/Domain`}
-//           className={` menu ${
-//             location.pathname === "/client/Domain" ? "activeMenu" : ""
-//           }`}
-//         >
-//           <div className="icon">
-//             {/* <MdLocalPrintshop /> */}
-//             🌐
-//           </div>
-//           {!sideMenuclose && "Domain Mapping"}
-//         </NavLink>
-//         <div className="menu">
-//           <div className="icon">
-//             {/* <BsQrCodeScan /> */}
-//             📲
-//           </div>
-//           {!sideMenuclose && "QR / Share Store"}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default SideNav;
-
 import React, { useState, useEffect, useContext } from "react";
 import "./SideNav.scss";
 import logo from "../../../assets/logo/Shop4u.png";
@@ -176,6 +14,7 @@ import {
   Globe,
   QrCode,
   Crown,
+  Users,
 } from "lucide-react";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
@@ -213,10 +52,10 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     { to: "/client/My-Category", label: "Product Categories", icon: Layers },
     { to: "/client/My-Items", label: "Products / Items", icon: Package },
     { to: "/client/Menu-Template", label: "Store Themes", icon: Palette },
+    { to: "/client/users", label: "Users", icon: Users },
     { to: "/client/My-Orders", label: "Orders", icon: FileText },
     { to: "/client/My-Enquiry", label: "Enquiries", icon: ClipboardList },
     { to: "/client/Domain", label: "Domain Mapping", icon: Globe },
-    // { to: "/client/qrcode", label: "QR / Share Store", icon: QrCode },
   ];
 
   return (
