@@ -82,29 +82,7 @@ const OrdersPage = () => {
   }, [socket, client?._id]);
 
 
-  // Logout
-  const logout = async () => {
-    const toastId = toast.loading("Logging Out...");
-    try {
-      await axios.get(backendUrl + "/api/clientAuth/logout", {
-        withCredentials: true,
-      });
-      setClient(null);
-      toast.dismiss(toastId);
-      toast.success("Logout Successfully!");
-      const hostname = window.location.hostname
-        .replace(/^www\./, "")
-        .toLowerCase();
-      navigate(
-        hostname === "localhost" || hostname === "onlineshop4u.in"
-          ? `/${shop?.shopUsername}`
-          : `/`
-      );
-    } catch (err) {
-      toast.dismiss(toastId);
-      toast.error(err.response?.data?.message || "Logout failed");
-    }
-  };
+
 
   if (loading) {
     return (
