@@ -468,6 +468,7 @@
 
 
 // server.js
+// === Imports ===
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -518,10 +519,11 @@ const __dirname = path.dirname(__filename);
 const app = express();
 connectDB();
 
-// === Allowed Origins (static) ===
+// === Allowed Origins (static + env) ===
 const allowedOrigins = new Set(
   [
     "https://onlineshop4u.in",
+    "https://www.onlineshop4u.in",
     "http://localhost:5173",
     process.env.BACKEND_URL,
     process.env.FRONTEND_URL,
@@ -530,7 +532,7 @@ const allowedOrigins = new Set(
     .map((url) => url.toLowerCase())
 );
 
-// === Dynamic Custom Domains Cache ===
+// === Dynamic Custom Domains ===
 const allowedCustomDomains = new Set();
 async function loadCustomDomains() {
   try {
@@ -544,8 +546,36 @@ async function loadCustomDomains() {
     console.error("❌ Error loading custom domains:", err.message);
   }
 }
-await loadCustomDomains();
+loadCustomDomains();
 setInterval(loadCustomDomains, 5 * 60 * 1000);
+
+// === Centralized CORS Check ===
+const corsOptionsDelegate = (origin, callback) => {
+  if (!origin) return callback(null, true);
+
+  try {
+    const { hostname } = new URL(origin);
+    const hostLower = hostname.toLowerCase();
+
+    if (allowedOrigins.has(origin.toLowerCase())) return callback(null, true);
+    if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower)) return callback(null, true);
+    if (allowedCustomDomains.has(hostLower)) return callback(null, true);
+
+    // Fallback async DB check
+    ShopModel.findOne({ customDomain: hostLower })
+      .lean()
+      .then((shop) => {
+        if (shop) {
+          allowedCustomDomains.add(hostLower);
+          return callback(null, true);
+        }
+        return callback(new Error("CORS not allowed"));
+      })
+      .catch(() => callback(new Error("CORS check failed")));
+  } catch {
+    return callback(new Error("CORS parse error"));
+  }
+};
 
 // === Middlewares ===
 app.use(express.json());
@@ -553,45 +583,14 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(referralCapture);
 
-// Prevent caching on API responses
-app.use((req, res, next) => {
+// Prevent caching ONLY on API
+app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
 
-// === CORS Middleware (Express) ===
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-
-      try {
-        const { hostname } = new URL(origin);
-        const hostLower = hostname.toLowerCase();
-
-        if (allowedOrigins.has(origin.toLowerCase())) return callback(null, true);
-        if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
-          return callback(null, true);
-        if (allowedCustomDomains.has(hostLower)) return callback(null, true);
-
-        // Fallback async DB check
-        ShopModel.findOne({ customDomain: hostLower })
-          .lean()
-          .then((shop) => {
-            if (shop) {
-              allowedCustomDomains.add(hostLower);
-              return callback(null, true);
-            }
-            return callback(null, false);
-          })
-          .catch(() => callback(null, false));
-      } catch {
-        return callback(null, false);
-      }
-    },
-    credentials: true,
-  })
-);
+// Apply CORS globally
+app.use(cors({ origin: corsOptionsDelegate, credentials: true }));
 
 // === API Routes ===
 app.use("/api/auth", UserRouter);
@@ -632,28 +631,15 @@ app.get(/^\/(?!api).*/, (req, res) => {
 
 // === HTTP + Socket.IO Setup ===
 const httpServer = createServer(app);
-
 const io = new Server(httpServer, {
-  cors: {
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
+  cors: { origin: corsOptionsDelegate, credentials: true },
+});
 
-      try {
-        const { hostname } = new URL(origin);
-        const hostLower = hostname.toLowerCase();
-
-        if (allowedOrigins.has(origin.toLowerCase())) return callback(null, true);
-        if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
-          return callback(null, true);
-        if (allowedCustomDomains.has(hostLower)) return callback(null, true);
-
-        return callback(null, false);
-      } catch {
-        return callback(null, false);
-      }
-    },
-    credentials: true,
-  },
+io.on("connection", (socket) => {
+  console.log("⚡ Client connected:", socket.id);
+  socket.on("disconnect", () => {
+    console.log("❌ Client disconnected:", socket.id);
+  });
 });
 
 // Attach io to requests (so controllers can emit)
@@ -662,36 +648,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// === Socket.IO Events ===
-io.on("connection", (socket) => {
-  console.log("🔌 User connected:", socket.id);
-
-  socket.on("join", ({ room }) => {
-    if (room) {
-      socket.join(room);
-      console.log(`✅ User joined room: ${room}`);
-    }
-  });
-
-  // Chat: client → support
-  socket.on("client:message", (payload) => {
-    io.to(payload.room).emit("support:message", payload);
-  });
-  socket.on("client:typing", ({ userId, room }) => {
-    io.to(room).emit("support:typing", { userId });
-  });
-
-  // Chat: support → client
-  socket.on("support:message", (payload) => {
-    io.to(payload.room).emit("support:message", payload);
-  });
-  socket.on("support:typing", ({ userId, room }) => {
-    io.to(room).emit("support:typing", { userId });
-  });
-
-  socket.on("disconnect", () => {
-    console.log("❌ User disconnected:", socket.id);
-  });
+// === Error Handler ===
+app.use((err, req, res, next) => {
+  console.error("❌ Server error:", err.stack || err);
+  res.status(500).json({ success: false, message: "Internal Server Error" });
 });
 
 // === Start Cron Jobs ===
