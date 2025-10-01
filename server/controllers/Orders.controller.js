@@ -436,6 +436,22 @@ export const verifyRazorpayPayment = async (req, res) => {
 
     // 🔹 Generate OTP for delivery confirmation
     const otp = crypto.randomInt(100000, 999999).toString();
+// 🛑 sanitize before save
+const sanitizedItems = items.map(item => ({
+  _id: item._id,   // product reference
+  itemName: item.itemName,
+  quantity: item.quantity,
+  unit: item.unit,
+  packOf: item.packOf,
+  size: item.selectedSize?.size || null,   // ✅ only keep string, not full object
+  price: item.selectedSize?.offerPrice || item.finalPrice,
+  total: (item.selectedSize?.offerPrice || item.finalPrice) * item.quantity,
+  image:
+    item.ImageType === "Paste_Image_Address"
+      ? item.ImageAddress
+      : item?.image?.url || null,
+  outofStock: item.outofStock || false,
+}));
 
     // 🔹 Save confirmed order in DB
     const newOrder = new Order({
@@ -443,6 +459,7 @@ export const verifyRazorpayPayment = async (req, res) => {
       shopId,
       shopUsername,
       items,
+      clothItems:sanitizedItems,   
       address,
       subTotal,
       discount,

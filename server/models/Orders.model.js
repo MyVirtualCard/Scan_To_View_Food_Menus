@@ -1,12 +1,9 @@
-
-
 // import mongoose from "mongoose";
 
 // const orderSchema = new mongoose.Schema(
 //   {
 //     clientId: { type: mongoose.Schema.Types.ObjectId, ref: "Client", required: true },
 //     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
-  
 
 //     shopUsername: { type: String, required: true },
 //  orderId: { type: String, unique: true }, // ✅ custom orderId
@@ -69,20 +66,28 @@
 //   next();
 // });
 
-
 // export default mongoose.model("Order", orderSchema);
 import mongoose from "mongoose";
 
 const orderSchema = new mongoose.Schema(
   {
-    clientId: { type: mongoose.Schema.Types.ObjectId, ref: "Client", required: true },
-    shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
+    clientId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Client",
+      required: true,
+    },
+    shopId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Shop",
+      required: true,
+    },
     shopUsername: { type: String, required: true },
 
     orderId: { type: String, unique: true },
 
     items: { type: Array, required: true },
-
+    // ✅ raw version (for auditing/debugging, not used in UI)
+    clothItems: { type: Array, default: [] },
     address: {
       name: String,
       phone: String,
@@ -100,7 +105,11 @@ const orderSchema = new mongoose.Schema(
 
     totalAmount: { type: Number, required: true }, // kept for backward compatibility
 
-    paymentMethod: { type: String, enum: ["cod", "razorpay", "stripe"], default: "cod" },
+    paymentMethod: {
+      type: String,
+      enum: ["cod", "razorpay", "stripe"],
+      default: "cod",
+    },
     paymentInfo: {
       razorpay_order_id: String,
       razorpay_payment_id: String,
@@ -110,7 +119,14 @@ const orderSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["pending", "Paid", "Confirmed", "Shipped", "Delivered", "Cancelled"],
+      enum: [
+        "pending",
+        "Paid",
+        "Confirmed",
+        "Shipped",
+        "Delivered",
+        "Cancelled",
+      ],
       default: "pending",
     },
 
@@ -131,7 +147,9 @@ const orderSchema = new mongoose.Schema(
 // Per-shop incremental orderId
 orderSchema.pre("save", async function (next) {
   if (!this.orderId) {
-    const lastOrder = await mongoose.models.Order.findOne({ shopId: this.shopId })
+    const lastOrder = await mongoose.models.Order.findOne({
+      shopId: this.shopId,
+    })
       .sort({ createdAt: -1 })
       .select("orderId");
 
@@ -143,7 +161,9 @@ orderSchema.pre("save", async function (next) {
       if (!isNaN(parsed)) nextNumber = parsed + 1;
     }
 
-    this.orderId = `${(this.shopUsername || "").slice(0, 5)}-${String(nextNumber).padStart(3, "0")}`;
+    this.orderId = `${(this.shopUsername || "").slice(0, 5)}-${String(
+      nextNumber
+    ).padStart(3, "0")}`;
   }
   next();
 });

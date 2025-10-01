@@ -1067,6 +1067,7 @@ export default function OrderTypeModal({
   // =====================================
   // 6️⃣ JSX
   // =====================================
+  console.log(cart)
   return (
     <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
       {/* Header */}
