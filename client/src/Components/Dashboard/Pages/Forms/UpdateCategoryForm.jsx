@@ -10,10 +10,7 @@ const availableDaysList = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 import { IoMdClose } from "react-icons/io";
 import { AppContext } from "../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
-import {
-  CategoryGenerate,
-  UpdateCategoryGenerate,
-} from "./GenerateDescription";
+import AIGenerateButton from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
 import { motion } from "framer-motion";
 import { Minus, Plus, RotateCcw } from "lucide-react"; // reset icon
@@ -550,7 +547,13 @@ const handleUpdateFileChange = async (e) => {
                 {...formik.getFieldProps("description")}
               ></textarea>
               <div className="absolute top-2 right-4">
-                <CategoryGenerate backendUrl={backendUrl} formik={formik} />
+                <AIGenerateButton
+                  backendUrl={backendUrl} 
+                  formik={formik} 
+                  fieldName="categoryName" 
+                  apiEndpoint="generate-description" 
+                />
+
               </div>
             </div>
             {formik.touched.description && formik.errors.description && (

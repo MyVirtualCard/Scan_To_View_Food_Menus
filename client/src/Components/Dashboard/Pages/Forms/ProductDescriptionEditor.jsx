@@ -2,7 +2,7 @@ import { useContext } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import { AppContext } from "../../../../../Context/Global_Context";
-import { ItemGenerate } from "./GenerateDescription";
+import AIGenerateButton from "./GenerateDescription";
 
 const modules = {
   toolbar: [
@@ -54,7 +54,14 @@ export default function ProductDescriptionEditor({ formik }) {
 
         {/* Generate button */}
         <div className="absolute bottom-2 right-4 z-10">
-          <ItemGenerate backendUrl={backendUrl} formik={formik} />
+          {/* <ItemGenerate backendUrl={backendUrl} formik={formik} /> */}
+        
+<AIGenerateButton 
+  backendUrl={backendUrl} 
+  formik={formik} 
+  fieldName="itemName" 
+  apiEndpoint="generate-item-description" 
+/>
         </div>
       </div>
 

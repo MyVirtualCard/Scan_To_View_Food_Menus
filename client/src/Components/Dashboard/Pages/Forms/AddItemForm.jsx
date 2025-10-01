@@ -9,7 +9,6 @@ import "./AddItemForm.scss";
 import { IoMdClose } from "react-icons/io";
 import { AppContext } from "../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
-import { ItemGenerate, UpdateItemGenerate } from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
@@ -123,56 +122,55 @@ const AddItemForm = ({
     }
   };
 
-  const units = [
-    // General
-    "Piece",
-    "Pack",
-    "Set",
-    "Pair",
-    "Combo",
+const units = [
+  // General
+  "Piece",
+  "Pack",
+  "Set",
+  "Pair",
+  "Combo",
 
-    // Weight
-    "Kg",
-    "Gram",
-    "mg",
-    "Quintal",
-    "Tonne",
+  // Weight
+  "Kg",
+  "Gram",
+  "mg",
+  "Quintal",
+  "Tonne",
 
-    // Volume
-    "Litre",
-    "ml",
-    "Gallon",
-    "Pint",
+  // Volume
+  "Litre",
+  "ml",
+  "Gallon",
+  "Pint",
 
-    // Length / Dimension
-    "mm",
-    "cm",
-    "Inch",
-    "Foot",
-    "Meter",
-    "Yard",
+  // Length / Dimension
+  "mm",
+  "cm",
+  "Inch",
+  "Foot",
+  "Meter",
+  "Yard",
 
-    // Quantity / Bulk
-    "Nos",
-    "Dozen",
-    "Gross",
-    "Roll",
-    "Sheet",
-    "Box",
-    "Carton",
-    "Case",
+  // Quantity / Bulk
+  "Nos",
+  "Dozen",
+  "Gross",
+  "Roll",
+  "Sheet",
+  "Box",
+  "Carton",
+  "Case",
 
-    // Clothing / Footwear
-    "Size",
-    "Pair",
+  // Clothing / Footwear
+  "Size",
 
-    // Jewelry
-    "Carat",
-    "Gram",
+  // Jewelry
+  "Carat",
 
-    // Electronics
-    "Unit",
-  ];
+  // Electronics
+  "Unit",
+];
+
 
   const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -438,7 +436,7 @@ const AddItemForm = ({
           offerPrice: "",
           discount: 0,
           stock: 0,
-           gstType: "exclusive",
+          gstType: "exclusive",
         },
         {
           size: "L",
@@ -1336,8 +1334,8 @@ const AddItemForm = ({
                       onChange={formik.handleChange}
                       className="w-full border rounded-lg p-2 pl-8 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
                     >
-                      {units.map((unit) => (
-                        <option key={unit} value={unit}>
+                      {units.map((unit, index) => (
+                        <option key={`${unit}-${index}`} value={unit}>
                           {unit}
                         </option>
                       ))}

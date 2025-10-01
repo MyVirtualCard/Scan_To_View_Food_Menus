@@ -10,10 +10,7 @@ const availableDaysList = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 import { IoMdClose } from "react-icons/io";
 import { AppContext } from "../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
-import {
-  CategoryGenerate,
-  UpdateCategoryGenerate,
-} from "./GenerateDescription";
+import AIGenerateButton from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
 import UpdateCategoryForm from "./UpdateCategoryForm";
 import { motion } from "framer-motion";
@@ -39,7 +36,7 @@ const AddCategoryForm = ({
   const [uploadedUrl, setUploadedUrl] = useState("");
   const [categories, setCategories] = useState([]);
   let [data, setData] = useState();
-    const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadProgress, setUploadProgress] = useState(0);
   // Fetch Specific Category data
   let HandleFetchCategory = async () => {
     const toastId = toast.loading("Fetching...");
@@ -283,54 +280,54 @@ const AddCategoryForm = ({
   });
 
   //Upload Image
-const handleFileChange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  const maxSize = 2 * 1024 * 1024;
-  if (file.size > maxSize) {
-    toast.error("Image size should be under 2MB");
-    return;
-  }
-
-  setUploading(true);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine");
-  formData.append("folder", "categories"); // for category images
-
-  try {
-    const res = await axios.post(
-      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        onUploadProgress: (progressEvent) => {
-          const percent = Math.round(
-            (progressEvent.loaded * 100) / progressEvent.total
-          );
-          setUploadProgress(percent);
-        },
-      }
-    );
-
-    if (res.data.secure_url && res.data.public_id) {
-      formik.setFieldValue("image", {
-        url: res.data.secure_url,
-        public_id: res.data.public_id,
-      });
-      setUploadedUrl(res.data.secure_url);
-    } else {
-      toast.error("Image upload failed");
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error("Image size should be under 2MB");
+      return;
     }
-  } catch (err) {
-    toast.error("Upload failed");
-    console.error("Cloudinary error", err);
-  } finally {
-    setUploading(false);
-  }
-};
+
+    setUploading(true);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("folder", "categories"); // for category images
+
+    try {
+      const res = await axios.post(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          onUploadProgress: (progressEvent) => {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setUploadProgress(percent);
+          },
+        }
+      );
+
+      if (res.data.secure_url && res.data.public_id) {
+        formik.setFieldValue("image", {
+          url: res.data.secure_url,
+          public_id: res.data.public_id,
+        });
+        setUploadedUrl(res.data.secure_url);
+      } else {
+        toast.error("Image upload failed");
+      }
+    } catch (err) {
+      toast.error("Upload failed");
+      console.error("Cloudinary error", err);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   //Upload Banner
   const handleBannerFileChange = async (e) => {
@@ -532,7 +529,12 @@ const handleFileChange = async (e) => {
                     {...formik.getFieldProps("description")}
                   ></textarea>
                   <div className="absolute top-2 right-4">
-                    <CategoryGenerate backendUrl={backendUrl} formik={formik} />
+                    <AIGenerateButton
+                      backendUrl={backendUrl}
+                      formik={formik}
+                      fieldName="categoryName"
+                      apiEndpoint="generate-description"
+                    />
                   </div>
                 </div>
                 {formik.touched.description && formik.errors.description && (
@@ -748,71 +750,72 @@ const handleFileChange = async (e) => {
                     </div>
                   </div>
                   {/* //Image Upload */}
-               
+
                   {formik.values.ImageType === "Upload_Image" && (
-  <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
-    <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
-      {/* Upload Button */}
-      <label className="cursor-pointer text-center sm:w-60 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
-        <div className="text-4xl mb-2">📷</div>
-        <span className="block text-sm font-medium">
-         Click to Upload Category Image
-        </span>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleFileChange}
-          className="hidden"
-        />
-      </label>
+                    <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
+                      <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
+                        {/* Upload Button */}
+                        <label className="cursor-pointer text-center sm:w-60 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
+                          <div className="text-4xl mb-2">📷</div>
+                          <span className="block text-sm font-medium">
+                            Click to Upload Category Image
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            className="hidden"
+                          />
+                        </label>
 
-      {/* Preview */}
-      <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
-        <img
-          src={
-            formik.values?.image?.url ||
-            "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-          }
-          alt="item preview"
-          className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
-            uploading ? "filter blur-sm brightness-90" : ""
-          }`}
-        />
+                        {/* Preview */}
+                        <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
+                          <img
+                            src={
+                              formik.values?.image?.url ||
+                              "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                            }
+                            alt="item preview"
+                            className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
+                              uploading ? "filter blur-sm brightness-90" : ""
+                            }`}
+                          />
 
-        {/* Overlay with spinner */}
-        {uploading && (
-          <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
-            <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
-          </div>
-        )}
+                          {/* Overlay with spinner */}
+                          {uploading && (
+                            <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+                              <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+                            </div>
+                          )}
 
-        <p className="text-xs text-gray-500 text-center">
-          <sup className="text-red-500">*</sup>Only files up to{" "}
-          <strong>2MB</strong> are allowed.
-        </p>
+                          <p className="text-xs text-gray-500 text-center">
+                            <sup className="text-red-500">*</sup>Only files up
+                            to <strong>2MB</strong> are allowed.
+                          </p>
 
-        {/* Validation error */}
-        {formik.touched.image?.url && formik.errors.image?.url && (
-          <div className="error text-red-500 text-sm mt-1 text-center">
-            {formik.errors.image?.url}
-          </div>
-        )}
-      </div>
-    </div>
+                          {/* Validation error */}
+                          {formik.touched.image?.url &&
+                            formik.errors.image?.url && (
+                              <div className="error text-red-500 text-sm mt-1 text-center">
+                                {formik.errors.image?.url}
+                              </div>
+                            )}
+                        </div>
+                      </div>
 
-    {/* Upload Progress */}
-    {uploading && (
-      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
-        <div
-          className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
-          style={{ width: `${uploadProgress}%` }}
-        >
-          {uploadProgress}%
-        </div>
-      </div>
-    )}
-  </div>
-)}
+                      {/* Upload Progress */}
+                      {uploading && (
+                        <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
+                          <div
+                            className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
+                            style={{ width: `${uploadProgress}%` }}
+                          >
+                            {uploadProgress}%
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {/* //ImageAddress Upload */}
                   {formik.values.ImageType == "Paste_Image_Address" ? (
                     <div className="form_group serviceImage">
@@ -1090,73 +1093,76 @@ const handleFileChange = async (e) => {
                   Lower numbers show first in listings
                 </p>
               </div> */}
-  <div className="flex flex-col gap-1">
-      {/* Label */}
-      <label
-        htmlFor="sortOrder"
-        className="text-sm font-medium text-gray-700"
-      >
-        Sort Order
-      </label>
+              <div className="flex flex-col gap-1">
+                {/* Label */}
+                <label
+                  htmlFor="sortOrder"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Sort Order
+                </label>
 
-      {/* Input Controls */}
-      <div className="flex items-center gap-2">
-        {/* Decrement */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.9 }}
-          onClick={() =>
-            formik.setFieldValue(
-              "sortOrder",
-              Math.max((formik.values.sortOrder || 0) - 1, 0) // no negatives
-            )
-          }
-          className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
-        >
-          <Minus size={16} />
-        </motion.button>
+                {/* Input Controls */}
+                <div className="flex items-center gap-2">
+                  {/* Decrement */}
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() =>
+                      formik.setFieldValue(
+                        "sortOrder",
+                        Math.max((formik.values.sortOrder || 0) - 1, 0) // no negatives
+                      )
+                    }
+                    className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
+                  >
+                    <Minus size={16} />
+                  </motion.button>
 
-        {/* Input */}
-        <motion.input
-          type="number"
-          name="sortOrder"
-          id="sortOrder"
-          min="0"
-          value={formik.values.sortOrder || 0}
-          onChange={formik.handleChange}
-          className="w-24 text-center border border-gray-300 outline-none p-2 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition font-medium"
-          whileFocus={{ scale: 1.05 }}
-        />
+                  {/* Input */}
+                  <motion.input
+                    type="number"
+                    name="sortOrder"
+                    id="sortOrder"
+                    min="0"
+                    value={formik.values.sortOrder || 0}
+                    onChange={formik.handleChange}
+                    className="w-24 text-center border border-gray-300 outline-none p-2 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition font-medium"
+                    whileFocus={{ scale: 1.05 }}
+                  />
 
-        {/* Increment */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.9 }}
-          onClick={() =>
-            formik.setFieldValue("sortOrder", (formik.values.sortOrder || 0) + 1)
-          }
-          className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
-        >
-          <Plus size={16} />
-        </motion.button>
+                  {/* Increment */}
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() =>
+                      formik.setFieldValue(
+                        "sortOrder",
+                        (formik.values.sortOrder || 0) + 1
+                      )
+                    }
+                    className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
+                  >
+                    <Plus size={16} />
+                  </motion.button>
 
-        {/* Reset to Default */}
-        <motion.button
-          type="button"
-          whileTap={{ rotate: -90, scale: 0.9 }}
-          onClick={() => formik.setFieldValue("sortOrder", 0)}
-          className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
-          title="Reset to Default"
-        >
-          <RotateCcw size={16} />
-        </motion.button>
-      </div>
+                  {/* Reset to Default */}
+                  <motion.button
+                    type="button"
+                    whileTap={{ rotate: -90, scale: 0.9 }}
+                    onClick={() => formik.setFieldValue("sortOrder", 0)}
+                    className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 shadow-sm flex items-center justify-center"
+                    title="Reset to Default"
+                  >
+                    <RotateCcw size={16} />
+                  </motion.button>
+                </div>
 
-      {/* Helper Text */}
-      <p className="text-xs text-gray-500">
-        Lower numbers show first in listings
-      </p>
-    </div>
+                {/* Helper Text */}
+                <p className="text-xs text-gray-500">
+                  Lower numbers show first in listings
+                </p>
+              </div>
 
               {/* Status */}
               <div className="form_group flex items-center gap-2">

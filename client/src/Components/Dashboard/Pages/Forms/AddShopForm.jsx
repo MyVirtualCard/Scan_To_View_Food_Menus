@@ -58,7 +58,7 @@ import {
   Wrench,
 } from "lucide-react";
 import UpdateShopForm from "./UpdateShopForm";
-import { ShopGenerate } from "./GenerateDescription";
+import AIGenerateButton from "./GenerateDescription";
 const AddShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -916,7 +916,13 @@ freeDeliveryLimit:0,
                   />
                   {/* Absolute Generate button inside textarea */}
                   <div className="absolute top-2 right-4">
-                    <ShopGenerate backendUrl={backendUrl} formik={formik} />
+                    {/* <ShopGenerate backendUrl={backendUrl} formik={formik} /> */}
+                    <AIGenerateButton
+                      backendUrl={backendUrl} 
+                      formik={formik} 
+                      fieldName="type" 
+                      apiEndpoint="generate-shop-description" 
+                    />
                   </div>
                   <label
                     htmlFor="description"

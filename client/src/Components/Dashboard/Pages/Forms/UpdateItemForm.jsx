@@ -9,7 +9,6 @@ import "./AddItemForm.scss";
 import { IoMdClose } from "react-icons/io";
 import { AppContext } from "../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
-import { ItemGenerate, UpdateItemGenerate } from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
@@ -185,56 +184,55 @@ const UpdateItemForm = ({
     }
   };
 
-  const units = [
-    // General
-    "Piece",
-    "Pack",
-    "Set",
-    "Pair",
-    "Combo",
+const units = [
+  // General
+  "Piece",
+  "Pack",
+  "Set",
+  "Pair",
+  "Combo",
 
-    // Weight
-    "Kg",
-    "Gram",
-    "mg",
-    "Quintal",
-    "Tonne",
+  // Weight
+  "Kg",
+  "Gram",
+  "mg",
+  "Quintal",
+  "Tonne",
 
-    // Volume
-    "Litre",
-    "ml",
-    "Gallon",
-    "Pint",
+  // Volume
+  "Litre",
+  "ml",
+  "Gallon",
+  "Pint",
 
-    // Length / Dimension
-    "mm",
-    "cm",
-    "Inch",
-    "Foot",
-    "Meter",
-    "Yard",
+  // Length / Dimension
+  "mm",
+  "cm",
+  "Inch",
+  "Foot",
+  "Meter",
+  "Yard",
 
-    // Quantity / Bulk
-    "Nos",
-    "Dozen",
-    "Gross",
-    "Roll",
-    "Sheet",
-    "Box",
-    "Carton",
-    "Case",
+  // Quantity / Bulk
+  "Nos",
+  "Dozen",
+  "Gross",
+  "Roll",
+  "Sheet",
+  "Box",
+  "Carton",
+  "Case",
 
-    // Clothing / Footwear
-    "Size",
-    "Pair",
+  // Clothing / Footwear
+  "Size",
 
-    // Jewelry
-    "Carat",
-    "Gram",
+  // Jewelry
+  "Carat",
 
-    // Electronics
-    "Unit",
-  ];
+  // Electronics
+  "Unit",
+];
+
   const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   //auto image
