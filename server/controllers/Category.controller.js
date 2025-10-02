@@ -7,13 +7,159 @@ import { PLAN_CATEGORY_LIMITS } from "../config/planLimits.js";
 import mongoose from "mongoose";
 import slugify from "slugify";
 //Create Category
+// export const CreateCategory = async (req, res) => {
+//   try {
+//     const {
+//       categoryName,
+    
+//       categoryImageName,
+     
+//       showCategory,
+//       shopUsername,
+//       image,
+//       ImageType,
+//       ImageAddress,
+//       banner,
+//       BannerImageType,
+//       BannerImageAddress,
+//       description,
+//       IconLink,
+//       slug,
+//       sortOrder,
+//       status,
+//       metaTitle,
+//       metaDescription,
+//       metaKeywords,
+//       parentCategory,
+//     } = req.body || {};
+
+//     const userId = req.user.id;
+
+//     // ✅ Mandatory validation
+//     if (!categoryName || !shopUsername) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Category name and shopUsername are mandatory!",
+//       });
+//     }
+
+//     // ✅ Find shop
+//     const shop = await ShopModel.findOne({ userId, shopUsername });
+//     if (!shop) {
+//       return res.status(404).json({ success: false, message: "Shop not found!" });
+//     }
+
+//     // ✅ Validate subscription
+//     const activeSub = await SubscriptionModel.findOne({ userId, status: "active" });
+//     if (!activeSub) {
+//       return res.status(403).json({
+//         success: false,
+//         message: "Plan not purchased yet. Please subscribe to create categories!",
+//       });
+//     }
+
+//     if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+//       return res.status(403).json({
+//         success: false,
+//         message: "Your subscription has expired. Please renew to create categories!",
+//       });
+//     }
+
+//     const planName = activeSub.planName;
+//     const maxCategories = PLAN_CATEGORY_LIMITS[planName];
+//     if (!maxCategories) {
+//       return res.status(403).json({
+//         success: false,
+//         message: `Your current plan (${planName}) does not support category creation.`,
+//       });
+//     }
+
+//     const currentCategoryCount = await CategoryModel.countDocuments({ shopId: shop._id });
+//     if (currentCategoryCount >= maxCategories) {
+//       return res.status(403).json({
+//         success: false,
+//         message: `Your ${planName} allows only ${maxCategories} categories. Upgrade to add more.`,
+//       });
+//     }
+
+//     // ✅ Generate slug
+//     let finalSlug = slug?.trim() || slugify(categoryName, { lower: true, strict: true });
+
+//     // ✅ Handle parentCategory
+//     let parentCategoryId = null;
+//     if (parentCategory) {
+//       if (mongoose.Types.ObjectId.isValid(parentCategory)) {
+//         const parent = await CategoryModel.findById(parentCategory);
+//         if (!parent) {
+//           return res.status(400).json({ success: false, message: "Invalid parent category ID" });
+//         }
+//         parentCategoryId = parent._id;
+//         // finalSlug = `${parent.slug}/${finalSlug}`;
+//             finalSlug = `${finalSlug}`;
+//       } else {
+//         // If it's a name string, find category by name in this shop
+//         const parent = await CategoryModel.findOne({
+//           categoryName: parentCategory,
+//           shopId: shop._id,
+//         });
+//         if (!parent) {
+//           return res.status(400).json({ success: false, message: "Invalid parent category name" });
+//         }
+//         parentCategoryId = parent._id;
+//         finalSlug = `${finalSlug}`;
+//       }
+//     }
+
+//     // ✅ Prevent duplicate slug
+//     const existingSlug = await CategoryModel.findOne({ shopId: shop._id, slug: finalSlug });
+//     if (existingSlug) {
+//       return res.status(400).json({ success: false, message: "Slug already exists for this shop." });
+//     }
+
+//     // ✅ Prevent duplicate category name
+//     const duplicateCategory = await CategoryModel.findOne({ shopId: shop._id, categoryName });
+//     if (duplicateCategory) {
+//       return res.status(400).json({ success: false, message: "Category name already exists!" });
+//     }
+
+//     // ✅ Create category
+//     const category = await CategoryModel.create({
+//       userId,
+//       shopId: shop._id,
+//       shopUsername: shop.shopUsername,
+//       categoryName,
+//       categoryImageName,
+      
+//       showCategory,
+//       image,
+//       ImageType,
+//       ImageAddress,
+//       banner,
+//       BannerImageType,
+//       BannerImageAddress,
+//       description,
+//       IconLink,
+//       slug: finalSlug,
+//       sortOrder: sortOrder || 0,
+//       status: status || "active",
+//       metaTitle,
+//       metaDescription,
+//       metaKeywords,
+//       parentCategory: parentCategoryId,
+//     });
+
+//     res.status(201).json({ success: true, message: "Category created successfully", category });
+//   } catch (err) {
+//     console.error("CreateCategory Error:", err);
+//     res.status(500).json({ success: false, message: "Server Error while creating category" });
+//   }
+// };
+
 export const CreateCategory = async (req, res) => {
   try {
     const {
       categoryName,
-    
       categoryImageName,
-     
       showCategory,
       shopUsername,
       image,
@@ -25,8 +171,8 @@ export const CreateCategory = async (req, res) => {
       description,
       IconLink,
       slug,
-      sortOrder,
-      status,
+      sortOrder = 0,
+      status = "active",
       metaTitle,
       metaDescription,
       metaKeywords,
@@ -58,7 +204,8 @@ export const CreateCategory = async (req, res) => {
       });
     }
 
-    if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
+    const today = new Date();
+    if (activeSub.planName !== "Free Plan" && new Date(activeSub.endDate) < today) {
       return res.status(403).json({
         success: false,
         message: "Your subscription has expired. Please renew to create categories!",
@@ -83,31 +230,26 @@ export const CreateCategory = async (req, res) => {
     }
 
     // ✅ Generate slug
-    let finalSlug = slug?.trim() || slugify(categoryName, { lower: true, strict: true });
+    let finalSlug = slug?.trim() || slugify(categoryName.trim(), { lower: true, strict: true });
 
     // ✅ Handle parentCategory
     let parentCategoryId = null;
     if (parentCategory) {
+      let parent = null;
+
       if (mongoose.Types.ObjectId.isValid(parentCategory)) {
-        const parent = await CategoryModel.findById(parentCategory);
-        if (!parent) {
-          return res.status(400).json({ success: false, message: "Invalid parent category ID" });
-        }
-        parentCategoryId = parent._id;
-        // finalSlug = `${parent.slug}/${finalSlug}`;
-            finalSlug = `${finalSlug}`;
+        parent = await CategoryModel.findOne({ _id: parentCategory, shopId: shop._id });
       } else {
-        // If it's a name string, find category by name in this shop
-        const parent = await CategoryModel.findOne({
-          categoryName: parentCategory,
-          shopId: shop._id,
-        });
-        if (!parent) {
-          return res.status(400).json({ success: false, message: "Invalid parent category name" });
-        }
-        parentCategoryId = parent._id;
-        finalSlug = `${finalSlug}`;
+        parent = await CategoryModel.findOne({ categoryName: parentCategory, shopId: shop._id });
       }
+
+      if (!parent) {
+        return res.status(400).json({ success: false, message: "Invalid parent category" });
+      }
+
+      parentCategoryId = parent._id;
+      // For hierarchical slug (optional)
+      finalSlug = `${parent.slug}/${finalSlug}`;
     }
 
     // ✅ Prevent duplicate slug
@@ -129,7 +271,6 @@ export const CreateCategory = async (req, res) => {
       shopUsername: shop.shopUsername,
       categoryName,
       categoryImageName,
-      
       showCategory,
       image,
       ImageType,
@@ -140,18 +281,18 @@ export const CreateCategory = async (req, res) => {
       description,
       IconLink,
       slug: finalSlug,
-      sortOrder: sortOrder || 0,
-      status: status || "active",
+      sortOrder,
+      status,
       metaTitle,
       metaDescription,
       metaKeywords,
       parentCategory: parentCategoryId,
     });
 
-    res.status(201).json({ success: true, message: "Category created successfully", category });
+    return res.status(201).json({ success: true, message: "Category created successfully", category });
   } catch (err) {
-    console.error("CreateCategory Error:", err);
-    res.status(500).json({ success: false, message: "Server Error while creating category" });
+    console.error("CreateCategory Error:", err.stack || err);
+    return res.status(500).json({ success: false, message: "Server Error while creating category" });
   }
 };
 // controllers/Category.controller.js

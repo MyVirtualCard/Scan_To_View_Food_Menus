@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const CategorySchema = new mongoose.Schema(
@@ -22,11 +21,10 @@ const CategorySchema = new mongoose.Schema(
       trim: true,
     },
 
-    // ✅ Unique slug for SEO-friendly URLs
+    // ✅ Slug for SEO-friendly URLs (uniqueness handled via compound index)
     slug: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
       lowercase: true,
     },
@@ -89,21 +87,22 @@ const CategorySchema = new mongoose.Schema(
 
     // ✅ Parent category (self-referencing)
     parentCategory: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "Category",
-  default: null,
-},
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
-// ✅ Indexes for faster search & SEO-friendly lookups
-CategorySchema.index({ slug: 1, shopId: 1 }, { unique: true });
+// ✅ Compound unique indexes
 CategorySchema.index({ categoryName: 1, shopId: 1 }, { unique: true });
+CategorySchema.index({ slug: 1, shopId: 1 }, { unique: true });
 
-let CategoryModel = mongoose.model("Category", CategorySchema);
+const CategoryModel = mongoose.model("Category", CategorySchema);
 
 export default CategoryModel;
+
 
 // import mongoose from "mongoose";
 
