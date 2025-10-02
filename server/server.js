@@ -5,8 +5,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "path";
 import { fileURLToPath } from "url";
-import { createServer } from "http"; // ✅ for Socket.IO
-import { Server } from "socket.io"; // ✅ Socket.IO
+import { createServer } from "http";
+import { Server } from "socket.io";
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
@@ -38,6 +38,7 @@ import ImportDatasRoute from "./routes/ImportDatas.route.js";
 import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
 import ClientAuthRoute from './routes/ClientsAuth.route.js'
 import clientsRoutes from "./routes/Clients.route.js";
+
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,8 +54,6 @@ connectDB();
 // === Allowed Origins ===
 const allowedOrigins = new Set(
   [
-    "https://onlineshop4u.in",
-    "https://www.onlineshop4u.in",
     "http://localhost:5173",
     process.env.BACKEND_URL || "",
     process.env.FRONTEND_URL || "",
@@ -62,7 +61,6 @@ const allowedOrigins = new Set(
     .filter(Boolean)
     .map((url) => url.toLowerCase())
 );
-
 
 // === Dynamic custom domains cache ===
 const allowedCustomDomains = new Set();
@@ -90,6 +88,8 @@ app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
+
+// Express CORS
 app.use(
   cors({
     origin: async (origin, callback) => {
@@ -100,14 +100,12 @@ app.use(
 
         if (allowedOrigins.has(origin.toLowerCase()))
           return callback(null, true);
-       
         if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
-         return callback(null, true);
-        if (allowedCustomDomains.has(hostLower)) return callback(null, true);
+          return callback(null, true);
+        if (allowedCustomDomains.has(hostLower))
+          return callback(null, true);
 
-        const shop = await ShopModel.findOne({
-          customDomain: hostLower,
-        }).lean();
+        const shop = await ShopModel.findOne({ customDomain: hostLower }).lean();
         if (shop) {
           allowedCustomDomains.add(hostLower);
           return callback(null, true);
@@ -136,9 +134,7 @@ app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
 app.use("/api/subscription", SubscriptionRoute);
-//Client payment details route
 app.use("/api", paymentSettingsRoutes);
-//Super admin routes
 app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
 app.use("/api/support", SupportRoute);
 app.use("/api/chat", LiveChatRoute);
@@ -147,9 +143,6 @@ app.use("/api/ai", aiRoute);
 app.use("/api/image", pixabyImageRoutes);
 app.use("/api/export", ExportDatasRoute);
 app.use("/api/import", ImportDatasRoute);
-//referal
-// server.js
-
 app.use("/api/affiliate", affiliateRoutes);
 app.use("/api/client/affiliate", adminAffiliateRoutes);
 
@@ -191,7 +184,7 @@ const io = new Server(httpServer, {
   },
 });
 
-
+// === Socket.IO Events (one block only) ===
 io.on("connection", (socket) => {
   console.log("🔌 A user connected:", socket.id);
 
@@ -199,31 +192,18 @@ io.on("connection", (socket) => {
     console.log("❌ User disconnected:", socket.id);
   });
 
-  // Example event
+  // Broadcast chat
   socket.on("chatMessage", (msg) => {
     console.log("💬 Message received:", msg);
-    io.emit("chatMessage", msg); // broadcast
-  });
-});
-// server.js (or wherever you init socket.io)
-io.on("connection", (socket) => {
-  console.log("🔌 A user connected:", socket.id);
-
-  socket.on("disconnect", () => {
-    console.log("❌ User disconnected:", socket.id);
-  });
-
-  // 🔹 chatMessage
-  socket.on("chatMessage", (msg) => {
     io.emit("chatMessage", msg);
   });
 
-  // 🔹 join room
+  // Rooms
   socket.on("join", ({ room }) => {
     if (room) socket.join(room);
   });
 
-  // 🔹 client events
+  // Client events
   socket.on("client:message", (payload) => {
     io.to(payload.room).emit("support:message", payload);
   });
@@ -231,7 +211,7 @@ io.on("connection", (socket) => {
     io.to(room).emit("support:typing", { userId });
   });
 
-  // 🔹 support events
+  // Support events
   socket.on("support:message", (payload) => {
     io.to(payload.room).emit("support:message", payload);
   });
@@ -240,7 +220,6 @@ io.on("connection", (socket) => {
   });
 });
 
-
 // === Start Cron ===
 startCustomDomainCron(process.env.VPS_IPV4);
 
@@ -248,6 +227,7 @@ startCustomDomainCron(process.env.VPS_IPV4);
 httpServer.listen(PORT, () => {
   console.log(`✅ Server + Socket.IO running on port ${PORT}`);
 });
+
 
 
 //.....................................................................................
