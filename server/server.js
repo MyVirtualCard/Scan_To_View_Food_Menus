@@ -1,228 +1,253 @@
-// // server.js
-// import express from "express";
-// import dotenv from "dotenv";
-// import cors from "cors";
-// import cookieParser from "cookie-parser";
-// import path from "path";
-// import { fileURLToPath } from "url";
-// import { createServer } from "http"; // ✅ for Socket.IO
-// import { Server } from "socket.io"; // ✅ Socket.IO
-// import { startCustomDomainCron } from "./cron/customDomain.cron.js";
-// import connectDB from "./Database/db.js";
-// import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
-// import ShopModel from "./models/Shop.model.js";
-// import { referralCapture } from "./middleware/referal.js";
+// server.js
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
+import { createServer } from "http"; // ✅ for Socket.IO
+import { Server } from "socket.io"; // ✅ Socket.IO
+import { startCustomDomainCron } from "./cron/customDomain.cron.js";
+import connectDB from "./Database/db.js";
+import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
+import ShopModel from "./models/Shop.model.js";
+import { referralCapture } from "./middleware/referal.js";
 
-// // === Routes ===
-// import UserRouter from "./routes/UserAuth.route.js";
-// import ShopRouter from "./routes/Shop.route.js";
-// import CategoryRouter from "./routes/Category.route.js";
-// import ItemRouter from "./routes/Item.route.js";
-// import GetAllRoute from "./routes/GetAllData.route.js";
-// import OrderRoute from "./routes/Orders.route.js";
-// import EnquiryRoute from "./routes/Enquiry.route.js";
-// import MenuTemplateRoute from "./routes/Template.route.js";
-// import CustomDomainRoutes from "./routes/CustomDomain.route.js";
-// import SubscriptionRoute from "./routes/Subscription.routes.js";
-// import SuperAdminSpecificUserDetailsRoute from "./routes/SuperAdmin.route.js";
-// import SupportRoute from "./routes/Support.route.js";
-// import LiveChatRoute from "./routes/LiveChat.route.js";
-// import CouponRoute from "./routes/Coupon.route.js";
-// import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
-// import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
-// import aiRoute from "./routes/ai.routes.js";
-// import pixabyImageRoutes from "./routes/pixabyImage.route.js";
-// import productRoutes from "./routes/Product.routes.js";
-// import ExportDatasRoute from "./routes/ExportDatas.route.js";
-// import ImportDatasRoute from "./routes/ImportDatas.route.js";
-// import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
-// import ClientAuthRoute from './routes/ClientsAuth.route.js'
-// import clientsRoutes from "./routes/Clients.route.js";
-// // === Path setup ===
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
+// === Routes ===
+import UserRouter from "./routes/UserAuth.route.js";
+import ShopRouter from "./routes/Shop.route.js";
+import CategoryRouter from "./routes/Category.route.js";
+import ItemRouter from "./routes/Item.route.js";
+import GetAllRoute from "./routes/GetAllData.route.js";
+import OrderRoute from "./routes/Orders.route.js";
+import EnquiryRoute from "./routes/Enquiry.route.js";
+import MenuTemplateRoute from "./routes/Template.route.js";
+import CustomDomainRoutes from "./routes/CustomDomain.route.js";
+import SubscriptionRoute from "./routes/Subscription.routes.js";
+import SuperAdminSpecificUserDetailsRoute from "./routes/SuperAdmin.route.js";
+import SupportRoute from "./routes/Support.route.js";
+import LiveChatRoute from "./routes/LiveChat.route.js";
+import CouponRoute from "./routes/Coupon.route.js";
+import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
+import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
+import aiRoute from "./routes/ai.routes.js";
+import pixabyImageRoutes from "./routes/pixabyImage.route.js";
+import productRoutes from "./routes/Product.routes.js";
+import ExportDatasRoute from "./routes/ExportDatas.route.js";
+import ImportDatasRoute from "./routes/ImportDatas.route.js";
+import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
+import ClientAuthRoute from './routes/ClientsAuth.route.js'
+import clientsRoutes from "./routes/Clients.route.js";
+// === Path setup ===
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// // === Load environment ===
-// dotenv.config();
-// const PORT = process.env.PORT || 5001;
+// === Load environment ===
+dotenv.config();
+const PORT = process.env.PORT || 5001;
 
-// // === Init app ===
-// const app = express();
-// connectDB();
+// === Init app ===
+const app = express();
+connectDB();
 
-// // === Allowed Origins ===
-// const allowedOrigins = new Set(
-//   [
-//     "https://onlineshop4u.in",
-//     "http://localhost:5173",
-//     process.env.BACKEND_URL || "",
-//     process.env.FRONTEND_URL || "",
-//   ]
-//     .filter(Boolean)
-//     .map((url) => url.toLowerCase())
-// );
+// === Allowed Origins ===
+const allowedOrigins = new Set(
+  [
+    "https://onlineshop4u.in",
+    "https://www.onlineshop4u.in",
+    "http://localhost:5173",
+    process.env.BACKEND_URL || "",
+    process.env.FRONTEND_URL || "",
+  ]
+    .filter(Boolean)
+    .map((url) => url.toLowerCase())
+);
 
-// // === Dynamic custom domains cache ===
-// const allowedCustomDomains = new Set();
-// async function loadCustomDomains() {
-//   try {
-//     const shops = await ShopModel.find({ customDomain: { $ne: null } }).lean();
-//     allowedCustomDomains.clear();
-//     shops.forEach((shop) =>
-//       allowedCustomDomains.add(shop.customDomain.toLowerCase())
-//     );
-//     console.log("✅ Loaded custom domains:", [...allowedCustomDomains]);
-//   } catch (err) {
-//     console.error("❌ Error loading custom domains:", err);
-//   }
-// }
-// await loadCustomDomains();
-// setInterval(loadCustomDomains, 5 * 60 * 1000);
 
-// // === Middlewares ===
-// app.use(express.json());
-// app.use(express.urlencoded({ extended: true }));
-// app.use(cookieParser());
-// app.use(referralCapture);
-// app.use((req, res, next) => {
-//   res.set("Cache-Control", "no-store");
-//   next();
-// });
-// app.use(
-//   cors({
-//     origin: async (origin, callback) => {
-//       if (!origin) return callback(null, true);
-//       try {
-//         const { hostname } = new URL(origin);
-//         const hostLower = hostname.toLowerCase();
+// === Dynamic custom domains cache ===
+const allowedCustomDomains = new Set();
+async function loadCustomDomains() {
+  try {
+    const shops = await ShopModel.find({ customDomain: { $ne: null } }).lean();
+    allowedCustomDomains.clear();
+    shops.forEach((shop) =>
+      allowedCustomDomains.add(shop.customDomain.toLowerCase())
+    );
+    console.log("✅ Loaded custom domains:", [...allowedCustomDomains]);
+  } catch (err) {
+    console.error("❌ Error loading custom domains:", err);
+  }
+}
+await loadCustomDomains();
+setInterval(loadCustomDomains, 5 * 60 * 1000);
 
-//         if (allowedOrigins.has(origin.toLowerCase()))
-//           return callback(null, true);
-//         if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
-//           return callback(null, true);
-//         if (allowedCustomDomains.has(hostLower)) return callback(null, true);
+// === Middlewares ===
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(referralCapture);
+app.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+app.use(
+  cors({
+    origin: async (origin, callback) => {
+      if (!origin) return callback(null, true);
+      try {
+        const { hostname } = new URL(origin);
+        const hostLower = hostname.toLowerCase();
 
-//         const shop = await ShopModel.findOne({
-//           customDomain: hostLower,
-//         }).lean();
-//         if (shop) {
-//           allowedCustomDomains.add(hostLower);
-//           return callback(null, true);
-//         }
+        if (allowedOrigins.has(origin.toLowerCase()))
+          return callback(null, true);
+       
+        if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
+         return callback(null, true);
+        if (allowedCustomDomains.has(hostLower)) return callback(null, true);
 
-//         return callback(new Error("CORS not allowed"), false);
-//       } catch {
-//         return callback(new Error("Invalid origin"), false);
-//       }
-//     },
-//     credentials: true,
-//   })
-// );
+        const shop = await ShopModel.findOne({
+          customDomain: hostLower,
+        }).lean();
+        if (shop) {
+          allowedCustomDomains.add(hostLower);
+          return callback(null, true);
+        }
 
-// // === API Routes ===
-// app.use("/api/auth", UserRouter);
-// app.use("/api/clientAuth", ClientAuthRoute);
-// app.use("/api/clients", clientsRoutes);
-// app.use("/api/shop", ShopRouter);
-// app.use("/api/category", CategoryRouter);
-// app.use("/api/item", ItemRouter);
-// app.use("/api/products", productRoutes);
-// app.use("/api/alldata", GetAllRoute);
-// app.use("/api/orders", OrderRoute);
-// app.use("/api/enquiry", EnquiryRoute);
-// app.use("/api/menu_template", MenuTemplateRoute);
-// app.use("/api/custom-domain", CustomDomainRoutes);
-// app.use("/api/subscription", SubscriptionRoute);
-// //Client payment details route
-// app.use("/api", paymentSettingsRoutes);
-// //Super admin routes
-// app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
-// app.use("/api/support", SupportRoute);
-// app.use("/api/chat", LiveChatRoute);
-// app.use("/api/coupons", CouponRoute);
-// app.use("/api/ai", aiRoute);
-// app.use("/api/image", pixabyImageRoutes);
-// app.use("/api/export", ExportDatasRoute);
-// app.use("/api/import", ImportDatasRoute);
-// //referal
-// // server.js
+        return callback(new Error("CORS not allowed"), false);
+      } catch {
+        return callback(new Error("Invalid origin"), false);
+      }
+    },
+    credentials: true,
+  })
+);
 
-// app.use("/api/affiliate", affiliateRoutes);
-// app.use("/api/client/affiliate", adminAffiliateRoutes);
+// === API Routes ===
+app.use("/api/auth", UserRouter);
+app.use("/api/clientAuth", ClientAuthRoute);
+app.use("/api/clients", clientsRoutes);
+app.use("/api/shop", ShopRouter);
+app.use("/api/category", CategoryRouter);
+app.use("/api/item", ItemRouter);
+app.use("/api/products", productRoutes);
+app.use("/api/alldata", GetAllRoute);
+app.use("/api/orders", OrderRoute);
+app.use("/api/enquiry", EnquiryRoute);
+app.use("/api/menu_template", MenuTemplateRoute);
+app.use("/api/custom-domain", CustomDomainRoutes);
+app.use("/api/subscription", SubscriptionRoute);
+//Client payment details route
+app.use("/api", paymentSettingsRoutes);
+//Super admin routes
+app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
+app.use("/api/support", SupportRoute);
+app.use("/api/chat", LiveChatRoute);
+app.use("/api/coupons", CouponRoute);
+app.use("/api/ai", aiRoute);
+app.use("/api/image", pixabyImageRoutes);
+app.use("/api/export", ExportDatasRoute);
+app.use("/api/import", ImportDatasRoute);
+//referal
+// server.js
 
-// app.get("/api/protected", ValidateToken, (req, res) => {
-//   res.json({ success: true, user: req.user });
-// });
+app.use("/api/affiliate", affiliateRoutes);
+app.use("/api/client/affiliate", adminAffiliateRoutes);
 
-// // === Serve Frontend ===
-// const clientDist = path.join(__dirname, "..", "client", "dist");
-// app.use(express.static(clientDist));
-// app.get(/^\/(?!api).*/, (req, res) => {
-//   res.sendFile(path.join(clientDist, "index.html"));
-// });
+app.get("/api/protected", ValidateToken, (req, res) => {
+  res.json({ success: true, user: req.user });
+});
 
-// // === HTTP + Socket.IO ===
-// const httpServer = createServer(app);
+// === Serve Frontend ===
+const clientDist = path.join(__dirname, "..", "client", "dist");
+app.use(express.static(clientDist));
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 
-// const io = new Server(httpServer, {
-//   cors: {
-//     origin: [
-//       "https://onlineshop4u.in",
-//       "http://localhost:5173",
-//       process.env.FRONTEND_URL || "",
-//     ].filter(Boolean),
-//     credentials: true,
-//   },
-// });
+// === HTTP + Socket.IO ===
+const httpServer = createServer(app);
 
-// io.on("connection", (socket) => {
-//   console.log("🔌 A user connected:", socket.id);
+const io = new Server(httpServer, {
+  cors: {
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      try {
+        const { hostname } = new URL(origin);
+        const hostLower = hostname.toLowerCase();
 
-//   socket.on("disconnect", () => {
-//     console.log("❌ User disconnected:", socket.id);
-//   });
+        if (allowedOrigins.has(origin.toLowerCase()))
+          return callback(null, true);
+        if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower))
+          return callback(null, true);
+        if (allowedCustomDomains.has(hostLower))
+          return callback(null, true);
 
-//   // Example event
-//   socket.on("chatMessage", (msg) => {
-//     console.log("💬 Message received:", msg);
-//     io.emit("chatMessage", msg); // broadcast
-//   });
-// });
-// // server.js (or wherever you init socket.io)
-// io.on("connection", (socket) => {
-//   // join personal room
-//   socket.on("join", ({ room }) => {
-//     if (room) socket.join(room);
-//   });
+        return callback(new Error("CORS not allowed"), false);
+      } catch {
+        return callback(new Error("Invalid origin"), false);
+      }
+    },
+    credentials: true,
+  },
+});
 
-//   // client sends a message
-//   socket.on("client:message", (payload) => {
-//     // relay to support dashboard & echo back to this user's room
-//     io.to(payload.room).emit("support:message", payload);
-//   });
 
-//   // client typing -> tell support (and optionally the user’s room so you can test)
-//   socket.on("client:typing", ({ userId, room }) => {
-//     // broadcast typing to support UI subscribers for this room
-//     io.to(room).emit("support:typing", { userId });
-//   });
+io.on("connection", (socket) => {
+  console.log("🔌 A user connected:", socket.id);
 
-//   // (Optional) support agent events:
-//   socket.on("support:message", (payload) => {
-//     io.to(payload.room).emit("support:message", payload);
-//   });
-//   socket.on("support:typing", ({ userId, room }) => {
-//     io.to(room).emit("support:typing", { userId });
-//   });
-// });
+  socket.on("disconnect", () => {
+    console.log("❌ User disconnected:", socket.id);
+  });
 
-// // === Start Cron ===
-// startCustomDomainCron(process.env.VPS_IPV4);
+  // Example event
+  socket.on("chatMessage", (msg) => {
+    console.log("💬 Message received:", msg);
+    io.emit("chatMessage", msg); // broadcast
+  });
+});
+// server.js (or wherever you init socket.io)
+io.on("connection", (socket) => {
+  console.log("🔌 A user connected:", socket.id);
 
-// // === Start Server ===
-// httpServer.listen(PORT, () => {
-//   console.log(`✅ Server + Socket.IO running on port ${PORT}`);
-// });
+  socket.on("disconnect", () => {
+    console.log("❌ User disconnected:", socket.id);
+  });
+
+  // 🔹 chatMessage
+  socket.on("chatMessage", (msg) => {
+    io.emit("chatMessage", msg);
+  });
+
+  // 🔹 join room
+  socket.on("join", ({ room }) => {
+    if (room) socket.join(room);
+  });
+
+  // 🔹 client events
+  socket.on("client:message", (payload) => {
+    io.to(payload.room).emit("support:message", payload);
+  });
+  socket.on("client:typing", ({ userId, room }) => {
+    io.to(room).emit("support:typing", { userId });
+  });
+
+  // 🔹 support events
+  socket.on("support:message", (payload) => {
+    io.to(payload.room).emit("support:message", payload);
+  });
+  socket.on("support:typing", ({ userId, room }) => {
+    io.to(room).emit("support:typing", { userId });
+  });
+});
+
+
+// === Start Cron ===
+startCustomDomainCron(process.env.VPS_IPV4);
+
+// === Start Server ===
+httpServer.listen(PORT, () => {
+  console.log(`✅ Server + Socket.IO running on port ${PORT}`);
+});
 
 
 //.....................................................................................
@@ -469,195 +494,195 @@
 
 // server.js
 // === Imports ===
-import express from "express";
-import dotenv from "dotenv";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import path from "path";
-import { fileURLToPath } from "url";
-import { createServer } from "http";
-import { Server } from "socket.io";
+// import express from "express";
+// import dotenv from "dotenv";
+// import cors from "cors";
+// import cookieParser from "cookie-parser";
+// import path from "path";
+// import { fileURLToPath } from "url";
+// import { createServer } from "http";
+// import { Server } from "socket.io";
 
-import connectDB from "./Database/db.js";
-import { startCustomDomainCron } from "./cron/customDomain.cron.js";
-import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
-import { referralCapture } from "./middleware/referal.js";
-import ShopModel from "./models/Shop.model.js";
+// import connectDB from "./Database/db.js";
+// import { startCustomDomainCron } from "./cron/customDomain.cron.js";
+// import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
+// import { referralCapture } from "./middleware/referal.js";
+// import ShopModel from "./models/Shop.model.js";
 
-// === Routes ===
-import UserRouter from "./routes/UserAuth.route.js";
-import ShopRouter from "./routes/Shop.route.js";
-import CategoryRouter from "./routes/Category.route.js";
-import ItemRouter from "./routes/Item.route.js";
-import GetAllRoute from "./routes/GetAllData.route.js";
-import OrderRoute from "./routes/Orders.route.js";
-import EnquiryRoute from "./routes/Enquiry.route.js";
-import MenuTemplateRoute from "./routes/Template.route.js";
-import CustomDomainRoutes from "./routes/CustomDomain.route.js";
-import SubscriptionRoute from "./routes/Subscription.routes.js";
-import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
-import SuperAdminSpecificUserDetailsRoute from "./routes/SuperAdmin.route.js";
-import SupportRoute from "./routes/Support.route.js";
-import LiveChatRoute from "./routes/LiveChat.route.js";
-import CouponRoute from "./routes/Coupon.route.js";
-import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
-import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
-import aiRoute from "./routes/ai.routes.js";
-import pixabyImageRoutes from "./routes/pixabyImage.route.js";
-import productRoutes from "./routes/Product.routes.js";
-import ExportDatasRoute from "./routes/ExportDatas.route.js";
-import ImportDatasRoute from "./routes/ImportDatas.route.js";
-import ClientAuthRoute from "./routes/ClientsAuth.route.js";
-import clientsRoutes from "./routes/Clients.route.js";
+// // === Routes ===
+// import UserRouter from "./routes/UserAuth.route.js";
+// import ShopRouter from "./routes/Shop.route.js";
+// import CategoryRouter from "./routes/Category.route.js";
+// import ItemRouter from "./routes/Item.route.js";
+// import GetAllRoute from "./routes/GetAllData.route.js";
+// import OrderRoute from "./routes/Orders.route.js";
+// import EnquiryRoute from "./routes/Enquiry.route.js";
+// import MenuTemplateRoute from "./routes/Template.route.js";
+// import CustomDomainRoutes from "./routes/CustomDomain.route.js";
+// import SubscriptionRoute from "./routes/Subscription.routes.js";
+// import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
+// import SuperAdminSpecificUserDetailsRoute from "./routes/SuperAdmin.route.js";
+// import SupportRoute from "./routes/Support.route.js";
+// import LiveChatRoute from "./routes/LiveChat.route.js";
+// import CouponRoute from "./routes/Coupon.route.js";
+// import affiliateRoutes from "./routes/Referal/affiliate.routes.js";
+// import adminAffiliateRoutes from "./routes/Referal/adminAffiliate.routes.js";
+// import aiRoute from "./routes/ai.routes.js";
+// import pixabyImageRoutes from "./routes/pixabyImage.route.js";
+// import productRoutes from "./routes/Product.routes.js";
+// import ExportDatasRoute from "./routes/ExportDatas.route.js";
+// import ImportDatasRoute from "./routes/ImportDatas.route.js";
+// import ClientAuthRoute from "./routes/ClientsAuth.route.js";
+// import clientsRoutes from "./routes/Clients.route.js";
 
-// === Setup ===
-dotenv.config();
-const PORT = process.env.PORT || 5001;
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// // === Setup ===
+// dotenv.config();
+// const PORT = process.env.PORT || 5001;
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
-const app = express();
-connectDB();
+// const app = express();
+// connectDB();
 
-// === Allowed Origins (static + env) ===
-const allowedOrigins = new Set(
-  [
-    "https://onlineshop4u.in",
-    "https://www.onlineshop4u.in",
-    "http://localhost:5173",
-    process.env.BACKEND_URL,
-    process.env.FRONTEND_URL,
-  ]
-    .filter(Boolean)
-    .map((url) => url.toLowerCase())
-);
+// // === Allowed Origins (static + env) ===
+// const allowedOrigins = new Set(
+//   [
+//     "https://onlineshop4u.in",
+//     "https://www.onlineshop4u.in",
+//     "http://localhost:5173",
+//     process.env.BACKEND_URL,
+//     process.env.FRONTEND_URL,
+//   ]
+//     .filter(Boolean)
+//     .map((url) => url.toLowerCase())
+// );
 
-// === Dynamic Custom Domains ===
-const allowedCustomDomains = new Set();
-async function loadCustomDomains() {
-  try {
-    const shops = await ShopModel.find({ customDomain: { $ne: null } }).lean();
-    allowedCustomDomains.clear();
-    shops.forEach((s) =>
-      allowedCustomDomains.add(s.customDomain.toLowerCase())
-    );
-    console.log("✅ Custom domains loaded:", allowedCustomDomains.size);
-  } catch (err) {
-    console.error("❌ Error loading custom domains:", err.message);
-  }
-}
-loadCustomDomains();
-setInterval(loadCustomDomains, 5 * 60 * 1000);
+// // === Dynamic Custom Domains ===
+// const allowedCustomDomains = new Set();
+// async function loadCustomDomains() {
+//   try {
+//     const shops = await ShopModel.find({ customDomain: { $ne: null } }).lean();
+//     allowedCustomDomains.clear();
+//     shops.forEach((s) =>
+//       allowedCustomDomains.add(s.customDomain.toLowerCase())
+//     );
+//     console.log("✅ Custom domains loaded:", allowedCustomDomains.size);
+//   } catch (err) {
+//     console.error("❌ Error loading custom domains:", err.message);
+//   }
+// }
+// loadCustomDomains();
+// setInterval(loadCustomDomains, 5 * 60 * 1000);
 
-// === Centralized CORS Check ===
-const corsOptionsDelegate = (origin, callback) => {
-  if (!origin) return callback(null, true);
+// // === Centralized CORS Check ===
+// const corsOptionsDelegate = (origin, callback) => {
+//   if (!origin) return callback(null, true);
 
-  try {
-    const { hostname } = new URL(origin);
-    const hostLower = hostname.toLowerCase();
+//   try {
+//     const { hostname } = new URL(origin);
+//     const hostLower = hostname.toLowerCase();
 
-    if (allowedOrigins.has(origin.toLowerCase())) return callback(null, true);
-    if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower)) return callback(null, true);
-    if (allowedCustomDomains.has(hostLower)) return callback(null, true);
+//     if (allowedOrigins.has(origin.toLowerCase())) return callback(null, true);
+//     if (/^(?:.*\.)?onlineshop4u\.in$/.test(hostLower)) return callback(null, true);
+//     if (allowedCustomDomains.has(hostLower)) return callback(null, true);
 
-    // Fallback async DB check
-    ShopModel.findOne({ customDomain: hostLower })
-      .lean()
-      .then((shop) => {
-        if (shop) {
-          allowedCustomDomains.add(hostLower);
-          return callback(null, true);
-        }
-        return callback(new Error("CORS not allowed"));
-      })
-      .catch(() => callback(new Error("CORS check failed")));
-  } catch {
-    return callback(new Error("CORS parse error"));
-  }
-};
+//     // Fallback async DB check
+//     ShopModel.findOne({ customDomain: hostLower })
+//       .lean()
+//       .then((shop) => {
+//         if (shop) {
+//           allowedCustomDomains.add(hostLower);
+//           return callback(null, true);
+//         }
+//         return callback(new Error("CORS not allowed"));
+//       })
+//       .catch(() => callback(new Error("CORS check failed")));
+//   } catch {
+//     return callback(new Error("CORS parse error"));
+//   }
+// };
 
-// === Middlewares ===
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
-app.use(referralCapture);
+// // === Middlewares ===
+// app.use(express.json());
+// app.use(express.urlencoded({ extended: true }));
+// app.use(cookieParser());
+// app.use(referralCapture);
 
-// Prevent caching ONLY on API
-app.use("/api", (req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  next();
-});
+// // Prevent caching ONLY on API
+// app.use("/api", (req, res, next) => {
+//   res.set("Cache-Control", "no-store");
+//   next();
+// });
 
-// Apply CORS globally
-app.use(cors({ origin: corsOptionsDelegate, credentials: true }));
+// // Apply CORS globally
+// app.use(cors({ origin: corsOptionsDelegate, credentials: true }));
 
-// === API Routes ===
-app.use("/api/auth", UserRouter);
-app.use("/api/clientAuth", ClientAuthRoute);
-app.use("/api/clients", clientsRoutes);
-app.use("/api/shop", ShopRouter);
-app.use("/api/category", CategoryRouter);
-app.use("/api/item", ItemRouter);
-app.use("/api/products", productRoutes);
-app.use("/api/alldata", GetAllRoute);
-app.use("/api/orders", OrderRoute);
-app.use("/api/enquiry", EnquiryRoute);
-app.use("/api/menu_template", MenuTemplateRoute);
-app.use("/api/custom-domain", CustomDomainRoutes);
-app.use("/api/subscription", SubscriptionRoute);
-app.use("/api", paymentSettingsRoutes);
-app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
-app.use("/api/support", SupportRoute);
-app.use("/api/chat", LiveChatRoute);
-app.use("/api/coupons", CouponRoute);
-app.use("/api/ai", aiRoute);
-app.use("/api/image", pixabyImageRoutes);
-app.use("/api/export", ExportDatasRoute);
-app.use("/api/import", ImportDatasRoute);
-app.use("/api/affiliate", affiliateRoutes);
-app.use("/api/client/affiliate", adminAffiliateRoutes);
+// // === API Routes ===
+// app.use("/api/auth", UserRouter);
+// app.use("/api/clientAuth", ClientAuthRoute);
+// app.use("/api/clients", clientsRoutes);
+// app.use("/api/shop", ShopRouter);
+// app.use("/api/category", CategoryRouter);
+// app.use("/api/item", ItemRouter);
+// app.use("/api/products", productRoutes);
+// app.use("/api/alldata", GetAllRoute);
+// app.use("/api/orders", OrderRoute);
+// app.use("/api/enquiry", EnquiryRoute);
+// app.use("/api/menu_template", MenuTemplateRoute);
+// app.use("/api/custom-domain", CustomDomainRoutes);
+// app.use("/api/subscription", SubscriptionRoute);
+// app.use("/api", paymentSettingsRoutes);
+// app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
+// app.use("/api/support", SupportRoute);
+// app.use("/api/chat", LiveChatRoute);
+// app.use("/api/coupons", CouponRoute);
+// app.use("/api/ai", aiRoute);
+// app.use("/api/image", pixabyImageRoutes);
+// app.use("/api/export", ExportDatasRoute);
+// app.use("/api/import", ImportDatasRoute);
+// app.use("/api/affiliate", affiliateRoutes);
+// app.use("/api/client/affiliate", adminAffiliateRoutes);
 
-app.get("/api/protected", ValidateToken, (req, res) => {
-  res.json({ success: true, user: req.user });
-});
+// app.get("/api/protected", ValidateToken, (req, res) => {
+//   res.json({ success: true, user: req.user });
+// });
 
-// === Serve Frontend ===
-const clientDist = path.join(__dirname, "..", "client", "dist");
-app.use(express.static(clientDist));
-app.get(/^\/(?!api).*/, (req, res) => {
-  res.sendFile(path.join(clientDist, "index.html"));
-});
+// // === Serve Frontend ===
+// const clientDist = path.join(__dirname, "..", "client", "dist");
+// app.use(express.static(clientDist));
+// app.get(/^\/(?!api).*/, (req, res) => {
+//   res.sendFile(path.join(clientDist, "index.html"));
+// });
 
-// === HTTP + Socket.IO Setup ===
-const httpServer = createServer(app);
-const io = new Server(httpServer, {
-  cors: { origin: corsOptionsDelegate, credentials: true },
-});
+// // === HTTP + Socket.IO Setup ===
+// const httpServer = createServer(app);
+// const io = new Server(httpServer, {
+//   cors: { origin: corsOptionsDelegate, credentials: true },
+// });
 
-io.on("connection", (socket) => {
-  console.log("⚡ Client connected:", socket.id);
-  socket.on("disconnect", () => {
-    console.log("❌ Client disconnected:", socket.id);
-  });
-});
+// io.on("connection", (socket) => {
+//   console.log("⚡ Client connected:", socket.id);
+//   socket.on("disconnect", () => {
+//     console.log("❌ Client disconnected:", socket.id);
+//   });
+// });
 
-// Attach io to requests (so controllers can emit)
-app.use((req, res, next) => {
-  req.io = io;
-  next();
-});
+// // Attach io to requests (so controllers can emit)
+// app.use((req, res, next) => {
+//   req.io = io;
+//   next();
+// });
 
-// === Error Handler ===
-app.use((err, req, res, next) => {
-  console.error("❌ Server error:", err.stack || err);
-  res.status(500).json({ success: false, message: "Internal Server Error" });
-});
+// // === Error Handler ===
+// app.use((err, req, res, next) => {
+//   console.error("❌ Server error:", err.stack || err);
+//   res.status(500).json({ success: false, message: "Internal Server Error" });
+// });
 
-// === Start Cron Jobs ===
-startCustomDomainCron(process.env.VPS_IPV4 || "");
+// // === Start Cron Jobs ===
+// startCustomDomainCron(process.env.VPS_IPV4 || "");
 
-// === Start Server ===
-httpServer.listen(PORT, () => {
-  console.log(`✅ Server + Socket.IO running on port ${PORT}`);
-});
+// // === Start Server ===
+// httpServer.listen(PORT, () => {
+//   console.log(`✅ Server + Socket.IO running on port ${PORT}`);
+// });
