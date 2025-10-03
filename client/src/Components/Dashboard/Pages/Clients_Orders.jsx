@@ -454,7 +454,12 @@ const Clients_Orders = () => {
   };
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
-      <h2 className="text-2xl font-semibold mb-6">All Orders - {orders.length <10 && orders.length>0 ? '0' + orders.length : orders.length}</h2>
+      <h2 className="text-2xl font-semibold mb-6">
+        All Orders -{" "}
+        {orders.length < 10 && orders.length > 0
+          ? "0" + orders.length
+          : orders.length}
+      </h2>
 
       {/* 🔍 Search + Filter Bar */}
       <div className="bg-white  p-0 mb-6 flex flex-col md:flex-row md:items-center gap-4">
@@ -518,7 +523,7 @@ const Clients_Orders = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white rounded-xl shadow-sm border border-gray-200 p-1 sm:p-4"
+                className="bg-white rounded-xl shadow-sm border border-gray-300 p-1 sm:p-4"
               >
                 {/* Order Header */}
                 <div className="flex relative justify-between items-start sm:items-center flex-row sm:flex-row sm:gap-2 mb-2">
@@ -530,58 +535,53 @@ const Clients_Orders = () => {
                     <p className="text-gray-500 text-sm flex items-center gap-1">
                       <FaClock /> {new Date(order.createdAt).toLocaleString()}
                     </p>
-                    {/* Total Items Badge */}
-                    <div className="text-blue-400 px-0 py-1 rounded-sm font-medium z-20 text-sm flex place-items-center gap-1 ">
-                      <FaCartArrowDown />
-                      <small>
-                        Ordered {order.items.length}{" "}
-                        {order.items.length > 1 ? "Products" : "Product"}
-                      </small>
-                    </div>
+                
                   </div>
-                     {/* Status Actions */}
-                {order.status !== "Delivered" && nextStatus && (
-                  <div className="mt-4 flex flex-col sm:flex-row gap-2">
-                    {nextStatus === "Delivered" ? (
-                      <>
-                        <input
-                          type="text"
-                          placeholder="Enter OTP"
-                          value={order.otpInput || ""}
-                          onChange={(e) =>
-                            setOrders((prev) =>
-                              prev.map((o) =>
-                                o._id === order._id
-                                  ? { ...o, otpInput: e.target.value }
-                                  : o
+                  {/* Status Actions */}
+                  {order.status !== "Delivered" && nextStatus && (
+                    <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                      {nextStatus === "Delivered" ? (
+                        <>
+                          <input
+                            type="text"
+                            placeholder="Enter OTP"
+                            value={order.otpInput || ""}
+                            onChange={(e) =>
+                              setOrders((prev) =>
+                                prev.map((o) =>
+                                  o._id === order._id
+                                    ? { ...o, otpInput: e.target.value }
+                                    : o
+                                )
                               )
-                            )
-                          }
-                          className="border px-3 py-2 rounded w-60 text-sm border-gray-300 outline-none"
-                        />
+                            }
+                            className="border px-3 py-2 rounded w-60 text-sm border-gray-300 outline-none"
+                          />
+                          <button
+                            onClick={() =>
+                              updateOrderStatus(
+                                order._id,
+                                "Delivered",
+                                order.otpInput
+                              )
+                            }
+                            className="bg-green-600 text-white px-4 py-2 rounded-sm text-sm"
+                          >
+                            Verify OTP & Deliver
+                          </button>
+                        </>
+                      ) : (
                         <button
                           onClick={() =>
-                            updateOrderStatus(
-                              order._id,
-                              "Delivered",
-                              order.otpInput
-                            )
+                            updateOrderStatus(order._id, nextStatus)
                           }
-                          className="bg-green-600 text-white px-4 py-2 rounded-sm text-sm"
+                          className="bg-blue-600 text-white px-4 py-2 rounded-sm text-sm"
                         >
-                          Verify OTP & Deliver
+                          Mark as {nextStatus}
                         </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => updateOrderStatus(order._id, nextStatus)}
-                        className="bg-blue-600 text-white px-4 py-2 rounded-sm text-sm"
-                      >
-                        Mark as {nextStatus}
-                      </button>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
                   {order.status === "Delivered" ? (
                     <div className="flex items-center gap-2 px-3 py-2 bg-green-100 border border-green-300 rounded-xl shadow-sm">
                       <svg
@@ -627,32 +627,38 @@ const Clients_Orders = () => {
                     </div>
                   ) : null}
                 </div>
-
+   {/* Row 2: Address + Phone + Total */}
+      <div className="flex flex-col sm:flex-row justify-between gap-2 text-sm text-gray-600 border-t border-gray-100 pt-2">
+        <p className="flex items-start gap-1">
+          <FaMapMarkerAlt className="text-blue-500" />
+          {order?.address?.line1},<br/> {order?.address?.city},{" "}
+          {order?.address?.pincode || "N/A"}
+        </p>
+        <p className="flex items-center gap-1">
+          <FaPhoneAlt className="text-green-500" />
+          {order?.address?.phone || "N/A"}
+        </p>
+        <span className="text-gray-900 font-semibold">
+          Total: ₹{order.totalAmount}
+        </span>
+      </div>
+                {/* Row 3: Items Carousel */}
+                <div className="mt-3">
+                  {/* Total Items Badge */}
+                  <div className="text-blue-400 px-0 py-0 rounded-sm font-medium z-20 text-sm flex place-items-center gap-1 ">
+                    <FaCartArrowDown />
+                    <small>
+                      Ordered {order.items.length}{" "}
+                      {order.items.length > 1 ? "Products" : "Product"}
+                    </small>
+                  </div>
+                 {/* Items Horizontal Scroll */}
+                <ClientsItemsCarousel order={order} navigate={navigate} />
+                </div>
+             
                 {/* Status Stepper */}
                 <ClientsOrderStatusStepper status={order.status} />
-                {/* Items Horizontal Scroll */}
-                <ClientsItemsCarousel order={order} navigate={navigate} />
-
-                {/* Summary */}
-                <div className="mt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-sm text-gray-600">
-                  <p className="flex items-center gap-1">
-                    <FaMapMarkerAlt className="text-blue-500" />{" "}
-                    {order?.address?.line1 +
-                      "," +
-                      order?.address?.city +
-                      "," +
-                      order?.address?.pincode || "N/A"}
-                  </p>
-                  <small className="flex justify-start place-items-center gap-2 text-md">
-                    <FaPhoneAlt className="text-green-500" />{" "}
-                    {order?.address?.phone || "N/A"}
-                  </small>
-                  <div className="text-gray-900 font-semibold">
-                    Total: ₹{order.totalAmount}
-                  </div>
-                </div>
-
-             
+              
               </motion.div>
             );
           })}
