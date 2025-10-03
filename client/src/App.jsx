@@ -1,5 +1,3 @@
-
-
 // import React, { Suspense, useContext, useEffect, useState, useCallback } from "react";
 // import { Routes, Route } from "react-router-dom";
 // import { Toaster } from "react-hot-toast";
@@ -134,7 +132,6 @@
 
 // export default App;
 
-
 import React, {
   Suspense,
   useContext,
@@ -255,7 +252,7 @@ const App = () => {
                   />
                 </Suspense>
               ) : (
-                 <Route path="/*" element={<PageLoader />} />
+                <PageLoader /> // ✅ just a component, not <Route>
               )
             }
           />
@@ -276,7 +273,6 @@ const App = () => {
 };
 
 export default App;
-
 
 // import React, {
 //   Suspense,
