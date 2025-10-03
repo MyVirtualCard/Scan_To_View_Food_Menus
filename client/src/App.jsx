@@ -248,7 +248,6 @@ const App = () => {
        <Route
   path="/*"
   element={
-    shopUsername && SelectedTemplate ? (
       <Suspense fallback={<PageLoader />}>
         <ShopRoutes
           shopUsername={shopUsername}
@@ -257,9 +256,6 @@ const App = () => {
           plan={plan}
         />
       </Suspense>
-    ) : (
-      <PageLoader />   // ✅ Just render component
-    )
   }
 />
 
