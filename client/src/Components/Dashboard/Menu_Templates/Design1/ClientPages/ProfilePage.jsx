@@ -96,7 +96,7 @@ const ProfilePage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen pt-[10vh]">
-      <div className="max-w-[1300px] mx-auto px-4 flex flex-col lg:flex-row gap-6">
+      <div className="max-w-[1200px] mx-auto px-4 flex flex-col lg:flex-row gap-6">
         {/* Sidebar */}
         <Sidebar client={client} shop={shop} loading={loading} />
 
@@ -105,7 +105,7 @@ const ProfilePage = () => {
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="flex-1 bg-white sm:rounded-2xl sm:shadow-md sm:p-6 pt-[10vh]"
+          className="flex-1 sm:p-0 pt-[10vh] lg:ml-[19rem]"
         >
           <h2 className="text-2xl font-semibold mb-6 text-gray-800">
             Edit Profile

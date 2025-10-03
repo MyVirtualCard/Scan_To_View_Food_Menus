@@ -641,13 +641,13 @@ const WishlistPage = () => {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen pt-[15vh] px-2 sm:px-4">
-      <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-4">
+    <div className="bg-gray-50 min-h-screen pt-[15vh] sm:pt-[10vh] px-2 sm:px-4 relative">
+      <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-4 relative">
         {/* Sidebar */}
         <Sidebar client={client} shop={shop} loading={loading} />
 
         <div className="content flex flex-col grap-4 w-full sm:p-0 pt-[5vh]">
-          <h2 className="text-xl sm:text-2xl font-semibold mb-4 text-gray-800 flex items-center gap-2">
+          <h2 className="text-xl sm:text-2xl font-semibold mb-4 text-gray-800 flex items-center gap-2 md:pl-[19rem]">
             Your WishList
             <sup className="ml-0 text-sm bg-gray-200 px-3 py-1 text-green-800 rounded-full">
               {wishlist?.length}
@@ -659,7 +659,7 @@ const WishlistPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
-            className="flex-1 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 min-h-[auto]"
+            className="flex-1 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 min-h-[auto] md:pl-[19rem]"
           >
             {wishlist.length === 0 ? (
               <div className="col-span-full text-center text-gray-500 mt-20">

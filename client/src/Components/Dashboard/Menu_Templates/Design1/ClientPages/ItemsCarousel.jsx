@@ -30,7 +30,7 @@ const ItemsCarousel = ({ order, navigate }) => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const visibleCount = isAboveSm ? 4 : 2;
+  const visibleCount = isAboveSm ? 4 : 4;
   const itemsToShow = showAll
     ? sanitizedItems
     : sanitizedItems.slice(0, visibleCount);
