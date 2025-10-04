@@ -131,19 +131,43 @@ const [searchTerm, setSearchTerm] = useState("");
   };
 
   // Auth check
-  useEffect(() => {
-    const checkClientLogin = async () => {
-      try {
-        const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
-          withCredentials: true,
-        });
-        setClient(res.data.success ? res.data.client : null);
-      } catch {
+  // useEffect(() => {
+  //   const checkClientLogin = async () => {
+  //     try {
+  //       const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+  //         withCredentials: true,
+  //       });
+  //       setClient(res.data.success ? res.data.client : null);
+  //     } catch {
+  //       setClient(null);
+  //     }
+  //   };
+  //   checkClientLogin();
+  // }, [backendUrl, setClient]);
+// Auth check
+useEffect(() => {
+  const checkClientLogin = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+        withCredentials: true,
+      });
+      if (res.data.success) {
+        setClient(res.data.client);
+      } else {
         setClient(null);
       }
-    };
-    checkClientLogin();
-  }, [backendUrl, setClient]);
+    } catch (err) {
+      if (err.response?.status === 401) {
+        // Unauthorized → treat as not logged in
+        setClient(null);
+      } else {
+        console.error("Auth check failed:", err);
+        setClient(null);
+      }
+    }
+  };
+  checkClientLogin();
+}, [backendUrl, setClient]);
 
   // Fetch shop data & orders
   useEffect(() => {

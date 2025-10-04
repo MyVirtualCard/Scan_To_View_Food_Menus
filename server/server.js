@@ -671,6 +671,7 @@
 
 
 //..........................................................................
+
 // server.js
 import express from "express";
 import dotenv from "dotenv";
@@ -740,16 +741,17 @@ setInterval(loadCustomDomains, 5 * 60 * 1000);
 
 // === Utility: check if origin is allowed ===
 function isAllowedOrigin(origin) {
-  if (!origin) return true; // server-to-server or curl requests
+  if (!origin) return true; // server-to-server requests
   try {
-    const { hostname } = new URL(origin);
-    const hostLower = hostname.toLowerCase();
+    const url = new URL(origin);
+    const hostLower = url.hostname.toLowerCase();
 
     const staticAllowed = new Set([
       (process.env.FRONTEND_URL || "").toLowerCase(),
       (process.env.BACKEND_URL || "").toLowerCase(),
     ]);
 
+    // Match either full origin or hostname
     return staticAllowed.has(origin.toLowerCase()) ||
            /^(?:.*\.)?onlineshop4u\.in$/.test(hostLower) ||
            allowedCustomDomains.has(hostLower);
@@ -762,6 +764,7 @@ function isAllowedOrigin(origin) {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
 app.use(referralCapture);
 app.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 
