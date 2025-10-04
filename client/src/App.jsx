@@ -243,24 +243,25 @@ const App = () => {
           {/* Client Dashboard */}
           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
 
-          {/* Shop routes */}
-          <Route
-            path="/*"
-            element={
-              shopUsername && SelectedTemplate ? (
-                <Suspense fallback={<PageLoader />}>
-                  <ShopRoutes
-                    shopUsername={shopUsername}
-                    SelectedTemplate={SelectedTemplate}
-                    isMainDomain={isMainDomain}
-                    plan={plan}
-                  />
-                </Suspense>
-              ) : (
-                 <Route path="/*" element={<PageLoader />} />
-              )
-            }
-          />
+         {/* Shop routes */}
+<Route
+  path="/*"
+  element={
+    shopUsername && SelectedTemplate ? (
+      <Suspense fallback={<PageLoader />}>
+        <ShopRoutes
+          shopUsername={shopUsername}
+          SelectedTemplate={SelectedTemplate}
+          isMainDomain={isMainDomain}
+          plan={plan}
+        />
+      </Suspense>
+    ) : (
+      <PageLoader />   // ✅ Fixed
+    )
+  }
+/>
+
 
           {/* Super Admin */}
           <Route
