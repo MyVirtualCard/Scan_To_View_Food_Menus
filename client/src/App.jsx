@@ -226,6 +226,7 @@ const App = () => {
   // Wait until domain detection
   if (isMainDomain === null) return <PageLoader />;
 
+  console.log(shopUsername , SelectedTemplate)
   return (
     <>
       <Toaster position="top-center" />
