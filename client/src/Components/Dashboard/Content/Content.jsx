@@ -15,7 +15,7 @@ import { RiFullscreenLine } from "react-icons/ri";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
 import { motion } from "framer-motion";
-import { Crown, Calendar, Clock } from "lucide-react";
+import { Crown, Calendar, Clock, MenuIcon } from "lucide-react";
 import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
 import { LuSettings } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
@@ -39,10 +39,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
       setUser(null);
       toast.dismiss(toastId); // ✅ remove loading
       toast.success("Logout Successfully!");
-      // Optionally redirect or clear state
-      // setTimeout(() => {
-      //   // window.location.href = "/login"; // or use navigate("/login")
-      // }, 1000);
+     
     } catch (error) {
       toast.dismiss(toastId); // ✅ remove loading
       toast.error(error.response.data.message);
@@ -72,16 +69,11 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
         });
     }
   };
-  // Calculate remaining days
-  const remainingDays = plan?.subscription?.endDate
-    ? dayjs(plan.subscription.endDate).diff(dayjs(), "day")
-    : null;
-
   return (
     <>
       <div className="content_container relative">
         <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
-          <div className="left_side flex gap-2 justify-start place-content-center my-auto">
+          <div className="left_side hidden sm:flex  gap-2 justify-start place-content-center my-auto ">
          
             <h3>
               <Link to={"/"}>Home</Link>{" "}
@@ -92,6 +84,16 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </span>
             </h3>
           </div>
+            {/* 🔹 Mobile Top Bar (Hamburger) */}
+        <div className="md:hidden flex items-center justify-between px-3 py-2 sticky left-0  top-5 z-10 ">
+          <button
+            onClick={() => setsideMenuclose(!sideMenuclose)}
+            className="text-gray-700 hover:text-black"
+          >
+            <MenuIcon className="" />
+          </button>
+          
+        </div>
           <div className="right_side">
             {shop?.length > 0 && (
               <>
@@ -127,7 +129,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               <small>Support</small>
             </div> */}
             <div className="updation flex justify-between place-items-center">
-              <div className="screenfull" onClick={toggleFullscreen}>
+              <div className="screenfull  hidden sm:block " onClick={toggleFullscreen}>
                 {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
               </div>
               <div className="notify">

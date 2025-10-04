@@ -19,7 +19,7 @@ const SubscriptionCard = ({ subscription }) => {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="p-6 bg-gradient-to-r from-pink-100 via-red-50 to-yellow-50 shadow-lg rounded-2xl text-center relative overflow-hidden"
+        className="p-6 bg-gradient-to-r  from-pink-100 via-red-50 to-yellow-50 text-center rounded-md relative overflow-hidden border border-gray-300"
       >
         {/* Animated Icon */}
         <motion.div
@@ -48,7 +48,7 @@ const SubscriptionCard = ({ subscription }) => {
         >
           <NavLink
             to="/client/My-Shop"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold shadow-lg hover:scale-105 transition-transform duration-300"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold  hover:scale-105 transition-transform duration-300"
           >
             <FaCrown className="text-yellow-300 text-lg" />
             Buy a Plan
@@ -96,7 +96,7 @@ const SubscriptionCard = ({ subscription }) => {
     <>
       {subscription?.planName === "Free Plan" ? (
         <>
-          <div className="py-6 px-2 bg-white shadow-xl rounded-2xl border border-gray-200 w-full my-1">
+          <div className="py-6 px-2 bg-white  rounded-md border border-gray-300 w-full my-1">
             <h2 className="text-xl md:text-2xl font-bold text-indigo-600 flex items-center gap-2 flex-wrap">
               <BadgeCheck className="w-6 h-6 text-green-500" />{" "}
               {subscription?.planName}
@@ -129,7 +129,7 @@ const SubscriptionCard = ({ subscription }) => {
           </div>
         </>
       ) : (
-        <div className="py-6 px-2 bg-white shadow-xl rounded-2xl border border-gray-200 w-full my-1">
+        <div className="py-6 px-2 bg-white  rounded-md border border-gray-300 w-full my-1">
           <h2 className="text-xl md:text-2xl font-bold text-indigo-600 flex items-center gap-2 flex-wrap">
             <BadgeCheck className="w-6 h-6 text-green-500" />{" "}
             {subscription.planName}

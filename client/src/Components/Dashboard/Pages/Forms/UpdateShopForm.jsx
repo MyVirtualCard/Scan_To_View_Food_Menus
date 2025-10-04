@@ -769,69 +769,6 @@ const formik = useFormik({
                     </p>
                   )}
                 </div>
-
-                {/* Shop Type */}
-                {/* <div className="relative mb-6">
-  <span className="absolute left-9 top-1/2 -translate-y-1/2 text-gray-400 z-50">
-    
-  </span>
-
-  <Select
-    options={shopTypeOptions}
-    value={
-      shopTypeOptions.find((opt) => opt.value === formik.values.type) || {
-        value: formik.values.type,
-        label: formik.values.type || "Select or enter shop type",
-      }
-    }
-    onChange={(selected) => {
-      if (selected) {
-        formik.setFieldValue("type", selected.value);
-      }
-    }}
-    onInputChange={(inputValue, actionMeta) => {
-      if (actionMeta.action === "input-change") {
-        formik.setFieldValue("type", inputValue); // allows manual typing
-      }
-    }}
-    isClearable
-    isSearchable
-    placeholder="Select or enter shop type *"
-    className="w-full pl-8"
-    formatOptionLabel={(option) => (
-      <div className="flex items-center gap-2">
-        {option.icon && <span className="text-gray-600">{option.icon}</span>}
-        <span>{option.label}</span>
-      </div>
-    )}
-    styles={{
-      control: (base, state) => ({
-        ...base,
-        borderRadius: "0.5rem",
-        borderColor:
-          formik.touched.type && formik.errors.type ? "#f87171" : "#d1d5db", // red if error
-        boxShadow: state.isFocused
-          ? "0 0 0 2px rgba(139, 92, 246, 0.3)"
-          : "none",
-        "&:hover": {
-          borderColor:
-            formik.touched.type && formik.errors.type
-              ? "#f87171"
-              : "#9333ea",
-        },
-        paddingLeft: "1.5rem",
-        padding:"0.5rem"
-      }),
-    }}
-  />
-
-  {formik.touched.type && formik.errors.type && (
-    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-      {formik.errors.type}
-    </p>
-  )}
-</div> */}
-
                 {/* Shop Type */}
                 <div className="relative">
                   <Select
@@ -913,6 +850,42 @@ const formik = useFormik({
 
               {/* State & City */}
               <div className="grid md:grid-cols-2 gap-6 mt-6">
+                                {/* Address Line 1 */}
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    🏠
+                  </span>
+                  <input
+                    type="text"
+                    name="addressLine1"
+                    value={formik.values.addressLine1}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder=" "
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+                      ${
+                        formik.touched.addressLine1 &&
+                        formik.errors.addressLine1
+                          ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+                          : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+                      }`}
+                  />
+                  <label
+                    htmlFor="addressLine1"
+                    className="absolute left-10 top-1 text-gray-400 text-sm transition-all
+                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+                      peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+                      peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                  >
+                    Address Line 1 *
+                  </label>
+                  {formik.touched.addressLine1 &&
+                    formik.errors.addressLine1 && (
+                      <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                        {formik.errors.addressLine1}
+                      </p>
+                    )}
+                </div>
                 {/* State Dropdown */}
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
@@ -1019,70 +992,8 @@ const formik = useFormik({
                     </p>
                   )}
                 </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6 mt-6">
-                {/* Pincode */}
-                {/* <div className="relative">
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
-                    📮
-                  </span>
-                  <CreatableSelect
-                    options={pincodeOptions}
-                    name="pincode"
-                    isLoading={loadingPincode}
-                    value={
-                      formik.values.pincode
-                        ? {
-                            value: formik.values.pincode,
-                            label: formik.values.pincode,
-                          }
-                        : null
-                    }
-                    onChange={(option) =>
-                      formik.setFieldValue("pincode", option?.value || "")
-                    }
-                    onInputChange={(inputValue, action) => {
-                      // 👇 This allows manual typing & live update
-                      if (action.action === "input-change") {
-                        formik.setFieldValue("pincode", inputValue);
-                      }
-                    }}
-                    onBlur={() => formik.setFieldTouched("pincode", true)}
-                    placeholder={
-                      loadingPincode
-                        ? "Loading pincodes..."
-                        : pincodeOptions.length > 0
-                        ? "Select or enter Pincode"
-                        : "Type Pincode"
-                    }
-                    isDisabled={!formik.values.city}
-                    styles={{
-                      control: (base, state) => ({
-                        ...base,
-                        borderRadius: "0.5rem",
-                        padding: "0.5rem",
-                        paddingLeft: "0rem",
-                        borderColor:
-                          formik.touched.pincode && formik.errors.pincode
-                            ? "red"
-                            : state.isFocused
-                            ? "#9333ea"
-                            : "#d1d5db",
-                        boxShadow: state.isFocused
-                          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
-                          : "none",
-                      }),
-                    }}
-                    formatCreateLabel={(inputValue) => `Use "${inputValue}"`}
-                  />
-
-                  {formik.touched.pincode && formik.errors.pincode && (
-                    <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                      {formik.errors.pincode}
-                    </p>
-                  )}
-                </div> */}
+                                {/* Pincode */}
+              
 {pincodeOptions.length > 0 ? (
   <Select
     options={pincodeOptions}
@@ -1094,6 +1005,7 @@ const formik = useFormik({
     }
     onChange={(option) => formik.setFieldValue("pincode", option?.value || "")}
     placeholder="Select Pincode"
+    className="py-2 border border-gray-300 border-none"
   />
 ) : (
   <input
@@ -1103,7 +1015,7 @@ const formik = useFormik({
     onChange={formik.handleChange}
     onBlur={formik.handleBlur}
     placeholder="Enter Pincode"
-    className={`w-full border rounded-md outline-none px-3 py-2 ${
+    className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
       formik.touched.pincode && formik.errors.pincode
         ? "border-red-500"
         : "border-gray-300"
@@ -1111,9 +1023,10 @@ const formik = useFormik({
          styles={{
                         control: (base, state) => ({
                           ...base,
-                          borderRadius: "0.5rem",
-                          padding: "0.5rem",
-                          paddingLeft: "1.5rem",
+                       
+                       
+                    
+                        
                           zIndex: "5",
                           borderColor:
                             formik.touched.city && formik.errors.city
@@ -1129,43 +1042,9 @@ const formik = useFormik({
   />
 )}
 
-                {/* Address Line 1 */}
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    🏠
-                  </span>
-                  <input
-                    type="text"
-                    name="addressLine1"
-                    value={formik.values.addressLine1}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder=" "
-                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
-                      ${
-                        formik.touched.addressLine1 &&
-                        formik.errors.addressLine1
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-                          : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-                      }`}
-                  />
-                  <label
-                    htmlFor="addressLine1"
-                    className="absolute left-10 top-1 text-gray-400 text-sm transition-all
-                      peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
-                      peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-                      peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
-                  >
-                    Address Line 1 *
-                  </label>
-                  {formik.touched.addressLine1 &&
-                    formik.errors.addressLine1 && (
-                      <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                        {formik.errors.addressLine1}
-                      </p>
-                    )}
-                </div>
               </div>
+
+        
 
               {/* Mobile Number */}
               <div className="relative mt-6">

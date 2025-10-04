@@ -19,7 +19,9 @@ import {
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
 import { FaHandPointDown } from "react-icons/fa6";
-
+import { CloseButton } from "@headlessui/react";
+import { MdMenuOpen } from "react-icons/md";
+import { GiCrossMark } from "react-icons/gi";
 const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const location = useLocation();
   let { backendUrl } = useContext(AppContext);
@@ -45,7 +47,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const menuItems = [
     { to: "/client/dashboard", label: "Dashboard", icon: LayoutDashboard },
     {
-      to: "/client/My-Shop" ,
+      to: "/client/My-Shop",
       label: hasActivePlan ? "My Store" : "Subscription Plans",
       icon: hasActivePlan ? Store : Crown,
     },
@@ -62,15 +64,21 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     <div
       className={`sidenav_container ${
         sideMenuclose ? "collapsed" : "expanded"
-      } bg-white shadow-lg h-screen flex flex-col transition-all duration-500 
+      } bg-white relative shadow-lg h-screen flex flex-col transition-all duration-500 
     
       `}
     >
+      {/* 🔹 Mobile Top Bar (Hamburger) */}
+      <div className="md:hidden w-full flex items-center justify-end px-3 py-2 sticky right-0  top-1 z-10 ">
+        <button
+          onClick={() => setsideMenuclose(!sideMenuclose)}
+          className="text-gray-700 hover:text-black"
+        >
+          <GiCrossMark className="text-3xl text-red-600" />
+        </button>
+      </div>
       {/* Logo */}
-      <Link
-        to={'/'}
-        className="flex items-center justify-center p-4"
-      >
+      <Link to={"/"} className="flex items-center justify-center p-4">
         {sideMenuclose ? (
           <img src={small_logo} alt="logo" className="h-10" />
         ) : (
@@ -84,20 +92,28 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
           <p className="text-xs uppercase text-gray-400 mb-3 px-2">
             Build your store
           </p>
-        ):<FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2"/>}
+        ) : (
+          <FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2" />
+        )}
 
         <nav className="flex flex-col gap-2">
           {menuItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
+              onClick={() => {
+                // ✅ Close side menu automatically on mobile
+                if (window.innerWidth < 768) {
+                  setsideMenuclose(true);
+                }
+              }}
               className={({ isActive }) =>
-                `flex items-center place-items-center gap-3 px-3 py-3 rounded-sm text-gray-500 font-medium text-sm transition-all duration-300 group relative
-                ${
-                  isActive 
-                    ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
-                    : "hover:bg-gray-100"
-                }`
+                `flex items-center gap-3 px-3 py-3 rounded-sm text-gray-500 font-medium text-sm transition-all duration-300 group relative
+        ${
+          isActive
+            ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
+            : "hover:bg-gray-100"
+        }`
               }
               title={sideMenuclose ? label : ""}
             >

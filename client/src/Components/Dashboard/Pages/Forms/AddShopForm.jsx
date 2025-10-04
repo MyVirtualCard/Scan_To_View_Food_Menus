@@ -948,6 +948,41 @@ freeDeliveryLimit:0,
 
                 {/* State & City */}
                 <div className="grid md:grid-cols-2 gap-6 mt-6">
+                    {/* Address Line 1 */}
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                      🏠
+                    </span>
+                    <input
+                      type="text"
+                      name="addressLine1"
+                      value={formik.values.addressLine1}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      placeholder=" "
+                      className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+        ${
+          formik.touched.addressLine1 && formik.errors.addressLine1
+            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
+            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+        }`}
+                    />
+                    <label
+                      htmlFor="addressLine1"
+                      className="absolute left-10 top-1 text-gray-400 text-sm transition-all
+        peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
+        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
+        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                    >
+                      Address Line 1 *
+                    </label>
+                    {formik.touched.addressLine1 &&
+                      formik.errors.addressLine1 && (
+                        <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                          {formik.errors.addressLine1}
+                        </p>
+                      )}
+                  </div>
                   {/* State Dropdown */}
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
@@ -1054,12 +1089,9 @@ freeDeliveryLimit:0,
                       </p>
                     )}
                   </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6 mt-6">
-                  {/* Pincode */}
+                    {/* Pincode */}
                   <div className="relative">
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
                       📮
                     </span>
 
@@ -1087,7 +1119,7 @@ freeDeliveryLimit:0,
                           control: (base, state) => ({
                             ...base,
                             borderRadius: "0.5rem",
-                            padding: "0.5rem",
+                            padding: "1rem",
                             paddingLeft: "1.5rem",
                             zIndex: "5",
                             borderColor:
@@ -1112,7 +1144,7 @@ freeDeliveryLimit:0,
                         onBlur={formik.handleBlur}
                         placeholder="Enter Pincode"
                         disabled={!formik.values.city}
-                        className={`w-full border rounded-md outline-none px-3 py-2 ${
+                        className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
                           formik.touched.pincode && formik.errors.pincode
                             ? "border-red-500"
                             : "border-gray-300"
@@ -1121,7 +1153,7 @@ freeDeliveryLimit:0,
                           control: (base, state) => ({
                             ...base,
                             borderRadius: "0.5rem",
-                            padding: "0.5rem",
+                            padding: "1rem",
                             paddingLeft: "1.5rem",
                             zIndex: "5",
                             borderColor:
@@ -1144,44 +1176,9 @@ freeDeliveryLimit:0,
                       </p>
                     )}
                   </div>
-
-                  {/* Address Line 1 */}
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      🏠
-                    </span>
-                    <input
-                      type="text"
-                      name="addressLine1"
-                      value={formik.values.addressLine1}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      placeholder=" "
-                      className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
-        ${
-          formik.touched.addressLine1 && formik.errors.addressLine1
-            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-        }`}
-                    />
-                    <label
-                      htmlFor="addressLine1"
-                      className="absolute left-10 top-1 text-gray-400 text-sm transition-all
-        peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
-        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
-                    >
-                      Address Line 1 *
-                    </label>
-                    {formik.touched.addressLine1 &&
-                      formik.errors.addressLine1 && (
-                        <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                          {formik.errors.addressLine1}
-                        </p>
-                      )}
-                  </div>
                 </div>
 
+              
                 {/* Mobile Number */}
                 <div className="relative mt-6">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -1387,48 +1384,6 @@ freeDeliveryLimit:0,
                     Example: <span className="font-mono">shopowner@upi</span>
                   </p>
                 </div>
-
-                {/* GST */}
-                {/* <div className="relative">
-                  <Select
-                    options={gstOptions}
-                    value={
-                      gstOptions.find(
-                        (opt) => opt.value === String(formik.values.gst)
-                      ) || {
-                        value: formik.values.gst,
-                        label: formik.values.gst
-                          ? `${formik.values.gst}%`
-                          : "Select Your Shop GST %",
-                      }
-                    }
-                    onChange={(selected) =>
-                      formik.setFieldValue("gst", selected.value)
-                    }
-                    onInputChange={(inputValue, actionMeta) => {
-                      if (actionMeta.action === "input-change") {
-                        const cleanValue = inputValue.replace("%", "");
-                        formik.setFieldValue("gst", cleanValue);
-                      }
-                    }}
-                    placeholder="Select or enter GST %"
-                    isSearchable
-                    isClearable
-                    styles={customSelectStyles}
-                    formatOptionLabel={(option) => (
-                      <div className="flex items-center gap-2">
-                        <span>{option.icon}</span>
-                        <span>{option.label}</span>
-                      </div>
-                    )}
-                    error={formik.touched.gst && formik.errors.gst}
-                  />
-                  {formik.touched.gst && formik.errors.gst && (
-                    <p className="text-red-500 text-sm mt-1 absolute bottom-0 right-0">
-                      {formik.errors.gst}
-                    </p>
-                  )}
-                </div> */}
                {/* Delivery Charges */}
 <div className="relative z-50 w-full bg-white p-6 rounded-xl shadow-md">
   <label className="block text-gray-700 font-semibold mb-4 text-lg">

@@ -85,9 +85,7 @@ const Users = () => {
               <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Phone
               </th>
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                Role
-              </th>
+            
               <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Created At
               </th>
@@ -115,9 +113,7 @@ const Users = () => {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {user.phone}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {user.role || "User"}
-                  </td>
+                  
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </td>
