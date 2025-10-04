@@ -1,3 +1,6 @@
+
+
+
 .clientloader_overlay {
   position: absolute;
   top: 10%;
@@ -15,38 +18,73 @@ height: 90%;
 
 .clientloader_box {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-  gap: 0px;
+  align-items: center;
+  text-align: center;
+}
 
-  .loading-text {
-  font-size: 14px;
+.loader_container {
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.loading-text {
+  margin-top: 12px;
+  font-size: 1rem;
   font-weight: 500;
-  color: #444;
-  display: inline-block;
-  position: relative;
+  color: #333;
+  letter-spacing: 0.5px;
+  animation: fadeIn 0.8s ease-in-out;
+  display: flex;
+  align-items: center;
 
-  &::after {
-    content: "...";
+  .dots {
     display: inline-block;
-    animation: dots 1.5s steps(4, end) infinite;
+    margin-left: 4px;
+    animation: dots 1.5s infinite;
+  }
+}
+
+/* ✨ Animations */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
   }
 }
 
 @keyframes dots {
-  0%, 20% {
+  0% {
     content: "";
   }
-  40% {
+  33% {
     content: ".";
   }
-  60% {
+  66% {
     content: "..";
   }
-  80%, 100% {
+  100% {
     content: "...";
   }
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.6s ease-in-out forwards;
+}
+
+.animate-float {
+  animation: float 2.5s ease-in-out infinite;
 }

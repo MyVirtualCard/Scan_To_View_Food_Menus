@@ -1,4 +1,3 @@
-
 import React, { useContext, useState } from "react";
 import "./Styles/Register.scss";
 import logo from "../../assets/logo/Shop4u.png";
@@ -19,6 +18,7 @@ import "swiper/css/effect-fade";
 import StoreAnime from "../../assets/Lottie_Animation/My-Store-animated.json";
 import mobileAnime from "../../assets/Lottie_Animation/e-comerce_mobile.json";
 import Lottie from "lottie-react";
+import { motion } from "framer-motion";
 export default function Register() {
   const navigate = useNavigate();
   let { backendUrl } = useContext(AppContext);
@@ -79,33 +79,10 @@ export default function Register() {
 
   return (
     <div className="register_page">
-      {/* Left Image Section */}
+    
       {/* Left Section */}
       <div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
-        {/* <div className="store_anime absolute -bottom-10 -right-20 z-0 opacity-100 drop-shadow-[0_0_20px_rgba(167,139,250,0.6)]">
-    <Lottie
-      animationData={mobileAnime}
-      background="transparent"
-      speed="1"
-      style={window.innerWidth > 776 ? { width: "300px" } : { width: "220px" }}
-      loop
-      autoplay
-    />
-  </div> */}
-        {/* Store Anime (Bottom-Left with Glow & Transparency) */}
-        <div className="store_anime ">
-          <Lottie
-            animationData={StoreAnime}
-            background="transparent"
-            speed="1"
-            style={
-              window.innerWidth > 776 ? { width: "200px" } : { width: "220px" }
-            }
-            loop
-            autoplay
-          />
-        </div>
-        {/* Content */}
+              {/* Content */}
         <h1 className="text-4xl font-extrabold mb-0 text-center animate-bounce relative z-10">
           Create Your Online Store 🚀
         </h1>
@@ -114,6 +91,20 @@ export default function Register() {
           Choose from modern templates, customize your shop, and start selling
           in minutes.
         </p>
+        {/* Store Anime (Bottom-Left with Glow & Transparency) */}
+        <div className="store_anime ">
+          <Lottie
+            animationData={StoreAnime}
+            background="transparent"
+            speed="1"
+            style={
+              window.innerWidth > 776 ? { width: "300px" } : { width: "220px" }
+            }
+            loop
+            autoplay
+          />
+        </div>
+  
 
         <div className="features grid grid-cols-2 gap-4 w-full max-w-md relative z-10">
           <div className="feature-card animate-float">🛍 Online Shop</div>
@@ -145,31 +136,47 @@ export default function Register() {
       <div className="register_right">
         <div className="form_wrapper">
           <Link to={"/"} className="logo">
-            <img src={logo} alt="logo" />
+            <img src={logo} alt="OnlineShop4U Logo" />
           </Link>
 
           <h1 className="title">
-            Welcome to <span>OnlineShop4U</span> 🎉
+            Join <span>OnlineShop4U</span> Today!
           </h1>
+
           <p className="subtitle">
-            Create your account & start your journey 🚀
+            Sign up and start building your online store in minutes 🚀
           </p>
 
-          <form onSubmit={formik.handleSubmit}>
+
+
+         
+          <form onSubmit={formik.handleSubmit} className="sm:mt-5">
+<motion.div
+  className="reg_title text-left mb-0 sm:mb-2 px-2 sm:px-0"
+  initial={{ opacity: 0, y: -10 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.5 }}
+>
+  <div className="flex items-center gap-2 sm:gap-3">
+    <div className="w-1 h-5 sm:h-6 bg-indigo-500 rounded-full"></div>
+    <h4 className="text-lg sm:text-2xl font-semibold text-gray-800 leading-snug">
+      Create Your New Account
+    </h4>
+  </div>
+  <p className="text-gray-500 text-xs sm:text-sm ml-3 sm:ml-4 mt-1 sm:mt-2 max-w-md">
+    Please fill out the form below to get started.
+  </p>
+</motion.div>
+
             {/* First + user Name */}
-            <div className="form_group two_col">
-                   <div className="input_box">
-                <FaUserTag className="icon" />
-                <input
-                  type="text"
-                  placeholder="Eg:John01"
-                  {...formik.getFieldProps("username")}
-                />
-                {formik.touched.username && formik.errors.username && (
-                  <small className="error">{formik.errors.username}</small>
-                )}
-              </div>
-              <div className="input_box">
+            <div className="form_group two_col ">
+              <div className="input_box relative sm:m-0 mt-5">
+                <label
+                  htmlFor="firstName"
+                  className="absolute -top-6 -left-0 text-sm text-gray-500 font-normal"
+                >
+                  FullName
+                </label>
                 <FaUserAlt className="icon" />
                 <input
                   type="text"
@@ -180,17 +187,38 @@ export default function Register() {
                   <small className="error">{formik.errors.firstname}</small>
                 )}
               </div>
-
-         
+              <div className="input_box relative sm:m-0 mt-5">
+                <label
+                  htmlFor="username"
+                  className="absolute -top-6 -left-0 text-sm text-gray-500 font-normal"
+                >
+                  UserName
+                </label>
+                <FaUserTag className="icon" />
+                <input
+                  type="text"
+                  placeholder="Eg:John01"
+                  {...formik.getFieldProps("username")}
+                />
+                {formik.touched.username && formik.errors.username && (
+                  <small className="error">{formik.errors.username}</small>
+                )}
+              </div>
             </div>
 
             {/* Email */}
-            <div className="form_group">
+            <div className="form_group relative">
+              <label
+                htmlFor="email"
+                className="absolute -top-6 -left-0 text-sm text-gray-500 font-normal"
+              >
+                Email
+              </label>
               <div className="input_box">
                 <MdEmail className="icon" />
                 <input
                   type="email"
-                  placeholder="Email"
+                  placeholder="Enter Your Email"
                   {...formik.getFieldProps("email")}
                 />
               </div>
@@ -200,12 +228,18 @@ export default function Register() {
             </div>
 
             {/* Mobile Number */}
-            <div className="form_group">
+            <div className="form_group relative">
+              <label
+                htmlFor="mobilenumber"
+                className="absolute -top-6 -left-0 text-sm text-gray-500 font-normal"
+              >
+                MobileNumber
+              </label>
               <div className="input_box">
                 <FaMobileAlt className="icon" />
                 <input
                   type="tel"
-                  placeholder="Mobile Number"
+                  placeholder="Enter Your MobileNumber"
                   {...formik.getFieldProps("mobilenumber")}
                 />
               </div>
@@ -213,26 +247,20 @@ export default function Register() {
                 <small className="error">{formik.errors.mobilenumber}</small>
               )}
             </div>
-            {/* Role Select */}
-            {/* <div className="form-group">
-        <label htmlFor="role">Role</label>
-        <select
-          id="role"
-           {...formik.getFieldProps("role")}
-          className="role-select"
-        >
-          <option value="user">User</option>
-          <option value="superadmin">Super Admin</option>
-        </select>
-      </div> */}
 
             {/* Password */}
-            <div className="form_group">
+            <div className="form_group relative">
+              <label
+                htmlFor="password"
+                className="absolute -top-6 -left-0 text-sm text-gray-500 font-normal"
+              >
+                Password
+              </label>
               <div className="input_box">
                 <MdOutlinePassword className="icon" />
                 <input
                   type={show ? "text" : "password"}
-                  placeholder="Password"
+                  placeholder="Create Strong Password"
                   {...formik.getFieldProps("password")}
                 />
                 <div className="toggle_pass" onClick={handleShow}>

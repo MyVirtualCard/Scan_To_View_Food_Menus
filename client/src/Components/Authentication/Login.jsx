@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { MdEmail, MdLogin, MdOutlinePassword } from "react-icons/md";
-import loginImage from '../../assets/undraw/undraw_web-shopping_xd5k.svg'
+import loginImage from '../../assets/Lottie_Animation/login screen.json'
 import {
   FaRegEyeSlash,
   FaRegEye,
@@ -151,82 +151,106 @@ let Login = () => {
 
   return (
     <div className="login_container flex h-screen w-full">
-      {/* Left Section */}
-      {/* <div className="login_left hidden md:flex flex-col items-center justify-start text-white p-10 bg-gradient-to-br from-indigo-900 via-purple-800 to-pink-700 relative h-full overflow-hidden z-1">
-        <h1 className="text-4xl font-extrabold mb-1 text-center animate-fadeIn">
-          Welcome Back 👋
-        </h1>
-        <p className="text-lg text-center opacity-90 animate-fadeIn delay-200">
-          Manage your store, track orders, and grow your business faster 🚀
-        </p>
-
-        <div className="anime absolute bottom-0 left-10">
-          <Lottie
-            animationData={loginAnime}
-            background="transparent"
-            speed="1"
-            style={
-              window.innerWidth > 776 ? { width: "auto" } : { width: "220px" }
-            }
-            loop
-            autoplay
-          />
-        </div>
-      </div> */}
-
-
-
-
 {/* Left Section */}
-<div className="login_left hidden md:flex flex-col items-center justify-center text-gray-800 p-10 bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-50 relative h-full overflow-hidden z-10 border-r border-gray-300">
+<div className="login_left hidden md:flex flex-col items-center justify-center text-white p-4 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
 
-  {/* Animated Heading */}
+  {/* 🌈 Animated Overlay Glow */}
+  <motion.div
+    className="absolute inset-0 bg-gradient-to-t from-transparent via-indigo-500/10 to-purple-400/10 blur-2xl"
+    animate={{ opacity: [0.4, 0.7, 0.4] }}
+    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+  />
+
+  {/* ✨ Floating Orbs */}
+  <motion.div
+    animate={{ y: [0, -15, 0] }}
+    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+    className="absolute top-16 left-10 w-20 h-20 bg-purple-400/30 rounded-full blur-3xl"
+  />
+  <motion.div
+    animate={{ y: [0, 12, 0], x: [0, -8, 0] }}
+    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+    className="absolute bottom-24 right-10 w-16 h-16 bg-pink-300/40 rounded-full blur-3xl"
+  />
+  <motion.div
+    animate={{ scale: [1, 1.2, 1], rotate: [0, 10, 0] }}
+    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+    className="absolute top-1/3 right-1/4 w-24 h-24 bg-indigo-300/30 rounded-full blur-2xl"
+  />
+
+  {/* 🌟 Animated Heading */}
   <motion.h1
     initial={{ y: -30, opacity: 0 }}
     animate={{ y: 0, opacity: 1 }}
-    transition={{ duration: 0.7 }}
-    className="text-4xl font-bold mb-3 text-center text-indigo-800"
+    transition={{ duration: 0.8 }}
+    className="text-4xl font-bold mb-4 text-center text-white z-10"
   >
     Welcome Back 👋
   </motion.h1>
 
-  {/* Subtext */}
+  {/* 💬 Subtitle */}
   <motion.p
     initial={{ y: 30, opacity: 0 }}
     animate={{ y: 0, opacity: 1 }}
-    transition={{ duration: 0.8, delay: 0.2 }}
-    className="text-md text-center text-gray-600 max-w-md"
+    transition={{ duration: 0.9, delay: 0.2 }}
+    className="text-md text-center text-gray-200 max-w-md leading-relaxed z-10"
   >
-    Manage your store, track orders, and grow your business faster 🚀
+    Manage your store, track orders, and grow your business faster 🚀  
+    Let’s get you back to where you left off.
   </motion.p>
 
-  {/* Illustration Card */}
+  {/* 🖼️ Illustration */}
   <motion.div
     initial={{ opacity: 0, scale: 0.9 }}
     animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.9, delay: 0.4 }}
-    className="relative mt-10 w-[280px] md:w-[540px] bg-white rounded-2xl l p-5"
+    transition={{ duration: 1, delay: 0.5 }}
+    className="relative mt-0 w-[280px] md:w-[540px] p-0 z-10"
   >
-    <img
-      src={loginImage}
-      alt="Login Illustration"
-      className="w-full h-auto object-contain rounded-lg drop-shadow-2xl"
-      loading="lazy"
-    />
+    <Lottie
+            animationData={loginImage}
+            background="transparent"
+            speed="1"
+            style={
+              window.innerWidth > 776 ? { width: "100%" } : { width: "100%" }
+            }
+            loop
+            autoplay
+          />
   </motion.div>
 
-  {/* Decorative Floating Circles */}
+  {/* 🧩 Floating Features Grid */}
   <motion.div
-    animate={{ y: [0, -12, 0] }}
-    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute top-20 left-12 w-14 h-14 bg-indigo-300/40 rounded-full blur-2xl"
-  />
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ delay: 1, duration: 0.8 }}
+    className="absolute bottom-6 flex flex-wrap justify-center gap-3 px-4 z-10"
+  >
+    {[
+      "📦 Orders",
+      "🛒 Products",
+      "💬 Customers",
+      "📈 Analytics",
+      "⚙️ Settings",
+    ].map((item, i) => (
+      <motion.div
+        key={i}
+        whileHover={{ scale: 1.1 }}
+        transition={{ type: "spring", stiffness: 200 }}
+        className="text-xs md:text-sm bg-white/10 backdrop-blur-md px-3 py-2 rounded-full text-white font-medium"
+      >
+        {item}
+      </motion.div>
+    ))}
+  </motion.div>
+
+  {/* 🌌 Subtle Rotating Gradient Ring */}
   <motion.div
-    animate={{ scale: [1, 1.15, 1] }}
-    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute bottom-24 right-16 w-12 h-12 bg-pink-300/40 rounded-full blur-2xl"
+    animate={{ rotate: 360 }}
+    transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+    className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 opacity-30 blur-3xl rounded-full"
   />
 </div>
+
 
 
       {/* Right Section */}
@@ -293,7 +317,7 @@ let Login = () => {
               </div>
             </div>
 
-            <div className="text-end mt-4 w-full flex justify-between items-center">
+            <div className="text-end mt-10 w-full flex justify-between items-center">
               <button
                 type="button"
                 className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
@@ -329,7 +353,7 @@ let Login = () => {
               <input
                 type="email"
                 name="email"
-                placeholder="Enter your email"
+                placeholder="Enter your Registered email"
                 onChange={ForgotPasswordFormik.handleChange}
                 value={ForgotPasswordFormik.values.email}
                 className="input_field"
@@ -370,7 +394,7 @@ let Login = () => {
               <input
                 type="email"
                 name="email"
-                placeholder="Enter your email"
+                placeholder="Enter your Registered email"
                 onChange={ResendEmailformik.handleChange}
                 value={ResendEmailformik.values.email}
                 className="input_field"
