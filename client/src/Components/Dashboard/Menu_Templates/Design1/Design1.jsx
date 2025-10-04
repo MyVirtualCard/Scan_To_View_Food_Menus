@@ -104,6 +104,8 @@ const [searchTerm, setSearchTerm] = useState("");
   const isShopHome =
     (isCustomDomain && pathParts.length === 0) ||
     (!isCustomDomain && pathParts.length === 1);
+
+    console.log(isCustomDomain)
   const hideBanner = [
     "/product/",
     "/signup",
@@ -123,6 +125,8 @@ const [searchTerm, setSearchTerm] = useState("");
       setItems(res.data.allItems || []);
       setShop(res.data.shop || null);
       setCategories(res.data.categories || []);
+
+      console.log(res)
     } catch (err) {
       console.error("❌ Fetch error:", err);
     } finally {

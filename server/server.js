@@ -755,11 +755,12 @@ function isAllowedOrigin(origin) {
     return staticAllowed.has(origin.toLowerCase()) ||
            /^(?:.*\.)?onlineshop4u\.in$/.test(hostLower) ||
            allowedCustomDomains.has(hostLower);
+         
   } catch {
     return false;
   }
 }
-
+console.log(allowedCustomDomains);
 // === Middlewares ===
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
