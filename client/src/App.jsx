@@ -1,5 +1,3 @@
-
-
 // import React, { Suspense, useContext, useEffect, useState, useCallback } from "react";
 // import { Routes, Route } from "react-router-dom";
 // import { Toaster } from "react-hot-toast";
@@ -134,9 +132,6 @@
 
 // export default App;
 
-
-
-
 import React, {
   Suspense,
   useContext,
@@ -192,24 +187,14 @@ const App = () => {
   // Fetch & cache shop template
   const fetchMenuTemplate = useCallback(async () => {
     try {
-      const cached = localStorage.getItem("shopTemplate");
-      if (cached) {
-        const data = JSON.parse(cached);
-        setShopUsername(data.shopUsername);
-        setSelectedTemplate(data.SelectedTemplate);
-        return;
-      }
-
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
-
       const apiUrl =
         pathSegments.length > 0
           ? `${backendUrl}/api/menu_template/${pathSegments[0]}`
           : `${backendUrl}/api/menu_template/customTemp/${hostname}`;
-console.log(apiUrl)
       const res = await axios.get(apiUrl);
-      console.log(res)
+
       if (res.data?.data) {
         localStorage.setItem("shopTemplate", JSON.stringify(res.data.data));
         setShopUsername(res.data.data.shopUsername);
@@ -226,8 +211,6 @@ console.log(apiUrl)
 
   // Wait until domain detection
   if (isMainDomain === null) return <PageLoader />;
-
-  console.log(shopUsername , SelectedTemplate)
   return (
     <>
       <Toaster position="top-center" />
@@ -245,25 +228,24 @@ console.log(apiUrl)
           {/* Client Dashboard */}
           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
 
-         {/* Shop routes */}
-<Route
-  path="/*"
-  element={
-    shopUsername && SelectedTemplate ? (
-      <Suspense fallback={<PageLoader />}>
-        <ShopRoutes
-          shopUsername={shopUsername}
-          SelectedTemplate={SelectedTemplate}
-          isMainDomain={isMainDomain}
-          plan={plan}
-        />
-      </Suspense>
-    ) : (
-      <PageLoader />   // ✅ Fixed
-    )
-  }
-/>
-
+          {/* Shop routes */}
+          <Route
+            path="/*"
+            element={
+              shopUsername && SelectedTemplate ? (
+                <Suspense fallback={<PageLoader />}>
+                  <ShopRoutes
+                    shopUsername={shopUsername}
+                    SelectedTemplate={SelectedTemplate}
+                    isMainDomain={isMainDomain}
+                    plan={plan}
+                  />
+                </Suspense>
+              ) : (
+                <PageLoader /> // ✅ Fixed
+              )
+            }
+          />
 
           {/* Super Admin */}
           <Route
