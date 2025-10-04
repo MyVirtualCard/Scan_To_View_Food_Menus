@@ -207,8 +207,9 @@ const App = () => {
         pathSegments.length > 0
           ? `${backendUrl}/api/menu_template/${pathSegments[0]}`
           : `${backendUrl}/api/menu_template/customTemp/${hostname}`;
-
+console.log(apiUrl)
       const res = await axios.get(apiUrl);
+      console.log(res)
       if (res.data?.data) {
         localStorage.setItem("shopTemplate", JSON.stringify(res.data.data));
         setShopUsername(res.data.data.shopUsername);
