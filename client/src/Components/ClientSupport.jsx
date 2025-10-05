@@ -265,63 +265,67 @@ export default function ClientSupport({ user }) {
             </div>
           )}
 
-          {!loading &&
-            messages.map((msg, i) => {
-              const mine = msg.sender === "client";
-              return (
-                <motion.div
-                  key={msg._id || `${msg.sender}-${i}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className={`mb-3 flex ${
-                    mine ? "justify-end" : "justify-start"
-                  }`}
-                >
-                  <div
-                    className={`flex items-start gap-1 max-w-[90%] ${
-                      mine ? "flex-row-reverse" : ""
-                    }`}
-                  >
-                    {!mine && (
-                      <Lottie
-                        animationData={botAnime}
-                        loop
-                        className="w-8 h-8 shrink-0"
-                      />
-                    )}
-                    <div
-                      className={[
-                        "px-4 py-2 rounded-md shadow text-sm leading-snug break-words relative",
-                        mine
-                          ? "bg-emerald-500 text-white rounded-br-none"
-                          : "bg-white border border-emerald-100 text-gray-900 rounded-bl-none",
-                      ].join(" ")}
-                    >
-                      {msg.message && (
-                        <p className="flex justify-between place-items-center gap-2 min-w-[250px]">
-                          {msg.message}{" "}
-                          <small>{formatTime(msg.createdAt)}</small>
-                        </p>
-                      )}
-                      {msg.image && (
-                        <>
-                          <img
-                            src={msg.image}
-                            alt="sent"
-                            className="mb-2 rounded-lg max-w-[180px] border cursor-pointer"
-                            onClick={() => setPreviewImage(msg.image)}
-                          />
-                          <p className="text-[10px] opacity-100 absolute bottom-0 right-2">
-                            {formatTime(msg.createdAt)}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+         {!loading &&
+  messages.map((msg, i) => {
+    const mine = msg.sender === "client";
+    return (
+      <motion.div
+        key={msg._id || `${msg.sender}-${i}`}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className={`mb-3 flex ${mine ? "justify-end" : "justify-start"}`}
+      >
+        <div
+          className={`flex items-end gap-2 max-w-[80%] ${
+            mine ? "flex-row-reverse" : ""
+          }`}
+        >
+          {/* Bot Avatar */}
+          {!mine && (
+            <Lottie
+              animationData={botAnime}
+              loop
+              className="w-8 h-8 shrink-0"
+            />
+          )}
+
+          {/* Message Bubble */}
+          <div
+            className={`relative px-4 py-2 rounded-2xl shadow-md break-words ${
+              mine
+                ? "bg-emerald-500 text-white rounded-tr-none"
+                : "bg-white border border-emerald-200 text-gray-900 rounded-tl-none"
+            }`}
+            style={{ wordBreak: "break-word" }}
+          >
+            {/* Text Message */}
+            {msg.message && (
+              <p className="text-sm leading-snug">
+                {msg.message}
+              </p>
+            )}
+
+            {/* Image Message */}
+            {msg.image && (
+              <img
+                src={msg.image}
+                alt="sent"
+                className="mt-2 w-full max-w-xs rounded-lg border object-cover cursor-pointer hover:scale-105 transition-transform duration-200"
+                onClick={() => setPreviewImage(msg.image)}
+              />
+            )}
+
+            {/* Timestamp */}
+            <span className="absolute text-[10px] opacity-50 bottom-1 right-3">
+              {formatTime(msg.createdAt)}
+            </span>
+          </div>
+        </div>
+      </motion.div>
+    );
+  })}
+
 
           {isTyping && (
             <div className="flex items-center gap-2 mb-2 text-gray-500">

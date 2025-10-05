@@ -135,30 +135,36 @@ const Dashboard = () => {
         </div>
 
         {/* 🔹 Floating Support Chat */}
-        <div className="fixed bottom-4 right-4 z-5">
+        <div className="fixed bottom-0 sm:bottom-0 right-0 sm:right-1 z-100">
           {open ? (
-            <div className="relative w-[320px] h-[480px] bg-white shadow-2xl rounded-2xl overflow-hidden">
+            <div className="relative w-[320px] h-[100%] sm:h-[100%] bg-white shadow-2xl rounded-2xl overflow-hidden ">
               <button
                 onClick={() => setOpen(false)}
-                className="absolute top-2 right-2 text-gray-600 hover:text-gray-900 z-10"
+                className="absolute top-2 right-2 text-white hover:text-red-400 z-10"
               >
                 <X className="w-5 h-5" />
               </button>
               <ClientSupport user={user} />
             </div>
           ) : (
-            <button
-              onClick={() => setOpen(true)}
-              className="group bg-green-600 hover:bg-green-700 text-white rounded-full p-3 shadow-lg flex items-center justify-center transition-transform duration-300 hover:scale-110 relative"
-            >
-              <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
-              <span className="relative flex items-center justify-center">
-                <Bot className="w-5 h-5 animate-bounce" />
-              </span>
-              <span className="absolute right-14 bottom-0 bg-gray-800 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                Chat with Support <MdOutlineSupportAgent />
-              </span>
-            </button>
+          <button
+  onClick={() => setOpen(true)}
+  className="relative group w-12 h-12 rounded-full bg-green-600 hover:bg-green-700 shadow-xl flex items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none"
+>
+  {/* Pulsing background */}
+  <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-50 animate-ping"></span>
+
+  {/* Main Icon */}
+  <span className="relative flex items-center justify-center">
+    <Bot className="w-6 h-6 text-white animate-bounce-slow" />
+  </span>
+
+  {/* Tooltip */}
+  <span className="absolute right-16 bottom-1 bg-gray-900 text-white text-sm px-3 py-1 rounded-md opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transform -translate-x-2 transition-all duration-300 flex items-center gap-1 shadow-lg whitespace-nowrap">
+    Chat with Support <MdOutlineSupportAgent className="w-4 h-4" />
+  </span>
+</button>
+
           )}
         </div>
       </div>

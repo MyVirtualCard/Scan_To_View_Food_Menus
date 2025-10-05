@@ -224,6 +224,10 @@ select {
     }
     #categoryImageName{
 width: 50%;
+
+@media screen and (max-width:776px){
+  width: 100%;
+}
     }
     #categoryImageNamesmall{
          width: 150px;

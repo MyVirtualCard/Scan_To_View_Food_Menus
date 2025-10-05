@@ -233,6 +233,9 @@ $link_color: royalblue;
         }
       }
     }
+    @media screen and (max-width:776px){
+      display: none;
+    }
   }
 
   .category_content {
@@ -240,7 +243,7 @@ $link_color: royalblue;
     height: 100% !important;
 
     color: $primary-text-color;
-    padding: 0px 1rem 1rem 1rem;
+    padding: 0px 0rem 1rem 0rem;
     overflow-y: scroll;
 
     .header_session {
@@ -255,6 +258,7 @@ $link_color: royalblue;
         flex-direction: column;
         align-items: flex-start;
         justify-content: flex-start;
+
 
         h3 {
           font-size: 1.3rem;
@@ -656,5 +660,9 @@ $link_color: royalblue;
 
   &::-webkit-scrollbar-track {
     background-color: transparent;
+  }
+
+  @media screen and (max-width:776px){
+    padding: 0.3rem;
   }
 }

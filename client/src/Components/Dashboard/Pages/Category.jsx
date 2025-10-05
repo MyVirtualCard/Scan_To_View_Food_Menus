@@ -22,6 +22,7 @@ import { MdDeleteOutline } from "react-icons/md";
 import { CiEdit } from "react-icons/ci";
 import { FileJson, FileSpreadsheet } from "lucide-react";
 import CategoryImport from "./CategoryImport";
+import CategoryList from "./CategoryList";
 const Category = () => {
   let navigate = useNavigate();
   let {
@@ -165,7 +166,7 @@ const Category = () => {
 
   return (
     <>
-      <div className="category_container">
+      <div className="category_container w-full">
         {shop?.length <= 0 && (
           <div className="no_category_content">
             <div className="icon">
@@ -181,7 +182,7 @@ const Category = () => {
               ></Lottie>
             </div>
             <div className="note">
-              <p>
+              <p className="text-center text-sm">
                 <span>
                   Store <img src={shopIcon} alt="" /> Not Found!
                 </span>{" "}
@@ -221,7 +222,7 @@ const Category = () => {
           <>
             {shop?.length > 0 ? (
               <>
-                <div className="category_shop_detail_container">
+                <div className="category_shop_detail_container ">
                   <div className="title">
                     <h4>Created Shops</h4>
                   </div>
@@ -261,234 +262,36 @@ const Category = () => {
                   })}
                 </div>
 
-                <div className="category_content">
-                  <div className="header_session">
-                    <div className="left">
-                      <Usage limit={limit} usage={usage} title={"Category"} />
+                <div className="category_content w-full">
+                  <div className="header_session w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-1">
+                    {/* Left: Usage Info */}
+                    <div className="w-full sm:w-auto">
+                      <Usage limit={limit} usage={usage} title="Category" />
                     </div>
-                    <div className="right">
-                      {usage < limit ? (
-                        <button
-                          onClick={() => setCategoryFormToggle(true)}
-                          className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition disabled:opacity-50"
-                          disabled={usage >= limit} // just in case
-                        >
-                          <IoMdAdd className="icon text-lg" /> Add Category
-                        </button>
-                      ) : (
-                        ""
-                      )}
-                    </div>
+
+                    {/* Right: Add Category Button */}
+                    {usage < limit && (
+                      <button
+                        onClick={() => setCategoryFormToggle(true)}
+                        className="flex items-center justify-center gap-2 w-50 sm:w-auto bg-gradient-to-r from-green-400 to-green-600 text-white px-5 py-2.5 rounded-sm font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-400 transition-all duration-300 active:scale-[0.98]"
+                        disabled={usage >= limit}
+                      >
+                        <IoMdAdd className="text-lg" />
+                        <span>Add Category</span>
+                      </button>
+                    )}
                   </div>
 
-                  {category?.length > 0 ? (
-                    <>
-                      {/* Table */}
-                      <div className="overflow-x-auto w-full rounded-lg mt-6">
-                        <table className="min-w-full divide-y divide-gray-200">
-                          {/* Header */}
-                          <thead className="bg-gray-600 text-white font-medium">
-                            <tr>
-                              <th className="px-2 py-3 text-center text-[0.9rem]">
-                                S.No
-                              </th>
-                              <th className="px-4 py-3 text-center text-[0.9rem]">
-                                Image
-                              </th>
-                              <th className="px-4 py-3 text-left text-[0.9rem]">
-                                Category Name
-                              </th>
-                              <th className="px-4 py-3 text-left text-[0.9rem]">
-                                Description
-                              </th>
-                              <th className="px-4 py-3 text-left text-[0.9rem]">
-                                Slug
-                              </th>
-                              {(shop[0]?.type === "Pure Veg Hotels" ||
-                                shop[0]?.type === "Non-Veg Specials" ||
-                                shop[0]?.type === "Both") && (
-                                <>
-                                  <th className="px-4 py-3 text-center text-[0.9rem]">
-                                    Available Days
-                                  </th>
-                                  <th className="px-4 py-3 text-center text-[0.9rem]">
-                                    Time
-                                  </th>
-                                </>
-                              )}
-                              <th className="px-4 py-3 text-center text-[0.9rem]">
-                                Actions
-                              </th>
-                            </tr>
-                          </thead>
-
-                          {/* Body */}
-                          <tbody className="bg-gray-100 divide-y divide-gray-200">
-                            <AnimatePresence>
-                              {category?.length > 0 ? (
-                                category.map((data, index) => (
-                                  <motion.tr
-                                    key={data._id}
-                                    className="text-sm text-gray-700"
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -20 }}
-                                    transition={{
-                                      duration: 0.3,
-                                      delay: index * 0.05,
-                                    }}
-                                  >
-                                    {/* Serial No */}
-                                    <td className="px-2 py-3 text-center">
-                                      {index + 1}
-                                    </td>
-
-                                    {/* Category Image */}
-                                    <td className="px-2 py-3 text-center">
-                                      <img
-                                        src={
-                                          data.ImageType === "Upload_Image" &&
-                                          data?.image?.url
-                                            ? data.image.url
-                                            : data.ImageType ===
-                                                "Paste_Image_Address" &&
-                                              data?.ImageAddress?.length > 0
-                                            ? data.ImageAddress
-                                            : data.ImageType === "Icon_Link" &&
-                                              data?.IconLink?.length > 0
-                                            ? data.IconLink
-                                            : "https://via.placeholder.com/100"
-                                        }
-                                        alt="Category"
-                                        className="w-auto h-16 object-cover rounded mx-auto shadow-sm"
-                                      />
-                                    </td>
-
-                                    {/* Category Name */}
-                                    <td className="px-4 py-3 text-left">
-                                      {data?.categoryName}
-                                    </td>
-
-                                    {/* Description */}
-                                    <td className="px-4 py-3 text-left text-gray-600">
-                                      {data?.description?.length > 90
-                                        ? data.description.slice(0, 90) + "..."
-                                        : data?.description || "No description"}
-                                    </td>
-
-                                    {/* Slug */}
-                                    <td className="px-4 py-3 text-left text-blue-600">
-                                      {data?.slug?.length > 50
-                                        ? data.slug.slice(0, 50) + "..."
-                                        : data?.slug || "No Slug"}
-                                    </td>
-
-                                    {/* Days & Time (Conditional) */}
-                                    {(shop[0]?.type === "Pure Veg Hotels" ||
-                                      shop[0]?.type === "Non-Veg Specials" ||
-                                      shop[0]?.type === "Both") && (
-                                      <>
-                                        <td className="px-4 py-3 text-center">
-                                          <div className="flex flex-wrap justify-center gap-1">
-                                            {data?.availableDays?.length > 0
-                                              ? data.availableDays.map(
-                                                  (day, i) => (
-                                                    <span
-                                                      key={i}
-                                                      className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full"
-                                                    >
-                                                      {day}
-                                                    </span>
-                                                  )
-                                                )
-                                              : "-"}
-                                          </div>
-                                        </td>
-                                        <td className="px-4 py-3 text-center text-xs text-gray-600">
-                                          Start: {data?.startTime || "--"}{" "}
-                                          <br />
-                                          End: {data?.endTime || "--"}
-                                        </td>
-                                      </>
-                                    )}
-
-                                    {/* Actions */}
-                                    <td className="px-2 py-3 text-center">
-                                      <div className="flex justify-center items-center gap-4">
-                                        <button
-                                          className="text-red-600 hover:text-red-800 flex justify-center items-center gap-1"
-                                          onClick={() => {
-                                            setSeletedCategory(data);
-                                            setDeleteCategoryId(data._id);
-                                          }}
-                                        >
-                                          <MdDeleteOutline /> Delete
-                                        </button>
-                                        <button
-                                          className="text-indigo-600 hover:text-indigo-900 flex justify-center items-center gap-1"
-                                          onClick={() => {
-                                            setSeletedCategory(data);
-                                            setCategoryEditFormToggle(true);
-                                            setSingleCategoryId(data._id);
-                                          }}
-                                        >
-                                          <CiEdit /> Edit
-                                        </button>
-                                      </div>
-
-                                      {/* Delete Confirmation */}
-                                      {DeleteCategoryId === data._id && (
-                                        <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
-                                          <p className="text-xs text-gray-700 mb-2">
-                                            Are you sure you want to delete this
-                                            category?
-                                          </p>
-                                          <div className="flex gap-2 justify-center">
-                                            <button
-                                              className="px-3 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
-                                              onClick={() =>
-                                                setDeleteCategoryId(null)
-                                              }
-                                            >
-                                              Cancel
-                                            </button>
-                                            <button
-                                              className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
-                                              onClick={() => {
-                                                HandleCategoryDelete(data._id);
-                                                setDeleteCategoryId(null);
-                                              }}
-                                            >
-                                              Delete
-                                            </button>
-                                          </div>
-                                        </div>
-                                      )}
-                                    </td>
-                                  </motion.tr>
-                                ))
-                              ) : (
-                                <tr className="bg-gray-200">
-                                  <td
-                                    colSpan={7}
-                                    className="px-4 py-3 text-center text-orange-500"
-                                  >
-                                    No categories found. Add a new one!
-                                  </td>
-                                </tr>
-                              )}
-                            </AnimatePresence>
-                          </tbody>
-                        </table>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-center py-6">
-                      <small className="text-gray-500">
-                        Nothing to see... yet. Add your first category! 🚀
-                      </small>
-                    </div>
-                  )}
+                  <CategoryList
+                    category={category}
+                    shop={shop}
+                    setSeletedCategory={setSeletedCategory}
+                    setDeleteCategoryId={setDeleteCategoryId}
+                    setCategoryEditFormToggle={setCategoryEditFormToggle}
+                    setSingleCategoryId={setSingleCategoryId}
+                    DeleteCategoryId={DeleteCategoryId}
+                    HandleCategoryDelete={HandleCategoryDelete}
+                  />
                 </div>
               </>
             ) : (
@@ -500,7 +303,7 @@ const Category = () => {
         {/* export datas */}
         {category?.length > 0 ? (
           <>
-            <div className="absolute top-10 right-6 flex space-x-6 mt-4">
+            <div className="absolute top-10 right-6  space-x-6 mt-4 hidden sm:flex">
               {/* Export JSON */}
               <div className="relative group sm:w-[130px]  flex justify-end">
                 <button

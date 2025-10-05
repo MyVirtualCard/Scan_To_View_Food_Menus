@@ -1119,7 +1119,7 @@ freeDeliveryLimit:0,
                           control: (base, state) => ({
                             ...base,
                             borderRadius: "0.5rem",
-                            padding: "1rem",
+                            padding: "0.5rem",
                             paddingLeft: "1.5rem",
                             zIndex: "5",
                             borderColor:
@@ -1533,11 +1533,11 @@ freeDeliveryLimit:0,
     {/* Preview Box */}
     <div
       className="
-        flex-1 border border-gray-300 rounded-lg p-3 sm:p-4 
-        flex items-center justify-center bg-gray-50
+        flex-1 border border-gray-300 rounded-lg p-3 sm:p-2 
+        flex items-center justify-center sm:justify-start bg-gray-50
       "
     >
-      <div className="relative flex items-center justify-center w-full">
+      <div className="relative flex items-center justify-center sm:justify-start w-full">
         {/* Upload progress bar */}
         {uploading && (
           <div className="absolute top-2 left-2 right-2">
@@ -1552,7 +1552,7 @@ freeDeliveryLimit:0,
 
         {/* Show logo preview */}
         {formik.values.logo?.url ? (
-          <div className="relative w-28 h-28 sm:w-32 sm:h-32 border border-gray-300 rounded-md overflow-hidden shadow">
+          <div className="relative w-28 h-28 sm:w-30 sm:h-30 border border-gray-300 rounded-md overflow-hidden shadow">
             <img
               src={formik.values.logo.url}
               alt="logo"
@@ -1561,7 +1561,7 @@ freeDeliveryLimit:0,
             <button
               type="button"
               className="
-                absolute -top-1 -right-2 bg-red-500 
+                absolute top-1 right-2 bg-red-500 
                 text-white rounded-sm px-1 text-xs sm:text-sm
               "
               onClick={() =>
