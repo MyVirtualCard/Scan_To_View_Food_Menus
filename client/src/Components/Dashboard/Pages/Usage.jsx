@@ -13,7 +13,7 @@ export const Usage = ({ usage, limit ,title }) => {
   }
 
   return (
-    <div className="w-full max-w-md mx-start mt-4">
+    <div className="w-full max-w-md mx-start sm:mt-4">
       <div className="flex justify-between items-center mb-1">
         <h3 className="text-lg font-medium text-gray-700">
           {title} Usage

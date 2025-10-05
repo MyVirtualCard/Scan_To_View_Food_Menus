@@ -1,4 +1,3 @@
-
 import React, { useContext, useState, useEffect } from "react";
 import "./styles/Items.scss";
 import Lottie from "lottie-react";
@@ -222,7 +221,7 @@ const Items = () => {
                 />
               </div>
               <div className="note">
-                <p>
+                <p className="text-center text-[0.9rem]">
                   <span>
                     Product Category <img src={categoryIcon} alt="" /> Not
                     Found!
@@ -255,17 +254,20 @@ const Items = () => {
 
               {/* 🔹 Sub-Categories */}
               {selectedCategory?.children?.length > 0 && (
-                <div className="subcategory_section my-1 p-2">
-                  <h5 className="text-md font-semibold mb-2">Sub-Categories</h5>
-                  <div className="flex flex-wrap gap-2">
+                <div className="subcategory_section my-2 p-2 sm:p-4">
+                  <h5 className="text-[0.8rem] md:text-md lg:text-lg font-semibold mb-2">
+                    Sub-Categories
+                  </h5>
+                  <div className="flex flex-wrap gap-2 sm:gap-3 justify-start sm:justify-start">
                     {selectedCategory.children.map((sub, idx) => (
                       <button
                         key={idx}
-                        className={`px-3 py-1 rounded-md border ${
-                          selectedSubCategory === sub
-                            ? "bg-blue-600 text-white"
-                            : "bg-gray-100 text-gray-700"
-                        }`}
+                        className={`px-3 py-1 sm:px-4 sm:py-2 text-sm rounded-md border transition-colors duration-200
+            ${
+              selectedSubCategory === sub
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
+            }`}
                         onClick={() => handleSubCategoryClick(sub)}
                       >
                         {sub}
@@ -276,17 +278,24 @@ const Items = () => {
               )}
 
               {/* 🔹 Item Table */}
-              <div className="category_content">
-                <div className="header_session">
-                  <div className="left">
+              <div className="category_content w-full">
+                <div className="header_session flex flex-col sm:flex-row items-start sm:items-center justify-between w-full p-0 sm:p-2 gap-2 sm:gap-0">
+                  {/* Left Section */}
+                  <div className="left w-full sm:w-auto">
                     <Usage limit={limit} usage={usage} title={"Product"} />
                   </div>
-                  <div className="right">
-                    <button onClick={() => setItemFormToggle(true)}>
+
+                  {/* Right Section */}
+                  <div className="right w-full sm:w-auto flex justify-end sm:justify-end">
+                    <button
+                      onClick={() => setItemFormToggle(true)}
+                      className="flex items-center justify-center gap-2 w-50 sm:w-auto bg-gradient-to-r from-green-400 to-green-600 text-white px-4 py-2.5 rounded-sm font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-400 transition-all duration-300 active:scale-[0.98]"
+                    >
                       <IoMdAdd className="icon" /> Add Product
                     </button>
                   </div>
                 </div>
+
                 <ProductTable
                   products={products}
                   setItemFormToggle={setItemEditFormToggle}
