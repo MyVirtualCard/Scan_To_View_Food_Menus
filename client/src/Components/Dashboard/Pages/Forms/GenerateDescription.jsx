@@ -798,16 +798,10 @@ export default function AIGenerateButton({
         type="button"
         onClick={handleGenerate}
         disabled={loading}
-        className={`p-2 rounded-full text-white shadow-md ${
-          loading ? "bg-blue-400 cursor-wait" : "bg-blue-500 hover:bg-blue-600"
+        className={`p-2 rounded-full text-white  ${
+          loading ? "bg-white cursor-wait" : "bg-white"
         }`}
-        animate={
-          !loading
-            ? {
-                boxShadow: ["0 0 6px #3b82f6", "0 0 18px #3b82f6", "0 0 6px #3b82f6"],
-              }
-            : {}
-        }
+     
         transition={!loading ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}}
       >
         {!loading ? (

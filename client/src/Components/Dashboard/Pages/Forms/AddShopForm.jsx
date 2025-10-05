@@ -790,10 +790,10 @@ freeDeliveryLimit:0,
     <>
       {OpenForm && (
         <div className="shop_form_container fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white mx-auto p-8 w-full max-w-7xl shadow-2xl overflow-y-auto max-h-[90vh] relative ">
+          <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-7xl sm:shadow-2xl overflow-y-auto max-h-[90vh] relative ">
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-3xl font-bold text-gray-800">
+              <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
                 Add Your <span className="text-purple-600">Shop</span>
               </h2>
               <div
@@ -812,7 +812,7 @@ freeDeliveryLimit:0,
                   🏪 Basic Shop Details
                 </h3>
 
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 sm:gap-6 gap-10">
                   {/* Shop Name */}
                   <div className="relative">
                     <span className="absolute left-3 top-7 -translate-y-1/2 text-gray-400">
@@ -881,7 +881,7 @@ freeDeliveryLimit:0,
                     />
                     <label
                       htmlFor="type"
-                      className="absolute right-9 top-0 text-gray-400 text-sm transition-all
+                      className="absolute left-1 -top-5 text-gray-400 text-sm transition-all
         peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
         peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
                     >
@@ -1310,7 +1310,7 @@ freeDeliveryLimit:0,
                   {/* Error */}
                   {formik.touched.shopUsername &&
                     formik.errors.shopUsername && (
-                      <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
+                      <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-7">
                         {formik.errors.shopUsername}
                       </p>
                     )}
@@ -1385,7 +1385,7 @@ freeDeliveryLimit:0,
                   </p>
                 </div>
                {/* Delivery Charges */}
-<div className="relative z-50 w-full bg-white p-6 rounded-xl shadow-md">
+<div className="relative z-50 w-full bg-white p-1 rounded-xl shadow-md">
   <label className="block text-gray-700 font-semibold mb-4 text-lg">
     Delivery Options
   </label>
@@ -1487,94 +1487,109 @@ freeDeliveryLimit:0,
                   setUpdatedBannerImages={setUpdatedBannerImages}
                 />
 
-                {/* Logo Upload */}
-                <div className="my-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Shop Logo
-                  </label>
-                  <div className="flex gap-6">
-                    {/* Upload Box */}
-                    <div
-                      className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 text-gray-500 cursor-pointer hover:border-purple-500 transition w-52 h-34"
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (e.dataTransfer.files.length > 0) {
-                          handleLogoUpload({
-                            target: { files: [e.dataTransfer.files[0]] },
-                          });
-                        }
-                      }}
-                    >
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleLogoUpload}
-                        className="hidden"
-                        id="logoUpload"
-                      />
-                      <label
-                        htmlFor="logoUpload"
-                        className="flex flex-col items-center"
-                      >
-                        <span className="text-3xl">📂</span>
-                        <span className="mt-1 text-sm">Click or Drop Logo</span>
-                      </label>
-                    </div>
+               {/* Logo Upload */}
+<div className="my-6">
+  <label className="block text-sm font-medium text-gray-700 mb-2">
+    Shop Logo
+  </label>
 
-                    {/* Preview Box */}
-                    <div className="flex-1 flex items-start justify-start border border-gray-300 pl-4 rounded-sm">
-                      <div className="flex-1 h-full rounded-lg flex items-center justify-start relative overflow-hidden">
-                        {/* Show progress */}
-                        {uploading && (
-                          <div className="absolute top-2 left-2 right-2">
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div
-                                className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
-                                style={{ width: `${progress}%` }}
-                              />
-                            </div>
-                          </div>
-                        )}
+  {/* ✅ Responsive wrapper */}
+  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+    {/* Upload Box */}
+    <div
+      className="
+        flex flex-col items-center justify-center 
+        border-2 border-dashed border-gray-300 
+        rounded-lg p-4 sm:p-6 text-gray-500 
+        cursor-pointer hover:border-purple-500 transition
+        w-full sm:w-52 min-h-[120px] sm:h-34
+      "
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+          handleLogoUpload({ target: { files: [e.dataTransfer.files[0]] } });
+        }
+      }}
+    >
+      <input
+        type="file"
+        accept="image/*"
+        onChange={handleLogoUpload}
+        className="hidden"
+        id="logoUpload"
+      />
+      <label
+        htmlFor="logoUpload"
+        className="flex flex-col items-center justify-center"
+      >
+        <span className="text-3xl sm:text-4xl">📂</span>
+        <span className="mt-1 text-xs sm:text-sm text-center">
+          Tap or Drop Logo
+        </span>
+      </label>
+    </div>
 
-                        {/* Show logo preview */}
-                        {formik.values.logo?.url ? (
-                          <div className=" w-25 h-25 relative border border-gray-300">
-                            <img
-                              src={formik.values.logo.url}
-                              alt="logo"
-                              className="w-full h-full object-cover"
-                            />
-                            <button
-                              type="button"
-                              className="absolute -top-1 -right-2 bg-red-500 text-white rounded-sm px-1 text-xs"
-                              onClick={() =>
-                                formik.setFieldValue("logo", {
-                                  url: "",
-                                  public_id: "",
-                                  size: 0,
-                                })
-                              }
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="text-gray-400 text-sm">
-                            No Logo Uploaded
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+    {/* Preview Box */}
+    <div
+      className="
+        flex-1 border border-gray-300 rounded-lg p-3 sm:p-4 
+        flex items-center justify-center bg-gray-50
+      "
+    >
+      <div className="relative flex items-center justify-center w-full">
+        {/* Upload progress bar */}
+        {uploading && (
+          <div className="absolute top-2 left-2 right-2">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        )}
 
-                  {/* Error */}
-                  {formik.touched.logo && formik.errors.logo?.url && (
-                    <p className="text-red-500 text-sm mt-2">
-                      {formik.errors.logo.url}
-                    </p>
-                  )}
-                </div>
+        {/* Show logo preview */}
+        {formik.values.logo?.url ? (
+          <div className="relative w-28 h-28 sm:w-32 sm:h-32 border border-gray-300 rounded-md overflow-hidden shadow">
+            <img
+              src={formik.values.logo.url}
+              alt="logo"
+              className="w-full h-full object-cover"
+            />
+            <button
+              type="button"
+              className="
+                absolute -top-1 -right-2 bg-red-500 
+                text-white rounded-sm px-1 text-xs sm:text-sm
+              "
+              onClick={() =>
+                formik.setFieldValue("logo", {
+                  url: "",
+                  public_id: "",
+                  size: 0,
+                })
+              }
+            >
+              ✕
+            </button>
+          </div>
+        ) : (
+          <span className="text-gray-400 text-sm sm:text-base text-center">
+            No Logo Uploaded
+          </span>
+        )}
+      </div>
+    </div>
+  </div>
+
+  {/* Error Message */}
+  {formik.touched.logo && formik.errors.logo?.url && (
+    <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
+  )}
+</div>
+
               </div>
 
               {/* Submit */}

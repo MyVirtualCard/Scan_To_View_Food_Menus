@@ -64,12 +64,12 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     <div
       className={`sidenav_container ${
         sideMenuclose ? "collapsed" : "expanded"
-      } bg-white relative shadow-lg h-screen flex flex-col transition-all duration-500 
+      } bg-white relative shadow-lg h-screen flex flex-col transition-all duration-500 z-1000 
     
       `}
     >
       {/* 🔹 Mobile Top Bar (Hamburger) */}
-      <div className="md:hidden w-full flex items-center justify-end px-3 py-2 sticky right-0  top-1 z-10 ">
+      <div className="md:hidden w-full flex items-center justify-end px-3 py-2 sticky right-0  top-1 z-1000 ">
         <button
           onClick={() => setsideMenuclose(!sideMenuclose)}
           className="text-gray-700 hover:text-black"
