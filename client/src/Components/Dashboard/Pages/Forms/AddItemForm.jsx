@@ -2474,7 +2474,7 @@ const AddItemForm = ({
                 </label>
               </div>
             </div>
-            <div className="actions flex justify-end gap-4 w-full">
+            <div className="actions flex justify-end gap-4 w-full mb-15">
               {/* Save Button */}
               <button
                 type="button"

@@ -211,11 +211,11 @@ const Template = () => {
               )}
 
               {!TemplateAdded ? (
-                <button onClick={formik.handleSubmit} type="submit">
+                <button onClick={formik.handleSubmit} type="submit" className="flex items-center justify-center gap-2 w-auto sm:w-auto bg-gradient-to-r from-green-400 to-green-600 text-white px-4 py-2.5 rounded-sm font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-400 transition-all duration-300 active:scale-[0.98]">
                   Save Design <FaRegSave />
                 </button>
               ) : (
-                <button type="submit" onClick={handleTemplateUpdate}>
+                <button type="submit" onClick={handleTemplateUpdate} className="flex items-center justify-center gap-2 w-auto sm:w-auto bg-gradient-to-r from-green-400 to-green-600 text-white px-4 py-2.5 rounded-sm font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-400 transition-all duration-300 active:scale-[0.98]">
                   Update Design <RxUpdate />
                   {Count != 3 && (
                     <div className="touch_hand">

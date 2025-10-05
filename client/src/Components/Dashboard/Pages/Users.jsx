@@ -1,24 +1,23 @@
 import React, { useContext, useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
+import { motion } from "framer-motion";
+import { FiEdit2, FiTrash2, FiSearch } from "react-icons/fi";
 
 const Users = () => {
   const { backendUrl } = useContext(AppContext);
   const [allUsers, setAllUsers] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const usersPerPage = 10;
+  const usersPerPage = 8;
 
+  // Fetch users
   const getAllUsers = async () => {
     try {
       const res = await axios.get(`${backendUrl}/api/clientAuth/allusers`, {
         withCredentials: true,
       });
-      if (res.data.success) {
-        setAllUsers(res.data.clients);
-      } else {
-        setAllUsers([]);
-      }
+      setAllUsers(res.data.success ? res.data.clients : []);
     } catch (error) {
       console.error(error);
     }
@@ -28,17 +27,18 @@ const Users = () => {
     getAllUsers();
   }, []);
 
+  // Filter users by search
   const filteredUsers = useMemo(() => {
-    return allUsers.filter((user) => {
-      const query = searchQuery.toLowerCase();
-      return (
-        user.fullName.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query) ||
-        user.phone.toLowerCase().includes(query)
-      );
-    });
+    const q = searchQuery.toLowerCase();
+    return allUsers.filter(
+      (user) =>
+        user.fullName.toLowerCase().includes(q) ||
+        user.email.toLowerCase().includes(q) ||
+        user.phone.toLowerCase().includes(q)
+    );
   }, [allUsers, searchQuery]);
 
+  // Pagination logic
   const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
   const paginatedUsers = filteredUsers.slice(
     (currentPage - 1) * usersPerPage,
@@ -51,103 +51,94 @@ const Users = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <h2 className="text-2xl font-semibold mb-6 text-gray-800">All Users</h2>
-
-      {/* Search */}
-      <div className="mb-4">
-        <input
-          type="text"
-          placeholder="Search by name, email, or phone..."
-          className="w-full md:w-1/2 p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            setCurrentPage(1);
-          }}
-        />
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3">
+        <h2 className="text-2xl font-bold text-gray-800">User Management</h2>
+        <div className="relative w-full sm:w-1/2">
+          <FiSearch className="absolute left-3 top-3 text-gray-400 text-lg" />
+          <input
+            type="text"
+            placeholder="Search users..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto shadow-lg rounded-lg">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                S.No
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                Full Name
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                Email
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                Phone
-              </th>
-            
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                Created At
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {paginatedUsers.length > 0 ? (
-              paginatedUsers.map((user, idx) => (
-                <tr
-                  key={user._id}
-                  className="hover:bg-gray-50 transition-colors duration-150"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                    {(currentPage - 1) * usersPerPage + idx + 1}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-medium">
-                    {user.fullName}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {user.email}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {user.phone}
-                  </td>
-                  
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {new Date(user.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm flex gap-2">
-                    <button className="text-red-500 hover:underline">
-                      Delete
-                    </button>
-                    <button className="text-blue-600 hover:underline">
-                      Edit
-                    </button>
+      {/* Table Container */}
+      <div className="overflow-hidden rounded-lg border border-gray-200 shadow-md bg-white">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm text-left">
+         <thead className="bg-gray-100 text-gray-700 uppercase text-xs sticky top-0">
+  <tr>
+    <th className="px-4 py-3 font-semibold w-16">S.No</th>
+    <th className="px-4 py-3 font-semibold w-48">Full Name</th>
+    <th className="px-4 py-3 font-semibold w-[250px]">Email</th> {/* Increased width */}
+    <th className="px-4 py-3 font-semibold w-40">Phone</th>
+    <th className="px-4 py-3 font-semibold w-32">Created</th>
+    <th className="px-4 py-3 font-semibold text-center w-[120px]">Actions</th> {/* Wider */}
+  </tr>
+</thead>
+            <tbody>
+              {paginatedUsers.length > 0 ? (
+                paginatedUsers.map((user, idx) => (
+                  <motion.tr
+                    key={user._id}
+                    className="border-t border-gray-300 hover:bg-gray-50 transition-colors duration-150"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                  >
+                    <td className="px-4 py-3 text-gray-700">
+                      {(currentPage - 1) * usersPerPage + idx + 1}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-gray-900 ">
+                      {user.fullName}
+                    </td>
+                    <td className="px-4 py-3 text-gray-700">{user.email}</td>
+                    <td className="px-4 py-3 text-gray-700">{user.phone}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {new Date(user.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <div className="flex justify-center gap-3">
+                        <button className="p-1.5 rounded-full hover:bg-red-100 text-red-500 transition">
+                          <FiTrash2 size={16} />
+                        </button>
+                        <button className="p-1.5 rounded-full hover:bg-blue-100 text-blue-500 transition">
+                          <FiEdit2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="text-center py-6 text-gray-500 text-sm"
+                  >
+                    No users found
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="px-6 py-4 text-center text-gray-500 text-sm"
-                >
-                  No users found
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-center mt-6 space-x-2">
+        <div className="flex justify-center mt-6 gap-1 flex-wrap">
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+            className="px-3 py-2 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-40"
           >
             Prev
           </button>
@@ -155,10 +146,10 @@ const Users = () => {
             <button
               key={i}
               onClick={() => handlePageChange(i + 1)}
-              className={`px-4 py-2 rounded-lg ${
+              className={`px-3 py-2 rounded-md transition font-medium ${
                 currentPage === i + 1
-                  ? "bg-blue-500 text-white"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  ? "bg-indigo-500 text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
               {i + 1}
@@ -167,7 +158,7 @@ const Users = () => {
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+            className="px-3 py-2 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-40"
           >
             Next
           </button>

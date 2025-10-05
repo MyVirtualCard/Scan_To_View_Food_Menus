@@ -56,7 +56,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     { to: "/client/Menu-Template", label: "Store Themes", icon: Palette },
     { to: "/client/users", label: "Users", icon: Users },
     { to: "/client/My-Orders", label: "Orders", icon: FileText },
-    { to: "/client/My-Enquiry", label: "Enquiries", icon: ClipboardList },
+    // { to: "/client/My-Enquiry", label: "Enquiries", icon: ClipboardList },
     { to: "/client/Domain", label: "Domain Mapping", icon: Globe },
   ];
 
