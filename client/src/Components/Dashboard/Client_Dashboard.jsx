@@ -125,19 +125,21 @@ const Dashboard = () => {
           className={`right_content ${
             sideMenuclose ? "expandContent" : ""
           } transition-all duration-300`}
-          onClick={() => setOpen(false)}
+          
         >
           <Content
             user={user}
             sideMenuclose={sideMenuclose}
             setsideMenuclose={setsideMenuclose}
+            setOpen={setOpen}
+            open={open}
           />
         </div>
 
         {/* 🔹 Floating Support Chat */}
-        <div className="fixed bottom-0 sm:bottom-0 right-0 sm:right-1 z-100">
+        <div className="sm:fixed bottom-0 sm:bottom-0 right-0 sm:right-1 z-100">
           {open ? (
-            <div className="relative w-[320px] h-[100%] sm:h-[100%] bg-white shadow-2xl rounded-2xl overflow-hidden ">
+            <div className="relative min-w-screen  sm:min-w-[350px]  sm:w-[400px] h-[100%] sm:h-[100%] bg-white shadow-2xl sm:rounded-2xl overflow-hidden ">
               <button
                 onClick={() => setOpen(false)}
                 className="absolute top-2 right-2 text-white hover:text-red-400 z-10"
@@ -149,7 +151,7 @@ const Dashboard = () => {
           ) : (
           <button
   onClick={() => setOpen(true)}
-  className="relative group w-12 h-12 rounded-full bg-green-600 hover:bg-green-700 shadow-xl flex items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none"
+  className="relative group w-12 h-12 rounded-full bg-green-600 hover:bg-green-700 shadow-xl hidden items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none sm:flex"
 >
   {/* Pulsing background */}
   <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-50 animate-ping"></span>

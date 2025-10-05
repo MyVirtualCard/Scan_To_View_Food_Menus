@@ -224,8 +224,8 @@ export default function ClientSupport({ user }) {
   };
 
   return (
-    <div className="w-full h-[90vh] flex items-center justify-center bg-gray-100">
-      <div className="relative flex flex-col w-full max-w-md h-[90vh] bg-white/90 backdrop-blur rounded-2xl shadow-xl overflow-hidden border border-emerald-100">
+    <div className="w-full sm:w-[100%] h-[90vh] flex items-center justify-center bg-gray-100">
+      <div className="relative flex flex-col w-full max-w-md h-[90vh] bg-white/90 backdrop-blur sm:rounded-2xl shadow-xl overflow-hidden border border-emerald-100">
         {/* Header */}
         <div className="relative p-4">
           <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 via-green-600 to-lime-500" />

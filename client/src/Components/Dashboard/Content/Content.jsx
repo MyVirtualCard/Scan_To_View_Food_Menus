@@ -19,7 +19,9 @@ import { Crown, Calendar, Clock, MenuIcon } from "lucide-react";
 import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
 import { LuSettings } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
-const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
+import { FcOnlineSupport } from "react-icons/fc";
+
+const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
   let navigate = useNavigate();
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
@@ -85,7 +87,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
             </h3>
           </div>
             {/* 🔹 Mobile Top Bar (Hamburger) */}
-        <div className="md:hidden flex items-center justify-between px-3 py-2 sticky left-0  top-5 z-10 ">
+        <div className="md:hidden flex items-center justify-between px-3 py-2 sticky left-0  top-3 z-10 ">
           <button
             onClick={() => setsideMenuclose(!sideMenuclose)}
             className="text-gray-700 hover:text-black"
@@ -125,9 +127,10 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               </>
             )}
 
-            {/* <div className="support flex justify-center gap-3 place-items-center">
-              <small>Support</small>
-            </div> */}
+            <div className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600" onClick={()=>setOpen(!open)}>
+              <FcOnlineSupport className="text-lg"/>
+              <small className="text-sm">Support</small>
+            </div>
             <div className="updation flex justify-between place-items-center">
               <div className="screenfull  hidden sm:block " onClick={toggleFullscreen}>
                 {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
@@ -158,7 +161,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
                     "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                   }
                   alt="logo"
-                  className="w-12 h-12  rounded-full bg-white object-cover border border-gray-300 shadow-sm"
+                  className=" w-10 h-10 sm:w-12 sm:h-12  rounded-full bg-white object-cover border border-gray-300 shadow-sm"
                 />
               ) : (
                 <>{user?.firstname?.charAt(0)?.toUpperCase()}</>
@@ -168,7 +171,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
               className="user_details"
               onClick={() => setShowLogout(!showLogout)}
             >
-              <h5>
+              <h5 className="text-xs sm:text-lg">
                 {user?.firstname?.charAt(0)?.toUpperCase() +
                   user?.firstname?.slice(1, 30)?.toLowerCase()}{" "}
               </h5>
@@ -191,7 +194,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose }) => {
         </div>
         <div
           className="page_container relative"
-          onClick={() => setShowLogout(false)}
+          onClick={() => {setShowLogout(false),setOpen(false)}}
         >
          
           <Outlet />
