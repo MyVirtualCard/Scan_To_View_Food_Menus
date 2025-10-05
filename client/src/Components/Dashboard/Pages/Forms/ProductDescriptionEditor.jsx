@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import { AppContext } from "../../../../../Context/Global_Context";
@@ -31,7 +31,27 @@ const formats = [
 
 export default function ProductDescriptionEditor({ formik }) {
 
-    let {backendUrl}=useContext(AppContext)
+    let {backendUrl}=useContext(AppContext);
+      const quillRef = useRef(null);
+
+  useEffect(() => {
+    const editor = quillRef.current?.getEditor();
+    if (!editor) return;
+
+    const adjustHeight = () => {
+      const editorEl = editor.root;
+      editorEl.style.height = "auto"; // reset
+      editorEl.style.height = editorEl.scrollHeight + "px"; // resize to fit
+    };
+
+    // Listen to input events
+    editor.on("text-change", adjustHeight);
+    adjustHeight(); // initial adjustment
+
+    return () => {
+      editor.off("text-change", adjustHeight);
+    };
+  }, []);
   return (
     <div className="form_group desc relative">
       <label className="text-gray-500 text-1xl font-medium">
@@ -49,7 +69,7 @@ export default function ProductDescriptionEditor({ formik }) {
   formats={formats}
   placeholder="Write a rich product description..."
   className="bg-white rounded border border-gray-400"
-  style={{ height: "200px" }}   // ✅ Increased editor height
+ style={{height: "250px", overflow: "hidden" }} // start height
 />
 
         {/* Generate button */}
