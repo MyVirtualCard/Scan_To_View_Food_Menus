@@ -134,7 +134,7 @@ const Dashboard = () => {
 
       {/* Subscription Info */}
       <div className="mb-3">
-        <SubscriptionCard subscription={plan?.subscription} />
+        <SubscriptionCard subscription={plan?.subscription} shop={shop} />
       </div>
 
       {/* Stats Section */}
