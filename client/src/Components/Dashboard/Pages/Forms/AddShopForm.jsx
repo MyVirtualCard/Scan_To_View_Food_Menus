@@ -1494,7 +1494,7 @@ freeDeliveryLimit:0,
   </label>
 
   {/* ✅ Responsive wrapper */}
-  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+  <div className="flex flex-row sm:flex-row gap-4 sm:gap-6">
     {/* Upload Box */}
     <div
       className="
@@ -1502,7 +1502,7 @@ freeDeliveryLimit:0,
         border-2 border-dashed border-gray-300 
         rounded-lg p-4 sm:p-6 text-gray-500 
         cursor-pointer hover:border-purple-500 transition
-        w-full sm:w-52 min-h-[120px] sm:h-34
+        w-50 sm:w-52 min-h-[120px] sm:h-34
       "
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {

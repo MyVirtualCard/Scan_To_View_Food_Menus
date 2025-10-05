@@ -97,7 +97,7 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-3 sm:grid-cols-3 gap-4 sm:gap-6 mt-8">
+      <div className="grid grid-cols-3 sm:grid-cols-3 gap-4 sm:gap-6 mt-0">
         {data.map((item, i) => (
           <motion.div
             key={i}

@@ -203,7 +203,7 @@ const UpdateShopForm = ({
     { value: "18", label: "18%", icon: "💰" },
     { value: "28", label: "28%", icon: "💰" },
   ];
-    const deliveryOptions = [
+  const deliveryOptions = [
     { value: "", label: "Add Delivery Type", icon: "⚡" },
     { value: "free", label: "Free Delivery", icon: "🚚" },
     { value: "custom", label: "Add Delivery Price", icon: "💰" },
@@ -318,293 +318,147 @@ const UpdateShopForm = ({
       setProgress(0);
     }
   };
+  const formik = useFormik({
+    initialValues: {
+      userId: data?.userId || "",
+      // Step 1
+      shopName: data?.shopName || "",
+      type: data?.type || "",
+      description: data?.description || "",
+      currency: data?.currency || "INR (₹)",
+      gst: data?.gst || "",
+      deliveryType: data?.deliveryType || "",
+      deliveryPrice: data?.deliveryPrice || 0,
+      freeDeliveryLimit: data?.freeDeliveryLimit || 0,
+      upiId: data?.upiId || "",
 
-  // const formik = useFormik({
-  //   initialValues: {
-  //     userId: data?.userId || "",
-  //     // Step 1
-  //     shopName: data?.shopName || "",
-  //     type: data?.type || "",
-  //     description: data?.description || "",
-  //     currency: data?.currency || "INR (₹)",
-  //     gst: data?.gst || "",
-  //     upiId: data?.upiId || "",
+      // Step 2
+      addressLine1: data?.addressLine1 || "",
+      city: data?.city || "",
+      state: data?.state || "",
+      pincode: data?.pincode || "",
+      country: data?.country || "India",
+      phone: data?.phone || "",
+      locationUrl: data?.locationUrl || "",
 
-  //     // Step 2
-  //     addressLine1: data?.addressLine1 || "",
-  //     city: data?.city || "",
-  //     state: data?.state || "",
-  //     pincode: data?.pincode || "",
-  //     country: data?.country || "India",
-  //     phone: data?.phone || "",
-  //     locationUrl: data?.locationUrl || "",
+      // Step 3
+      instagram: data?.instagram || "",
+      facebook: data?.facebook || "",
+      linkedin: data?.linkedin || "",
+      youtube: data?.youtube || "",
+      zomato: data?.zomato || "",
+      swiggy: data?.swiggy || "",
 
-  //     // Step 3
-  //     instagram: data?.instagram || "",
-  //     facebook: data?.facebook || "",
-  //     linkedin: data?.linkedin || "",
-  //     youtube: data?.youtube || "",
-  //     zomato: data?.zomato || "",
-  //     swiggy: data?.swiggy || "",
+      // Step 4
+      shopUsername: data?.shopUsername || "",
+      acceptHomeDelivery: data?.acceptHomeDelivery || false,
+      acceptTakeaway: data?.acceptTakeaway || false,
+      banner: data?.banner?.length ? data.banner : [], // ✅ DB banners load here
+      logo: data?.logo || { url: "", public_id: "" },
+      deliveryFee: data?.deliveryFee || "",
+      takeawayFee: data?.takeawayFee || "",
+    },
+    enableReinitialize: true,
 
-  //     // Step 4
-  //     shopUsername: data?.shopUsername || "",
-  //     acceptHomeDelivery: data?.acceptHomeDelivery || false,
-  //     acceptTakeaway: data?.acceptTakeaway || false,
-  //     // ✅ FIXED: only set real banners (empty array if none)
-  //     banner: data?.banner?.length ? data.banner : [],
+    validationSchema: Yup.object({
+      shopName: Yup.string().required("ShopName is required!"),
+      type: Yup.string().required("Category is required!"),
+      description: Yup.string().required("Description is required!"),
+      currency: Yup.string().required("Currency is required!"),
+      gst: Yup.number()
+        .min(0, "GST cannot be negative")
+        .max(100, "GST cannot exceed 100%")
+        .nullable(),
 
-  //     logo: data?.logo || {
-  //       url: "",
-  //       public_id: "",
-  //     },
-  //     deliveryFee: data?.deliveryFee || "",
-  //     takeawayFee: data?.takeawayFee || "",
-  //   },
-  //   enableReinitialize: true, // 👈 ADD THIS LINE
-  //   validationSchema: Yup.object({
-  //     shopName: Yup.string().required("ShopName is required!"),
-  //     type: Yup.string().required("Category is required!"),
-  //     description: Yup.string().required("Description is required!"),
-  //     currency: Yup.string().required("Currency is required!"),
-  //     gst: Yup.number()
-  //       .min(0, "GST cannot be negative")
-  //       .max(100, "GST cannot exceed 100%")
-  //       .nullable(),
+      addressLine1: Yup.string().required("Address1 is required!"),
+      city: Yup.string().required("City is required!"),
+      state: Yup.string().required("State is required!"),
+      pincode: Yup.string()
+        .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
+        .required("Pincode is required!"),
+      phone: Yup.string()
+        .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
+        .required("Mobile Number is required!"),
 
-  //     addressLine1: Yup.string().required("Address1 is required!"),
-  //     city: Yup.string().required("City is required!"),
-  //     state: Yup.string().required("State is required!"),
-  //     pincode: Yup.string()
-  //       .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
-  //       .required("Pincode is required!"),
-  //     phone: Yup.string()
-  //       .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
-  //       .required("Mobile Number is required!"),
+      shopUsername: Yup.string()
+        .matches(
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
+        )
+        .min(3, "Shop username must be at least 3 characters")
+        .max(30, "Shop username must be under 30 characters")
+        .required("Shop UserName is required!"),
 
-  //     shopUsername: Yup.string()
-  //       .matches(
-  //         /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-  //         "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
-  //       )
-  //       .min(3, "Shop username must be at least 3 characters")
-  //       .max(30, "Shop username must be under 30 characters")
-  //       .required("Shop UserName is required!"),
+      upiId: Yup.string()
+        .nullable()
+        .notRequired()
+        .matches(
+          /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
+          "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
+        ),
 
-  //     upiId: Yup.string()
-  //       .matches(
-  //         /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
-  //         "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
-  //       )
-  //       .required("UPI ID is required!"),
-
-  //     deliveryFee: Yup.string().when("acceptHomeDelivery", {
-  //       is: true,
-  //       then: Yup.string().required("Delivery Fees required!"),
-  //     }),
-  //     takeawayFee: Yup.string().when("acceptTakeaway", {
-  //       is: true,
-  //       then: Yup.string().required("TakeAway Fees required!"),
-  //     }),
-
-  //     // ✅ Conditional logo validation
-  //     logo: Yup.object().shape({
-  //       url: Yup.string().when([], {
-  //         is: () => !data?.logo?.url, // only validate if no existing logo
-  //         then: (schema) => schema.required("Logo is required!"),
-  //         otherwise: (schema) => schema.notRequired(),
-  //       }),
-  //       public_id: Yup.string().when([], {
-  //         is: () => !data?.logo?.public_id,
-  //         then: (schema) => schema.required("Logo public_id is required!"),
-  //         otherwise: (schema) => schema.notRequired(),
-  //       }),
-  //       size: Yup.number().notRequired(),
-  //     }),
-
-  //     // ✅ Banner validation
-  //     banner: Yup.array()
-  //       .of(
-  //         Yup.object().shape({
-  //           url: Yup.string().required("URL is required"),
-  //           public_id: Yup.string().required("Public ID is required"),
-            
-  //           size: Yup.number().notRequired(),
-
-  //         })
-  //       )
-  //       .min(1, "At least 1 banner is required!")
-  //       .max(5, "You can upload up to 5 banners!"),
-  //   }),
-  //   onSubmit: async (values) => {
-  //     const toastId = toast.loading("Updating...");
-  //     values.banner = updatedBannerImages; // 🔄 inject updated banners
-  //     try {
-  //       const response = await axios.put(
-  //         `${backendUrl}/api/shop/update/${data._id}`,
-  //         values,
-  //         {
-  //           headers: {
-  //             Authorization: `Bearer ${localStorage.getItem("token")}`,
-  //             "Content-Type": "application/json",
-  //           },
-  //           withCredentials: true,
-  //         } // Important if backend sets httpOnly cookie
-  //       );
-  //       toast.dismiss(toastId); // ✅ remove loading
-  //       toast.success(response.data.message);
-  //       setReload((prev) => !prev); // toggle to re-fetch
-  //       setTimeout(() => {
-  //         setOpenForm(false);
-  //         setShopEditFormToggle(false);
-  //       }, [1000]);
-  //     } catch (error) {
-  //       toast.dismiss(toastId); // ✅ remove loading
-  //       toast.error(error.response.data.message); // ✅ remove loading
-  //     }
-  //   },
-  // });
-const formik = useFormik({
-  initialValues: {
-    userId: data?.userId || "",
-    // Step 1
-    shopName: data?.shopName || "",
-    type: data?.type || "",
-    description: data?.description || "",
-    currency: data?.currency || "INR (₹)",
-    gst: data?.gst || "",
-    deliveryType:data?.deliveryType ||'',
-    deliveryPrice:data?.deliveryPrice || 0 ,
-    freeDeliveryLimit:data?.freeDeliveryLimit || 0,
-    upiId: data?.upiId || "",
-
-    // Step 2
-    addressLine1: data?.addressLine1 || "",
-    city: data?.city || "",
-    state: data?.state || "",
-    pincode: data?.pincode || "",
-    country: data?.country || "India",
-    phone: data?.phone || "",
-    locationUrl: data?.locationUrl || "",
-
-    // Step 3
-    instagram: data?.instagram || "",
-    facebook: data?.facebook || "",
-    linkedin: data?.linkedin || "",
-    youtube: data?.youtube || "",
-    zomato: data?.zomato || "",
-    swiggy: data?.swiggy || "",
-
-    // Step 4
-    shopUsername: data?.shopUsername || "",
-    acceptHomeDelivery: data?.acceptHomeDelivery || false,
-    acceptTakeaway: data?.acceptTakeaway || false,
-    banner: data?.banner?.length ? data.banner : [], // ✅ DB banners load here
-    logo: data?.logo || { url: "", public_id: "" },
-    deliveryFee: data?.deliveryFee || "",
-    takeawayFee: data?.takeawayFee || "",
-  },
-  enableReinitialize: true,
-
-  validationSchema: Yup.object({
-    shopName: Yup.string().required("ShopName is required!"),
-    type: Yup.string().required("Category is required!"),
-    description: Yup.string().required("Description is required!"),
-    currency: Yup.string().required("Currency is required!"),
-    gst: Yup.number()
-      .min(0, "GST cannot be negative")
-      .max(100, "GST cannot exceed 100%")
-      .nullable(),
-
-    addressLine1: Yup.string().required("Address1 is required!"),
-    city: Yup.string().required("City is required!"),
-    state: Yup.string().required("State is required!"),
-    pincode: Yup.string()
-      .matches(/^[0-9]{6}$/, "Pincode must be 6 digits")
-      .required("Pincode is required!"),
-    phone: Yup.string()
-      .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
-      .required("Mobile Number is required!"),
-
-    shopUsername: Yup.string()
-      .matches(
-        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-        "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
-      )
-      .min(3, "Shop username must be at least 3 characters")
-      .max(30, "Shop username must be under 30 characters")
-      .required("Shop UserName is required!"),
-
-    upiId: Yup.string()
-  .nullable()
-  .notRequired()
-  .matches(
-    /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
-    "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
-  ),
-
-    deliveryFee: Yup.string().when("acceptHomeDelivery", {
-      is: true,
-      then: Yup.string().required("Delivery Fees required!"),
-    }),
-    takeawayFee: Yup.string().when("acceptTakeaway", {
-      is: true,
-      then: Yup.string().required("TakeAway Fees required!"),
-    }),
-
-    logo: Yup.object().shape({
-      url: Yup.string().when([], {
-        is: () => !data?.logo?.url,
-        then: (schema) => schema.required("Logo is required!"),
-        otherwise: (schema) => schema.notRequired(),
+      deliveryFee: Yup.string().when("acceptHomeDelivery", {
+        is: true,
+        then: Yup.string().required("Delivery Fees required!"),
       }),
-      public_id: Yup.string().when([], {
-        is: () => !data?.logo?.public_id,
-        then: (schema) => schema.required("Logo public_id is required!"),
-        otherwise: (schema) => schema.notRequired(),
+      takeawayFee: Yup.string().when("acceptTakeaway", {
+        is: true,
+        then: Yup.string().required("TakeAway Fees required!"),
       }),
-      size: Yup.number().max(2 * 1024 * 1024, "Logo must be less than 2MB.."),
+
+      logo: Yup.object().shape({
+        url: Yup.string().when([], {
+          is: () => !data?.logo?.url,
+          then: (schema) => schema.required("Logo is required!"),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        public_id: Yup.string().when([], {
+          is: () => !data?.logo?.public_id,
+          then: (schema) => schema.required("Logo public_id is required!"),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        size: Yup.number().max(2 * 1024 * 1024, "Logo must be less than 2MB.."),
+      }),
+
+      banner: Yup.array()
+        .of(
+          Yup.object().shape({
+            url: Yup.string().required("URL is required"),
+            public_id: Yup.string().required("Public ID is required"),
+            size: Yup.number().notRequired(), // ✅ make optional
+          })
+        )
+        .min(1, "At least 1 banner is required!")
+        .max(5, "You can upload up to 5 banners!"),
     }),
 
-    banner: Yup.array()
-      .of(
-        Yup.object().shape({
-          url: Yup.string().required("URL is required"),
-          public_id: Yup.string().required("Public ID is required"),
-          size: Yup.number().notRequired(), // ✅ make optional
-        })
-      )
-      .min(1, "At least 1 banner is required!")
-      .max(5, "You can upload up to 5 banners!"),
-  }),
-
-  onSubmit: async (values) => {
-    const toastId = toast.loading("Updating...");
-    try {
-      const response = await axios.put(
-        `${backendUrl}/api/shop/update/${data._id}`,
-        values, // ✅ now values.banner is already correct
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-          withCredentials: true,
-        }
-      );
-      toast.dismiss(toastId);
-      toast.success(response.data.message);
-      setReload((prev) => !prev);
-      setTimeout(() => {
-        setOpenForm(false);
-        setShopEditFormToggle(false);
-      }, 1000); // ✅ fixed delay
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error.response.data.message);
-    }
-  },
-});
+    onSubmit: async (values) => {
+      const toastId = toast.loading("Updating...");
+      try {
+        const response = await axios.put(
+          `${backendUrl}/api/shop/update/${data._id}`,
+          values, // ✅ now values.banner is already correct
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              "Content-Type": "application/json",
+            },
+            withCredentials: true,
+          }
+        );
+        toast.dismiss(toastId);
+        toast.success(response.data.message);
+        setReload((prev) => !prev);
+        setTimeout(() => {
+          setOpenForm(false);
+          setShopEditFormToggle(false);
+        }, 1000); // ✅ fixed delay
+      } catch (error) {
+        toast.dismiss(toastId);
+        toast.error(error.response.data.message);
+      }
+    },
+  });
 
   const socialInputs = [
     {
@@ -713,14 +567,14 @@ const formik = useFormik({
   return (
     <>
       <div className="shop_form_container fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-        <div className="bg-white mx-auto p-8 w-full max-w-7xl shadow-2xl overflow-y-auto max-h-[90vh] relative ">
+        <div className="bg-white mx-auto p-1 md:p-4 w-full max-w-7xl shadow-2xl overflow-y-auto max-h-[90vh] relative ">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold text-gray-800">
+            <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
               Edit Your <span className="text-purple-600">Shop</span>
             </h2>
             <div
-              className="flex fixed top-23 right-10 items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
+              className="flex fixed top-21 right-2 md:right-10 items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
               onClick={() => setShopEditFormToggle(false)}
             >
               Back <IoArrowRedoSharp />
@@ -731,11 +585,11 @@ const formik = useFormik({
           <form className="form space-y-10" onSubmit={formik.handleSubmit}>
             {/* Section: Basic Details */}
             <div>
-              <h3 className="font-semibold text-xl mb-5 text-gray-700">
+              <h3 className="font-semibold text-lg sm:text-xl mb-2 sm:mb-5 text-gray-700">
                 🏪 Basic Shop Details
               </h3>
 
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid md:grid-cols-2 sm:gap-6 gap-6">
                 {/* Shop Name */}
                 <div className="relative">
                   <span className="absolute left-3 top-7 -translate-y-1/2 text-gray-400">
@@ -811,15 +665,15 @@ const formik = useFormik({
 
               {/* Description */}
               <div className="relative mt-6">
-                <span className="absolute left-3 top-5 text-gray-400">📝</span>
+                <span className="absolute left-3 top-0 text-gray-400">📝</span>
                 <textarea
                   name="description"
-                  rows={5}
+                  rows={7}
                   value={formik.values.description}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   placeholder=" "
-                  className={`peer text-gray-700  w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition resize-none
+                  className={`peer text-gray-700 text-sm sm:text-md  w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition resize-none
         ${
           formik.touched.description && formik.errors.description
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -850,7 +704,7 @@ const formik = useFormik({
 
               {/* State & City */}
               <div className="grid md:grid-cols-2 gap-6 mt-6">
-                                {/* Address Line 1 */}
+                {/* Address Line 1 */}
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                     🏠
@@ -992,59 +846,58 @@ const formik = useFormik({
                     </p>
                   )}
                 </div>
-                                {/* Pincode */}
-              
-{pincodeOptions.length > 0 ? (
-  <Select
-    options={pincodeOptions}
-    name="pincode"
-    value={
-      formik.values.pincode
-        ? { value: formik.values.pincode, label: formik.values.pincode }
-        : null
-    }
-    onChange={(option) => formik.setFieldValue("pincode", option?.value || "")}
-    placeholder="Select Pincode"
-    className="py-2 border border-gray-300 border-none"
-  />
-) : (
-  <input
-    type="text"
-    name="pincode"
-    value={formik.values.pincode}
-    onChange={formik.handleChange}
-    onBlur={formik.handleBlur}
-    placeholder="Enter Pincode"
-    className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
-      formik.touched.pincode && formik.errors.pincode
-        ? "border-red-500"
-        : "border-gray-300"
-    }`}
-         styles={{
-                        control: (base, state) => ({
-                          ...base,
-                       
-                       
-                    
-                        
-                          zIndex: "5",
-                          borderColor:
-                            formik.touched.city && formik.errors.city
-                              ? "red"
-                              : state.isFocused
-                              ? "#9333ea"
-                              : "#d1d5db",
-                          boxShadow: state.isFocused
-                            ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
-                            : "none",
-                        }),
-                      }}
-  />
-)}
+                {/* Pincode */}
 
+                {pincodeOptions.length > 0 ? (
+                  <Select
+                    options={pincodeOptions}
+                    name="pincode"
+                    value={
+                      formik.values.pincode
+                        ? {
+                            value: formik.values.pincode,
+                            label: formik.values.pincode,
+                          }
+                        : null
+                    }
+                    onChange={(option) =>
+                      formik.setFieldValue("pincode", option?.value || "")
+                    }
+                    placeholder="Select Pincode"
+                    className="py-2 border border-gray-300 border-none"
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    name="pincode"
+                    value={formik.values.pincode}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    placeholder="Enter Pincode"
+                    className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
+                      formik.touched.pincode && formik.errors.pincode
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+
+                        zIndex: "5",
+                        borderColor:
+                          formik.touched.city && formik.errors.city
+                            ? "red"
+                            : state.isFocused
+                            ? "#9333ea"
+                            : "#d1d5db",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                          : "none",
+                      }),
+                    }}
+                  />
+                )}
               </div>
-
-        
 
               {/* Mobile Number */}
               <div className="relative mt-6">
@@ -1205,8 +1058,8 @@ const formik = useFormik({
                 )}
                 {usernameStatus === "taken" && (
                   <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-red-500">
-                    <span>❌</span>
-                    <span className="text-sm line-through">Already Taken</span>
+                    <span className="text-xs">❌</span>
+                    <span className="text-xs line-through">Already Taken</span>
                   </div>
                 )}
               </div>
@@ -1248,145 +1101,109 @@ const formik = useFormik({
                   Example: <span className="font-mono">shopowner@upi</span>
                 </p>
               </div>
+              {/* Delivery Charges */}
+              <div className="relative z-50 w-full">
+                <label className="block text-gray-700 font-semibold mb-4 text-lg">
+                  Delivery Options
+                </label>
 
-              {/* GST */}
-              {/* <div className="relative">
-                <Select
-                  options={gstOptions}
-                  value={
-                    gstOptions.find(
-                      (opt) => opt.value === String(formik.values.gst)
-                    ) || {
-                      value: formik.values.gst,
-                      label: formik.values.gst
-                        ? `${formik.values.gst}%`
-                        : "Select Your Shop GST %",
-                    }
-                  }
-                  onChange={(selected) =>
-                    formik.setFieldValue("gst", selected.value)
-                  }
-                  onInputChange={(inputValue, actionMeta) => {
-                    if (actionMeta.action === "input-change") {
-                      const cleanValue = inputValue.replace("%", "");
-                      formik.setFieldValue("gst", cleanValue);
-                    }
-                  }}
-                  placeholder="Select or enter GST %"
-                  isSearchable
-                  isClearable
-                  styles={customSelectStyles}
-                  formatOptionLabel={(option) => (
-                    <div className="flex items-center gap-2">
-                      <span>{option.icon}</span>
-                      <span>{option.label}</span>
+                {/* Toggle-style selection for Free vs Custom */}
+                <div className="flex gap-4 mb-4">
+                  <button
+                    type="button"
+                    className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
+                      formik.values.deliveryType === "free"
+                        ? "bg-green-500 text-white"
+                        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                    }`}
+                    onClick={() => {
+                      formik.setFieldValue("deliveryType", "free");
+                      formik.setFieldValue("deliveryPrice", 0);
+                    }}
+                  >
+                    Free Delivery
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
+                      formik.values.deliveryType === "custom"
+                        ? "bg-blue-500 text-white"
+                        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                    }`}
+                    onClick={() => {
+                      formik.setFieldValue("deliveryType", "custom");
+                      formik.setFieldValue("deliveryPrice", "");
+                    }}
+                  >
+                    Custom Price
+                  </button>
+                </div>
+
+                {/* Custom Delivery Price Input */}
+                {formik.values.deliveryType === "custom" && (
+                  <div className="mt-4 w-full space-y-4">
+                    <div className="relative">
+                      <label className="block text-gray-700 font-medium mb-1">
+                        Delivery Price (₹)
+                      </label>
+                      <span className="text-gray-600 absolute left-1 bottom-2">
+                        ₹
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder="Enter delivery price"
+                        className="w-full border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        value={formik.values.deliveryPrice || ""}
+                        onChange={(e) =>
+                          formik.setFieldValue("deliveryPrice", e.target.value)
+                        }
+                      />
+                      {formik.touched.deliveryPrice &&
+                        formik.errors.deliveryPrice && (
+                          <p className="text-red-500 text-sm mt-1">
+                            {formik.errors.deliveryPrice}
+                          </p>
+                        )}
                     </div>
-                  )}
-                  error={formik.touched.gst && formik.errors.gst}
-                />
-                {formik.touched.gst && formik.errors.gst && (
-                  <p className="text-red-500 text-sm mt-1 absolute bottom-0 right-0">
-                    {formik.errors.gst}
-                  </p>
+
+                    {/* Free Delivery Limit Input */}
+                    <div>
+                      <label className="block text-gray-700 font-medium mb-1">
+                        Free Delivery Limit (Optional)
+                      </label>
+                      <div className="flex items-center gap-2 relative">
+                        <span className="text-gray-600 absolute left-1">₹</span>
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="Enter minimum cart value for free delivery"
+                          className="flex-1 border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-green-400"
+                          value={formik.values.freeDeliveryLimit || ""}
+                          onChange={(e) =>
+                            formik.setFieldValue(
+                              "freeDeliveryLimit",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+                      <p className="text-gray-500 text-sm mt-1">
+                        Customers will see: "Add ₹
+                        {formik.values.freeDeliveryLimit
+                          ? Math.max(
+                              0,
+                              formik.values.freeDeliveryLimit -
+                                (formik.values.cartSubTotal || 0)
+                            )
+                          : 0}{" "}
+                        more to unlock Free Delivery"
+                      </p>
+                    </div>
+                  </div>
                 )}
-              </div> */}
-{/* Delivery Charges */}
-<div className="relative z-50 w-full">
-  <label className="block text-gray-700 font-semibold mb-4 text-lg">
-    Delivery Options
-  </label>
-
-  {/* Toggle-style selection for Free vs Custom */}
-  <div className="flex gap-4 mb-4">
-    <button
-      type="button"
-      className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
-        formik.values.deliveryType === "free"
-          ? "bg-green-500 text-white"
-          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-      }`}
-      onClick={() => {
-        formik.setFieldValue("deliveryType", "free");
-        formik.setFieldValue("deliveryPrice", 0);
-      }}
-    >
-      Free Delivery
-    </button>
-
-    <button
-      type="button"
-      className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
-        formik.values.deliveryType === "custom"
-          ? "bg-blue-500 text-white"
-          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-      }`}
-      onClick={() => {
-        formik.setFieldValue("deliveryType", "custom");
-        formik.setFieldValue("deliveryPrice", "");
-      }}
-    >
-      Custom Price
-    </button>
-  </div>
-
-  {/* Custom Delivery Price Input */}
-  {formik.values.deliveryType === "custom" && (
-    <div className="mt-4 w-full space-y-4">
-      <div className="relative">
-        <label className="block text-gray-700 font-medium mb-1">
-          Delivery Price (₹)
-        </label>
-                <span className="text-gray-600 absolute left-1 bottom-2">₹</span>
-        <input
-          type="number"
-          min={0}
-          placeholder="Enter delivery price"
-          className="w-full border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          value={formik.values.deliveryPrice || ""}
-          onChange={(e) =>
-            formik.setFieldValue("deliveryPrice", e.target.value)
-          }
-        />
-        {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
-          <p className="text-red-500 text-sm mt-1">{formik.errors.deliveryPrice}</p>
-        )}
-      </div>
-
-      {/* Free Delivery Limit Input */}
-      <div>
-        <label className="block text-gray-700 font-medium mb-1">
-          Free Delivery Limit (Optional)
-        </label>
-        <div className="flex items-center gap-2 relative">
-          <span className="text-gray-600 absolute left-1">₹</span>
-          <input
-            type="number"
-            min={0}
-            placeholder="Enter minimum cart value for free delivery"
-            className="flex-1 border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-green-400"
-            value={formik.values.freeDeliveryLimit || ""}
-            onChange={(e) =>
-              formik.setFieldValue("freeDeliveryLimit", e.target.value)
-            }
-          />
-        </div>
-        <p className="text-gray-500 text-sm mt-1">
-          Customers will see: "Add ₹
-          {formik.values.freeDeliveryLimit
-            ? Math.max(
-                0,
-                formik.values.freeDeliveryLimit - (formik.values.cartSubTotal || 0)
-              )
-            : 0}{" "}
-          more to unlock Free Delivery"
-        </p>
-      </div>
-    </div>
-  )}
-</div>
-
-
-
+              </div>
 
               {/* Banner Upload */}
               <UpdateBanner
@@ -1397,94 +1214,113 @@ const formik = useFormik({
                 existingBanners={data?.banner?.length > 0 ? data?.banner : []} // from DB data
               />
 
-              {/* Logo Upload */}
-              <div className="my-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Shop Logo
-                </label>
-                <div className="flex gap-6">
-                  {/* Upload Box */}
-                  <div
-                    className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 text-gray-500 cursor-pointer hover:border-purple-500 transition w-52 h-34"
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (e.dataTransfer.files.length > 0) {
-                        handleLogoUpload({
-                          target: { files: [e.dataTransfer.files[0]] },
-                        });
-                      }
-                    }}
-                  >
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoUpload}
-                      className="hidden"
-                      id="logoUpload"
-                    />
-                    <label
-                      htmlFor="logoUpload"
-                      className="flex flex-col items-center"
-                    >
-                      <span className="text-3xl">📂</span>
-                      <span className="mt-1 text-sm">Click or Drop Logo</span>
-                    </label>
-                  </div>
+            {/* Logo Upload */}
+<div className="my-6">
+  <label className="block text-sm font-medium text-gray-700 mb-2">
+    Shop Logo
+  </label>
 
-                  {/* Preview Box */}
-                  <div className="flex-1 flex items-start justify-start border border-gray-300 pl-4 rounded-sm">
-                    <div className="flex-1 h-full rounded-lg flex items-center justify-start relative overflow-hidden">
-                      {/* Show progress */}
-                      {uploading && (
-                        <div className="absolute top-2 left-2 right-2">
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
-                              style={{ width: `${progress}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
+  <div className="flex items-center gap-4 sm:gap-6 w-full flex-nowrap sm:flex-nowrap">
+    {/* Upload Box */}
+    <div
+      className="flex flex-col items-center justify-center sm:justify-start w-[48%] sm:w-52 h-32 sm:h-36 border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-500 cursor-pointer hover:border-purple-500 transition duration-300 bg-white"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+          handleLogoUpload({
+            target: { files: [e.dataTransfer.files[0]] },
+          });
+        }
+      }}
+    >
+      <input
+        type="file"
+        accept="image/*"
+        onChange={handleLogoUpload}
+        className="hidden"
+        id="logoUpload"
+      />
+      <label
+        htmlFor="logoUpload"
+        className="flex flex-col items-center text-center"
+      >
+        <span className="text-3xl sm:text-4xl mb-1">📂</span>
+        <span className="text-xs sm:text-sm font-medium text-gray-600">
+          Click or Drop Logo
+        </span>
+        <span className="text-[10px] sm:text-xs text-gray-400 mt-1">
+          PNG, JPG, SVG
+        </span>
+      </label>
+    </div>
 
-                      {/* Show logo preview */}
-                      {formik.values.logo?.url ? (
-                        <div className="w-25 h-25 relative border border-gray-300">
-                          <img
-                            src={formik.values.logo.url}
-                            alt="logo"
-                            className="w-full h-full object-cover "
-                          />
-                          <button
-                            type="button"
-                            className="absolute -top-1 -right-2 bg-red-500 text-white rounded-sm px-1 text-xs"
-                            onClick={() =>
-                              formik.setFieldValue("logo", {
-                                url: "",
-                                public_id: "",
-                                size: 0,
-                              })
-                            }
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-gray-400 text-sm">
-                          No Logo Uploaded
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+    {/* Preview Box */}
+    <div className="flex items-center justify-center sm:justify-start w-[48%] sm:flex-1 border border-gray-200 rounded-lg p-2 sm:p-3 bg-gray-50 relative transition-all duration-500 min-h-[130px] sm:min-h-[150px]">
+      {/* Upload Progress */}
+      {uploading && (
+        <div className="absolute top-2 left-2 right-2">
+          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div
+              className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
 
-                {/* Error */}
-                {formik.touched.logo && formik.errors.logo?.url && (
-                  <p className="text-red-500 text-sm mt-2">
-                    {formik.errors.logo.url}
-                  </p>
-                )}
-              </div>
+      {/* Logo Preview */}
+      {formik.values.logo?.url ? (
+        <div
+          className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-lg overflow-hidden border border-gray-300 bg-white shadow-sm opacity-0 animate-fadeIn"
+          style={{ animation: "fadeIn 0.5s forwards" }}
+        >
+          <img
+            src={formik.values.logo.url}
+            alt="Shop Logo"
+            className="w-full h-full object-cover"
+          />
+          <button
+            type="button"
+            className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md"
+            onClick={() =>
+              formik.setFieldValue("logo", {
+                url: "",
+                public_id: "",
+                size: 0,
+              })
+            }
+          >
+            ✕
+          </button>
+        </div>
+      ) : (
+        <span className="text-gray-400 text-xs sm:text-sm text-center">
+          No Logo Uploaded
+        </span>
+      )}
+    </div>
+  </div>
+
+  {/* Error Message */}
+  {formik.touched.logo && formik.errors.logo?.url && (
+    <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
+  )}
+</div>
+
+{/* Fade Animation */}
+<style>
+  {`
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+  `}
+</style>
+
             </div>
 
             {/* Submit */}
