@@ -7,15 +7,15 @@ const ClientLoader = () => {
   return (
     <div className="clientloader_overlay">
       <div className="clientloader_box animate-fadeIn">
-        <div className="loader_container animate-float">
+        <div className="loader_container animate-float w-full  flex justify-center place-items-center">
           <Lottie
             animationData={loaderAnime}
             loop
             autoplay
             style={{
               width: window.innerWidth > 776 ? "220px" : "160px",
-              borderRadius: "16px",
-              boxShadow: "0 8px 20px rgba(0,0,0,0.12)",
+     
+         
             }}
           />
         </div>

@@ -87,14 +87,17 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
             </h3>
           </div>
             {/* 🔹 Mobile Top Bar (Hamburger) */}
-        <div className="md:hidden flex items-center justify-between px-3 py-2 sticky left-0  top-3 z-10 ">
+        <div className="md:hidden flex items-center justify-between gap-3 px-3 py-2 sticky left-0  top-3 z-10 ">
           <button
             onClick={() => setsideMenuclose(!sideMenuclose)}
             className="text-gray-700 hover:text-black"
           >
             <MenuIcon className="" />
           </button>
-          
+            <div className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600" onClick={()=>setOpen(!open)}>
+              <FcOnlineSupport className="text-lg"/>
+              <small className="text-sm">Support</small>
+            </div>
         </div>
           <div className="right_side">
             {shop?.length > 0 && (
@@ -127,10 +130,10 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
               </>
             )}
 
-            <div className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600" onClick={()=>setOpen(!open)}>
+            {/* <div className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600" onClick={()=>setOpen(!open)}>
               <FcOnlineSupport className="text-lg"/>
               <small className="text-sm">Support</small>
-            </div>
+            </div> */}
             <div className="updation flex justify-between place-items-center">
               <div className="screenfull  hidden sm:block " onClick={toggleFullscreen}>
                 {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
@@ -171,17 +174,18 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
               className="user_details"
               onClick={() => setShowLogout(!showLogout)}
             >
-              <h5 className="text-xs sm:text-lg">
+              <h5 className="text-sm font-medium sm:text-lg">
                 {user?.firstname?.charAt(0)?.toUpperCase() +
                   user?.firstname?.slice(1, 30)?.toLowerCase()}{" "}
               </h5>
-              <small>{user?.email.toLowerCase()}</small>
+              <small className="hidden sm:block">{user?.email.toLowerCase()}</small>
+              <small className="block sm:hidden text-xs">Admin Pannel</small>
             </div>
             <div
               className="icon  shadow-md"
               onClick={() => setShowLogout(!showLogout)}
             >
-              <FaCaretDown />
+              <FaCaretDown className="text-gray-600" />
             </div>
 
             {showLogout && (

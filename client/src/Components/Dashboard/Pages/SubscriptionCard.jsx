@@ -108,22 +108,22 @@ const SubscriptionCard = ({ subscription,shop }) => {
 
   {/* Info Grid */}
   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-700 text-sm">
-    <div className="flex items-center gap-2 p-2 bg-indigo-50 rounded-lg">
+    <div className="flex items-center gap-2 p-2 ">
       <Calendar className="w-5 h-5 text-purple-500" />
       <span>Duration: {subscription.duration}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-2 bg-pink-50 rounded-lg">
+    <div className="flex items-center gap-2 p-2 ">
       <CreditCard className="w-5 h-5 text-pink-500" />
       <span>Payment: {subscription.paymentMethod}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg">
+    <div className="flex items-center gap-2 p-2 ">
       <FileText className="w-5 h-5 text-blue-500" />
       <span>Amount: ₹{subscription.amount}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-2 bg-gray-100 rounded-lg col-span-1 sm:col-span-2">
+    <div className="flex items-center gap-2 p-2  col-span-1 sm:col-span-2">
       <Calendar className="w-5 h-5 text-gray-500" />
       <span>
         {new Date(subscription.startDate).toLocaleDateString()} → Life-Time
@@ -133,7 +133,7 @@ const SubscriptionCard = ({ subscription,shop }) => {
 
   {/* Visit Store Button */}
   {shop?.length > 0 && (
-    <div className="mt-4 flex justify-start">
+    <div className="mt-4 ml-2 flex justify-start">
       <a
         className="flex items-center gap-2 px-3 py-1 rounded-sm text-white text-sm font-medium bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 shadow-md shadow-purple-400/50 transform transition-all duration-300 hover:scale-105 hover:shadow-lg hover:animate-pulse"
         href={
@@ -204,27 +204,27 @@ const SubscriptionCard = ({ subscription,shop }) => {
   {/* Info Grid */}
   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-6 text-gray-700 text-sm">
     {/** Info Cards with hover effect */}
-    <div className="flex items-center gap-2 p-3 bg-indigo-50 rounded-lg shadow-sm hover:shadow-lg  transform transition-all duration-300">
+    <div className="flex items-center gap-2 p-3  transform transition-all duration-300">
       <Calendar className="w-5 h-5 text-purple-500" />
       <span>Duration: {subscription.duration}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3 bg-pink-50 rounded-lg shadow-sm hover:shadow-lg transform transition-all duration-300">
+    <div className="flex items-center gap-2 p-3transform transition-all duration-300">
       <CreditCard className="w-5 h-5 text-pink-500" />
       <span>Payment: {subscription.paymentMethod}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg shadow-sm hover:shadow-lg  transform transition-all duration-300">
+    <div className="flex items-center gap-2 p-3  transform transition-all duration-300">
       <FileText className="w-5 h-5 text-blue-500" />
       <span>Amount: ₹{subscription.amount}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg shadow-sm hover:shadow-lg  transform transition-all duration-300">
+    <div className="flex items-center gap-2 p-3   transform transition-all duration-300">
       <Timer className="w-5 h-5 text-green-500" />
       <span>Status: {isExpired ? "Expired" : subscription.status}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3 bg-gray-100 rounded-lg col-span-1 md:col-span-2 shadow-sm hover:shadow-lg  transform transition-all duration-300">
+    <div className="flex items-center gap-2 p-3  col-span-1 md:col-span-2 shadow-sm transform transition-all duration-300">
       <Calendar className="w-5 h-5 text-gray-500" />
       <span>
         {new Date(subscription.startDate).toLocaleDateString()} →{" "}
@@ -235,7 +235,7 @@ const SubscriptionCard = ({ subscription,shop }) => {
 
   {/* Visit Store Button */}
   {shop?.length > 0 && (
-    <div className="mt-4 flex justify-start">
+    <div className="mt-4 ml-2 flex justify-start">
       <a
         className="flex items-center gap-2 px-3 py-1 rounded-sm text-white text-sm font-medium bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 shadow-lg shadow-purple-400/50 transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:animate-pulse"
         href={

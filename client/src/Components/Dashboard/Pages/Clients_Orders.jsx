@@ -182,7 +182,7 @@ const Clients_Orders = () => {
   {/* ================= Order Header ================= */}
   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
 
-    <div className="flex gap-5">
+    <div className="flex sm:flex-row flex-col gap-5">
     <div className="flex flex-col gap-1">
       <p className="font-semibold text-gray-700">
         Order ID: <span className="text-gray-900">{order.orderId}</span>
@@ -194,7 +194,7 @@ const Clients_Orders = () => {
     </div>
           {/* Delivered / Status Badge */}
       {order.status === "Delivered" ? (
-        <div className="flex items-center gap-2 px-3 py-2 bg-green-100 border border-green-300 rounded-sm shadow-sm">
+        <div className="flex items-center w-auto gap-2 px-3 py-2 bg-green-100 border border-green-300 rounded-sm shadow-sm">
           <FaCheckCircle className="text-green-600" />
           <span className="text-sm font-medium text-green-800">
             Delivered Successfully
@@ -257,7 +257,7 @@ const Clients_Orders = () => {
   </div>
 
   {/* ================= Address + Phone + Total ================= */}
-  <div className="flex flex-col sm:flex-row sm:justify-between gap-3 text-sm text-gray-600 border-t border-gray-100 pt-3">
+  <div className="flex flex-col sm:flex-row sm:justify-between gap-3 text-sm text-gray-600 border-t border-gray-100 sm:pt-3">
     <p className="flex flex-col sm:flex-row sm:gap-1 items-start sm:items-center">
       <FaMapMarkerAlt className="text-blue-500 mr-1" />
       {order?.address?.line1}, {order?.address?.city},{" "}

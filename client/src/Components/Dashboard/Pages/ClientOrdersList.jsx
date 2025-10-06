@@ -38,7 +38,7 @@ const ClientsOrdersList = ({
                 className="bg-white rounded-2xl shadow-md border border-gray-100 p-4 hover:shadow-lg transition-all"
               >
                 {/* 🧾 Order Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 ">
                   <div>
                     <p className="font-semibold text-gray-800">
                       Order ID:{" "}
@@ -58,7 +58,7 @@ const ClientsOrdersList = ({
 
                   {/* ✅ Status Badge */}
                   {order.status === "Delivered" ? (
-                    <div className="flex items-center gap-2 px-3 py-1.5 bg-green-100 border border-green-200 rounded-xl shadow-sm">
+                    <div className="flex items-center gap-2 px-3 py-0.5 sm:py-1.5 bg-green-100 border border-green-200 rounded-xl shadow-sm">
                       <svg
                         className="w-4 h-4 text-green-600"
                         fill="none"
@@ -72,7 +72,7 @@ const ClientsOrdersList = ({
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      <span className="text-xs font-medium text-green-700">
+                      <span className="text-[0.8rem] sm:text-xs font-medium text-green-700">
                         Delivered
                       </span>
                     </div>
@@ -162,7 +162,7 @@ const ClientsOrdersList = ({
                     ) : (
                       <button
                         onClick={() => updateOrderStatus(order._id, nextStatus)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm shadow-sm transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-[0.8rem] sm:text-sm shadow-sm transition"
                       >
                         Mark as {nextStatus}
                       </button>

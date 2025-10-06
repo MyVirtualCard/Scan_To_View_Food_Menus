@@ -94,7 +94,7 @@ const ClientsItemsCarousel = ({ order, navigate }) => {
               className="bg-white rounded-2xl p-2 shadow-md hover:shadow-xl transition duration-300 relative border border-gray-300 group"
             >
               {/* Image */}
-              <div className="relative w-full h-46 sm:h-40 rounded-xl overflow-hidden border border-gray-200 mb-3">
+              <div className="relative w-full h-26 sm:h-40 rounded-xl overflow-hidden border border-gray-200 mb-3">
                 <img
                   src={item.imageUrl}
                   alt={item.itemName}
