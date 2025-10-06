@@ -196,9 +196,7 @@ const ProfilePage = () => {
         </motion.div>
       </div>
 
-      <div className="mt-10 max-w-[1300px] mx-auto">
-        <StoreFooter Shop={shop} />
-      </div>
+   
     </div>
   );
 };

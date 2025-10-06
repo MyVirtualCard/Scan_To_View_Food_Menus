@@ -473,6 +473,107 @@ export const createOrder = async (req, res) => {
 };
 
 // 🔹 Verify Razorpay Payment
+// export const verifyPayment = async (req, res) => {
+//   try {
+//     const {
+//       razorpay_order_id,
+//       razorpay_payment_id,
+//       razorpay_signature,
+//       username,
+//       planName,
+//       basePrice,
+//       gst,
+//       amount,
+//       duration,
+//       couponCode, // 👈 from frontend
+//     } = req.body;
+
+//     // ✅ Verify signature
+//     const hmac = crypto
+//       .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+//       .update(razorpay_order_id + "|" + razorpay_payment_id)
+//       .digest("hex");
+
+//     if (hmac !== razorpay_signature) {
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Invalid signature" });
+//     }
+
+//     let finalAmount = amount;
+//     let discount = 0;
+
+//     // ✅ Apply coupon if provided
+//     let appliedCoupon = null;
+//     if (couponCode) {
+//       const result = await applyCouponLogic(couponCode, req.user.id, amount);
+//       discount = result.discount;
+//       finalAmount = result.finalAmount;
+//       appliedCoupon = result.coupon;
+//     }
+
+//     // ✅ Calculate subscription dates
+//     const { start, end } = calculateExpiry(duration);
+//     const invoiceNumber = `INV-${Date.now()}`;
+
+//     // ✅ Save subscription
+//     const subscription = new Subscription({
+//       userId: req.user.id,
+//       planName,
+//       duration,
+//       basePrice,
+//       gst,
+//       username: req.user?.username,
+//       amount: finalAmount, // ✅ discounted total
+//       discount,
+//       orderId: razorpay_order_id,
+//       paymentId: razorpay_payment_id,
+//       paymentMethod: "online",
+//       status: "active",
+//       startDate: start,
+//       endDate: end,
+//       invoiceNumber,
+//       couponCode: couponCode || null,
+//     });
+
+//     await subscription.save();
+
+//     // ✅ Increment coupon usage (only now after successful payment)
+//     if (appliedCoupon) {
+//       appliedCoupon.usedCount += 1;
+//       await appliedCoupon.save();
+//     }
+
+//     // ✅ Generate invoice + update user + send email
+//     const user = await UserModel.findById(req.user.id);
+//     const invoicePath = await generateInvoice(subscription, user);
+//     subscription.receiptUrl = invoicePath;
+//     await subscription.save();
+
+//     await UserModel.findByIdAndUpdate(req.user.id, {
+//       subscription: {
+//         planName,
+//         paymentMethod: "online",
+//         duration,
+//         startDate: start,
+//         endDate: end,
+//         status: "active",
+//       },
+//     });
+
+//     await sendEmailWithInvoice(user, invoicePath);
+
+//     return res.json({ success: true, subscription, discount });
+//   } catch (err) {
+//     console.error("❌ verifyPayment error:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "Verification failed",
+//       error: err.message,
+//     });
+//   }
+// };
+// 🔹 Verify Razorpay Payment
 export const verifyPayment = async (req, res) => {
   try {
     const {
@@ -485,7 +586,7 @@ export const verifyPayment = async (req, res) => {
       gst,
       amount,
       duration,
-      couponCode, // 👈 from frontend
+      couponCode,
     } = req.body;
 
     // ✅ Verify signature
@@ -502,9 +603,9 @@ export const verifyPayment = async (req, res) => {
 
     let finalAmount = amount;
     let discount = 0;
+    let appliedCoupon = null;
 
     // ✅ Apply coupon if provided
-    let appliedCoupon = null;
     if (couponCode) {
       const result = await applyCouponLogic(couponCode, req.user.id, amount);
       discount = result.discount;
@@ -524,7 +625,7 @@ export const verifyPayment = async (req, res) => {
       basePrice,
       gst,
       username: req.user?.username,
-      amount: finalAmount, // ✅ discounted total
+      amount: finalAmount,
       discount,
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
@@ -538,32 +639,45 @@ export const verifyPayment = async (req, res) => {
 
     await subscription.save();
 
-    // ✅ Increment coupon usage (only now after successful payment)
+    // ✅ Increment coupon usage only after successful payment
     if (appliedCoupon) {
       appliedCoupon.usedCount += 1;
       await appliedCoupon.save();
     }
 
-    // ✅ Generate invoice + update user + send email
-    const user = await UserModel.findById(req.user.id);
+    // ✅ Update user subscription
+    const user = await UserModel.findByIdAndUpdate(
+      req.user.id,
+      {
+        subscription: {
+          planName,
+          paymentMethod: "online",
+          duration,
+          startDate: start,
+          endDate: end,
+          status: "active",
+        },
+      },
+      { new: true }
+    );
+
+    // ✅ Generate invoice path
     const invoicePath = await generateInvoice(subscription, user);
     subscription.receiptUrl = invoicePath;
     await subscription.save();
 
-    await UserModel.findByIdAndUpdate(req.user.id, {
-      subscription: {
-        planName,
-        paymentMethod: "online",
-        duration,
-        startDate: start,
-        endDate: end,
-        status: "active",
-      },
+    // ✅ Respond immediately (don’t wait for email)
+    res.json({ success: true, subscription, discount });
+
+    // 🔹 Send invoice email in background (non-blocking)
+    setImmediate(async () => {
+      try {
+        await sendEmailWithInvoice(user, invoicePath);
+        console.log("✅ Invoice email sent successfully in background");
+      } catch (emailErr) {
+        console.error("❌ Email send error:", emailErr);
+      }
     });
-
-    await sendEmailWithInvoice(user, invoicePath);
-
-    return res.json({ success: true, subscription, discount });
   } catch (err) {
     console.error("❌ verifyPayment error:", err);
     res.status(500).json({

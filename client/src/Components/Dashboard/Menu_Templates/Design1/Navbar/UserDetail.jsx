@@ -1,4 +1,4 @@
-import { useContext, useState, useRef } from "react";
+import { useContext, useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaChevronDown,
@@ -12,11 +12,46 @@ import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 
 export default function UserDetail({ client, Shop }) {
-  let { setClient, backendUrl } = useContext(AppContext);
+  let { setClient, backendUrl,wishlist } = useContext(AppContext);
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [orders, setOrders] = useState([]);
+     const [products, setProducts] = useState([]);
   const timeoutRef = useRef(null);
+  // Fetch orders
+  useEffect(() => {
+    if (!client?._id) return;
 
+    const fetchOrders = async () => {
+      try {
+        const res = await axios.get(
+          `${backendUrl}/api/clients/${client._id}/orders`
+        );
+        if (res.data.success) setOrders(res.data.orders);
+      } catch (err) {
+        console.error("Failed to fetch orders:", err);
+      }
+    };
+    fetchOrders();
+  }, [client?._id, backendUrl]);
+    // Fetch wishlist products
+  useEffect(() => {
+    const fetchProducts = async () => {
+      if (!wishlist || wishlist.length === 0) {
+        setProducts([]);
+        return;
+      }
+      try {
+        const res = await axios.post(`${backendUrl}/api/products/getMultiple`, {
+          ids: wishlist,
+        });
+        setProducts(res.data.products || []);
+      } catch (err) {
+        console.error("Failed to fetch wishlist products:", err);
+      }
+    };
+    fetchProducts();
+  }, [wishlist, backendUrl]);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
     try {
@@ -43,7 +78,7 @@ export default function UserDetail({ client, Shop }) {
   // Define all menu items
   const menuItems = [
     {
-      label: "My Orders",
+      label: `My Orders - ${orders.length}`,
       icon: <FaBoxOpen className="text-blue-500" />,
       path: `/${Shop?.shopUsername}/orders`,
       action: () => navigate(`/${Shop?.shopUsername}/orders`),
@@ -59,7 +94,7 @@ export default function UserDetail({ client, Shop }) {
         "hover:bg-gradient-to-r hover:from-green-100 hover:to-emerald-100 hover:text-green-700",
     },
     {
-      label: "WishList",
+      label: `WishList - ${wishlist?.length}`,
       icon: <FaHeart className="text-pink-500" />,
       path: `/${Shop?.shopUsername}/wishlist`,
       action: () => navigate(`/${Shop?.shopUsername}/wishlist`),

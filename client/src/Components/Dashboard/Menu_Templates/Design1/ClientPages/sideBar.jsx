@@ -80,7 +80,7 @@ const Sidebar = ({ client, shop, loading }) => {
         initial={{ x: -60, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.1 }}
-        className="hidden lg:flex flex-col bg-white rounded-2xl border border-gray-300 p-5 w-72 flex-shrink-0 fixed top-[12vh]"
+        className="hidden lg:flex flex-col bg-white rounded-2xl border border-gray-300 p-5 w-72 flex-shrink-0 fixed top-[12vh] z-500"
       >
         {/* Profile Header */}
         <div className="flex flex-col items-center text-center mb-8 relative">
@@ -98,7 +98,7 @@ const Sidebar = ({ client, shop, loading }) => {
           <p className="text-gray-500 text-sm break-words">{client?.email}</p>
 
           {/* Back Button */}
-          <div className="absolute flex gap-2 -top-6 -left-6 sm:-left-30">
+          <div className="absolute flex gap-2 -top-6 -left-6 sm:-left-20">
             <button
               onClick={() => navigate(homePath)}
               className="text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg flex justify-center items-center gap-2"
