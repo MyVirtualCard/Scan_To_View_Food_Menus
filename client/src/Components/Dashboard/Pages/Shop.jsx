@@ -146,15 +146,16 @@ const Shop_Content = () => {
   }
   return (
     <>
-      <AnimatePresence mode="wait" >
+
+      <AnimatePresence>
         {/* //Desktop */}
         <motion.div
-          key="shop-content"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="hidden md:block"
+            key="shop-content-desktop"
+    initial={{ opacity: 0, y: 30 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -20 }}
+    transition={{ duration: 0.6, ease: "easeOut" }}
+    className="hidden md:block"
         >
           {hasActivePlan ? (
             <>
@@ -457,12 +458,12 @@ const Shop_Content = () => {
 
         {/* //Mobile */}
   <motion.div
-    key="shop-content"
+  key="shop-content-mobile"
     initial={{ opacity: 0, y: 30 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -20 }}
     transition={{ duration: 0.6, ease: "easeOut" }}
-    className="w-full px-1 sm:px:2 lg:px-2 py-2 md:hidden block"
+    className="w-full px-1 sm:px-2 lg:px-2 py-2 md:hidden block"
   >
     {hasActivePlan ? (
       <>
@@ -714,256 +715,3 @@ const Shop_Content = () => {
 
 export default Shop_Content;
 
-
-
-  // <motion.div
-  //   key="shop-content"
-  //   initial={{ opacity: 0, y: 30 }}
-  //   animate={{ opacity: 1, y: 0 }}
-  //   exit={{ opacity: 0, y: -20 }}
-  //   transition={{ duration: 0.6, ease: "easeOut" }}
-  //   className="w-full px-1 sm:px:2 lg:px-2 py-2 md:hidden block"
-  // >
-  //   {hasActivePlan ? (
-  //     <>
-  //       {/* ❌ No Shops */}
-  //       {!OpenForm && shop?.length <= 0 && (
-  //         <div className="flex flex-col items-center justify-center gap-6 text-center mt-10">
-  //           <div className="w-full max-w-xs sm:max-w-sm">
-  //             <Lottie
-  //               animationData={shopAnime}
-  //               background="transparent"
-  //               speed={1}
-  //               style={{ width: "100%" }}
-  //               loop
-  //               autoplay
-  //             />
-  //           </div>
-
-  //           <motion.p
-  //             className="text-gray-700 text-base sm:text-lg font-medium"
-  //             initial={{ opacity: 0, y: 20 }}
-  //             animate={{ opacity: 1, y: 0 }}
-  //             transition={{ delay: 0.3, duration: 0.6 }}
-  //           >
-  //             Your business journey starts here! 🚀 <br />
-  //             <span className="text-purple-600 font-semibold text-sm sm:text-base">
-  //               Ready to add your first Shop?
-  //             </span>
-  //           </motion.p>
-
-  //           <motion.button
-  //             onClick={() => setOpenForm(true)}
-  //             className="flex items-center justify-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all text-base sm:text-lg font-semibold"
-  //             whileHover={{ scale: 1.05, y: -3 }}
-  //             whileTap={{ scale: 0.95 }}
-  //           >
-  //             <FaPlus className="icon" /> Create Shop
-  //           </motion.button>
-  //         </div>
-  //       )}
-        
-  //       {/* ➕ Add/Edit Shop Form */}
-  //       {(OpenForm || ShopEditFormToggle) && (
-  //         <div className="w-full  mx-auto mt-0">
-  //           <AddShopForm
-  //             setOpenForm={setOpenForm}
-  //             OpenForm={OpenForm}
-  //             ShopEditFormToggle={ShopEditFormToggle}
-  //             setShopEditFormToggle={setShopEditFormToggle}
-  //             SingleShopId={SingleShopId}
-  //             setSingleShopId={setSingleShopId}
-  //             selectedShopId={selectedShopId}
-  //             fetchPlanAndShop={fetchPlanAndShop}
-  //           />
-  //         </div>
-  //       )}
-
-  //       {!OpenForm && !ShopEditFormToggle && shop?.length && <>
-  //           {/* Title */}
-  //                       {!FullDescription && (
-  //                         <h3 className="text-2xl font-bold text-gray-800 mb-6">
-  //                           Your Shops
-  //                         </h3>
-  //                       )}
-
-  //                       {/* Full description popup */}
-  //                       <AnimatePresence>
-  //                         {FullDescription && (
-  //                           <motion.div
-  //                             className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-  //                             initial={{ opacity: 0 }}
-  //                             animate={{ opacity: 1 }}
-  //                             exit={{ opacity: 0 }}
-  //                           >
-  //                             <motion.div
-  //                               className="bg-white rounded-2xl shadow-lg max-w-lg w-full p-6"
-  //                               initial={{ scale: 0.8, opacity: 0 }}
-  //                               animate={{ scale: 1, opacity: 1 }}
-  //                               exit={{ scale: 0.8, opacity: 0 }}
-  //                               transition={{ duration: 0.3 }}
-  //                             >
-  //                               <div className="flex justify-between items-center border-b pb-3">
-  //                                 <h4 className="text-xl font-semibold">
-  //                                   Shop Description
-  //                                 </h4>
-  //                                 <button
-  //                                   className="text-gray-500 hover:text-red-500 text-2xl"
-  //                                   onClick={() => setFullDescription(null)}
-  //                                 >
-  //                                   <IoIosCloseCircle />
-  //                                 </button>
-  //                               </div>
-  //                               <div className="mt-4 text-gray-700 leading-relaxed">
-  //                                 <p>{FullDescription}</p>
-  //                               </div>
-  //                             </motion.div>
-  //                           </motion.div>
-  //                         )}
-  //                       </AnimatePresence>
-  //                        {/* Delete Confirmation */}
-  //                   <AnimatePresence>
-  //                     {DeletePopupToggle && (
-  //                       <motion.div
-  //                         className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-  //                         initial={{ opacity: 0 }}
-  //                         animate={{ opacity: 1 }}
-  //                         exit={{ opacity: 0 }}
-  //                       >
-  //                         <motion.div
-  //                           className="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full text-center"
-  //                           initial={{ scale: 0.8, opacity: 0 }}
-  //                           animate={{ scale: 1, opacity: 1 }}
-  //                           exit={{ scale: 0.8, opacity: 0 }}
-  //                           transition={{ duration: 0.3 }}
-  //                         >
-  //                           <p className="text-gray-700 mb-4">
-  //                             Are you sure you want to delete this shop?
-  //                           </p>
-  //                           <div className="flex justify-center gap-4">
-  //                             <button
-  //                               className="px-4 py-2 rounded-lg border border-gray-400 text-gray-600 hover:bg-gray-100"
-  //                               onClick={() => setDeletePopupToggle(false)}
-  //                             >
-  //                               Cancel
-  //                             </button>
-  //                             <button
-  //                               className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
-  //                               onClick={() => HandleShopDelete()}
-  //                             >
-  //                               Delete
-  //                             </button>
-  //                           </div>
-  //                         </motion.div>
-  //                       </motion.div>
-  //                     )}
-  //                   </AnimatePresence>
-
-  //       </>}
-
-  //       {/* 🏬 Shops Card List */}
-  //       {!OpenForm && !ShopEditFormToggle && shop?.length > 0 && (
-  //         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-  //           {shop.map((data, index) => (
-  //             <motion.div
-  //               key={index}
-  //               className="bg-white rounded-xl border border-gray-300 shadow-md p-4 flex flex-col gap-3"
-  //               initial={{ opacity: 0, y: 20 }}
-  //               animate={{ opacity: 1, y: 0 }}
-  //               exit={{ opacity: 0, y: -10 }}
-  //               transition={{ duration: 0.3, delay: index * 0.05 }}
-  //             >
-  //               {/* Logo + Name */}
-  //               <div className="flex items-center gap-3">
-  //                 <img
-  //                   src={
-  //                     data.logo?.url ||
-  //                     "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-  //                   }
-  //                   alt="logo"
-  //                   className="w-12 h-12 rounded-md object-cover border border-gray-300"
-  //                 />
-  //                 <div>
-  //                   <p className="font-semibold text-gray-800 text-sm sm:text-base">
-  //                     {data.shopName}
-  //                   </p>
-  //                   <small className="text-gray-500 text-xs">{data.type}</small>
-  //                 </div>
-  //               </div>
-
-  //               {/* Description */}
-  //               <p className="text-gray-600 text-sm sm:text-base leading-snug">
-  //                 {data.description.length > 60
-  //                   ? data.description.slice(0, 80) + "..."
-  //                   : data.description}
-  //                 {data.description.length > 80 && (
-  //                   <button
-  //                     className="text-blue-600 text-xs ml-1 hover:underline"
-  //                     onClick={() => setFullDescription(data.description)}
-  //                   >
-  //                     Read More
-  //                   </button>
-  //                 )}
-  //               </p>
-
-  //               {/* Location */}
-  //               <div className="text-gray-500 text-xs sm:text-sm flex flex-col gap-1">
-  //                 <p>
-  //                   {data.addressLine1}, {data.state}, {data.country} - {data.pincode}
-  //                 </p>
-  //                 <p className="flex items-center gap-1">
-  //                   <CiPhone /> {data.phone}
-  //                 </p>
-  //               </div>
-
-  //               {/* Stats */}
-  //               <div className="flex justify-between items-center mt-2 text-gray-700 text-sm sm:text-base">
-  //                 <span className="font-semibold">
-  //                   Categories: {category?.length || 0}
-  //                 </span>
-  //                 <span className="font-semibold">Items: {items?.length || 0}</span>
-  //               </div>
-
-  //               {/* Status */}
-  //               <div className="mt-2">
-  //                 <span
-  //                   className={`px-2 py-1 rounded-full text-xs font-semibold ${
-  //                     data.shopName ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-  //                   }`}
-  //                 >
-  //                   Active
-  //                 </span>
-  //               </div>
-
-  //               {/* Actions */}
-  //               <div className="flex justify-between gap-2 mt-3">
-  //                 <button
-  //                   onClick={() => {
-  //                     setShopEditFormToggle(true);
-  //                     setSingleShopId(data._id);
-  //                   }}
-  //                   className="flex-1 text-gray-500 flex justify-center items-center gap-1 px-3 py-2 rounded-md text-sm hover:text-gray-600 shadow-sm hover:shadow-md transition"
-  //                 >
-  //                   <CiEdit /> Edit
-  //                 </button>
-  //                 <button
-  //                   onClick={() => {
-  //                     setDeletePopupToggle(true);
-  //                     setDeleteShopId(data._id);
-  //                   }}
-  //                   className="flex-1 text-red-500 flex justify-center items-center gap-1 px-3 py-2 rounded-md text-sm hover:text-red-600 shadow-sm hover:shadow-md transition"
-  //                 >
-  //                   <AiOutlineDelete /> Delete
-  //                 </button>
-  //               </div>
-  //             </motion.div>
-  //           ))}
-  //         </div>
-  //       )}
-  //     </>
-  //   ) : (
-  //     <div className="w-full flex justify-center items-center mt-10">
-  //       <PlanComponent hasActivePlan={hasActivePlan} setHasActivePlan={setHasActivePlan} />
-  //     </div>
-  //   )}
-  // </motion.div>

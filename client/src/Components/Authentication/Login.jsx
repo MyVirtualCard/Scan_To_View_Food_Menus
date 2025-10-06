@@ -1,4 +1,3 @@
-
 import React, { useState, useContext } from "react";
 import "./Styles/Login.scss";
 import logo from "../../assets/logo/Shop4u.png";
@@ -6,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { MdEmail, MdLogin, MdOutlinePassword } from "react-icons/md";
-import loginImage from '../../assets/Lottie_Animation/login screen.json'
+import loginImage from "../../assets/Lottie_Animation/login screen.json";
 import {
   FaRegEyeSlash,
   FaRegEye,
@@ -21,7 +20,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import Lottie from "lottie-react";
 import loginAnime from "../../assets/Lottie_Animation/online_store_mobile_anime.json";
-import {motion} from 'framer-motion'
+import { motion } from "framer-motion";
 let Login = () => {
   let { backendUrl, checkAuth } = useContext(AppContext);
   let [show, setShow] = useState(false);
@@ -65,16 +64,17 @@ let Login = () => {
             expires: 30,
           });
         }
-
-        await checkAuth();
         toast.dismiss(toastId);
         toast.success(response.data.message);
 
+        // 🚀 Redirect instantly
         if (response?.data?.data?.role === "user") {
-       navigate("/client/My-Shop");
+          navigate("/client/My-Shop");
         } else {
           navigate("/super-admin/dashboard");
         }
+        // ⚙️ Run in background (don’t block navigation)
+        checkAuth();
       } catch (error) {
         toast.dismiss(toastId);
         toast.error(error.response?.data?.message || "Login Failed!");
@@ -151,62 +151,61 @@ let Login = () => {
 
   return (
     <div className="login_container flex h-screen w-full">
-{/* Left Section */}
-<div className="login_left hidden md:flex flex-col items-center justify-center text-white p-4 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
+      {/* Left Section */}
+      <div className="login_left hidden md:flex flex-col items-center justify-center text-white p-4 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
+        {/* 🌈 Animated Overlay Glow */}
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-t from-transparent via-indigo-500/10 to-purple-400/10 blur-2xl"
+          animate={{ opacity: [0.4, 0.7, 0.4] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
 
-  {/* 🌈 Animated Overlay Glow */}
-  <motion.div
-    className="absolute inset-0 bg-gradient-to-t from-transparent via-indigo-500/10 to-purple-400/10 blur-2xl"
-    animate={{ opacity: [0.4, 0.7, 0.4] }}
-    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-  />
+        {/* ✨ Floating Orbs */}
+        <motion.div
+          animate={{ y: [0, -15, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-16 left-10 w-20 h-20 bg-purple-400/30 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{ y: [0, 12, 0], x: [0, -8, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-24 right-10 w-16 h-16 bg-pink-300/40 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{ scale: [1, 1.2, 1], rotate: [0, 10, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/3 right-1/4 w-24 h-24 bg-indigo-300/30 rounded-full blur-2xl"
+        />
 
-  {/* ✨ Floating Orbs */}
-  <motion.div
-    animate={{ y: [0, -15, 0] }}
-    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute top-16 left-10 w-20 h-20 bg-purple-400/30 rounded-full blur-3xl"
-  />
-  <motion.div
-    animate={{ y: [0, 12, 0], x: [0, -8, 0] }}
-    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute bottom-24 right-10 w-16 h-16 bg-pink-300/40 rounded-full blur-3xl"
-  />
-  <motion.div
-    animate={{ scale: [1, 1.2, 1], rotate: [0, 10, 0] }}
-    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-    className="absolute top-1/3 right-1/4 w-24 h-24 bg-indigo-300/30 rounded-full blur-2xl"
-  />
+        {/* 🌟 Animated Heading */}
+        <motion.h1
+          initial={{ y: -30, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.8 }}
+          className="text-4xl font-bold mb-4 text-center text-white z-10"
+        >
+          Welcome Back 👋
+        </motion.h1>
 
-  {/* 🌟 Animated Heading */}
-  <motion.h1
-    initial={{ y: -30, opacity: 0 }}
-    animate={{ y: 0, opacity: 1 }}
-    transition={{ duration: 0.8 }}
-    className="text-4xl font-bold mb-4 text-center text-white z-10"
-  >
-    Welcome Back 👋
-  </motion.h1>
+        {/* 💬 Subtitle */}
+        <motion.p
+          initial={{ y: 30, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.2 }}
+          className="text-md text-center text-gray-200 max-w-md leading-relaxed z-10"
+        >
+          Manage your store, track orders, and grow your business faster 🚀
+          Let’s get you back to where you left off.
+        </motion.p>
 
-  {/* 💬 Subtitle */}
-  <motion.p
-    initial={{ y: 30, opacity: 0 }}
-    animate={{ y: 0, opacity: 1 }}
-    transition={{ duration: 0.9, delay: 0.2 }}
-    className="text-md text-center text-gray-200 max-w-md leading-relaxed z-10"
-  >
-    Manage your store, track orders, and grow your business faster 🚀  
-    Let’s get you back to where you left off.
-  </motion.p>
-
-  {/* 🖼️ Illustration */}
-  <motion.div
-    initial={{ opacity: 0, scale: 0.9 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 1, delay: 0.5 }}
-    className="relative mt-0 w-[280px] md:w-[540px] p-0 z-10"
-  >
-    <Lottie
+        {/* 🖼️ Illustration */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, delay: 0.5 }}
+          className="relative mt-0 w-[280px] md:w-[540px] p-0 z-10"
+        >
+          <Lottie
             animationData={loginImage}
             background="transparent"
             speed="1"
@@ -216,42 +215,40 @@ let Login = () => {
             loop
             autoplay
           />
-  </motion.div>
+        </motion.div>
 
-  {/* 🧩 Floating Features Grid */}
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    transition={{ delay: 1, duration: 0.8 }}
-    className="absolute bottom-6 flex flex-wrap justify-center gap-3 px-4 z-10"
-  >
-    {[
-      "📦 Orders",
-      "🛒 Products",
-      "💬 Customers",
-      "📈 Analytics",
-      "⚙️ Settings",
-    ].map((item, i) => (
-      <motion.div
-        key={i}
-        whileHover={{ scale: 1.1 }}
-        transition={{ type: "spring", stiffness: 200 }}
-        className="text-xs md:text-sm bg-white/10 backdrop-blur-md px-3 py-2 rounded-full text-white font-medium"
-      >
-        {item}
-      </motion.div>
-    ))}
-  </motion.div>
+        {/* 🧩 Floating Features Grid */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1, duration: 0.8 }}
+          className="absolute bottom-6 flex flex-wrap justify-center gap-3 px-4 z-10"
+        >
+          {[
+            "📦 Orders",
+            "🛒 Products",
+            "💬 Customers",
+            "📈 Analytics",
+            "⚙️ Settings",
+          ].map((item, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ scale: 1.1 }}
+              transition={{ type: "spring", stiffness: 200 }}
+              className="text-xs md:text-sm bg-white/10 backdrop-blur-md px-3 py-2 rounded-full text-white font-medium"
+            >
+              {item}
+            </motion.div>
+          ))}
+        </motion.div>
 
-  {/* 🌌 Subtle Rotating Gradient Ring */}
-  <motion.div
-    animate={{ rotate: 360 }}
-    transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-    className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 opacity-30 blur-3xl rounded-full"
-  />
-</div>
-
-
+        {/* 🌌 Subtle Rotating Gradient Ring */}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 opacity-30 blur-3xl rounded-full"
+        />
+      </div>
 
       {/* Right Section */}
       <div className="login_right w-full md:w-1/2 flex flex-col justify-center items-center p-1 bg-white shadow-lg">
@@ -359,7 +356,7 @@ let Login = () => {
                 className="input_field"
               />
               <div className="icon">
-                <MdEmail/>
+                <MdEmail />
               </div>
               {ForgotPasswordFormik.errors.email && (
                 <small className="error">
@@ -379,42 +376,42 @@ let Login = () => {
           </form>
         ) : (
           <>
-           <h1 className="title">
+            <h1 className="title">
               Verify your <span>Account</span> 🎉
             </h1>
             <p className="form_subtitle text-sm text-gray-500">
-              Fill your Registered Email and get a Verification Link to your Account!
+              Fill your Registered Email and get a Verification Link to your
+              Account!
             </p>
-             <form
-            className="w-full max-w-sm mt-6 space-y-4"
-            onSubmit={ResendEmailformik.handleSubmit}
-          >
-            <div className="form_group relative">
-              <label>Email</label>
-              <input
-                type="email"
-                name="email"
-                placeholder="Enter your Registered email"
-                onChange={ResendEmailformik.handleChange}
-                value={ResendEmailformik.values.email}
-                className="input_field"
-              />
+            <form
+              className="w-full max-w-sm mt-6 space-y-4"
+              onSubmit={ResendEmailformik.handleSubmit}
+            >
+              <div className="form_group relative">
+                <label>Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter your Registered email"
+                  onChange={ResendEmailformik.handleChange}
+                  value={ResendEmailformik.values.email}
+                  className="input_field"
+                />
                 <div className="icon">
-                <MdEmail/>
+                  <MdEmail />
+                </div>
+                {ResendEmailformik.errors.email && (
+                  <small className="error absolute b-0 r-0">
+                    {ResendEmailformik.errors.email}
+                  </small>
+                )}
               </div>
-              {ResendEmailformik.errors.email && (
-                <small className="error absolute b-0 r-0">
-                  {ResendEmailformik.errors.email}
-                </small>
-              )}
-            </div>
 
-            <button className="btn_secondary w-full" type="submit">
-              Send Verification Link <FaPaperPlane />
-            </button>
-          </form>
+              <button className="btn_secondary w-full" type="submit">
+                Send Verification Link <FaPaperPlane />
+              </button>
+            </form>
           </>
-       
         )}
 
         <p className="mt-6 text-sm text-gray-600">

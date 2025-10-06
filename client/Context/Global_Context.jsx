@@ -27,19 +27,40 @@ export const AppContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const checkAuth = async () => {
-    try {
-      const res = await axios.get(`${backendUrl}/api/protected`, {
-        withCredentials: true,
-      });
-      setUser(res.data.user);
-    } catch (err) {
+  // const checkAuth = async () => {
+  //   try {
+  //     const res = await axios.get(`${backendUrl}/api/protected`, {
+  //       withCredentials: true,
+  //     });
+  //     setUser(res.data.user);
+  //   } catch (err) {
+  //     setUser(null);
+  //     console.error(err.response?.data?.message || err.message);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+const checkAuth = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
       setUser(null);
-      console.error(err.response?.data?.message || err.message);
-    } finally {
       setLoading(false);
+      return;
     }
-  };
+
+    const res = await axios.get(`${backendUrl}/api/protected`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    setUser(res.data.user);
+  } catch (err) {
+    setUser(null);
+    console.error(err.response?.data?.message || err.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     checkAuth();
