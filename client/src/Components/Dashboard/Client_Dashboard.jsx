@@ -9,7 +9,8 @@ import axios from "axios";
 import ClientSupport from "../ClientSupport";
 import { X, Bot, Menu, MenuIcon } from "lucide-react";
 import { MdOutlineSupportAgent } from "react-icons/md";
-
+import Lottie from "lottie-react";
+import chatBot from "../../assets/Lottie_Animation/Chatbot.json";
 const Dashboard = () => {
   const {
     user,
@@ -34,34 +35,40 @@ const Dashboard = () => {
   const [sideMenuclose, setsideMenuclose] = useState(true); // true = closed on mobile
 
   useEffect(() => {
+    if (loading || user?.role !== "user") return;
+
     let isMounted = true;
     const controller = new AbortController();
 
-    const fetchData = async () => {
+    const safeFetch = async (url) => {
       try {
-        const shopRes = await axios.get(`${backendUrl}/api/shop`, {
+        const res = await axios.get(url, {
           withCredentials: true,
           signal: controller.signal,
         });
-        const shopData = shopRes?.data?.data?.[0];
+        return res.data;
+      } catch (err) {
+        if (axios.isCancel(err)) return {};
+        if (err.response?.status === 404) return {};
+        console.error("❌ Fetch error:", url, "-", err.message);
+        return {};
+      }
+    };
+
+    const fetchData = async () => {
+      try {
+        // 🏪 Fetch shop data first
+        const { data: shopRes } = await axios.get(`${backendUrl}/api/shop`, {
+          withCredentials: true,
+          signal: controller.signal,
+        });
+
+        const shopData = shopRes?.data?.[0];
         if (!shopData) throw new Error("Shop data not found");
-        if (isMounted) setShop(shopRes.data.data);
 
-        const safeFetch = async (url) => {
-          try {
-            const res = await axios.get(url, {
-              withCredentials: true,
-              signal: controller.signal,
-            });
-            return res.data;
-          } catch (err) {
-            if (err.response?.status === 404) return {};
-            if (!axios.isCancel(err))
-              console.error("Error fetching:", url, err.message);
-            return {};
-          }
-        };
+        if (isMounted) setShop(shopRes.data);
 
+        // 📦 Fetch related data in parallel
         const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
           await Promise.all([
             safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
@@ -81,12 +88,16 @@ const Dashboard = () => {
           setPlan(planRes || []);
         }
       } catch (err) {
-        if (!axios.isCancel(err))
-          console.error(err.response?.data?.message || err.message);
+        if (!axios.isCancel(err)) {
+          console.error(
+            "❌ FetchData Error:",
+            err.response?.data?.message || err.message
+          );
+        }
       }
     };
 
-    if (!loading && user?.role === "user") fetchData();
+    fetchData();
 
     return () => {
       isMounted = false;
@@ -97,8 +108,6 @@ const Dashboard = () => {
   return (
     <>
       <div className="dashboard_container relative">
-      
-
         {/* 🔹 Sidebar */}
         <div
           className={`left_sidenav ${
@@ -125,7 +134,6 @@ const Dashboard = () => {
           className={`right_content ${
             sideMenuclose ? "expandContent" : ""
           } transition-all duration-300`}
-          
         >
           <Content
             user={user}
@@ -137,7 +145,7 @@ const Dashboard = () => {
         </div>
 
         {/* 🔹 Floating Support Chat */}
-        <div className="sm:fixed bottom-0 sm:bottom-0 right-0 sm:right-1 z-100">
+        <div className="sm:fixed bottom-0 sm:bottom-0 right-0 sm:right-1 z-10">
           {open ? (
             <div className="relative min-w-screen  sm:min-w-[350px]  sm:w-[400px] h-[100%] sm:h-[100%] bg-white shadow-2xl sm:rounded-2xl overflow-hidden ">
               <button
@@ -149,24 +157,28 @@ const Dashboard = () => {
               <ClientSupport user={user} />
             </div>
           ) : (
-          <button
-  onClick={() => setOpen(true)}
-  className="relative group w-12 h-12 rounded-full bg-green-600 hover:bg-green-700 shadow-xl hidden items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none sm:flex"
->
-  {/* Pulsing background */}
-  <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-50 animate-ping"></span>
+            <button
+              onClick={() => setOpen(true)}
+              className="relative bottom-1 right-2 group w-12 h-12  hidden items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none sm:flex"
+            >
+              {/* Pulsing background */}
+              <span className="absolute left-5 bottom-10 h-full w-full rounded-full animate-ping"></span>
 
-  {/* Main Icon */}
-  <span className="relative flex items-center justify-center">
-    <Bot className="w-6 h-6 text-white animate-bounce-slow" />
-  </span>
+              {/* Main Icon */}
+              <span className="relative flex items-center justify-center">
+                <Lottie
+                  animationData={chatBot}
+                  loop
+                  autoplay
+                  className="w-15 sm:w-15 md:w-15"
+                />
+              </span>
 
-  {/* Tooltip */}
-  <span className="absolute right-16 bottom-1 bg-gray-900 text-white text-sm px-3 py-1 rounded-md opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transform -translate-x-2 transition-all duration-300 flex items-center gap-1 shadow-lg whitespace-nowrap">
-    Chat with Support <MdOutlineSupportAgent className="w-4 h-4" />
-  </span>
-</button>
-
+              {/* Tooltip */}
+              <span className="absolute right-16 bottom-1 bg-gray-900 text-white text-sm px-3 py-1 rounded-md opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transform -translate-x-2 transition-all duration-300 flex items-center gap-1 shadow-lg whitespace-nowrap">
+                Chat with Support <MdOutlineSupportAgent className="w-4 h-4" />
+              </span>
+            </button>
           )}
         </div>
       </div>

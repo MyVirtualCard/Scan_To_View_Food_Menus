@@ -789,8 +789,8 @@ freeDeliveryLimit:0,
   return (
     <>
       {OpenForm && (
-        <div className="shop_form_container fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-7xl sm:shadow-2xl overflow-y-auto max-h-[90vh] relative ">
+        <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-50">
+          <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto max-h-[90vh] relative ">
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">

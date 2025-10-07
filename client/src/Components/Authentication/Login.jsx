@@ -67,12 +67,16 @@ let Login = () => {
         toast.dismiss(toastId);
         toast.success(response.data.message);
 
-        // 🚀 Redirect instantly
+        setTimeout(()=>{
+    // 🚀 Redirect instantly
         if (response?.data?.data?.role === "user") {
           navigate("/client/My-Shop");
         } else {
           navigate("/super-admin/dashboard");
         }
+        },1000)
+
+    
         // ⚙️ Run in background (don’t block navigation)
         checkAuth();
       } catch (error) {

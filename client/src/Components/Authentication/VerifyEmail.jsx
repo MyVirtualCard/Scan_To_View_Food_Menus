@@ -23,7 +23,6 @@ export default function EmailVerified() {
         );
 
         toast.dismiss(toastId);
-       
 
         if (response.data.AccessToken) {
           // ✅ same as login flow
@@ -34,8 +33,9 @@ export default function EmailVerified() {
         }
         await checkAuth();
         // toast.success(response.data.message);
-
-        navigate("/client/My-Shop");
+        setTimeout(() => {
+          navigate("/client/My-Shop");
+        }, 1000);
       } catch (error) {
         toast.dismiss(toastId);
         toast.error(error.response?.data?.message || "Verification Failed!");

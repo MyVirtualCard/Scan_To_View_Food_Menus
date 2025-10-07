@@ -484,10 +484,10 @@ const AddCategoryForm = ({
     <>
       {CategoryFormToggle && (
         <>
-          <div className="category_container">
+          <div className="category_container z-15 bg-white">
             <form
               onSubmit={formik.handleSubmit}
-              className="p-4 space-y-4 form_container"
+              className="p-4 space-y-4 form_container bg-white z-20"
             >
               <h2 className="text-lg font-semibold">Add New Category</h2>
               <div

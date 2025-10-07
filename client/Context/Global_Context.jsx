@@ -52,7 +52,6 @@ const checkAuth = async () => {
     const res = await axios.get(`${backendUrl}/api/protected`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-
     setUser(res.data.user);
   } catch (err) {
     setUser(null);
@@ -62,9 +61,10 @@ const checkAuth = async () => {
   }
 };
 
-  useEffect(() => {
-    checkAuth();
-  }, [location.pathname]);
+useEffect(() => {
+  checkAuth();
+}, []);
+
 
   // -----------------------------
   // Shop & dependent data

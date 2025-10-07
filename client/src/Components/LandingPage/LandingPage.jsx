@@ -53,6 +53,8 @@ import Footer from "./Footer/Footer";
 import HomeSection from "./Sections/HomeSession";
 import { MdOutlineDashboard } from "react-icons/md";
 import Navbar from "./Navbar/Navbar";
+import axios from "axios";
+import toast from "react-hot-toast";
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -70,16 +72,46 @@ function Reveal({ children, delay = 0 }) {
 }
 
 export default function LandingPage() {
-  let { user } = useContext(AppContext);
+  let { user,setUser,backendUrl,setLoading,loading } = useContext(AppContext);
   const navigate = useNavigate();
-
-  const handleDashboard = () => {
-    if (user?.role === "user") {
-      navigate("/client/My-Shop");
-    } else {
-      navigate("/super-admin/users");
+const checkAuth = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return;
     }
-  };
+
+    const res = await axios.get(`${backendUrl}/api/protected`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    setUser(res.data.user);
+  } catch (err) {
+    setUser(null);
+    console.error(err.response?.data?.message || err.message);
+  } finally {
+    setLoading(false);
+  }
+};
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+const handleDashboard = () => {
+  if (!user) {
+    toast.info("Please wait, checking your account...");
+    return;
+  }
+
+  if (user.role === "user") {
+    navigate("/client/My-Shop");
+  } else {
+    navigate("/super-admin/users");
+  }
+};
+
   const [yearly, setYearly] = useState(true);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -204,7 +236,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen   bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden overflow-y-scroll scrollbar-thin relative">
       {/* ✅ NAVBAR */}
-    <Navbar user={user} refs={refs} handleScrollTo={handleScrollTo} handleDashboard={handleDashboard}/>
+    <Navbar user={user} refs={refs} handleScrollTo={handleScrollTo} handleDashboard={handleDashboard} loading={loading}/>
 
       {/* Hero */}
       <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">

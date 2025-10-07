@@ -166,7 +166,7 @@ const Category = () => {
 
   return (
     <>
-      <div className="category_container w-full">
+      <div className="category_container w-full z-10">
         {shop?.length <= 0 && (
           <div className="no_category_content">
             <div className="icon">
@@ -200,7 +200,7 @@ const Category = () => {
 
         {CategoryFormToggle || CategoryEditFormToggle ? (
           <>
-            <div className="category_fullWidth_container">
+            <div className="category_fullWidth_container z-15">
               <AddCategoryForm
                 setCategoryFormToggle={setCategoryFormToggle}
                 CategoryFormToggle={CategoryFormToggle}

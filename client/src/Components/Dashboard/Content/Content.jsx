@@ -21,7 +21,7 @@ import { LuSettings } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { FcOnlineSupport } from "react-icons/fc";
 
-const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
+const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let navigate = useNavigate();
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
@@ -30,23 +30,31 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
     try {
-      await axios.get(backendUrl + "/api/auth/logout", {
+      await axios.get(`${backendUrl}/api/auth/logout`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-Type": "application/json",
         },
-        withCredentials: true, // ✅ so it sends cookie to backend
+        withCredentials: true, // ✅ Sends cookie if your backend sets one
       });
-      // Optional: clear global auth state and navigate
+
+      // ✅ Clear global auth state
       setUser(null);
-      toast.dismiss(toastId); // ✅ remove loading
+      localStorage.clear(); // removes all stored keys
+      // ✅ Dismiss loading toast
+      toast.dismiss(toastId);
       toast.success("Logout Successfully!");
-     
+
+      // ✅ Optional: redirect to login/home
+      // navigate("/login"); // if using react-router
     } catch (error) {
-      toast.dismiss(toastId); // ✅ remove loading
-      toast.error(error.response.data.message);
+      toast.dismiss(toastId);
+      toast.error(
+        error?.response?.data?.message || "Logout failed. Try again!"
+      );
     }
   };
+
   const [isFullscreen, setIsFullscreen] = useState(false);
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -76,7 +84,6 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
       <div className="content_container relative">
         <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side hidden sm:flex  gap-2 justify-start place-content-center my-auto ">
-         
             <h3>
               <Link to={"/"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
@@ -86,19 +93,22 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
               </span>
             </h3>
           </div>
-            {/* 🔹 Mobile Top Bar (Hamburger) */}
-        <div className="md:hidden flex items-center justify-between gap-3 px-3 py-2 sticky left-0  top-3 z-10 ">
-          <button
-            onClick={() => setsideMenuclose(!sideMenuclose)}
-            className="text-gray-700 hover:text-black"
-          >
-            <MenuIcon className="" />
-          </button>
-            <div className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600" onClick={()=>setOpen(!open)}>
-              <FcOnlineSupport className="text-lg"/>
+          {/* 🔹 Mobile Top Bar (Hamburger) */}
+          <div className="md:hidden flex items-center justify-between gap-3 px-3 py-2 sticky left-0  top-3 z-10 ">
+            <button
+              onClick={() => setsideMenuclose(!sideMenuclose)}
+              className="text-gray-700 hover:text-black"
+            >
+              <MenuIcon className="" />
+            </button>
+            <div
+              className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600"
+              onClick={() => setOpen(!open)}
+            >
+              <FcOnlineSupport className="text-lg" />
               <small className="text-sm">Support</small>
             </div>
-        </div>
+          </div>
           <div className="right_side">
             {shop?.length > 0 && (
               <>
@@ -135,7 +145,10 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
               <small className="text-sm">Support</small>
             </div> */}
             <div className="updation flex justify-between place-items-center">
-              <div className="screenfull  hidden sm:block " onClick={toggleFullscreen}>
+              <div
+                className="screenfull  hidden sm:block "
+                onClick={toggleFullscreen}
+              >
                 {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
               </div>
               <div className="notify">
@@ -178,7 +191,9 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
                 {user?.firstname?.charAt(0)?.toUpperCase() +
                   user?.firstname?.slice(1, 30)?.toLowerCase()}{" "}
               </h5>
-              <small className="hidden sm:block">{user?.email.toLowerCase()}</small>
+              <small className="hidden sm:block">
+                {user?.email.toLowerCase()}
+              </small>
               <small className="block sm:hidden text-xs">Admin Pannel</small>
             </div>
             <div
@@ -198,9 +213,10 @@ const Content = ({ user, sideMenuclose, setsideMenuclose,setOpen,open }) => {
         </div>
         <div
           className="page_container relative"
-          onClick={() => {setShowLogout(false),setOpen(false)}}
+          onClick={() => {
+            setShowLogout(false), setOpen(false);
+          }}
         >
-         
           <Outlet />
         </div>
       </div>
