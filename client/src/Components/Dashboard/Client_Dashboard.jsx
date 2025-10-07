@@ -10,7 +10,7 @@ import ClientSupport from "../ClientSupport";
 import { X, Bot, Menu, MenuIcon } from "lucide-react";
 import { MdOutlineSupportAgent } from "react-icons/md";
 import Lottie from "lottie-react";
-import chatBot from "../../assets/Lottie_Animation/Chatbot.json";
+import chatBotAnime from "../../assets/Lottie_Animation/chatbot.json";
 const Dashboard = () => {
   const {
     user,
@@ -167,7 +167,7 @@ const Dashboard = () => {
               {/* Main Icon */}
               <span className="relative flex items-center justify-center">
                 <Lottie
-                  animationData={chatBot}
+                  animationData={chatBotAnime}
                   loop
                   autoplay
                   className="w-15 sm:w-15 md:w-15"
