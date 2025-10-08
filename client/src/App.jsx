@@ -1,4 +1,10 @@
-// import React, { Suspense, useContext, useEffect, useState, useCallback } from "react";
+// import React, {
+//   Suspense,
+//   useContext,
+//   useEffect,
+//   useState,
+//   useCallback,
+// } from "react";
 // import { Routes, Route } from "react-router-dom";
 // import { Toaster } from "react-hot-toast";
 // import axios from "axios";
@@ -16,9 +22,13 @@
 // import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 
 // // Lazy-loaded route groups
-// const DashboardRoutes = React.lazy(() => import("./Routes/DashboardRoutes.jsx"));
+// const DashboardRoutes = React.lazy(() =>
+//   import("./Routes/DashboardRoutes.jsx")
+// );
 // const ShopRoutes = React.lazy(() => import("./Routes/ShopRoutes.jsx"));
-// const SuperAdminRoutes = React.lazy(() => import("./Routes/SuperAdminRoutes.jsx"));
+// const SuperAdminRoutes = React.lazy(() =>
+//   import("./Routes/SuperAdminRoutes.jsx")
+// );
 
 // const App = () => {
 //   useNetworkToast();
@@ -43,22 +53,14 @@
 //   // Fetch & cache shop template
 //   const fetchMenuTemplate = useCallback(async () => {
 //     try {
-//       const cached = localStorage.getItem("shopTemplate");
-//       if (cached) {
-//         const data = JSON.parse(cached);
-//         setShopUsername(data.shopUsername);
-//         setSelectedTemplate(data.SelectedTemplate);
-//         return;
-//       }
-
 //       const hostname = window.location.hostname.toLowerCase();
 //       const pathSegments = window.location.pathname.split("/").filter(Boolean);
 //       const apiUrl =
 //         pathSegments.length > 0
 //           ? `${backendUrl}/api/menu_template/${pathSegments[0]}`
 //           : `${backendUrl}/api/menu_template/customTemp/${hostname}`;
-
 //       const res = await axios.get(apiUrl);
+
 //       if (res.data?.data) {
 //         localStorage.setItem("shopTemplate", JSON.stringify(res.data.data));
 //         setShopUsername(res.data.data.shopUsername);
@@ -75,10 +77,6 @@
 
 //   // Wait until domain detection
 //   if (isMainDomain === null) return <PageLoader />;
-
-//   // Skeleton loader for ShopRoutes
-//   const ShopRoutesFallback = <PageLoader />;
-
 //   return (
 //     <>
 //       <Toaster position="top-center" />
@@ -97,11 +95,11 @@
 //           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
 
 //           {/* Shop routes */}
-//           {shopUsername && SelectedTemplate ? (
-//             <Route
-//               path="/*"
-//               element={
-//                 <Suspense fallback={ShopRoutesFallback}>
+//           <Route
+//             path="/*"
+//             element={
+//               shopUsername && SelectedTemplate ? (
+//                 <Suspense fallback={<PageLoader />}>
 //                   <ShopRoutes
 //                     shopUsername={shopUsername}
 //                     SelectedTemplate={SelectedTemplate}
@@ -109,11 +107,11 @@
 //                     plan={plan}
 //                   />
 //                 </Suspense>
-//               }
-//             />
-//           ) : (
-//             <Route path="/*" element={<PageLoader />} />
-//           )}
+//               ) : (
+//                 <PageLoader /> // ✅ Fixed
+//               )
+//             }
+//           />
 
 //           {/* Super Admin */}
 //           <Route
@@ -132,13 +130,9 @@
 
 // export default App;
 
-import React, {
-  Suspense,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-} from "react";
+
+//........................Fully Optimized..................................//
+import React, { Suspense, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import axios from "axios";
@@ -156,13 +150,15 @@ import useNetworkToast from "./NetworkStatusPopup.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 
 // Lazy-loaded route groups
-const DashboardRoutes = React.lazy(() =>
-  import("./Routes/DashboardRoutes.jsx")
-);
+const DashboardRoutes = React.lazy(() => import("./Routes/DashboardRoutes.jsx"));
 const ShopRoutes = React.lazy(() => import("./Routes/ShopRoutes.jsx"));
-const SuperAdminRoutes = React.lazy(() =>
-  import("./Routes/SuperAdminRoutes.jsx")
-);
+const SuperAdminRoutes = React.lazy(() => import("./Routes/SuperAdminRoutes.jsx"));
+
+// Preload heavy routes after app loads
+const preloadCriticalRoutes = () => {
+  import("./Routes/DashboardRoutes.jsx");
+  import("./Routes/ShopRoutes.jsx");
+};
 
 const App = () => {
   useNetworkToast();
@@ -177,40 +173,78 @@ const App = () => {
   } = useContext(AppContext);
 
   const [isMainDomain, setIsMainDomain] = useState(null);
+  const fetchAbortRef = useRef(null);
 
-  // Detect main domain
+  // Detect domain
   useEffect(() => {
-    const host = window.location.hostname.toLowerCase();
-    setIsMainDomain(host === "localhost" || host === "onlineshop4u.in");
+    try {
+      const host = window.location.hostname.toLowerCase();
+      const mainHosts = new Set(["localhost", "onlineshop4u.in", "www.onlineshop4u.in"]);
+      setIsMainDomain(mainHosts.has(host));
+    } catch (e) {
+      console.error("Domain detection failed:", e);
+      setIsMainDomain(true);
+    }
   }, []);
 
   // Fetch & cache shop template
   const fetchMenuTemplate = useCallback(async () => {
+    if (fetchAbortRef.current) fetchAbortRef.current.abort();
+
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     try {
+      const cached = localStorage.getItem("shopTemplate");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.shopUsername) setShopUsername(parsed.shopUsername);
+        if (parsed?.SelectedTemplate) setSelectedTemplate(parsed.SelectedTemplate);
+      }
+
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
       const apiUrl =
         pathSegments.length > 0
-          ? `${backendUrl}/api/menu_template/${pathSegments[0]}`
-          : `${backendUrl}/api/menu_template/customTemp/${hostname}`;
-      const res = await axios.get(apiUrl);
+          ? `${backendUrl}/api/menu_template/${encodeURIComponent(pathSegments[0])}`
+          : `${backendUrl}/api/menu_template/customTemp/${encodeURIComponent(hostname)}`;
 
-      if (res.data?.data) {
-        localStorage.setItem("shopTemplate", JSON.stringify(res.data.data));
-        setShopUsername(res.data.data.shopUsername);
-        setSelectedTemplate(res.data.data.SelectedTemplate);
+      const source = axios.CancelToken.source();
+      const timeoutMs = 8000;
+      const timeout = setTimeout(() => source.cancel(`timeout:${timeoutMs}`), timeoutMs);
+
+      const res = await axios.get(apiUrl, { cancelToken: source.token, signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (res?.data?.data) {
+        const tpl = res.data.data;
+        localStorage.setItem("shopTemplate", JSON.stringify(tpl));
+        setShopUsername(tpl.shopUsername);
+        setSelectedTemplate(tpl.SelectedTemplate);
       }
-    } catch (error) {
-      console.error("❌ Error fetching menu template:", error);
+    } catch (err) {
+      if (axios.isCancel(err)) {
+        console.info("Menu template request cancelled or timed out.");
+      } else {
+        console.error("Error fetching menu template:", err.message || err);
+      }
+    } finally {
+      fetchAbortRef.current = null;
     }
   }, [backendUrl, setShopUsername, setSelectedTemplate]);
 
   useEffect(() => {
     fetchMenuTemplate();
+    const preloadTimer = setTimeout(preloadCriticalRoutes, 1200);
+
+    return () => {
+      clearTimeout(preloadTimer);
+      if (fetchAbortRef.current) fetchAbortRef.current.abort();
+    };
   }, [fetchMenuTemplate]);
 
-  // Wait until domain detection
   if (isMainDomain === null) return <PageLoader />;
+
   return (
     <>
       <Toaster position="top-center" />
@@ -218,6 +252,7 @@ const App = () => {
         <Routes>
           {/* Landing page only on main domain */}
           {isMainDomain && <Route path="/" element={<LandingPage />} />}
+
           <Route path="/affiliate" element={<AffiliateLandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -228,22 +263,22 @@ const App = () => {
           {/* Client Dashboard */}
           <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
 
-          {/* Shop routes */}
+          {/* Shop Routes */}
           <Route
             path="/*"
             element={
-              shopUsername && SelectedTemplate ? (
-                <Suspense fallback={<PageLoader />}>
+              <Suspense fallback={<PageLoader />}>
+                {shopUsername && SelectedTemplate ? (
                   <ShopRoutes
                     shopUsername={shopUsername}
                     SelectedTemplate={SelectedTemplate}
                     isMainDomain={isMainDomain}
                     plan={plan}
                   />
-                </Suspense>
-              ) : (
-                <PageLoader /> // ✅ Fixed
-              )
+                ) : (
+                  <PageLoader />
+                )}
+              </Suspense>
             }
           />
 
@@ -258,6 +293,7 @@ const App = () => {
           />
         </Routes>
       </Suspense>
+      
     </>
   );
 };
