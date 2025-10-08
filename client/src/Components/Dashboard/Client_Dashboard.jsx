@@ -71,11 +71,11 @@ const Dashboard = () => {
         // 📦 Fetch related data in parallel
         const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
           await Promise.all([
-            safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
-            safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
-            safeFetch(`${backendUrl}/api/orders/${shopData._id}`),
+            safeFetch(`${backendUrl}/api/category/${shopData?.shopUsername}`),
+            safeFetch(`${backendUrl}/api/item/shop/${shopData?.shopUsername}`),
+            safeFetch(`${backendUrl}/api/orders/shop/${shopData?._id}`),
             safeFetch(
-              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`
+              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData?.shopUsername}`
             ),
             safeFetch(`${backendUrl}/api/subscription/check`),
           ]);
