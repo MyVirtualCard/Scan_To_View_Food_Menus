@@ -20,6 +20,7 @@ import CartSideBar from "./Cart/CartSideBar";
 import { Helmet } from "react-helmet-async";
 import { BiSolidCart } from "react-icons/bi";
 import TemplateLoader from "../Loader/TemplateLoader";
+
 // Lazy load heavy sections
 const BannerSection = lazy(() => import("./Banner/Banner"));
 const AllProducts = lazy(() => import("./AllProducts/AllProducts"));
@@ -219,13 +220,95 @@ useEffect(() => {
   }, [minLoadDone, templateLoading]);
   return (
     <div className="relative design1_container">
-      <Helmet>
-        <title>{Shop?.shopName || "My Online Shop"}</title>
-        <meta
-          name="description"
-          content={Shop?.description || "Discover amazing products!"}
-        />
-      </Helmet>
+           <Helmet>
+  {/* Basic Meta */}
+  <title>
+    {Shop?.shopName
+      ? `${Shop?.shopName} — Powered by OnlineShop4U`
+      : "OnlineShop4U — Create Your Store in Minutes"}
+  </title>
+
+  <meta
+    name="description"
+    content={
+      Shop?.description ||
+      "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+    }
+  />
+  <meta
+    name="keywords"
+    content="ecommerce, online shop builder, custom domain, shop, online store, business website"
+  />
+  <meta name="author" content={Shop?.shopName || "OnlineShop4U"} />
+
+  {/* Open Graph */}
+  <meta
+    property="og:title"
+    content={
+     Shop?.shopName
+        ? `${Shop?.shopName} | OnlineShop4U`
+        : "Create Your Online Store in Minutes | OnlineShop4U"
+    }
+  />
+  <meta
+    property="og:description"
+    content={
+      Shop?.description ||
+      "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+    }
+  />
+  <meta
+    property="og:image"
+    content={
+      Shop?.logo?.url
+        ? Shop?.logo.url
+        : "https://onlineshop4u.in/og-image.png"
+    }
+  />
+  <meta
+    property="og:url"
+    content={`https://onlineshop4u.in/${Shop?.shopUsername || ""}`}
+  />
+  <meta property="og:type" content="website" />
+
+  {/* Twitter Meta */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content={
+      Shop?.shopName
+        ? `${Shop?.shopName} — OnlineShop4U`
+        : "OnlineShop4U — Launch Your Store Fast"
+    }
+  />
+  <meta
+    name="twitter:description"
+    content={
+      Shop?.description ||
+      "Create and manage your online store easily. Start selling today!"
+    }
+  />
+  <meta
+    name="twitter:image"
+    content={
+      Shop?.logo?.url
+        ? Shop?.logo.url
+        : "https://onlineshop4u.in/og-image.png"
+    }
+  />
+
+  {/* ✅ Favicon — use shop logo if available */}
+  <link
+    rel="icon"
+    type="image/png"
+    href={Shop?.logo?.url || "/shop4ufav.png"}
+    sizes="32x32"
+  />
+  <link
+    rel="apple-touch-icon"
+    href={Shop?.logo?.url || "/shop4ufav.png"}
+  />
+</Helmet>
 
       <AnimatePresence mode="wait">
         {showLoader ? (

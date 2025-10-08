@@ -11,6 +11,7 @@ import { X, Bot, Menu, MenuIcon } from "lucide-react";
 import { MdOutlineSupportAgent } from "react-icons/md";
 import Lottie from "lottie-react";
 import chatBotAnime from "../../assets/Lottie_Animation/chatbot.json";
+import { Helmet } from "react-helmet-async";
 const Dashboard = () => {
   const {
     user,
@@ -107,6 +108,96 @@ const Dashboard = () => {
 
   return (
     <>
+         <Helmet>
+  {/* Basic Meta */}
+  <title>
+    {shop?.[0]?.shopName
+      ? `${shop[0].shopName} — Powered by OnlineShop4U`
+      : "OnlineShop4U — Create Your Store in Minutes"}
+  </title>
+
+  <meta
+    name="description"
+    content={
+      shop?.[0]?.description ||
+      "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+    }
+  />
+  <meta
+    name="keywords"
+    content="ecommerce, online shop builder, custom domain, shop, online store, business website"
+  />
+  <meta name="author" content={shop?.[0]?.shopName || "OnlineShop4U"} />
+
+  {/* Open Graph */}
+  <meta
+    property="og:title"
+    content={
+      shop?.[0]?.shopName
+        ? `${shop[0].shopName} | OnlineShop4U`
+        : "Create Your Online Store in Minutes | OnlineShop4U"
+    }
+  />
+  <meta
+    property="og:description"
+    content={
+      shop?.[0]?.description ||
+      "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+    }
+  />
+  <meta
+    property="og:image"
+    content={
+      shop?.[0]?.logo?.url
+        ? shop[0].logo.url
+        : "https://onlineshop4u.in/og-image.png"
+    }
+  />
+  <meta
+    property="og:url"
+    content={`https://onlineshop4u.in/${shop?.[0]?.alias || ""}`}
+  />
+  <meta property="og:type" content="website" />
+
+  {/* Twitter Meta */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content={
+      shop?.[0]?.shopName
+        ? `${shop[0].shopName} — OnlineShop4U`
+        : "OnlineShop4U — Launch Your Store Fast"
+    }
+  />
+  <meta
+    name="twitter:description"
+    content={
+      shop?.[0]?.description ||
+      "Create and manage your online store easily. Start selling today!"
+    }
+  />
+  <meta
+    name="twitter:image"
+    content={
+      shop?.[0]?.logo?.url
+        ? shop[0].logo.url
+        : "https://onlineshop4u.in/og-image.png"
+    }
+  />
+
+  {/* ✅ Favicon — use shop logo if available */}
+  <link
+    rel="icon"
+    type="image/png"
+    href={shop?.[0]?.logo?.url || "/shop4ufav.png"}
+    sizes="32x32"
+  />
+  <link
+    rel="apple-touch-icon"
+    href={shop?.[0]?.logo?.url || "/shop4ufav.png"}
+  />
+</Helmet>
+
       <div className="dashboard_container relative">
         {/* 🔹 Sidebar */}
         <div

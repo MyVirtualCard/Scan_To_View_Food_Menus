@@ -19,6 +19,7 @@ import StoreAnime from "../../assets/Lottie_Animation/My-Store-animated.json";
 import mobileAnime from "../../assets/Lottie_Animation/e-comerce_mobile.json";
 import Lottie from "lottie-react";
 import { motion } from "framer-motion";
+import { Helmet } from "react-helmet-async";
 export default function Register() {
   const navigate = useNavigate();
   let { backendUrl } = useContext(AppContext);
@@ -79,7 +80,55 @@ export default function Register() {
 
   return (
     <div className="register_page">
-    
+       <Helmet>
+        {/* Basic Meta */}
+        <title>OnlineShop4U — Create Your Store in Minutes</title>
+        <meta
+          name="description"
+          content="Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+        />
+        <meta
+          name="keywords"
+          content="ecommerce, online shop builder, custom domain, shop, online store, business website"
+        />
+        <meta name="author" content="OnlineShop4U" />
+
+        {/* Open Graph (for WhatsApp, Facebook, etc.) */}
+        <meta
+          property="og:title"
+          content="Create Your Online Store in Minutes | OnlineShop4U"
+        />
+        <meta
+          property="og:description"
+          content="Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+        />
+        <meta
+          property="og:image"
+          content="https://onlineshop4u.in/og-image.png"
+        />
+        <meta property="og:url" content="https://onlineshop4u.in" />
+        <meta property="og:type" content="website" />
+
+        {/* Twitter Meta */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="OnlineShop4U — Launch Your Store Fast"
+        />
+        <meta
+          name="twitter:description"
+          content="Create and manage your online store easily. Start selling today!"
+        />
+        <meta
+          name="twitter:image"
+          content="https://onlineshop4u.in/og-image.png"
+        />
+
+     
+        {/* ✅ Favicon from public folder */}
+        <link rel="icon" type="image/png" href="/shop4ufav.png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/shop4ufav.png" />
+      </Helmet>
       {/* Left Section */}
       <div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
               {/* Content */}

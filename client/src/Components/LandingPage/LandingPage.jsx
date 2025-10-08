@@ -55,6 +55,8 @@ import { MdOutlineDashboard } from "react-icons/md";
 import Navbar from "./Navbar/Navbar";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { Helmet } from "react-helmet-async";
+
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -72,45 +74,46 @@ function Reveal({ children, delay = 0 }) {
 }
 
 export default function LandingPage() {
-  let { user,setUser,backendUrl,setLoading,loading } = useContext(AppContext);
+  let { user, setUser, backendUrl, setLoading, loading } =
+    useContext(AppContext);
   const navigate = useNavigate();
-const checkAuth = async () => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) {
+  const checkAuth = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      const res = await axios.get(`${backendUrl}/api/protected`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      setUser(res.data.user);
+    } catch (err) {
       setUser(null);
+      console.error(err.response?.data?.message || err.message);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const res = await axios.get(`${backendUrl}/api/protected`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    setUser(res.data.user);
-  } catch (err) {
-    setUser(null);
-    console.error(err.response?.data?.message || err.message);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
   useEffect(() => {
     checkAuth();
   }, []);
 
-const handleDashboard = () => {
-  if (!user) {
-    toast.info("Please wait, checking your account...");
-    return;
-  }
+  const handleDashboard = () => {
+    if (!user) {
+      toast.info("Please wait, checking your account...");
+      return;
+    }
 
-  if (user.role === "user") {
-    navigate("/client/My-Shop");
-  } else {
-    navigate("/super-admin/users");
-  }
-};
+    if (user.role === "user") {
+      navigate("/client/My-Shop");
+    } else {
+      navigate("/super-admin/users");
+    }
+  };
 
   const [yearly, setYearly] = useState(true);
   const [open, setOpen] = useState(false);
@@ -210,7 +213,7 @@ const handleDashboard = () => {
         "15 Categories",
         "Full Product Management",
         // "WhatsApp Integration",
-         "Easy to handle Orders",
+        "Easy to handle Orders",
         "Secure deliver With OTP for Out Of Delivery",
         "Razorpay Payment Gateway",
       ],
@@ -236,394 +239,453 @@ const handleDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen   bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden overflow-y-scroll scrollbar-thin relative">
-      {/* ✅ NAVBAR */}
-    <Navbar user={user} refs={refs} handleScrollTo={handleScrollTo} handleDashboard={handleDashboard} loading={loading}/>
+    <>
+      <Helmet>
+        {/* Basic Meta */}
+        <title>OnlineShop4U — Create Your Store in Minutes</title>
+        <meta
+          name="description"
+          content="Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+        />
+        <meta
+          name="keywords"
+          content="ecommerce, online shop builder, custom domain, shop, online store, business website"
+        />
+        <meta name="author" content="OnlineShop4U" />
 
-      {/* Hero */}
-      <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">
-        <HomeSection
+        {/* Open Graph (for WhatsApp, Facebook, etc.) */}
+        <meta
+          property="og:title"
+          content="Create Your Online Store in Minutes | OnlineShop4U"
+        />
+        <meta
+          property="og:description"
+          content="Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+        />
+        <meta
+          property="og:image"
+          content="https://onlineshop4u.in/og-image.png"
+        />
+        <meta property="og:url" content="https://onlineshop4u.in" />
+        <meta property="og:type" content="website" />
+
+        {/* Twitter Meta */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="OnlineShop4U — Launch Your Store Fast"
+        />
+        <meta
+          name="twitter:description"
+          content="Create and manage your online store easily. Start selling today!"
+        />
+        <meta
+          name="twitter:image"
+          content="https://onlineshop4u.in/og-image.png"
+        />
+
+     
+        {/* ✅ Favicon from public folder */}
+        <link rel="icon" type="image/png" href="/shop4ufav.png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/shop4ufav.png" />
+      </Helmet>
+      <div className="min-h-screen   bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden overflow-y-scroll scrollbar-thin relative">
+        {/* ✅ NAVBAR */}
+        <Navbar
           user={user}
           refs={refs}
           handleScrollTo={handleScrollTo}
-          homeRef={homeRef}
-          mobileanimations={mobileanimations}
-          mobileindex={mobileindex}
-          ShoopingAnime={ShoopingAnime}
+          handleDashboard={handleDashboard}
+          loading={loading}
         />
-      </div>
 
-      {/* Why Choose Us */}
-      <section
-        id="features"
-        className="relative pt-20 md:pt-5 md:pb-5"
-        ref={featuresRef}
-      >
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <Reveal>
-            <p className="text-md font-semibold text-emerald-400">
-              Why Choose Us
-            </p>
-            <h2 className="text-2xl md:text-4xl font-bold mt-2">
-              Professional, User‑Friendly and{" "}
-              <span className="text-purple-600">Affordable</span>
-            </h2>
-          </Reveal>
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                icon: ShoppingCart,
-                title: "Easy Store Builder",
-                desc: "Set up your eCommerce store in just minutes. No coding skills required.",
-              },
-              {
-                icon: Globe,
-                title: "Custom Domain",
-                desc: "Make your brand identity with a professional custom address.",
-              },
-              {
-                icon: Smartphone,
-                title: "Manage Products",
-                desc: "Add as many products as you want: images, descriptions, prices.",
-              },
-              {
-                icon: Zap,
-                title: "Advanced Features",
-                desc: "Friendly and powerful feature‑rich eCommerce website.",
-              },
-            ].map((f, i) => (
-              <Reveal key={i} delay={i * 0.05}>
-                <motion.div
-                  whileHover={{ y: -6 }}
-                  className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
-                >
-                  <f.icon className="w-9 h-9 text-purple-600" />
-                  <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm text-gray-600">{f.desc}</p>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
+        {/* Hero */}
+        <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">
+          <HomeSection
+            user={user}
+            refs={refs}
+            handleScrollTo={handleScrollTo}
+            homeRef={homeRef}
+            mobileanimations={mobileanimations}
+            mobileindex={mobileindex}
+            ShoopingAnime={ShoopingAnime}
+          />
         </div>
-      </section>
 
-      {/* Tools That Work Smarter */}
-      <section className="py-10 md:py-6 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-0 grid lg:grid-cols-3 gap-5 items-center">
-          <Reveal>
-            <div className="lg:col-span-1 flex justify-center md:justify-start">
-              <div className="relative bg-amber-600">
-                <div className="w-64 h-64 md:w-77 md:h-77  bg-white ring-1 ring-gray-100 overflow-hidden flex items-start md:items-center justify-start">
-                  <Lottie
-                    animationData={anime}
-                    background="transparent"
-                    speed="1"
-                    style={
-                      window.innerWidth > 776
-                        ? { width: "100%" }
-                        : { width: "100%" }
-                    }
-                    loop
-                    autoplay
-                  ></Lottie>
-                </div>
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3 }}
-                  className="absolute -right-6 bottom-4 md:-bottom-2 rounded-xl bg-white shadow-md p-3 text-xs"
-                >
-                  <div className="font-semibold">Smart Sales Dashboard</div>
-                  <div className="text-gray-500">
-                    Real‑time sales and insights
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-          </Reveal>
-          <div className="lg:col-span-2 grid sm:grid-cols-2 gap-8">
-            {[
-              {
-                title: "Easy to Use",
-                desc: "Simple, intuitive interface makes it easy to build, manage, and run your store.",
-              },
-              {
-                title: "Smart Sales Dashboard",
-                desc: "Easily manage products, track orders, and view sales data with a friendly dashboard.",
-              },
-              {
-                title: "Flexible Payment Options",
-                desc: "UPI, cards, wallets, or cash — get smooth and secure checkout choices.",
-              },
-              {
-                title: "Direct WhatsApp Orders",
-                desc: "Customers can place orders directly via WhatsApp, making buying personal and fast.",
-              },
-            ].map((x, i) => (
-              <Reveal key={i} delay={i * 0.05}>
-                <div className="p-5 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300">
-                  <h4 className="font-semibold flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-emerald-500" />
-                    {x.title}
-                  </h4>
-                  <p className="mt-1 text-sm text-gray-600">{x.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3 Steps */}
-      <section className="md:pt-15">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <Reveal>
-            <p className="text-xs uppercase tracking-wider text-emerald-400">
-              Create Your ECommerse Store with in a Minute!
-            </p>
-            <h2 className="mt-1 text-xl md:text-4xl font-bold">
-              Start Selling Online in{" "}
-              <span className="text-pink-600">Just 3 Steps</span>
-            </h2>
-          </Reveal>
-          <div className="mt-10 grid md:grid-cols-3 gap-6">
-            {[
-              {
-                title: "Choose Your Custom Store",
-                desc: "Launch your eCommerce store in 10 minutes at affordable price.",
-                icon: Rocket,
-              },
-              {
-                title: "Add Your Products",
-                desc: "Unlimited products with images, price and variations.",
-                icon: ShoppingCart,
-              },
-              {
-                title: "Launch & Start Selling",
-                desc: "Secure checkout & multiple payment options.",
-                icon: CreditCard,
-              },
-            ].map((s, i) => (
-              <Reveal key={i} delay={i * 0.06}>
-                <motion.div
-                  whileHover={{ y: -6 }}
-                  className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 text-left border border-gray-300 min-h-[150px] max-h-[150px]"
-                >
-                  <s.icon className="w-8 h-8 text-purple-600" />
-                  <div className="mt-3 font-semibold">{s.title}</div>
-                  <div className="mt-1 text-sm text-gray-600">{s.desc}</div>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ✅ Templates Slider */}
-      <section ref={templatesRef} className="md:pt-8 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <Reveal>
-            <h2 className="text-2xl md:text-4xl font-bold text-center">
-              Our Premium <span className="text-purple-600">Templates</span>
-            </h2>
-          </Reveal>
-
-          <div className="mt-10 mx-auto relative">
-            <Swiper
-              modules={[Autoplay, Navigation, Pagination]}
-              spaceBetween={24}
-              slidesPerView={window.innerWidth > 756 ? 5 : 2}
-              navigation={{ prevEl: ".custom-prev", nextEl: ".custom-next" }} // 🔹 custom nav
-              pagination={{ clickable: true }}
-              autoplay={{ delay: 2500, disableOnInteraction: false }}
-              breakpoints={{
-                640: { slidesPerView: 2 },
-                1024: { slidesPerView: 5 },
-              }}
-            >
-              {[
-                template1,
-                template2,
-                template3,
-                template4,
-                template5,
-                template6,
-                template7,
-                template8,
-                template9,
-              ].map((img, idx) => (
-                <SwiperSlide key={idx}>
-                  <motion.div
-                    whileHover={{ scale: 1.02 }}
-                    className="p-3 bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 flex justify-center"
-                  >
-                    <img
-                      src={img}
-                      alt={`Template ${idx + 1}`}
-                      className="rounded-xl w-full max-w-[150px] h-auto object-cover"
-                    />
-                  </motion.div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </div>
-        </div>
-      </section>
-
-      {/* Built for all types */}
-      <section className="md:pt-1">
-        <div className="max-w-7xl mx-start px-4 grid lg:grid-cols-2 gap-10 items-center">
-          <Reveal>
-            <div className="rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
-              {/* 🔹 Mobile Animation */}
-
-              <Lottie
-                animationData={ShoopingAnime}
-                background="transparent"
-                speed={1}
-                style={{ margin: "0 auto" }}
-                loop
-                autoplay
-              />
-
-              {/* <img className="rounded-2xl" src={session1_right} alt="seller" /> */}
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div>
-              <p className="text-sm font-semibold text-emerald-400">
-                Perfect for Sellers
+        {/* Why Choose Us */}
+        <section
+          id="features"
+          className="relative pt-20 md:pt-5 md:pb-5"
+          ref={featuresRef}
+        >
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <Reveal>
+              <p className="text-md font-semibold text-emerald-400">
+                Why Choose Us
               </p>
-              <h2 className="text-2xl md:text-4xl font-bold">
-                Built for All Types of{" "}
-                <span className="text-purple-600">Businesses</span>
+              <h2 className="text-2xl md:text-4xl font-bold mt-2">
+                Professional, User‑Friendly and{" "}
+                <span className="text-purple-600">Affordable</span>
               </h2>
-              <p className="mt-3 text-gray-600">
-                The easiest way to bring your business online. Ready to launch
-                your store in seconds?
-              </p>
-              <div className="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
-                <ul className="space-y-2">
-                  {[
-                    "Grocery Store",
-                    "Food Vendors",
-                    "Clothing & Boutique Shops",
-                    "Fruit/Vegetable Vendors",
-                  ].map((x) => (
-                    <li key={x} className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-emerald-500" />
-                      {x}
-                    </li>
-                  ))}
-                </ul>
-                <ul className="space-y-2">
-                  {[
-                    "Stationery & Shop",
-                    "Mobile & Accessories",
-                    "Gift & Toy Shops",
-                    "Electronic Stores",
-                  ].map((x) => (
-                    <li key={x} className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-emerald-500" />
-                      {x}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <a
-                href="#"
-                className="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded-2xl bg-purple-600 text-white shadow-lg"
-              >
-                Get started for free
-              </a>
+            </Reveal>
+            <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                {
+                  icon: ShoppingCart,
+                  title: "Easy Store Builder",
+                  desc: "Set up your eCommerce store in just minutes. No coding skills required.",
+                },
+                {
+                  icon: Globe,
+                  title: "Custom Domain",
+                  desc: "Make your brand identity with a professional custom address.",
+                },
+                {
+                  icon: Smartphone,
+                  title: "Manage Products",
+                  desc: "Add as many products as you want: images, descriptions, prices.",
+                },
+                {
+                  icon: Zap,
+                  title: "Advanced Features",
+                  desc: "Friendly and powerful feature‑rich eCommerce website.",
+                },
+              ].map((f, i) => (
+                <Reveal key={i} delay={i * 0.05}>
+                  <motion.div
+                    whileHover={{ y: -6 }}
+                    className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
+                  >
+                    <f.icon className="w-9 h-9 text-purple-600" />
+                    <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
+                    <p className="mt-2 text-sm text-gray-600">{f.desc}</p>
+                  </motion.div>
+                </Reveal>
+              ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* Pricing */}
-      <section
-        id="pricing"
-        className="py-6 md:py-0  bg-gray-50"
-        ref={pricingRef}
-      >
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <Reveal>
-            <h2 className="text-2xl md:text-4xl font-bold">
-              Choose the Right Plan
-            </h2>
-            <div className="mt-5 flex items-center justify-center gap-3">
-              <span className={!yearly ? "font-semibold text-purple-600" : ""}>
-                Monthly
-              </span>
-              <button
-                onClick={() => setYearly(!yearly)}
-                className="relative w-14 h-7 rounded-full bg-gray-300"
-              >
-                <span
-                  className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform ${
-                    yearly ? "translate-x-7" : ""
-                  }`}
-                />
-              </button>
-              <span className={yearly ? "font-semibold text-purple-600" : ""}>
-                Annually
-              </span>
-            </div>
-            <span className="ml-2 text-xs text-emerald-600">
-              Save more with annual billing!
-            </span>
-          </Reveal>
-
-          <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-            {plans.map((p, i) => (
-              <Reveal key={i} delay={i * 0.05}>
-                <motion.div
-                  whileHover={{ y: -6 }}
-                  className={`relative flex flex-col p-6 rounded-2xl bg-gradient-to-br ${p.color} border border-gray-300 ring-1 ring-gray-100 text-left h-full `}
-                >
-                  {p.tag && (
-                    <span className="absolute -top-3 right-4 text-xs font-semibold bg-purple-600 text-white px-3 py-1 rounded-full shadow">
-                      {p.tag}
-                    </span>
-                  )}
-
-                  {/* Title & Price */}
-                  <h3 className="text-lg font-semibold">{p.name}</h3>
-                  <div className="mt-2 text-3xl font-bold">
-                    ₹{yearly ? p.yearly : p.monthly}
+        {/* Tools That Work Smarter */}
+        <section className="py-10 md:py-6 bg-gray-50">
+          <div className="max-w-6xl mx-auto px-0 grid lg:grid-cols-3 gap-5 items-center">
+            <Reveal>
+              <div className="lg:col-span-1 flex justify-center md:justify-start">
+                <div className="relative bg-amber-600">
+                  <div className="w-64 h-64 md:w-77 md:h-77  bg-white ring-1 ring-gray-100 overflow-hidden flex items-start md:items-center justify-start">
+                    <Lottie
+                      animationData={anime}
+                      background="transparent"
+                      speed="1"
+                      style={
+                        window.innerWidth > 776
+                          ? { width: "100%" }
+                          : { width: "100%" }
+                      }
+                      loop
+                      autoplay
+                    ></Lottie>
                   </div>
-                  <p className="text-xs text-gray-600">
-                    {yearly ? "1 YEAR" : "1 Month (Billed Monthly)"}
-                  </p>
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 }}
+                    className="absolute -right-6 bottom-4 md:-bottom-2 rounded-xl bg-white shadow-md p-3 text-xs"
+                  >
+                    <div className="font-semibold">Smart Sales Dashboard</div>
+                    <div className="text-gray-500">
+                      Real‑time sales and insights
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </Reveal>
+            <div className="lg:col-span-2 grid sm:grid-cols-2 gap-8">
+              {[
+                {
+                  title: "Easy to Use",
+                  desc: "Simple, intuitive interface makes it easy to build, manage, and run your store.",
+                },
+                {
+                  title: "Smart Sales Dashboard",
+                  desc: "Easily manage products, track orders, and view sales data with a friendly dashboard.",
+                },
+                {
+                  title: "Flexible Payment Options",
+                  desc: "UPI, cards, wallets, or cash — get smooth and secure checkout choices.",
+                },
+                {
+                  title: "Direct WhatsApp Orders",
+                  desc: "Customers can place orders directly via WhatsApp, making buying personal and fast.",
+                },
+              ].map((x, i) => (
+                <Reveal key={i} delay={i * 0.05}>
+                  <div className="p-5 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300">
+                    <h4 className="font-semibold flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-emerald-500" />
+                      {x.title}
+                    </h4>
+                    <p className="mt-1 text-sm text-gray-600">{x.desc}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                  {/* Features - auto grow */}
-                  <ul className="mt-4 space-y-2 text-sm flex-1">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-emerald-600" />
-                        {f}
+        {/* 3 Steps */}
+        <section className="md:pt-15">
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <Reveal>
+              <p className="text-xs uppercase tracking-wider text-emerald-400">
+                Create Your ECommerse Store with in a Minute!
+              </p>
+              <h2 className="mt-1 text-xl md:text-4xl font-bold">
+                Start Selling Online in{" "}
+                <span className="text-pink-600">Just 3 Steps</span>
+              </h2>
+            </Reveal>
+            <div className="mt-10 grid md:grid-cols-3 gap-6">
+              {[
+                {
+                  title: "Choose Your Custom Store",
+                  desc: "Launch your eCommerce store in 10 minutes at affordable price.",
+                  icon: Rocket,
+                },
+                {
+                  title: "Add Your Products",
+                  desc: "Unlimited products with images, price and variations.",
+                  icon: ShoppingCart,
+                },
+                {
+                  title: "Launch & Start Selling",
+                  desc: "Secure checkout & multiple payment options.",
+                  icon: CreditCard,
+                },
+              ].map((s, i) => (
+                <Reveal key={i} delay={i * 0.06}>
+                  <motion.div
+                    whileHover={{ y: -6 }}
+                    className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 text-left border border-gray-300 min-h-[150px] max-h-[150px]"
+                  >
+                    <s.icon className="w-8 h-8 text-purple-600" />
+                    <div className="mt-3 font-semibold">{s.title}</div>
+                    <div className="mt-1 text-sm text-gray-600">{s.desc}</div>
+                  </motion.div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ✅ Templates Slider */}
+        <section ref={templatesRef} className="md:pt-8 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4">
+            <Reveal>
+              <h2 className="text-2xl md:text-4xl font-bold text-center">
+                Our Premium <span className="text-purple-600">Templates</span>
+              </h2>
+            </Reveal>
+
+            <div className="mt-10 mx-auto relative">
+              <Swiper
+                modules={[Autoplay, Navigation, Pagination]}
+                spaceBetween={24}
+                slidesPerView={window.innerWidth > 756 ? 5 : 2}
+                navigation={{ prevEl: ".custom-prev", nextEl: ".custom-next" }} // 🔹 custom nav
+                pagination={{ clickable: true }}
+                autoplay={{ delay: 2500, disableOnInteraction: false }}
+                breakpoints={{
+                  640: { slidesPerView: 2 },
+                  1024: { slidesPerView: 5 },
+                }}
+              >
+                {[
+                  template1,
+                  template2,
+                  template3,
+                  template4,
+                  template5,
+                  template6,
+                  template7,
+                  template8,
+                  template9,
+                ].map((img, idx) => (
+                  <SwiperSlide key={idx}>
+                    <motion.div
+                      whileHover={{ scale: 1.02 }}
+                      className="p-3 bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 flex justify-center"
+                    >
+                      <img
+                        src={img}
+                        alt={`Template ${idx + 1}`}
+                        className="rounded-xl w-full max-w-[150px] h-auto object-cover"
+                      />
+                    </motion.div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
+          </div>
+        </section>
+
+        {/* Built for all types */}
+        <section className="md:pt-1">
+          <div className="max-w-7xl mx-start px-4 grid lg:grid-cols-2 gap-10 items-center">
+            <Reveal>
+              <div className="rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
+                {/* 🔹 Mobile Animation */}
+
+                <Lottie
+                  animationData={ShoopingAnime}
+                  background="transparent"
+                  speed={1}
+                  style={{ margin: "0 auto" }}
+                  loop
+                  autoplay
+                />
+
+                {/* <img className="rounded-2xl" src={session1_right} alt="seller" /> */}
+              </div>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div>
+                <p className="text-sm font-semibold text-emerald-400">
+                  Perfect for Sellers
+                </p>
+                <h2 className="text-2xl md:text-4xl font-bold">
+                  Built for All Types of{" "}
+                  <span className="text-purple-600">Businesses</span>
+                </h2>
+                <p className="mt-3 text-gray-600">
+                  The easiest way to bring your business online. Ready to launch
+                  your store in seconds?
+                </p>
+                <div className="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
+                  <ul className="space-y-2">
+                    {[
+                      "Grocery Store",
+                      "Food Vendors",
+                      "Clothing & Boutique Shops",
+                      "Fruit/Vegetable Vendors",
+                    ].map((x) => (
+                      <li key={x} className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-emerald-500" />
+                        {x}
                       </li>
                     ))}
                   </ul>
-
-                  {/* Button fixed bottom */}
-                  <Link
-                    to={"/login"}
-                    className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-purple-600 text-white hover:bg-purple-700"
-                  >
-                    Get Started
-                  </Link>
-                </motion.div>
-              </Reveal>
-            ))}
+                  <ul className="space-y-2">
+                    {[
+                      "Stationery & Shop",
+                      "Mobile & Accessories",
+                      "Gift & Toy Shops",
+                      "Electronic Stores",
+                    ].map((x) => (
+                      <li key={x} className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-emerald-500" />
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <a
+                  href="#"
+                  className="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded-2xl bg-purple-600 text-white shadow-lg"
+                >
+                  Get started for free
+                </a>
+              </div>
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Footer */}
-      <Footer handleScrollTo={handleScrollTo} refs={refs} />
-    </div>
+        {/* Pricing */}
+        <section
+          id="pricing"
+          className="py-6 md:py-0  bg-gray-50"
+          ref={pricingRef}
+        >
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <Reveal>
+              <h2 className="text-2xl md:text-4xl font-bold">
+                Choose the Right Plan
+              </h2>
+              <div className="mt-5 flex items-center justify-center gap-3">
+                <span
+                  className={!yearly ? "font-semibold text-purple-600" : ""}
+                >
+                  Monthly
+                </span>
+                <button
+                  onClick={() => setYearly(!yearly)}
+                  className="relative w-14 h-7 rounded-full bg-gray-300"
+                >
+                  <span
+                    className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform ${
+                      yearly ? "translate-x-7" : ""
+                    }`}
+                  />
+                </button>
+                <span className={yearly ? "font-semibold text-purple-600" : ""}>
+                  Annually
+                </span>
+              </div>
+              <span className="ml-2 text-xs text-emerald-600">
+                Save more with annual billing!
+              </span>
+            </Reveal>
+
+            <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+              {plans.map((p, i) => (
+                <Reveal key={i} delay={i * 0.05}>
+                  <motion.div
+                    whileHover={{ y: -6 }}
+                    className={`relative flex flex-col p-6 rounded-2xl bg-gradient-to-br ${p.color} border border-gray-300 ring-1 ring-gray-100 text-left h-full `}
+                  >
+                    {p.tag && (
+                      <span className="absolute -top-3 right-4 text-xs font-semibold bg-purple-600 text-white px-3 py-1 rounded-full shadow">
+                        {p.tag}
+                      </span>
+                    )}
+
+                    {/* Title & Price */}
+                    <h3 className="text-lg font-semibold">{p.name}</h3>
+                    <div className="mt-2 text-3xl font-bold">
+                      ₹{yearly ? p.yearly : p.monthly}
+                    </div>
+                    <p className="text-xs text-gray-600">
+                      {yearly ? "1 YEAR" : "1 Month (Billed Monthly)"}
+                    </p>
+
+                    {/* Features - auto grow */}
+                    <ul className="mt-4 space-y-2 text-sm flex-1">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4 text-emerald-600" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Button fixed bottom */}
+                    <Link
+                      to={"/login"}
+                      className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-purple-600 text-white hover:bg-purple-700"
+                    >
+                      Get Started
+                    </Link>
+                  </motion.div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <Footer handleScrollTo={handleScrollTo} refs={refs} />
+      </div>
+    </>
   );
 }
