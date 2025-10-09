@@ -1,0 +1,169 @@
+          $parent_container_back_color: #ffffff;
+$menu_box_back_color: #fa1e95;
+$menu_box_text_color: #000;
+
+$title_color: #111111;
+$nav_back_color: #ffffff;
+$nav_text_color: #000000;
+$nav_second_text_color: #ffffff;
+$nav_third_text_color: #ffffff;
+$banner_back_color: rgb(255, 255, 255);
+$primary_text_color: #000000;
+$price_nav_color: #ffffff;
+$price_nav_text_color: #000000;
+
+$root_first_back_color: rgb(190, 253, 255);
+$root_second_back_color: rgb(202, 230, 202);
+
+//Item box design
+$item_container_back_color: #fff;
+$item_back_color: #fff;
+$item_title_color: #000;
+$item_button_color: $price_nav_color;
+$item_button_hover_color: rgb(97, 97, 97);
+$item_button_hover_text_color: #ffffff;
+
+//Checkout Popup
+
+$checkOut_Back_color: $menu_box_back_color;
+$checkOut_text_color: $primary_text_color;
+
+$like_color: $price_nav_color; 
+           .cart_row {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          margin: 1rem auto;
+   
+
+          .action {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start !important;
+            margin: auto;
+            width: 100%;
+            height: 100%;
+
+
+            .outofstock {
+              width: 100%;
+              height: 100% !important;
+
+              padding: 0rem 0rem !important;
+              display: flex;
+              align-items: flex-end !important;
+              justify-content: flex-start;
+              gap: 0.5rem !important;
+
+              font-size: 1rem;
+              letter-spacing: 1px;
+              background-color: transparent !important;
+              border-radius: 0rem !important;
+              color: rgb(255, 53, 17) !important;
+              font-weight: 700 !important;
+              letter-spacing: 1px !important;
+              cursor: not-allowed;
+
+              .icon {
+                font-size: 1.5rem !important;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                color: rgb(255, 76, 45) !important;
+                font-weight: 700 !important;
+              }
+
+              &:hover {
+                background-color: tomato;
+                scale: 1;
+                padding: 0.5rem;
+              }
+            }
+
+            .add{
+              width: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 10px;
+
+                          button {
+              width: 70% !important;
+              height: max-content;
+              padding: 0.7rem 1rem !important;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.5rem !important;
+
+              font-size: 0.8rem;
+              background-color: #71ad71;
+              border-radius: 0.2rem !important;
+              color: #fff;
+          
+              font-size: 1rem;
+              .icon {
+                font-size: 1.5rem;
+              }
+
+              &:hover {
+              background-color: rgb(101, 165, 101);
+                color: $item_button_hover_text_color;
+       
+              
+              }
+              @media screen and (max-width: 776px) {
+                padding: 0.5rem;
+                width: 100%  !important;
+              }
+            }
+                  .qty-controls {
+              display: flex;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 0.5rem;
+              border: 1px solid rgb(228, 228, 228);
+              height: 50px;
+              border-radius: 0.4rem;
+        
+              .qty-btn {
+                width: 5px !important;
+                height: 100% !important;
+                background-color: $item_back_color;
+                // border: 1px solid gray;
+               
+                font-size: 18px;
+                font-weight: bold;
+                color: gray;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+              &:hover{
+                background-color: #71ad71;
+                height: 100%;
+                color: #fff;
+                border-top-left-radius: 0.4rem;
+                border-bottom-left-radius: 0.4rem;
+              }
+              }
+
+              .qty-display {
+         
+              
+                color: gray;
+           
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 500;
+                font-size: 0.9rem;
+              }
+            }
+            }
+      
+          }
+        }

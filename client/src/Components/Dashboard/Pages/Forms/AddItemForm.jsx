@@ -187,36 +187,7 @@ const AddItemForm = ({
   const [subCategory, setSubCategory] = useState("");
 
   const loaderRef = useRef(null);
-  let HandleFetchCategoryNames = async () => {
-    const toastId = toast.loading("Fetching...");
-    try {
-      await axios
-        .get(
-          `${backendUrl}/api/category/AllCategoryNames/${shop[0]?.shopUsername}`,
-          { withCredentials: true }
-        )
-        .then((res) => {
-          toast.dismiss(toastId); // ✅ remove loading
-          console.log(res);
-          if (res.data?.success) {
-            setCategories(res.data?.allCategories);
-            console.log(res.data);
-          } else {
-            setCategories([]);
-          }
-        })
-        .catch((error) => {
-          toast.dismiss(toastId);
-          console.error(error);
-        });
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error);
-    }
-  };
-  useEffect(() => {
-    // HandleFetchCategoryNames();
-  }, []);
+
 
   useEffect(() => {
     const fetchCategories = async () => {

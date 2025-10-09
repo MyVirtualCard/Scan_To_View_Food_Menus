@@ -93,7 +93,8 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
             Build your store
           </p>
         ) : (
-          <FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2" />
+          // <FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2" />
+          ''
         )}
 
         <nav className="flex flex-col gap-2">
@@ -102,7 +103,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
               key={to}
               to={to}
               onClick={() => {
-                // ✅ Close side menu automatically on mobile
+          
                 if (window.innerWidth < 768) {
                   setsideMenuclose(true);
                 }
@@ -125,6 +126,9 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
             </NavLink>
           ))}
         </nav>
+
+
+
       </div>
 
       {/* Collapse Toggle */}

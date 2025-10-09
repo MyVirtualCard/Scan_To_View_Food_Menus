@@ -3,43 +3,43 @@
 import React, { Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import ShopWrapper from "../ShopWrapper.jsx";
-import PageLoader from "../PageLoad/PageLoader.jsx";
+
 
 // Lazy-loaded pages
 const Signup = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/Design1/ClientAuth/SignUp.jsx")
+  import("../Components/Dashboard/Menu_Templates/Design2/ClientAuth/SignUp.jsx")
 );
 const ClientLogin = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/Design1/ClientAuth/Login.jsx")
+  import("../Components/Dashboard/Menu_Templates/Design2/ClientAuth/Login.jsx")
 );
 const ProfilePage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/ProfilePage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design2/ClientPages/ProfilePage.jsx"
   )
 );
 const OrdersPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/OrdersPage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design2/ClientPages/OrdersPage.jsx"
   )
 );
 const WishListPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/WishListPage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design2/ClientPages/WishListPage.jsx"
   )
 );
 const CategoryPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx"
+    "../Components/Dashboard/Menu_Templates/Design2/CategoryPage/Category.jsx"
   )
 );
 const SubCategoryPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx"
+    "../Components/Dashboard/Menu_Templates/Design2/SubCategory/SubCategory.jsx"
   )
 );
 const ProductPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design2/ProductPage/ProductPage.jsx"
   )
 );
 
@@ -75,6 +75,7 @@ const getCustomChildRoutes = () => (
   </>
 );
 const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
+  
   <Routes>
     {/* ✅ Main domain → shop under /:shopUsername */}
     {isMainDomain && (
@@ -112,90 +113,3 @@ const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
 );
 
 export default ShopRoutes;
-
-
-// import React, { Suspense } from "react";
-// import { Routes, Route } from "react-router-dom";
-// import ShopWrapper from "../ShopWrapper.jsx";
-// import PageLoader from "../PageLoad/PageLoader.jsx";
-
-// // Lazy-loaded pages
-// const Signup = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/ClientAuth/SignUp.jsx")
-// );
-// const ClientLogin = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/ClientAuth/Login.jsx")
-// );
-// const ProfilePage = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/ClientPages/ProfilePage.jsx")
-// );
-// const OrdersPage = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/ClientPages/OrdersPage.jsx")
-// );
-// const WishListPage = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/ClientPages/WishListPage.jsx")
-// );
-// const CategoryPage = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx")
-// );
-// const SubCategoryPage = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx")
-// );
-// const ProductPage = React.lazy(() =>
-//   import("../Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx")
-// );
-
-// // ✅ Reusable shop child routes
-// const getChildRoutes = () => (
-//   <>
-//     <Route path="signup" element={<Signup />} />
-//     <Route path="login" element={<ClientLogin />} />
-//     <Route path="profile" element={<ProfilePage />} />
-//     <Route path="orders" element={<OrdersPage />} />
-//     <Route path="wishlist" element={<WishListPage />} />
-//     <Route path="category/:categorySlug" element={<CategoryPage />} />
-//     <Route
-//       path="category/:categorySlug/:subSlug"
-//       element={<SubCategoryPage />}
-//     />
-//     <Route path="product/:productSlug" element={<ProductPage />} />
-//   </>
-// );
-
-// const ShopRoutes = ({ shopUsername, SelectedTemplate, isMainDomain, plan }) => (
-//   <Routes>
-//     {/* ✅ Main domain → /:shopUsername/... */}
-//     {isMainDomain && (
-//       <Route
-//         path=":shopUsername/*"
-//         element={
-//           <ShopWrapper
-//             shopUsername={shopUsername}
-//             SelectedTemplate={SelectedTemplate}
-//             plan={plan}
-//           />
-//         }
-//       >
-//         {getChildRoutes()}
-//       </Route>
-//     )}
-
-//     {/* ✅ Custom domain → all routes mounted at root */}
-//     {!isMainDomain && (
-//       <Route
-//         path="/*"
-//         element={
-//           <ShopWrapper
-//             shopUsername={shopUsername}
-//             SelectedTemplate={SelectedTemplate}
-//             plan={plan}
-//           />
-//         }
-//       >
-//         {getChildRoutes()}
-//       </Route>
-//     )}
-//   </Routes>
-// );
-
-// export default ShopRoutes;

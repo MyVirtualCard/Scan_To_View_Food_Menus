@@ -130,9 +130,15 @@
 
 // export default App;
 
-
 //........................Fully Optimized..................................//
-import React, { Suspense, useContext, useEffect, useState, useCallback, useRef } from "react";
+import React, {
+  Suspense,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+} from "react";
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import axios from "axios";
@@ -150,9 +156,13 @@ import useNetworkToast from "./NetworkStatusPopup.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 
 // Lazy-loaded route groups
-const DashboardRoutes = React.lazy(() => import("./Routes/DashboardRoutes.jsx"));
+const DashboardRoutes = React.lazy(() =>
+  import("./Routes/DashboardRoutes.jsx")
+);
 const ShopRoutes = React.lazy(() => import("./Routes/ShopRoutes.jsx"));
-const SuperAdminRoutes = React.lazy(() => import("./Routes/SuperAdminRoutes.jsx"));
+const SuperAdminRoutes = React.lazy(() =>
+  import("./Routes/SuperAdminRoutes.jsx")
+);
 
 // Preload heavy routes after app loads
 const preloadCriticalRoutes = () => {
@@ -179,7 +189,11 @@ const App = () => {
   useEffect(() => {
     try {
       const host = window.location.hostname.toLowerCase();
-      const mainHosts = new Set(["localhost", "onlineshop4u.in", "www.onlineshop4u.in"]);
+      const mainHosts = new Set([
+        "localhost",
+        "onlineshop4u.in",
+        "www.onlineshop4u.in",
+      ]);
       setIsMainDomain(mainHosts.has(host));
     } catch (e) {
       console.error("Domain detection failed:", e);
@@ -199,21 +213,32 @@ const App = () => {
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed?.shopUsername) setShopUsername(parsed.shopUsername);
-        if (parsed?.SelectedTemplate) setSelectedTemplate(parsed.SelectedTemplate);
+        if (parsed?.SelectedTemplate)
+          setSelectedTemplate(parsed.SelectedTemplate);
       }
 
       const hostname = window.location.hostname.toLowerCase();
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
       const apiUrl =
         pathSegments.length > 0
-          ? `${backendUrl}/api/menu_template/${encodeURIComponent(pathSegments[0])}`
-          : `${backendUrl}/api/menu_template/customTemp/${encodeURIComponent(hostname)}`;
+          ? `${backendUrl}/api/menu_template/${encodeURIComponent(
+              pathSegments[0]
+            )}`
+          : `${backendUrl}/api/menu_template/customTemp/${encodeURIComponent(
+              hostname
+            )}`;
 
       const source = axios.CancelToken.source();
       const timeoutMs = 8000;
-      const timeout = setTimeout(() => source.cancel(`timeout:${timeoutMs}`), timeoutMs);
+      const timeout = setTimeout(
+        () => source.cancel(`timeout:${timeoutMs}`),
+        timeoutMs
+      );
 
-      const res = await axios.get(apiUrl, { cancelToken: source.token, signal: controller.signal });
+      const res = await axios.get(apiUrl, {
+        cancelToken: source.token,
+        signal: controller.signal,
+      });
       clearTimeout(timeout);
 
       if (res?.data?.data) {
@@ -243,7 +268,7 @@ const App = () => {
     };
   }, [fetchMenuTemplate]);
 
-  if (isMainDomain === null) return <PageLoader />;
+  // if (isMainDomain === null) return <PageLoader />;
 
   return (
     <>
@@ -267,7 +292,7 @@ const App = () => {
           <Route
             path="/*"
             element={
-              <Suspense fallback={<PageLoader />}>
+              <>
                 {shopUsername && SelectedTemplate ? (
                   <ShopRoutes
                     shopUsername={shopUsername}
@@ -278,7 +303,7 @@ const App = () => {
                 ) : (
                   <PageLoader />
                 )}
-              </Suspense>
+              </>
             }
           />
 
@@ -293,7 +318,6 @@ const App = () => {
           />
         </Routes>
       </Suspense>
-      
     </>
   );
 };

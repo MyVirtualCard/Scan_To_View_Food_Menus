@@ -1,0 +1,57 @@
+@import url("https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Asimovian&display=swap');
+.navbar_container {
+
+  height: 100%;
+ max-width: 1500px;
+ margin: auto;
+ width: 100vw;
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    width: 100%;
+    max-width: 100%;
+    margin: auto;
+
+    .container {
+      h1 {
+        font-family: "Ubuntu", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+      }
+
+      p {
+font-family: "Asimovian", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+      }
+    }
+  }
+  .icon-btn {
+    @apply w-10 h-10 flex items-center justify-center rounded-full cursor-pointer relative;
+    transition: all 0.3s ease;
+
+    &:hover {
+      @apply bg-opacity-80;
+    }
+  }
+
+  .badge {
+    @apply absolute -top-1 -right-1 bg-blue-600 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center;
+  }
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-slideDown {
+  animation: slideDown 0.25s ease forwards;
+}
