@@ -9,6 +9,7 @@ import PDFDocument from "pdfkit";
 import ClientsAuthModel from "../models/ClientsAuth.model.js";
 import ShopModel from "../models/Shop.model.js";
 import axios from "axios";
+
 // 🔹 Create Order (COD or Razorpay)
 export const createOrder = async (req, res) => {
   try {
@@ -242,196 +243,262 @@ export const createRazorpayOrder = async (req, res) => {
   }
 };
 // ✅ Utility: Generate Professional Paid Invoice PDF
-const generateInvoicePDF = async (
+
+export const generateInvoicePDF = async (
   orderData,
   shopLogoUrl = null,
   clientData
 ) => {
-  console.log(clientData);
   return new Promise(async (resolve, reject) => {
     try {
-      const doc = new PDFDocument({ margin: 50, size: "A4" });
+      const doc = new PDFDocument({
+        margin: 20,
+        size: "A4",
+        bufferPages: true,
+      });
       const chunks = [];
       doc.on("data", (chunk) => chunks.push(chunk));
       doc.on("end", () => resolve(Buffer.concat(chunks)));
 
-      // --- Logo & Header ---
-      let headerY = 50;
+      const pageWidth = doc.page.width - 100;
+      const pageHeight = doc.page.height;
+
+      // --- HEADER ---
+      let headerY = 30;
       if (shopLogoUrl) {
         try {
-          const response = await axios.get(shopLogoUrl, {
+          const res = await axios.get(shopLogoUrl, {
             responseType: "arraybuffer",
           });
-          const imgBuffer = Buffer.from(response.data, "binary");
-          doc.image(imgBuffer, 50, headerY, { width: 80 });
-        } catch (e) {
-          console.error("Logo fetch failed:", e.message);
+          const imgBuffer = Buffer.from(res.data, "binary");
+          doc.image(imgBuffer, doc.page.width / 2 - 60, headerY, { width: 80 });
+          headerY += 85;
+        } catch {
+          console.log("Logo load failed");
         }
       }
 
-      // Shop Name & Invoice Title
       doc
-        .fontSize(20)
-        .fillColor("#2c3e50")
-        .text(`${orderData.shopUsername} - Invoice`, 0, headerY, {
-          align: "right",
-        });
+        .fontSize(18)
+        .fillColor("#1f2937")
+        .text("ORDER INVOICE", 0, headerY, { align: "center" });
+      doc.moveDown(1);
 
-      doc.moveDown(2);
+      // --- SHOP INFO & INVOICE META ---
+      const startY = doc.y + 10;
+      const leftX = 50;
+      const rightX = pageWidth / 2 + 50;
 
-      // --- Shop Info & Invoice Meta ---
-      const shopInfoX = 50;
-      const invoiceMetaX = 350;
-      const infoY = doc.y;
+      doc.fontSize(9).fillColor("#444");
+      doc.text(
+        `Shop:\n${orderData?.address?.addressLine1 || ""}\n${
+          orderData?.address?.city || ""
+        }, ${orderData?.address?.state || ""} - ${
+          orderData?.address?.pincode || ""
+        }\n${orderData?.address?.country || ""}\nPhone: ${
+          orderData?.address?.phone || ""
+        }`,
+        leftX,
+        startY
+      );
 
+      doc.text(
+        `Invoice Date: ${new Date().toLocaleString()}\nOrder ID: ${
+          orderData?.paymentInfo?.razorpay_order_id
+        }\nPayment ID: ${orderData?.paymentInfo?.razorpay_payment_id}`,
+        rightX,
+        startY,
+        { align: "right" }
+      );
+
+      // --- CUSTOMER INFO ---
+      doc.moveDown(3);
       doc
         .fontSize(10)
-        .fillColor("#444")
-        .text(
-          `Shop Address:\n${orderData?.address?.addressLine1}, ${orderData?.address?.pincode}\n${orderData?.address?.city}, ${orderData?.address?.state}\n${orderData?.address?.country}\nPhone: ${orderData?.address?.phone}`,
-          shopInfoX,
-          infoY
-        );
-
-      doc
-        .fontSize(10)
-        .fillColor("#333")
-        .text(
-          `Invoice Date: ${new Date().toLocaleString()}\nOrder ID: ${
-            orderData.paymentInfo.razorpay_order_id
-          }\nPayment ID: ${orderData.paymentInfo.razorpay_payment_id}`,
-          invoiceMetaX,
-          infoY,
-          { align: "right" }
-        );
-
-      doc.moveDown(2);
-      doc.moveTo(50, doc.y).lineTo(550, doc.y).stroke("#ccc");
-
-      // --- Customer Info ---
-      const customerX = 50; // left margin
-      doc
-        .moveDown(1)
-        .fontSize(12)
         .fillColor("#222")
-        .text("Billing Address", customerX, doc.y, { underline: true });
+        .text("Billing Address", 50, doc.y, { underline: true });
+      doc.fontSize(9).fillColor("#444");
+      doc.text(clientData?.fullName || "Customer Name", 50);
+      doc.text(orderData?.address?.line1 || "", 50);
+      doc.text(
+        `${orderData?.address?.city || ""}, ${
+          orderData?.address?.state || ""
+        } - ${orderData?.address?.pincode || ""}`,
+        50
+      );
+      doc.text(`Phone: ${orderData?.address?.phone || ""}`, 50);
 
-      doc
-        .fontSize(10)
-        .fillColor("#444")
-        .text(clientData?.fullName || "Customer Name", customerX)
-        .text(orderData?.address?.line1 || "", customerX)
-        .text(
-          `${orderData?.address?.city || ""}, ${
-            orderData?.address?.state || ""
-          } - ${orderData?.address?.pincode || ""}`,
-          customerX
-        )
-        .text(`Phone: ${orderData?.address?.phone || ""}`, customerX);
+      // --- ITEMS TABLE FUNCTION ---
+      const drawTable = async (items, title) => {
+        if (!items?.length) return doc.y;
 
-      doc.moveDown(1.5);
+        doc.moveDown(1);
 
-      // --- Items Table ---
-      const tableTop = doc.y;
-      const colWidths = [30, 180, 50, 50, 70, 70];
-      const tableWidth = colWidths.reduce((a, b) => a + b, 0);
-      const headers = ["#", "Item", "Size", "Qty", "Price", "Total"];
-      let y = tableTop;
+        const startX = 50; // reset X for table title
+        const startY = doc.y; // current Y
+        doc
+          .fontSize(10)
+          .fillColor("#222")
+          .text(title, startX, startY, { underline: true });
 
-      const drawTableHeader = () => {
-        let x = 50;
-        headers.forEach((header, i) => {
-          doc
-            .rect(x, y, colWidths[i], 25)
-            .fill("#007bff")
-            .stroke()
-            .fillColor("white")
-            .fontSize(11)
-            .text(header, x, y + 7, { width: colWidths[i], align: "center" });
-          x += colWidths[i];
-        });
-        y += 25;
-      };
+        doc.moveDown(0.3);
 
-      drawTableHeader();
-
-      // Rows with page break support
-      orderData.clothItems.forEach((item, i) => {
-        if (y + 25 > doc.page.height - 100) {
-          doc.addPage();
-          y = 50;
-          drawTableHeader();
-        }
-
-        const row = [
-          i + 1,
-          item.itemName,
-          item.size || "-",
-          item.quantity,
-          `Rs ${item.price}`,
-          `Rs ${item.total}`,
+        const colPercents = [0.05, 0.1, 0.35, 0.15, 0.1, 0.12, 0.13];
+        const colWidths = colPercents.map((p) => p * pageWidth);
+        const headers = [
+          "#",
+          "Img",
+          "Item",
+          "Size/Var",
+          "Qty",
+          "Price",
+          "Offer",
         ];
+        let y = doc.y;
+
+        // Table header
         let x = 50;
-
-        row.forEach((text, j) => {
-          if (i % 2 === 0)
-            doc.rect(x, y, colWidths[j], 25).fill("#f9f9f9").stroke();
-          else doc.rect(x, y, colWidths[j], 25).stroke();
-
+        headers.forEach((h, i) => {
+          doc.rect(x, y, colWidths[i], 18).fill("#007bff").stroke();
           doc
-            .fillColor("#333")
-            .fontSize(10)
-            .text(text.toString(), x, y + 7, {
-              width: colWidths[j],
+            .fillColor("white")
+            .fontSize(8)
+            .text(h, x + 2, y + 5, {
+              width: colWidths[i] - 4,
               align: "center",
             });
-          x += colWidths[j];
+          x += colWidths[i];
         });
+        y += 18;
 
-        y += 25;
-      });
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          x = 50;
+          const rowH = 38;
 
-      doc.moveDown(2);
+          doc.fillColor("#000");
+          for (let j = 0; j < colWidths.length; j++) {
+            doc
+              .rect(x, y, colWidths[j], rowH)
+              .fill(i % 2 === 0 ? "#f9f9f9" : "#fff")
+              .stroke();
+            x += colWidths[j];
+          }
 
-      // --- Summary ---
-      const summaryX = 380;
-      const summaryY = y + 10;
-      doc.fontSize(11).fillColor("#333");
-      doc.text(`Subtotal: Rs ${orderData.subTotal}`, summaryX, summaryY);
-      doc.text(`Discount: Rs ${orderData.discount}`, summaryX, summaryY + 15);
+          x = 50;
+          doc
+            .fillColor("#333")
+            .fontSize(8)
+            .text(i + 1, x, y + 14, { width: colWidths[0], align: "center" });
+          x += colWidths[0];
+
+          // Image cell
+          if (item.image) {
+            try {
+              const res = await axios.get(item.image, {
+                responseType: "arraybuffer",
+              });
+              const imgBuffer = Buffer.from(res.data, "binary");
+              const img = doc.openImage(imgBuffer);
+              const maxW = colWidths[1] - 6;
+              const maxH = rowH - 6;
+              const ratio = Math.min(maxW / img.width, maxH / img.height);
+              doc.image(imgBuffer, x + 3, y + 3, {
+                width: img.width * ratio,
+                height: img.height * ratio,
+              });
+            } catch {
+              doc.rect(x + 3, y + 3, colWidths[1] - 6, rowH - 6).stroke();
+            }
+          }
+          x += colWidths[1];
+
+          const fields = [
+            item.itemName || "-",
+            item.size || item.label || "-",
+            item.quantity?.toString() || "-",
+            item.price?.toString() || "-",
+            item.offerPrice?.toString() || "-",
+          ];
+
+          fields.forEach((text, idx) => {
+            doc
+              .fontSize(8)
+              .fillColor("#333")
+              .text(text, x + 2, y + 14, {
+                width: colWidths[idx + 2] - 4,
+                align: "center",
+              });
+            x += colWidths[idx + 2];
+          });
+
+          y += rowH;
+        }
+
+        doc.moveDown(0.5);
+        return y + 10;
+      };
+
+      // --- DRAW ALL PRODUCT TYPES DYNAMICALLY ---
+      const productTypes = [
+        { items: orderData.groceryItems, title: "Grocery Items" },
+        { items: orderData.clothItems, title: "Clothing Items" },
+        { items: orderData.electronicsItems, title: "Electronics Items" }, // add more if needed
+      ];
+
+      let tableEndY = doc.y;
+      for (const type of productTypes) {
+        if (type.items?.length) {
+          tableEndY = await drawTable(type.items, type.title);
+          doc.y = tableEndY; // ensure Y is updated for next table
+        }
+      }
+
+      // --- SUMMARY (RIGHT-ALIGNED BOX) ---
+      const summaryX = pageWidth - 40;
+      const summaryY = Math.min(tableEndY + 10, pageHeight - 120);
+
+      doc.fontSize(9).fillColor("#333");
+      doc.text(`Subtotal: ${orderData.subTotal}`, summaryX, summaryY);
       doc.text(
-        `Delivery: Rs ${orderData.deliveryCharge}`,
+        `Delivery: ${
+          orderData.deliveryCharge != 0 ? orderData.deliveryCharge : "Free"
+        }`,
         summaryX,
-        summaryY + 30
+        summaryY + 12
       );
-      doc.text(`GST: Rs ${orderData.gst}`, summaryX, summaryY + 45);
-
-      // Grand Total Box
-      const totalY = summaryY + 70;
-      doc.rect(summaryX, totalY, 170, 35).fill("#f2f2f2").stroke();
+      doc.text(`GST: ${orderData.gst}`, summaryX, summaryY + 24);
       doc
-        .fontSize(11)
-        .fillColor("#000")
-        .text(
-          `Grand Total: Rs ${orderData.grandTotal}`,
-          summaryX,
-          totalY + 10,
-          { width: 170, align: "center" }
-        );
+        .font("Helvetica-Bold")
+        .text(`Grand Total: ${orderData.grandTotal}`, summaryX, summaryY + 36);
+      doc.font("Helvetica");
 
-      doc.moveDown(4);
-
-      // --- Footer ---
+      // --- FOOTER ---
+      doc.moveDown(2);
       doc
-        .fontSize(9)
-        .fillColor("#777")
-        .text("Thank you for shopping with us!", { align: "center" })
+        .moveTo(50, doc.y)
+        .lineTo(doc.page.width - 50, doc.y)
+        .strokeColor("#ddd")
+        .stroke();
+      doc.moveDown(1);
+
+      const footerWidth = doc.page.width - 100;
+      doc
         .fontSize(8)
-        .fillColor("#999")
-        .text(`${orderData.shopUsername} | Powered by onlineshop4u.in`, {
+        .fillColor("#555")
+        .text("Thank you for shopping with us!", 50, doc.y, {
+          width: footerWidth,
           align: "center",
-          oblique: true,
         });
+      doc
+        .fontSize(7)
+        .fillColor("#999")
+        .text(
+          `${orderData.shopUsername} | Powered by OnlineShop4U.in`,
+          50,
+          doc.y + 12,
+          { width: footerWidth, align: "center" }
+        );
 
       doc.end();
     } catch (err) {
@@ -440,32 +507,112 @@ const generateInvoicePDF = async (
   });
 };
 
-const htmlInvoiceEmail = (orderData, clientData) => `
-  <div style="font-family: Arial, sans-serif; color:#333; padding:20px; max-width:600px; margin:auto;">
-    <h2 style="color:#2c3e50; margin-bottom:20px;">Thank you for your order!</h2>
+const htmlInvoiceEmail = (orderData, shopLogoUrl, shopData, clientData) => `
+<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#333; max-width:600px; margin:auto; border:1px solid #e0e0e0; border-radius:8px; overflow:hidden; background:#fafafa;">
 
-    <p>
-      Hi ${clientData?.fullName || "Customer"},
-    </p>
-
-    <p>
-      Your payment was successfully received. Please find your invoice attached.
-    </p>
-
-    <p style="margin:20px 0; font-size:15px;">
-      <b>Grand Total:</b> ₹${orderData.grandTotal}<br/>
-      <b>Delivery OTP:</b> ${orderData.deliveryOtp}
-    </p>
-
-    <p>
-      We’ll notify you once your order is out for delivery.
-    </p>
-
-    <p style="margin-top:30px;">
-      Best regards,<br/>
-      <b>${orderData.shopUsername}</b>
-    </p>
+  <!-- Gradient Header -->
+  <div style="background: linear-gradient(90deg, #3498db, #2ecc71); padding:5px; text-align:center; color:#fff;">
+    <img src="${shopLogoUrl || "https://via.placeholder.com/150"}" alt="${
+  orderData.shopUsername
+}" style="max-width:200px; height:auto; display:block; margin:0 auto 10px;" />
+    <h1 style="margin:0; font-size:24px;">${orderData.shopUsername}</h1>
+    <p style="margin:5px 0 0; font-size:14px;">Your trusted online store</p>
   </div>
+
+  <!-- Greeting -->
+  <div style="padding:20px;">
+    <p style="font-size:16px;">Hi <b>${
+      clientData?.fullName || "Valued Customer"
+    }</b>,</p>
+    <p style="font-size:15px; line-height:1.6; color:#555;">
+      Thank you for your order! We have successfully received your payment. Below are the details of your purchase:
+    </p>
+
+    <!-- Order Table -->
+    <table style="width:100%; border-collapse:collapse; margin-top:15px;">
+      <thead>
+        <tr style="background:#ecf0f1; text-align:left;">
+          <th style="padding:10px; border-bottom:1px solid #ddd;">Product</th>
+          <th style="padding:10px; border-bottom:1px solid #ddd;">Qty</th>
+          <th style="padding:10px; border-bottom:1px solid #ddd;">Price</th>
+          <th style="padding:10px; border-bottom:1px solid #ddd;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${orderData.items
+          .map(
+            (item) => `
+          <tr>
+            <td style="padding:10px; border-bottom:1px solid #ddd;">${
+              item.itemName
+            }</td>
+            <td style="padding:10px; border-bottom:1px solid #ddd;">${
+              item.quantity
+            }</td>
+            <td style="padding:10px; border-bottom:1px solid #ddd;">₹${
+              item.price
+            }</td>
+            <td style="padding:10px; border-bottom:1px solid #ddd;">₹${
+              item.price * item.quantity
+            }</td>
+          </tr>
+        `
+          )
+          .join("")}
+      </tbody>
+    </table>
+
+    <!-- Summary & OTP -->
+    <div style="margin-top:20px; padding:15px; background:#f9f9f9; border-radius:6px; border:1px solid #ddd;">
+      <p style="margin:5px 0; font-size:15px;"><b>Grand Total:</b> ₹${
+        orderData?.grandTotal
+      }</p>
+      <p style="margin:5px 0; font-size:15px;"><b>Delivery OTP:</b> ${
+        orderData?.deliveryOtp
+      }</p>
+      <p style="margin:5px 0; font-size:15px;"><b>Order ID:</b> ${
+        orderData?.orderId || "N/A"
+      }</p>
+      <p style="margin:5px 0; font-size:15px;"><b>Payment Status:</b> Paid ✅</p>
+    </div>
+
+    <!-- CTA Buttons -->
+    <div style="text-align:center; margin:25px 0;">
+    <a href="${
+      process.env.FRONTEND_URL
+        ? `${process.env.FRONTEND_URL}/${shopData?.shopUsername}/orders`
+        : "#"
+    }" 
+   style="display:inline-block; margin:5px; padding:12px 25px; font-size:15px; color:#fff; 
+          background: linear-gradient(90deg, #3498db, #2980b9); border-radius:6px; 
+          text-decoration:none; font-weight:600;">
+  View Your Order
+</a>
+
+      <a href="${
+        process.env.FRONTEND_URL
+          ? `${process.env.FRONTEND_URL}/${shopData?.shopUsername}`
+          : "#"
+      }"  style="display:inline-block; margin:5px; padding:12px 25px; font-size:15px; color:#fff; background: linear-gradient(90deg, #2ecc71, #27ae60); border-radius:6px; text-decoration:none; font-weight:600;">
+        Visit Our Site
+      </a>
+    </div>
+
+    <p style="font-size:15px; line-height:1.6; color:#555;">
+      We’ll notify you as soon as your order is out for delivery. Once received, please verify your order with the OTP provided above.
+    </p>
+
+    <!-- Footer -->
+    <div style="margin-top:30px; text-align:center; font-size:14px; color:#777;">
+      <p>Thank you for shopping with <b>${orderData?.shopUsername}</b>!</p>
+      <p style="margin:5px 0;">Need help? Contact us at <a href="tel:${
+        shopData?.phone
+      }" style="color:#3498db;">${
+  "+91-" + shopData?.phone || "support@example.com"
+}</a></p>
+    </div>
+  </div>
+</div>
 `;
 
 // ✅ Email Transporter (Hostinger SMTP)
@@ -617,6 +764,178 @@ const transporter = nodemailer.createTransport({
 
 // ✅ Verify Razorpay Payment
 
+// export const verifyRazorpayPayment = async (req, res) => {
+//   try {
+//     const {
+//       razorpay_order_id,
+//       razorpay_payment_id,
+//       razorpay_signature,
+//       clientId,
+//       shopId,
+//       shopUsername,
+//       items,
+//       address,
+//       subTotal,
+//       discount,
+//       deliveryCharge,
+//       gst,
+//       grandTotal,
+//       totalAmount,
+//       email,
+//       isGuest,
+//     } = req.body;
+
+//     // ---------------------------------------------------------
+//     // 1. Validate Shop + Payment Settings
+//     // ---------------------------------------------------------
+//     const shopData = await ShopModel.findById(shopId).lean();
+//     if (!shopData) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop not found" });
+//     }
+
+//     const paymentSettings = await PaymentSettingModel.findOne({
+//       shopId: new mongoose.Types.ObjectId(shopId),
+//     });
+//     if (!paymentSettings) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Payment settings not found" });
+//     }
+
+//     const credentials =
+//       paymentSettings.mode === "live"
+//         ? paymentSettings.liveCredentials
+//         : paymentSettings.testCredentials;
+
+//     // ---------------------------------------------------------
+//     // 2. Verify Razorpay Signature
+//     // ---------------------------------------------------------
+//     const generatedSignature = crypto
+//       .createHmac("sha256", credentials.secretKey)
+//       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+//       .digest("hex");
+
+//     if (generatedSignature !== razorpay_signature) {
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Invalid payment signature" });
+//     }
+
+//     // ---------------------------------------------------------
+//     // 3. Prepare Items & Generate Delivery OTP
+//     // ---------------------------------------------------------
+//     const deliveryOtp = crypto.randomInt(100000, 999999).toString();
+
+//     const sanitizedItems = items.map((item) => ({
+//       _id: item._id,
+//       itemName: item.itemName,
+//       quantity: item.quantity,
+//       unit: item.unit,
+//       packOf: item.packOf,
+//       size: item.selectedSize?.size || null,
+//       price: item.selectedSize?.offerPrice || item.finalPrice,
+//       total: (item.selectedSize?.offerPrice || item.finalPrice) * item.quantity,
+//       image:
+//         item.ImageType === "Paste_Image_Address"
+//           ? item.ImageAddress
+//           : item?.image?.url || null,
+//       outofStock: item.outofStock || false,
+//     }));
+
+//     // ---------------------------------------------------------
+//     // 4. Save Confirmed Order
+//     // ---------------------------------------------------------
+//     const newOrder = await new Order({
+//       clientId,
+//       shopId,
+//       shopUsername,
+//       items,
+//       clothItems: sanitizedItems,
+//       address,
+//       subTotal,
+//       discount,
+//       deliveryCharge,
+//       gst,
+//       grandTotal,
+//       totalAmount,
+//       deliveryOtp,
+//       paymentMethod: "razorpay",
+//       status: "pending",
+//       isGuest,
+//       email,
+//       paymentInfo: {
+//         razorpay_order_id,
+//         razorpay_payment_id,
+//         razorpay_signature,
+//         status: "paid",
+//       },
+//     }).save();
+//     let clientData = null;
+//     if (clientId) {
+//       clientData = await ClientsAuthModel.findById(clientId)
+//         .select("fullName email phone")
+//         .lean();
+//     }
+//     // ---------------------------------------------------------
+//     // 5. Generate Invoice PDF
+//     // ---------------------------------------------------------
+//     const shopLogoUrl = shopData?.logo?.url || paymentSettings.logoUrl || null;
+
+//     const orderDataForInvoice = {
+//       ...newOrder.toObject(),
+//       shopUsername: shopData.shopName || shopUsername,
+//       ...address,
+//       address: {
+//         addressLine1: shopData.addressLine1 || "N/A",
+//         pincode: shopData.pincode || "000000",
+//         phone: shopData.phone || "N/A",
+//         city: shopData.city || "N/A",
+//         state: shopData.state || "N/A",
+//         country: shopData.country || "N/A",
+//       },
+//     };
+
+//     const pdfBuffer = await generateInvoicePDF(
+//       orderDataForInvoice,
+//       shopLogoUrl,
+//       clientData
+//     );
+
+//     // ---------------------------------------------------------
+//     // 6. Send Invoice Email
+//     // ---------------------------------------------------------
+//     if (email) {
+//       await transporter.sendMail({
+//         from: `"${shopData.shopName}" <${process.env.SMTP_USER}>`,
+//         to: email,
+//         subject: `Order Confirmation & Invoice - ${shopData.shopName}`,
+//         html: htmlInvoiceEmail(newOrder, clientData), // inline invoice
+//         attachments: [
+//           {
+//             filename: `invoice_${razorpay_order_id}.pdf`,
+//             content: pdfBuffer,
+//           },
+//         ],
+//       });
+//     }
+
+//     // ---------------------------------------------------------
+//     // 7. Respond to Frontend
+//     // ---------------------------------------------------------
+//     return res.status(200).json({
+//       success: true,
+//       message: "✅ Payment verified, order created & invoice sent",
+//       order: newOrder,
+//     });
+//   } catch (error) {
+//     console.error("Verify Razorpay Payment error:", error);
+//     return res
+//       .status(500)
+//       .json({ success: false, message: "Server error: " + error.message });
+//   }
+// };
 export const verifyRazorpayPayment = async (req, res) => {
   try {
     const {
@@ -642,20 +961,18 @@ export const verifyRazorpayPayment = async (req, res) => {
     // 1. Validate Shop + Payment Settings
     // ---------------------------------------------------------
     const shopData = await ShopModel.findById(shopId).lean();
-    if (!shopData) {
+    if (!shopData)
       return res
         .status(404)
         .json({ success: false, message: "Shop not found" });
-    }
 
     const paymentSettings = await PaymentSettingModel.findOne({
       shopId: new mongoose.Types.ObjectId(shopId),
     });
-    if (!paymentSettings) {
+    if (!paymentSettings)
       return res
         .status(404)
         .json({ success: false, message: "Payment settings not found" });
-    }
 
     const credentials =
       paymentSettings.mode === "live"
@@ -670,42 +987,60 @@ export const verifyRazorpayPayment = async (req, res) => {
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
 
-    if (generatedSignature !== razorpay_signature) {
+    if (generatedSignature !== razorpay_signature)
       return res
         .status(400)
         .json({ success: false, message: "Invalid payment signature" });
-    }
 
     // ---------------------------------------------------------
-    // 3. Prepare Items & Generate Delivery OTP
+    // 3. Generate Delivery OTP
     // ---------------------------------------------------------
     const deliveryOtp = crypto.randomInt(100000, 999999).toString();
 
-    const sanitizedItems = items.map((item) => ({
-      _id: item._id,
-      itemName: item.itemName,
-      quantity: item.quantity,
-      unit: item.unit,
-      packOf: item.packOf,
-      size: item.selectedSize?.size || null,
-      price: item.selectedSize?.offerPrice || item.finalPrice,
-      total: (item.selectedSize?.offerPrice || item.finalPrice) * item.quantity,
-      image:
-        item.ImageType === "Paste_Image_Address"
-          ? item.ImageAddress
-          : item?.image?.url || null,
-      outofStock: item.outofStock || false,
-    }));
+    // ---------------------------------------------------------
+    // 4. Separate Cloth & Grocery Items
+    // ---------------------------------------------------------
+    const clothItems = [];
+    const groceryItems = [];
+
+    items.forEach((item) => {
+      const sanitizedItem = {
+        _id: item._id,
+        itemName: item.itemName,
+        quantity: item.quantity,
+        unit: item.unit,
+        packOf: item.packOf,
+        size: item.selectedSize?.size || null,
+        price: item.selectedSize?.price || item.selectedVariant?.price,
+        offerPrice:
+          item.selectedSize?.offerPrice || item.selectedVariant?.offerPrice,
+        total: (item.selectedSize?.offerPrice || item.price) * item.quantity,
+        label: item.selectedVariant?.label,
+        gst: item.selectedVariant?.gst,
+        image:
+          item.ImageType === "Paste_Image_Address"
+            ? item.ImageAddress
+            : item?.image?.url || null,
+        outofStock: item.outofStock || false,
+      };
+
+      if (item.productType === "Clothing") {
+        clothItems.push(sanitizedItem);
+      } else {
+        groceryItems.push(sanitizedItem);
+      }
+    });
 
     // ---------------------------------------------------------
-    // 4. Save Confirmed Order
+    // 5. Save Confirmed Order
     // ---------------------------------------------------------
     const newOrder = await new Order({
       clientId,
       shopId,
       shopUsername,
       items,
-      clothItems: sanitizedItems,
+      clothItems,
+      groceryItems,
       address,
       subTotal,
       discount,
@@ -725,14 +1060,16 @@ export const verifyRazorpayPayment = async (req, res) => {
         status: "paid",
       },
     }).save();
+
     let clientData = null;
     if (clientId) {
       clientData = await ClientsAuthModel.findById(clientId)
         .select("fullName email phone")
         .lean();
     }
+
     // ---------------------------------------------------------
-    // 5. Generate Invoice PDF
+    // 6. Generate Invoice PDF
     // ---------------------------------------------------------
     const shopLogoUrl = shopData?.logo?.url || paymentSettings.logoUrl || null;
 
@@ -757,14 +1094,14 @@ export const verifyRazorpayPayment = async (req, res) => {
     );
 
     // ---------------------------------------------------------
-    // 6. Send Invoice Email
+    // 7. Send Invoice Email
     // ---------------------------------------------------------
     if (email) {
       await transporter.sendMail({
         from: `"${shopData.shopName}" <${process.env.SMTP_USER}>`,
         to: email,
         subject: `Order Confirmation & Invoice - ${shopData.shopName}`,
-        html: htmlInvoiceEmail(newOrder, clientData), // inline invoice
+        html: htmlInvoiceEmail(newOrder, shopLogoUrl, shopData, clientData),
         attachments: [
           {
             filename: `invoice_${razorpay_order_id}.pdf`,
@@ -775,7 +1112,7 @@ export const verifyRazorpayPayment = async (req, res) => {
     }
 
     // ---------------------------------------------------------
-    // 7. Respond to Frontend
+    // 8. Respond to Frontend
     // ---------------------------------------------------------
     return res.status(200).json({
       success: true,

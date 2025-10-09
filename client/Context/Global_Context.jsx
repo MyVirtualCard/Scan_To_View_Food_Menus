@@ -4,6 +4,7 @@ import axios from "axios";
 import { useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
+import { motion } from "framer-motion";
 export const AppContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
@@ -261,14 +262,76 @@ const isSameItem = (item, id, selectedSize, selectedVariant) => {
 // };
 
 
+// const addToCart = (product, selection, type) => {
+//   console.log(selection)
+//   setCart((prev) => {
+//     const updatedCart = [...prev];
+//     let message = "";
+
+//     if (type === "size") {
+//       // 👕 Clothing: each size separate
+//       const existingIndex = updatedCart.findIndex(
+//         (p) => p._id === product._id && p.selectedSize?._id === selection?._id
+//       );
+
+//       if (existingIndex >= 0) {
+//         updatedCart[existingIndex].quantity += 1;
+//         message = `Added another (${selection?.size}) Size - ${product.itemName}`;
+//       } else {
+//         updatedCart.push({
+//           ...product,
+//           selectedSize: selection,
+//           quantity: 1,
+//         });
+//         message = `🛍️ Added (${selection?.size}) Size - ${product.itemName} to cart`;
+//       }
+//     } 
+    
+//     else if (type === "variant") {
+//       // 🧂 Grocery: treat each variant separately
+//       const existingIndex = updatedCart.findIndex(
+//         (p) => p._id === product._id && p.selectedVariant?._id === selection?._id
+//       );
+
+//       if (existingIndex >= 0) {
+//         updatedCart[existingIndex].quantity += 1;
+//         message = `Added another ${selection?.label || selection?.variantName} - ${product.itemName}`;
+//       } else {
+//         updatedCart.push({
+//           ...product,
+//           selectedVariant: selection,
+//           quantity: 1,
+//         });
+//         message = `🧂 Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
+//       }
+//     } 
+    
+//     else {
+//       // Default products
+//       const existingIndex = updatedCart.findIndex((p) => p._id === product._id);
+//       if (existingIndex >= 0) {
+//         updatedCart[existingIndex].quantity += 1;
+//         message = `Added another ${product.itemName}`;
+//       } else {
+//         updatedCart.push({ ...product, quantity: 1 });
+//         message = `🛒 Added ${product.itemName} to cart`;
+//       }
+//     }
+
+//     // ✅ Show toast only once after update
+//     if (message) toast.success(message, { duration: 1800 });
+
+//     return updatedCart;
+//   });
+// };
+
 const addToCart = (product, selection, type) => {
-  console.log(selection)
   setCart((prev) => {
     const updatedCart = [...prev];
     let message = "";
+    let icon = "🛒";
 
     if (type === "size") {
-      // 👕 Clothing: each size separate
       const existingIndex = updatedCart.findIndex(
         (p) => p._id === product._id && p.selectedSize?._id === selection?._id
       );
@@ -276,18 +339,14 @@ const addToCart = (product, selection, type) => {
       if (existingIndex >= 0) {
         updatedCart[existingIndex].quantity += 1;
         message = `Added another (${selection?.size}) Size - ${product.itemName}`;
+        icon = "👕";
       } else {
-        updatedCart.push({
-          ...product,
-          selectedSize: selection,
-          quantity: 1,
-        });
+        updatedCart.push({ ...product, selectedSize: selection, quantity: 1 });
         message = `🛍️ Added (${selection?.size}) Size - ${product.itemName} to cart`;
+        icon = "👕";
       }
     } 
-    
     else if (type === "variant") {
-      // 🧂 Grocery: treat each variant separately
       const existingIndex = updatedCart.findIndex(
         (p) => p._id === product._id && p.selectedVariant?._id === selection?._id
       );
@@ -295,18 +354,14 @@ const addToCart = (product, selection, type) => {
       if (existingIndex >= 0) {
         updatedCart[existingIndex].quantity += 1;
         message = `Added another ${selection?.label || selection?.variantName} - ${product.itemName}`;
+        icon = "🧂";
       } else {
-        updatedCart.push({
-          ...product,
-          selectedVariant: selection,
-          quantity: 1,
-        });
-        message = `🧂 Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
+        updatedCart.push({ ...product, selectedVariant: selection, quantity: 1 });
+        message = `🛍️Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
+        icon = "🧂";
       }
     } 
-    
     else {
-      // Default products
       const existingIndex = updatedCart.findIndex((p) => p._id === product._id);
       if (existingIndex >= 0) {
         updatedCart[existingIndex].quantity += 1;
@@ -317,14 +372,38 @@ const addToCart = (product, selection, type) => {
       }
     }
 
-    // ✅ Show toast only once after update
-    if (message) toast.success(message, { duration: 1800 });
+    // 🎨 Beautiful animated toast
+    if (message) {
+      toast.custom((t) => (
+        <motion.div
+          initial={{ opacity: 0, y: 40, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.9 }}
+          transition={{ duration: 0.3, type: "spring" }}
+          className={`max-w-sm w-[320px] bg-white shadow-2xl border border-gray-100 rounded-xl p-4 flex items-center gap-3
+          ${t.visible ? "opacity-100" : "opacity-0"} 
+          backdrop-blur-md`}
+        >
+          <span className="text-2xl">{icon}</span>
+          <div className="flex-1">
+            <p className="font-semibold text-gray-800 text-sm leading-tight">
+              {message}
+            </p>
+      
+          </div>
+          <button
+            onClick={() => toast.dismiss(t.id)}
+            className="text-gray-400 hover:text-gray-600 text-lg"
+          >
+            ✕
+          </button>
+        </motion.div>
+      ), { duration: 2500 });
+    }
 
     return updatedCart;
   });
 };
-
-
 // ➕ / ➖ Handle Quantity Change
 const handleQuantityChange = (id, action, selectedSize = null, selectedVariant = null) => {
   setCart((prev) =>

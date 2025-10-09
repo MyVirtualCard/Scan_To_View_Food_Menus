@@ -272,7 +272,14 @@ const App = () => {
 
   return (
     <>
-      <Toaster position="top-center" />
+     
+       <Toaster
+        position="top-center"
+        toastOptions={{
+          duration: 2500,
+          style: { background: "transparent", boxShadow: "none" },
+        }}
+      />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Landing page only on main domain */}

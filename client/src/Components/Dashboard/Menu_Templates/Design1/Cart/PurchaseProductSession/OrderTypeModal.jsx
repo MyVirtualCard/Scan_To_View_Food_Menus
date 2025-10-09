@@ -932,6 +932,7 @@ export default function OrderTypeModal({
   });
 
   const initialValues = {
+    shopUsername:Shop?.shopUsername,
     email: client?.email || "",
     fullName: client?.fullName || "",
     phone: client?.phone || "",
@@ -993,10 +994,10 @@ export default function OrderTypeModal({
         handler: (response) => {
           setCart([]);
           setShowSuccess(true);
-          toast.success("✅ Payment successful!");
+        
           setTimeout(() => {
             onClose?.();
-            navigate(`/${Shop?.shopUsername}`);
+       
           }, 1500);
 
           // Verify payment
@@ -1012,6 +1013,7 @@ export default function OrderTypeModal({
             grandTotal: finalGrandTotal,
             email: client?.email,
             totalAmount: finalGrandTotal,
+            shopUsername:Shop?.shopUsername,
           });
         },
         modal: {

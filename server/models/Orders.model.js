@@ -88,6 +88,7 @@ const orderSchema = new mongoose.Schema(
     items: { type: Array, required: true },
     // ✅ raw version (for auditing/debugging, not used in UI)
     clothItems: { type: Array, default: [] },
+      groceryItems: { type: Array, default: [] },
     address: {
       name: String,
       phone: String,
