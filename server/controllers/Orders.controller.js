@@ -508,108 +508,102 @@ export const generateInvoicePDF = async (
 };
 
 const htmlInvoiceEmail = (orderData, shopLogoUrl, shopData, clientData) => `
-<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#333; max-width:600px; margin:auto; border:1px solid #e0e0e0; border-radius:8px; overflow:hidden; background:#fafafa;">
+<div style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; color:#333; width:100%; margin:auto; border:1px solid #e0e0e0; border-radius:12px; overflow:hidden; background:#fdfdfd; box-shadow:0 2px 10px rgba(0,0,0,0.05);">
 
-  <!-- Gradient Header -->
-  <div style="background: linear-gradient(90deg, #3498db, #2ecc71); padding:5px; text-align:center; color:#fff;">
-    <img src="${shopLogoUrl || "https://via.placeholder.com/150"}" alt="${
-  orderData.shopUsername
-}" style="max-width:200px; height:auto; display:block; margin:0 auto 10px;" />
-    <h1 style="margin:0; font-size:24px;">${orderData.shopUsername}</h1>
-    <p style="margin:5px 0 0; font-size:14px;">Your trusted online store</p>
+<!-- Header -->
+<div style="
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9, #a5d6a7);
+  padding: 35px 15px;
+  text-align: center;
+  color: #2e7d32;
+  border-bottom: 3px solid #81c784;
+">
+  <div style="
+    background: #fff;
+    display: inline-block;
+    padding: 12px;
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  ">
+    <img src="${shopLogoUrl || "https://via.placeholder.com/150"}" 
+         alt="${orderData?.shopUsername}" 
+         style="width:100px; height:100px; border-radius:50%; object-fit:cover;" />
   </div>
 
-  <!-- Greeting -->
-  <div style="padding:20px;">
+  <h1 style="
+    margin: 18px 0 6px;
+    font-size: 26px;
+    font-weight: 600;
+    color: #2e7d32;
+    letter-spacing: 0.5px;
+  ">
+    ${orderData?.shopUsername}
+  </h1>
+
+  <p style="
+    margin: 0;
+    font-size: 15px;
+    color: #558b2f;
+    font-weight: 500;
+  ">
+    Your trusted online store
+  </p>
+</div>
+
+
+  <!-- Body -->
+  <div style="padding:25px;">
     <p style="font-size:16px;">Hi <b>${
       clientData?.fullName || "Valued Customer"
     }</b>,</p>
-    <p style="font-size:15px; line-height:1.6; color:#555;">
-      Thank you for your order! We have successfully received your payment. Below are the details of your purchase:
-    </p>
+    <p style="font-size:15px; color:#555;">Thank you for shopping with us! Below are your order details.</p>
 
-    <!-- Order Table -->
-    <table style="width:100%; border-collapse:collapse; margin-top:15px;">
-      <thead>
-        <tr style="background:#ecf0f1; text-align:left;">
-          <th style="padding:10px; border-bottom:1px solid #ddd;">Product</th>
-          <th style="padding:10px; border-bottom:1px solid #ddd;">Qty</th>
-          <th style="padding:10px; border-bottom:1px solid #ddd;">Price</th>
-          <th style="padding:10px; border-bottom:1px solid #ddd;">Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${orderData.items
-          .map(
-            (item) => `
-          <tr>
-            <td style="padding:10px; border-bottom:1px solid #ddd;">${
-              item.itemName
-            }</td>
-            <td style="padding:10px; border-bottom:1px solid #ddd;">${
-              item.quantity
-            }</td>
-            <td style="padding:10px; border-bottom:1px solid #ddd;">₹${
-              item.price
-            }</td>
-            <td style="padding:10px; border-bottom:1px solid #ddd;">₹${
-              item.price * item.quantity
-            }</td>
-          </tr>
-        `
-          )
-          .join("")}
-      </tbody>
-    </table>
-
-    <!-- Summary & OTP -->
-    <div style="margin-top:20px; padding:15px; background:#f9f9f9; border-radius:6px; border:1px solid #ddd;">
-      <p style="margin:5px 0; font-size:15px;"><b>Grand Total:</b> ₹${
-        orderData?.grandTotal
-      }</p>
-      <p style="margin:5px 0; font-size:15px;"><b>Delivery OTP:</b> ${
-        orderData?.deliveryOtp
-      }</p>
-      <p style="margin:5px 0; font-size:15px;"><b>Order ID:</b> ${
-        orderData?.orderId || "N/A"
-      }</p>
-      <p style="margin:5px 0; font-size:15px;"><b>Payment Status:</b> Paid ✅</p>
+    <!-- Order Summary -->
+    <div style="margin-top:20px; background:#f9f9f9; border-radius:8px; padding:15px; border:1px solid #eee;">
+      <h3 style="font-size:18px; margin-bottom:10px; color:#333;">🧾 Order Summary</h3>
+      <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <tr><td><b>Order ID:</b></td><td>${
+          orderData?.orderId || "N/A"
+        }</td></tr>
+        <tr><td><b>Grand Total:</b></td><td>₹${orderData?.grandTotal}</td></tr>
+        <tr><td><b>Payment Status:</b></td><td><span style="color:green;">Paid ✅</span></td></tr>
+        <tr><td><b>Delivery OTP:</b></td><td>${orderData?.deliveryOtp}</td></tr>
+        <tr><td><b>Date:</b></td><td>${new Date().toLocaleDateString()}</td></tr>
+      </table>
     </div>
 
+    
+
     <!-- CTA Buttons -->
-    <div style="text-align:center; margin:25px 0;">
-    <a href="${
-      process.env.FRONTEND_URL
-        ? `${process.env.FRONTEND_URL}/${shopData?.shopUsername}/orders`
-        : "#"
-    }" 
-   style="display:inline-block; margin:5px; padding:12px 25px; font-size:15px; color:#fff; 
-          background: linear-gradient(90deg, #3498db, #2980b9); border-radius:6px; 
-          text-decoration:none; font-weight:600;">
-  View Your Order
-</a>
+    <div style="text-align:center; margin:15px 0;">
+      <a href="${
+        process.env.FRONTEND_URL
+          ? `${process.env.FRONTEND_URL}/${shopData?.shopUsername}/orders`
+          : "#"
+      }"
+      style="display:inline-block; margin:8px; padding:12px 25px; font-size:15px; color:#fff; background: linear-gradient(90deg, #3498db, #2980b9); border-radius:6px; text-decoration:none; font-weight:600;">View Order</a>
 
       <a href="${
         process.env.FRONTEND_URL
           ? `${process.env.FRONTEND_URL}/${shopData?.shopUsername}`
           : "#"
-      }"  style="display:inline-block; margin:5px; padding:12px 25px; font-size:15px; color:#fff; background: linear-gradient(90deg, #2ecc71, #27ae60); border-radius:6px; text-decoration:none; font-weight:600;">
-        Visit Our Site
-      </a>
+      }"
+      style="display:inline-block; margin:8px; padding:12px 25px; font-size:15px; color:#fff; background: linear-gradient(90deg, #2ecc71, #27ae60); border-radius:6px; text-decoration:none; font-weight:600;">Visit Store</a>
     </div>
 
-    <p style="font-size:15px; line-height:1.6; color:#555;">
-      We’ll notify you as soon as your order is out for delivery. Once received, please verify your order with the OTP provided above.
-    </p>
-
     <!-- Footer -->
-    <div style="margin-top:30px; text-align:center; font-size:14px; color:#777;">
-      <p>Thank you for shopping with <b>${orderData?.shopUsername}</b>!</p>
-      <p style="margin:5px 0;">Need help? Contact us at <a href="tel:${
+    <div style="text-align:center; margin-top:30px; font-size:13px; color:#777; border-top:1px solid #eee; padding-top:15px;">
+      <p>Thank you for choosing <b>${
+        orderData?.shopUsername
+      }</b>! We hope to serve you again soon.</p>
+      <p style="margin:5px 0;">Need help? <a href="tel:${
         shopData?.phone
-      }" style="color:#3498db;">${
-  "+91-" + shopData?.phone || "support@example.com"
-}</a></p>
+      }" style="color:#3498db;">+91-${shopData?.phone}</a></p>
+      <div style="margin-top:10px;">
+        <a href="#" style="margin:0 5px; color:#2ecc71; text-decoration:none;">Facebook</a> |
+        <a href="#" style="margin:0 5px; color:#2ecc71; text-decoration:none;">Instagram</a> |
+        <a href="#" style="margin:0 5px; color:#2ecc71; text-decoration:none;">Twitter</a>
+      </div>
     </div>
   </div>
 </div>
