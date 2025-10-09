@@ -1,15 +1,17 @@
-import React from "react";
+import React, { useContext } from "react";
 import { IoMdClose } from "react-icons/io";
 import { GoTrash } from "react-icons/go";
 import { motion, AnimatePresence } from "framer-motion";
 import EmptyCart from "./EmptyCart";
 import { IoArrowForward } from "react-icons/io5";
+import { AppContext } from "../../../../../../Context/Global_Context";
 
 const FirstCartUI = ({
   cart,
   setshowBillModal,
   handleRemoveItem,
   handleQuantityChange,
+  
   getItemPrice,
   totalItems,
   totalAmount,
@@ -20,7 +22,7 @@ const FirstCartUI = ({
   setShowAddressInput,
   Items,
 }) => {
-
+let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext)
   return (
     <div className="w-full min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
@@ -63,7 +65,6 @@ const FirstCartUI = ({
             item.price ??
             0
         );
-console.log(item)
   const total = Number(price * (item.quantity || 1));
 
   return (
@@ -146,28 +147,49 @@ console.log(item)
   <div className="flex items-center border border-gray-400 rounded-full px-2 text-gray-600 text-sm overflow-hidden shadow">
     <button
       disabled={item.quantity <= 1}
-      onClick={() =>
-        handleQuantityChange(
-          item._id,
-          "dec",
-          item.selectedSize,
-          item.selectedVariant
-        )
-      }
+      // onClick={() =>
+      //   handleQuantityChange(
+      //     item._id,
+      //     "dec",
+      //     item.selectedSize,
+      //     item.selectedVariant
+      //   )
+      // }
+         onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  const quantity = getItemQuantity(item._id, item?.selectedSize?._id);
+
+                  if (quantity > 1) {
+                    updateQuantity(item._id, quantity - 1, item?.selectedSize?._id);
+                  } else {
+                    removeFromCart(item._id, item?.selectedSize?._id);
+                  }
+                }}
       className="px-2 py-1 text-lg disabled:opacity-40"
     >
       −
     </button>
     <span className="px-2">{item.quantity}</span>
     <button
-      onClick={() =>
-        handleQuantityChange(
-          item._id,
-          "inc",
-          item.selectedSize,
-          item.selectedVariant
-        )
-      }
+      // onClick={() =>
+      //   handleQuantityChange(
+      //     item._id,
+      //     "inc",
+      //     item.selectedSize,
+      //     item.selectedVariant
+      //   )
+      // }
+          onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  updateQuantity(
+                    item._id,
+                    getItemQuantity(item._id, item?.selectedSize?._id) + 1,
+                    item?.selectedSize?._id
+                  );
+                }}
       className="px-2 py-1 text-lg"
     >
       +

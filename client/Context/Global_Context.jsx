@@ -313,20 +313,70 @@ const handleAdd = (item, selectedSize = null, selectedVariant = null) => {
   setTimeout(() => setAddedItemId(null), 1000);
 };
 
-  // -----------------------------
+
   // Totals
   // -----------------------------
-  const totalItems = cart.reduce((sum, i) => sum + (i.quantity ?? 0), 0);
-  const totalAmount = cart.reduce(
-    (sum, i) => sum + (i.quantity ?? 0) * (i.finalPrice ?? 0),
-    0
-  );
-  const offerAmount = cart.reduce((sum, i) => {
-    const basePrice =
-      i.productType === "Clothing" ? i.selectedSize?.price ?? 0 : i.price ?? 0;
-    const sellingPrice = i.finalPrice ?? 0;
-    return sum + (i.quantity ?? 0) * (basePrice - sellingPrice);
-  }, 0);
+// 🛒 Calculate total items
+const totalItems = cart.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+
+// 💰 Calculate total amount
+const totalAmount = cart.reduce((sum, item) => {
+  let price = 0;
+
+  if (item.productType === "Clothing") {
+    // Use selected size offer price if exists
+    price =
+      item.selectedSize?.offerPrice ??
+      item.selectedSize?.price ??
+      item.offerPrice ??
+      item.price ??
+      0;
+  } else if (item.productType === "Grocery") {
+    // Use selected variant offer price if exists
+    price =
+      item.selectedSize?.offerPrice ??
+      item.selectedSize?.price ??
+      item.offerPrice ??
+      item.price ??
+      0;
+  } else {
+    // Default for other product types
+    price = item.finalPrice ?? item.offerPrice ?? item.price ?? 0;
+  }
+
+  return sum + (item.quantity ?? 0) * price;
+}, 0);
+
+// 🎁 Calculate offer discount (difference between MRP and selling price)
+const offerAmount = cart.reduce((sum, item) => {
+  let basePrice = 0;
+  let offerPrice = 0;
+
+  if (item.productType === "Clothing") {
+    basePrice = item.selectedSize?.price ?? item.price ?? 0;
+    offerPrice =
+      item.selectedSize?.offerPrice ??
+      item.selectedSize?.price ??
+      item.offerPrice ??
+      item.price ??
+      0;
+  } else if (item.productType === "Grocery") {
+    basePrice = item.selectedSize?.price ?? item.price ?? 0;
+    offerPrice =
+      item.selectedSize?.offerPrice ??
+      item.selectedSize?.price ??
+      item.offerPrice ??
+      item.price ??
+      0;
+  } else {
+    basePrice = item.price ?? 0;
+    offerPrice = item.offerPrice ?? item.price ?? 0;
+  }
+
+  const discount = basePrice - offerPrice;
+  return sum + (item.quantity ?? 0) * Math.max(discount, 0);
+}, 0);
+
 
   //WishList
   const [wishlist, setWishlist] = useState([]);
