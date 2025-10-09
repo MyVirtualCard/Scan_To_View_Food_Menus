@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ShoppingCart, Heart, Star } from "lucide-react";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import CheckoutBar from "../Cart/PurchaseProductSession/CheckoutBar";
+import toast from "react-hot-toast";
 
 const ProductCard = ({ item }) => {
   const navigate = useNavigate();
@@ -18,8 +19,6 @@ const ProductCard = ({ item }) => {
     isInWishlist,
   } = useContext(AppContext);
 
-  const hasUnits =
-    item?.productType === "Grocery" && item?.variants?.length > 0;
   const hasSizes = item?.productType === "Clothing" && item?.sizes?.length > 0;
   // 🧠 Type checks
 
@@ -34,7 +33,6 @@ const ProductCard = ({ item }) => {
       ? item.variants.find((v) => v.stock > 0) || item.variants[0]
       : null
   );
-
   // 💰 Dynamic pricing
   const displayPrice = hasSizes
     ? selectedSize?.offerPrice || selectedSize?.price
@@ -80,18 +78,6 @@ const ProductCard = ({ item }) => {
   // likes states
   const [likedItems, setLikedItems] = useState([]);
 
-  const toggleLike = (itemId) => {
-    let updatedLikes = [...likedItems];
-
-    if (likedItems.includes(itemId)) {
-      updatedLikes = updatedLikes.filter((id) => id !== itemId);
-    } else {
-      updatedLikes.push(itemId);
-    }
-
-    setLikedItems(updatedLikes);
-    localStorage.setItem("likedItems", JSON.stringify(updatedLikes));
-  };
   useEffect(() => {
     const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
     setLikedItems(storedLikes);
@@ -157,25 +143,44 @@ const ProductCard = ({ item }) => {
   }, [item]);
 
   // 🛒 Add to Cart handler
+  // const handleAddToCart = (e) => {
+  //   e.preventDefault();
+  //   e.stopPropagation();
+
+  //   if (hasSizes && !selectedSize) {
+  //     alert("Please select a size before adding to cart.");
+  //     return;
+  //   }
+
+  //   if (hasVariants && !selectedVariant) {
+  //     alert("Please select a variant before adding to cart.");
+  //     return;
+  //   }
+  //   const option = hasSizes
+  //     ? selectedSize
+  //     : hasVariants
+  //     ? selectedVariant
+  //     : null;
+
+  //   addToCart(item, option);
+  //   console.log(item)
+  // };
   const handleAddToCart = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  e.stopPropagation();
 
-    if (hasSizes && !selectedSize) {
-      alert("Please select a size before adding to cart.");
-      return;
-    }
+  if (hasSizes) {
+    if (!selectedSize) return toast.error("Please select a size");
+    // Each size is unique (separate entry)
+    addToCart(item, selectedSize, "size");
+  } else if (hasVariants) {
+    if (!selectedVariant) return toast.error("Please select a variant");
+    // All variants are same item (replace/update)
+    addToCart(item, selectedVariant, "variant");
+  } else {
+    addToCart(item, null, "default");
+  }
+};
 
-    if (hasVariants && !selectedVariant) {
-      alert("Please select a variant before adding to cart.");
-      return;
-    }
-
-    addToCart(
-      item,
-      hasSizes ? selectedSize : hasVariants ? selectedVariant : null
-    );
-  };
   return (
     <motion.div
       whileHover={{ scale: 1.03 }}
@@ -337,7 +342,6 @@ const ProductCard = ({ item }) => {
             </span>
           </div>
 
-          {/* 📏 Units */}
           {/* 📏 Grocery Variants */}
           {hasVariants && (
             <div className="flex gap-1 mt-2">
@@ -412,54 +416,15 @@ const ProductCard = ({ item }) => {
             >
               <ShoppingCart size={16} /> Out of Stock
             </button>
-          ) : getItemQuantity(item._id, selectedSize?._id) === 0 ? (
+          ) : (
             <motion.button
               type="button"
               whileTap={{ scale: 0.95 }}
-             onClick={handleAddToCart}
+              onClick={handleAddToCart}
               className="w-full py-2 flex items-center justify-center gap-1 md:gap-2 rounded-sm text-sm font-medium bg-[#80AB5E] text-white hover:bg-[#86aa6b] transition px-2 sm:px-3"
             >
               <ShoppingCart size={16} /> Add To Cart
             </motion.button>
-          ) : (
-            <div className="flex items-center justify-between gap-3 bg-gray-100 rounded-sm p-2">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-
-                  const quantity = getItemQuantity(item._id, selectedSize?._id);
-
-                  if (quantity > 1) {
-                    updateQuantity(item._id, quantity - 1, selectedSize?._id);
-                  } else {
-                    removeFromCart(item._id, selectedSize?._id);
-                  }
-                }}
-                className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md text-lg"
-              >
-                −
-              </button>
-              <div className="min-w-[30px] text-center font-semibold text-gray-700">
-                {getItemQuantity(item._id, selectedSize?._id)}
-              </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  updateQuantity(
-                    item._id,
-                    getItemQuantity(item._id, selectedSize?._id) + 1,
-                    selectedSize?._id
-                  );
-                }}
-                className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-md text-lg"
-              >
-                +
-              </button>
-            </div>
           )}
         </div>
       </div>

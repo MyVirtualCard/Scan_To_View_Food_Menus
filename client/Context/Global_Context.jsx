@@ -190,82 +190,151 @@ useEffect(() => {
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-// ✅ Check if two items are the same
-const isSameItem = (item, id, selectedSize = null, selectedVariant = null) => {
-  if (item._id !== id) return false;
-
-  if (item.productType === "Clothing") {
-    return item.selectedSize?._id === selectedSize?._id;
-  } else if (item.productType === "Grocery") {
-    return item.selectedVariant?._id === selectedVariant?._id;
+// 🧠 Smart Item Comparator
+const isSameItem = (item, id, selectedSize, selectedVariant) => {
+  // 🎽 Clothing (size-based)
+  if (selectedSize) {
+    return item._id === id && item.selectedSize?.size === selectedSize?.size;
   }
 
-  return true; // fallback for other types
+  // 🍎 Grocery (variant-based)
+  if (selectedVariant) {
+    return item._id === id && item.selectedVariant?._id === selectedVariant?._id;
+  }
+
+  // 🧍 Default product
+  return item._id === id;
 };
+
 // ➕ Add to Cart
-const addToCart = (item, selectedSize = null, selectedVariant = null) => {
+// const addToCart = (item, selectedSize = null, selectedVariant = null) => {
+//   console.log(selectedSize)
+//     console.log(selectedVariant)
+//   setCart((prev) => {
+//     const existing = prev.find((i) =>
+//       isSameItem(i, item._id, selectedSize, selectedVariant)
+//     );
+
+//     const finalPrice =
+//       item.productType === "Clothing"
+//         ? Number(selectedSize?.offerPrice ?? selectedSize?.price ?? 0)
+//         : item.productType === "Grocery"
+//         ? Number(selectedVariant?.offerPrice ?? selectedVariant?.price ?? 0)
+//         : Number(item.offerPrice ?? item.price ?? 0);
+
+//     if (existing) {
+//       toast("Quantity increased", {
+//         icon: "🛒",
+//         id: `qty-${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
+//       });
+//       return prev.map((i) =>
+//         isSameItem(i, item._id, selectedSize, selectedVariant)
+//           ? { ...i, quantity: i.quantity + 1 }
+//           : i
+//       );
+//     } else {
+//       toast.success(
+//         `${item.itemName}${
+//           selectedSize
+//             ? ` (${selectedSize.label || selectedSize.size})`
+//             : selectedVariant
+//             ? ` (${selectedVariant.label})`
+//             : ""
+//         } added to cart`,
+//         {
+//           icon: "✅",
+//           id: `add-${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
+//         }
+//       );
+//       return [
+//         ...prev,
+//         {
+//           ...item,
+//           selectedSize,
+//           selectedVariant,
+//           finalPrice,
+//           quantity: 1,
+//         },
+//       ];
+//     }
+//   });
+// };
+
+
+const addToCart = (product, selection, type) => {
+  console.log(selection)
   setCart((prev) => {
-    const existing = prev.find((i) =>
-      isSameItem(i, item._id, selectedSize, selectedVariant)
-    );
+    const updatedCart = [...prev];
+    let message = "";
 
-    const finalPrice =
-      item.productType === "Clothing"
-        ? Number(selectedSize?.offerPrice ?? selectedSize?.price ?? 0)
-        : item.productType === "Grocery"
-        ? Number(selectedVariant?.offerPrice ?? selectedVariant?.price ?? 0)
-        : Number(item.offerPrice ?? item.price ?? 0);
+    if (type === "size") {
+      // 👕 Clothing: each size separate
+      const existingIndex = updatedCart.findIndex(
+        (p) => p._id === product._id && p.selectedSize?._id === selection?._id
+      );
 
-    if (existing) {
-      toast("Quantity increased", {
-        icon: "🛒",
-        id: `qty-${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
-      });
-      return prev.map((i) =>
-        isSameItem(i, item._id, selectedSize, selectedVariant)
-          ? { ...i, quantity: i.quantity + 1 }
-          : i
-      );
-    } else {
-      toast.success(
-        `${item.itemName}${
-          selectedSize
-            ? ` (${selectedSize.label || selectedSize.size})`
-            : selectedVariant
-            ? ` (${selectedVariant.label})`
-            : ""
-        } added to cart`,
-        {
-          icon: "✅",
-          id: `add-${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
-        }
-      );
-      return [
-        ...prev,
-        {
-          ...item,
-          selectedSize,
-          selectedVariant,
-          finalPrice,
+      if (existingIndex >= 0) {
+        updatedCart[existingIndex].quantity += 1;
+        message = `Added another (${selection?.size}) Size - ${product.itemName}`;
+      } else {
+        updatedCart.push({
+          ...product,
+          selectedSize: selection,
           quantity: 1,
-        },
-      ];
+        });
+        message = `🛍️ Added (${selection?.size}) Size - ${product.itemName} to cart`;
+      }
+    } 
+    
+    else if (type === "variant") {
+      // 🧂 Grocery: treat each variant separately
+      const existingIndex = updatedCart.findIndex(
+        (p) => p._id === product._id && p.selectedVariant?._id === selection?._id
+      );
+
+      if (existingIndex >= 0) {
+        updatedCart[existingIndex].quantity += 1;
+        message = `Added another ${selection?.label || selection?.variantName} - ${product.itemName}`;
+      } else {
+        updatedCart.push({
+          ...product,
+          selectedVariant: selection,
+          quantity: 1,
+        });
+        message = `🧂 Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
+      }
+    } 
+    
+    else {
+      // Default products
+      const existingIndex = updatedCart.findIndex((p) => p._id === product._id);
+      if (existingIndex >= 0) {
+        updatedCart[existingIndex].quantity += 1;
+        message = `Added another ${product.itemName}`;
+      } else {
+        updatedCart.push({ ...product, quantity: 1 });
+        message = `🛒 Added ${product.itemName} to cart`;
+      }
     }
+
+    // ✅ Show toast only once after update
+    if (message) toast.success(message, { duration: 1800 });
+
+    return updatedCart;
   });
 };
 
 
-// ➕/➖ Handle Quantity Change
+// ➕ / ➖ Handle Quantity Change
 const handleQuantityChange = (id, action, selectedSize = null, selectedVariant = null) => {
   setCart((prev) =>
-    prev
-      .map((item) => {
-        if (isSameItem(item, id, selectedSize, selectedVariant)) {
-          const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
-          return { ...item, quantity: Math.max(newQty, 1) }; // never below 1
-        }
-        return item;
-      })
+    prev.map((item) => {
+      if (isSameItem(item, id, selectedSize, selectedVariant)) {
+        let newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+        return { ...item, quantity: Math.max(newQty, 1) }; // never below 1
+      }
+      return item;
+    })
   );
 };
 
@@ -301,6 +370,8 @@ const getItemQuantity = (id, selectedSize = null, selectedVariant = null) => {
 // ✅ Check if Item is in Cart
 const isInCart = (id, selectedSize = null, selectedVariant = null) =>
   !!cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
+
+
 
 
 

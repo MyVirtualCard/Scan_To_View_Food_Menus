@@ -22,7 +22,55 @@ const FirstCartUI = ({
   setShowAddressInput,
   Items,
 }) => {
-let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext)
+let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext);
+
+  const cartTotals = cart.reduce(
+    (acc, item) => {
+      // Detect correct pricing source
+      const baseData =
+        item.productType === "Clothing"
+          ? item.selectedSize
+          : item.productType === "Grocery"
+          ? item.selectedVariant || item.selectedSize || item
+          : item;
+
+      const basePrice = Number(baseData?.price ?? 0);
+      const offerPrice = Number(baseData?.offerPrice ?? basePrice);
+      const gstPercent = Number(baseData?.gst ?? 0);
+      const gstType = baseData?.gstType || "exclusive";
+      const qty = Number(item.quantity ?? 1);
+
+      let gstAmount = 0;
+      let totalPrice = 0;
+
+      if (gstType === "exclusive") {
+        gstAmount = ((offerPrice * gstPercent) / 100) * qty;
+        totalPrice = (offerPrice + (offerPrice * gstPercent) / 100) * qty;
+        acc.exclusiveGST += gstAmount;
+      } else if (gstType === "inclusive") {
+        gstAmount = ((offerPrice * gstPercent) / (100 + gstPercent)) * qty;
+        totalPrice = offerPrice * qty;
+        acc.inclusiveGST += gstAmount;
+      } else {
+        totalPrice = offerPrice * qty;
+      }
+
+      acc.totalGST += gstAmount;
+      acc.subTotal += offerPrice * qty;
+      acc.totalItems += qty;
+      acc.grandTotal += totalPrice;
+
+      return acc;
+    },
+    {
+      subTotal: 0,
+      totalGST: 0,
+      grandTotal: 0,
+      totalItems: 0,
+      inclusiveGST: 0,
+      exclusiveGST: 0,
+    }
+  );
   return (
     <div className="w-full min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
@@ -77,7 +125,7 @@ let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext)
     >
       <div className="row1 w-[100%] flex justify-between place-items-start">
         {/* 🖼️ Product Image */}
-        <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-gray-300 flex items-center justify-center shadow-sm bg-green-500">
+        <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-gray-300 flex items-center justify-center shadow-sm bg-white">
           {item.ImageType === "Upload_Image" && item?.image?.url && (
             <img
               src={item.image.url}
@@ -142,54 +190,53 @@ let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext)
         </div>
       </div>
 
-   {/* ➕➖ Quantity Actions */}
-<div className="flex flex-1 w-full justify-between place-items-center gap-6 my-2">
+{/* ➕➖ Quantity Actions */}
+<div className="flex flex-1 w-full justify-between items-center gap-6 my-2">
   <div className="flex items-center border border-gray-400 rounded-full px-2 text-gray-600 text-sm overflow-hidden shadow">
+    {/* ➖ Decrease */}
     <button
       disabled={item.quantity <= 1}
-      // onClick={() =>
-      //   handleQuantityChange(
-      //     item._id,
-      //     "dec",
-      //     item.selectedSize,
-      //     item.selectedVariant
-      //   )
-      // }
-         onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
 
-                  const quantity = getItemQuantity(item._id, item?.selectedSize?._id);
+        const quantity = getItemQuantity(
+          item._id,
+          item.selectedSize,
+          item.selectedVariant
+        );
 
-                  if (quantity > 1) {
-                    updateQuantity(item._id, quantity - 1, item?.selectedSize?._id);
-                  } else {
-                    removeFromCart(item._id, item?.selectedSize?._id);
-                  }
-                }}
+        if (quantity > 1) {
+          updateQuantity(
+            item._id,
+            quantity - 1,
+            item.selectedSize,
+            item.selectedVariant
+          );
+        } else {
+          removeFromCart(item._id, item.selectedSize, item.selectedVariant);
+        }
+      }}
       className="px-2 py-1 text-lg disabled:opacity-40"
     >
       −
     </button>
+
+    {/* Quantity Display */}
     <span className="px-2">{item.quantity}</span>
+
+    {/* ➕ Increase */}
     <button
-      // onClick={() =>
-      //   handleQuantityChange(
-      //     item._id,
-      //     "inc",
-      //     item.selectedSize,
-      //     item.selectedVariant
-      //   )
-      // }
-          onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  updateQuantity(
-                    item._id,
-                    getItemQuantity(item._id, item?.selectedSize?._id) + 1,
-                    item?.selectedSize?._id
-                  );
-                }}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        updateQuantity(
+          item._id,
+          getItemQuantity(item._id, item.selectedSize, item.selectedVariant) + 1,
+          item.selectedSize,
+          item.selectedVariant
+        );
+      }}
       className="px-2 py-1 text-lg"
     >
       +
@@ -207,6 +254,7 @@ let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext)
   </button>
 </div>
 
+
     </motion.div>
   );
 })}
@@ -223,7 +271,7 @@ let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext)
                   <h4 className="text-lg text-gray-800 font-semibold flex gap-4">
                     Estimated Total{" "}
                     <span className="text-gray-600 text-lg font-medium">
-                      Rs. {totalAmount}{" "}
+                      Rs.{cartTotals.subTotal}
                     </span>
                   </h4>
 
