@@ -176,91 +176,6 @@ export default function OrderTypeModal({
     formikRef.current.setValues(initialValues);
   }, [client]);
 
-  // =====================================
-  // 5️⃣ Razorpay Checkout
-  // =====================================
-  // const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
-  //   try {
-  //     const subtotal = cartTotals.subTotal;
-  //     const discount = 0;
-
-  //     const { data } = await axios.post(
-  //       `${backendUrl}/api/orders/razorpay/create`,
-  //       {
-  //         clientId: client?._id,
-  //         shopId: Shop?._id,
-  //         shopUsername: Shop?.shopUsername,
-  //         items: cart,
-  //         address,
-  //         subTotal: subtotal,
-  //         discount,
-  //         deliveryCharge,
-  //         gst: cartTotals.totalGST,
-  //         grandTotal: finalGrandTotal,
-  //         totalAmount: finalGrandTotal,
-  //         email: client?.email,
-  //         isGuest: !client,
-  //       }
-  //     );
-
-  //     if (!data.success)
-  //       return toast.error("Failed to create Razorpay order: " + data.message);
-
-  //     const { razorpayOrder, key } = data;
-
-  //     const options = {
-  //       key,
-  //       amount: razorpayOrder.amount,
-  //       currency: razorpayOrder.currency,
-  //       order_id: razorpayOrder.id,
-  //       name: Shop?.shopName || "My Online Shop",
-  //       description: "Order Payment",
-  //       handler: async (response) => {
-  //         try {
-  //           const verifyRes = await axios.post(
-  //             `${backendUrl}/api/orders/razorpay/verify`,
-  //             {
-  //               ...response,
-  //               clientId: client?._id,
-  //               shopId: Shop?._id,
-  //               shopUsername: Shop?.shopUsername,
-  //               items: cart,
-  //               address,
-  //               subTotal: subtotal,
-  //               discount,
-  //               deliveryCharge,
-  //               gst: cartTotals.totalGST,
-  //               grandTotal: finalGrandTotal,
-  //               totalAmount: finalGrandTotal,
-  //               email: client?.email,
-  //               isGuest: !client,
-  //             }
-  //           );
-
-  //           if (verifyRes.data.success) {
-  //             toast.success("✅ Payment successful! Order placed.");
-  //             setshowBillModal(false);
-  //             setCart([]);
-  //             onClose();
-  //             setShowSuccess(true);
-  //             navigate(`/${Shop?.shopUsername}`);
-  //           } else {
-  //             toast.error("❌ Payment verification failed");
-  //           }
-  //         } catch (err) {
-  //           toast.error("⚠️ Payment verification failed");
-  //         }
-  //       },
-  //       theme: { color: "#3399cc" },
-  //     };
-
-  //     const rzp = new window.Razorpay(options);
-  //     rzp.open();
-  //   } catch (error) {
-  //     toast.error("⚠️ Failed to initiate Razorpay payment");
-  //     console.error(error);
-  //   }
-  // };
 const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
   try {
     const subtotal = cartTotals.subTotal;
@@ -412,54 +327,7 @@ const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
       toast.dismiss();
     }
   };
-  //   useEffect(() => {
-  //     if (!formikRef.current) return;
-
-  //     const email = formikRef.current.values.email;
-  //     if (!email) {
-  //       setEmailClient(null);
-  //       setEmailError(""); // clear error if email field is empty
-  //       return;
-  //     }
-
-  //     // debounce function
-  //     const timeout = setTimeout(async () => {
-  //       setCheckingEmail(true);
-
-  //       try {
-  //         const { data } = await axios.get(
-  //           `${backendUrl}/api/clientAuth/byEmail/${email}`,
-  //           { withCredentials: true }
-  //         );
-
-  //         if (data.success && data.client) {
-  //           setEmailClient(data.client); // store client info
-  //           setClient(data.client); // set global client
-  //           setEmailError(""); // clear error since user exists
-  //           if (data.token) {
-  //             Cookies.set("clientToken", data.token, {
-  //               expires: 7,
-  //               path: "/",
-  //               sameSite: "strict",
-  //               secure: true,
-  //             });
-  //           }
-  //         } else {
-  //           setEmailClient(null); // user not found
-  //           setEmailError("User not found with this email"); // 🚨 show error
-  //         }
-  //       } catch (err) {
-  //         console.log(err);
-  //         setEmailClient(null);
-  //         setEmailError(err.response.data.message); // optional
-  //       } finally {
-  //         setCheckingEmail(false);
-  //       }
-  //     }, 500); // 500ms debounce
-
-  //     return () => clearTimeout(timeout); // cleanup previous timeout
-  //   }, [formikRef.current?.values.email, loginEmail]);
-
+ 
   // =====================================
   // 6️⃣ JSX
   // =====================================

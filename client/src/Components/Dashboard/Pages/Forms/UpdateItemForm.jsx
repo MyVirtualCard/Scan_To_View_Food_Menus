@@ -43,97 +43,203 @@ const UpdateItemForm = ({
     }
   }, [SingleItemId]);
 
-  const HandleFetchItem = async () => {
-    const toastId = toast.loading("Fetching...");
-    try {
-      const res = await axios.get(
-        `${backendUrl}/api/item/slug/${SingleItemId}`,
-        { withCredentials: true }
-      );
+  // const HandleFetchItem = async () => {
+  //   const toastId = toast.loading("Fetching...");
+  //   try {
+  //     const res = await axios.get(
+  //       `${backendUrl}/api/item/slug/${SingleItemId}`,
+  //       { withCredentials: true }
+  //     );
 
-      toast.dismiss(toastId);
-      const item = res.data.item;
-      setId(item._id);
-      // ✅ Map parentCategory and subCategory by name
-      const parentCatName = item.parentCategoryName || "";
-      const subCatName = item.subCategoryName || "";
+  //     toast.dismiss(toastId);
+  //     const item = res.data.item;
+  //     setId(item._id);
+  //     // ✅ Map parentCategory and subCategory by name
+  //     const parentCatName = item.parentCategoryName || "";
+  //     const subCatName = item.subCategoryName || "";
 
-      // ✅ Map API data to Formik initialValues
-      setInitialValues({
-        shopUsername: item.shopUsername || "",
-        parentCategory: parentCatName,
-        subCategory: subCatName,
-        productType: item.productType || "Grocery",
-        productLabel: item?.productLabel || "",
-        itemName: item.itemName || "",
-        description: item.description || "",
-        showItem: item.showItem ?? true,
-        outOfStock: item.outOfStock ?? false,
-        ImageType: item.ImageType || "Upload_Image",
-        ImageAddress: item.ImageAddress || "",
-        IconLink: item.IconLink || "",
-        image: item.image || { url: "", public_id: "" },
+  //     // ✅ Map API data to Formik initialValues
+  //     setInitialValues({
+  //       shopUsername: item.shopUsername || "",
+  //       parentCategory: parentCatName,
+  //       subCategory: subCatName,
+  //       productType: item.productType || "Grocery",
+  //       productLabel: item?.productLabel || "",
+  //       itemName: item.itemName || "",
+  //       description: item.description || "",
+  //       showItem: item.showItem ?? true,
+  //       outOfStock: item.outOfStock ?? false,
+  //       ImageType: item.ImageType || "Upload_Image",
+  //       ImageAddress: item.ImageAddress || "",
+  //       IconLink: item.IconLink || "",
+  //       image: item.image || { url: "", public_id: "" },
 
-        slug: item.slug || "",
+  //       slug: item.slug || "",
 
-        // 🔹 Product Codes
-        sku: item?.sku || "",
-        barcode: item?.barcode || "",
-        hsnCode: item?.hsnCode || "",
+  //       // 🔹 Product Codes
+  //       sku: item?.sku || "",
+  //       barcode: item?.barcode || "",
+  //       hsnCode: item?.hsnCode || "",
 
-        // 🔹 SEO / Meta
-        metaTitle: item?.metaTitle || "",
-        metaDescription: item?.metaDescription || "",
-        metaKeywords: item?.metaKeywords || "",
-        tags: item?.tags || "",
-        // Clothing
-        // sizes: item?.sizes || initialValues?.sizes,
-        sizes: item?.sizes?.map((s) => ({ ...s, selected: true })) || [],
+  //       // 🔹 SEO / Meta
+  //       metaTitle: item?.metaTitle || "",
+  //       metaDescription: item?.metaDescription || "",
+  //       metaKeywords: item?.metaKeywords || "",
+  //       tags: item?.tags || "",
+  //       // Clothing
+  //       // sizes: item?.sizes || initialValues?.sizes,
+  //       sizes: item?.sizes?.map((s) => ({ ...s, selected: true })) || [],
 
-        // Grocery
-        unit: item?.unit || "Kg",
-        packOf: item?.packOf || 1,
-        qty: item?.qty || 1,
-        price: item?.price || "",
-        offerPrice: item?.offerPrice || "",
-        gst: item?.gst || 0,
-        gstType: item?.gstType || "exclusive",
-        discount: item?.discount || 0,
-        stock: item?.stock || "",
-        expiryDate: item?.expiryDate || "",
-        manufactureDate: item?.manufactureDate || "",
-        organic: item?.organic || false,
+  //       // Grocery
+  //       unit: item?.unit || "Kg",
+  //       packOf: item?.packOf || 1,
+  //       qty: item?.qty || 1,
+  //       price: item?.price || "",
+  //       offerPrice: item?.offerPrice || "",
+  //       gst: item?.gst || 0,
+  //       gstType: item?.gstType || "exclusive",
+  //       discount: item?.discount || 0,
+  //       stock: item?.stock || "",
+  //       expiryDate: item?.expiryDate || "",
+  //       manufactureDate: item?.manufactureDate || "",
+  //       organic: item?.organic || false,
 
-        // Electronics
-        brand: item?.brand || "",
-        model: item?.model || "",
-        warranty: item?.warranty || "",
-        color: item?.color || "",
-        features: item?.features || "",
-        qtyElectronics: item?.qty || 1,
-        priceElectronics: item?.price || "",
-        offerPriceElectronics: item?.offerPrice || "",
-        discountElectronics: item?.discount || 0,
-        stockElectronics: item?.stock || "",
+  //       // Electronics
+  //       brand: item?.brand || "",
+  //       model: item?.model || "",
+  //       warranty: item?.warranty || "",
+  //       color: item?.color || "",
+  //       features: item?.features || "",
+  //       qtyElectronics: item?.qty || 1,
+  //       priceElectronics: item?.price || "",
+  //       offerPriceElectronics: item?.offerPrice || "",
+  //       discountElectronics: item?.discount || 0,
+  //       stockElectronics: item?.stock || "",
 
-        // Furniture
+  //       // Furniture
+  //       material: item.furniture?.material || "",
+  //       dimensions: item.furniture?.dimensions || "",
+  //       weightCapacity: item.furniture?.weightCapacity || "",
+  //       furnitureColor: item.furniture?.color || "",
+  //       qtyFurniture: item.furniture?.qty || 1,
+  //       priceFurniture: item.furniture?.price || "",
+  //       offerPriceFurniture: item.furniture?.offerPrice || "",
+  //       discountFurniture: item.furniture?.discount || 0,
+  //       stockFurniture: item.furniture?.stock || "",
+  //     });
+  //   } catch (error) {
+  //     toast.dismiss(toastId);
+  //     toast.error(error.message);
+  //   }
+  // };
+
+  // Update Session
+const HandleFetchItem = async () => {
+  const toastId = toast.loading("Fetching...");
+  try {
+    const res = await axios.get(
+      `${backendUrl}/api/item/slug/${SingleItemId}`,
+      { withCredentials: true }
+    );
+
+    toast.dismiss(toastId);
+    const item = res.data.item;
+    setId(item._id);
+
+    // Map API categories
+    const parentCatName = item.parentCategoryName || "";
+    const subCatName = item.subCategoryName || "";
+
+    // Map initial values for Formik
+    const initialData = {
+      shopUsername: item.shopUsername || "",
+      parentCategory: parentCatName,
+      subCategory: subCatName,
+      productType: item.productType || "Grocery",
+      productLabel: item.productLabel || "",
+      itemName: item.itemName || "",
+      description: item.description || "",
+      showItem: item.showItem ?? true,
+      outOfStock: item.outOfStock ?? false,
+      ImageType: item.ImageType || "Upload_Image",
+      ImageAddress: item.ImageAddress || "",
+      IconLink: item.IconLink || "",
+      image: item.image || { url: "", public_id: "" },
+      slug: item.slug || "",
+
+      // Product Codes
+      sku: item.sku || "",
+      barcode: item.barcode || "",
+      hsnCode: item.hsnCode || "",
+
+      // SEO / Meta
+      metaTitle: item.metaTitle || "",
+      metaDescription: item.metaDescription || "",
+      metaKeywords: item.metaKeywords || "",
+      tags: item.tags || "",
+
+      // ----- CLOTHING -----
+      sizes: item.sizes?.map((s) => ({
+        ...s,
+        selected: true,
+      })) || [],
+
+      // ----- GROCERY -----
+      variants: item.variants?.map((v) => ({
+        label: v.label,
+        qty: v.qty,
+        unit: v.unit,
+        price: v.price,
+        offerPrice: v.offerPrice || "",
+        gst: v.gst || 0,
+        gstType: v.gstType || "exclusive",
+        discount: v.discount || 0,
+        stock: v.stock || 0,
+        sku: v.sku || "",
+        barcode: v.barcode || "",
+        selected: true,
+      })) || [],
+      brand: item.brand || "",
+      organic: item.organic || false,
+      expiryDate: item.expiryDate || "",
+      manufactureDate: item.manufactureDate || "",
+
+      // ----- ELECTRONICS -----
+      electronics: {
+        brand: item.brand || "",
+        model: item.model || "",
+        warranty: item.warranty || "",
+        color: item.color || "",
+        features: item.features || "",
+        qty: item.qty || 1,
+        price: item.price || "",
+        offerPrice: item.offerPrice || "",
+        discount: item.discount || 0,
+        stock: item.stock || "",
+      },
+
+      // ----- FURNITURE -----
+      furniture: {
         material: item.furniture?.material || "",
         dimensions: item.furniture?.dimensions || "",
         weightCapacity: item.furniture?.weightCapacity || "",
-        furnitureColor: item.furniture?.color || "",
-        qtyFurniture: item.furniture?.qty || 1,
-        priceFurniture: item.furniture?.price || "",
-        offerPriceFurniture: item.furniture?.offerPrice || "",
-        discountFurniture: item.furniture?.discount || 0,
-        stockFurniture: item.furniture?.stock || "",
-      });
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error.message);
-    }
-  };
+        color: item.furniture?.color || "",
+        qty: item.furniture?.qty || 1,
+        price: item.furniture?.price || "",
+        offerPrice: item.furniture?.offerPrice || "",
+        discount: item.furniture?.discount || 0,
+        stock: item.furniture?.stock || "",
+      },
+    };
 
-  //Update Session
+    setInitialValues(initialData);
+  } catch (error) {
+    toast.dismiss(toastId);
+    toast.error(error.response?.data?.message || error.message);
+  }
+};
+
+
   const handleUpdateFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -184,56 +290,54 @@ const UpdateItemForm = ({
     }
   };
 
-const units = [
-  // General
-  "Piece",
-  "Pack",
-  "Set",
-  "Pair",
-  "Combo",
+  const units = [
+    // General
+    "Piece",
+    "Pack",
+    "Set",
+    "Pair",
+    "Combo",
 
-  // Weight
-  "Kg",
-  "Gram",
-  "mg",
-  "Quintal",
-  "Tonne",
+    // Weight
+    "Kg",
+    "Gram",
+    "mg",
+    "Quintal",
+    "Tonne",
 
-  // Volume
-  "Litre",
-  "ml",
-  "Gallon",
-  "Pint",
+    // Volume
+    "Litre",
+    "ml",
+    "Gallon",
+    "Pint",
 
-  // Length / Dimension
-  "mm",
-  "cm",
-  "Inch",
-  "Foot",
-  "Meter",
-  "Yard",
+    // Length / Dimension
+    "mm",
+    "cm",
+    "Inch",
+    "Foot",
+    "Meter",
+    "Yard",
 
-  // Quantity / Bulk
-  "Nos",
-  "Dozen",
-  "Gross",
-  "Roll",
-  "Sheet",
-  "Box",
-  "Carton",
-  "Case",
+    // Quantity / Bulk
+    "Nos",
+    "Dozen",
+    "Gross",
+    "Roll",
+    "Sheet",
+    "Box",
+    "Carton",
+    "Case",
 
-  // Clothing / Footwear
-  "Size",
+    // Clothing / Footwear
+    "Size",
 
-  // Jewelry
-  "Carat",
+    // Jewelry
+    "Carat",
 
-  // Electronics
-  "Unit",
-];
-
-  const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    // Electronics
+    "Unit",
+  ];
 
   //auto image
   const [images, setImages] = useState([]);
@@ -295,6 +399,125 @@ const units = [
     fetchCategories();
   }, [shop[0]?.shopUsername]);
 
+  // const validationSchema = Yup.object().shape({
+  //   itemName: Yup.string().required("Item name is required!"),
+  //   description: Yup.string().required("Description is required!"),
+  //   parentCategory: Yup.string()
+  //     .required("Please select a product category!")
+  //     .notOneOf([""], "Please select a valid product category!"),
+
+  //   productType: Yup.string().required("Product type is required!"),
+
+  //   // Grocery
+  //   // In your Yup validation schema
+  //   unit: Yup.string().when("productType", {
+  //     is: "Grocery",
+  //     then: (schema) =>
+  //       schema.required("Unit type is required (Kg, Gram, Litre, Pack, etc.)"),
+  //   }),
+
+  //   qty: Yup.number().when("productType", {
+  //     is: "Grocery",
+  //     then: (schema) =>
+  //       schema
+  //         .typeError("Quantity must be a number")
+  //         .min(1, "Quantity must be at least 1")
+  //         .required("Quantity per package is required"),
+  //   }),
+
+  //   stock: Yup.number()
+  //     .transform((value, originalValue) =>
+  //       String(originalValue).trim() === "" ? undefined : value
+  //     )
+  //     .when("productType", {
+  //       is: "Grocery",
+  //       then: (schema) =>
+  //         schema
+  //           .typeError("Stock must be a number")
+  //           .min(0, "Stock cannot be negative")
+  //           .required("Stock is required")
+  //           .test(
+  //             "not-empty",
+  //             "Stock is required",
+  //             (value) => value !== undefined && value !== null
+  //           ),
+  //       otherwise: (schema) => schema.notRequired(),
+  //     }),
+
+  //   price: Yup.number().when("productType", {
+  //     is: "Grocery",
+  //     then: (schema) =>
+  //       schema
+  //         .typeError("Price must be a number")
+  //         .positive("Price must be greater than 0")
+  //         .required("Price is required"),
+  //   }),
+
+  //   offerPrice: Yup.number()
+  //     .nullable()
+  //     .when(["productType", "price"], {
+  //       is: (productType, price) => productType === "Grocery" && !!price,
+  //       then: (schema) =>
+  //         schema
+  //           .typeError("Offer Price must be a number")
+  //           .max(Yup.ref("price"), "Offer Price cannot exceed MRP"),
+  //     }),
+
+  //   // Clothing validation
+  //   sizes: Yup.array().when("productType", {
+  //     is: "Clothing",
+  //     then: (schema) =>
+  //       schema
+  //         .test(
+  //           "at-least-one-size",
+  //           "At least one size must have Price and Stock",
+  //           (sizes) => {
+  //             if (!sizes) return false;
+  //             return sizes.some((s) => s?.selected && s.price && s.stock > 0);
+  //           }
+  //         )
+  //         .of(
+  //           Yup.object().shape({
+  //             size: Yup.string(),
+  //             selected: Yup.boolean(),
+  //             price: Yup.number().when("selected", {
+  //               is: true,
+  //               then: (s) => s.required("Price required for this size"),
+  //             }),
+  //             offerPrice: Yup.number().nullable(),
+  //             stock: Yup.number().when("selected", {
+  //               is: true,
+  //               then: (s) =>
+  //                 s
+  //                   .required("Stock required")
+  //                   .min(0, "Stock cannot be negative"),
+  //             }),
+  //             discount: Yup.number().nullable(),
+  //           })
+  //         ),
+  //     otherwise: (schema) => schema.notRequired(),
+  //   }),
+
+  //   // Electronics
+  //   brand: Yup.string().when("productType", {
+  //     is: "Electronics",
+  //     then: (schema) => schema.required("Brand is required"),
+  //     otherwise: (schema) => schema.notRequired(),
+  //   }),
+  //   model: Yup.string().when("productType", {
+  //     is: "Electronics",
+  //     then: (schema) => schema.required("Model number is required"),
+  //     otherwise: (schema) => schema.notRequired(),
+  //   }),
+  //   warranty: Yup.string().when("productType", {
+  //     is: "Electronics",
+  //     then: (schema) => schema.required("Warranty info is required"),
+  //     otherwise: (schema) => schema.notRequired(),
+  //   }),
+  // });
+
+  // Create / Update Item Formik
+
   const validationSchema = Yup.object().shape({
     itemName: Yup.string().required("Item name is required!"),
     description: Yup.string().required("Description is required!"),
@@ -303,61 +526,43 @@ const units = [
       .notOneOf([""], "Please select a valid product category!"),
 
     productType: Yup.string().required("Product type is required!"),
-
-    // Grocery
-    // In your Yup validation schema
-    unit: Yup.string().when("productType", {
-      is: "Grocery",
-      then: (schema) =>
-        schema.required("Unit type is required (Kg, Gram, Litre, Pack, etc.)"),
-    }),
-
-    qty: Yup.number().when("productType", {
+    // 🆕 Grocery Variants
+    groceryVariants: Yup.array().when("productType", {
       is: "Grocery",
       then: (schema) =>
         schema
-          .typeError("Quantity must be a number")
-          .min(1, "Quantity must be at least 1")
-          .required("Quantity per package is required"),
+          .of(
+            Yup.object().shape({
+              label: Yup.string().required("Variant label is required!"),
+              qty: Yup.number()
+                .typeError("Quantity must be a number")
+                .positive("Quantity must be greater than 0")
+                .required("Quantity is required!"),
+              unit: Yup.string().required("Unit is required!"),
+              price: Yup.number()
+                .typeError("Price must be a number")
+                .positive("Price must be greater than 0")
+                .required("Price is required!"),
+              offerPrice: Yup.number()
+                .nullable()
+                .max(Yup.ref("price"), "Offer price cannot exceed price"),
+              discount: Yup.number()
+                .nullable()
+                .min(0, "Discount cannot be negative"),
+              gst: Yup.number()
+                .nullable()
+                .min(0)
+                .max(100)
+                .required("GST is required!"),
+              gstType: Yup.string().oneOf(["exclusive", "inclusive"]),
+              stock: Yup.number()
+                .typeError("Stock must be a number")
+                .min(0)
+                .required("Stock is required!"),
+            })
+          )
+          .min(1, "At least one grocery variant is required!"),
     }),
-
-    stock: Yup.number()
-      .transform((value, originalValue) =>
-        String(originalValue).trim() === "" ? undefined : value
-      )
-      .when("productType", {
-        is: "Grocery",
-        then: (schema) =>
-          schema
-            .typeError("Stock must be a number")
-            .min(0, "Stock cannot be negative")
-            .required("Stock is required")
-            .test(
-              "not-empty",
-              "Stock is required",
-              (value) => value !== undefined && value !== null
-            ),
-        otherwise: (schema) => schema.notRequired(),
-      }),
-
-    price: Yup.number().when("productType", {
-      is: "Grocery",
-      then: (schema) =>
-        schema
-          .typeError("Price must be a number")
-          .positive("Price must be greater than 0")
-          .required("Price is required"),
-    }),
-
-    offerPrice: Yup.number()
-      .nullable()
-      .when(["productType", "price"], {
-        is: (productType, price) => productType === "Grocery" && !!price,
-        then: (schema) =>
-          schema
-            .typeError("Offer Price must be a number")
-            .max(Yup.ref("price"), "Offer Price cannot exceed MRP"),
-      }),
 
     // Clothing validation
     sizes: Yup.array().when("productType", {
@@ -410,169 +615,356 @@ const units = [
       then: (schema) => schema.required("Warranty info is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
-  });
+    ImageType: Yup.string()
+      .oneOf(["Upload_Image", "Paste_Image_Address"])
+      .required("Please select an image type!"),
 
-  // Create / Update Item Formik
-  const formik = useFormik({
-    enableReinitialize: true, // ✅ important for updates
-    initialValues:
-      initialValues ||
-      {
-        /* same as your create initialValues */
-      },
-    validationSchema: validationSchema,
-    onSubmit: async (values, { resetForm }) => {
-      let payload = {
-        itemId: SingleItemId, // ✅ include ID for update
-        itemName: values.itemName,
-        description: values.description,
-        productType: values.productType,
-        shopUsername: values.shopUsername,
-        parentCategory: values.parentCategory,
-        subCategory: values.subCategory,
-        showItem: values.showItem,
-        image: values.image,
-        ImageType: values.ImageType,
-        ImageAddress: values.ImageAddress,
-        IconLink: values.IconLink,
-        productLabel: values.productLabel,
-        slug: values.slug,
-        // 🔹 New fields
-        sku: values.sku || undefined, // optional, backend will auto if missing
-        barcode: values.barcode,
-        hsnCode: values.hsnCode,
-        metaTitle: values.metaTitle,
-        metaDescription: values.metaDescription,
-        metaKeywords: values.metaKeywords ? values.metaKeywords : [],
-        tags: values.tags ? values.tags : [],
+    image: Yup.object().when("ImageType", {
+      is: "Upload_Image",
+      then: (schema) =>
+        schema.shape({
+          url: Yup.string()
+            .required("Image upload is required!")
+            .url("Invalid image URL format!"),
+          public_id: Yup.string().nullable(),
+        }),
+      otherwise: (schema) =>
+        schema.shape({
+          url: Yup.string().url("Invalid image URL format!"),
+          public_id: Yup.string().nullable(),
+        }),
+    }),
+
+    ImageAddress: Yup.string().when("ImageType", {
+      is: "Paste_Image_Address",
+      then: (schema) => schema.required("Image address is required!"),
+
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    IconLink: Yup.string().when("ImageType", {
+      is: "Icon_Link",
+      then: (schema) =>
+        schema.required("Icon link is required!").url("Must be a valid URL!"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+  });
+  // const formik = useFormik({
+  //   enableReinitialize: true, // ✅ important for updates
+  //   initialValues:
+  //     initialValues ||
+  //     {
+  //       /* same as your create initialValues */
+  //     },
+  //   validationSchema: validationSchema,
+  //   onSubmit: async (values, { resetForm }) => {
+  //     let payload = {
+  //       itemId: SingleItemId, // ✅ include ID for update
+  //       itemName: values.itemName,
+  //       description: values.description,
+  //       productType: values.productType,
+  //       shopUsername: values.shopUsername,
+  //       parentCategory: values.parentCategory,
+  //       subCategory: values.subCategory,
+  //       showItem: values.showItem,
+  //       image: values.image,
+  //       ImageType: values.ImageType,
+  //       ImageAddress: values.ImageAddress,
+  //       IconLink: values.IconLink,
+  //       productLabel: values.productLabel,
+  //       slug: values.slug,
+  //       // 🔹 New fields
+  //       sku: values.sku || undefined, // optional, backend will auto if missing
+  //       barcode: values.barcode,
+  //       hsnCode: values.hsnCode,
+  //       metaTitle: values.metaTitle,
+  //       metaDescription: values.metaDescription,
+  //       metaKeywords: values.metaKeywords ? values.metaKeywords : [],
+  //       tags: values.tags ? values.tags : [],
+  //     };
+
+  //     // Build type-specific data (same logic as create)
+  //     switch (values.productType) {
+  //       case "Clothing":
+  //         payload.clothing = {
+  //           sizes: values.sizes
+  //             .filter((s) => s.selected && s.price)
+  //             .map((s) => ({
+  //               size: s.size,
+  //               price: Number(s.price),
+  //               offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
+  //               discount: s.discount ? Number(s.discount) : 0,
+  //               gst: s?.gst || 0,
+  //               gstType: s?.gstType || "exclusive",
+  //               stock: s.stock ? Number(s.stock) : 0,
+  //               finalPrice: s.offerPrice
+  //                 ? Number(s.offerPrice)
+  //                 : Number(s.price) -
+  //                   (Number(s.price) * (Number(s.discount) || 0)) / 100,
+  //             })),
+  //         };
+  //         break;
+  //       case "Grocery":
+  //         payload.grocery = {
+  //           unit: values.unit,
+  //           packOf: values.packOf,
+  //           qty: Number(values.qty),
+  //           price: Number(values.price),
+  //           offerPrice: values.offerPrice ? Number(values.offerPrice) : null,
+  //           gst: values?.gst || 0,
+  //           gstType: values?.gstType || "exclusive",
+  //           discount: Number(values.discount),
+  //           stock: Number(values.stock),
+  //           expiryDate: values.expiryDate || null,
+  //           manufactureDate: values.manufactureDate || null,
+  //           organic: values.organic,
+  //           finalPrice: values.offerPrice
+  //             ? Number(values.offerPrice)
+  //             : Number(values.price) -
+  //               (Number(values.price) * (values.discount || 0)) / 100,
+  //         };
+  //         break;
+  //       case "Electronics":
+  //         payload.electronics = {
+  //           brand: values.brand,
+  //           model: values.model,
+  //           warranty: values.warranty,
+  //           color: values.color,
+  //           features: values.features,
+  //           qty: Number(values.qtyElectronics),
+  //           price: Number(values.priceElectronics),
+  //           offerPrice: values.offerPriceElectronics
+  //             ? Number(values.offerPriceElectronics)
+  //             : null,
+  //           gst: values?.gst || 0,
+  //           gstType: values?.gstType || "exclusive",
+  //           discount: Number(values.discountElectronics),
+  //           stock: Number(values.stockElectronics),
+  //           finalPrice: values.offerPriceElectronics
+  //             ? Number(values.offerPriceElectronics)
+  //             : Number(values.priceElectronics) -
+  //               (Number(values.priceElectronics) *
+  //                 (values.discountElectronics || 0)) /
+  //                 100,
+  //         };
+  //         break;
+  //       case "Furniture":
+  //         payload.furniture = {
+  //           material: values.material,
+  //           dimensions: values.dimensions,
+  //           weightCapacity: values.weightCapacity,
+  //           color: values.furnitureColor,
+  //           qty: Number(values.qtyFurniture),
+  //           price: Number(values.priceFurniture),
+  //           offerPrice: values.offerPriceFurniture
+  //             ? Number(values.offerPriceFurniture)
+  //             : null,
+  //           discount: Number(values.discountFurniture),
+  //           stock: Number(values.stockFurniture),
+  //           finalPrice: values.offerPriceFurniture
+  //             ? Number(values.offerPriceFurniture)
+  //             : Number(values.priceFurniture) -
+  //               (Number(values.priceFurniture) *
+  //                 (values.discountFurniture || 0)) /
+  //                 100,
+  //           gst: values?.gst || 0,
+  //           gstType: values?.gstType || "exclusive",
+  //         };
+  //         break;
+  //       default:
+  //         payload.price = Number(values.price);
+  //         payload.offerPrice = values.offerPrice
+  //           ? Number(values.offerPrice)
+  //           : null;
+  //         payload.discount = Number(values.discount);
+  //         break;
+  //     }
+
+  //     // ✅ Update API call
+  //     const toastId = toast.loading("Updating...");
+  //     try {
+  //       const res = await axios.put(
+  //         `${backendUrl}/api/item/update/${Id}`,
+  //         payload,
+  //         {
+  //           headers: {
+  //             Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //             "Content-Type": "application/json",
+  //           },
+  //           withCredentials: true,
+  //         }
+  //       );
+
+  //       toast.dismiss(toastId);
+  //       toast.success(res.data.message);
+  //       fetchItems();
+  //       setReload((prev) => !prev);
+  //       setItemFormToggle(false);
+  //       setItemEditFormToggle(false);
+  //       onSuccess && onSuccess();
+  //     } catch (error) {
+  //       toast.dismiss(toastId);
+  //       toast.error(error?.response?.data?.message || "Error updating item");
+  //     }
+  //   },
+  // });
+const formik = useFormik({
+  enableReinitialize: true,
+  initialValues: initialValues || {
+    // same as your fetch/mapped initialValues
+  },
+  validationSchema: validationSchema,
+onSubmit: async (values, { resetForm }) => {
+  const payload = {
+    itemId: Id, // current product ID
+    itemName: values.itemName,
+    description: values.description,
+    productType: values.productType,
+    shopUsername: values.shopUsername,
+    parentCategory: values.parentCategory,
+    subCategory: values.subCategory,
+    showItem: values.showItem,
+    image: values.image,
+    ImageType: values.ImageType,
+    ImageAddress: values.ImageAddress,
+    IconLink: values.IconLink,
+    productLabel: values.productLabel,
+    slug: values.slug,
+    sku: values.sku || undefined,
+    barcode: values.barcode || undefined,
+    hsnCode: values.hsnCode || undefined,
+    metaTitle: values.metaTitle || "",
+    metaDescription: values.metaDescription || "",
+    metaKeywords: Array.isArray(values.metaKeywords)
+      ? values.metaKeywords
+      : values.metaKeywords?.split?.(",").map((kw) => kw.trim()) || [],
+    tags: Array.isArray(values.tags)
+      ? values.tags
+      : values.tags?.split?.(",").map((t) => t.trim()) || [],
+  };
+
+  // ----- Product Type Specific -----
+  switch (values.productType) {
+    case "Clothing":
+      payload.clothing = {
+        sizes: values.sizes
+          .filter((s) => s.price)
+          .map((s) => ({
+            size: s.size,
+            price: Number(s.price),
+            offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
+            discount: s.discount ? Number(s.discount) : 0,
+            gst: s.gst || 0,
+            gstType: s.gstType || "exclusive",
+            stock: s.stock ? Number(s.stock) : 0,
+            finalPrice: s.offerPrice
+              ? Number(s.offerPrice)
+              : Number(s.price) - (Number(s.price) * (s.discount || 0)) / 100,
+          })),
       };
+      break;
 
-      // Build type-specific data (same logic as create)
-      switch (values.productType) {
-        case "Clothing":
-          payload.clothing = {
-            sizes: values.sizes
-              .filter((s) => s.selected && s.price)
-              .map((s) => ({
-                size: s.size,
-                price: Number(s.price),
-                offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
-                discount: s.discount ? Number(s.discount) : 0,
-                gst: s?.gst || 0,
-                gstType: s?.gstType || "exclusive",
-                stock: s.stock ? Number(s.stock) : 0,
-                finalPrice: s.offerPrice
-                  ? Number(s.offerPrice)
-                  : Number(s.price) -
-                    (Number(s.price) * (Number(s.discount) || 0)) / 100,
-              })),
-          };
-          break;
-        case "Grocery":
-          payload.grocery = {
-            unit: values.unit,
-            packOf: values.packOf,
-            qty: Number(values.qty),
-            price: Number(values.price),
-            offerPrice: values.offerPrice ? Number(values.offerPrice) : null,
-            gst: values?.gst || 0,
-            gstType: values?.gstType || "exclusive",
-            discount: Number(values.discount),
-            stock: Number(values.stock),
-            expiryDate: values.expiryDate || null,
-            manufactureDate: values.manufactureDate || null,
-            organic: values.organic,
-            finalPrice: values.offerPrice
-              ? Number(values.offerPrice)
-              : Number(values.price) -
-                (Number(values.price) * (values.discount || 0)) / 100,
-          };
-          break;
-        case "Electronics":
-          payload.electronics = {
-            brand: values.brand,
-            model: values.model,
-            warranty: values.warranty,
-            color: values.color,
-            features: values.features,
-            qty: Number(values.qtyElectronics),
-            price: Number(values.priceElectronics),
-            offerPrice: values.offerPriceElectronics
-              ? Number(values.offerPriceElectronics)
-              : null,
-            gst: values?.gst || 0,
-            gstType: values?.gstType || "exclusive",
-            discount: Number(values.discountElectronics),
-            stock: Number(values.stockElectronics),
-            finalPrice: values.offerPriceElectronics
-              ? Number(values.offerPriceElectronics)
-              : Number(values.priceElectronics) -
-                (Number(values.priceElectronics) *
-                  (values.discountElectronics || 0)) /
-                  100,
-          };
-          break;
-        case "Furniture":
-          payload.furniture = {
-            material: values.material,
-            dimensions: values.dimensions,
-            weightCapacity: values.weightCapacity,
-            color: values.furnitureColor,
-            qty: Number(values.qtyFurniture),
-            price: Number(values.priceFurniture),
-            offerPrice: values.offerPriceFurniture
-              ? Number(values.offerPriceFurniture)
-              : null,
-            discount: Number(values.discountFurniture),
-            stock: Number(values.stockFurniture),
-            finalPrice: values.offerPriceFurniture
-              ? Number(values.offerPriceFurniture)
-              : Number(values.priceFurniture) -
-                (Number(values.priceFurniture) *
-                  (values.discountFurniture || 0)) /
-                  100,
-            gst: values?.gst || 0,
-            gstType: values?.gstType || "exclusive",
-          };
-          break;
-        default:
-          payload.price = Number(values.price);
-          payload.offerPrice = values.offerPrice
-            ? Number(values.offerPrice)
-            : null;
-          payload.discount = Number(values.discount);
-          break;
-      }
+    case "Grocery":
+      payload.grocery = {
+        variants: (values.variants || []).map((v) => ({
+          label: v.label || `${v.qty || ""}${v.unit || ""}`,
+          qty: Number(v.qty) || 0,
+          unit: v.unit || "",
+          price: Number(v.price) || 0,
+          offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+          gst: Number(v.gst) || 0,
+          gstType: v.gstType || "exclusive",
+          discount:
+            v.price && v.offerPrice
+              ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+              : v.discount || 0,
+          stock: Number(v.stock) || 0,
+          sku: v.sku || null,
+          barcode: v.barcode || null,
+        })),
+        brand: values.brand || "",
+        organic: values.organic || false,
+        expiryDate: values.expiryDate || null,
+        manufactureDate: values.manufactureDate || null,
+        outOfStock: (values.variants || []).every((v) => Number(v.stock) <= 0),
+      };
+      break;
 
-      // ✅ Update API call
-      const toastId = toast.loading("Updating...");
-      try {
-        const res = await axios.put(
-          `${backendUrl}/api/item/update/${Id}`,
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-            withCredentials: true,
-          }
-        );
+    case "Electronics":
+      payload.electronics = {
+        brand: values.brand,
+        model: values.model,
+        warranty: values.warranty,
+        color: values.color,
+        features: values.features,
+        qty: Number(values.qtyElectronics) || 1,
+        price: Number(values.priceElectronics) || 0,
+        offerPrice: values.offerPriceElectronics
+          ? Number(values.offerPriceElectronics)
+          : null,
+        discount: Number(values.discountElectronics) || 0,
+        stock: Number(values.stockElectronics) || 0,
+        finalPrice: values.offerPriceElectronics
+          ? Number(values.offerPriceElectronics)
+          : Number(values.priceElectronics) - (Number(values.priceElectronics) * (values.discountElectronics || 0)) / 100,
+        gst: Number(values.gst) || 0,
+        gstType: values.gstType || "exclusive",
+      };
+      break;
 
-        toast.dismiss(toastId);
-        toast.success(res.data.message);
-        fetchItems();
-        setReload((prev) => !prev);
-        setItemFormToggle(false);
-        setItemEditFormToggle(false);
-        onSuccess && onSuccess();
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error(error?.response?.data?.message || "Error updating item");
-      }
-    },
-  });
+    case "Furniture":
+      payload.furniture = {
+        material: values.material,
+        dimensions: values.dimensions,
+        weightCapacity: values.weightCapacity,
+        color: values.furnitureColor,
+        qty: Number(values.qtyFurniture) || 1,
+        price: Number(values.priceFurniture) || 0,
+        offerPrice: values.offerPriceFurniture ? Number(values.offerPriceFurniture) : null,
+        discount: Number(values.discountFurniture) || 0,
+        stock: Number(values.stockFurniture) || 0,
+        finalPrice: values.offerPriceFurniture
+          ? Number(values.offerPriceFurniture)
+          : Number(values.priceFurniture) - (Number(values.priceFurniture) * (values.discountFurniture || 0)) / 100,
+        gst: Number(values.gst) || 0,
+        gstType: values.gstType || "exclusive",
+      };
+      break;
 
+    default:
+      payload.price = Number(values.price) || 0;
+      payload.offerPrice = values.offerPrice ? Number(values.offerPrice) : null;
+      payload.discount = Number(values.discount || 0);
+      break;
+  }
+
+  // ----- API Call -----
+  const toastId = toast.loading("Updating...");
+  try {
+    const res = await axios.put(`${backendUrl}/api/item/update/${Id}`, payload, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        "Content-Type": "application/json",
+      },
+      withCredentials: true,
+    });
+
+    toast.dismiss(toastId);
+    toast.success(res.data.message);
+
+    fetchItems();
+    setReload((prev) => !prev);
+    setItemFormToggle(false);
+    setItemEditFormToggle(false);
+    onSuccess && onSuccess();
+  } catch (error) {
+    toast.dismiss(toastId);
+    toast.error(error?.response?.data?.message || "Error updating item");
+  }
+}
+
+});
+
+  console.log(formik.errors);
   const slugify = (text) => {
     return text
       .toString()
@@ -727,7 +1119,6 @@ const units = [
         {/* Decription */}
         <ProductDescriptionEditor formik={formik} />
 
-     
         <ProductTypeUpdateSelector formik={formik} />
 
         {/* Clothing Product Fields */}
@@ -1148,545 +1539,633 @@ const units = [
             </div>
           </div>
         )}
-
-        {/* Grocery Section */}
+{/* Grocery Section */}
 {formik.values.productType === "Grocery" && (
-  <div className="form_group mt-4 space-y-5">
-    {/* Product Name */}
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <small className="text-gray-600 text-sm flex-1 min-w-[200px]">
-        <span className="font-medium">Product Name:</span>{" "}
-        {formik.values.itemName || "______"}
-      </small>
-      <div className="relative group text-green-500 text-lg cursor-pointer">
-        📝
+  <div className="form_group mt-0 space-y-6">
+    {/* Header */}
+    <div className="flex items-center justify-between w-full flex-wrap gap-3">
+      <div>
+        <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+          🧺 Grocery Variants
+        </h3>
+        <p className="text-sm text-gray-500">
+          Add or edit quantity/pack size options for this product.
+        </p>
       </div>
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        type="button"
+        onClick={() =>
+          formik.setFieldValue("variants", [
+            ...(formik.values.variants || []),
+            {
+              label: "",
+              qty: "",
+              unit: "",
+              price: "",
+              offerPrice: "",
+              discount: 0,
+              gst: 0,
+              gstType: "exclusive",
+              stock: "",
+              sku: "",
+              barcode: "",
+            },
+          ])
+        }
+        className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-sm text-sm shadow-md transition"
+      >
+        ➕ Add Variant
+      </motion.button>
     </div>
 
-    {/* Quantity + Unit */}
-    <div className="grid grid-cols-2 sm:grid-cols-2 gap-4 w-full">
-      {/* Quantity */}
-      <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">Quantity</label>
-        <div className="relative">
-          <span className="absolute left-3 top-2 text-gray-400">🔢</span>
-          <input
-            type="number"
-            name="qty"
-            placeholder="Qty per package"
-            value={formik.values.qty || ""}
-            onChange={formik.handleChange}
-            className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          />
-        </div>
-        {formik.touched.qty && formik.errors.qty && (
-          <p className="text-red-500 text-xs mt-1">{formik.errors.qty}</p>
-        )}
-      </div>
+    <div className="grid lg:grid-cols-2 gap-6">
+      {/* Left Side: Form List */}
+      <div className="space-y-5">
+        <AnimatePresence>
+          {Array.isArray(formik.values.variants) &&
+            formik.values.variants.map((v, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.3 }}
+                className="relative bg-white border border-gray-300 rounded-md sm:p-4 shadow-sm hover:shadow-md transition"
+              >
+                {/* Remove Button */}
+                {formik.values.variants.length > 1 && (
+                  <motion.button
+                    whileHover={{ rotate: 90, scale: 1.1 }}
+                    onClick={() => {
+                      const updated = formik.values.variants.filter(
+                        (_, i) => i !== index
+                      );
+                      formik.setFieldValue("variants", updated);
+                    }}
+                    className="absolute top-3 right-3 text-red-500 hover:text-red-700 transition"
+                    title="Remove variant"
+                  >
+                    ✕
+                  </motion.button>
+                )}
 
-      {/* Unit */}
-      <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">Unit</label>
-        <div className="relative">
-          <span className="absolute left-3 top-2 text-gray-400">📦</span>
-          <select
-            name="unit"
-            value={formik.values.unit || "Kg"}
-            onChange={formik.handleChange}
-            className="w-full border rounded-lg p-2 pl-8 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          >
-            {units.map((unit) => (
-              <option key={unit} value={unit}>
-                {unit}
-              </option>
+                {/* Row 1: Qty + Unit */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      Quantity
+                    </label>
+                    <input
+                      type="number"
+                      name={`variants[${index}].qty`}
+                      placeholder="500"
+                      value={v.qty}
+                      onChange={(e) => {
+                        const qty = e.target.value;
+                        formik.setFieldValue(`variants[${index}].qty`, qty);
+                        formik.setFieldValue(
+                          `variants[${index}].label`,
+                          `${qty}${v.unit || ""}`
+                        );
+                      }}
+                      className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      Unit
+                    </label>
+                    <select
+                      name={`variants[${index}].unit`}
+                      value={v.unit}
+                      onChange={(e) => {
+                        const unit = e.target.value;
+                        formik.setFieldValue(`variants[${index}].unit`, unit);
+                        formik.setFieldValue(
+                          `variants[${index}].label`,
+                          `${v.qty || ""}${unit}`
+                        );
+                      }}
+                      className="w-full border rounded-lg p-2 bg-white focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    >
+                      <option value="">Select Unit</option>
+                      {units.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Row 2: Price + Offer + Stock */}
+                <div className="grid grid-cols-3 gap-4 mt-4">
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      MRP (₹)
+                    </label>
+                    <input
+                      type="number"
+                      name={`variants[${index}].price`}
+                      value={v.price}
+                      onChange={(e) => {
+                        const price = Number(e.target.value);
+                        formik.setFieldValue(`variants[${index}].price`, price);
+                        if (v.offerPrice) {
+                          const discount = price
+                            ? Math.round(((price - v.offerPrice) / price) * 100)
+                            : 0;
+                          formik.setFieldValue(`variants[${index}].discount`, discount);
+                        }
+                      }}
+                      className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      Offer Price (₹)
+                    </label>
+                    <input
+                      type="number"
+                      name={`variants[${index}].offerPrice`}
+                      value={v.offerPrice}
+                      onChange={(e) => {
+                        const offerPrice = Number(e.target.value);
+                        formik.setFieldValue(
+                          `variants[${index}].offerPrice`,
+                          offerPrice
+                        );
+                        if (v.price) {
+                          const discount = v.price
+                            ? Math.round(((v.price - offerPrice) / v.price) * 100)
+                            : 0;
+                          formik.setFieldValue(`variants[${index}].discount`, discount);
+                        }
+                      }}
+                      className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    />
+                  </div>
+
+                  {/* <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      Stock
+                    </label>
+                    <input
+                      type="number"
+                      name={`variants[${index}].stock`}
+                      value={v.stock}
+                      onChange={formik.handleChange}
+                      className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    />
+                  </div> */}
+                   {/* Stock + Unit Label on Right */}
+                <div className="relative">
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Stock
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      name={`variants[${index}].stock`}
+                      placeholder="---"
+                      value={v.stock}
+                      onChange={formik.handleChange}
+                      className="border rounded-md p-2 w-full pr-14 focus:ring-2 focus:ring-green-400 outline-none"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm">
+                      {v.unit || "unit"}
+                    </span>
+                  </div>
+                </div>
+                </div>
+
+                {/* Row 3: GST */}
+                <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      GST %
+                    </label>
+                    <select
+                      name={`variants[${index}].gst`}
+                      value={v.gst}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `variants[${index}].gst`,
+                          Number(e.target.value)
+                        )
+                      }
+                      className="w-full border rounded-lg p-2 bg-white focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    >
+                      {[0, 2, 5, 12, 18, 28].map((g) => (
+                        <option key={g} value={g}>
+                          {g}%
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-1">
+                      GST Type
+                    </label>
+                    <select
+                      name={`variants[${index}].gstType`}
+                      value={v.gstType}
+                      onChange={formik.handleChange}
+                      className="w-full border rounded-lg p-2 bg-white focus:ring-2 focus:ring-green-300 focus:outline-none"
+                    >
+                      <option value="exclusive">Exclusive</option>
+                      <option value="inclusive">Inclusive</option>
+                    </select>
+                  </div>
+                </div>
+              </motion.div>
             ))}
-          </select>
-        </div>
-        {formik.touched.unit && formik.errors.unit && (
-          <p className="text-red-500 text-xs mt-1">{formik.errors.unit}</p>
+        </AnimatePresence>
+      </div>
+
+      {/* Right Side: Live Preview */}
+      <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-md p-4 shadow-inner space-y-5">
+        <h4 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <span>🧾</span> Grocery Variants Preview
+        </h4>
+
+        {(!formik.values.variants || formik.values.variants.length === 0) && (
+          <p className="text-gray-500 text-sm text-center italic">
+            No variants added yet.
+          </p>
         )}
-      </div>
-    </div>
 
-    {/* Pricing Section */}
-    <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      {/* MRP */}
-      <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">MRP</label>
-        <div className="relative">
-          <span className="absolute left-3 top-2 text-gray-400">💲</span>
-          <input
-            type="number"
-            name="price"
-            placeholder="MRP e.g. 100"
-            value={formik.values.price || ""}
-            onChange={(e) => {
-              const price = Number(e.target.value);
-              formik.setFieldValue("price", price > 0 ? price : "");
-              if (formik.values.offerPrice) {
-                const discount = price
-                  ? Math.round(
-                      ((price - formik.values.offerPrice) / price) * 100
-                    )
-                  : 0;
-                formik.setFieldValue("discount", discount);
-              }
-            }}
-            className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          />
-        </div>
-        {formik.touched.price && formik.errors.price && (
-          <p className="text-red-500 text-xs mt-1">{formik.errors.price}</p>
-        )}
-      </div>
+        <AnimatePresence>
+          {formik.values.variants?.map((v, i) => {
+            const displayLabel = v.label || `${v.qty || ""}${v.unit || ""}`;
+            const base = Number(v.offerPrice || v.price || 0);
+            const gstPercent = Number(v.gst || 0);
+            let gstValue = 0;
+            let finalPrice = base;
 
-      {/* Offer Price */}
-      <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">
-          Offer Price
-        </label>
-        <div className="relative">
-          <span className="absolute left-3 top-2 text-gray-400">🏷️</span>
-          <input
-            type="number"
-            name="offerPrice"
-            placeholder="Offer Price e.g. 80"
-            value={formik.values.offerPrice || ""}
-            onChange={(e) => {
-              const offerPrice = Number(e.target.value);
-              formik.setFieldValue(
-                "offerPrice",
-                offerPrice > 0 ? offerPrice : ""
-              );
-              if (formik.values.price) {
-                const discount = formik.values.price
-                  ? Math.round(
-                      ((formik.values.price - offerPrice) /
-                        formik.values.price) *
-                        100
-                    )
-                  : 0;
-                formik.setFieldValue("discount", discount);
-              }
-            }}
-            className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          />
-
-          {/* Animated Discount */}
-          <AnimatePresence>
-            {formik.values.price &&
-              formik.values.offerPrice &&
-              formik.values.discount > 0 && (
-                <motion.div
-                  key={formik.values.discount}
-                  initial={{ opacity: 0, y: -5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  className="absolute right-3 top-2 bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium"
-                >
-                  {formik.values.discount}% Off
-                </motion.div>
-              )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* GST */}
-      <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">GST</label>
-        <div className="flex gap-3">
-          <select
-            name="gst"
-            value={formik.values.gst || ""}
-            onChange={(e) => {
-              const gst = Number(e.target.value);
-              formik.setFieldValue("gst", gst);
-            }}
-            className="w-50 border rounded-lg p-2 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          >
-            <option value="">GST %</option>
-            {[0, 2, 5, 12, 18, 28].map((g) => (
-              <option key={g} value={g}>
-                {g}%
-              </option>
-            ))}
-          </select>
-
-       
-        </div>
-      </div>
-         <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">Type</label>
-        <div className="flex gap-3">
-          
-
-          <select
-            name="gstType"
-            value={formik.values.gstType || "exclusive"}
-            onChange={formik.handleChange}
-            className="w-50 border rounded-lg p-2 bg-white focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          >
-            <option value="inclusive">Inclusive</option>
-            <option value="exclusive">Exclusive</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    {/* Stock Quantity */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div className="relative group">
-        <label className="block text-gray-700 font-medium mb-1">Stock</label>
-        <div className="relative">
-          <span className="absolute left-3 top-2 text-gray-400">📦</span>
-          <input
-            type="number"
-            name="stock"
-            placeholder="Available stock"
-            value={formik.values.stock || ""}
-            onChange={(e) => {
-              const stock = Number(e.target.value);
-              formik.setFieldValue("stock", stock > 0 ? stock : 0);
-              formik.setFieldValue("outOfStock", stock <= 0);
-            }}
-            className="w-full border rounded-lg p-2 pl-8 focus:ring-1 focus:ring-green-300 focus:outline-none transition"
-          />
-          {formik.values.productType === "Grocery" && (
-            <span className="absolute right-6 top-2 text-gray-500 font-medium">
-              {formik.values.unit || "Unit"}
-            </span>
-          )}
-        </div>
-        {formik.touched.stock && formik.errors.stock && (
-          <p className="text-red-500 text-xs mt-1">{formik.errors.stock}</p>
-        )}
-      </div>
-    </div>
-
-    {/* Compact Price Preview */}
-    {(formik.values.price || formik.values.offerPrice) && (
-      <div className="mt-0 rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50 shadow-sm p-4 sm:p-5 text-sm space-y-3 transition hover:shadow-md">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-green-600 text-lg">🛒</span>
-            <p className="text-gray-800 font-semibold truncate max-w-[180px] sm:max-w-[250px]">
-              {formik.values.itemName || "Unnamed Product"}
-            </p>
-          </div>
-          <div className="flex items-center gap-1 text-gray-600 text-xs bg-gray-100 px-2 py-0.5 rounded-full">
-            <span className="font-medium">{formik.values.qty || 1}</span>
-            <span>{formik.values.unit}</span>
-          </div>
-        </div>
-
-        {/* Price Breakdown */}
-        <div className="pt-1 border-t border-gray-300">
-          {(() => {
-            const base = formik.values.offerPrice || formik.values.price || 0;
-            const gstRate = formik.values.gst || 0;
-            const gstType = formik.values.gstType || "exclusive";
-
-            if (gstRate > 0 && gstType === "exclusive") {
-              const gstAmount = (base * gstRate) / 100;
-              const total = base + gstAmount;
-              return (
-                <>
-                  <Row label="Base Price" value={`₹${base}`} />
-                  <Row label={`GST (${gstRate}%)`} value={`₹${gstAmount.toFixed(2)}`} />
-                  <Row label="Total (Incl. GST)" value={`₹${total.toFixed(2)}`} bold highlight />
-                </>
-              );
+            if (v.gstType === "exclusive") {
+              gstValue = (base * gstPercent) / 100;
+              finalPrice = base + gstValue;
+            } else if (v.gstType === "inclusive") {
+              gstValue = (base * gstPercent) / (100 + gstPercent);
             }
 
-            if (gstRate > 0 && gstType === "inclusive") {
-              const baseWithoutGST = base / (1 + gstRate / 100);
-              const gstAmount = base - baseWithoutGST;
-              return (
-                <>
-                  <Row label="Base Price (Excl. GST)" value={`₹${baseWithoutGST.toFixed(2)}`} />
-                  <Row label={`GST (${gstRate}%)`} value={`₹${gstAmount.toFixed(2)}`} />
-                  <Row label="Total (Incl. GST)" value={`₹${base.toFixed(2)}`} bold highlight />
-                </>
-              );
-            }
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="bg-white border border-green-200 rounded-xl p-4 shadow-sm hover:shadow-md transition duration-200"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h5 className="font-semibold text-gray-800 text-base flex items-center gap-2">
+                    🏷️ {displayLabel || "Unnamed Variant"}
+                  </h5>
+                  {v.discount > 0 && (
+                    <span className="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
+                      {v.discount}% OFF
+                    </span>
+                  )}
+                </div>
 
-            return <Row label="Total" value={`₹${base}`} bold highlight />;
-          })()}
-        </div>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-700">
+                  <p>
+                    <span className="font-medium text-gray-600">Qty:</span>{" "}
+                    {v.qty || "-"} {v.unit || ""}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-600">Stock:</span>{" "}
+                    {v.stock || "-"}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-600">MRP:</span>{" "}
+                    ₹{v.price ? v.price.toFixed(2) : "-"}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-600">Offer:</span>{" "}
+                    {v.offerPrice ? `₹${v.offerPrice.toFixed(2)}` : "—"}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-600">GST:</span>{" "}
+                    {v.gst || 0}% ({v.gstType})
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-600">GST Value:</span>{" "}
+                    ₹{gstValue.toFixed(2)}
+                  </p>
+                  <p className="col-span-2 border-t pt-2 mt-1 flex justify-between items-center">
+                    <span className="font-medium text-gray-800">Final Price:</span>
+                    <span className="text-green-700 font-bold text-lg">
+                      ₹{finalPrice.toFixed(2)}
+                    </span>
+                  </p>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
-    )}
+    </div>
   </div>
 )}
 
-           {/* Electronics */}
-            {formik.values.productType === "Electronics" && (
-  <div className="mt-2 space-y-6">
-    {/* Card Container */}
-    <div className="bg-white shadow-md border border-gray-200 rounded-2xl p-2 py-4 md:p-2">
-      {/* <h3 className="text-lg font-semibold text-gray-800 mb-3 border-b border-gray-300 pb-2">
+        {/* Electronics */}
+        {formik.values.productType === "Electronics" && (
+          <div className="mt-2 space-y-6">
+            {/* Card Container */}
+            <div className="bg-white shadow-md border border-gray-200 rounded-2xl p-2 py-4 md:p-2">
+              {/* <h3 className="text-lg font-semibold text-gray-800 mb-3 border-b border-gray-300 pb-2">
         ⚙️ Electronics Details
       </h3> */}
 
-      {/* Row 1: Brand, Model, Warranty */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {/* Brand */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Brand
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">🏷️</span>
-            <input
-              type="text"
-              name="brand"
-              value={formik.values.brand}
-              onChange={formik.handleChange}
-              placeholder="e.g. Samsung"
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
+              {/* Row 1: Brand, Model, Warranty */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {/* Brand */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Brand
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      🏷️
+                    </span>
+                    <input
+                      type="text"
+                      name="brand"
+                      value={formik.values.brand}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. Samsung"
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                {/* Model */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Model
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      📝
+                    </span>
+                    <input
+                      type="text"
+                      name="model"
+                      value={formik.values.model}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. A32 Pro"
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                {/* Warranty */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Warranty
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      ⏱️
+                    </span>
+                    <input
+                      type="text"
+                      name="warranty"
+                      value={formik.values.warranty}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. 1 Year"
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: SKU, Color, Features */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+                {/* SKU */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    SKU / Code
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      🔑
+                    </span>
+                    <input
+                      type="text"
+                      name="sku"
+                      value={formik.values.sku}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. ELX-1234"
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                {/* Color */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Color
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      🎨
+                    </span>
+                    <input
+                      type="text"
+                      name="color"
+                      value={formik.values.color}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. Black"
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                {/* Features */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Features
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      ✨
+                    </span>
+                    <input
+                      type="text"
+                      name="features"
+                      value={formik.values.features}
+                      onChange={formik.handleChange}
+                      placeholder="e.g. Bluetooth, Fast Charging"
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 3: Pricing & Stock */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+                {/* MRP */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    MRP (₹)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      💲
+                    </span>
+                    <input
+                      type="number"
+                      name="priceElectronics"
+                      value={formik.values.priceElectronics || ""}
+                      placeholder="e.g. 10000"
+                      onChange={(e) => {
+                        const price = Number(e.target.value);
+                        formik.setFieldValue(
+                          "priceElectronics",
+                          price > 0 ? price : ""
+                        );
+                        const offer =
+                          Number(formik.values.offerPriceElectronics) || 0;
+                        const discount =
+                          price && offer
+                            ? Math.round(((price - offer) / price) * 100)
+                            : 0;
+                        formik.setFieldValue("discountElectronics", discount);
+                      }}
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                {/* Offer Price */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Offer Price (₹)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      🏷️
+                    </span>
+                    <input
+                      type="number"
+                      name="offerPriceElectronics"
+                      value={formik.values.offerPriceElectronics || ""}
+                      placeholder="e.g. 9000"
+                      onChange={(e) => {
+                        const offer = Number(e.target.value);
+                        formik.setFieldValue(
+                          "offerPriceElectronics",
+                          offer > 0 ? offer : ""
+                        );
+                        const price =
+                          Number(formik.values.priceElectronics) || 0;
+                        const discount =
+                          price && offer
+                            ? Math.round(((price - offer) / price) * 100)
+                            : 0;
+                        formik.setFieldValue("discountElectronics", discount);
+                      }}
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                    {formik.values.priceElectronics &&
+                      formik.values.offerPriceElectronics &&
+                      formik.values.discountElectronics > 0 && (
+                        <span className="absolute right-3 top-2 bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
+                          {formik.values.discountElectronics}% Off
+                        </span>
+                      )}
+                  </div>
+                </div>
+
+                {/* Stock */}
+                <div className="relative group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Stock Quantity
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-400">
+                      📦
+                    </span>
+                    <input
+                      type="number"
+                      name="stockElectronics"
+                      value={formik.values.stockElectronics || ""}
+                      placeholder="e.g. 50"
+                      onChange={(e) => {
+                        const stock = Number(e.target.value);
+                        formik.setFieldValue(
+                          "stockElectronics",
+                          stock > 0 ? stock : 0
+                        );
+                        formik.setFieldValue("outOfStock", stock <= 0);
+                      }}
+                      className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ✅ Live Preview */}
+            {(formik.values.priceElectronics ||
+              formik.values.offerPriceElectronics) && (
+              <div className="bg-gradient-to-r from-gray-50 to-green-50 border border-gray-300 rounded-2xl shadow-sm p-4 mt-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                  <h4 className="font-semibold text-gray-800">
+                    {formik.values.brand} {formik.values.model}
+                  </h4>
+                  <p className="text-sm text-gray-500">
+                    {formik.values.features}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  {formik.values.outOfStock ? (
+                    <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-medium">
+                      Out of Stock
+                    </span>
+                  ) : formik.values.offerPriceElectronics ? (
+                    <>
+                      <span className="line-through text-gray-400 text-sm">
+                        ₹{formik.values.priceElectronics}
+                      </span>
+                      <span className="text-green-700 font-bold text-lg">
+                        ₹{formik.values.offerPriceElectronics}
+                      </span>
+                      {formik.values.discountElectronics > 0 && (
+                        <span className="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
+                          {formik.values.discountElectronics}% Off
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-gray-700 font-semibold text-lg">
+                      ₹{formik.values.priceElectronics}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
-        {/* Model */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Model
+        {/* Product Highlight */}
+        <div className="mt-4">
+          <label className="block text-gray-700 font-medium mb-2">
+            Product Highlight
           </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">📝</span>
-            <input
-              type="text"
-              name="model"
-              value={formik.values.model}
-              onChange={formik.handleChange}
-              placeholder="e.g. A32 Pro"
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
 
-        {/* Warranty */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Warranty
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">⏱️</span>
-            <input
-              type="text"
-              name="warranty"
-              value={formik.values.warranty}
-              onChange={formik.handleChange}
-              placeholder="e.g. 1 Year"
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Row 2: SKU, Color, Features */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
-        {/* SKU */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            SKU / Code
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">🔑</span>
-            <input
-              type="text"
-              name="sku"
-              value={formik.values.sku}
-              onChange={formik.handleChange}
-              placeholder="e.g. ELX-1234"
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
-
-        {/* Color */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Color
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">🎨</span>
-            <input
-              type="text"
-              name="color"
-              value={formik.values.color}
-              onChange={formik.handleChange}
-              placeholder="e.g. Black"
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
-
-        {/* Features */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Features
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">✨</span>
-            <input
-              type="text"
-              name="features"
-              value={formik.values.features}
-              onChange={formik.handleChange}
-              placeholder="e.g. Bluetooth, Fast Charging"
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Row 3: Pricing & Stock */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
-        {/* MRP */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            MRP (₹)
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">💲</span>
-            <input
-              type="number"
-              name="priceElectronics"
-              value={formik.values.priceElectronics || ""}
-              placeholder="e.g. 10000"
-              onChange={(e) => {
-                const price = Number(e.target.value);
-                formik.setFieldValue(
-                  "priceElectronics",
-                  price > 0 ? price : ""
-                );
-                const offer = Number(formik.values.offerPriceElectronics) || 0;
-                const discount =
-                  price && offer
-                    ? Math.round(((price - offer) / price) * 100)
-                    : 0;
-                formik.setFieldValue("discountElectronics", discount);
-              }}
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
-
-        {/* Offer Price */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Offer Price (₹)
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">🏷️</span>
-            <input
-              type="number"
-              name="offerPriceElectronics"
-              value={formik.values.offerPriceElectronics || ""}
-              placeholder="e.g. 9000"
-              onChange={(e) => {
-                const offer = Number(e.target.value);
-                formik.setFieldValue(
-                  "offerPriceElectronics",
-                  offer > 0 ? offer : ""
-                );
-                const price = Number(formik.values.priceElectronics) || 0;
-                const discount =
-                  price && offer
-                    ? Math.round(((price - offer) / price) * 100)
-                    : 0;
-                formik.setFieldValue("discountElectronics", discount);
-              }}
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-            {formik.values.priceElectronics &&
-              formik.values.offerPriceElectronics &&
-              formik.values.discountElectronics > 0 && (
-                <span className="absolute right-3 top-2 bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
-                  {formik.values.discountElectronics}% Off
-                </span>
-              )}
-          </div>
-        </div>
-
-        {/* Stock */}
-        <div className="relative group">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
-            Stock Quantity
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 text-gray-400">📦</span>
-            <input
-              type="number"
-              name="stockElectronics"
-              value={formik.values.stockElectronics || ""}
-              placeholder="e.g. 50"
-              onChange={(e) => {
-                const stock = Number(e.target.value);
-                formik.setFieldValue(
-                  "stockElectronics",
-                  stock > 0 ? stock : 0
-                );
-                formik.setFieldValue("outOfStock", stock <= 0);
-              }}
-              className="w-full border border-gray-300 rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400 focus:outline-none transition"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {/* ✅ Live Preview */}
-    {(formik.values.priceElectronics || formik.values.offerPriceElectronics) && (
-      <div className="bg-gradient-to-r from-gray-50 to-green-50 border border-gray-300 rounded-2xl shadow-sm p-4 mt-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div>
-          <h4 className="font-semibold text-gray-800">
-            {formik.values.brand} {formik.values.model}
-          </h4>
-          <p className="text-sm text-gray-500">{formik.values.features}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {formik.values.outOfStock ? (
-            <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-medium">
-              Out of Stock
-            </span>
-          ) : formik.values.offerPriceElectronics ? (
-            <>
-              <span className="line-through text-gray-400 text-sm">
-                ₹{formik.values.priceElectronics}
-              </span>
-              <span className="text-green-700 font-bold text-lg">
-                ₹{formik.values.offerPriceElectronics}
-              </span>
-              {formik.values.discountElectronics > 0 && (
-                <span className="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium">
-                  {formik.values.discountElectronics}% Off
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-gray-700 font-semibold text-lg">
-              ₹{formik.values.priceElectronics}
-            </span>
-          )}
-        </div>
-      </div>
-    )}
-  </div>
-)}
-   
-           {/* Product Highlight */}
-            <div className="mt-4">
-              <label className="block text-gray-700 font-medium mb-2">
-                Product Highlight
-              </label>
-
-           
-              {/* Responsive container */}
-<div
-  className="
+          {/* Responsive container */}
+          <div
+            className="
     grid grid-cols-2 gap-3 p-2
     sm:grid-cols-3
     md:grid-cols-4
@@ -1694,49 +2173,49 @@ const units = [
     xl:grid-cols-6
     overflow-visible
   "
->
-  {[
-    {
-      value: "",
-      label: "None",
-      color: "gray",
-      icon: "",
-      tooltip: "No highlight badge will be shown",
-    },
-    {
-      value: "limited-time",
-      label: "Limited Time",
-      color: "blue",
-      icon: "⏳",
-      tooltip: "Available only for a short period",
-    },
-    {
-      value: "limited-stock",
-      label: "Limited Stock",
-      color: "red",
-      icon: "📦",
-      tooltip: "Hurry! Only a few left in stock",
-    },
-    {
-      value: "new-arrival",
-      label: "New Arrival",
-      color: "green",
-      icon: "🆕",
-      tooltip: "Recently added to the store",
-    },
-    {
-      value: "best-seller",
-      label: "Best Seller",
-      color: "orange",
-      icon: "🔥",
-      tooltip: "Customer favorite product",
-    },
-  ].map((item) => {
-    const isSelected = formik.values.productLabel === item.value;
-    return (
-      <label
-        key={item.value}
-        className={`
+          >
+            {[
+              {
+                value: "",
+                label: "None",
+                color: "gray",
+                icon: "",
+                tooltip: "No highlight badge will be shown",
+              },
+              {
+                value: "limited-time",
+                label: "Limited Time",
+                color: "blue",
+                icon: "⏳",
+                tooltip: "Available only for a short period",
+              },
+              {
+                value: "limited-stock",
+                label: "Limited Stock",
+                color: "red",
+                icon: "📦",
+                tooltip: "Hurry! Only a few left in stock",
+              },
+              {
+                value: "new-arrival",
+                label: "New Arrival",
+                color: "green",
+                icon: "🆕",
+                tooltip: "Recently added to the store",
+              },
+              {
+                value: "best-seller",
+                label: "Best Seller",
+                color: "orange",
+                icon: "🔥",
+                tooltip: "Customer favorite product",
+              },
+            ].map((item) => {
+              const isSelected = formik.values.productLabel === item.value;
+              return (
+                <label
+                  key={item.value}
+                  className={`
           relative flex items-center justify-center cursor-pointer rounded-md p-2
           transition min-w-[100px]
           ${
@@ -1746,45 +2225,46 @@ const units = [
           }
           hover:scale-105
         `}
-      >
-        <input
-          type="radio"
-          name="productLabel"
-          value={item.value}
-          checked={isSelected}
-          onChange={formik.handleChange}
-          className="absolute opacity-0 w-0 h-0"
-        />
+                >
+                  <input
+                    type="radio"
+                    name="productLabel"
+                    value={item.value}
+                    checked={isSelected}
+                    onChange={formik.handleChange}
+                    className="absolute opacity-0 w-0 h-0"
+                  />
 
-        {/* Badge Content */}
-        <div className="flex items-center gap-1 justify-center">
-          {item.icon && (
-            <span className={`text-${item.color}-600 text-sm`}>{item.icon}</span>
-          )}
-          <span
-            className={`text-${item.color}-700 font-semibold text-xs sm:text-sm truncate`}
-          >
-            {item.label}
-          </span>
+                  {/* Badge Content */}
+                  <div className="flex items-center gap-1 justify-center">
+                    {item.icon && (
+                      <span className={`text-${item.color}-600 text-sm`}>
+                        {item.icon}
+                      </span>
+                    )}
+                    <span
+                      className={`text-${item.color}-700 font-semibold text-xs sm:text-sm truncate`}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+
+                  {/* Active selection indicator */}
+                  {isSelected && (
+                    <span
+                      className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-${item.color}-500 shadow-md animate-pulse`}
+                    ></span>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+
+          <small className="block text-gray-500 mt-2 italic text-sm">
+            Pick one highlight (optional). Customers will see this badge on the
+            product card.
+          </small>
         </div>
-
-        {/* Active selection indicator */}
-        {isSelected && (
-          <span
-            className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-${item.color}-500 shadow-md animate-pulse`}
-          ></span>
-        )}
-      </label>
-    );
-  })}
-</div>
-
-
-              <small className="block text-gray-500 mt-2 italic text-sm">
-                Pick one highlight (optional). Customers will see this badge on
-                the product card.
-              </small>
-            </div>
 
         <label htmlFor="image" className="text-gray-600">
           Product Image
@@ -1871,157 +2351,153 @@ const units = [
           </div>
         )}
 
-   
-             {/* //ImageAddress Upload */}
-            {formik.values.ImageType === "Paste_Image_Address" && (
-              <div className="flex flex-col gap-4 w-full">
-                {/* Image Preview + Search Section */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                  {/* Image Preview */}
-                  <div className="sm:w-1/6 w-full flex justify-start">
-                    <label
-                      htmlFor="Image"
-                      className="w-full sm:w-[180px] border border-gray-300 rounded-lg bg-gray-50 overflow-hidden flex justify-center items-center"
-                    >
-                      <img
-                        src={
-                          formik.values.ImageAddress?.length > 0
-                            ? formik.values.ImageAddress
-                            : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
-                        }
-                        alt="Preview"
-                        className="object-contain w-full h-[120px] sm:h-[180px]"
-                      />
-                    </label>
-                  </div>
-
-                  {/* Search Input */}
-                  <div className="flex-1 sm:flex-1/2 relative flex flex-col gap-2">
-                    <label
-                      htmlFor="categoryImageName"
-                      className="text-sm font-medium text-gray-700"
-                    >
-                      Enter Product Name to Search
-                    </label>
-                    <input
-                      type="text"
-                      name="categoryImageName"
-                      id="categoryImageName"
-                      placeholder="e.g., Apple image png"
-                      onBlur={formik.handleBlur}
-                      onChange={formik.handleChange}
-                      value={formik.values.productImageName}
-                      className={`border rounded-md p-2 py-3 w-full sm:w-100 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
-                        formik.errors.productImageName &&
-                        formik.touched.productImageName
-                          ? "border-red-400 focus:ring-red-400"
-                          : "border-gray-400 focus:ring-indigo-400"
-                      }`}
-                    />
-                    <p className="text-xs text-gray-500">
-                      🔍 Try searching for{" "}
-                      <span className="font-medium">“Banana png”</span>,{" "}
-                      <span className="font-medium">“Apple transparent”</span>,
-                      or <span className="font-medium">“Vegetable icon”</span>.
-                    </p>
-
-                    {/* Auto Search Result Tooltip / Component */}
-                    <div className="absolute sm:left-[30%] left-80 top-7 sm:top-8 z-10">
-                      <AutoImage
-                        backendUrl={backendUrl}
-                        formik={formik}
-                        images={images}
-                        setImages={setImages}
-                        loading={loading}
-                        setLoading={setLoading}
-                        page={page}
-                        setPage={setPage}
-                        showTooltip={showTooltip}
-                        setShowTooltip={setShowTooltip}
-                        tooltipText={tooltipText}
-                        setTooltipText={setTooltipText}
-                        hasMore={hasMore}
-                        setHasMore={setHasMore}
-                        loaderRef={loaderRef}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Image Gallery */}
-                {images.length > 0 && (
-                  <div className="w-full">
-                    <h4 className="text-gray-800 font-semibold text-sm mb-2">
-                      Select Your Perfect Image
-                    </h4>
-
-                    <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
-                      {images.map((url, idx) => (
-                        <img
-                          key={idx}
-                          src={url}
-                          alt={`option-${idx}`}
-                          className="w-full h-24 object-contain border border-gray-200 rounded-md cursor-pointer hover:ring-2 hover:ring-green-500 transition-all"
-                          onClick={() => {
-                            formik.setFieldValue("ImageAddress", url);
-                            toast.success("Image selected ✅");
-                          }}
-                        />
-                      ))}
-
-                      <div
-                        ref={loaderRef}
-                        className="col-span-full flex justify-center py-2"
-                      >
-                        {loading && (
-                          <span className="text-gray-500 text-xs">
-                            Loading...
-                          </span>
-                        )}
-                        {!hasMore && !loading && (
-                          <span className="text-gray-400 text-xs">
-                            No more results
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Paste Image Address Section */}
-                <div className="w-full relative">
-                  <label
-                    htmlFor="ImageAddress"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Paste Image Address
-                  </label>
-                  <input
-                    type="text"
-                    id="ImageAddress"
-                    name="ImageAddress"
-                    placeholder="https://img.asistostech.com/free-photo/..."
-                    onBlur={formik.handleBlur}
-                    onChange={formik.handleChange}
-                    value={formik.values.ImageAddress}
-                    className={`mt-1 border rounded-md p-2 py-3 w-full text-sm focus:outline-none focus:ring-2 ${
-                      formik.errors.ImageAddress && formik.touched.ImageAddress
-                        ? "border-red-400 focus:ring-red-400"
-                        : "border-gray-400 focus:ring-indigo-400"
-                    }`}
+        {/* //ImageAddress Upload */}
+        {formik.values.ImageType === "Paste_Image_Address" && (
+          <div className="flex flex-col gap-4 w-full">
+            {/* Image Preview + Search Section */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              {/* Image Preview */}
+              <div className="sm:w-1/6 w-full flex justify-start">
+                <label
+                  htmlFor="Image"
+                  className="w-full sm:w-[180px] border border-gray-300 rounded-lg bg-gray-50 overflow-hidden flex justify-center items-center"
+                >
+                  <img
+                    src={
+                      formik.values.ImageAddress?.length > 0
+                        ? formik.values.ImageAddress
+                        : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
+                    }
+                    alt="Preview"
+                    className="object-contain w-full h-[120px] sm:h-[180px]"
                   />
-                  {formik.errors.ImageAddress &&
-                    formik.touched.ImageAddress && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {formik.errors.ImageAddress}
-                      </p>
+                </label>
+              </div>
+
+              {/* Search Input */}
+              <div className="flex-1 sm:flex-1/2 relative flex flex-col gap-2">
+                <label
+                  htmlFor="categoryImageName"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Enter Product Name to Search
+                </label>
+                <input
+                  type="text"
+                  name="categoryImageName"
+                  id="categoryImageName"
+                  placeholder="e.g., Apple image png"
+                  onBlur={formik.handleBlur}
+                  onChange={formik.handleChange}
+                  value={formik.values.productImageName}
+                  className={`border rounded-md p-2 py-3 w-full sm:w-100 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
+                    formik.errors.productImageName &&
+                    formik.touched.productImageName
+                      ? "border-red-400 focus:ring-red-400"
+                      : "border-gray-400 focus:ring-indigo-400"
+                  }`}
+                />
+                <p className="text-xs text-gray-500">
+                  🔍 Try searching for{" "}
+                  <span className="font-medium">“Banana png”</span>,{" "}
+                  <span className="font-medium">“Apple transparent”</span>, or{" "}
+                  <span className="font-medium">“Vegetable icon”</span>.
+                </p>
+
+                {/* Auto Search Result Tooltip / Component */}
+                <div className="absolute sm:left-[30%] left-80 top-7 sm:top-8 z-10">
+                  <AutoImage
+                    backendUrl={backendUrl}
+                    formik={formik}
+                    images={images}
+                    setImages={setImages}
+                    loading={loading}
+                    setLoading={setLoading}
+                    page={page}
+                    setPage={setPage}
+                    showTooltip={showTooltip}
+                    setShowTooltip={setShowTooltip}
+                    tooltipText={tooltipText}
+                    setTooltipText={setTooltipText}
+                    hasMore={hasMore}
+                    setHasMore={setHasMore}
+                    loaderRef={loaderRef}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Image Gallery */}
+            {images.length > 0 && (
+              <div className="w-full">
+                <h4 className="text-gray-800 font-semibold text-sm mb-2">
+                  Select Your Perfect Image
+                </h4>
+
+                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
+                  {images.map((url, idx) => (
+                    <img
+                      key={idx}
+                      src={url}
+                      alt={`option-${idx}`}
+                      className="w-full h-24 object-contain border border-gray-200 rounded-md cursor-pointer hover:ring-2 hover:ring-green-500 transition-all"
+                      onClick={() => {
+                        formik.setFieldValue("ImageAddress", url);
+                        toast.success("Image selected ✅");
+                      }}
+                    />
+                  ))}
+
+                  <div
+                    ref={loaderRef}
+                    className="col-span-full flex justify-center py-2"
+                  >
+                    {loading && (
+                      <span className="text-gray-500 text-xs">Loading...</span>
                     )}
-                  <div className="error text-red-500 text-xs mt-1 right-0 absolute">
-                    {formik.errors.ImageAddress}
+                    {!hasMore && !loading && (
+                      <span className="text-gray-400 text-xs">
+                        No more results
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
             )}
+
+            {/* Paste Image Address Section */}
+            <div className="w-full relative">
+              <label
+                htmlFor="ImageAddress"
+                className="text-sm font-medium text-gray-700"
+              >
+                Paste Image Address
+              </label>
+              <input
+                type="text"
+                id="ImageAddress"
+                name="ImageAddress"
+                placeholder="https://img.asistostech.com/free-photo/..."
+                onBlur={formik.handleBlur}
+                onChange={formik.handleChange}
+                value={formik.values.ImageAddress}
+                className={`mt-1 border rounded-md p-2 py-3 w-full text-sm focus:outline-none focus:ring-2 ${
+                  formik.errors.ImageAddress && formik.touched.ImageAddress
+                    ? "border-red-400 focus:ring-red-400"
+                    : "border-gray-400 focus:ring-indigo-400"
+                }`}
+              />
+              {formik.errors.ImageAddress && formik.touched.ImageAddress && (
+                <p className="text-red-500 text-xs mt-1">
+                  {formik.errors.ImageAddress}
+                </p>
+              )}
+              <div className="error text-red-500 text-xs mt-1 right-0 absolute">
+                {formik.errors.ImageAddress}
+              </div>
+            </div>
+          </div>
+        )}
         {/* //Icon_Tag Upload*/}
         {formik.values.ImageType == "Icon_Link" ? (
           <>

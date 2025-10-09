@@ -6,19 +6,11 @@ import { ShoppingCart, Heart, Star } from "lucide-react";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import CheckoutBar from "../Cart/PurchaseProductSession/CheckoutBar";
 
-const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
+const ProductCard = ({ item }) => {
   const navigate = useNavigate();
   let {
-    backendUrl,
     addToCart,
-    totalItems,
-    offerAmount,
-    totalAmount,
-    cart,
-    setCart,
-    addedItemId,
-    setAddedItemId,
-    handleAdd,
+
     getItemQuantity,
     updateQuantity,
     removeFromCart,
@@ -26,18 +18,35 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
     isInWishlist,
   } = useContext(AppContext);
 
-  const hasUnits = item?.productType === "Grocery";
+  const hasUnits =
+    item?.productType === "Grocery" && item?.variants?.length > 0;
   const hasSizes = item?.productType === "Clothing" && item?.sizes?.length > 0;
+  // 🧠 Type checks
 
+  const hasVariants =
+    item?.productType === "Grocery" && item?.variants?.length > 0;
+  // 🧩 Selections
   const [selectedSize, setSelectedSize] = useState(
-    hasSizes && item?.sizes?.length > 0 ? item.sizes[0] : null
+    hasSizes ? item.sizes.find((s) => s.stock > 0) || item.sizes[0] : null
+  );
+  const [selectedVariant, setSelectedVariant] = useState(
+    hasVariants
+      ? item.variants.find((v) => v.stock > 0) || item.variants[0]
+      : null
   );
 
+  // 💰 Dynamic pricing
   const displayPrice = hasSizes
     ? selectedSize?.offerPrice || selectedSize?.price
+    : hasVariants
+    ? selectedVariant?.offerPrice || selectedVariant?.price
     : item.offerPrice || item.price;
 
-  const originalPrice = hasSizes ? selectedSize?.price : item.price;
+  const originalPrice = hasSizes
+    ? selectedSize?.price
+    : hasVariants
+    ? selectedVariant?.price
+    : item.price;
 
   const discount = hasSizes
     ? selectedSize?.discount ||
@@ -48,11 +57,24 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
               100
           )
         : 0)
+    : hasVariants
+    ? selectedVariant?.discount ||
+      (selectedVariant?.price && selectedVariant?.offerPrice
+        ? Math.round(
+            ((selectedVariant.price - selectedVariant.offerPrice) /
+              selectedVariant.price) *
+              100
+          )
+        : 0)
     : item.price && item.offerPrice
     ? Math.round(((item.price - item.offerPrice) / item.price) * 100)
     : 0;
 
-  const isOutOfStock = hasSizes ? selectedSize?.stock === 0 : item.stock === 0;
+  const isOutOfStock = hasSizes
+    ? selectedSize?.stock === 0
+    : hasVariants
+    ? selectedVariant?.stock === 0
+    : item.stock === 0;
 
   // ❤️ Wishlist Handling (localStorage)
   // likes states
@@ -134,6 +156,26 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
     }
   }, [item]);
 
+  // 🛒 Add to Cart handler
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (hasSizes && !selectedSize) {
+      alert("Please select a size before adding to cart.");
+      return;
+    }
+
+    if (hasVariants && !selectedVariant) {
+      alert("Please select a variant before adding to cart.");
+      return;
+    }
+
+    addToCart(
+      item,
+      hasSizes ? selectedSize : hasVariants ? selectedVariant : null
+    );
+  };
   return (
     <motion.div
       whileHover={{ scale: 1.03 }}
@@ -156,9 +198,13 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
         }}
         className="absolute top-3 right-3 p-2 rounded-full bg-white shadow z-10"
       >
-          <Heart
+        <Heart
           size={18}
-          className={isInWishlist(item._id) ? "text-red-500 fill-red-500" : "text-gray-400"}
+          className={
+            isInWishlist(item._id)
+              ? "text-red-500 fill-red-500"
+              : "text-gray-400"
+          }
         />
       </button>
       {/* 🏷️ Product Label Badge */}
@@ -189,8 +235,9 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
           {item.productLabel === "best-seller" && "🔥 Best Seller"}
         </div>
       )}
+
       {/* 🖼 Product Image */}
-      {/* <div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300 ">
+      <div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300">
         <img
           src={
             item.ImageType === "Upload_Image"
@@ -200,89 +247,62 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
               : item.IconLink
           }
           alt={item.itemName}
-          className="w-full h-full object-contain transition-all duration-300"
+          className={`w-full h-full object-contain transition-all duration-300 ${
+            isOutOfStock ? "opacity-50" : ""
+          }`}
           onClick={(e) => {
             e.stopPropagation();
             navigate(`/${item.shopUsername}/product/${item.slug || item._id}`);
           }}
         />
-        <div className="outofstock absolute">
 
-
-
-        </div>
-      </div> */}
-{/* 🖼 Product Image */}
-<div className="relative w-full h-40 md:h-55 overflow-hidden bg-white sm:transition-all duration-300">
-  <img
-    src={
-      item.ImageType === "Upload_Image"
-        ? item.image?.url
-        : item.ImageType === "Paste_Image_Address"
-        ? item.ImageAddress
-        : item.IconLink
-    }
-    alt={item.itemName}
-    className={`w-full h-full object-contain transition-all duration-300 ${
-      isOutOfStock ? "opacity-50" : ""
-    }`}
-    onClick={(e) => {
-      e.stopPropagation();
-      navigate(`/${item.shopUsername}/product/${item.slug || item._id}`);
-    }}
-  />
-
-  {/* ⚠️ Bouncing & Glowing Out of Stock Badge */}
-  {isOutOfStock && (
-    <motion.div
-      initial={{ scale: 0.8, y: -5, opacity: 0 }}
-      animate={{
-        scale: [1, 1.1, 1],
-        y: [0, -6, 0],
-        opacity: 1,
-        boxShadow: [
-          "0 0 5px rgba(255,0,0,0.3)",
-          "0 0 15px rgba(255,0,0,0.6)",
-          "0 0 5px rgba(255,0,0,0.3)"
-        ]
-      }}
-      transition={{
-        duration: 1.2,
-        repeat: Infinity,
-        ease: "easeInOut"
-      }}
-      className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
-    >
-      <div className="relative bg-gradient-to-r from-red-500 to-pink-500 text-white font-semibold px-3 py-1 rounded-full flex items-center gap-1 text-xs shadow-lg">
-        <ShoppingCart size={12} /> Out of Stock
-
-        {/* ✨ Tiny Sparkles */}
-        {[...Array(5)].map((_, i) => (
-          <motion.span
-            key={i}
-            initial={{ scale: 0, opacity: 0 }}
+        {/* ⚠️ Bouncing & Glowing Out of Stock Badge */}
+        {isOutOfStock && (
+          <motion.div
+            initial={{ scale: 0.8, y: -5, opacity: 0 }}
             animate={{
-              scale: [0, 1, 0],
-              opacity: [0, 1, 0],
-              x: [-6 + i * 3, -6 + i * 3, -6 + i * 3],
-              y: [-6 + i * 2, -6 + i * 2, -6 + i * 2]
+              scale: [1, 1.1, 1],
+              y: [0, -6, 0],
+              opacity: 1,
+              boxShadow: [
+                "0 0 5px rgba(255,0,0,0.3)",
+                "0 0 15px rgba(255,0,0,0.6)",
+                "0 0 5px rgba(255,0,0,0.3)",
+              ],
             }}
             transition={{
-              duration: 1.5,
+              duration: 1.2,
               repeat: Infinity,
-              delay: i * 0.2,
-              ease: "easeInOut"
+              ease: "easeInOut",
             }}
-            className="absolute w-1 h-1 bg-white rounded-full"
-          />
-        ))}
+            className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
+          >
+            <div className="relative bg-gradient-to-r from-red-500 to-pink-500 text-white font-semibold px-3 py-1 rounded-full flex items-center gap-1 text-xs shadow-lg">
+              <ShoppingCart size={12} /> Out of Stock
+              {/* ✨ Tiny Sparkles */}
+              {[...Array(5)].map((_, i) => (
+                <motion.span
+                  key={i}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{
+                    scale: [0, 1, 0],
+                    opacity: [0, 1, 0],
+                    x: [-6 + i * 3, -6 + i * 3, -6 + i * 3],
+                    y: [-6 + i * 2, -6 + i * 2, -6 + i * 2],
+                  }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    delay: i * 0.2,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute w-1 h-1 bg-white rounded-full"
+                />
+              ))}
+            </div>
+          </motion.div>
+        )}
       </div>
-    </motion.div>
-  )}
-</div>
-
-
-
 
       {/* 📦 Product Content */}
       <div className="relative flex flex-col h-[60%] justify-end sm:h-[70%] px-1 sm:px-4 py-2 overflow-hidden ">
@@ -318,38 +338,59 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
           </div>
 
           {/* 📏 Units */}
-          {hasUnits && (
-            <p className="text-sm text-gray-500 font-medium mt-1">
-              {item?.packOf} {item?.unit}
-            </p>
+          {/* 📏 Grocery Variants */}
+          {hasVariants && (
+            <div className="flex gap-1 mt-2">
+              {item.variants.map((variant) => (
+                <button
+                  key={variant._id}
+                  type="button"
+                  disabled={variant.stock === 0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedVariant(variant);
+                  }}
+                  className={`px-3 py-1 rounded-sm text-xs font-medium
+                    ${
+                      selectedVariant?._id === variant._id
+                        ? "bg-gray-600 text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }
+                    ${
+                      variant.stock === 0 ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                >
+                  {variant.label}
+                </button>
+              ))}
+            </div>
           )}
 
-          {/* 📏 Sizes */}
+          {/* 📏 Clothing Sizes */}
           {hasSizes && (
-            <div
-              className="flex gap-1 mt-1"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="flex gap-1 mt-2">
               {item.sizes.map((sz) => (
                 <button
-                  type="button"
                   key={sz.size}
+                  type="button"
                   disabled={sz.stock === 0}
-                  onClick={() => setSelectedSize(sz)}
-                  className={`px-3 py-1 rounded-sm text-xs font-medium sm:transition-all duration-200
-              ${
-                selectedSize?.size === sz.size
-                  ? "bg-gray-600 text-white shadow-md"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }
-              ${sz.stock === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedSize(sz);
+                  }}
+                  className={`px-3 py-1 rounded-sm text-xs font-medium
+                    ${
+                      selectedSize?.size === sz.size
+                        ? "bg-gray-600 text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }
+                    ${sz.stock === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
                   {sz.size}
                 </button>
               ))}
             </div>
           )}
-
           {/* 💰 Price */}
           <div className="my-2 flex items-center gap-2">
             <span className="text-lg text-[#80AB5E] font-medium">
@@ -375,26 +416,7 @@ const ProductCard = ({ item, onAddToCart, setshowBillModal }) => {
             <motion.button
               type="button"
               whileTap={{ scale: 0.95 }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                const hasSizes = item.productType === "Clothing";
-
-                // Block adding clothing without selecting size
-                if (hasSizes && !selectedSize) {
-                  alert("Please select a size before adding to cart.");
-                  return;
-                }
-
-                // Calculate final price safely
-                const finalPrice = hasSizes
-                  ? Number(selectedSize.offerPrice ?? selectedSize.price ?? 0)
-                  : Number(item.offerPrice ?? item.price ?? 0);
-
-                // Pass full selectedSize object, not just size string
-                addToCart(item, hasSizes ? selectedSize : null);
-              }}
+             onClick={handleAddToCart}
               className="w-full py-2 flex items-center justify-center gap-1 md:gap-2 rounded-sm text-sm font-medium bg-[#80AB5E] text-white hover:bg-[#86aa6b] transition px-2 sm:px-3"
             >
               <ShoppingCart size={16} /> Add To Cart

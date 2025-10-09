@@ -7,39 +7,39 @@ import ShopWrapper from "../ShopWrapper.jsx";
 
 // Lazy-loaded pages
 const Signup = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/Design2/ClientAuth/SignUp.jsx")
+  import("../Components/Dashboard/Menu_Templates/Design1/ClientAuth/SignUp.jsx")
 );
 const ClientLogin = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/Design2/ClientAuth/Login.jsx")
+  import("../Components/Dashboard/Menu_Templates/Design1/ClientAuth/Login.jsx")
 );
 const ProfilePage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design2/ClientPages/ProfilePage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/ProfilePage.jsx"
   )
 );
 const OrdersPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design2/ClientPages/OrdersPage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/OrdersPage.jsx"
   )
 );
 const WishListPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design2/ClientPages/WishListPage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design1/ClientPages/WishListPage.jsx"
   )
 );
 const CategoryPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design2/CategoryPage/Category.jsx"
+    "../Components/Dashboard/Menu_Templates/Design1/CategoryPage/Category.jsx"
   )
 );
 const SubCategoryPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design2/SubCategory/SubCategory.jsx"
+    "../Components/Dashboard/Menu_Templates/Design1/SubCategory/SubCategory.jsx"
   )
 );
 const ProductPage = React.lazy(() =>
   import(
-    "../Components/Dashboard/Menu_Templates/Design2/ProductPage/ProductPage.jsx"
+    "../Components/Dashboard/Menu_Templates/Design1/ProductPage/ProductPage.jsx"
   )
 );
 

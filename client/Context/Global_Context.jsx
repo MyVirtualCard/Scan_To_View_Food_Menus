@@ -190,104 +190,128 @@ useEffect(() => {
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  // Utility: compare items (supports clothing variants)
-  const isSameItem = (i, id, selectedSize) =>
-    i._id === id &&
-    (i.productType === "Clothing"
-      ? i.selectedSize?._id === selectedSize?._id
-      : true);
+// ✅ Check if two items are the same
+const isSameItem = (item, id, selectedSize = null, selectedVariant = null) => {
+  if (item._id !== id) return false;
 
-  const addToCart = (item, selectedSize = null) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => isSameItem(i, item._id, selectedSize));
+  if (item.productType === "Clothing") {
+    return item.selectedSize?._id === selectedSize?._id;
+  } else if (item.productType === "Grocery") {
+    return item.selectedVariant?._id === selectedVariant?._id;
+  }
 
-      const finalPrice =
-        item.productType === "Clothing"
-          ? Number(selectedSize?.offerPrice ?? selectedSize?.price ?? 0)
-          : Number(item.offerPrice ?? item.price ?? 0);
-
-      if (existing) {
-        toast("Quantity increased", {
-          icon: "🛒",
-          id: `qty-${item._id}-${selectedSize?._id || "default"}`,
-        });
-        return prev.map((i) =>
-          isSameItem(i, item._id, selectedSize)
-            ? { ...i, quantity: i.quantity + 1 }
-            : i
-        );
-      } else {
-        toast.success(
-          `${item.itemName}${
-            selectedSize ? " (" + selectedSize.size + ")" : ""
-          } added to cart`,
-          {
-            icon: "✅",
-            id: `add-${item._id}-${selectedSize?._id || "default"}`,
-          }
-        );
-        return [
-          ...prev,
-          {
-            ...item,
-            selectedSize,
-            finalPrice,
-            quantity: 1,
-          },
-        ];
-      }
-    });
-  };
-
-  const removeFromCart = (id, selectedSize = null) => {
-    setCart((prev) => {
-      const removedItem = prev.find((i) => isSameItem(i, id, selectedSize));
-      if (removedItem) {
-        toast(`${removedItem.itemName} removed from cart`, {
-          icon: "🗑️",
-          id: `remove-${id}-${selectedSize?._id || "default"}`,
-        });
-      }
-      return prev.filter((i) => !isSameItem(i, id, selectedSize));
-    });
-  };
-
-  const updateQuantity = (id, newQty, selectedSize = null) => {
-    setCart((prev) =>
-      prev.map((i) =>
-        isSameItem(i, id, selectedSize) ? { ...i, quantity: newQty } : i
-      )
+  return true; // fallback for other types
+};
+// ➕ Add to Cart
+const addToCart = (item, selectedSize = null, selectedVariant = null) => {
+  setCart((prev) => {
+    const existing = prev.find((i) =>
+      isSameItem(i, item._id, selectedSize, selectedVariant)
     );
-  };
 
-  const handleQuantityChange = (id, action, selectedSize = null) => {
-    setCart((prev) =>
-      prev
-        .map((i) => {
-          if (isSameItem(i, id, selectedSize)) {
-            const newQty = action === "inc" ? i.quantity + 1 : i.quantity - 1;
-            return newQty > 0 ? { ...i, quantity: newQty } : null;
-          }
-          return i;
-        })
-        .filter(Boolean)
-    );
-  };
+    const finalPrice =
+      item.productType === "Clothing"
+        ? Number(selectedSize?.offerPrice ?? selectedSize?.price ?? 0)
+        : item.productType === "Grocery"
+        ? Number(selectedVariant?.offerPrice ?? selectedVariant?.price ?? 0)
+        : Number(item.offerPrice ?? item.price ?? 0);
 
-  const getItemQuantity = (id, selectedSize = null) => {
-    const item = cart.find((i) => isSameItem(i, id, selectedSize));
-    return item ? item.quantity : 0;
-  };
+    if (existing) {
+      toast("Quantity increased", {
+        icon: "🛒",
+        id: `qty-${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
+      });
+      return prev.map((i) =>
+        isSameItem(i, item._id, selectedSize, selectedVariant)
+          ? { ...i, quantity: i.quantity + 1 }
+          : i
+      );
+    } else {
+      toast.success(
+        `${item.itemName}${
+          selectedSize
+            ? ` (${selectedSize.label || selectedSize.size})`
+            : selectedVariant
+            ? ` (${selectedVariant.label})`
+            : ""
+        } added to cart`,
+        {
+          icon: "✅",
+          id: `add-${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
+        }
+      );
+      return [
+        ...prev,
+        {
+          ...item,
+          selectedSize,
+          selectedVariant,
+          finalPrice,
+          quantity: 1,
+        },
+      ];
+    }
+  });
+};
 
-  const isInCart = (id, selectedSize = null) =>
-    !!cart.find((i) => isSameItem(i, id, selectedSize));
 
-  const [addedItemId, setAddedItemId] = useState(null);
-  const handleAdd = (item, selectedSize = null) => {
-    addToCart(item, selectedSize);
-    setAddedItemId(`${item._id}-${selectedSize?._id || "default"}`);
-    setTimeout(() => setAddedItemId(null), 1000);
-  };
+// ➕/➖ Handle Quantity Change
+const handleQuantityChange = (id, action, selectedSize = null, selectedVariant = null) => {
+  setCart((prev) =>
+    prev
+      .map((item) => {
+        if (isSameItem(item, id, selectedSize, selectedVariant)) {
+          const newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+          return { ...item, quantity: Math.max(newQty, 1) }; // never below 1
+        }
+        return item;
+      })
+  );
+};
+
+// 🔁 Update Quantity directly
+const updateQuantity = (id, newQty, selectedSize = null, selectedVariant = null) => {
+  if (newQty <= 0) {
+    removeFromCart(id, selectedSize, selectedVariant);
+    return;
+  }
+
+  setCart((prev) =>
+    prev.map((item) =>
+      isSameItem(item, id, selectedSize, selectedVariant)
+        ? { ...item, quantity: newQty }
+        : item
+    )
+  );
+};
+
+// ❌ Remove from Cart
+const removeFromCart = (id, selectedSize = null, selectedVariant = null) => {
+  setCart((prev) =>
+    prev.filter((item) => !isSameItem(item, id, selectedSize, selectedVariant))
+  );
+};
+
+// 🔍 Get Item Quantity
+const getItemQuantity = (id, selectedSize = null, selectedVariant = null) => {
+  const item = cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
+  return item ? item.quantity : 0;
+};
+
+// ✅ Check if Item is in Cart
+const isInCart = (id, selectedSize = null, selectedVariant = null) =>
+  !!cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
+
+
+
+
+// ✳️ Handle Add Animation
+const [addedItemId, setAddedItemId] = useState(null);
+const handleAdd = (item, selectedSize = null, selectedVariant = null) => {
+  addToCart(item, selectedSize, selectedVariant);
+  setAddedItemId(`${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`);
+  setTimeout(() => setAddedItemId(null), 1000);
+};
 
   // -----------------------------
   // Totals

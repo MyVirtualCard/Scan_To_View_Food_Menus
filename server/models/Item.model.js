@@ -163,6 +163,7 @@ ItemBaseSchema.pre("save", async function (next) {
 ItemBaseSchema.index({ itemName: "text", description: "text" });
 ItemBaseSchema.index({ shopId: 1, parentCategory: 1, productType: 1 });
 
+
 // ================= Clothing =================
 const ClothingSchema = new mongoose.Schema({
   sizes: [
@@ -173,7 +174,7 @@ const ClothingSchema = new mongoose.Schema({
       offerPrice: { type: Number },
       discount: { type: Number, default: 0 },
       gst: {
-        type: String,
+        type: Number,
         default:0
       },
       gstType: {
@@ -184,52 +185,96 @@ const ClothingSchema = new mongoose.Schema({
   ],
 });
 
+
 // ================= Grocery =================
 const GrocerySchema = new mongoose.Schema({
-  unit: {
-    type: String,
-    enum: [
-  "Piece",
-  "Pack",
-  "Set",
-  "Pair",
-  "Combo",
-  "Kg",
-  "Gram",
-  "mg",
-  "Quintal",
-  "Tonne",
-  "Litre",
-  "ml",
-  "Gallon",
-  "Pint",
-  "mm",
-  "cm",
-  "Inch",
-  "Foot",
-  "Meter",
-  "Yard",
-  "Nos",
-  "Dozen",
-  "Gross",
-  "Roll",
-  "Sheet",
-  "Box",
-  "Carton",
-  "Case",
-  "Size",
-  "Carat",
-  "Unit"
-],
-    required: true,
-  },
-  packOf: { type: Number, default: 1 },
-  qty: { type: Number, default: 1 }, // per pack
+  variants: [
+    {
+      label: { type: String, required: true }, // e.g. "500g", "1kg", "5kg"
+      qty: { type: Number, required: true }, // numeric value (e.g. 500)
+      unit: {
+        type: String,
+        enum: [
+          "Piece",
+          "Pack",
+          "Set",
+          "Pair",
+          "Combo",
+          "Kg",
+          "Gram",
+          "mg",
+          "Quintal",
+          "Tonne",
+          "Litre",
+          "ml",
+          "Gallon",
+          "Pint",
+          "mm",
+          "cm",
+          "Inch",
+          "Foot",
+          "Meter",
+          "Yard",
+          "Nos",
+          "Dozen",
+          "Gross",
+          "Roll",
+          "Sheet",
+          "Box",
+          "Carton",
+          "Case",
+          "Size",
+          "Carat",
+          "Unit",
+        ],
+        required: true,
+      },
+
+      // 🔹 Pricing
+      price: { type: Number, required: true },
+      offerPrice: { type: Number },
+      gst: { type: Number, default: 0 },
+      gstType: { type: String, default: "exclusive" },
+      discount: { type: Number, default: 0 },
+      stock: { type: Number, default: 0 },
+
+      // Optional — if you want per-variant SKU/barcode
+      sku: { type: String },
+      barcode: { type: String },
+    },
+  ],
+
+  // Optional: Shared fields for all variants
+  brand: { type: String },
+  organic: { type: Boolean, default: false },
   expiryDate: { type: Date },
   manufactureDate: { type: Date },
-  organic: { type: Boolean, default: false },
 });
+GrocerySchema.virtual("variantsWithGST").get(function () {
+  return this.variants.map(v => {
+    const gstPercent = v.gst || 0;
+    const base = v.offerPrice || v.price || 0;
 
+    let basePrice = base;
+    let gstValue = 0;
+    let total = base;
+
+    if (v.gstType === "exclusive") {
+      gstValue = (base * gstPercent) / 100;
+      total = base + gstValue;
+    } else {
+      gstValue = (base * gstPercent) / (100 + gstPercent);
+      basePrice = base - gstValue;
+    }
+
+    return {
+      ...v.toObject(),
+      gstValue: Number(gstValue.toFixed(2)),
+      totalPrice: Number(total.toFixed(2)),
+    };
+  });
+});
+GrocerySchema.index({ "variants.label": 1, "variants.sku": 1 });
 // ================= Electronics =================
 const ElectronicsSchema = new mongoose.Schema({
   brand: { type: String, required: true },

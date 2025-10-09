@@ -70,14 +70,6 @@ const ProductTypeSelector = ({ formik }) => {
       </div>
 
       {/* Sections to scroll into */}
-      <div  className="mt-2">
-        {formik.values.productType === "Grocery" && (
-          <div className="p-0  bg-gray-50">
-            <h3 className="font-semibold mb-0">📦 Grocery Fields</h3>
-           
-          </div>
-        )}
-      </div>
 
       <div ref={clothingRef} className="mt-2">
         {formik.values.productType === "Clothing" && (
