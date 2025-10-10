@@ -100,7 +100,7 @@ export default function LandingPage() {
   };
   useEffect(() => {
     checkAuth();
-  }, []);
+  }, [location.pathname]);
 
   const handleDashboard = () => {
     if (!user) {

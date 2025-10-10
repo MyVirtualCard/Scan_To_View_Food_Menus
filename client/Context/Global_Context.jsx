@@ -64,7 +64,7 @@ const checkAuth = async () => {
 
 useEffect(() => {
   checkAuth();
-}, []);
+}, [location.pathname]);
 
 
   // -----------------------------

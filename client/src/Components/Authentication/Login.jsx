@@ -67,7 +67,8 @@ let Login = () => {
         }
         toast.dismiss(toastId);
         toast.success(response.data.message);
-
+     // ⚙️ Run in background (don’t block navigation)
+       await checkAuth();
         setTimeout(()=>{
     // 🚀 Redirect instantly
         if (response?.data?.data?.role === "user") {
@@ -75,11 +76,10 @@ let Login = () => {
         } else {
           navigate("/super-admin/dashboard");
         }
-        },1000)
+        },500)
 
     
-        // ⚙️ Run in background (don’t block navigation)
-        checkAuth();
+   
       } catch (error) {
         toast.dismiss(toastId);
         toast.error(error.response?.data?.message || "Login Failed!");
