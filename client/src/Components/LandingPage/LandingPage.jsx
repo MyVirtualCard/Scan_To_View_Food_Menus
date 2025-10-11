@@ -56,7 +56,9 @@ import Navbar from "./Navbar/Navbar";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { Helmet } from "react-helmet-async";
-
+import WelcomeLottie from "../../assets/Lottie_Animation/Welcome.json"; // 👈 your animation
+import WelcomeLottie2 from "../../assets/Lottie_Animation/Welcome plants.json"; // 👈 your animation
+import {LogOut, LayoutDashboard } from "lucide-react";
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -168,7 +170,6 @@ export default function LandingPage() {
       setOpen(false);
     }
   };
-
   const plans = [
     {
       name: "Welcome Plan",
@@ -237,7 +238,52 @@ export default function LandingPage() {
       ],
     },
   ];
+  const [showPopup, setShowPopup] = useState(false);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setShowPopup(true), 800); // open after 0.8s
+
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (showPopup) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showPopup]);
+
+  const logout = async () => {
+    const toastId = toast.loading("Logging Out...");
+    try {
+      await axios.get(`${backendUrl}/api/auth/logout`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+        withCredentials: true, // ✅ Sends cookie if your backend sets one
+      });
+
+      // ✅ Clear global auth state
+      setUser(null);
+      localStorage.clear(); // removes all stored keys
+      // ✅ Dismiss loading toast
+      toast.dismiss(toastId);
+      toast.success("Logout Successfully!");
+
+      // ✅ Optional: redirect to login/home
+      // navigate("/login"); // if using react-router
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error(
+        error?.response?.data?.message || "Logout failed. Try again!"
+      );
+    }
+  };
   return (
     <>
       <Helmet>
@@ -284,12 +330,15 @@ export default function LandingPage() {
           content="https://onlineshop4u.in/og-image.png"
         />
 
-     
         {/* ✅ Favicon from public folder */}
         <link rel="icon" type="image/png" href="/shop4ufav.png" sizes="32x32" />
         <link rel="apple-touch-icon" href="/shop4ufav.png" />
       </Helmet>
-      <div className="min-h-screen   bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden overflow-y-scroll scrollbar-thin relative">
+      <div
+        className={`min-h-screen bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden relative ${
+          showPopup ? "overflow-hidden" : "overflow-y-scroll scrollbar-thin"
+        }`}
+      >
         {/* ✅ NAVBAR */}
         <Navbar
           user={user}
@@ -298,6 +347,118 @@ export default function LandingPage() {
           handleDashboard={handleDashboard}
           loading={loading}
         />
+    
+   
+    {/* 🌟 Animated Welcome Popup */}
+{showPopup && (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  >
+    <motion.div
+      initial={{ scale: 0.8, opacity: 0, y: 50 }}
+      animate={{ scale: 1, opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 120, damping: 12 }}
+      className="relative bg-white rounded-2xl shadow-2xl max-w-md w-[90%] p-6 text-center overflow-hidden"
+    >
+      {/* 🎞️ Animation */}
+      <div className="w-52 mx-auto">
+        {user == null ? (
+          <Lottie
+            animationData={WelcomeLottie}
+            loop
+            autoplay
+            background="transparent"
+            speed="1"
+            style={{ width: "100%" }}
+          />
+        ) : (
+          <Lottie
+            animationData={WelcomeLottie2}
+            loop
+            autoplay
+            background="transparent"
+            speed="1"
+            style={{ width: "100%" }}
+          />
+        )}
+      </div>
+
+      {/* ✨ Conditional Quote */}
+      {user == null ? (
+        <>
+          <h2 className="text-2xl font-bold mt-2 text-purple-700">
+            Build Your Dream Store 🌟
+          </h2>
+          <p className="text-gray-600 text-sm mt-2">
+            "Turn your passion into profit. Launch your online store today — no coding, no hassle!"
+          </p>
+
+          {/* 🔘 Buttons for guest */}
+          <div className="mt-5 flex items-center justify-center gap-4">
+            <Link
+              to="/register"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600 text-white font-medium hover:bg-purple-700 transition-all duration-200"
+            >
+              <UserPlus size={18} /> Get Started
+            </Link>
+            <Link
+              to="/login"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-purple-600 text-purple-600 font-medium hover:bg-purple-50 transition-all duration-200"
+            >
+              <LogIn size={18} /> Login
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 className="text-2xl font-bold mt-2 text-purple-700">
+            Hello,{user?.firstname || "Shop Owner"} 👋
+          </h2>
+          <p className="text-gray-600 text-sm mt-2">
+            "Manage your store, view orders, and grow your business — all in one place."
+          </p>
+
+          {/* 🔘 Buttons for logged-in user */}
+          <div className="mt-5 flex items-center justify-center gap-2 md:gap-10">
+            <button
+              onClick={() => {
+                logout(); // 🔹 Call your logout function here
+                setShowPopup(false);
+              }}
+              className="hidden items-center sm:flex gap-2 px-5 py-2.5 rounded-full border border-red-500 text-red-500 font-medium hover:bg-red-50 transition-all duration-200"
+            >
+              <LogOut size={18} /> Logout
+            </button>
+            <Link
+              to="/client/dashboard"
+              className="flex items-center gap-2 px-6 sm:px-5 py-2.5 rounded-full bg-green-600 text-white font-medium hover:bg-green-700 transition-all duration-200"
+            >
+              <LayoutDashboard size={18} /> Go to Dashboard
+            </Link>
+          </div>
+        </>
+      )}
+
+      {/* ❌ Close Button */}
+      <button
+        onClick={() => setShowPopup(false)}
+        className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
+      >
+        <X size={20} />
+      </button>
+
+      {/* 🌈 Floating gradient background */}
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+        className="absolute -bottom-10 -right-10 w-36 h-36 bg-gradient-to-tr from-purple-300 to-pink-300 rounded-full opacity-30 blur-xl"
+      />
+    </motion.div>
+  </motion.div>
+)}
 
         {/* Hero */}
         <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">

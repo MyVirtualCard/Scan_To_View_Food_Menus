@@ -42,12 +42,12 @@ const CategoryList = ({
                 </tr>
               </thead>
 
-              <tbody className="bg-gray-100 divide-y divide-gray-200">
+              <tbody className="bg-gray-100 divide-y divide-gray-200 ">
                 <AnimatePresence>
                   {category.map((data, index) => (
                     <motion.tr
                       key={data._id}
-                      className="text-sm text-gray-700"
+                      className="text-sm text-gray-700  hover:bg-[#d6d6d686]"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
@@ -70,7 +70,12 @@ const CategoryList = ({
                               : "https://via.placeholder.com/100"
                           }
                           alt="Category"
-                          className="w-auto h-16 object-cover rounded mx-auto shadow-sm"
+                          className="w-20 h-16 object-cover rounded-md mx-auto  hover:scale-102 cursor-pointer"
+                          onClick={() => {
+                            setSeletedCategory(data);
+                            setCategoryEditFormToggle(true);
+                            setSingleCategoryId(data._id);
+                          }}
                         />
                       </td>
 
@@ -132,34 +137,31 @@ const CategoryList = ({
                             <CiEdit /> Edit
                           </button>
                         </div>
-                           {/* Delete Confirmation */}
-                                      {DeleteCategoryId === data._id && (
-                                        <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded absolute right-10">
-                                          <p className="text-xs text-gray-700 mb-2">
-                                            Are you sure you want to delete this
-                                            category?
-                                          </p>
-                                          <div className="flex gap-2 justify-center">
-                                            <button
-                                              className="px-3 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
-                                              onClick={() =>
-                                                setDeleteCategoryId(null)
-                                              }
-                                            >
-                                              Cancel
-                                            </button>
-                                            <button
-                                              className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
-                                              onClick={() => {
-                                                HandleCategoryDelete(data._id);
-                                                setDeleteCategoryId(null);
-                                              }}
-                                            >
-                                              Delete
-                                            </button>
-                                          </div>
-                                        </div>
-                                      )}
+                        {/* Delete Confirmation */}
+                        {DeleteCategoryId === data._id && (
+                          <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded absolute right-10">
+                            <p className="text-xs text-gray-700 mb-2">
+                              Are you sure you want to delete this category?
+                            </p>
+                            <div className="flex gap-2 justify-center">
+                              <button
+                                className="px-3 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
+                                onClick={() => setDeleteCategoryId(null)}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
+                                onClick={() => {
+                                  HandleCategoryDelete(data._id);
+                                  setDeleteCategoryId(null);
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </td>
                     </motion.tr>
                   ))}
@@ -168,132 +170,137 @@ const CategoryList = ({
             </table>
           </div>
 
-        {/* CARD VIEW - Mobile Devices */}
-<div className="block md:hidden space-y-4 mt-6 mb-10">
-  <AnimatePresence>
-    {category.map((data, index) => (
-      <motion.div
-        key={data._id}
-        className="bg-white rounded-lg shadow-sm border border-gray-300 p-4 relative overflow-hidden"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.3, delay: index * 0.05 }}
-      >
-        {/* Serial Number Tag */}
-        <span className="absolute top-2 left-2 bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full shadow">
-          #{index + 1}
-        </span>
-
-        {/* Header Section */}
-        <div className="flex items-center gap-4">
-          <div className="flex-shrink-0">
-            <img
-              src={
-                data.ImageType === "Upload_Image" && data?.image?.url
-                  ? data.image.url
-                  : data.ImageType === "Paste_Image_Address" &&
-                    data?.ImageAddress
-                  ? data.ImageAddress
-                  : data.ImageType === "Icon_Link" && data?.IconLink
-                  ? data.IconLink
-                  : "https://via.placeholder.com/120"
-              }
-              alt={data.categoryName}
-              className="w-20 h-20 rounded-lg object-cover border border-gray-300 shadow-sm"
-            />
-          </div>
-
-          <div className="flex-1">
-            <h3 className="font-semibold text-gray-800 text-base leading-tight">
-              {data.categoryName}
-            </h3>
-            <p className="text-xs text-blue-600 mt-1 break-all">
-             <small className="text-gray-700">Slug : </small> {data.slug}
-            </p>
-          </div>
-        </div>
-
-        {/* Description */}
-        <p className="text-sm text-gray-600 mt-3 leading-snug">
-          {data?.description?.length > 80
-            ? data.description.slice(0, 80) + "..."
-            : data?.description || "No description"}
-        </p>
-
-        {/* Days & Time (if Hotel type) */}
-        {isHotelType && (
-          <div className="mt-3 grid grid-cols-2 gap-y-1 text-xs text-gray-700">
-            <div>
-              <strong>Days:</strong>{" "}
-              {data.availableDays?.length > 0
-                ? data.availableDays.join(", ")
-                : "-"}
-            </div>
-            <div className="text-right">
-              <strong>Time:</strong> {data.startTime || "--"} -{" "}
-              {data.endTime || "--"}
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex justify-end gap-3 mt-4 relative">
-            {DeleteCategoryId != data._id && <>
-                <button
-            className="text-red-600 hover:text-red-800 flex items-center gap-1 text-sm"
-            onClick={() => {
-              setSeletedCategory(data);
-              setDeleteCategoryId(data._id);
-            }}
-          >
-            <MdDeleteOutline /> Delete
-          </button>
-          <button
-            className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1 text-sm"
-            onClick={() => {
-              setSeletedCategory(data);
-              setCategoryEditFormToggle(true);
-              setSingleCategoryId(data._id);
-            }}
-          >
-            <CiEdit /> Edit
-          </button>
-
-            
-            </>}
-      
-          {/* Delete Confirmation */}
-          {DeleteCategoryId === data._id && (
-            <div className="relative  right-0 bg-red-50 border border-red-200 rounded-md p-1 shadow-md w-48 z-10">
-              <p className="text-xs text-gray-700 mb-2 text-center">
-                Are you sure you want to delete?
-              </p>
-              <div className="flex gap-2 justify-center">
-                <button
-                  className="px-2 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
-                  onClick={() => setDeleteCategoryId(null)}
+          {/* CARD VIEW - Mobile Devices */}
+          <div className="block md:hidden space-y-4 mt-6 mb-10">
+            <AnimatePresence>
+              {category.map((data, index) => (
+                <motion.div
+                  key={data._id}
+                  className="bg-white rounded-lg shadow-sm border border-gray-300 p-4 relative overflow-hidden"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
                 >
-                  Cancel
-                </button>
-                <button
-                  className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
-                  onClick={() => {
-                    HandleCategoryDelete(data._id);
-                    setDeleteCategoryId(null);
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </motion.div>
-    ))}
-  </AnimatePresence>
-</div>
+                  {/* Serial Number Tag */}
+                  <span className="absolute top-2 left-2 bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full shadow z-10">
+                    #{index + 1}
+                  </span>
 
+                  {/* Header Section */}
+                  <div className="flex items-center gap-4">
+                    <div className="flex-shrink-0">
+                      <img
+                        src={
+                          data.ImageType === "Upload_Image" && data?.image?.url
+                            ? data.image.url
+                            : data.ImageType === "Paste_Image_Address" &&
+                              data?.ImageAddress
+                            ? data.ImageAddress
+                            : data.ImageType === "Icon_Link" && data?.IconLink
+                            ? data.IconLink
+                            : "https://via.placeholder.com/120"
+                        }
+                        alt={data.categoryName}
+                        className="w-20 h-20 rounded-lg object-cover border border-gray-300 hover:scale-102 cursor-pointer"
+                        onClick={() => {
+                          setSeletedCategory(data);
+                          setCategoryEditFormToggle(true);
+                          setSingleCategoryId(data._id);
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-gray-800 text-base leading-tight">
+                        {data.categoryName}
+                      </h3>
+                      <p className="text-xs text-blue-600 mt-1 break-all">
+                        <small className="text-gray-700">Slug : </small>{" "}
+                        {data.slug}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-sm text-gray-600 mt-3 leading-snug">
+                    {data?.description?.length > 80
+                      ? data.description.slice(0, 80) + "..."
+                      : data?.description || "No description"}
+                  </p>
+
+                  {/* Days & Time (if Hotel type) */}
+                  {isHotelType && (
+                    <div className="mt-3 grid grid-cols-2 gap-y-1 text-xs text-gray-700">
+                      <div>
+                        <strong>Days:</strong>{" "}
+                        {data.availableDays?.length > 0
+                          ? data.availableDays.join(", ")
+                          : "-"}
+                      </div>
+                      <div className="text-right">
+                        <strong>Time:</strong> {data.startTime || "--"} -{" "}
+                        {data.endTime || "--"}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex justify-end gap-3 mt-4 relative">
+                    {DeleteCategoryId != data._id && (
+                      <>
+                        <button
+                          className="text-red-600 hover:text-red-800 flex items-center gap-1 text-sm"
+                          onClick={() => {
+                            setSeletedCategory(data);
+                            setDeleteCategoryId(data._id);
+                          }}
+                        >
+                          <MdDeleteOutline /> Delete
+                        </button>
+                        <button
+                          className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1 text-sm"
+                          onClick={() => {
+                            setSeletedCategory(data);
+                            setCategoryEditFormToggle(true);
+                            setSingleCategoryId(data._id);
+                          }}
+                        >
+                          <CiEdit /> Edit
+                        </button>
+                      </>
+                    )}
+
+                    {/* Delete Confirmation */}
+                    {DeleteCategoryId === data._id && (
+                      <div className="relative  right-0 bg-red-50 border border-red-200 rounded-md p-1 shadow-md w-48 z-10">
+                        <p className="text-xs text-gray-700 mb-2 text-center">
+                          Are you sure you want to delete?
+                        </p>
+                        <div className="flex gap-2 justify-center">
+                          <button
+                            className="px-2 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
+                            onClick={() => setDeleteCategoryId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
+                            onClick={() => {
+                              HandleCategoryDelete(data._id);
+                              setDeleteCategoryId(null);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
         </>
       ) : (
         <div className="text-center py-6">

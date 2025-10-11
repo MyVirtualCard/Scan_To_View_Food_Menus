@@ -85,7 +85,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side hidden sm:flex  gap-2 justify-start place-content-center my-auto ">
             <h3>
-              <Link to={"/"}>Home</Link>{" "}
+              <Link to={"dashboard"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
               <span>
                 {location.pathname.split("/")[2].charAt(0).toUpperCase() +
@@ -204,7 +204,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
             </div>
 
             {showLogout && (
-              <div className="logout_container" onClick={() => logout()}>
+              <div className="logout_container z-100" onClick={() => logout()}>
                 <FiLogOut className="icon" />
                 LogOut
               </div>

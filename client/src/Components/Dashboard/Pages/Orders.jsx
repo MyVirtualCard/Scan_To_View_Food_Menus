@@ -249,7 +249,7 @@ const Orders = () => {
                                 <div className="text-center mt-2 text-[11px]">
                                   <p>Thank you for your visit!</p>
                                   <p>
-                                    This software is designed by zapdine.com
+                                    This software is designed by onlineshop4u.in
                                   </p>
                                 </div>
                               </div>

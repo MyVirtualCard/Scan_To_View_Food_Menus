@@ -9,22 +9,35 @@ const ClientsItemsCarousel = ({ order, navigate }) => {
   const [isAboveSm, setIsAboveSm] = useState(window.innerWidth > 767);
 
   // 🔹 Sanitize items once when order changes
+  // const sanitizedItems = useMemo(() => {
+  //   return order.items.map((item) => ({
+  //     ...item,
+  //     finalPrice:
+  //       item.selectedSize?.offerPrice ||
+  //       item.selectedSize?.price ||
+  //       item.finalPrice ||
+  //       0,
+  //     outofStock: item.outOfStock ?? item.outofStock ?? false,
+  //     imageUrl:
+  //       item.ImageType === "Paste_Image_Address"
+  //         ? item.ImageAddress
+  //         : item?.image?.url || "/placeholder.png",
+  //   }));
+  // }, [order.items]);
+  // 🔹 Combine clothItems & groceryItems
   const sanitizedItems = useMemo(() => {
-    return order.items.map((item) => ({
+    const clothItems = order.clothItems || [];
+    const groceryItems = order.groceryItems || [];
+    return [...clothItems, ...groceryItems].map((item) => ({
       ...item,
-      finalPrice:
-        item.selectedSize?.offerPrice ||
-        item.selectedSize?.price ||
-        item.finalPrice ||
-        0,
-      outofStock: item.outOfStock ?? item.outofStock ?? false,
+      finalPrice: item.offerPrice || item.price || 0,
+      outofStock: item.outofStock ?? false,
       imageUrl:
         item.ImageType === "Paste_Image_Address"
           ? item.ImageAddress
           : item?.image?.url || "/placeholder.png",
     }));
-  }, [order.items]);
-
+  }, [order.clothItems, order.groceryItems]);
   useEffect(() => {
     const handleResize = () => setIsAboveSm(window.innerWidth > 767);
     window.addEventListener("resize", handleResize);
@@ -63,14 +76,15 @@ const ClientsItemsCarousel = ({ order, navigate }) => {
 
           {/* Size */}
           <td className="px-3 py-2 text-center text-xs text-gray-500">
-            {item.selectedSize?.size ? item.selectedSize.size : "--"}
+            {/* {item.selectedSize?.size ? item.selectedSize.size : "--"} */}
+            {item.size ==null ? item.label : item?.size }
           </td>
 
           {/* Qty */}
           <td className="px-3 py-2 text-center text-xs text-gray-600">
-            {item.selectedSize?.size
-              ? item.quantity
-              : `${item.quantity} × ${item.packOf}${item?.unit || ""}`}
+            {item.size !=null
+                      ? item.quantity
+                      : `${item.quantity}`}
           </td>
 
           {/* Price */}
@@ -95,8 +109,8 @@ const ClientsItemsCarousel = ({ order, navigate }) => {
             >
               {/* Image */}
               <div className="relative w-full h-26 sm:h-40 rounded-xl overflow-hidden border border-gray-200 mb-3">
-                <img
-                  src={item.imageUrl}
+               <img
+                  src={item.image}
                   alt={item.itemName}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -120,21 +134,17 @@ const ClientsItemsCarousel = ({ order, navigate }) => {
                 <p className="text-sm sm:text-base font-semibold text-gray-900 truncate">
                   {item.itemName}
                 </p>
-                {item.selectedSize?.size && (
-                  <p className="text-xs text-gray-500">
-                    Size: {item.selectedSize.size}
-                  </p>
-                )}
+                 {item.size !=null ? <p className="text-xs text-gray-500">Size: {item.size}</p> : <p className="text-xs text-gray-500">Unit:{item.label}</p> }
                 <p className="text-xs text-gray-500">
-                   {item.selectedSize?.size ?  
-                  <span className="text-xs text-gray-500">
-                Qty: {item.quantity}
-              </span>
-              :     <span className="text-xs text-gray-500">
-                Qty: {item.quantity}  × {item.packOf}
-                {item?.unit}
-              </span>}
+                  {item.size !=null ? (
+                    <span className="text-xs text-gray-500">Qty: {item.quantity}</span>
+                  ) : (
+                    <span className="text-xs text-gray-500">
+                      Qty: {item.quantity}
+                    </span>
+                  )}
                 </p>
+              
               </div>
 
               {/* Price + Status */}

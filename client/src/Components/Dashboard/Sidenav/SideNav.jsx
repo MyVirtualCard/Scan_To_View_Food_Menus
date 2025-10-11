@@ -78,7 +78,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
         </button>
       </div>
       {/* Logo */}
-      <Link to={"/"} className="flex items-center justify-center p-4">
+      <Link to={"dashboard"} className="flex items-center justify-center p-4">
         {sideMenuclose ? (
           <img src={small_logo} alt="logo" className="h-10" />
         ) : (

@@ -32,7 +32,7 @@ router.post("/:shopUsername/forgot-password", resetPasswordRequest);
 router.post('/create-new-password',createNewPassword);
 router.get("/:shopUsername/clients", getClientsByShop);
 router.get("/me", ValidateClientToken, getClientMe);
-router.get("/allUsers", getAllClients);
+router.get("/allUsers",ValidateClientToken, getAllClients);
 router.get("/byEmail/:email", getClientByEmail);
 router.get("/logout", logoutClient);
 router.post("/client/resend-otp", resendClientOtp);

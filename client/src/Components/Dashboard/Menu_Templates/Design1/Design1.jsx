@@ -135,20 +135,6 @@ const [searchTerm, setSearchTerm] = useState("");
     }
   };
 
-  // Auth check
-  // useEffect(() => {
-  //   const checkClientLogin = async () => {
-  //     try {
-  //       const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
-  //         withCredentials: true,
-  //       });
-  //       setClient(res.data.success ? res.data.client : null);
-  //     } catch {
-  //       setClient(null);
-  //     }
-  //   };
-  //   checkClientLogin();
-  // }, [backendUrl, setClient]);
 // Auth check
 useEffect(() => {
   const checkClientLogin = async () => {
@@ -218,6 +204,17 @@ useEffect(() => {
       return () => clearTimeout(t);
     }
   }, [minLoadDone, templateLoading]);
+    useEffect(() => {
+    if (showBillModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+  
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showBillModal]);
   return (
     <div className="relative design1_container">
            <Helmet>

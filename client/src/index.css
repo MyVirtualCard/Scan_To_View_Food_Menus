@@ -1,46 +1,77 @@
+/* ===============================
+   🌈 Tailwind Base & Imports
+   =============================== */
 @import "tailwindcss";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ===============================
+   ⚙️ Custom Utility Layer
+   =============================== */
 @layer utilities {
-  /* Hide scrollbar */
+
+  /* Hide scrollbar globally */
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
-/* Tailwind + custom */
-.label-fixed {
-  top: 0.25rem !important; /* small top offset */
-  font-size: 0.75rem !important;
-  color: #2563eb !important;
-  transform: translateY(0) !important;
-}
-.input_field {
-  @apply w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2.5 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200;
-}
 
-  /* Custom thin scrollbar */
+  /* Floating label style (for inputs) */
+  .label-fixed {
+    top: 0.25rem !important;
+    font-size: 0.75rem !important;
+    color: #2563eb !important;
+    transform: translateY(0) !important;
+  }
+
+  /* Input field style */
+  .input_field {
+    @apply w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2.5 text-gray-700 placeholder-gray-400 
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+           transition-all duration-200;
+  }
+
+  /* Subtle thin scrollbar */
   .scrollbar-thin::-webkit-scrollbar {
-    width: 0px;
+    width: 2px;
     height: 2px;
-
-    z-index: 1;
   }
 
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
- 
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: transparent; /* gray-400 */
+    background-color: rgba(0, 0, 0, 0.15);
     border-radius: 9999px;
-    width: 2px;
-    z-index: 1;
-    
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.3);
   }
 }
 
+/* ===============================
+   🍞 Toast Animation (Sonner / HotToast)
+   =============================== */
+@keyframes toast-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+[data-sonner-toast] {
+  animation: toast-pop 0.3s ease-out;
+}
+
+/* ===============================
+   🖨️ Print Optimization
+   =============================== */
 @media print {
   body {
     margin: 0;
@@ -64,72 +95,65 @@
     margin: 20mm;
   }
 }
+
+/* ===============================
+   ✨ Animations
+   =============================== */
+
+/* Floating animation (for icons or elements) */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
-
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
 
+/* Fade-in entrance animation */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 .animate-fadeIn {
   animation: fadeIn 1.2s ease-in-out forwards;
 }
-.animated-gradient {
-  background: linear-gradient(-45deg, #ff6b6b, #f06595, #845ef7, #339af0, #22b8cf, #20c997, #51cf66);
-  background-size: 400% 400%;
-  animation: gradientMove 12s ease infinite;
-}
 
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
+/* ===============================
+   🌈 Animated Gradient Background
+   =============================== */
 @keyframes gradientMove {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
 
-.animated-gradient {
-  background: linear-gradient(-45deg, #1a1a40, #4338ca, #5c3699, #ec4899);
-  background-size: 300% 300%;
-  animation: gradientMove 12s ease infinite;
-}
 .animated-gradient {
   background: linear-gradient(-45deg, #1e1e3f, #4338ca, #6d28d9, #a21caf);
   background-size: 300% 300%;
   animation: gradientMove 12s ease infinite;
 }
-button{
-  cursor: pointer;
-}
-a{
-  cursor: pointer;
-}
 
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
+/* ===============================
+   🧠 Editor (Quill.js)
+   =============================== */
 .ql-container.ql-snow {
-  border: none !important;   /* remove Quill's default border */
+  border: none !important;
 }
 
 .ql-toolbar.ql-snow {
-  border: none !important;   /* remove toolbar border */
-  border-bottom: 1px solid #ccc !important; /* keep only bottom line */
+  border: none !important;
+  border-bottom: 1px solid #ccc !important;
 }
 
 .ql-editor {
-  min-height: 300px;   /* set your editor height */
+  min-height: 300px;
+}
+
+/* ===============================
+   🎯 Interactive Elements
+   =============================== */
+button,
+a {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }

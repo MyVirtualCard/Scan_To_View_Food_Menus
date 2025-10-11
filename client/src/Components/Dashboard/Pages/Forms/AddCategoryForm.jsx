@@ -515,35 +515,6 @@ const AddCategoryForm = ({
                 )}
               </div>
 
-              {/* Existing Conditional Section (Available Days / Description) */}
-
-              <div className="form_group">
-                <label>Category Description</label>
-                <div className="relative w-full">
-                  <textarea
-                    name="description"
-                    cols="30"
-                    rows="5"
-                    placeholder="Write something about this category!"
-                    className="w-full border p-2 pr-16"
-                    {...formik.getFieldProps("description")}
-                  ></textarea>
-                  <div className="absolute top-2 right-4">
-                    <AIGenerateButton
-                      backendUrl={backendUrl}
-                      formik={formik}
-                      fieldName="categoryName"
-                      apiEndpoint="generate-description"
-                    />
-                  </div>
-                </div>
-                {formik.touched.description && formik.errors.description && (
-                  <div className="text-red-500 text-sm">
-                    {formik.errors.description}
-                  </div>
-                )}
-              </div>
-
               {/* Slug */}
               <div className="form_group">
                 <label htmlFor="slug">Slug / URL Handle</label>
@@ -586,10 +557,37 @@ const AddCategoryForm = ({
                 </div>
               )}
 
-              {/* Upload Section */}
-              {/* ... keep your full image/banner upload logic here ... */}
+              {/* Existing Conditional Section (Available Days / Description) */}
+
+              <div className="form_group">
+                <label>Category Description</label>
+                <div className="relative w-full">
+                  <textarea
+                    name="description"
+                    cols="30"
+                    rows="5"
+                    placeholder="Write something about this category!"
+                    className="w-full border p-2 pr-16"
+                    {...formik.getFieldProps("description")}
+                  ></textarea>
+                  <div className="absolute top-2 right-4">
+                    <AIGenerateButton
+                      backendUrl={backendUrl}
+                      formik={formik}
+                      fieldName="categoryName"
+                      apiEndpoint="generate-description"
+                    />
+                  </div>
+                </div>
+                {formik.touched.description && formik.errors.description && (
+                  <div className="text-red-500 text-sm">
+                    {formik.errors.description}
+                  </div>
+                )}
+              </div>
+
               {/* Toggle Select */}
-              <div className="mb-4">
+              {/* <div className="mb-4">
                 <label
                   htmlFor="uploadTarget"
                   className="text-gray-700 font-medium"
@@ -609,7 +607,7 @@ const AddCategoryForm = ({
                     Category Image
                   </option>
                 </select>
-              </div>
+              </div> */}
 
               {activeUpload === "banner" && (
                 <>

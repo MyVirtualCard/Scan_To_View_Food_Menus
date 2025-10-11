@@ -272,14 +272,53 @@ const App = () => {
 
   return (
     <>
-     
-       <Toaster
-        position="top-center"
-        toastOptions={{
-          duration: 2500,
-          style: { background: "transparent", boxShadow: "none" },
-        }}
-      />
+<Toaster
+  position="top-center"
+  toastOptions={{
+    duration: 3000,
+    style: {
+      borderRadius: "6px",
+      padding: "10px 12px",
+      fontSize: "13px",
+      fontWeight: 500,
+      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+    },
+    success: {
+      style: {
+        background: "#e6f9ed",
+        color: "#0a4d2c",
+        border: "1px solid #b5e1c2",
+      },
+      iconTheme: {
+        primary: "#22c55e",
+        secondary: "white",
+      },
+    },
+    error: {
+      style: {
+        background: "#fdeaea",
+        color: "#7a1e1e",
+        border: "1px solid #f5b5b5",
+      },
+      iconTheme: {
+        primary: "#ef4444",
+        secondary: "white",
+      },
+    },
+    loading: {
+      style: {
+        background: "#e8f2ff",
+        color: "#1d4ed8",
+        border: "1px solid #b3d1ff",
+      },
+      iconTheme: {
+        primary: "#3b82f6",
+        secondary: "white",
+      },
+    },
+  }}
+/>
+
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Landing page only on main domain */}

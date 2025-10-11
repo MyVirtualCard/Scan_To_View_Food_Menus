@@ -247,7 +247,7 @@ const ItemsCarousel = ({ order, navigate }) => {
                   <td className="px-3 py-2 text-center text-xs text-gray-600">
                     {item.size !=null
                       ? item.quantity
-                      : `${item.quantity} × ${item.label}`}
+                      : `${item.quantity}`}
                   </td>
                   <td className="px-3 py-2 text-right text-green-600 font-semibold text-sm">
                     ₹{(item.finalPrice * item.quantity).toFixed(2)}
@@ -289,14 +289,13 @@ const ItemsCarousel = ({ order, navigate }) => {
                 <p className="text-sm sm:text-base font-semibold text-gray-900 truncate">
                   {item.itemName}
                 </p>
-                {item.size !=null && <p className="text-xs text-gray-500">Size: {item.size}</p>}
+                    {item.size !=null ? <p className="text-xs text-gray-500">Size: {item.size}</p> : <p className="text-xs text-gray-500">Unit:{item.label}</p> }
                 <p className="text-xs text-gray-500">
                   {item.size !=null ? (
                     <span className="text-xs text-gray-500">Qty: {item.quantity}</span>
                   ) : (
                     <span className="text-xs text-gray-500">
-                      Qty: {item.quantity} ×
-                      {item?.label}
+                      Qty: {item.quantity}
                     </span>
                   )}
                 </p>
