@@ -432,12 +432,12 @@ export default function LandingPage() {
             >
               <LogOut size={18} /> Logout
             </button>
-            <Link
-              to="/client/My-Shop"
+            <button
+             onClick={handleDashboard}
               className="flex items-center gap-2 px-6 sm:px-5 py-2.5 rounded-full bg-green-600 text-white font-medium hover:bg-green-700 transition-all duration-200"
             >
               <LayoutDashboard size={18} /> Go to Dashboard
-            </Link>
+            </button>
           </div>
         </>
       )}

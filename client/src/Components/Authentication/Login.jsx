@@ -44,54 +44,47 @@ let Login = () => {
         .min(6, "Min 6 characters")
         .required("Password is required!"),
     }),
-    onSubmit: async (values) => {
-      const toastId = toast.loading("Signing in...");
-      try {
-        const response = await axios.post(
-          `${backendUrl}/api/auth/login`,
-          {
-            email: values.identifier,
-            password: values.password,
-          },
-          {
-            headers: { "Content-Type": "application/json" },
-            withCredentials: true,
-          }
-        );
+  onSubmit: async (values) => {
+  const toastId = toast.loading("Signing in...");
+  try {
+    const response = await axios.post(
+      `${backendUrl}/api/auth/login`,
+      {
+        email: values.identifier,
+        password: values.password,
+      },
+      { headers: { "Content-Type": "application/json" }, withCredentials: true }
+    );
 
-        if (response.data.AccessToken) {
-          localStorage.setItem("token", response.data.AccessToken);
-          Cookies.set("AccessToken", response.data.AccessToken, {
-            expires: 30,
-          });
-        }
-        toast.dismiss(toastId);
-        toast.success(response.data.message);
-     // ⚙️ Run in background (don’t block navigation)
-       await checkAuth();
-        setTimeout(()=>{
+    if (response.data.AccessToken) {
+      localStorage.setItem("token", response.data.AccessToken);
+      Cookies.set("AccessToken", response.data.AccessToken, { expires: 30 });
+    }
+
+    toast.dismiss(toastId);
+    toast.success(response.data.message);
+
+    // ⚡ Run checkAuth in background
+    checkAuth().catch(console.error);
+
     // 🚀 Redirect instantly
-        if (response?.data?.data?.role === "user") {
-          navigate("/client/My-Shop");
-        } else {
-          navigate("/super-admin/dashboard");
-        }
-        },500)
+    if (response?.data?.data?.role === "user") {
+      navigate("/client/My-Shop");
+    } else {
+      navigate("/super-admin/dashboard");
+    }
 
-    
-   
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error(error.response?.data?.message || "Login Failed!");
+  } catch (error) {
+    toast.dismiss(toastId);
+    toast.error(error.response?.data?.message || "Login Failed!");
 
-        if (
-          error.response?.data?.message ===
-          "Please verify your email before logging in!"
-        ) {
-          setTimeout(() => setEmailToggle(true), 2000);
-        }
-      }
-    },
+    if (error.response?.data?.message ===
+        "Please verify your email before logging in!") {
+      setTimeout(() => setEmailToggle(true), 2000);
+    }
+  }
+}
+
   });
 
   // --- Resend Email Form

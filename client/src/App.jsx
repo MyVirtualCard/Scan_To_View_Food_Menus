@@ -332,7 +332,9 @@ const App = () => {
           <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Client Dashboard */}
-          <Route path="/client/*" element={<DashboardRoutes plan={plan} />} />
+          <Route path="/client/*" element={<Suspense fallback={<PageLoader/>}>
+            <DashboardRoutes plan={plan} />
+            </Suspense>} />
 
           {/* Shop Routes */}
           <Route
