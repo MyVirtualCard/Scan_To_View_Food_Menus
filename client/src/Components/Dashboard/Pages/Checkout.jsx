@@ -323,7 +323,7 @@ export default function CheckoutPage() {
               className="input-style"
               readOnly
             />
-            <textarea
+            <textarea id="address"
               placeholder="Address (optional)"
               rows={3}
               className="input-style sm:col-span-2"

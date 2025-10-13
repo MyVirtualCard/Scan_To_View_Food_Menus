@@ -462,6 +462,7 @@ https://img.freepik.com/free-photo/delicious-food-table_23-2150857814.jpg?uid=R1
                           <div>
                             <textarea
                               name="address"
+                              id="address"
                               placeholder="Delivery Address"
                               className="w-full border px-3 py-2 rounded outline-none"
                               rows={3}

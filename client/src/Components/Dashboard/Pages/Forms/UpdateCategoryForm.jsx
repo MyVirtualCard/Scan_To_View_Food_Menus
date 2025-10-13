@@ -540,6 +540,7 @@ const handleUpdateFileChange = async (e) => {
             <div className="relative w-full">
               <textarea
                 name="description"
+                id="description"
                 cols="30"
                 rows="7"
                 placeholder="Write something about this category!"

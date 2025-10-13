@@ -121,6 +121,7 @@ const EnhancedProductForm = () => {
               />
               <textarea
                 name="description"
+                id="description"
                 placeholder="Description*"
                 className="w-full p-3 border rounded-xl"
                 rows={4}

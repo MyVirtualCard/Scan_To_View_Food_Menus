@@ -668,6 +668,7 @@ const UpdateShopForm = ({
                 <span className="absolute left-3 top-0 text-gray-400">📝</span>
                 <textarea
                   name="description"
+                  id="description"
                   rows={7}
                   value={formik.values.description}
                   onChange={formik.handleChange}

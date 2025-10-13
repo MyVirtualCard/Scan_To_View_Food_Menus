@@ -582,6 +582,7 @@ const AddShopForm = ({
                     </label>
                     <textarea
                       name="description"
+                       id="description"
                       placeholder="Description*"
                       value={formik.values.description}
                       onChange={formik.handleChange}

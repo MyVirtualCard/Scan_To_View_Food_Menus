@@ -902,6 +902,7 @@ freeDeliveryLimit:0,
                   </span>
                   <textarea
                     name="description"
+                    id="description"
                     rows={5}
                     value={formik.values.description}
                     onChange={formik.handleChange}

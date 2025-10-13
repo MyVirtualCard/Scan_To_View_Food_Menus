@@ -564,6 +564,7 @@ const AddCategoryForm = ({
                 <div className="relative w-full">
                   <textarea
                     name="description"
+                    id="description"
                     cols="30"
                     rows="5"
                     placeholder="Write something about this category!"

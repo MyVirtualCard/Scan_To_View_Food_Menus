@@ -2655,6 +2655,7 @@ onSubmit: async (values, { resetForm }) => {
               </label>
               <textarea
                 name="metaDescription"
+                id="metaDescription"
                 rows={3}
                 className="w-full border p-2"
                 placeholder="Auto-generated from Item Name & Category"

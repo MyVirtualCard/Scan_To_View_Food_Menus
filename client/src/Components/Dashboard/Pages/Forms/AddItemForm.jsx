@@ -2402,6 +2402,7 @@ const AddItemForm = ({
                   </label>
                   <textarea
                     name="metaDescription"
+                    id="metaDescription"
                     rows={3}
                     className="w-full border border-gray-400 rounded-sm p-2"
                     placeholder="Auto-generated from Item Name & Category"

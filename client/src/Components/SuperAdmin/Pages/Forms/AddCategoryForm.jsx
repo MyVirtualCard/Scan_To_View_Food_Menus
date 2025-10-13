@@ -584,7 +584,7 @@ useEffect(() => {
 
                   <textarea
                     name="description"
-                    id=""
+                    id="description"
                     cols="30"
                     rows="5"
                     placeholder="Write something about this category!"
@@ -1073,7 +1073,7 @@ useEffect(() => {
 
                   <textarea
                     name="description"
-                    id=""
+                    id="description"
                     cols="30"
                     rows="5"
                     placeholder="Write something about this category!"
