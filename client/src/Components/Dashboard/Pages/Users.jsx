@@ -177,7 +177,7 @@ import { motion } from "framer-motion";
 import { FiEdit2, FiTrash2, FiSearch } from "react-icons/fi";
 
 const Users = () => {
-  const { backendUrl } = useContext(AppContext);
+  const { backendUrl,shop } = useContext(AppContext);
   const [allUsers, setAllUsers] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -186,7 +186,7 @@ const Users = () => {
   // ✅ Fetch users from backend
   const getAllUsers = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/clientAuth/allusers`, {
+      const res = await axios.get(`${backendUrl}/api/clientAuth/${shop[0]?.shopUsername}/clients`, {
         withCredentials: true,
       });
       if (res.data.success) setAllUsers(res.data.clients);

@@ -14,7 +14,6 @@ export const ValidateToken = async (req, res, next) => {
       token = authHeader.split(" ")[1]; // extract after "Bearer "
     }
   }
-
   // Step 2: If still no token → unauthorized
   if (!token) {
     return res.status(401).json({

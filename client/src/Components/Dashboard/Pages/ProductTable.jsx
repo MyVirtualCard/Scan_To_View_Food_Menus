@@ -102,19 +102,19 @@ const ProductTable = ({
                             {data.variants.map((v, i) => (
                               <div
                                 key={i}
-                                className="bg-white border border-gray-300 shadow-sm rounded-md px-1 py-1 w-full text-xs flex flex-col items-center hover:border-gray-400 transition"
+                                className="bg-white border border-gray-300 shadow-sm rounded-md px-2 py-1 w-full text-xs flex flex-col items-center hover:border-gray-400 transition"
                               >
-                                <span className="font-medium text-gray-700 text-[0.7rem]">
+                                <span className="font-medium text-gray-700 text-[0.6rem]">
                                   {v.label}
                                 </span>
-                                <span className="text-gray-600 text-[0.7rem]">
+                                <span className="text-gray-600 text-[0.6rem]">
                                   ₹{v.price}
                                 </span>
                               </div>
                             ))}
                           </div>
                         ) : (
-                          `₹${data.price || "-"}`
+                          `₹${data.price || "---"}`
                         )}
                       </td>
 
@@ -148,12 +148,12 @@ const ProductTable = ({
                                 v.offerPrice && (
                                   <div
                                     key={i}
-                                    className="bg-green-50 border border-green-300 rounded-md px-1 py-1 w-full text-xs flex flex-col items-center hover:bg-green-100 transition"
+                                    className="bg-green-50 border border-green-300 rounded-md px-2 py-1 w-full text-xs flex flex-col items-center hover:bg-green-100 transition"
                                   >
-                                    <span className="font-medium text-green-800 text-[0.7rem]">
+                                    <span className="font-medium text-green-800 text-[0.6rem]">
                                       {v.label}
                                     </span>
-                                    <span className="text-green-700 text-[0.7rem]">
+                                    <span className="text-green-700 text-[0.6rem]">
                                       ₹{v.offerPrice}
                                     </span>
                                   </div>
@@ -162,7 +162,7 @@ const ProductTable = ({
                           </div>
                         ) : data.offerPrice ? (
                           <span className="text-green-700">
-                            ₹{data.offerPrice}
+                            ₹{data.offerPrice || '---'}
                           </span>
                         ) : (
                           <span className="text-gray-400 font-light">Null</span>

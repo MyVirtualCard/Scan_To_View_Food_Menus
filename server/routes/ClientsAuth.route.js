@@ -30,7 +30,7 @@ router.post("/:shopUsername/login", loginClient);
 router.post("/:shopUsername/guestlogin", loginGuestClient);
 router.post("/:shopUsername/forgot-password", resetPasswordRequest);
 router.post('/create-new-password',createNewPassword);
-router.get("/:shopUsername/clients", getClientsByShop);
+router.get("/:shopUsername/clients",ValidateToken, getClientsByShop);
 router.get("/me", ValidateClientToken, getClientMe);
 router.get("/allUsers",ValidateToken, getAllClients);
 router.get("/byEmail/:email", getClientByEmail);

@@ -27,7 +27,7 @@ const Dashboard = () => {
       try {
         // Run both requests at the same time
         const [usersRes, ordersRes] = await Promise.all([
-          axios.get(`${backendUrl}/api/clientAuth/allusers`, {
+          axios.get(`${backendUrl}/api/clientAuth/${shop[0]?.shopUsername}/clients`, {
             withCredentials: true,
           }),
           shop?.[0]?._id
