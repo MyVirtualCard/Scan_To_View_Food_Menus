@@ -226,44 +226,39 @@ const Template = () => {
               )}
             </div>
 
-            <div className="Template_image_session">
-              {Templates.map((data, index) => {
-                return (
-                  <>
-                    <div
-                      className={`template ${
-                        data.id === SelectedTemplate && savedTemplate == null
-                          ? "selected_temp"
-                          : ""
-                      }`}
-                      key={index}
-                      onClick={() => handle_Template_Selection(data.id)}
-                    >
-                      {data.id === SelectedTemplate && savedTemplate == null ? (
-                        <div className="selected_gif">
-                          <img src={selected_gif} alt="selected" />
-                        </div>
-                      ) : (
-                        ""
-                      )}
-                      {data.id === 1 && SelectedTemplate === null ? (
-                        <div className="touch_hand">
-                          <img src={touch_gif} alt="touch" />
-                        </div>
-                      ) : (
-                        ""
-                      )}
-                      <div className="title">
-                        <h4>{data?.name}</h4>
-                      </div>
-                      <div className="image">
-                        <img src={data?.image} alt="image" />
-                      </div>
-                    </div>
-                  </>
-                );
-              })}
-            </div>
+          <div className="Template_image_session">
+  {Templates.map((data) => (
+    <div
+      key={data.id} // ✅ use unique id instead of index
+      className={`template ${
+        data.id === SelectedTemplate && savedTemplate == null
+          ? "selected_temp"
+          : ""
+      }`}
+      onClick={() => handle_Template_Selection(data.id)}
+    >
+      {data.id === SelectedTemplate && savedTemplate == null && (
+        <div className="selected_gif">
+          <img src={selected_gif} alt="selected" />
+        </div>
+      )}
+
+      {data.id === 1 && SelectedTemplate === null && (
+        <div className="touch_hand">
+          <img src={touch_gif} alt="touch" />
+        </div>
+      )}
+
+      <div className="title">
+        <h4>{data?.name}</h4>
+      </div>
+      <div className="image">
+        <img src={data?.image} alt="image" />
+      </div>
+    </div>
+  ))}
+</div>
+
           </>
         )}
       </div>
