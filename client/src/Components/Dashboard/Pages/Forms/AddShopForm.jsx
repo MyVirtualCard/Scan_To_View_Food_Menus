@@ -209,20 +209,6 @@ const AddShopForm = ({
       icon: <Wrench size={18} />,
     },
   ];
-  const gstOptions = [
-    { value: "0", label: "0%", icon: "💰" },
-    { value: "0.25", label: "0.25%", icon: "💰" },
-    { value: "3", label: "3%", icon: "💰" },
-    { value: "5", label: "5%", icon: "💰" },
-    { value: "12", label: "12%", icon: "💰" },
-    { value: "18", label: "18%", icon: "💰" },
-    { value: "28", label: "28%", icon: "💰" },
-  ];
-  const deliveryOptions = [
-    { value: "", label: "Add Delivery Type", icon: "⚡" },
-    { value: "free", label: "Free Delivery", icon: "🚚" },
-    { value: "custom", label: "Add Delivery Price", icon: "💰" },
-  ];
   const customSelectStyles = {
     control: (base, state) => ({
       ...base,
@@ -280,149 +266,71 @@ const AddShopForm = ({
   useEffect(() => {
     HandleFetchItem();
   }, []);
-  const [uploadProgress, setUploadProgress] = useState({ banner: 0, logo: 0 });
 
-  const [uploading, setUploading] = useState(false);
-  const [bannerUploading, setBannerUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState("");
-  const [uploadedBannerUrl, setUploadedBannerUrl] = useState("");
-  const [step, setStep] = useState(1);
   const [updatedBannerImages, setUpdatedBannerImages] = useState(
     data?.banner || []
   );
-  const [formData, setFormData] = useState({
-    acceptHomeDelivery: false,
-    acceptTakeaway: false,
-    logo: null,
-    deliveryFee: "",
-    takeawayFee: "",
-  });
-
-  //Edit States
-  const stepFields = {
-    1: ["shopName", "type", "themeColor", "description", "currency"],
-    2: ["addressLine1", "addressLine2", "city", "state", "pincode", "phone"],
-    3: [], // Optional social links
-    4: ["shopUsername", "deliveryFee", "takeawayFee"],
-  };
-  const nextStep = async () => {
-    const currentFields = stepFields[step];
-    const touchedObj = {};
-    currentFields.forEach((field) => {
-      touchedObj[field] = true;
-    });
-    formik.setTouched(touchedObj, true);
-
-    const errors = await formik.validateForm();
-
-    const hasErrors = currentFields.some((field) => errors[field]);
-    if (!hasErrors) {
-      setStep((prev) => prev + 1);
-    } else {
-      toast.error("Please fill all required fields.");
-    }
-  };
-  const prevStep = () => {
-    if (step > 1) setStep(step - 1);
-  };
   //Upload Image
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+const [uploading, setUploading] = useState(false);
+const [progress, setProgress] = useState(0);
 
-    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-    const maxSize = 2 * 1024 * 1024;
-    if (file.size > maxSize) {
-      toast.error("Image size should be under 2MB");
-      return;
-    }
-    setUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // replace with your preset
-    formData.append("folder", "items"); // optional
-    try {
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-      const data = await res.json();
+const handleLogoUpload = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
 
-      if (data.secure_url && data.public_id) {
-        setUploadedUrl(data.secure_url); // show preview
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Logo must be under 2MB");
+    return;
+  }
 
-        // ✅ set both in Formik
-        formik.setFieldValue("logo", {
-          url: data.secure_url,
-          public_id: data.public_id,
-          size: file.size, // 👈 Include this
-        });
-      } else {
-        toast.error("Logo upload failed");
+  setUploading(true);
+  setProgress(0);
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine");
+  formData.append("folder", "logos");
+
+  try {
+    // ✅ Use Axios to track upload progress
+    const res = await axios.post(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      formData,
+      {
+        onUploadProgress: (progressEvent) => {
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          setProgress(percent);
+        },
       }
-    } catch (err) {
-      toast.error("Upload failed");
-      console.error("Cloudinary error", err);
-    } finally {
-      setUploading(false);
+    );
+
+    const data = res.data;
+
+    if (data.secure_url && data.public_id) {
+      const newLogo = {
+        url: data.secure_url,
+        public_id: data.public_id,
+        size: file.size,
+      };
+
+      formik.setFieldValue("logo", newLogo);
+      toast.success(formik.values.logo ? "Logo updated!" : "Logo uploaded!");
+    } else {
+      toast.error("Logo upload failed");
     }
-  };
-  const [progress, setProgress] = useState(0);
-
-  const handleLogoUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Logo must be under 2MB");
-      return;
-    }
-
-    setUploading(true);
-    setProgress(0);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine");
-    formData.append("folder", "logos");
-
-    try {
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        { method: "POST", body: formData }
-      );
-
-      const data = await res.json();
-
-      if (data.secure_url && data.public_id) {
-        const newLogo = {
-          url: data.secure_url,
-          public_id: data.public_id,
-          size: file.size,
-        };
-
-        // ✅ replace existing logo if it exists
-        if (formik.values.logo) {
-          formik.setFieldValue("logo", newLogo);
-          toast.success("Logo updated!");
-        } else {
-          formik.setFieldValue("logo", newLogo);
-          toast.success("Logo uploaded!");
-        }
-      } else {
-        toast.error("Logo upload failed");
-      }
-    } catch (err) {
-      toast.error("Upload failed");
-      console.error("Cloudinary error", err);
-    } finally {
+  } catch (err) {
+    console.error("Cloudinary upload error:", err);
+    toast.error("Upload failed");
+  } finally {
+    // Wait a moment so the user sees the completed bar
+    setTimeout(() => {
       setUploading(false);
       setProgress(0);
-    }
-  };
+    }, 600);
+  }
+};
 
   const formik = useFormik({
     initialValues: {
@@ -560,13 +468,6 @@ freeDeliveryLimit:0,
   });
 
   //Update Session
-  const updateStepFields = {
-    1: ["shopName", "type", "themeColor", "description", "currency"],
-    2: ["addressLine1", "addressLine2", "city", "state", "pincode", "phone"],
-    3: [], // Optional social links
-    4: ["shopUsername", "deliveryFee", "takeawayFee"],
-  };
-
   const updateFormik = useFormik({
     initialValues: {
       userId: data?.userId || "",
@@ -790,7 +691,7 @@ freeDeliveryLimit:0,
     <>
       {OpenForm && (
         <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-50">
-          <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto max-h-[90vh] relative ">
+          <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[90vh] relative ">
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
@@ -1386,7 +1287,7 @@ freeDeliveryLimit:0,
                   </p>
                 </div>
                {/* Delivery Charges */}
-<div className="relative z-50 w-full bg-white p-1 rounded-xl shadow-md">
+<div className="relative z-50 w-full bg-white p-1 ">
   <label className="block text-gray-700 font-semibold mb-4 text-lg">
     Delivery Options
   </label>
@@ -1480,121 +1381,142 @@ freeDeliveryLimit:0,
 </div>
 
 
-                {/* Banner Upload */}
-                <UploadBanners
-                  formik={formik}
-                  ShopEditFormToggle={ShopEditFormToggle}
-                  updatedBannerImages={updatedBannerImages}
-                  setUpdatedBannerImages={setUpdatedBannerImages}
-                />
+{/* ===============================
+     🖼️ Banner + Logo Upload Section
+   =============================== */}
+<div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-8">
+  {/* Banner Upload (Left on large screens, Top on mobile) */}
 
-               {/* Logo Upload */}
-<div className="my-6">
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Shop Logo
-  </label>
 
-  {/* ✅ Responsive wrapper */}
-  <div className="flex flex-row sm:flex-row gap-4 sm:gap-6">
-    {/* Upload Box */}
-    <div
-      className="
-        flex flex-col items-center justify-center 
-        border-2 border-dashed border-gray-300 
-        rounded-lg p-4 sm:p-6 text-gray-500 
-        cursor-pointer hover:border-purple-500 transition
-        w-50 sm:w-52 min-h-[120px] sm:h-34
-      "
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        if (e.dataTransfer.files.length > 0) {
-          handleLogoUpload({ target: { files: [e.dataTransfer.files[0]] } });
-        }
-      }}
-    >
-      <input
-        type="file"
-        accept="image/*"
-        onChange={handleLogoUpload}
-        className="hidden"
-        id="logoUpload"
-      />
-      <label
-        htmlFor="logoUpload"
-        className="flex flex-col items-center justify-center"
-      >
-        <span className="text-3xl sm:text-4xl">📂</span>
-        <span className="mt-1 text-xs sm:text-sm text-center">
-          Tap or Drop Logo
-        </span>
+  {/* Logo Upload (Right on large screens, Bottom on mobile) */}
+  <div className="">
+    <div className="sm:my-6">
+      <label className="block text-sm font-medium text-gray-700 mb-2">
+        Shop Logo
       </label>
-    </div>
 
-    {/* Preview Box */}
-    <div
-      className="
-        flex-1 border border-gray-300 rounded-lg p-3 sm:p-2 
-        flex items-center justify-center sm:justify-start bg-gray-50
-      "
-    >
-      <div className="relative flex items-center justify-center sm:justify-start w-full">
-        {/* Upload progress bar */}
-        {uploading && (
-          <div className="absolute top-2 left-2 right-2">
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        )}
+      {/* ✅ Responsive wrapper */}
+      <div className=" h-[120px] grid grid-cols-2 w-full gap-2">
+        {/* Upload Box */}
+        <div
+          className="
+            flex flex-col items-center justify-center 
+            border-2 border-dashed border-gray-300 
+            rounded-lg p-4 sm:p-6 text-gray-500 
+            cursor-pointer hover:border-purple-500 transition
+            w-35 sm:w-32 max-h-[120px]
+          "
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length > 0) {
+              handleLogoUpload({ target: { files: [e.dataTransfer.files[0]] } });
+            }
+          }}
+        >
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleLogoUpload}
+            className="hidden"
+            id="logoUpload"
+          />
+          <label
+            htmlFor="logoUpload"
+            className="flex flex-col items-center justify-center"
+          >
+            <span className="text-3xl sm:text-4xl">📂</span>
+            <span className="mt-1 text-xs sm:text-sm text-center">
+              Tap or Drop Logo
+            </span>
+          </label>
+        </div>
 
-        {/* Show logo preview */}
-        {formik.values.logo?.url ? (
-          <div className="relative w-28 h-28 sm:w-30 sm:h-30 border border-gray-300 rounded-md overflow-hidden shadow">
-            <img
-              src={formik.values.logo.url}
-              alt="logo"
-              className="w-full h-full object-cover"
-            />
-            <button
-              type="button"
-              className="
-                absolute top-1 right-2 bg-red-500 
-                text-white rounded-sm px-1 text-xs sm:text-sm
-              "
-              onClick={() =>
-                formik.setFieldValue("logo", {
-                  url: "",
-                  public_id: "",
-                  size: 0,
-                })
-              }
-            >
-              ✕
-            </button>
-          </div>
-        ) : (
-          <span className="text-gray-400 text-sm sm:text-base text-center">
-            No Logo Uploaded
-          </span>
-        )}
-      </div>
+        {/* Preview Box */}
+        <div
+          className="
+            flex-1 border border-gray-300 rounded-lg p-3 sm:p-2 
+            flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
+          "
+        >
+          <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
+            {/* Upload progress bar */}
+           {uploading && (
+  <div className="absolute bottom-2 left-2 right-2 px-2">
+    <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+      <div
+        className="
+          bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-600 
+          h-2 rounded-full 
+          transition-[width] duration-500 ease-in-out
+          animate-gradient-x
+        "
+        style={{ width: `${progress}%` }}
+      />
     </div>
   </div>
+)}
 
-  {/* Error Message */}
-  {formik.touched.logo && formik.errors.logo?.url && (
-    <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
-  )}
+
+            {/* Show logo preview */}
+            {formik.values.logo?.url ? (
+              <div className="relative w-[100%] h-[100%] sm:w-full sm:h-full   overflow-hidden max-h-[120px] mx-auto justify-center flex">
+                <img
+                  src={formik.values.logo.url}
+                  alt="logo"
+                  className="w-[95%] h-[98%] object-cover rounded-md"
+                />
+                <button
+                  type="button"
+                  className="
+                    absolute top-0 right-0 bg-red-500 
+                    text-white rounded-sm px-1 text-xs sm:text-sm
+                  "
+                  onClick={() =>
+                    formik.setFieldValue("logo", {
+                      url: "",
+                      public_id: "",
+                      size: 0,
+                    })
+                  }
+                >
+                  ✕
+                </button>
+              </div>
+            ) : (
+              <span className="text-gray-400 text-sm sm:text-base text-center justify-center flex place-items-center w-full">
+               Logo Not Found!
+              </span>
+            )}
+          </div>
+          
+        </div>
+         <p className="text-xs text-green-800 mt-1 block grid-cols-2 col-span-2">
+        Note : Logo must be under 2MB!.
+      </p>
+      </div>
+
+      {/* Error Message */}
+      {formik.touched.logo && formik.errors.logo?.url && (
+        <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
+      )}
+    </div>
+  </div>
+    <div>
+    <UploadBanners
+      formik={formik}
+      ShopEditFormToggle={ShopEditFormToggle}
+      updatedBannerImages={updatedBannerImages}
+      setUpdatedBannerImages={setUpdatedBannerImages}
+    />
+  </div>
 </div>
+
 
               </div>
 
               {/* Submit */}
-              <div className="flex justify-end">
+              <div className="flex justify-end mr-5 sm:mr-1">
                 <button
                   type="submit"
                   className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"

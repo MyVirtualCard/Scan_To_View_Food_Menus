@@ -566,8 +566,8 @@ const UpdateShopForm = ({
   }, [formik.values.city]);
   return (
     <>
-      <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-50">
-        <div className="bg-white mx-auto p-1 md:p-4 w-full max-w-8xl shadow-2xl overflow-y-auto max-h-[90vh] relative ">
+      <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
+        <div className="bg-white mx-auto p-1 md:p-4 w-full max-w-8xl shadow-2xl overflow-y-auto h-auto min-h-[90vh] relative ">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
@@ -1205,109 +1205,137 @@ const UpdateShopForm = ({
                   </div>
                 )}
               </div>
+<div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-8">
+  {/* Banner Upload (Left on large screens, Top on mobile) */}
 
-              {/* Banner Upload */}
-              <UpdateBanner
-                formik={formik}
+
+  {/* Logo Upload (Right on large screens, Bottom on mobile) */}
+  <div className="">
+    <div className="sm:my-6">
+      <label className="block text-sm font-medium text-gray-700 mb-2">
+        Shop Logo
+      </label>
+
+      {/* ✅ Responsive wrapper */}
+      <div className=" h-[120px] grid grid-cols-2 w-full gap-2">
+        {/* Upload Box */}
+        <div
+          className="
+            flex flex-col items-center justify-center 
+            border-2 border-dashed border-gray-300 
+            rounded-lg p-4 sm:p-6 text-gray-500 
+            cursor-pointer hover:border-purple-500 transition
+            w-35 sm:w-32 max-h-[120px]
+          "
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length > 0) {
+              handleLogoUpload({ target: { files: [e.dataTransfer.files[0]] } });
+            }
+          }}
+        >
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleLogoUpload}
+            className="hidden"
+            id="logoUpload"
+          />
+          <label
+            htmlFor="logoUpload"
+            className="flex flex-col items-center justify-center"
+          >
+            <span className="text-3xl sm:text-4xl">📂</span>
+            <span className="mt-1 text-xs sm:text-sm text-center">
+              Tap or Drop Logo
+            </span>
+          </label>
+        </div>
+
+        {/* Preview Box */}
+        <div
+          className="
+            flex-1 border border-gray-300 rounded-lg p-3 sm:p-2 
+            flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
+          "
+        >
+          <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
+            {/* Upload progress bar */}
+           {uploading && (
+  <div className="absolute bottom-2 left-2 right-2 px-2">
+    <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+      <div
+        className="
+          bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-600 
+          h-2 rounded-full 
+          transition-[width] duration-500 ease-in-out
+          animate-gradient-x
+        "
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  </div>
+)}
+
+
+            {/* Show logo preview */}
+            {formik.values.logo?.url ? (
+              <div className="relative w-[100%] h-[100%] sm:w-full sm:h-full   overflow-hidden max-h-[120px] mx-auto justify-center flex">
+                <img
+                  src={formik.values.logo.url}
+                  alt="logo"
+                  className="w-[95%] h-[98%] object-cover rounded-md"
+                />
+                <button
+                  type="button"
+                  className="
+                    absolute top-0 right-0 bg-red-500 
+                    text-white rounded-sm px-1 text-xs sm:text-sm
+                  "
+                  onClick={() =>
+                    formik.setFieldValue("logo", {
+                      url: "",
+                      public_id: "",
+                      size: 0,
+                    })
+                  }
+                >
+                  ✕
+                </button>
+              </div>
+            ) : (
+              <span className="text-gray-400 text-sm sm:text-base text-center justify-center flex place-items-center w-full">
+               Logo Not Found!
+              </span>
+            )}
+          </div>
+          
+        </div>
+         <p className="text-xs text-green-800 mt-1 block grid-cols-2 col-span-2">
+        Note : Logo must be under 2MB!.
+      </p>
+      </div>
+
+      {/* Error Message */}
+      {formik.touched.logo && formik.errors.logo?.url && (
+        <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
+      )}
+    </div>
+  </div>
+    <div>
+    <UpdateBanner
+      formik={formik}
                 ShopEditFormToggle={ShopEditFormToggle}
                 updatedBannerImages={updatedBannerImages}
                 setUpdatedBannerImages={setUpdatedBannerImages}
                 existingBanners={data?.banner?.length > 0 ? data?.banner : []} // from DB data
-              />
-
-            {/* Logo Upload */}
-<div className="my-6">
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Shop Logo
-  </label>
-
-  <div className="flex items-center gap-4 sm:gap-6 w-full flex-nowrap sm:flex-nowrap">
-    {/* Upload Box */}
-    <div
-      className="flex flex-col items-center justify-center sm:justify-start w-[48%] sm:w-52 h-32 sm:h-36 border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-500 cursor-pointer hover:border-purple-500 transition duration-300 bg-white"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        if (e.dataTransfer.files.length > 0) {
-          handleLogoUpload({
-            target: { files: [e.dataTransfer.files[0]] },
-          });
-        }
-      }}
-    >
-      <input
-        type="file"
-        accept="image/*"
-        onChange={handleLogoUpload}
-        className="hidden"
-        id="logoUpload"
-      />
-      <label
-        htmlFor="logoUpload"
-        className="flex flex-col items-center text-center"
-      >
-        <span className="text-3xl sm:text-4xl mb-1">📂</span>
-        <span className="text-xs sm:text-sm font-medium text-gray-600">
-          Click or Drop Logo
-        </span>
-        <span className="text-[10px] sm:text-xs text-gray-400 mt-1">
-          PNG, JPG, SVG
-        </span>
-      </label>
-    </div>
-
-    {/* Preview Box */}
-    <div className="flex items-center justify-center sm:justify-start w-[48%] sm:flex-1 border border-gray-200 rounded-lg p-2 sm:p-3 bg-gray-50 relative transition-all duration-500 min-h-[130px] sm:min-h-[150px]">
-      {/* Upload Progress */}
-      {uploading && (
-        <div className="absolute top-2 left-2 right-2">
-          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-            <div
-              className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Logo Preview */}
-      {formik.values.logo?.url ? (
-        <div
-          className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-lg overflow-hidden border border-gray-300 bg-white shadow-sm opacity-0 animate-fadeIn"
-          style={{ animation: "fadeIn 0.5s forwards" }}
-        >
-          <img
-            src={formik.values.logo.url}
-            alt="Shop Logo"
-            className="w-full h-full object-cover"
-          />
-          <button
-            type="button"
-            className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md"
-            onClick={() =>
-              formik.setFieldValue("logo", {
-                url: "",
-                public_id: "",
-                size: 0,
-              })
-            }
-          >
-            ✕
-          </button>
-        </div>
-      ) : (
-        <span className="text-gray-400 text-xs sm:text-sm text-center">
-          No Logo Uploaded
-        </span>
-      )}
-    </div>
+    />
   </div>
-
-  {/* Error Message */}
-  {formik.touched.logo && formik.errors.logo?.url && (
-    <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
-  )}
 </div>
+
+
+
 
 {/* Fade Animation */}
 <style>

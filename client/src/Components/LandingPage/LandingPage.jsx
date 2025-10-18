@@ -245,17 +245,23 @@ export default function LandingPage() {
 
     return () => clearTimeout(timer);
   }, []);
-  useEffect(() => {
-    if (showPopup) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+useEffect(() => {
+  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
 
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [showPopup]);
+  if (showPopup) {
+    document.body.style.overflow = "hidden";
+    document.body.style.paddingRight = `${scrollbarWidth}px`; // prevents layout shift
+  } else {
+    document.body.style.overflow = "auto";
+    document.body.style.paddingRight = "0px";
+  }
+
+  return () => {
+    document.body.style.overflow = "auto";
+    document.body.style.paddingRight = "0px";
+  };
+}, [showPopup]);
+
 
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");

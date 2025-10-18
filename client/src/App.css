@@ -18,6 +18,13 @@ html {
 
   /* ✨ Smoother animations on mobile */
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE, Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 body {
@@ -40,7 +47,8 @@ body {
   /* 🧠 Better font rendering on all OS */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
   /* 💨 GPU acceleration for smoother transforms */
   backface-visibility: hidden;
   transform: translateZ(0);
@@ -97,6 +105,7 @@ img {
 
 ::-webkit-scrollbar {
   width: 6px;
+  display: none;
 }
 
 ::-webkit-scrollbar-track {

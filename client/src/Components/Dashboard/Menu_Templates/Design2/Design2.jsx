@@ -205,7 +205,7 @@ useEffect(() => {
     }
   }, [minLoadDone, templateLoading]);
   return (
-    <div className="relative design1_container">
+    <div className="relative design2_container">
            <Helmet>
   {/* Basic Meta */}
   <title>

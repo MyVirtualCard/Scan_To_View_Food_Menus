@@ -1,94 +1,5 @@
 
 
-// import React, { useEffect, useState } from "react";
-// const MAX_BANNERS = 5;
-// export default function UpdateBanner({ formik }) {
-//   const [previewImages, setPreviewImages] = useState([]);
-
-//   useEffect(() => {
-//     setPreviewImages(formik.values.banner || []);
-//   }, [formik.values.banner]);
-
-//   const handleFiles = (event) => {
-//     const files = Array.from(event.target.files);
-
-//     if (files.length + previewImages.length > 5) {
-//       alert("You can upload up to 5 banners!");
-//       return;
-//     }
-
-//     const newImages = files.map((file) => ({
-//       url: URL.createObjectURL(file),
-//       public_id: `local-${file.name}-${Date.now()}`,
-//       size: file.size,
-//       file,
-//     }));
-
-//     const merged = [...formik.values.banner, ...newImages];
-//     formik.setFieldValue("banner", merged, false);
-//   };
-
-//   const removeBanner = (index) => {
-//     const updated = formik.values.banner.filter((_, i) => i !== index);
-//     formik.setFieldValue("banner", updated, false);
-//   };
-
-//   return (
-//     <div className="my-6">
-//       <label className="block text-sm font-medium text-gray-700 mb-3">
-//         Update Banners{" "}
-//         <span className="text-gray-500">(max {MAX_BANNERS})</span>
-//       </label>
-//       <div className="flex items-start gap-6 w-full h-[150px] place-items-center justify-start">
-//         <div className="flex-shrink-0 w-[20%] h-full border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center cursor-pointer hover:border-purple-500 transition relative z-10">
-//           <input
-//             type="file"
-//             accept="image/*"
-//             multiple
-//             onChange={handleFiles}
-//             className="hidden"
-//             id="banner-upload"
-//           />
-//           <label
-//             htmlFor="banner-upload"
-//             className="flex flex-col items-center justify-center text-gray-500 hover:text-gray-700 cursor-pointer"
-//           >
-//             <span className="text-4xl">📂</span>
-//             <p className="text-sm mt-2 text-center">
-//               Add More <span className="underline">Browse</span>
-//             </p>
-//           </label>
-//           {formik.errors.banner && formik.touched.banner && (
-//             <p className="text-red-500 text-sm absolute bottom-[5%] left-5 ">
-//               {formik.errors.banner}
-//             </p>
-//           )}
-//         </div>
-
-//         <div className="flex relative gap-3 mt-3 flex-wrap w-[80%] h-full justify-start place-items-center">
-//           {previewImages.map((img, index) => (
-//             <div key={index} className="relative w-44 h-24">
-//               <img
-//                 src={img.url}
-//                 alt={`banner-${index}`}
-//                 className="w-full h-full object-cover rounded"
-//               />
-//               <button
-//                 type="button"
-//                 onClick={() => removeBanner(index)}
-//                 className="absolute -top-1 -right-1 bg-red-500 text-white rounded-sm px-2"
-//               >
-//                 ✕
-//               </button>
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -176,13 +87,13 @@ export default function UpdateBanner({ formik }) {
   const totalBanners = bannerList.length + uploadingFiles.length;
 
   return (
-    <div className="my-6">
+    <div className="my-6 h-auto sm:min-h-[120px]">
       <label className="block text-sm font-medium text-gray-700 mb-3">
         Update Banners{" "}
         <span className="text-gray-500">(max {MAX_BANNERS})</span>
       </label>
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 h-auto sm:h-[120px]">
         {/* Upload Box */}
         {totalBanners < MAX_BANNERS && (
           <div
@@ -223,7 +134,7 @@ export default function UpdateBanner({ formik }) {
           className="
             flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 
             gap-3 sm:gap-4 border border-gray-200 rounded-lg 
-            p-3 sm:p-4 bg-gray-50
+            p-3 sm:p-4 bg-gray-50 
           "
         >
           {/* Uploading files with progress */}
@@ -256,7 +167,7 @@ export default function UpdateBanner({ formik }) {
               <img
                 src={img.url}
                 alt={`banner-${index}`}
-                className="w-full h-24 sm:h-28 md:h-32 object-cover"
+                className="w-full h-20 sm:h-28 md:h-32 object-cover"
               />
               <button
                 type="button"
@@ -280,6 +191,9 @@ export default function UpdateBanner({ formik }) {
           )}
         </div>
       </div>
+         <p className="text-xs text-green-800 mt-1">
+        Note : Each banner must be under 5MB!.
+      </p>
     </div>
   );
 }

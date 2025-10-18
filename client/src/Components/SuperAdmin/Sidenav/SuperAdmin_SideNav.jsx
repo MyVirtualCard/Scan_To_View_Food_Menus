@@ -73,11 +73,12 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       label: "Live Chat & Queries",
       icon: ClipboardList, // you can also use "MessageCircle" or "MessageSquare" from lucide-react
     },
-    //  {
-    //   to: "/super-admin/custom-domains" ,
-    //   label:  "Custom Domains",
-    //   icon: Globe,
-    // },
+     {
+      to: "/super-admin/template-design",
+      label: "Template-Design",
+      icon: ClipboardList, // you can also use "MessageCircle" or "MessageSquare" from lucide-react
+    },
+   
   ];
 
   return (

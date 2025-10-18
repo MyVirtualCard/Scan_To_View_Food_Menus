@@ -23,7 +23,7 @@ const CategoryList = ({
       {category?.length > 0 ? (
         <>
           {/* TABLE VIEW - Large Devices */}
-          <div className="hidden md:block overflow-x-auto w-full rounded-lg mt-6 shadow-sm">
+          <div className="hidden md:block overflow-x-auto overflow-y-hidden w-full rounded-lg mt-6 shadow-sm">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-600 text-white font-medium">
                 <tr>
