@@ -22,8 +22,8 @@ const ItemBaseSchema = new mongoose.Schema(
     },
     itemName: { type: String, required: true },
     description: { type: String, required: true },
-    slug: { type: String, unique: true },
-
+    // slug: { type: String, unique: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     productType: {
       type: String,
       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],

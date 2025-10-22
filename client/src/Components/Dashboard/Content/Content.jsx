@@ -82,7 +82,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   return (
     <>
       <div className="content_container relative">
-        <div className={`top_nav ${sideMenuclose ? "expand" : ""}`}>
+        <div className={`top_nav z-10  ${sideMenuclose ? "expand" : ""}`}>
           <div className="left_side hidden sm:flex  gap-2 justify-start place-content-center my-auto ">
             <h3>
               <Link to={"dashboard"}>Home</Link>{" "}
@@ -140,27 +140,39 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               </>
             )}
 
-            {/* <div className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600" onClick={()=>setOpen(!open)}>
-              <FcOnlineSupport className="text-lg"/>
-              <small className="text-sm">Support</small>
-            </div> */}
             <div className="updation flex justify-between place-items-center">
+              {/* ✅ Mobile Support Button */}
               <div
-                className="screenfull  hidden sm:block "
+                className="support flex sm:hidden justify-center gap-1 items-center text-gray-600  px-2 py-1 rounded-full  cursor-pointer"
+                onClick={() => setOpen(!open)}
+              >
+                <FcOnlineSupport className="text-lg" />
+                <small className="text-sm">Support</small>
+              </div>
+
+              {/* ✅ Fullscreen Toggle */}
+              <div
+                className="screenfull hidden sm:block cursor-pointer"
                 onClick={toggleFullscreen}
               >
                 {isFullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
               </div>
-              <div className="notify">
+
+              {/* ✅ Notification Icon */}
+              <div className="notify cursor-pointer">
                 <IoMdNotificationsOutline />
               </div>
 
-              {plan?.subscription?.planName === "Business Plan" ||
-                (plan?.subscription?.planName === "Premium Plan" && (
-                  <div className="setting" onClick={() => navigate("setting")}>
-                    <LuSettings />
-                  </div>
-                ))}
+              {/* ✅ Show Settings for Business or Premium plans */}
+              {(plan?.subscription?.planName === "Business Plan" ||
+                plan?.subscription?.planName === "Premium Plan") && (
+                <div
+                  className="setting cursor-pointer"
+                  onClick={() => navigate("setting")}
+                >
+                  <LuSettings />
+                </div>
+              )}
             </div>
 
             <div

@@ -467,7 +467,7 @@ const handleUpdateFileChange = async (e) => {
       <div className="category_container">
         <form
           onSubmit={formik.handleSubmit}
-          className="p-4 space-y-4 form_container"
+          className="p-4 space-y-4 form_container max-w-6xl mx-auto"
         >
           <h2 className="text-lg font-semibold">
             Update {data?.categoryName} Category
@@ -479,6 +479,11 @@ const handleUpdateFileChange = async (e) => {
             <IoMdClose />
           </div>
 
+<div
+  className={`grid ${
+    categories?.length > 0 ? "grid-cols-1 sm:grid-cols-2 gap-4" : "grid-cols-1"
+  }`}
+>
           {/* Category Name */}
           <div className="form_group">
             <label>
@@ -495,6 +500,51 @@ const handleUpdateFileChange = async (e) => {
                 {formik.errors.categoryName}
               </div>
             )}
+          </div>
+           {/* Parent Category - only show if categories exist */}
+          {categories?.length > 0 && (
+            <div className="form_group">
+              <label htmlFor="parentCategory">Parent Category</label>
+              <select
+                name="parentCategory"
+                id="parentCategory"
+                value={formik.values.parentCategory}
+                onChange={formik.handleChange}
+                className="w-full border border-gray-400 outline-none rounded-md p-2 select text-gray-700"
+              >
+                {categories.length > 0 && (
+                  <>
+                    <option value="">None (Top Level)</option>
+                    {categories?.map((cat, index) => (
+                      <option key={index} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </>
+                )}
+              </select>
+            </div>
+          )}
+
+</div>
+
+            {/* Slug */}
+          <div className="form_group">
+            <label htmlFor="slug">Slug / URL Handle</label>
+            <input
+              type="text"
+              name="slug"
+              id="slug"
+              placeholder="e.g. electronics"
+              className="w-full border p-2"
+              {...formik.getFieldProps("slug")}
+            />
+            {formik.touched.slug && formik.errors.slug && (
+              <div className="text-red-500 text-sm">{formik.errors.slug}</div>
+            )}
+            <p className="text-xs text-gray-500">
+              Auto-generated from name, but editable
+            </p>
           </div>
           {/* //Description */}
           <div className="form_group">
@@ -526,57 +576,12 @@ const handleUpdateFileChange = async (e) => {
             )}
           </div>
 
-          {/* Slug */}
-          <div className="form_group">
-            <label htmlFor="slug">Slug / URL Handle</label>
-            <input
-              type="text"
-              name="slug"
-              id="slug"
-              placeholder="e.g. electronics"
-              className="w-full border p-2"
-              {...formik.getFieldProps("slug")}
-            />
-            {formik.touched.slug && formik.errors.slug && (
-              <div className="text-red-500 text-sm">{formik.errors.slug}</div>
-            )}
-            <p className="text-xs text-gray-500">
-              Auto-generated from name, but editable
-            </p>
-          </div>
+        
 
-          {/* Parent Category - only show if categories exist */}
-          {categories?.length > 0 && (
-            <div className="form_group">
-              <label htmlFor="parentCategory">Parent Category</label>
-              <select
-                name="parentCategory"
-                id="parentCategory"
-                value={formik.values.parentCategory}
-                onChange={formik.handleChange}
-                className="w-full border border-gray-400 outline-none rounded-md p-2 select text-gray-700"
-              >
-                {categories.length > 0 && (
-                  <>
-                    <option value="">None (Top Level)</option>
-                    {categories?.map((cat, index) => (
-                      <option key={index} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </>
-                )}
-              </select>
-            </div>
-          )}
+         
 
           {/* Upload Section */}
-      
-
-
-
-
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-6">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-4">
                 {/* ==============================
       🖼️ CATEGORY IMAGE SECTION
   =============================== */}
@@ -679,7 +684,7 @@ const handleUpdateFileChange = async (e) => {
                 onBlur={formik.handleBlur}
                 onChange={formik.handleChange}
                 value={formik.values.categoryImageName}
-                className={`border rounded-md p-2 py-3 w-full sm:w-100 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
+                className={`border rounded-md p-2 py-3 w-full sm:w-90 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
                   formik.errors.categoryImageName &&
                   formik.touched.categoryImageName
                     ? "border-red-400 focus:ring-red-400"
@@ -694,7 +699,7 @@ const handleUpdateFileChange = async (e) => {
               </p>
 
               {/* Auto Search Result Tooltip / Component */}
-              <div className="absolute sm:right-[10%] right-[5%] top-8 sm:top-8 z-10">
+              <div className="absolute sm:right-[5%] right-[5%] top-8 sm:top-8 z-10">
                 <AutoImage
                   backendUrl={backendUrl}
                   formik={formik}

@@ -401,11 +401,13 @@ export const CreateCategory = async (req, res) => {
 
       parentCategoryId = parent._id;
       // Hierarchical slug
-      baseSlug = `${parent.slug}/${baseSlug}`;
+      // baseSlug = `${parent.slug}/${baseSlug}`;
+         baseSlug = `${baseSlug}`;
     }
 
     // ✅ Generate a unique slug automatically
     const finalSlug = await generateUniqueSlug(CategoryModel, shop._id, baseSlug);
+// ✅ Only check for duplicate slug within same shop
 
     // ✅ Create category
     let category;
@@ -680,8 +682,8 @@ const updateChildSlugs = async (parentId, parentSlug) => {
 
   for (const child of children) {
     const oldSlug = child.slug;
-    const newSlug = `${parentSlug}/${slugify(child.categoryName, { lower: true, strict: true })}`;
-
+    // const newSlug = `${parentSlug}/${slugify(child.categoryName, { lower: true, strict: true })}`;
+   const newSlug = `${slugify(child.categoryName, { lower: true, strict: true })}`;
     if (newSlug !== oldSlug) {
       // Update child slug
       await CategoryModel.findByIdAndUpdate(child._id, { slug: newSlug });

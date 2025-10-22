@@ -690,7 +690,7 @@ freeDeliveryLimit:0,
   return (
     <>
       {OpenForm && (
-        <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-50">
+        <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
           <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[90vh] relative ">
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
@@ -706,7 +706,7 @@ freeDeliveryLimit:0,
             </div>
 
             {/* Form */}
-            <form className="form space-y-10" onSubmit={formik.handleSubmit}>
+            <form className="form space-y-10 max-w-5xl mx-auto" onSubmit={formik.handleSubmit}>
               {/* Section: Basic Details */}
               <div>
                 <h3 className="font-semibold text-xl mb-5 text-gray-700">

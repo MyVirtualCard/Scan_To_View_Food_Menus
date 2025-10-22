@@ -963,8 +963,6 @@ onSubmit: async (values, { resetForm }) => {
 }
 
 });
-
-  console.log(formik.errors);
   const slugify = (text) => {
     return text
       .toString()
@@ -989,7 +987,7 @@ onSubmit: async (values, { resetForm }) => {
     <>
       <form
         onSubmit={formik.handleSubmit}
-        className="p-1 space-y-3 Item_form_container"
+        className="p-1 space-y-3 Item_form_container max-w-6xl mx-auto"
       >
         <h2 className="text-lg font-semibold">Update Product</h2>
         <div

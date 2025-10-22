@@ -198,81 +198,72 @@ const Dashboard = () => {
   />
 </Helmet>
 
-      <div className="dashboard_container relative">
-        {/* 🔹 Sidebar */}
+        <div className="dashboard_container relative min-h-screen flex bg-gray-50">
+      {/* 🔹 SIDEBAR */}
+      <aside
+        className={`left_sidenav ${
+          sideMenuclose ? "close" : "open"
+        } transition-all duration-300 ease-in-out`}
+      >
+        <SideNav
+          user={user}
+          sideMenuclose={sideMenuclose}
+          setsideMenuclose={setsideMenuclose}
+        />
+      </aside>
+
+      {/* 🔹 MOBILE OVERLAY */}
+      {!sideMenuclose && (
         <div
-          className={`left_sidenav ${
-            sideMenuclose ? "close" : "open"
-          } transition-all duration-300 ease-in-out`}
-        >
-          <SideNav
-            user={user}
-            sideMenuclose={sideMenuclose}
-            setsideMenuclose={setsideMenuclose}
-          />
-        </div>
+          onClick={() => setsideMenuclose(true)}
+          className="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300"
+        />
+      )}
 
-        {/* 🔹 Overlay (Mobile) */}
-        {!sideMenuclose && (
-          <div
-            onClick={() => setsideMenuclose(true)}
-            className="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300"
-          ></div>
-        )}
+      {/* 🔹 MAIN CONTENT */}
+      <main
+        className={`right_content ${
+          sideMenuclose ? "expandContent" : ""
+        } transition-all duration-300 flex-1`}
+      >
+        <Content
+          user={user}
+          sideMenuclose={sideMenuclose}
+          setsideMenuclose={setsideMenuclose}
+          setOpen={setOpen}
+          open={open}
+        />
+      </main>
 
-        {/* 🔹 Main Content */}
-        <div
-          className={`right_content ${
-            sideMenuclose ? "expandContent" : ""
-          } transition-all duration-300`}
-        >
-          <Content
-            user={user}
-            sideMenuclose={sideMenuclose}
-            setsideMenuclose={setsideMenuclose}
-            setOpen={setOpen}
-            open={open}
-          />
-        </div>
+    {/* ===========================
+     💬 Live Chat Widget
+=========================== */}
+<div className="fixed -bottom-0 right-0 z-[9999]">
+  {/* 🟢 Chat Window (kept mounted) */}
+  <div
+    className={`absolute bottom-0 sm:-bottom-16 right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl rounded-2xl overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
+      ${
+        open
+          ? "opacity-100 translate-y-0 visible"
+          : "opacity-0 translate-y-6 invisible pointer-events-none"
+      }`}
+  >
+    {/* Close Button */}
+    <button
+      onClick={() => setOpen(false)}
+      className="absolute top-2 right-2 text-gray-600 hover:text-red-500 z-10"
+    >
+      <X className="w-5 h-5" />
+    </button>
 
-        {/* 🔹 Floating Support Chat */}
-        <div className="sm:fixed bottom-0 sm:bottom-0 right-0 sm:right-1 z-10">
-          {open ? (
-            <div className="relative min-w-screen  sm:min-w-[350px]  sm:w-[400px] h-[100%] sm:h-[100%] bg-white shadow-2xl sm:rounded-2xl overflow-hidden ">
-              <button
-                onClick={() => setOpen(false)}
-                className="absolute top-2 right-2 text-white hover:text-red-400 z-10"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <ClientSupport user={user} />
-            </div>
-          ) : (
-            <button
-              onClick={() => setOpen(true)}
-              className="relative bottom-1 right-2 group w-12 h-12  hidden items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none sm:flex"
-            >
-              {/* Pulsing background */}
-              <span className="absolute left-5 bottom-10 h-full w-full rounded-full animate-ping"></span>
+    {/* Client Support - stays rendered */}
+    <ClientSupport user={user} />
+  </div>
 
-              {/* Main Icon */}
-              <span className="relative flex items-center justify-center">
-                <Lottie
-                  animationData={chatBotAnime}
-                  loop
-                  autoplay
-                  className="w-15 sm:w-15 md:w-15"
-                />
-              </span>
 
-              {/* Tooltip */}
-              <span className="absolute right-16 bottom-1 bg-gray-900 text-white text-sm px-3 py-1 rounded-md opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transform -translate-x-2 transition-all duration-300 flex items-center gap-1 shadow-lg whitespace-nowrap">
-                Chat with Support <MdOutlineSupportAgent className="w-4 h-4" />
-              </span>
-            </button>
-          )}
-        </div>
-      </div>
+</div>
+
+    </div>
     </>
   );
 };

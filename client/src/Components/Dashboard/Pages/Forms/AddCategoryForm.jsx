@@ -278,7 +278,6 @@ const AddCategoryForm = ({
       }
     },
   });
-
   //Upload Image
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -487,7 +486,7 @@ const AddCategoryForm = ({
           <div className="category_container z-15 bg-white">
             <form
               onSubmit={formik.handleSubmit}
-              className="p-4 space-y-4 form_container bg-white z-20"
+              className="p-4 space-y-4 form_container bg-white z-20 max-w-6xl mx-auto"
             >
               <h2 className="text-lg font-semibold">Add New Category</h2>
               <div
@@ -497,23 +496,52 @@ const AddCategoryForm = ({
                 <IoMdClose />
               </div>
 
-              {/* Category Name */}
-              <div className="form_group">
-                <label>
-                  Product Category Name <sup className="text-red-500">*</sup>
-                </label>
-                <input
-                  type="text"
-                  name="categoryName"
-                  className="w-full border p-2"
-                  {...formik.getFieldProps("categoryName")}
-                />
-                {formik.touched.categoryName && formik.errors.categoryName && (
-                  <div className="text-red-500 text-sm">
-                    {formik.errors.categoryName}
-                  </div>
-                )}
-              </div>
+            {/* ===============================
+   🏷️ Category Name + Parent Category
+   =============================== */}
+<div
+  className={`grid ${
+    categories?.length > 0 ? "grid-cols-1 sm:grid-cols-2 gap-4" : "grid-cols-1"
+  }`}
+>
+  {/* Category Name */}
+  <div className="form_group">
+    <label>
+      Product Category Name <sup className="text-red-500">*</sup>
+    </label>
+    <input
+      type="text"
+      name="categoryName"
+      className="w-full border p-2 rounded-md"
+      {...formik.getFieldProps("categoryName")}
+    />
+    {formik.touched.categoryName && formik.errors.categoryName && (
+      <div className="text-red-500 text-sm">{formik.errors.categoryName}</div>
+    )}
+  </div>
+
+  {/* Parent Category (only if categories exist) */}
+  {categories?.length > 0 && (
+    <div className="form_group">
+      <label htmlFor="parentCategory">Parent Category</label>
+      <select
+        name="parentCategory"
+        id="parentCategory"
+        value={formik.values.parentCategory}
+        onChange={formik.handleChange}
+        className="w-full border border-gray-400 outline-none rounded-md p-2 text-gray-700"
+      >
+        <option value="">None (Top Level)</option>
+        {categories?.map((cat, index) => (
+          <option key={index} value={cat}>
+            {cat}
+          </option>
+        ))}
+      </select>
+    </div>
+  )}
+</div>
+
 
               {/* Slug */}
               <div className="form_group">
@@ -536,26 +564,7 @@ const AddCategoryForm = ({
                 </p>
               </div>
 
-              {/* Parent Category - only show if categories exist */}
-              {categories?.length > 0 && (
-                <div className="form_group">
-                  <label htmlFor="parentCategory">Parent Category</label>
-                  <select
-                    name="parentCategory"
-                    id="parentCategory"
-                    value={formik.values.parentCategory}
-                    onChange={formik.handleChange}
-                    className="w-full border border-gray-400 outline-none rounded-md p-2 select text-gray-700"
-                  >
-                    <option value="">None (Top Level)</option>
-                    {categories?.map((cat, index) => (
-                      <option key={index} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+             
 
               {/* Existing Conditional Section (Available Days / Description) */}
 
@@ -671,7 +680,7 @@ const AddCategoryForm = ({
                   : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
               }
               alt="Preview"
-              className="w-40 h-30 object-cover shadow rounded-sm"
+              className="w-40 h-auto object-cover shadow rounded-sm"
             />
 
             
@@ -691,7 +700,7 @@ const AddCategoryForm = ({
                 onBlur={formik.handleBlur}
                 onChange={formik.handleChange}
                 value={formik.values.categoryImageName}
-                className={`border rounded-md p-2 py-3 w-full sm:w-100 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
+                className={`border rounded-md p-2 py-3 w-full sm:w-90 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
                   formik.errors.categoryImageName &&
                   formik.touched.categoryImageName
                     ? "border-red-400 focus:ring-red-400"
@@ -706,7 +715,7 @@ const AddCategoryForm = ({
               </p>
 
               {/* Auto Search Result Tooltip / Component */}
-              <div className="absolute sm:right-[2%] right-[5%] top-8 sm:top-8 z-10">
+              <div className="absolute sm:right-[5%] right-[5%] top-8 sm:top-8 z-10">
                 <AutoImage
                   backendUrl={backendUrl}
                   formik={formik}

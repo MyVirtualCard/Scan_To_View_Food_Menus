@@ -151,8 +151,10 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
                                     (a, b) =>
                                       (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
                                   )
-                                  .map((sub) => (
-                                    <li
+                                  .map((sub) => {
+                                    console.log(sub.slug)
+                                    return(
+   <li
                                       key={sub._id}
                                       onClick={(e) => {
                                         e.stopPropagation();
@@ -179,7 +181,9 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
                                         {sub.categoryName}
                                       </span>
                                     </li>
-                                  ))}
+                                    )
+                                 
+                  })}
                               </ul>
                             </div>
                           )}

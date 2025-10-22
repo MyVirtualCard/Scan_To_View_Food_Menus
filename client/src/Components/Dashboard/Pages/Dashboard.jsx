@@ -40,7 +40,7 @@ const Dashboard = () => {
         // Handle users response
         if (usersRes.data.success) {
           setClients(usersRes.data.clients);
-          console.log(usersRes.data)
+        
         } else {
           setClients([]);
         }
