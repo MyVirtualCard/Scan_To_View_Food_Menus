@@ -464,7 +464,7 @@ export default function LiveChat({ user }) {
 
   return (
     <div className="w-full sm:w-[100%] h-[90vh] flex justify-center items-center bg-gray-100">
-      <div className="relative flex flex-col w-full max-w-md h-[90vh] bg-white sm:rounded-2xl shadow-xl overflow-hidden border border-emerald-100">
+      <div className="relative flex flex-col w-full max-w-md h-[100%] bg-white sm:rounded-2xl shadow-xl overflow-hidden border border-emerald-100">
         {/* Header */}
         <div className="p-4 bg-gradient-to-r from-emerald-600 via-green-600 to-lime-500 text-white flex items-center gap-3">
           <img src={logo} alt="Logo" className="w-12 h-12 rounded-full object-cover" />
@@ -519,7 +519,7 @@ export default function LiveChat({ user }) {
         </div>
 
         {/* Input */}
-        <div className="p-3 bg-white border-t border-emerald-100 relative">
+        <div className="p-3 bg-white border-t border-emerald-100 absolute bottom-0 w-full">
           {showEmoji && (
             <div className="absolute bottom-14 left-3 z-20 shadow-lg" onClick={(e) => e.stopPropagation()}>
               <EmojiPicker onEmojiClick={handleEmoji} />

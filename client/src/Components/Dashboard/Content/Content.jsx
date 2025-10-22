@@ -102,7 +102,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               <MenuIcon className="" />
             </button>
             <div
-              className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-green-500 px-2 py-1 rounded-full hover:bg-green-600"
+              className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-gray-400 rounded-sm  px-2 py-1 "
               onClick={() => setOpen(!open)}
             >
               <FcOnlineSupport className="text-lg" />
