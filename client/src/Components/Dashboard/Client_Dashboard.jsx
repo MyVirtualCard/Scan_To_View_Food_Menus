@@ -33,8 +33,21 @@ const Dashboard = () => {
   const location = useLocation();
 
   const [open, setOpen] = useState(false);
-  const [sideMenuclose, setsideMenuclose] = useState(true); // true = closed on mobile
+  // const [sideMenuclose, setsideMenuclose] = useState(false); // true = closed on mobile
+const [sideMenuclose, setsideMenuclose] = useState(window.innerWidth < 768);
 
+useEffect(() => {
+  const handleResize = () => {
+    if (window.innerWidth >= 768) {
+      setsideMenuclose(false); // always expanded on large
+    } else {
+      setsideMenuclose(true); // collapsed on mobile
+    }
+  };
+
+  window.addEventListener("resize", handleResize);
+  return () => window.removeEventListener("resize", handleResize);
+}, []);
   useEffect(() => {
     if (loading || user?.role !== "user") return;
 

@@ -483,10 +483,10 @@ const AddCategoryForm = ({
     <>
       {CategoryFormToggle && (
         <>
-          <div className="category_container z-15 bg-white">
+          <div className="category_container z-15 bg-black">
             <form
               onSubmit={formik.handleSubmit}
-              className="p-4 space-y-4 form_container bg-white z-20 max-w-6xl mx-auto"
+              className="p-4 space-y-4 form_container bg-white z-20 max-w-6xl"
             >
               <h2 className="text-lg font-semibold">Add New Category</h2>
               <div
@@ -580,14 +580,14 @@ const AddCategoryForm = ({
                     className="w-full border p-2 pr-16"
                     {...formik.getFieldProps("description")}
                   ></textarea>
-                  <div className="absolute top-2 right-4">
+                  {/* <div className="absolute top-2 right-4">
                     <AIGenerateButton
                       backendUrl={backendUrl}
                       formik={formik}
                       fieldName="categoryName"
                       apiEndpoint="generate-description"
                     />
-                  </div>
+                  </div> */}
                 </div>
                 {formik.touched.description && formik.errors.description && (
                   <div className="text-red-500 text-sm">

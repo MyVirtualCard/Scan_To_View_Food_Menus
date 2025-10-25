@@ -706,7 +706,7 @@ freeDeliveryLimit:0,
             </div>
 
             {/* Form */}
-            <form className="form space-y-10 max-w-5xl mx-auto" onSubmit={formik.handleSubmit}>
+            <form className="form space-y-10 max-w-6xl" onSubmit={formik.handleSubmit}>
               {/* Section: Basic Details */}
               <div>
                 <h3 className="font-semibold text-xl mb-5 text-gray-700">
@@ -817,15 +817,15 @@ freeDeliveryLimit:0,
         }`}
                   />
                   {/* Absolute Generate button inside textarea */}
-                  <div className="absolute top-2 right-4">
-                    {/* <ShopGenerate backendUrl={backendUrl} formik={formik} /> */}
+                  {/* <div className="absolute top-2 right-4">
+                 
                     <AIGenerateButton
                       backendUrl={backendUrl} 
                       formik={formik} 
                       fieldName="type" 
                       apiEndpoint="generate-shop-description" 
                     />
-                  </div>
+                  </div> */}
                   <label
                     htmlFor="description"
                     className="absolute left-10 top-0 text-gray-400 text-sm transition-all

@@ -2,18 +2,18 @@ $main-color: #5fbe83;
 $main-color-combo: #fff;
 $primary-text-color: #3f3f3f;
 
-.Item_form_container {
+.itemform_container{
   width: 100%;
-  height: 100% !important;
-  min-height: 100% !important;
-  background-color: rgb(255, 255, 255);
-  border-radius: 0.5rem;
-  padding:0.5rem 1rem;
-  position: relative;
+height: 100%;
+  margin: auto;
+  display: flex;
+  align-items:start;
+  justify-content:start;
+background-color:$main-color-combo;
   overflow-y: scroll;
-  padding: 0.5rem 1rem !important;
-
-  .close_form {
+  margin-bottom: 1rem;
+  overflow-x: hidden;
+ .close_form {
     position: absolute;
     top: 0%;
     right: 0%;
@@ -30,6 +30,16 @@ $primary-text-color: #3f3f3f;
       color: $main-color-combo;
     }
   }
+.Item_form_container {
+  width: 100%;
+  height: 100% !important;
+  min-height: 100% !important;
+  border-radius: 0.5rem;
+  padding:0.5rem 1rem;
+  position: relative;
+  padding: 0.5rem 1rem !important;
+
+ 
 
   .form_group {
     display: flex;
@@ -52,7 +62,7 @@ $primary-text-color: #3f3f3f;
       bottom: -35%;
     }
     label {
-      font-size: 1rem;
+      font-size: 0.8rem;
       color: rgb(114, 114, 114);
     }
 
@@ -352,5 +362,7 @@ width: 50%;
   }
 
 }
+}
+
 
 

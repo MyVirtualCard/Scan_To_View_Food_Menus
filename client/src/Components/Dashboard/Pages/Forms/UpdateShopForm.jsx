@@ -582,7 +582,7 @@ const UpdateShopForm = ({
           </div>
 
           {/* Form */}
-          <form className="form space-y-10 max-w-5xl mx-auto" onSubmit={formik.handleSubmit}>
+          <form className="form space-y-10 max-w-6xl" onSubmit={formik.handleSubmit}>
             {/* Section: Basic Details */}
             <div>
               <h3 className="font-semibold text-lg sm:text-xl mb-2 sm:mb-5 text-gray-700">

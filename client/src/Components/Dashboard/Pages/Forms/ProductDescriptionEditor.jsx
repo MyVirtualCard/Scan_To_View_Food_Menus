@@ -73,8 +73,7 @@ export default function ProductDescriptionEditor({ formik }) {
 />
 
         {/* Generate button */}
-        <div className="absolute bottom-2 right-4 z-10">
-          {/* <ItemGenerate backendUrl={backendUrl} formik={formik} /> */}
+        {/* <div className="absolute bottom-2 right-4 z-10">
         
 <AIGenerateButton 
   backendUrl={backendUrl} 
@@ -82,7 +81,7 @@ export default function ProductDescriptionEditor({ formik }) {
   fieldName="itemName" 
   apiEndpoint="generate-item-description" 
 />
-        </div>
+        </div> */}
       </div>
 
       {formik.touched.description && formik.errors.description && (

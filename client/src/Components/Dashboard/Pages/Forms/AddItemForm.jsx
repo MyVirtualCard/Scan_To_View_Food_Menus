@@ -714,17 +714,19 @@ const AddItemForm = ({
     <>
       {ItemFormToggle && (
         <>
-          <form
-            onSubmit={formik.handleSubmit}
-            className="p-1 space-y-3 Item_form_container max-w-6xl mx-auto"
-          >
-            <h2 className="text-lg font-semibold">Add New Product</h2>
-            <div
+        <div className="relative itemform_container ">
+              <div
               className="close_form"
               onClick={() => setItemFormToggle(false)}
             >
               <IoMdClose />
             </div>
+          <form
+            onSubmit={formik.handleSubmit}
+            className="p-1 space-y-3 Item_form_container max-w-6xl"
+          >
+            <h2 className="text-lg font-semibold">Add New Product</h2>
+        
 
             {/* category */}
             <div className="category flex time_group justify-between w-full mx:flex-col">
@@ -1314,7 +1316,7 @@ const AddItemForm = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="relative bg-white border border-gray-200 rounded-md p-4 shadow-sm hover:shadow-md transition text-sm"
+              className="relative bg-white border border-gray-200 rounded-md sm:p-4  transition text-sm"
             >
               {/* ❌ Remove Variant Button */}
               {formik.values.groceryVariants.length > 1 && (
@@ -1335,9 +1337,9 @@ const AddItemForm = ({
               {/* Qty + Unit + Stock */}
               <div className="grid grid-cols-3 gap-3">
                 {/* Quantity */}
-                <div>
+                <div className="relative h-full w-full">
                   <label className="block text-gray-700 font-medium mb-1">
-                    Quantity
+                    Pack Size
                   </label>
                   <input
                     type="number"
@@ -1354,6 +1356,9 @@ const AddItemForm = ({
                     }}
                     className="border rounded-md p-2 w-full focus:ring-2 focus:ring-green-400 outline-none"
                   />
+                  <span className="absolute right-3 top-1/2  text-gray-400 text-sm font-bold">
+                      {variant.unit || "unit"}
+                    </span>
                 </div>
 
                 {/* Unit */}
@@ -1388,21 +1393,19 @@ const AddItemForm = ({
 
                 {/* Stock + Unit Label on Right */}
                 <div className="relative">
-                  <label className="block text-gray-700 font-medium mb-1">
-                    Stock
+                  <label className="block text-[0.7rem] text-gray-700 font-medium mb-1">
+                    Available Stock
                   </label>
                   <div className="relative">
                     <input
                       type="number"
                       name={`groceryVariants[${index}].stock`}
-                      placeholder="100"
+                      placeholder="---"
                       value={variant.stock}
                       onChange={formik.handleChange}
                       className="border rounded-md p-2 w-full pr-14 focus:ring-2 focus:ring-green-400 outline-none"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm">
-                      {variant.unit || "unit"}
-                    </span>
+                    
                   </div>
                 </div>
               </div>
@@ -2497,6 +2500,8 @@ const AddItemForm = ({
               </button>
             </div>
           </form>
+        </div>
+
         </>
       )}
 

@@ -985,11 +985,7 @@ onSubmit: async (values, { resetForm }) => {
   );
   return (
     <>
-      <form
-        onSubmit={formik.handleSubmit}
-        className="p-1 space-y-3 Item_form_container max-w-6xl mx-auto"
-      >
-        <h2 className="text-lg font-semibold">Update Product</h2>
+    <div className="relative itemform_container">
         <div
           className="close_form"
           onClick={() => {
@@ -998,6 +994,12 @@ onSubmit: async (values, { resetForm }) => {
         >
           <IoMdClose />
         </div>
+      <form
+        onSubmit={formik.handleSubmit}
+        className="p-1 space-y-3 Item_form_container max-w-6xl "
+      >
+        <h2 className="text-lg font-semibold">Update Product</h2>
+      
 
         {/* category */}
         <div className="category flex time_group justify-between w-full mx:flex-col">
@@ -1116,8 +1118,6 @@ onSubmit: async (values, { resetForm }) => {
         </div>
         {/* Decription */}
         <ProductDescriptionEditor formik={formik} />
-
-        <ProductTypeUpdateSelector formik={formik} />
 
         {/* Clothing Product Fields */}
         {formik.values.productType === "Clothing" && (
@@ -1572,7 +1572,7 @@ onSubmit: async (values, { resetForm }) => {
             },
           ])
         }
-        className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-sm text-sm shadow-md transition"
+        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-md text-sm shadow-sm"
       >
         ➕ Add Variant
       </motion.button>
@@ -1610,10 +1610,10 @@ onSubmit: async (values, { resetForm }) => {
                 )}
 
                 {/* Row 1: Qty + Unit */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="relative">
                     <label className="block text-gray-700 font-medium mb-1">
-                      Quantity
+                      Pack Size
                     </label>
                     <input
                       type="number"
@@ -1630,6 +1630,9 @@ onSubmit: async (values, { resetForm }) => {
                       }}
                       className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-300 focus:outline-none"
                     />
+                      <span className="absolute right-3 top-1/2  text-gray-400 text-sm font-bold">
+                      {v.unit || "unit"}
+                    </span>
                   </div>
 
                   <div>
@@ -1657,10 +1660,27 @@ onSubmit: async (values, { resetForm }) => {
                       ))}
                     </select>
                   </div>
+                       {/* Stock + Unit Label on Right */}
+                <div className="relative">
+                  <label className="block text-sm text-gray-700 font-medium mb-1">
+                    Available Stock
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      name={`variants[${index}].stock`}
+                      placeholder="---"
+                      value={v.stock}
+                      onChange={formik.handleChange}
+                      className="border rounded-md p-2 w-full pr-14 focus:ring-2 focus:ring-green-400 outline-none"
+                    />
+                 
+                  </div>
+                </div>
                 </div>
 
                 {/* Row 2: Price + Offer + Stock */}
-                <div className="grid grid-cols-3 gap-4 mt-4">
+                <div className="grid grid-cols-2 gap-4 mt-4">
                   <div>
                     <label className="block text-gray-700 font-medium mb-1">
                       MRP (₹)
@@ -1708,37 +1728,8 @@ onSubmit: async (values, { resetForm }) => {
                     />
                   </div>
 
-                  {/* <div>
-                    <label className="block text-gray-700 font-medium mb-1">
-                      Stock
-                    </label>
-                    <input
-                      type="number"
-                      name={`variants[${index}].stock`}
-                      value={v.stock}
-                      onChange={formik.handleChange}
-                      className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-300 focus:outline-none"
-                    />
-                  </div> */}
-                   {/* Stock + Unit Label on Right */}
-                <div className="relative">
-                  <label className="block text-gray-700 font-medium mb-1">
-                    Stock
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      name={`variants[${index}].stock`}
-                      placeholder="---"
-                      value={v.stock}
-                      onChange={formik.handleChange}
-                      className="border rounded-md p-2 w-full pr-14 focus:ring-2 focus:ring-green-400 outline-none"
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm">
-                      {v.unit || "unit"}
-                    </span>
-                  </div>
-                </div>
+             
+              
                 </div>
 
                 {/* Row 3: GST */}
@@ -2403,7 +2394,7 @@ onSubmit: async (values, { resetForm }) => {
                 </p>
 
                 {/* Auto Search Result Tooltip / Component */}
-                <div className="absolute sm:left-[30%] left-80 top-7 sm:top-8 z-10">
+                <div className="absolute flex-1 sm:flex-1/2 left-80 top-7 sm:top-8 z-10">
                   <AutoImage
                     backendUrl={backendUrl}
                     formik={formik}
@@ -2741,6 +2732,8 @@ onSubmit: async (values, { resetForm }) => {
           </button>
         </div>
       </form>
+    </div>
+
     </>
   );
 };

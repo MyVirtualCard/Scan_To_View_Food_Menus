@@ -467,7 +467,7 @@ const handleUpdateFileChange = async (e) => {
       <div className="category_container">
         <form
           onSubmit={formik.handleSubmit}
-          className="p-4 space-y-4 form_container max-w-6xl mx-auto"
+          className="p-4 space-y-4 form_container max-w-6xl"
         >
           <h2 className="text-lg font-semibold">
             Update {data?.categoryName} Category
@@ -559,7 +559,7 @@ const handleUpdateFileChange = async (e) => {
                 className="w-full border p-2 pr-16 text-sm sm:text-md"
                 {...formik.getFieldProps("description")}
               ></textarea>
-              <div className="absolute top-2 right-4">
+              {/* <div className="absolute top-2 right-4">
                 <AIGenerateButton
                   backendUrl={backendUrl} 
                   formik={formik} 
@@ -567,7 +567,7 @@ const handleUpdateFileChange = async (e) => {
                   apiEndpoint="generate-description" 
                 />
 
-              </div>
+              </div> */}
             </div>
             {formik.touched.description && formik.errors.description && (
               <div className="text-red-500 text-sm">
