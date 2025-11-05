@@ -20,7 +20,7 @@ import dayjs from "dayjs"; // make sure you install dayjs: npm i dayjs
 import { LuSettings } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { FcOnlineSupport } from "react-icons/fc";
-
+import { FiUser, FiSettings, FiMail } from "react-icons/fi";
 const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let navigate = useNavigate();
   let location = useLocation();
@@ -215,12 +215,52 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               <FaCaretDown className="text-gray-600" />
             </div>
 
-            {showLogout && (
-              <div className="logout_container z-100" onClick={() => logout()}>
-                <FiLogOut className="icon" />
-                LogOut
+           
+                 {/* Dropdown Menu */}
+      {showLogout && (
+        <div
+          className="absolute -right-3 top-13 mt-3 w-56 bg-white rounded-md shadow-lg border border-gray-300 z-[100]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* User Info */}
+          <div className="px-4 py-3 border-b border-gray-100">
+            <div className="flex items-center gap-3">
+              <FiUser className="text-gray-500 text-xl" />
+              <div>
+                <p className="font-semibold text-gray-800 text-sm">
+                  {user?.firstname || "John Doe"}
+                </p>
+                <p className="text-gray-500 text-xs flex items-center gap-1">
+                  <FiMail className="text-gray-400" /> {user?.email || "user@example.com"}
+                </p>
               </div>
-            )}
+            </div>
+          </div>
+
+          {/* Menu Options */}
+          <ul className="text-sm text-gray-700">
+            <li>
+              <Link
+                to="/client/profile-settings"
+                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition"
+              >
+                <FiSettings className="text-gray-500" /> Profile Settings
+              </Link>
+            </li>
+            <li>
+              <button
+                onClick={() => {
+                  logout();
+                  setShowLogout(false);
+                }}
+                className="w-full text-left flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-gray-100 transition"
+              >
+                <FiLogOut /> Log Out
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
           </div>
         </div>
         <div

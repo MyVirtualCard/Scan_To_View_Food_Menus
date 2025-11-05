@@ -3,25 +3,47 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../Components/ProtectedRoute/ProtectedRoute.jsx";
 import PlanGuard from "../Components/PlanGuard.jsx";
 import Users from "../Components/Dashboard/Pages/Users.jsx";
+import ProfileSetting from "../Components/Dashboard/Pages/ProfileSetting.jsx";
 
 // ✅ Lazy imports for dashboard pages
-const Client_Dashboard = React.lazy(() => import("../Components/Dashboard/Client_Dashboard"));
-const Dashboard = React.lazy(() => import("../Components/Dashboard/Pages/Dashboard"));
-const Shop_Content = React.lazy(() => import("../Components/Dashboard/Pages/Shop"));
-const Category = React.lazy(() => import("../Components/Dashboard/Pages/Category.jsx"));
-const Items = React.lazy(() => import("../Components/Dashboard/Pages/Items.jsx"));
-const Orders = React.lazy(() => import("../Components/Dashboard/Pages/Orders.jsx"));
-const Enquiry = React.lazy(() => import("../Components/Dashboard/Pages/Enquiry.jsx"));
-const CheckoutPage = React.lazy(() => import("../Components/Dashboard/Pages/Checkout.jsx"));
-const Settings = React.lazy(() => import("../Components/Dashboard/Pages/Settings.jsx"));
-const Template = React.lazy(() => import("../Components/Dashboard/Pages/Template.jsx"));
-const Clients_Orders = React.lazy(() => import("../Components/Dashboard/Pages/Clients_Orders.jsx"));
+const Client_Dashboard = React.lazy(() =>
+  import("../Components/Dashboard/Client_Dashboard")
+);
+const Dashboard = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Dashboard")
+);
+const Shop_Content = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Shop")
+);
+const Category = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Category.jsx")
+);
+const Items = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Items.jsx")
+);
+const Orders = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Orders.jsx")
+);
+const Enquiry = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Enquiry.jsx")
+);
+const CheckoutPage = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Checkout.jsx")
+);
+const Settings = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Settings.jsx")
+);
+const Template = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Template.jsx")
+);
+const Clients_Orders = React.lazy(() =>
+  import("../Components/Dashboard/Pages/Clients_Orders.jsx")
+);
 const CustomDomainMappingSettings = React.lazy(() =>
   import("../Components/Dashboard/Pages/DomainManagement.jsx")
 );
 
-const DashboardRoutes = ({plan}) => (
-  
+const DashboardRoutes = ({ plan }) => (
   <Routes>
     <Route
       path="/"
@@ -34,15 +56,65 @@ const DashboardRoutes = ({plan}) => (
       <Route index element={<Navigate to="dashboard" />} />
       <Route path="dashboard" element={<Dashboard />} />
       <Route path="My-Shop" element={<Shop_Content />} />
-      <Route path="My-Category" element={<PlanGuard plan={plan}><Category /></PlanGuard>} />
-      <Route path="My-Items" element={<PlanGuard plan={plan}><Items /></PlanGuard>} />
+      <Route
+        path="My-Category"
+        element={
+          <PlanGuard plan={plan}>
+            <Category />
+          </PlanGuard>
+        }
+      />
+      <Route
+        path="My-Items"
+        element={
+          <PlanGuard plan={plan}>
+            <Items />
+          </PlanGuard>
+        }
+      />
       <Route path="checkout" element={<CheckoutPage />} />
       <Route path="setting" element={<Settings />} />
-      <Route path="Menu-Template" element={<PlanGuard plan={plan}><Template /></PlanGuard>} />
-      <Route path="users" element={<PlanGuard plan={plan}><Users /></PlanGuard>} />
-      <Route path="My-Orders" element={<PlanGuard plan={plan}><Clients_Orders /></PlanGuard>} />
-      <Route path="My-Enquiry" element={<PlanGuard plan={plan}><Enquiry /></PlanGuard>} />
-      <Route path="Domain" element={<PlanGuard plan={plan}><CustomDomainMappingSettings /></PlanGuard>} />
+      <Route
+        path="Menu-Template"
+        element={
+          <PlanGuard plan={plan}>
+            <Template />
+          </PlanGuard>
+        }
+      />
+      <Route
+        path="users"
+        element={
+          <PlanGuard plan={plan}>
+            <Users />
+          </PlanGuard>
+        }
+      />
+      <Route
+        path="My-Orders"
+        element={
+          <PlanGuard plan={plan}>
+            <Clients_Orders />
+          </PlanGuard>
+        }
+      />
+      <Route
+        path="My-Enquiry"
+        element={
+          <PlanGuard plan={plan}>
+            <Enquiry />
+          </PlanGuard>
+        }
+      />
+      <Route
+        path="Domain"
+        element={
+          <PlanGuard plan={plan}>
+            <CustomDomainMappingSettings />
+          </PlanGuard>
+        }
+      />
+      <Route path="profile-settings" element={<ProfileSetting />} />
     </Route>
   </Routes>
 );

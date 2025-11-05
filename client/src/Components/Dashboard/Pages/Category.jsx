@@ -304,10 +304,10 @@ const Category = () => {
         )}
 
         {/* export datas */}
-        {category?.length > 0 ? (
+        {/* {category?.length > 0 ? (
           <>
             <div className="absolute top-10 right-6  space-x-6 mt-4 hidden sm:flex">
-              {/* Export JSON */}
+            
               <div className="relative group sm:w-[130px]  flex justify-end">
                 <button
                   onClick={() => handleExport("json")}
@@ -316,13 +316,13 @@ const Category = () => {
                   <FileJson className="w-4 h-4 group-hover:animate-bounce" />
                   JSON
                 </button>
-                {/* Tooltip */}
+          
                 <span className="absolute -top-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition transform px-2 py-1 text-xs text-white bg-gray-800 rounded-md shadow w-full">
                   Download as JSON
                 </span>
               </div>
 
-              {/* Export CSV */}
+         
               <div className="relative group sm:w-[130px] flex justify-end">
                 <button
                   onClick={() => handleExport("csv")}
@@ -331,7 +331,7 @@ const Category = () => {
                   <FileSpreadsheet className="w-4 h-4 group-hover:animate-bounce" />
                   CSV
                 </button>
-                {/* Tooltip */}
+                
                 <span className="absolute w-full -top-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition transform px-2 py-1 text-xs text-white bg-gray-800 rounded-md shadow">
                   Download as CSV
                 </span>
@@ -339,12 +339,8 @@ const Category = () => {
             </div>
           </>
         ) : (
-          <>
-            {/* <div className="absolute top-10 right-6 flex space-x-6 mt-4">
-              <CategoryImport backendUrl={backendUrl} shop={shop[0]} />
-            </div> */}
-          </>
-        )}
+        ''
+        )} */}
       </div>
     </>
   );
