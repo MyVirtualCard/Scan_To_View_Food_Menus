@@ -96,8 +96,6 @@ export default function LandingPage() {
     } catch (err) {
       setUser(null);
       console.error(err.response?.data?.message || err.message);
-    } finally {
-      setLoading(false);
     }
   };
   useEffect(() => {
