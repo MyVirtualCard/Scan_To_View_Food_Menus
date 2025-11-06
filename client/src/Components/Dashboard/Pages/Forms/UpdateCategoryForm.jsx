@@ -213,12 +213,11 @@ const handleUpdateFileChange = async (e) => {
       parentCategory: selectedParent || "",
     },
 
-    validationSchema: Yup.object({
+   validationSchema: Yup.object({
       categoryName: Yup.string().required("Category Name is required!"),
-      description: Yup.string().max(
-        1000,
-        "Description cannot exceed 500 characters"
-      ),
+      description: Yup.string()
+        .max(1000, "Description cannot exceed 500 characters")
+        .required("Description is required!"),
       // slug rules: lowercase letters, numbers, -, and / (for nested)
       slug: Yup.string()
         .matches(
@@ -227,7 +226,7 @@ const handleUpdateFileChange = async (e) => {
         )
         .max(200, "Slug too long")
         .nullable()
-        .notRequired(),
+        .required("Slug is required!"),
       sortOrder: Yup.number()
         .typeError("Sort order must be a number")
         .min(0, "Sort order cannot be negative")
@@ -269,7 +268,7 @@ const handleUpdateFileChange = async (e) => {
       ImageAddress: Yup.string().when("ImageType", {
         is: "Paste_Image_Address",
         then: (schema) => schema.required("Image address is required!"),
-
+        // .url("Must be a valid URL"),
         otherwise: (schema) => schema.notRequired(),
       }),
 
@@ -359,7 +358,48 @@ const handleUpdateFileChange = async (e) => {
       }
     },
   });
+const handleFormSubmit = async (e) => {
+  e.preventDefault();
 
+  try {
+    // Mark all fields as touched
+    await formik.setTouched(
+      Object.keys(formik.values).reduce((acc, key) => {
+        acc[key] = true;
+        return acc;
+      }, {})
+    );
+
+    // ✅ Capture the validation result (don't rely on formik.errors yet)
+    const errors = await formik.validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      // Find the first error field
+      const firstErrorField = Object.keys(errors)[0];
+
+      // Try to scroll smoothly to it
+      const errorElement = document.querySelector(
+        `[name="${firstErrorField.replace(/\./g, '\\.')}"]`
+      );
+
+      if (errorElement) {
+        errorElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+        // Focus for better UX
+        errorElement.focus({ preventScroll: true });
+      }
+
+      return; // Stop submission
+    }
+
+    // Submit form
+    await formik.submitForm();
+  } catch (error) {
+    console.error("Validation error:", error);
+  }
+};
   //auto image
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -466,7 +506,7 @@ const handleUpdateFileChange = async (e) => {
     <>
       <div className="category_container">
         <form
-          onSubmit={formik.handleSubmit}
+          onSubmit={handleFormSubmit}
           className="p-4 space-y-4 form_container max-w-6xl"
         >
           <h2 className="text-lg font-semibold">
@@ -485,7 +525,7 @@ const handleUpdateFileChange = async (e) => {
   }`}
 >
           {/* Category Name */}
-          <div className="form_group">
+          <div className="form_group relative">
             <label>
               Product Category Name <sup className="text-red-500">*</sup>
             </label>
@@ -496,7 +536,7 @@ const handleUpdateFileChange = async (e) => {
               {...formik.getFieldProps("categoryName")}
             />
             {formik.touched.categoryName && formik.errors.categoryName && (
-              <div className="text-red-500 text-sm">
+              <div className="text-red-500 text-sm absolute -bottom-5 right-0">
                 {formik.errors.categoryName}
               </div>
             )}
@@ -529,7 +569,7 @@ const handleUpdateFileChange = async (e) => {
 </div>
 
             {/* Slug */}
-          <div className="form_group">
+          <div className="form_group relative">
             <label htmlFor="slug">Slug / URL Handle</label>
             <input
               type="text"
@@ -540,14 +580,14 @@ const handleUpdateFileChange = async (e) => {
               {...formik.getFieldProps("slug")}
             />
             {formik.touched.slug && formik.errors.slug && (
-              <div className="text-red-500 text-sm">{formik.errors.slug}</div>
+              <div className="text-red-500 text-sm absolute -bottom-1 right-0">{formik.errors.slug}</div>
             )}
             <p className="text-xs text-gray-500">
               Auto-generated from name, but editable
             </p>
           </div>
           {/* //Description */}
-          <div className="form_group">
+          <div className="form_group relative">
             <label>Category Description</label>
             <div className="relative w-full">
               <textarea
@@ -570,7 +610,7 @@ const handleUpdateFileChange = async (e) => {
               </div> */}
             </div>
             {formik.touched.description && formik.errors.description && (
-              <div className="text-red-500 text-sm">
+              <div className="text-red-500 text-sm absolute -bottom-5 right-0">
                 {formik.errors.description}
               </div>
             )}
@@ -607,50 +647,62 @@ const handleUpdateFileChange = async (e) => {
       </select>
     </div>
 
-    {/* Upload Image */}
-    {formik.values.ImageType === "Upload_Image" && (
-      <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-1 sm:p-4 rounded-md bg-gray-50 relative sm:max-h-[150px]">
-        <div className="relative flex flex-row sm:flex-row w-full items-center justify-between gap-4">
-          {/* Upload Button */}
-          <label className="cursor-pointer text-center sm:w-60 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white transition hover:shadow-sm">
-            <div className="text-4xl mb-2">📷</div>
-            <span className="block text-sm font-medium">
-              Click to Upload Category Image
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleUpdateFileChange}
-              className="hidden"
-            />
-          </label>
+      {/* Upload Image */}
+                  {formik.values.ImageType === "Upload_Image" && (
+                    <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-1 sm:p-4 rounded-md bg-gray-50 relative sm:max-h-[150px]">
+                      <div className="relative flex flex-row sm:flex-row w-full items-center justify-between gap-4">
+                        {/* Upload Button */}
+                        <label className={`cursor-pointer text-center sm:w-60 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-1 border-gray-200 p-4 rounded-md bg-white transition hover:shadow-sm ${
+                              formik.errors.image && formik.touched.image
+                                ? "border-red-400"
+                                : "border-gray-200"
+                            }`}>
+                          <div className="text-4xl mb-2">📷</div>
+                          <span className="block text-sm font-medium">
+                            Click to Upload Category Image
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUpdateFileChange}
+                            className="hidden"
+                          />
+                            {/* ⚠️ Error */}
+                          {formik.touched.image?.url &&
+                            formik.errors.image?.url && (
+                              <p className="text-red-500 text-xs text-center mt-1">
+                                {formik.errors.image.url}
+                              </p>
+                            )}
+                        </label>
 
-          {/* Preview */}
-          <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
-            <img
-              src={
-                formik.values?.image?.url ||
-                "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-              }
-              alt="item preview"
-              className={`w-28 h-28 object-cover rounded border border-gray-200 ${
-                uploading ? "filter blur-sm brightness-90" : ""
-              }`}
-            />
-            {uploading && (
-              <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
-                <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
-              </div>
-            )}
-            <p className="text-xs text-gray-500 text-center">
-              <sup className="text-red-500">*</sup>Only files up to{" "}
-              <strong>2MB</strong> are allowed.
-            </p>
-          </div>
-          
-        </div>
-      </div>
-    )}
+                        {/* Preview */}
+                        <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
+                          <img
+                            src={
+                              formik.values?.image?.url ||
+                              "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                            }
+                            alt="item preview"
+                            className={`w-28 h-28 object-cover ${
+                              uploading ? "filter blur-sm brightness-90" : ""
+                            }`}
+                          />
+                          {uploading && (
+                            <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+                              <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+                            </div>
+                          )}
+                          <p className="text-xs text-gray-500 text-center">
+                            <sup className="text-red-500">*</sup>Only files up
+                            to <strong>2MB</strong> are allowed.
+                          </p>
+
+                        
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
     {/* Paste Image Address */}
     {formik.values.ImageType === "Paste_Image_Address" && (
@@ -758,25 +810,29 @@ const handleUpdateFileChange = async (e) => {
             </div>
           )}
 
-          <div className="flex-1 flex flex-col">
-            <label className="text-sm font-medium text-gray-700">
-              Paste Image Address
-            </label>
-            <input
-              type="text"
-              name="ImageAddress"
-              id="ImageAddress"
-              placeholder="https://img.asistostech.com/free-photo/..."
-              onBlur={formik.handleBlur}
-              onChange={formik.handleChange}
-              value={formik.values.ImageAddress}
-              className={`mt-1 border rounded-md p-2 text-sm focus:outline-none focus:ring-2 ${
-                formik.errors.ImageAddress && formik.touched.ImageAddress
-                  ? "border-red-400 focus:ring-red-400"
-                  : "border-gray-400 focus:ring-indigo-400"
-              }`}
-            />
-          </div>
+                        <div className="flex flex-col gap-2">
+  <label className="text-sm font-medium text-gray-700">
+    Paste Image Address
+  </label>
+  <input
+    type="text"
+    name="ImageAddress"
+    id="ImageAddress"
+    placeholder="https://img.asistostech.com/free-photo/..."
+    onBlur={formik.handleBlur}
+    onChange={formik.handleChange}
+    value={formik.values.ImageAddress}
+    className={`mt-1 border rounded-md p-2 text-sm focus:outline-none focus:ring-1 ${
+      formik.errors.ImageAddress && formik.touched.ImageAddress
+        ? "border-red-400 focus:ring-red-400"
+        : "border-gray-400 focus:ring-indigo-400"
+    }`}
+  />
+  {/* ⚠️ Error Message */}
+  {formik.touched.ImageAddress && formik.errors.ImageAddress && (
+    <p className="text-red-500 text-xs mt-0">{formik.errors.ImageAddress}</p>
+  )}
+</div>
         </div>
       </div>
     )}

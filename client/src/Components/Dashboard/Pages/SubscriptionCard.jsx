@@ -13,7 +13,10 @@ import { motion } from "framer-motion";
 import { MdOutlineCancel } from "react-icons/md";
 import { FaCrown } from "react-icons/fa";
 import { GiEarthAmerica } from "react-icons/gi";
+import { useContext } from "react";
+import { AppContext } from "../../../../Context/Global_Context";
 const SubscriptionCard = ({ subscription,shop }) => {
+  let{SelectedTemplate}=useContext(AppContext)
   if (!subscription) {
     return (
       <motion.div
@@ -132,7 +135,7 @@ const SubscriptionCard = ({ subscription,shop }) => {
   </div>
 
   {/* Visit Store Button */}
-  {shop?.length > 0 && (
+  {shop?.length > 0 && SelectedTemplate !=null && (
     <div className="mt-4 ml-2 flex justify-start">
       <a
         className="flex items-center gap-2 px-3 py-1 rounded-sm text-white text-sm font-medium bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 shadow-md shadow-purple-400/50 transform transition-all duration-300 hover:scale-105 hover:shadow-lg hover:animate-pulse"
@@ -234,7 +237,7 @@ const SubscriptionCard = ({ subscription,shop }) => {
   </div>
 
   {/* Visit Store Button */}
-  {shop?.length > 0 && (
+  {shop?.length > 0 && SelectedTemplate !=null && (
     <div className="mt-4 ml-2 flex justify-start">
       <a
         className="flex items-center gap-2 px-3 py-1 rounded-sm text-white text-sm font-medium bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 shadow-lg shadow-purple-400/50 transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:animate-pulse"

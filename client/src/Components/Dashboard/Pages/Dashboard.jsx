@@ -17,7 +17,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 const Dashboard = () => {
-  const { shop, category, items, plan, user, backendUrl, orders, setOrders } =
+  const { shop, category, items, plan, user, backendUrl, orders, setOrders,SelectedTemplate } =
     useContext(AppContext);
 
   let [clients, setClients] = useState([]);
@@ -134,7 +134,7 @@ const Dashboard = () => {
 
       {/* Subscription Info */}
       <div className="mb-3">
-        <SubscriptionCard subscription={plan?.subscription} shop={shop} />
+        <SubscriptionCard subscription={plan?.subscription} shop={shop} SelectedTemplate={SelectedTemplate} />
       </div>
 
       {/* Stats Section */}

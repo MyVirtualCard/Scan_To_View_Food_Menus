@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./Content.scss";
 import { FaCaretDown } from "react-icons/fa6";
 import { Link, Outlet, useLocation } from "react-router-dom";
@@ -25,7 +25,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let navigate = useNavigate();
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
-  let { backendUrl, setUser, shop, plan } = useContext(AppContext);
+  let { backendUrl, setUser, shop, plan,SelectedTemplate,setSelectedTemplate } = useContext(AppContext);
+  console.log(SelectedTemplate)
   let { fullScreen, setFullScreen } = useState(false);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
@@ -79,6 +80,32 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         });
     }
   };
+    async function fetchCurrentTemplate() {
+      try {
+        const res = await axios.get(
+          `${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`,
+          { withCredentials: true }
+        );
+  
+        const template = res.data?.data;
+  
+        if (!template) {
+    
+          setSelectedTemplate(null);
+        } else {
+      
+          setSelectedTemplate(template?.SelectedTemplate);
+          
+        }
+      } catch (error) {
+        toast.error(error.response?.data?.message || "Failed to fetch template");
+        console.error(error);
+      }
+    }
+  
+    useEffect(() => {
+      fetchCurrentTemplate();
+    }, []);
   return (
     <>
       <div className="content_container relative">
@@ -110,7 +137,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
             </div>
           </div>
           <div className="right_side">
-            {shop?.length > 0 && (
+            {shop?.length > 0 && SelectedTemplate !=null && (
               <>
                 {shop[0]?.customDomain ? (
                   <a

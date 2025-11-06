@@ -467,7 +467,85 @@ freeDeliveryLimit:0,
       }
     },
   });
+  function markAllTouched(values) {
+  const touched = {};
+  Object.keys(values).forEach((key) => {
+    const value = values[key];
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      touched[key] = markAllTouched(value);
+    } else if (Array.isArray(value)) {
+      touched[key] = value.map((v) =>
+        typeof v === "object" ? markAllTouched(v) : true
+      );
+    } else {
+      touched[key] = true;
+    }
+  });
+  return touched;
+}
 
+const handleFormSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    // 🔹 Step 1: Recursively mark all fields (including nested) as touched
+    const allTouched = markAllTouched(formik.values);
+    await formik.setTouched(allTouched);
+
+    // 🔹 Step 2: Validate entire form
+    const errors = await formik.validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      // Find the first invalid field key (even nested)
+      const firstErrorKey = findFirstErrorKey(errors);
+
+      if (firstErrorKey) {
+        const selector = `[name="${firstErrorKey
+          .replace(/\./g, "\\.")
+          .replace(/\[/g, "\\[")
+          .replace(/\]/g, "\\]")}"]`;
+
+        const errorElement = document.querySelector(selector);
+
+        if (errorElement) {
+          errorElement.scrollIntoView({ behavior: "smooth", block: "center" });
+          errorElement.focus({ preventScroll: true });
+
+          // Highlight the field visually
+          errorElement.classList.add("ring-1", "ring-red-400");
+          setTimeout(() => errorElement.classList.remove("ring-1", "ring-red-400"), 500);
+        } else {
+          // If field not in DOM (like hidden section), show a toast
+          toast.error("Please fill all required fields!");
+        }
+      }
+
+      return; // Stop submission
+    }
+
+    // 🔹 Step 3: Submit form if valid
+    await formik.submitForm();
+  } catch (err) {
+    console.error("Validation error:", err);
+  }
+};
+
+// 🧩 Helper function to get first nested error key
+function findFirstErrorKey(obj, prefix = "") {
+  for (const key in obj) {
+    const value = obj[key];
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+
+    if (typeof value === "string") {
+      return fullKey;
+    }
+    if (typeof value === "object" && value !== null) {
+      const nested = findFirstErrorKey(value, fullKey);
+      if (nested) return nested;
+    }
+  }
+  return null;
+}
   //Update Session
   const updateFormik = useFormik({
     initialValues: {
@@ -608,35 +686,7 @@ freeDeliveryLimit:0,
     },
   ];
 
-  // const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
-
-  // const checkUsername = async () => {
-  //   if (
-  //     !formik.values?.shopUsername ||
-  //     formik.values?.shopUsername.length < 3
-  //   ) {
-  //     setUsernameStatus(null);
-  //     return;
-  //   }
-
-  //   setUsernameStatus("checking");
-  //   try {
-  //     const res = await axios.get(
-  //       `${backendUrl}/api/shop/check-username/${formik.values?.shopUsername}`,
-  //       { withCredentials: true }
-  //     );
-
-  //     if (res.data.available) {
-  //       setUsernameStatus("available");
-  //     } else {
-  //       setUsernameStatus("taken");
-  //     }
-  //   } catch {
-  //     setUsernameStatus("taken");
-  //   }
-  // };
-
-
+  
 const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
 const [existingShopUrl, setExistingShopUrl] = useState("");
 
@@ -662,7 +712,6 @@ const checkUsername = async () => {
       `${backendUrl}/api/shop/check-username/${username}`,
       { withCredentials: true }
     );
-console.log(res.data.message)
  if (res.data.available) {
 
   // setUsernameStatus("available");
@@ -743,7 +792,7 @@ console.log(res.data.message)
             </div>
 
             {/* Form */}
-            <form className="form space-y-5 max-w-6xl" onSubmit={formik.handleSubmit}>
+            <form className="form space-y-5 max-w-6xl" onSubmit={handleFormSubmit}>
               {/* Section: Basic Details */}
               <div>
                 <h3 className="font-semibold text-xl mb-2 text-gray-700">

@@ -82,13 +82,14 @@ export default function ProductDescriptionEditor({ formik }) {
   apiEndpoint="generate-item-description" 
 />
         </div> */}
-      </div>
-
-      {formik.touched.description && formik.errors.description && (
-        <p className="text-red-500 text-sm mt-1 absolute bottom-1 right-15">
+         {formik.touched.description && formik.errors.description && (
+        <p className="text-red-500 text-sm mt-1 absolute bottom-1 right-1">
           {formik.errors.description}
         </p>
       )}
+      </div>
+
+     
     </div>
   );
 }
