@@ -115,7 +115,7 @@ const UploadBanners = ({
   return (
     <div className="sm:my-6">
       <label className="block text-sm font-medium text-gray-700 mb-3">
-        Shop Banners <span className="text-gray-500">(max {MAX_BANNERS})</span>
+        Shop Banners <span className="text-gray-500">(Max-{MAX_BANNERS} Image)</span>
       </label>
 
       {/* ✅ Responsive layout wrapper */}

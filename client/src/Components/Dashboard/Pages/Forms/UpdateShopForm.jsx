@@ -51,6 +51,8 @@ import {
 } from "lucide-react";
 import UpdateBanner from "./UpdateBanner";
 import CreatableSelect from "react-select/creatable";
+import { FaTruck, FaRupeeSign, FaInfoCircle } from "react-icons/fa";
+import { ImCancelCircle } from "react-icons/im";
 const UpdateShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -396,40 +398,33 @@ const UpdateShopForm = ({
           /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
           "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
         ),
-
-      deliveryFee: Yup.string().when("acceptHomeDelivery", {
-        is: true,
-        then: Yup.string().required("Delivery Fees required!"),
+                  // 🟢 Custom Delivery Validation
+          deliveryType: Yup.string().oneOf(["free", "custom"]).required(),
+          deliveryPrice: Yup.number()
+            .when("deliveryType", {
+              is: "custom",
+              then: (schema) =>
+                schema
+                  .required("Delivery price is required for custom delivery!")
+                  .min(1, "Delivery price must be greater than 0!"),
+              otherwise: (schema) => schema.notRequired(),
+            }),
+        
+          freeDeliveryLimit: Yup.number()
+            .nullable()
+            .notRequired()
+            .min(0, "Free delivery limit must be a positive number!"),
+   
+      logo: Yup.object({
+        url: Yup.string().url().required("Logo is required!"),
+        public_id: Yup.string().required("Logo public_id is required!"),
+        size: Yup.number()
+          .max(2 * 1024 * 1024, "Logo must be less than 2MB..!")
+          .required("Logo file size is required!"),
       }),
-      takeawayFee: Yup.string().when("acceptTakeaway", {
-        is: true,
-        then: Yup.string().required("TakeAway Fees required!"),
-      }),
-
-      logo: Yup.object().shape({
-        url: Yup.string().when([], {
-          is: () => !data?.logo?.url,
-          then: (schema) => schema.required("Logo is required!"),
-          otherwise: (schema) => schema.notRequired(),
-        }),
-        public_id: Yup.string().when([], {
-          is: () => !data?.logo?.public_id,
-          then: (schema) => schema.required("Logo public_id is required!"),
-          otherwise: (schema) => schema.notRequired(),
-        }),
-        size: Yup.number().max(2 * 1024 * 1024, "Logo must be less than 2MB.."),
-      }),
-
       banner: Yup.array()
-        .of(
-          Yup.object().shape({
-            url: Yup.string().required("URL is required"),
-            public_id: Yup.string().required("Public ID is required"),
-            size: Yup.number().notRequired(), // ✅ make optional
-          })
-        )
         .min(1, "At least 1 banner is required!")
-        .max(5, "You can upload up to 5 banners!"),
+        .max(5, `You can upload up to 5 banners!`),
     }),
 
     onSubmit: async (values) => {
@@ -493,33 +488,78 @@ const UpdateShopForm = ({
     },
   ];
 
-  const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
+  // const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
 
-  const checkUsername = async () => {
-    if (
-      !formik.values?.shopUsername ||
-      formik.values?.shopUsername.length < 3
-    ) {
-      setUsernameStatus(null);
-      return;
-    }
+  // const checkUsername = async () => {
+  //   if (
+  //     !formik.values?.shopUsername ||
+  //     formik.values?.shopUsername.length < 3
+  //   ) {
+  //     setUsernameStatus(null);
+  //     return;
+  //   }
 
-    setUsernameStatus("checking");
-    try {
-      const res = await axios.get(
-        `${backendUrl}/api/shop/check-username/${formik.values?.shopUsername}`,
-        { withCredentials: true }
-      );
+  //   setUsernameStatus("checking");
+  //   try {
+  //     const res = await axios.get(
+  //       `${backendUrl}/api/shop/check-username/${formik.values?.shopUsername}`,
+  //       { withCredentials: true }
+  //     );
 
-      if (res.data.available) {
-        setUsernameStatus("available");
-      } else {
-        setUsernameStatus("taken");
-      }
-    } catch {
-      setUsernameStatus("taken");
-    }
-  };
+  //     if (res.data.available) {
+  //       setUsernameStatus("available");
+  //     } else {
+  //       setUsernameStatus("taken");
+  //     }
+  //   } catch {
+  //     setUsernameStatus("taken");
+  //   }
+  // };
+const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
+const [existingShopUrl, setExistingShopUrl] = useState("");
+
+const checkUsername = async () => {
+  const username = formik.values?.shopUsername?.trim();
+
+  // ✅ Skip if empty or too short
+  if (!username || username.length < 3) {
+    setUsernameStatus(null);
+    return;
+  }
+
+  // ✅ Skip checking if username hasn't changed (for edit mode)
+  if (username === user?.shopUsername) {
+    setUsernameStatus(null); // don’t show any status if same as original
+    setExistingShopUrl("");
+    return;
+  }
+
+  setUsernameStatus("checking");
+  try {
+    const res = await axios.get(
+      `${backendUrl}/api/shop/check-username/${username}`,
+      { withCredentials: true }
+    );
+console.log(res.data.message)
+ if (res.data.available) {
+
+  // setUsernameStatus("available");
+  setUsernameStatus(res.data.message);
+} else if (res.data.ownedByUser) {
+  setUsernameStatus(res.data.message);
+ 
+  setExistingShopUrl(`https://onlineshop4u.in/${username}`);
+} else {
+  setUsernameStatus(res.data.message);
+ 
+}
+
+  } catch (error) {
+    setUsernameStatus("taken");
+    setExistingShopUrl("");
+  }
+};
+
 
   // debounce the API call (500ms delay after stop typing)
   const debouncedCheckUsername = debounce(checkUsername, 500);
@@ -847,57 +887,67 @@ const UpdateShopForm = ({
                     </p>
                   )}
                 </div>
-                {/* Pincode */}
+               {/* Pincode */}
+{pincodeOptions.length > 0 ? (
+  // ✅ Dropdown + manual entry allowed
+  <CreatableSelect
+    options={pincodeOptions}
+    name="pincode"
+    value={
+      formik.values.pincode
+        ? { value: formik.values.pincode, label: formik.values.pincode }
+        : null
+    }
+    onChange={(option) =>
+      formik.setFieldValue("pincode", option?.value || "")
+    }
+    onCreateOption={(inputValue) => {
+      // ✅ When user types a new pincode not in list
+      const newOption = { value: inputValue, label: inputValue };
+      formik.setFieldValue("pincode", inputValue);
 
-                {pincodeOptions.length > 0 ? (
-                  <Select
-                    options={pincodeOptions}
-                    name="pincode"
-                    value={
-                      formik.values.pincode
-                        ? {
-                            value: formik.values.pincode,
-                            label: formik.values.pincode,
-                          }
-                        : null
-                    }
-                    onChange={(option) =>
-                      formik.setFieldValue("pincode", option?.value || "")
-                    }
-                    placeholder="Select Pincode"
-                    className="py-2 border border-gray-300 border-none"
-                  />
-                ) : (
-                  <input
-                    type="text"
-                    name="pincode"
-                    value={formik.values.pincode}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder="Enter Pincode"
-                    className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
-                      formik.touched.pincode && formik.errors.pincode
-                        ? "border-red-500"
-                        : "border-gray-300"
-                    }`}
-                    styles={{
-                      control: (base, state) => ({
-                        ...base,
+      // Optional: Add it dynamically to the dropdown list
+      setPincodeOptions((prev) => [...prev, newOption]);
+    }}
+    placeholder="Select or enter Pincode"
+    className="py-2"
+    styles={{
+      control: (base, state) => ({
+        ...base,
+        borderRadius: "0.5rem",
+        padding: "0.4rem",
+        paddingLeft: "1.2rem",
+        zIndex: "5",
+        borderColor:
+          formik.touched.pincode && formik.errors.pincode
+            ? "red"
+            : state.isFocused
+            ? "#9333ea"
+            : "#d1d5db",
+        boxShadow: state.isFocused
+          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+          : "none",
+      }),
+    }}
+  />
+) : (
+  // ✅ Simple input if no options available
+  <input
+    type="text"
+    name="pincode"
+    value={formik.values.pincode}
+    onChange={formik.handleChange}
+    onBlur={formik.handleBlur}
+    placeholder="Enter Pincode"
+    className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
+      formik.touched.pincode && formik.errors.pincode
+        ? "border-red-500"
+        : "border-gray-300"
+    }`}
+  />
+)}
 
-                        zIndex: "5",
-                        borderColor:
-                          formik.touched.city && formik.errors.city
-                            ? "red"
-                            : state.isFocused
-                            ? "#9333ea"
-                            : "#d1d5db",
-                        boxShadow: state.isFocused
-                          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
-                          : "none",
-                      }),
-                    }}
-                  />
-                )}
+                
               </div>
 
               {/* Mobile Number */}
@@ -1002,68 +1052,110 @@ const UpdateShopForm = ({
               <h3 className="font-semibold text-xl mb-5 text-gray-700">
                 🎨 Branding
               </h3>
+{/* -------------------- Shop Username Field -------------------- */}
+<div className="relative mb-6">
+  {/* Label */}
+  <label
+    htmlFor="shopUsername"
+    className="block text-sm font-medium text-gray-700 mb-1"
+  >
+    Shop URL <span className="text-red-500">*</span>
+  </label>
 
-              {/* Username */}
-              <div className="relative mb-6">
-                <input
-                  type="text"
-                  name="shopUsername"
-                  placeholder="Shop Username*"
-                  value={formik.values.shopUsername}
-                  onChange={(e) => {
-                    let value = e.target.value.toLowerCase();
-                    value = value.replace(/[^a-z0-9-]/g, ""); // only letters, numbers, dash
-                    value = value.replace(/--+/g, "-"); // no multiple dashes
-                    formik.setFieldValue("shopUsername", value);
-                  }}
-                  onBlur={formik.handleBlur}
-                  className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border outline-none transition
-      ${
-        formik.touched.shopUsername && formik.errors.shopUsername
-          ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-          : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-      }`}
-                />
-                <span className="absolute left-3 top-6 -translate-y-1/2 text-gray-400">
-                  🔗
-                </span>
+  {/* Input Wrapper */}
+  <div className="relative">
+    {/* Left Icon */}
+    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">
+      🔗
+    </span>
 
-                {/* Error */}
-                {formik.touched.shopUsername && formik.errors.shopUsername && (
-                  <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
-                    {formik.errors.shopUsername}
-                  </p>
-                )}
+    {/* Username Input */}
+    <input
+      id="shopUsername"
+      type="text"
+      name="shopUsername"
+      placeholder="Enter your unique shop username"
+      value={formik.values.shopUsername}
+      onChange={(e) => {
+        let value = e.target.value.toLowerCase();
+        value = value.replace(/[^a-z0-9-]/g, ""); // Allow only letters, numbers & hyphens
+        value = value.replace(/--+/g, "-"); // Prevent multiple consecutive hyphens
+        formik.setFieldValue("shopUsername", value);
+      }}
+      onBlur={(e) => {
+        formik.handleBlur(e);
+        checkUsername(); // Trigger availability check
+      }}
+      className={`peer w-full pl-10 pr-28 py-3 rounded-lg border outline-none text-gray-700 transition duration-200 focus:ring-2
+        ${
+          formik.touched.shopUsername && formik.errors.shopUsername
+            ? "border-red-500 focus:ring-red-200"
+            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+        }`}
+    />
 
-                {/* Shop URL preview */}
-                <p className="text-sm text-gray-600 mt-1">
-                  Shop URL:{" "}
-                  <span className="text-blue-500">
-                    {import.meta.env.VITE_APP_FRONTEND_API_URL}/
-                    {formik.values.shopUsername}
-                  </span>
-                </p>
+    {/* Status Indicator (Right Side) */}
+    {usernameStatus === "checking" && (
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm flex items-center gap-1">
+        <span className="animate-spin">⏳</span>
+        Checking...
+      </div>
+    )}
 
-                {/* Availability indicator */}
-                {usernameStatus === "checking" && (
-                  <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-gray-400">
-                    <span>⏳</span>
-                    <span className="text-sm">Checking...</span>
-                  </div>
-                )}
-                {usernameStatus === "available" && (
-                  <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-green-600">
-                    <span>✅</span>
-                    <span className="text-sm font-medium">Available</span>
-                  </div>
-                )}
-                {usernameStatus === "taken" && (
-                  <div className="absolute right-3 top-6 -translate-y-1/2 flex items-center space-x-1 text-red-500">
-                    <span className="text-xs">❌</span>
-                    <span className="text-xs line-through">Already Taken</span>
-                  </div>
-                )}
-              </div>
+    {usernameStatus === "✅ Shop URL is available!" && (
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600 text-sm font-medium flex items-center gap-1">
+        {usernameStatus}
+      </div>
+    )}
+
+    {usernameStatus === "⚠️ This shop URL is already taken!" && (
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500 text-sm font-medium flex items-center gap-1">
+        {usernameStatus}
+      </div>
+    )}
+
+    {usernameStatus === "🔒 You already own this shop URL!" && (
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 text-sm font-medium flex items-center gap-1">
+        🔗 {usernameStatus}
+      </div>
+    )}
+  </div>
+
+  {/* Validation Error */}
+  {formik.touched.shopUsername && formik.errors.shopUsername && (
+    <p className="text-red-500 text-sm mt-1">{formik.errors.shopUsername}</p>
+  )}
+
+  {/* Live URL Preview */}
+  <div className="mt-2 text-sm text-gray-600">
+    Shop URL:{" "}
+    <a
+      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-blue-600 hover:underline"
+    >
+      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+      {formik.values.shopUsername || "---"}
+    </a>
+  </div>
+
+  {/* Owned Shop Info Box */}
+  {usernameStatus === "🔒 You already own this shop URL!" && (
+    <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-lg">
+      <span className="font-medium">You already own this shop — </span>
+      <a
+        href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline hover:text-blue-900"
+      >
+        View your shop
+      </a>
+    </div>
+  )}
+</div>
+
 
               {/* 🆕 UPI ID Input */}
               <div className="relative mb-6">
@@ -1103,104 +1195,114 @@ const UpdateShopForm = ({
                 </p>
               </div>
               {/* Delivery Charges */}
-              <div className="relative z-50 w-full">
-                <label className="block text-gray-700 font-semibold mb-4 text-lg">
+              <div className="relative z-50 w-full bg-white p-0 rounded-2xl shadow-md border border-gray-100">
+                <label className="block text-gray-800 font-semibold mb-3 text-xl flex items-center gap-2">
+                  <FaTruck className="text-green-600" />
                   Delivery Options
                 </label>
-
-                {/* Toggle-style selection for Free vs Custom */}
-                <div className="flex gap-4 mb-4">
+              
+                {/* Toggle Buttons */}
+                <div className="flex gap-4 mb-6">
+                  {/* Free Delivery */}
                   <button
                     type="button"
-                    className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-sm font-semibold transition-all border ${
                       formik.values.deliveryType === "free"
-                        ? "bg-green-500 text-white"
-                        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                        ? "bg-green-700 text-white border-green-700 shadow-md"
+                        : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
                     }`}
                     onClick={() => {
                       formik.setFieldValue("deliveryType", "free");
                       formik.setFieldValue("deliveryPrice", 0);
                     }}
                   >
+                    <FaTruck className="text-lg" />
                     Free Delivery
                   </button>
-
+              
+                  {/* Custom Delivery */}
                   <button
                     type="button"
-                    className={`flex-1 py-2 rounded-sm text-center font-medium transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-sm font-semibold transition-all border ${
                       formik.values.deliveryType === "custom"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                        ? "bg-blue-500 text-white border-blue-500 shadow-md"
+                        : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
                     }`}
                     onClick={() => {
                       formik.setFieldValue("deliveryType", "custom");
                       formik.setFieldValue("deliveryPrice", "");
                     }}
                   >
+                    <FaRupeeSign className="text-lg" />
                     Custom Price
                   </button>
                 </div>
-
-                {/* Custom Delivery Price Input */}
+              
+                {/* Info Note */}
+                <div className="flex items-start gap-2 mb-4 text-gray-600 text-sm">
+                  <FaInfoCircle className="text-blue-500 mt-0.5" />
+                  <p>
+                    Choose <strong>Free Delivery</strong> if you include delivery cost in your item price,  
+                    or select <strong>Custom Price</strong> to charge separately per order.
+                  </p>
+                </div>
+              
+                {/* Custom Delivery Fields */}
                 {formik.values.deliveryType === "custom" && (
-                  <div className="mt-4 w-full space-y-4">
-                    <div className="relative">
-                      <label className="block text-gray-700 font-medium mb-1">
-                        Delivery Price (₹)
+                  <div className="mt-4 w-full space-y-5 border-t border-gray-200 pt-4">
+                    {/* Delivery Price */}
+                    <div>
+                      <label className="block text-gray-800 font-medium mb-1">
+                        Delivery Price <span className="text-gray-500 text-sm">(₹ per order)</span>
                       </label>
-                      <span className="text-gray-600 absolute left-1 bottom-2">
-                        ₹
-                      </span>
                       <input
                         type="number"
                         min={0}
                         placeholder="Enter delivery price"
-                        className="w-full border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
                         value={formik.values.deliveryPrice || ""}
                         onChange={(e) =>
                           formik.setFieldValue("deliveryPrice", e.target.value)
                         }
                       />
-                      {formik.touched.deliveryPrice &&
-                        formik.errors.deliveryPrice && (
-                          <p className="text-red-500 text-sm mt-1">
-                            {formik.errors.deliveryPrice}
-                          </p>
-                        )}
+                      {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
+                        <p className="text-red-500 text-sm mt-1">{formik.errors.deliveryPrice}</p>
+                      )}
                     </div>
-
-                    {/* Free Delivery Limit Input */}
+              
+                    {/* Free Delivery Limit */}
                     <div>
-                      <label className="block text-gray-700 font-medium mb-1">
-                        Free Delivery Limit (Optional)
+                      <label className="block text-gray-800 font-medium mb-1">
+                        Free Delivery Limit <span className="text-gray-500 text-sm">(optional)</span>
                       </label>
-                      <div className="flex items-center gap-2 relative">
-                        <span className="text-gray-600 absolute left-1">₹</span>
+                      <div className="flex items-center gap-2">
+                        <FaRupeeSign className="text-gray-600" />
                         <input
                           type="number"
                           min={0}
                           placeholder="Enter minimum cart value for free delivery"
-                          className="flex-1 border border-gray-300 rounded-sm p-2 px-4 focus:outline-none focus:ring-2 focus:ring-green-400"
+                          className="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-green-400"
                           value={formik.values.freeDeliveryLimit || ""}
                           onChange={(e) =>
-                            formik.setFieldValue(
-                              "freeDeliveryLimit",
-                              e.target.value
-                            )
+                            formik.setFieldValue("freeDeliveryLimit", e.target.value)
                           }
                         />
                       </div>
-                      <p className="text-gray-500 text-sm mt-1">
-                        Customers will see: "Add ₹
-                        {formik.values.freeDeliveryLimit
-                          ? Math.max(
-                              0,
-                              formik.values.freeDeliveryLimit -
-                                (formik.values.cartSubTotal || 0)
-                            )
-                          : 0}{" "}
-                        more to unlock Free Delivery"
-                      </p>
+              
+                      <div className="flex items-start gap-2 mt-2 text-sm text-gray-500">
+                        <FaInfoCircle className="mt-0.5 text-green-500" />
+                        <p>
+                          Customers will see: <em>“Add ₹
+                          {formik.values.freeDeliveryLimit
+                            ? Math.max(
+                                0,
+                                formik.values.freeDeliveryLimit -
+                                  (formik.values.cartSubTotal || 0)
+                              )
+                            : 0}{" "}
+                          more to unlock Free Delivery”</em>
+                        </p>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1319,7 +1421,7 @@ const UpdateShopForm = ({
 
       {/* Error Message */}
       {formik.touched.logo && formik.errors.logo?.url && (
-        <p className="text-red-500 text-sm mt-2">{formik.errors.logo.url}</p>
+        <p className="text-red-500 text-sm mt-8">{formik.errors.logo.url}</p>
       )}
     </div>
   </div>

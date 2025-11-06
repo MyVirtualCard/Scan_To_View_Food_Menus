@@ -10,6 +10,7 @@ const ProductTable = ({
   setItemEditFormToggle,
   setSingleItemId,
   HandleDelete,
+  setSingleItemSlug
 }) => {
   const [loadingProducts, setLoadingProducts] = useState(false);
   return (
@@ -37,6 +38,7 @@ const ProductTable = ({
             <AnimatePresence>
               {products?.length > 0 ? (
                 products.map((data, index) => {
+                  console.log(data)
                   return (
                     <motion.tr
                       key={data._id}
@@ -67,14 +69,16 @@ const ProductTable = ({
                           className="w-20 h-16 object-cover rounded-md mx-auto cursor-pointer hover:scale-105"
                             onClick={() => {
                               setItemEditFormToggle(true);
-                              setSingleItemId(data.slug);
+                              setSingleItemId(data._id);
+                              setSingleItemSlug(data.slug)
                             }}
                         />
                       </td>
 
                       {/* Product Name */}
-                      <td className="px-4 py-3 text-left font-medium text-gray-800">
-                        {data.itemName}
+                      <td className="px-4 py-3 text-left font-medium text-gray-800  gap-1">
+                        <p>{data.itemName}</p>
+                        <small className="text-blue-600">Slug : <span>{data?.slug}</span></small>
                       </td>
 
                       {/* 🏷️ MRP (Price) */}
@@ -120,53 +124,52 @@ const ProductTable = ({
 
                       {/* 💚 Offer Price */}
                       <td className="px-2 py-3 text-left text-green-700 font-semibold">
-                        {data.productType === "Clothing" &&
-                        data.sizes?.length > 0 ? (
-                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-center">
-                            {data.sizes.map(
-                              (s, i) =>
-                                s.offerPrice && (
-                                  <div
-                                    key={i}
-                                    className="bg-green-50 border border-green-300 rounded-md px-1 py-1 w-full text-xs flex flex-col items-center hover:bg-green-100 transition"
-                                  >
-                                    <span className="font-medium text-green-800">
-                                      {s.size}
-                                    </span>
-                                    <span className="text-green-700">
-                                      ₹{s.offerPrice}
-                                    </span>
-                                  </div>
-                                )
-                            )}
-                          </div>
-                        ) : data.productType === "Grocery" &&
-                          data.variants?.length > 0 ? (
-                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-center">
-                            {data.variants.map(
-                              (v, i) =>
-                                v.offerPrice && (
-                                  <div
-                                    key={i}
-                                    className="bg-green-50 border border-green-300 rounded-md px-2 py-1 w-full text-xs flex flex-col items-center hover:bg-green-100 transition"
-                                  >
-                                    <span className="font-medium text-green-800 text-[0.6rem]">
-                                      {v.label}
-                                    </span>
-                                    <span className="text-green-700 text-[0.6rem]">
-                                      ₹{v.offerPrice}
-                                    </span>
-                                  </div>
-                                )
-                            )}
-                          </div>
-                        ) : data.offerPrice ? (
-                          <span className="text-green-700">
-                            ₹{data.offerPrice || '---'}
-                          </span>
-                        ) : (
-                          <span className="text-gray-400 font-light">Null</span>
-                        )}
+                     {data.productType === "Clothing" && data.sizes?.length > 0 ? (
+  // 🧥 Clothing sizes with offer price
+  <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
+    {data.sizes.some((s) => s.offerPrice) ? (
+      data.sizes
+        .filter((s) => s.offerPrice)
+        .map((s, i) => (
+          <div
+            key={i}
+            className="bg-green-50 border border-green-300 rounded-md px-2 py-1 w-full text-xs flex flex-col items-center hover:bg-green-100 transition"
+          >
+            <span className="font-medium text-green-800">{s.size}</span>
+            <span className="text-green-700">₹{s.offerPrice}</span>
+          </div>
+        ))
+    ) : (
+      <span className="text-gray-400 font-light col-span-full">Null</span>
+    )}
+  </div>
+) : data.productType === "Grocery" && data.variants?.length > 0 ? (
+  // 🛒 Grocery variants with offer price
+  <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
+    {data.variants.some((v) => v.offerPrice) ? (
+      data.variants
+        .filter((v) => v.offerPrice)
+        .map((v, i) => (
+          <div
+            key={i}
+            className="bg-green-50 border border-green-300 rounded-md px-2 py-1 w-full text-[0.7rem] flex flex-col items-center hover:bg-green-100 transition"
+          >
+            <span className="font-medium text-green-800 truncate">{v.label}</span>
+            <span className="text-green-700">₹{v.offerPrice}</span>
+          </div>
+        ))
+    ) : (
+      <span className="text-gray-400 font-light col-span-full text-left">Null</span>
+    )}
+  </div>
+) : data.offerPrice ? (
+  // 🏷️ Single product with offer price
+  <span className="text-green-700">₹{data.offerPrice}</span>
+) : (
+  // ❌ No price available
+  <span className="text-gray-400 font-light">Null</span>
+)}
+
                       </td>
 
                       {/* Dynamic Info */}
@@ -232,7 +235,8 @@ const ProductTable = ({
                             className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
                             onClick={() => {
                               setItemEditFormToggle(true);
-                              setSingleItemId(data.slug);
+                              setSingleItemId(data._id);
+                              setSingleItemSlug(data.slug)
                             }}
                           >
                             <CiEdit /> Edit

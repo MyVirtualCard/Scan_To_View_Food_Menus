@@ -109,17 +109,18 @@ const Shop_Content = () => {
   }, [location.pathname]); // rerun when path changes
 
   const HandleShopDelete = async () => {
+     setDeletePopupToggle(false);
     const toastId = toast.loading("Deleting...");
     try {
       await axios.delete(`${backendUrl}/api/shop/${DeleteShopId}`, {
         withCredentials: true,
       });
-      toast.success("Shop deleted successfully");
+      toast.success("Shop deleted successfully!");
       setOpenForm(false);
       setShop([]);
       fetchPlanAndShop(); // ✅ refresh state
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete shop");
+      toast.error(error.response?.data?.message || "Failed to delete shop!");
     } finally {
       toast.dismiss(toastId);
       setDeletePopupToggle(false);
@@ -160,7 +161,7 @@ const Shop_Content = () => {
           {hasActivePlan ? (
             <>
               {/*If No Shop Found Display Add Shop Note */}
-              {!OpenForm && shop?.length <= 0 && (
+              {/* {!OpenForm && shop?.length <= 0 && (
                 <div className="shop_container">
                   <div className="icon">
                     <Lottie
@@ -176,7 +177,7 @@ const Shop_Content = () => {
                       autoplay
                     ></Lottie>
                   </div>
-                  {/* Note */}
+            
                   <motion.div
                     className="note mb-6"
                     initial={{ opacity: 0, y: 20 }}
@@ -191,7 +192,6 @@ const Shop_Content = () => {
                     </p>
                   </motion.div>
 
-                  {/* Action Button */}
                   <motion.div
                     className="action"
                     initial={{ opacity: 0, y: 20 }}
@@ -208,7 +208,88 @@ const Shop_Content = () => {
                     </motion.button>
                   </motion.div>
                 </div>
-              )}
+              )} */}
+{/* If No Shop Found Display Add Shop Note */}
+{!OpenForm && shop?.length <= 0 && (
+  <div className="flex flex-col items-center justify-center text-center min-h-[70vh] px-4 py-2 md:py-2 bg-gradient-to-b from-gray-50 to-white">
+    
+    {/* Animation */}
+    <motion.div
+      className="icon mb-1 md:mb-1"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.8 }}
+    >
+      <Lottie
+        animationData={shopAnime}
+        background="transparent"
+        speed="1"
+        style={
+          window.innerWidth > 776
+            ? { width: "320px", height: "320px" }
+            : { width: "200px", height: "200px" }
+        }
+        loop
+        autoplay
+      />
+    </motion.div>
+
+    {/* Motivational Text */}
+    <motion.div
+      className="note mb-6 md:mb-8"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3, duration: 0.8 }}
+    >
+      <h2 className="text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-500 mb-3 drop-shadow-sm">
+        Start Your Online Business Today 🚀
+      </h2>
+      <p className="text-gray-600 text-base md:text-sm max-w-xl mx-auto leading-relaxed">
+        Bring your brand to life in minutes — create your online store, showcase your
+        products, and start selling to customers anywhere, anytime.
+      </p>
+    </motion.div>
+
+    {/* CTA Button */}
+    <motion.div
+      className="action flex flex-col items-center"
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.6, duration: 0.8 }}
+    >
+      <motion.button
+        onClick={() => setOpenForm(true)}
+        className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-4 py-3 rounded-md shadow-lg hover:shadow-xl hover:from-purple-600 hover:to-indigo-600 transition-all text-md font-semibold"
+        whileHover={{ scale: 1.05, y: -4 }}
+        whileTap={{ scale: 0.95 }}
+      >
+       <FaPlus className="text-xl" /> Launch Your First Store
+      </motion.button>
+
+      <p className="text-gray-500 text-sm mt-3 max-w-md">
+        It’s completely free to start — no coding, no setup fees.  
+        Let’s build your dream business together!
+      </p>
+    </motion.div>
+
+    {/* Decorative Floating Shapes */}
+    <motion.div
+      className="absolute bottom-10 right-10 hidden md:block"
+      animate={{ y: [0, -10, 0] }}
+      transition={{ duration: 4, repeat: Infinity }}
+    >
+      <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-300 to-indigo-300 blur-xl opacity-70"></div>
+    </motion.div>
+
+    <motion.div
+      className="absolute top-20 left-16 hidden md:block"
+      animate={{ y: [0, 10, 0] }}
+      transition={{ duration: 5, repeat: Infinity }}
+    >
+      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-purple-400 blur-lg opacity-60"></div>
+    </motion.div>
+  </div>
+)}
 
               {/* //Shop Create Form And Edit Form */}
               {OpenForm || ShopEditFormToggle ? (
@@ -590,7 +671,7 @@ const Shop_Content = () => {
                               </button>
                               <button
                                 className="px-4 py-2 rounded-sm bg-red-600 text-white hover:bg-red-700"
-                                onClick={() => HandleShopDelete()}
+                                onClick={() => {HandleShopDelete()}}
                               >
                                 Delete
                               </button>

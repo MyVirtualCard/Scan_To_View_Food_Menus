@@ -57,8 +57,7 @@ const Dashboard = () => {
           setRevenue(totalRevenue); // <-- create a revenue state
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
-        toast.error("Failed to fetch data");
+        console.error("Error fetching data:", error.response?.data?.message);
       }
     };
 

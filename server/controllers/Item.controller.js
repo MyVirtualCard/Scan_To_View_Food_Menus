@@ -129,21 +129,25 @@ export const CreateItem = async (req, res) => {
       });
     }
 
-    // ✅ Generate slug
-    let finalSlug = slug
-      ? slugify(slug, { lower: true, strict: true })
-      : slugify(itemName, { lower: true, strict: true });
 
-    const slugExists = await ItemModel.findOne({
-      shopId: shop._id,
-      slug: finalSlug,
-    });
-    if (slugExists) {
-      return res.status(400).json({
-        success: false,
-        message: `Slug "${finalSlug}" already exists for this shop.`,
-      });
-    }
+    // ✅ Generate slug (auto-unique)
+let baseSlug = slug
+  ? slugify(slug, { lower: true, strict: true })
+  : slugify(itemName, { lower: true, strict: true });
+
+let finalSlug = baseSlug;
+let counter = 1;
+
+while (
+  await ItemModel.findOne({
+    shopId: shop._id,
+    slug: finalSlug,
+  })
+) {
+  finalSlug = `${baseSlug}-${counter}`;
+  counter++;
+}
+
 
     // ✅ Discount (for simple or variant-less products)
     let discount = 0;
@@ -356,21 +360,23 @@ export const GetItemByShop = async (req, res) => {
 export const GetItemBySlug = async (req, res) => {
   try {
     const { slug, shopId } = req.params;
-
     if (!slug) {
       return res.status(400).json({
         success: false,
-        message: "Slug is required",
+        message: "Slug is required!",
       });
     }
 
-    // All collections to search
+    // Make sure shopId is valid (24-char hex string)
+    const isValidShopId = shopId && /^[a-f\d]{24}$/i.test(shopId);
+
     const collections = [ItemModel, Clothing, Grocery, Electronics, Furniture];
 
-    // Search all collections in parallel
     const results = await Promise.all(
       collections.map((col) =>
-        shopId ? col.findOne({ slug, shopId }) : col.findOne({ slug })
+        isValidShopId
+          ? col.findOne({ slug, shopId })
+          : col.findOne({ slug })
       )
     );
 
@@ -383,7 +389,6 @@ export const GetItemBySlug = async (req, res) => {
       });
     }
 
-    // Fetch categories in a single query
     const categoryIds = [item.parentCategory, item.subCategory].filter(Boolean);
     const categories = await CategoryModel.find({ _id: { $in: categoryIds } });
 
@@ -392,7 +397,6 @@ export const GetItemBySlug = async (req, res) => {
     const subCategoryName =
       categories.find((c) => c._id.equals(item.subCategory))?.categoryName || "";
 
-    // Convert to plain object and attach category names
     const itemData = item.toObject();
     itemData.parentCategoryName = parentCategoryName;
     itemData.subCategoryName = subCategoryName;
@@ -406,6 +410,7 @@ export const GetItemBySlug = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+
 
 // export const GetItemBySlug = async (req, res) => {
 //   try {
@@ -697,12 +702,14 @@ export const UpdateItemById = async (req, res) => {
     } = req.body || {};
 
     const userId = req.user.id;
+    
 
     if (!mongoose.Types.ObjectId.isValid(id))
       return res.status(400).json({ success: false, message: "Invalid item ID" });
 
     // ✅ Find shop
     const shop = await ShopModel.findOne({ userId, shopUsername });
+    console.log(shop)
     if (!shop)
       return res.status(404).json({ success: false, message: "Shop not found" });
 

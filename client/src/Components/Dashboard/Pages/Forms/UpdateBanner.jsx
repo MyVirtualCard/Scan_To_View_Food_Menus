@@ -101,7 +101,7 @@ export default function UpdateBanner({ formik }) {
               flex flex-col items-center justify-center 
               border-2 border-dashed border-gray-300 rounded-lg 
               p-4 sm:p-6 text-gray-500 cursor-pointer hover:border-purple-500 
-              transition w-full sm:w-52 min-h-[120px]
+              transition w-full sm:w-52 min-h-[120px] relative
             "
           >
             <input
@@ -121,11 +121,7 @@ export default function UpdateBanner({ formik }) {
                 Tap or <span className="underline">Browse</span>
               </p>
             </label>
-            {formik.errors.banner && formik.touched.banner && (
-              <p className="text-red-500 text-xs sm:text-sm mt-2 text-center">
-                {formik.errors.banner}
-              </p>
-            )}
+         
           </div>
         )}
 
@@ -134,7 +130,7 @@ export default function UpdateBanner({ formik }) {
           className="
             flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 
             gap-3 sm:gap-4 border border-gray-200 rounded-lg 
-            p-3 sm:p-4 bg-gray-50 
+            p-3 sm:p-4 bg-gray-50 relative w-full
           "
         >
           {/* Uploading files with progress */}
@@ -189,6 +185,11 @@ export default function UpdateBanner({ formik }) {
               No banners uploaded yet
             </p>
           )}
+             {formik.errors.banner && formik.touched.banner && (
+              <p className="text-red-500 text-xs sm:text-sm mt-2 text-center flex justify-end w-full absolute bottom-0 right-0">
+                {formik.errors.banner}
+              </p>
+            )}
         </div>
       </div>
          <p className="text-xs text-green-800 mt-1">

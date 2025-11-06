@@ -25,7 +25,7 @@ const Items = () => {
   const [ItemFormToggle, setItemFormToggle] = useState(false);
   const [ItemEditFormToggle, setItemEditFormToggle] = useState(false);
   const [SingleItemId, setSingleItemId] = useState(null);
-
+  const [SingleItemSlug, setSingleItemSlug] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
 
@@ -202,6 +202,8 @@ const Items = () => {
             usage={usage}
             limit={limit}
             setUsage={setUsage}
+            setSingleItemSlug={setSingleItemSlug}
+            SingleItemSlug={SingleItemSlug}
           />
         </div>
       ) : (
@@ -301,6 +303,7 @@ const Items = () => {
                   setItemFormToggle={setItemEditFormToggle}
                   setItemEditFormToggle={setItemEditFormToggle}
                   setSingleItemId={setSingleItemId}
+                  setSingleItemSlug={setSingleItemSlug}
                   HandleDelete={HandleDelete}
                   setUsage={setUsage}
                 />
