@@ -11,15 +11,16 @@
    🌍 GLOBAL STYLES
    =========================== */
 
-html {
+html,body {
   scroll-behavior: smooth;
   overflow-x: hidden;
-  overflow-y: auto;
-
   /* ✨ Smoother animations on mobile */
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE, Edge */
+}
+html, body {
+  overflow-x: hidden;
 }
 
 html::-webkit-scrollbar,

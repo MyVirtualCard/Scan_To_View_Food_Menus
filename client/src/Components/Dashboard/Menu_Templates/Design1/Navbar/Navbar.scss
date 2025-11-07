@@ -3,9 +3,10 @@
 .navbar1_container {
 
   height: 100%;
- max-width: 1600px;
+ max-width: 1500px;
  margin: auto;
  width: 100vw;
+  background-color: rgb(255, 255, 255);
   nav {
     display: flex;
     align-items: center;
@@ -14,7 +15,7 @@
     width: 100%;
     max-width: 100%;
     margin: auto;
-    background-color: rgb(255, 255, 255);
+  
 
     .container {
       h1 {

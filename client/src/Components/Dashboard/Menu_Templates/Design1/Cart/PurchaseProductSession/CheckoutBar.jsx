@@ -64,7 +64,7 @@ const CheckoutBar = ({ setshowBillModal }) => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", stiffness: 120, damping: 20 }}
-          className="fixed bottom-0 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-500 w-full mx-auto justify-center flex place-items-center"
+          className="fixed bottom-0 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-500 w-full mx-auto justify-center flex place-items-center max-w-[500px]"
         >
           <div
             className="sm:rounded-full rounded-t-4xl shadow-2xl flex items-center justify-between px-6 py-3 sm:px-6 text-white border border-white/20 backdrop-blur-md"

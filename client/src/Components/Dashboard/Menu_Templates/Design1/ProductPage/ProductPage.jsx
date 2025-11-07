@@ -143,12 +143,7 @@ const ProductPage = ({setshowBillModal}) => {
     return <div className="text-center py-10">Product not found</div>;
 
   return (
-    <div className="max-w-[1300px] relative min-h-auto mx-auto">
-      {/* 🔝 Sticky Navbar */}
-      {/* <div className="sticky top-0 z-150">
-        <Navbar Shop={Shop} Categories={Categories} />
-      </div> */}
-
+    <div className="w-full relative min-h-auto mx-auto">
       <div className="details h-full">
         {/* 🔹 Product Details Section */}
         <ProductDetail
@@ -165,7 +160,7 @@ const ProductPage = ({setshowBillModal}) => {
         />
       </div>
       {/* 🔹 Category Products */}
-      <div className="max-w-[1300px] mx-auto px-0 py-0">
+      <div className="max-w-[1500px] mx-auto sm:px-5 py-0">
         <AnimatePresence>
           <motion.div
             // key={categorySlug}
@@ -182,6 +177,10 @@ const ProductPage = ({setshowBillModal}) => {
               CategoryName={CategoryName}
               onAddToCart={(item) => console.log("Add to cart:", item)}
             />
+      
+          </motion.div>
+        </AnimatePresence>
+      </div>
           
             {relatedProducts.length > 0 && Categories.length > 0 ? (
               <>
@@ -192,9 +191,6 @@ const ProductPage = ({setshowBillModal}) => {
             ) : (
               ""
             )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
     </div>
   );
 };

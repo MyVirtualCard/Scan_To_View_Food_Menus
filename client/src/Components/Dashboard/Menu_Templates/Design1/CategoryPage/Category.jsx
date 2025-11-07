@@ -142,8 +142,8 @@ const CategoryPage = () => {
   // ✅ Empty state
   if (!category || Items.length === 0) {
     return (
-      <div className="max-w-[1300px] relative min-h-auto mx-auto h-[100%]">
-        <div className="max-w-[1300px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
+      <div className="max-w-[1500px] relative min-h-auto mx-auto h-[100%] w-full">
+        <div className="max-w-[1500px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
           <p className="text-gray-700 text-lg mb-2 font-semibold">
             No products found in this category!
           </p>
@@ -162,9 +162,9 @@ const CategoryPage = () => {
   }
 
   return (
-    <div className="max-w-[1300px] relative min-h-auto mx-auto">
+    <div className="w-full relative min-h-auto mx-auto">
       {/* 🔹 Category Products */}
-      <div className="max-w-[1300px] mx-auto px-0 pt-[0vh]">
+      <div className="max-w-[1500px] mx-auto sm:px-5 pt-[0vh]">
         <AnimatePresence>
           <motion.div
             key={categorySlug}

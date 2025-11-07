@@ -10,11 +10,13 @@
    ⚙️ Custom Utility Layer
    =============================== */
 @layer utilities {
-
-  /* Hide scrollbar globally */
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
 
   /* Floating label style (for inputs) */
   .label-fixed {
@@ -32,10 +34,11 @@
   }
 
   /* Subtle thin scrollbar */
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 2px;
-    height: 2px;
-  }
+ .scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
 
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
@@ -169,4 +172,12 @@ a {
 .animate-gradient-x {
   background-size: 200% 200%;
   animation: gradient-x 2s linear infinite;
+}
+.design1_container {
+  overflow-x: hidden !important;
+  scrollbar-width: none; /* Firefox */
+}
+
+.design1_container::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }

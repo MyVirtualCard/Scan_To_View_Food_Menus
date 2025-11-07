@@ -108,58 +108,10 @@ const SubCategoryPage = () => {
   // ✅ Empty state
   if (!subCategory || Items.length === 0) {
     return (
-      <div className="max-w-[1300px] relative min-h-auto mx-auto h-[100%] overflow-x-hidden">
-        {/* 🔝 Sticky Navbar
-        <div className="sticky top-0 z-150 h-[10vh]">
-          <Navbar Shop={Shop} Categories={Categories} />
-        </div> */}
-        {/* 🔹 Centered Category Selector */}
-        {/* <div className="sticky top-[10vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
-          <div className="flex justify-center">
-            <div
-              className="flex space-x-10 overflow-x-auto px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scroll-smooth"
-              style={{
-                scrollbarWidth: "thin", // Firefox
-                scrollbarColor: "#d1d5db transparent", // Firefox
-              }}
-            >
-              {Categories.map((cat) => (
-                <motion.div
-                  key={cat._id}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`flex flex-col items-center cursor-pointer flex-shrink-0 snap-center ${
-                    activeCategory === cat._id
-                      ? "text-blue-600 text-[0.8rem] font-bold"
-                      : "text-gray-700"
-                  }`}
-                  onClick={() =>
-                    navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
-                  }
-                >
-                  <div className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-100 overflow-hidden shadow-sm">
-                    <img
-                      src={
-                        cat.ImageType === "Upload_Image"
-                          ? cat?.image?.url
-                          : cat.ImageType === "Paste_Image_Address"
-                          ? cat?.ImageAddress
-                          : cat?.IconLink
-                      }
-                      alt={cat.categoryName}
-                      className="w-12 h-12 object-cover rounded-full"
-                    />
-                  </div>
-                  <small className="text-[0.7rem] mt-1 text-center truncate w-auto font-medium">
-                    {cat.categoryName}
-                  </small>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div> */}
+      <div className="max-w-[1500px] relative min-h-auto mx-auto h-[100%] overflow-x-hidden w-full">
+    
 
-        <div className="max-w-[1300px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
+        <div className="max-w-[1500px] mx-auto px-0 py-0 min-h-[100%] flex flex-col justify-center place-items-center my-2">
           <div className="anime">
             <Lottie
               animationData={emptyAnime}
@@ -178,59 +130,11 @@ const SubCategoryPage = () => {
   }
 
   return (
-    <div className="max-w-[1300px] relative min-h-auto mx-auto">
-      {/* 🔝 Sticky Navbar */}
-      {/* <div className="sticky top-0 z-150">
-        <Navbar Shop={Shop} Categories={Categories} />
-      </div> */}
-      {/* 🔹 Centered Category Selector */}
-      {/* <div className="sticky top-[9vh] z-140 bg-white shadow-sm py-1 px-0 max-w-[1300px] mx-auto">
-        <div className="flex justify-center">
-          <div
-            className="flex space-x-10 overflow-x-auto px-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scroll-smooth"
-            style={{
-              scrollbarWidth: "thin", // Firefox
-              scrollbarColor: "#d1d5db transparent", // Firefox
-            }}
-          >
-            {Categories.map((cat) => (
-              <motion.div
-                key={cat._id}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.95 }}
-                className={`flex flex-col items-center cursor-pointer flex-shrink-0 snap-center ${
-                  activeCategory === cat._id
-                    ? "text-blue-600 text-[0.8rem] font-bold"
-                    : "text-gray-700"
-                }`}
-                onClick={() =>
-                  navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
-                }
-              >
-                <div className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-100 overflow-hidden shadow-sm">
-                  <img
-                    src={
-                      cat.ImageType === "Upload_Image"
-                        ? cat?.image?.url
-                        : cat.ImageType === "Paste_Image_Address"
-                        ? cat?.ImageAddress
-                        : cat?.IconLink
-                    }
-                    alt={cat.categoryName}
-                    className="w-12 h-12 object-cover rounded-full"
-                  />
-                </div>
-                <small className="text-[0.7rem] mt-1 text-center truncate w-auto font-medium">
-                  {cat.categoryName}
-                </small>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div> */}
+    <div className="w-full relative min-h-auto mx-auto">
+    
 
       {/* 🔹 Category Products */}
-      <div className="max-w-[1300px] mx-auto px-0 py-0">
+      <div className="max-w-[1500px] mx-auto sm:px-5 py-0">
         <AnimatePresence>
           <motion.div
             key={categorySlug}
@@ -247,18 +151,19 @@ const SubCategoryPage = () => {
               CategoryName={CategoryName}
               onAddToCart={(item) => console.log("Add to cart:", item)}
             />
+      
+          </motion.div>
+        </AnimatePresence>
+      </div>
             {Items.length > 0 && Categories.length > 0 ? (
               <>
-                <div className="footer">
+                <div className="footer w-full">
                   <StoreFooter Shop={Shop} />
                 </div>
               </>
             ) : (
               ""
             )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
     </div>
   );
 };

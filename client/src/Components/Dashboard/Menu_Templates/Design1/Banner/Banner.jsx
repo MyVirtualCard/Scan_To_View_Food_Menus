@@ -52,12 +52,12 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
   const hasItems = (subId) => Items.some((item) => item.subCategory === subId);
   let [arrowShow, setArrowShow] = useState(false);
   return (
-    <div className="grid grid-cols-12 gap-4 px-2 md:px-4 py-3 md:py-6">
+    <div className="grid grid-cols-12 gap-4 px-0 md:px-4 py-3 md:py-6  max-w-[1500px] overflow-hidden">
 
   {/* 🧭 Category Sidebar (Desktop) */}
   {Categories?.length > 0 && (
     <div className="hidden md:block col-span-3">
-      <div className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden flex flex-col h-[360px] lg:h-[420px]">
+      <div className="bg-white rounded-sm shadow-md md:border md:border-gray-100 overflow-hidden flex flex-col h-[360px] lg:h-[420px]">
         {/* Header */}
         <h2 className="text-center py-3 font-semibold text-white text-base bg-gradient-to-r from-[#88b86a] to-[#76a85a]">
           Browse Categories
@@ -188,9 +188,9 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
     }`}
   >
     {!Shop?.banner ? (
-      <div className="w-full h-[220px] md:h-[360px] lg:h-[420px] bg-gray-100 rounded-2xl animate-pulse" />
+      <div className="w-full h-[220px] md:h-[360px] lg:h-[420px] rounded-sm animate-pulse" />
     ) : Shop.banner.length > 1 ? (
-      <div className="relative group rounded-2xl overflow-hidden shadow-md">
+      <div className="relative group rounded-sm overflow-hidden shadow-md">
         {/* Prev Button */}
         <button
           onClick={() => sliderRef?.slickPrev()}
@@ -209,7 +209,7 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
               <img
                 src={banner.url}
                 alt={`Banner ${i + 1}`}
-                className="w-full h-full object-cover rounded-2xl transition-transform duration-700 hover:scale-105"
+                className="w-full h-full object-cover rounded-sm transition-transform duration-700 hover:scale-105"
                 loading="lazy"
               />
 
@@ -241,10 +241,10 @@ const BannerSection = ({ Shop, Categories, Items, fetchCategoryItems }) => {
   </div>
 
   {/* 📱 Mobile Categories */}
-  <div className="block md:hidden col-span-12 mt-2">
+  <div className="block md:hidden col-span-12 mt-0">
     <div
       ref={scrollRef}
-      className="flex space-x-6 overflow-x-auto no-scrollbar px-2 py-3"
+      className="flex space-x-6 overflow-x-auto no-scrollbar px-2 py-0"
     >
       {Categories?.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map(
         (cat) => (

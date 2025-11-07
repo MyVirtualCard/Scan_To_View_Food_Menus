@@ -216,7 +216,7 @@ useEffect(() => {
     };
   }, [showBillModal]);
   return (
-    <div className="relative design1_container">
+    <div className="relative design1_container overflow-y-auto overflow-x-hidden w-full max-w-[1500px]">
            <Helmet>
   {/* Basic Meta */}
   <title>
@@ -345,7 +345,7 @@ useEffect(() => {
 
               {/* Banner */}
               {!hideBanner && (
-                <div className="banner_session pt-[10vh]">
+                <div className="banner1_session pt-[8vh] md:pt-[10vh]">
                   <Suspense
                     fallback={
                       <SkeletonBox className="w-full  h-auto sm:h-48 sm:mb-4" />
@@ -381,7 +381,7 @@ useEffect(() => {
 
               {/* Products */}
               {isShopHome && (
-                <div className="all_product_session p-1">
+                <div className="all_product_session  p-1  max-w-[1600px] mx-auto overflow-hidden sm:px-4">
                   <Suspense fallback={<ProductSkeletonGrid />}>
                     {Items.length > 0 ? (
                       <AllProducts

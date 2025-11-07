@@ -46,8 +46,8 @@ const Navbar = ({
         : "/"
       : "/";
   return (
-    <div className="navbar1_container bg-white shadow-sm border-b border-gray-300">
-  <nav className="max-w-[1600px] mx-auto flex items-center justify-between px-2 sm:px-6 py-2 md:py-3 gap-3">
+    <div className="navbar1_container max-w-[1500px] bg-white shadow-sm border-b border-gray-300">
+  <nav className="max-w-[1500px] mx-auto flex items-center justify-between px-2 sm:px-6 py-2 md:py-3 gap-3">
     
     {/* LEFT — Logo & Shop Name */}
     {loading ? (
@@ -68,7 +68,7 @@ const Navbar = ({
           alt="Logo"
           className="w-12 h-12 md:w-15 md:h-15 rounded-full object-cover"
         />
-        <div className="leading-tight hidden sm:block">
+        <div className="leading-tight block sm:block">
           <h1 className="font-semibold text-sm sm:text-lg text-gray-800">
             {Shop?.shopName}
           </h1>
@@ -155,7 +155,7 @@ const Navbar = ({
   </nav>
 
   {/* MOBILE SEARCH BAR */}
-  <div className="md:hidden px-3 pb-2">
+  <div className=" hidden md:hidden px-3 pb-2">
     {!loading && (
       <div className="w-full flex border border-gray-300 rounded-md overflow-hidden">
         <input

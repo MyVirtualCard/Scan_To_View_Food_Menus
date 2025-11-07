@@ -24,7 +24,7 @@ const StoreFooter = ({ Shop }) => {
   const loading = !Shop; // ✅ If Shop is null/undefined → show skeleton
 
   return (
-    <footer className="relative mt-12">
+    <footer className="relative mt-12 max-w-[1600px]">
       <div className="bg-[#80AB5E] text-white">
         <div className="max-w-7xl mx-auto px-4 py-10 flex flex-col md:flex-row md:justify-between md:items-start">
           {/* Store Info */}

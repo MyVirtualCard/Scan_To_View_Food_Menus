@@ -1,7 +1,235 @@
+// @import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+// .design1_container {
+//   width: 100vw;
+//   max-width: 1600px;
+//   height: auto;
+//   position: relative;
+//   margin: auto;
+//   font-family: "Montserrat", sans-serif;
+//   font-optical-sizing: auto;
+//   font-weight: 500;
+//   font-style: normal;
+//   overflow-x: hidden;
+//   -webkit-overflow-scrolling: touch; // smooth touch scrolling
+//   // border: 1px solid rgb(219, 219, 219);
+//   box-sizing: border-box;
+
+//   .navbar {
+//     position: fixed;
+//     top: 0%;
+//     margin: auto;
+//     overflow: hidden;
+
+//     width: 100vw;
+//     height: 10vh;
+//     z-index: 1000;
+//     max-width: 1600px;
+//   }
+
+//   .banner1_session {
+//     width: 100%;
+//     overflow: hidden;
+//   }
+
+//   //Cart Session
+//   .design1_cart_container {
+//     width: 70%;
+//     max-width: 1024px;
+//     height: 100%;
+
+//     position: relative;
+//     top: 10vh;
+
+//     overflow: hidden;
+//     z-index: 1;
+
+
+//     .top_nav {
+//       width: 70%;
+//       height: 10vh;
+//       background-color: gray;
+//       //   border-radius: 5px;
+//       // padding: 0px 1rem;
+//       color: #fff;
+//       display: flex;
+//       align-items: center;
+//       justify-content: flex-start;
+
+//       overflow-x: hidden;
+//       z-index: 15;
+//       margin: auto;
+
+//       .left {
+//         width: 100%;
+//         height: 100%;
+//         display: flex;
+//         align-items: center;
+//         justify-content: flex-start;
+//         gap: 0.4rem;
+
+//         img {
+//           width: 60px;
+//           height: 60px;
+//           object-fit: cover;
+//           object-position: top;
+//           border-radius: 50%;
+//         }
+
+//         .title {
+//           display: flex;
+//           flex-direction: column;
+//           align-items: flex-start;
+//           justify-content: center;
+//           height: 100%;
+//           width: 100%;
+
+//           h4 {
+//             font-size: 1.2rem;
+//             font-weight: 600;
+//             width: 100%;
+
+//             @media screen and (max-width: 776px) {
+//               font-size: 0.9rem;
+//             }
+//           }
+//           small {
+//             color: #fff;
+//             font-weight: 550;
+//             width: 100%;
+//           }
+//         }
+//         @media screen and (max-width: 776px) {
+//           padding: 0px 0.5rem;
+//           width: 100%;
+//         }
+//       }
+//       &::-webkit-scrollbar {
+//         display: none;
+//       }
+//       @media screen and (max-width: 776px) {
+//         width: 100%;
+//       }
+//     }
+
+//     .cart_component {
+//       width: 100%;
+//       height: 90vh;
+//       background-color: #fff;
+//       overflow-y: scroll;
+//       overflow-x: hidden;
+
+//       // border: 1px solid rgb(214, 214, 214);
+//       // box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
+
+//       &::-webkit-scrollbar {
+//         display: none;
+//       }
+//     }
+//     &::-webkit-scrollbar {
+//       display: none;
+//     }
+//     @media screen and (max-width: 776px) {
+//       width: 100%;
+//     }
+//   }
+//   //cart sidebar
+//   .cartOpen {
+//     position: fixed;
+//     top: 0%;
+//     right: 0%;
+//     width: 400px;
+//     height: 100vh;
+//     background-color: #ffffff;
+//     transform: translateX(0px);
+//     box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
+//     z-index: 1000;
+   
+//     transition: transform 0.3s ease-in-out;
+//     overflow-y: scroll;
+  
+//     &::-webkit-scrollbar{
+//       display: none;
+//       width: 0;
+//       height: 0;
+//     }
+//       &::-webkit-scrollbar-thumb{
+//       display: none;
+//     } &::-webkit-scrollbar-button{
+//       display: none;
+//     }
+//     &::-webkit-scrollbar-track{
+//       display: none;
+//     }
+//     @media screen and (max-width: 776px) {
+//       position: fixed;
+//       top: 0%;
+//       left: 0%;
+//       width: 100%;
+//       height: 100%;
+
+        
+//     &::-webkit-scrollbar{
+//       display: none;
+//       width: 0;
+//       height: 0;
+//     }
+
+  
+//     }
+
+      
+   
+//   }
+//   .cartClose {
+//     position: fixed;
+//     top: 0%;
+//     right: 0%;
+//     width: 400px;
+//     height: 100%;
+//     background-color: #fff;
+//     transform: translateX(500px);
+//     box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
+//     z-index: 1000;
+//     padding: 1rem;
+//     transition: transform 0.3s ease-in-out;
+
+      
+//     &::-webkit-scrollbar{
+//       display: none;
+//       width: 0;
+//       height: 0;
+//     }
+//   }
+//   // Custom scrollbar for WebKit browsers
+//   &::-webkit-scrollbar {
+//     width: 5px;
+
+//   }
+
+//   &::-webkit-scrollbar-thumb {
+//     background-color: rgba(0, 0, 0, 0.2);
+//     border-radius: 10px;
+//   }
+
+//   &::-webkit-scrollbar-track {
+//     background-color: transparent;
+//   }
+//   // 📱 Mobile — completely hide scrollbars
+//   @media (max-width: 768px) {
+//     &::-webkit-scrollbar {
+//       display: none;
+//     }
+//     scrollbar-width: none; // Firefox
+//     -ms-overflow-style: none; // IE/Edge
+//   }
+// }
+
+
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+
 .design1_container {
   width: 100vw;
-  max-width: 1600px;
+  max-width: 1500px;
   height: auto;
   position: relative;
   margin: auto;
@@ -9,35 +237,77 @@
   font-optical-sizing: auto;
   font-weight: 500;
   font-style: normal;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch; // smooth touch scrolling
-  // border: 1px solid rgb(219, 219, 219);
+ overflow-x: hidden !important; /* fully disables horizontal scroll */
+  scrollbar-width: none; /* hide scrollbar for Firefox */
+scrollbar-gutter: stable; /* prevents layout shift when scrollbar hides */
+  -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
+  scroll-behavior: smooth;
+
+  // ===============================
+  // 🌟 MODERN CUSTOM SCROLLBAR
+  // ===============================
+
+  // Default scrollbar hidden globally (smooth)
+  &::-webkit-scrollbar {
+    width: 6px; // slim scrollbar width
+    height: 6px;
+  }
+
+  // Scrollbar Track
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  // Scrollbar Thumb
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 10px;
+    transition: background 0.3s ease;
+  }
+
+  // On Hover (lighter and visible)
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  // Firefox custom scrollbar
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+
+  // 📱 Hide scrollbar completely on mobile
+  @media (max-width: 768px) {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  // ===============================
+  // EXISTING SECTIONS
+  // ===============================
 
   .navbar {
     position: fixed;
-    top: 0%;
-    margin: auto;
-
+    top: 0;
     width: 100vw;
     height: 10vh;
     z-index: 1000;
-    max-width: 1600px;
+    max-width: 1500px;
   }
 
-  .banner_session {
+  .banner1_session {
     width: 100%;
+    overflow: hidden;
   }
 
-  //Cart Session
   .design1_cart_container {
     width: 70%;
     max-width: 1024px;
     height: 100%;
-
     position: relative;
     top: 10vh;
-
     overflow: hidden;
     z-index: 1;
 
@@ -45,23 +315,17 @@
       width: 70%;
       height: 10vh;
       background-color: gray;
-      //   border-radius: 5px;
-      // padding: 0px 1rem;
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: flex-start;
-
       overflow-x: hidden;
       z-index: 15;
       margin: auto;
 
       .left {
-        width: 100%;
-        height: 100%;
         display: flex;
         align-items: center;
-        justify-content: flex-start;
         gap: 0.4rem;
 
         img {
@@ -75,34 +339,26 @@
         .title {
           display: flex;
           flex-direction: column;
-          align-items: flex-start;
-          justify-content: center;
-          height: 100%;
-          width: 100%;
 
           h4 {
             font-size: 1.2rem;
             font-weight: 600;
-            width: 100%;
-
             @media screen and (max-width: 776px) {
               font-size: 0.9rem;
             }
           }
+
           small {
             color: #fff;
             font-weight: 550;
-            width: 100%;
           }
         }
+
         @media screen and (max-width: 776px) {
-          padding: 0px 0.5rem;
-          width: 100%;
+          padding: 0 0.5rem;
         }
       }
-      &::-webkit-scrollbar {
-        display: none;
-      }
+
       @media screen and (max-width: 776px) {
         width: 100%;
       }
@@ -112,74 +368,71 @@
       width: 100%;
       height: 90vh;
       background-color: #fff;
-      overflow-y: scroll;
+      overflow-y: auto;
+      overflow-x: hidden;
 
-      // border: 1px solid rgb(214, 214, 214);
-      // box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
+      &::-webkit-scrollbar {
+        width: 5px;
+      }
 
+      &::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+      }
+
+      &::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 0.4);
+      }
+
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    }
+
+    @media screen and (max-width: 776px) {
+      width: 100%;
+    }
+  }
+
+  .cartOpen {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 400px;
+    height: 100vh;
+    background-color: #fff;
+    transform: translateX(0);
+    box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    transition: transform 0.3s ease-in-out;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    @media screen and (max-width: 776px) {
+      left: 0;
+      width: 100%;
       &::-webkit-scrollbar {
         display: none;
       }
     }
-    &::-webkit-scrollbar {
-      display: none;
-    }
-    @media screen and (max-width: 776px) {
-      width: 100%;
-    }
   }
-  //cart sidebar
-  .cartOpen {
-    position: fixed;
-    top: 0%;
-    right: 0%;
-    width: 400px;
-    height: 100vh;
-    background-color: #ffffff;
-    transform: translateX(0px);
-    box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.4);
-    z-index: 1000;
-   
-    transition: transform 0.3s ease-in-out;
-    overflow-y: scroll;
-  
-    &::-webkit-scrollbar{
-      display: none;
-      width: 0;
-      height: 0;
-    }
-      &::-webkit-scrollbar-thumb{
-      display: none;
-    } &::-webkit-scrollbar-button{
-      display: none;
-    }
-    &::-webkit-scrollbar-track{
-      display: none;
-    }
-    @media screen and (max-width: 776px) {
-      position: fixed;
-      top: 0%;
-      left: 0%;
-      width: 100%;
-      height: 100%;
 
-        
-    &::-webkit-scrollbar{
-      display: none;
-      width: 0;
-      height: 0;
-    }
-
-  
-    }
-
-      
-   
-  }
   .cartClose {
     position: fixed;
-    top: 0%;
-    right: 0%;
+    top: 0;
+    right: 0;
     width: 400px;
     height: 100%;
     background-color: #fff;
@@ -189,63 +442,17 @@
     padding: 1rem;
     transition: transform 0.3s ease-in-out;
 
-      
-    &::-webkit-scrollbar{
-      display: none;
-      width: 0;
-      height: 0;
-    }
-  }
-
-  // WebKit (Chrome, Safari, new Edge)
-  &::-webkit-scrollbar {
-    width: 2px; // vertical scrollbar width
-    height: 2px; // horizontal scrollbar height
-    display: none;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.8); // light track
-    border-radius: 2px;
-    box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.02);
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.12),
-      rgba(0, 0, 0, 0.08)
-    );
-    border-radius: 999px;
-    min-height: 32px;
-    border: 2px solid rgba(255, 255, 255, 0.6); /* slight inset look */
-    box-shadow: 0 1px 4px rgba(2, 6, 23, 0.06);
-    transition: background 200ms ease, transform 120ms ease;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(
-      180deg,
-      rgba(3, 3, 3, 0.18),
-      rgba(0, 0, 0, 0.12)
-    );
-    transform: translateY(-1px);
-  }
-
-  &::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  & {
-    scrollbar-color: rgba(0, 0, 0, 0.12) rgba(255, 255, 255, 0.8);
-    scrollbar-width: thin;
-  }
-
-  // 📱 Mobile — completely hide scrollbars
-  @media (max-width: 768px) {
     &::-webkit-scrollbar {
-      display: none;
+      width: 5px;
     }
-    scrollbar-width: none; // Firefox
-    -ms-overflow-style: none; // IE/Edge
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.4);
+    }
   }
 }
