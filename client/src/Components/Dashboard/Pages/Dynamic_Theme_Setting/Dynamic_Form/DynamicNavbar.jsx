@@ -108,33 +108,35 @@ const DynamicNavbar = () => {
   }, [shop]);
 
   return (
-    <div className="p-0 max-w-[100%] mx-auto font-sans relative">
+    <div className="p-0 h-full mx-auto font-sans relative">
+     
+
+      {/* --- Customization Form --- */}
+     {!showPreview &&   
+     
+     
+     
+     <>
       {/* Header */}
       <div className="flex justify-between items-center mb-0">
         <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           🎨 Advanced Navbar Customizer
         </h2>
-        <div className="flex gap-3">
+        <div className="flex fixed mt-5 right-8 gap-3 z-50">
           <button
             onClick={() => setShowPreview(true)}
-            className="flex items-center gap-2 text-indigo-600  px-5 py-2 rounded-sm shadow hover:text-indigo-700 transition-all"
+            className="flex items-center gap-2 bg-white text-indigo-600  px-5 py-2 rounded-sm shadow hover:text-indigo-700 transition-all"
           >
             <Eye size={18} /> Preview
           </button>
 
-          <button
-            onClick={formik.handleSubmit}
-            disabled={loading}
-            className="flex items-center gap-2 bg-green-600 text-white px-5 py-2 rounded-sm shadow hover:bg-green-700 transition-all"
-          >
-            {loading ? "Saving..." : <><Save size={18} /> Save</>}
-          </button>
+
         </div>
       </div>
+         <form className="bg-white px-2 py-6 flex flex-col gap-10 ">
 
-      {/* --- Customization Form --- */}
-      <form className="bg-white px-2 py-6 rounded-2xl shadow border border-gray-100 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* Colors */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+   {/* Colors */}
         <div className="flex flex-col gap-1">
           <label className="text-gray-700 font-medium">Navbar Background</label>
           <SketchPicker
@@ -150,6 +152,14 @@ const DynamicNavbar = () => {
             onChangeComplete={(c) => formik.setFieldValue("textColor", c.hex)}
           />
         </div>
+          {/* 🆕 Hover Text Color */}
+        <div className="flex flex-col gap-1">
+          <label className="text-gray-700 font-medium">Hover Text Color</label>
+          <SketchPicker
+            color={values.hoverTextColor}
+            onChangeComplete={(c) => formik.setFieldValue("hoverTextColor", c.hex)}
+          />
+        </div>
 
         <div className="flex flex-col gap-1">
           <label className="text-gray-700 font-medium">Icon Color</label>
@@ -158,8 +168,13 @@ const DynamicNavbar = () => {
             onChangeComplete={(c) => formik.setFieldValue("iconColor", c.hex)}
           />
         </div>
+        </div>
+     
 
-        {/* Font Controls */}
+      
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+  {/* Font Controls */}
         <div className="flex flex-col gap-1">
           <label className="text-gray-700 font-medium">Font Family</label>
           <Select
@@ -190,7 +205,9 @@ const DynamicNavbar = () => {
             onChange={(opt) => formik.setFieldValue("fontWeight", opt.value)}
           />
         </div>
+          </div>
 
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Logo Controls */}
         <div className="flex flex-col gap-1">
           <label className="text-gray-700 font-medium">Logo Width</label>
@@ -228,7 +245,7 @@ const DynamicNavbar = () => {
           />
           <p className="text-sm text-gray-500">{values.logoRadius}{values.logoUnit}</p>
         </div>
-
+        
         <div className="flex flex-col gap-1">
           <label className="text-gray-700 font-medium">Logo Unit</label>
           <Select
@@ -237,7 +254,9 @@ const DynamicNavbar = () => {
             onChange={(opt) => formik.setFieldValue("logoUnit", opt.value)}
           />
         </div>
+      </div>
 
+<div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
         {/* Padding Controls */}
         <div className="flex flex-col gap-1">
           <label className="text-gray-700 font-medium">Vertical Padding</label>
@@ -262,6 +281,10 @@ const DynamicNavbar = () => {
             className="w-full border border-gray-300 rounded-md p-2"
           />
         </div>
+
+
+
+</div>
 
         {/* 🏪 Show Shop Info Toggle */}
 <div className="flex  flex-col items-start">
@@ -315,15 +338,27 @@ const DynamicNavbar = () => {
 </div>
 </div>
 
+<div className="action grid-cols-3 col-span-3 items-end place-content-end place-items-end">
+            <button
+            onClick={formik.handleSubmit}
+            disabled={loading}
+            className="flex items-center gap-2 bg-green-600 text-white px-5 py-2 rounded-sm shadow hover:bg-green-700 transition-all"
+          >
+            {loading ? "Saving..." : <><Save size={18} /> Save</>}
+          </button>
+</div>
+
 
       </form>
-
+     </>
+  
+}
 
       {/* --- Preview Modal --- */}
       <AnimatePresence>
         {showPreview && (
           <motion.div
-            className="absolute  inset-0 flex justify-center place-items-start items-start bg-black/40 z-50 h-full"
+            className="absolute  inset-0 flex justify-center place-items-center items-center bg-black/40 z-50 h-full"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -331,7 +366,7 @@ const DynamicNavbar = () => {
           >
            
             <motion.div
-              className="relative bg-white w-[95%] md:w-[95%] overflow-hidden mt-50"
+              className="relative bg-white w-[95%] md:w-[95%] overflow-hidden"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
