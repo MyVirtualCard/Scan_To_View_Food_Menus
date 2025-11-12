@@ -26,7 +26,6 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
   let { backendUrl, setUser, shop, plan,SelectedTemplate,setSelectedTemplate } = useContext(AppContext);
-  console.log(SelectedTemplate)
   let { fullScreen, setFullScreen } = useState(false);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");

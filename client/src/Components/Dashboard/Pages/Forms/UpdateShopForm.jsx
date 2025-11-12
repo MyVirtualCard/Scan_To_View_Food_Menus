@@ -196,20 +196,7 @@ const UpdateShopForm = ({
       icon: <Wrench size={18} />,
     },
   ];
-  const gstOptions = [
-    { value: "0", label: "0%", icon: "💰" },
-    { value: "0.25", label: "0.25%", icon: "💰" },
-    { value: "3", label: "3%", icon: "💰" },
-    { value: "5", label: "5%", icon: "💰" },
-    { value: "12", label: "12%", icon: "💰" },
-    { value: "18", label: "18%", icon: "💰" },
-    { value: "28", label: "28%", icon: "💰" },
-  ];
-  const deliveryOptions = [
-    { value: "", label: "Add Delivery Type", icon: "⚡" },
-    { value: "free", label: "Free Delivery", icon: "🚚" },
-    { value: "custom", label: "Add Delivery Price", icon: "💰" },
-  ];
+
   const customSelectStyles = {
     control: (base, state) => ({
       ...base,
@@ -420,7 +407,7 @@ const UpdateShopForm = ({
         public_id: Yup.string().required("Logo public_id is required!"),
         size: Yup.number()
           .max(2 * 1024 * 1024, "Logo must be less than 2MB..!")
-          .required("Logo file size is required!"),
+          .notRequired(),
       }),
       banner: Yup.array()
         .min(1, "At least 1 banner is required!")
@@ -454,7 +441,7 @@ const UpdateShopForm = ({
       }
     },
   });
-
+console.log(formik.errors)
   const socialInputs = [
     {
       name: "instagram",

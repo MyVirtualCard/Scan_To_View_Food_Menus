@@ -102,37 +102,3 @@ CategorySchema.index({ slug: 1, shopId: 1 }, { unique: true });
 const CategoryModel = mongoose.model("Category", CategorySchema);
 
 export default CategoryModel;
-
-
-// import mongoose from "mongoose";
-
-// const CategorySchema = new mongoose.Schema(
-//   {
-//     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-//     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true },
-//     shopUsername: { type: String, required: true },
-
-//     categoryName: { type: String, required: true, trim: true },
-//     slug: { type: String, required: true, trim: true, lowercase: true },
-
-//     description: String,
-//     sortOrder: { type: Number, default: 0 },
-//     status: { type: String, enum: ["active", "inactive"], default: "active" },
-
-//     parentCategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category", default: null },
-
-//     image: { url: String, public_id: String },
-//     banner: { url: String, public_id: String },
-
-//     metaTitle: { type: String, maxlength: 60 },
-//     metaDescription: { type: String, maxlength: 350 },
-//     metaKeywords: { type: String, maxlength: 200 },
-//   },
-//   { timestamps: true }
-// );
-
-// // ✅ Ensure uniqueness per shop
-// // CategorySchema.index({ shopId: 1, categoryName: 1 }, { unique: true });
-// // CategorySchema.index({ shopId: 1, slug: 1 }, { unique: true });
-
-// export default mongoose.model("Category", CategorySchema);

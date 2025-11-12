@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppContext } from '../../../../../Context/Global_Context';
 import axios from 'axios';
 
- function TopMenuList() {
+function TopMenuList() {
   const menuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,10 +19,8 @@ import axios from 'axios';
     { label: "Banner", path: "/client/dynamic_theme/banner" },
     { label: "Footer", path: "/client/dynamic_theme/footer" },
     { label: "Product", path: "/client/dynamic_theme/product" },
-    // { label: "About", path: "/client/dynamic_theme/about" },
   ];
 
-  // 🧭 Handle scroll buttons visibility
   const checkScroll = () => {
     const el = menuRef.current;
     if (!el) return;
@@ -37,32 +35,29 @@ import axios from 'axios';
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // 🌀 Scroll animation
   const scroll = (direction) => {
     const el = menuRef.current;
     if (!el) return;
     const scrollAmount = direction === "left" ? -200 : 200;
     el.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    setTimeout(checkScroll, 400);
+    requestAnimationFrame(checkScroll);
   };
 
   return (
     <div className="relative flex items-center w-full bg-white shadow-sm border-b border-gray-200">
-      {/* Left Arrow */}
       {showLeft && (
         <button
           onClick={() => scroll("left")}
           className="absolute left-0 z-10 bg-gradient-to-r from-white via-white/90 to-transparent px-2 h-full flex items-center"
         >
-          <ChevronLeft className="w-6 h-6 text-gray-600 hover:text-black transition" />
+          <ChevronLeft className="w-6 h-6 text-gray-700 hover:text-black transition" />
         </button>
       )}
 
-      {/* Scrollable Menu */}
       <div
         ref={menuRef}
         onScroll={checkScroll}
-        className="top_menu_list overflow-x-auto scrollbar-hide scroll-smooth flex gap-5 px-10 py-3 whitespace-nowrap"
+        className="overflow-x-auto scrollbar-hide scroll-smooth flex gap-6 px-10 py-3 whitespace-nowrap"
       >
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
@@ -70,12 +65,11 @@ import axios from 'axios';
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className={`relative text-base font-medium transition-all duration-300 pb-1
-                ${
-                  isActive
-                    ? "text-yellow-200 after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-yellow-200"
-                    : "text-white hover:text-yellow-200"
-                }`}
+              className={`relative text-base font-medium pb-1 transition-all duration-300 ${
+                isActive
+                  ? "text-yellow-600 after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-yellow-600"
+                  : "text-gray-700 hover:text-yellow-600"
+              }`}
             >
               {item.label}
             </button>
@@ -83,13 +77,12 @@ import axios from 'axios';
         })}
       </div>
 
-      {/* Right Arrow */}
       {showRight && (
         <button
           onClick={() => scroll("right")}
           className="absolute right-0 z-10 bg-gradient-to-l from-white via-white/90 to-transparent px-2 h-full flex items-center"
         >
-          <ChevronRight className="w-6 h-6 text-gray-600 hover:text-black transition" />
+          <ChevronRight className="w-6 h-6 text-gray-700 hover:text-black transition" />
         </button>
       )}
     </div>

@@ -40,6 +40,9 @@ import ExportDatasRoute from "./routes/ExportDatas.route.js";
 import ImportDatasRoute from "./routes/ImportDatas.route.js";
 import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
 
+//Dynamic Template Style
+import topNavbarSettingRoutes from "./routes/Dynamic_Template_Route/TopNavbar.route.js";
+
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -131,6 +134,11 @@ app.use("/api/export", ExportDatasRoute);
 app.use("/api/import", ImportDatasRoute);
 app.use("/api/affiliate", affiliateRoutes);
 app.use("/api/client/affiliate", adminAffiliateRoutes);
+
+// Dynamic Routes
+
+// Routes
+app.use("/api/theme", topNavbarSettingRoutes);
 
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
