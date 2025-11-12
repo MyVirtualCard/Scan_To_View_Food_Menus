@@ -142,29 +142,6 @@ const ProductCard = ({ item }) => {
     }
   }, [item]);
 
-  // 🛒 Add to Cart handler
-  // const handleAddToCart = (e) => {
-  //   e.preventDefault();
-  //   e.stopPropagation();
-
-  //   if (hasSizes && !selectedSize) {
-  //     alert("Please select a size before adding to cart.");
-  //     return;
-  //   }
-
-  //   if (hasVariants && !selectedVariant) {
-  //     alert("Please select a variant before adding to cart.");
-  //     return;
-  //   }
-  //   const option = hasSizes
-  //     ? selectedSize
-  //     : hasVariants
-  //     ? selectedVariant
-  //     : null;
-
-  //   addToCart(item, option);
-  //   console.log(item)
-  // };
   const handleAddToCart = (e) => {
   e.stopPropagation();
 

@@ -4,6 +4,9 @@ import ProtectedRoute from "../Components/ProtectedRoute/ProtectedRoute.jsx";
 import PlanGuard from "../Components/PlanGuard.jsx";
 import Users from "../Components/Dashboard/Pages/Users.jsx";
 import ProfileSetting from "../Components/Dashboard/Pages/ProfileSetting.jsx";
+import Dynamic_Theme_Setting from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Theme_Setting.jsx";
+import DynamicNavbar from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicNavbar.jsx";
+import DynamicBanner from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicBanner.jsx";
 
 // ✅ Lazy imports for dashboard pages
 const Client_Dashboard = React.lazy(() =>
@@ -114,6 +117,31 @@ const DashboardRoutes = ({ plan }) => (
           </PlanGuard>
         }
       />
+           <Route
+        path="dynamic_theme"
+        element={
+          <PlanGuard plan={plan}>
+            <Dynamic_Theme_Setting />
+          </PlanGuard>
+        }
+      >
+          <Route
+        path="navbar"
+        element={
+          <PlanGuard plan={plan}>
+            <DynamicNavbar />
+          </PlanGuard>
+        }
+      />
+        <Route
+        path="banner"
+        element={
+          <PlanGuard plan={plan}>
+            <DynamicBanner />
+          </PlanGuard>
+        }
+      />
+      </Route>
       <Route path="profile-settings" element={<ProfileSetting />} />
     </Route>
   </Routes>

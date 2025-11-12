@@ -15,6 +15,7 @@ import {
   QrCode,
   Crown,
   Users,
+  
 } from "lucide-react";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
@@ -22,6 +23,8 @@ import { FaHandPointDown } from "react-icons/fa6";
 import { CloseButton } from "@headlessui/react";
 import { MdMenuOpen } from "react-icons/md";
 import { GiCrossMark } from "react-icons/gi";
+import { TbColorSwatch } from "react-icons/tb";
+
 const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const location = useLocation();
   let { backendUrl } = useContext(AppContext);
@@ -58,6 +61,7 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     { to: "/client/My-Orders", label: "Orders", icon: FileText },
     // { to: "/client/My-Enquiry", label: "Enquiries", icon: ClipboardList },
     { to: "/client/Domain", label: "Domain Mapping", icon: Globe },
+    { to: "/client/dynamic_theme", label: "Theme Assets", icon: ClipboardList },
   ];
 
   return (
