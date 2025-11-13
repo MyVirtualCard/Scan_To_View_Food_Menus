@@ -1,39 +1,8 @@
 
 import TopNavbarSettingModel from "../../models/Dynamic_Template_Models/TopNavbar.model.js";
 
-// ✅ Create or Update Navbar
-// export const saveOrUpdateNavbar = async (req, res) => {
-//   try {
-//     const { userId,shopId, navbarStyle } = req.body;
-//     if (!shopId || !userId) return res.status(400).json({ success: false, message: "userId or shopId is required" });
+//Navbar Controllers
 
-//     let settings = await TopNavbarSettingModel.findOne({ shopId,userId });
-
-//     if (settings) {
-//       settings = await TopNavbarSettingModel.findOneAndUpdate(
-//          { userId },
-//         { shopId },
-//         { navbarStyle },
-//         { new: true }
-//       );
-//       return res.status(200).json({
-//         success: true,
-//         message: "Navbar updated successfully",
-//         data: settings,
-//       });
-//     }
-
-//     const newSettings = await TopNavbarSettingModel.create({ userId,shopId, navbarStyle });
-//     res.status(201).json({
-//       success: true,
-//       message: "Navbar created successfully",
-//       data: newSettings,
-//     });
-//   } catch (error) {
-//     console.error(error);
-//     res.status(500).json({ success: false, message: "Server Error", error: error.message });
-//   }
-// };
 // ✅ Create or Update Navbar Theme
 export const saveOrUpdateNavbar = async (req, res) => {
   try {
