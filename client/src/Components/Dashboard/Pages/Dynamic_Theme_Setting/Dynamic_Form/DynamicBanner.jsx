@@ -605,9 +605,6 @@ const handleSave = async (values) => {
 };
 
 export default DynamicBanner;
-
-
-
 /* ✅ Helper Components */
 const Section = ({ title, icon, children }) => (
   <div className="bg-white border border-gray-100 p-5 rounded-lg shadow-sm space-y-3">
