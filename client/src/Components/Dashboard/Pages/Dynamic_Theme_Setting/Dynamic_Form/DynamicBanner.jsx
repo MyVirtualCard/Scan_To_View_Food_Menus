@@ -35,17 +35,17 @@ const DynamicBanner = () => {
 
  useEffect(() => {
     if (!shopId) return;
-
+  setBanners(shop[0]?.banner);
     const fetchBanners = async () => {
       try {
         const res = await axios.get(`${backendUrl}/api/theme/banner/${shopId}`);
-        console.log(res.data)
+       console.log(res.data.data)
         if (res.data.success) {
-          setBanners(shop[0]?.banner);
-          // Optionally auto-select first banner
           if (res.data.data.length > 0) {
             setSelectedBanner(res.data?.data[selectedBannerIndex]);
           }
+        }else{
+            setBanners(shop[0]?.banner);
         }
       } catch (err) {
         console.error("Error fetching banners:", err);
@@ -71,27 +71,84 @@ const DynamicBanner = () => {
     offerFontWeight: selectedBanner?.offerFontWeight || 600,
     offerFontFamily: selectedBanner?.offerFontFamily || "Playfair Display",
     offerColor: selectedBanner?.offerColor ||"#000000",
-    offerTop: selectedBanner?.offerTop ||32,
-    offerLeft: selectedBanner?.offerLeft ||50,
+    offerTop: Number(selectedBanner?.offerTop) ||32,
+    offerLeft: Number(selectedBanner?.offerLeft) ||50,
 
     title: selectedBanner?.title ||"Mega Sale",
     titleFontSize: selectedBanner?.titleFontSize ||62,
     titleFontWeight: selectedBanner?.titleFontWeight ||600,
     titleFontFamily: selectedBanner?.titleFontFamily ||"Poppins",
     titleColor: selectedBanner?.titleColor ||"#000000",
-    titleTop: selectedBanner?.titleTop ||50,
-    titleLeft: selectedBanner?.titleLeft ||50,
+    titleTop: Number(selectedBanner?.titleTop) ||50,
+    titleLeft: Number(selectedBanner?.titleLeft) ||50,
 
     description: selectedBanner?.description ||"Get amazing deals on top products today!",
     descFontSize: selectedBanner?.descFontSize ||18,
     descFontWeight: selectedBanner?.descFontWeight ||400,
     descFontFamily: selectedBanner?.descFontFamily ||"Lato",
     descColor: selectedBanner?.descColor ||"#444444",
-    descTop: selectedBanner?.descTop ||65,
-    descLeft: selectedBanner?.descLeft ||50,
+    descTop: Number(selectedBanner?.descTop) ||65,
+    descLeft: Number(selectedBanner?.descLeft) ||50,
 
     buttons: selectedBanner?.buttons || [],
   };
+// const handleSave = async (values) => {
+//   try {
+//     if (!shopId || !userId) {
+//       toast.error("Shop ID or User ID missing");
+//       return;
+//     }
+
+//     if (!singleBannerData?.url) {
+//       toast.error("Please select a banner image");
+//       return;
+//     }
+
+//     setLoading(true);
+
+//     // ✅ Build the banner data object
+//     const bannerData = {
+//       ...values,
+//       banner: {
+//         url: singleBannerData.url,
+//         public_id: singleBannerData.public_id,
+//         _id: singleBannerData._id, // for update
+//       },
+//     };
+
+//     let res;
+
+//     // ✅ If banner already has an ID, update it
+//     if (selectedBanner?._id) {
+//       res = await axios.put(
+//         `${backendUrl}/api/theme/banner/${shopId}/${selectedBanner?._id}`,
+//         bannerData
+//       );
+//     } else {
+//       // ✅ Otherwise, create a new banner
+//       res = await axios.post(`${backendUrl}/api/theme/banner`, {
+//         userId,
+//         shopId,
+//         bannerData,
+//       });
+//     }
+
+//     if (res.data.success) {
+//       toast.success(
+//         singleBannerData?._id
+//           ? "Banner updated successfully!"
+//           : "Banner saved successfully!"
+//       );
+//     } else {
+//       toast.error(res.data.message || "Failed to save banner");
+//     }
+//   } catch (error) {
+//     console.error("Banner save error:", error);
+//     toast.error(error.response?.data?.message || "Server Error");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
 const handleSave = async (values) => {
   try {
     if (!shopId || !userId) {
@@ -106,26 +163,24 @@ const handleSave = async (values) => {
 
     setLoading(true);
 
-    // ✅ Build the banner data object
     const bannerData = {
       ...values,
       banner: {
         url: singleBannerData.url,
         public_id: singleBannerData.public_id,
-        _id: singleBannerData._id, // for update
+        _id: singleBannerData._id,
       },
     };
 
     let res;
-
-    // ✅ If banner already has an ID, update it
     if (selectedBanner?._id) {
+      // ✅ Update existing
       res = await axios.put(
-        `${backendUrl}/api/theme/banner/${shopId}/${selectedBanner?._id}`,
+        `${backendUrl}/api/theme/banner/${shopId}/${selectedBanner._id}`,
         bannerData
       );
     } else {
-      // ✅ Otherwise, create a new banner
+      // ✅ Create new
       res = await axios.post(`${backendUrl}/api/theme/banner`, {
         userId,
         shopId,
@@ -135,10 +190,23 @@ const handleSave = async (values) => {
 
     if (res.data.success) {
       toast.success(
-        singleBannerData?._id
+        selectedBanner?._id
           ? "Banner updated successfully!"
           : "Banner saved successfully!"
       );
+
+      const updatedBanner = res.data.data || bannerData; // depending on your backend response
+
+      // ✅ Update local state immediately
+      setBanners((prev) => {
+        const updated = [...prev];
+        updated[selectedBannerIndex] = updatedBanner;
+        return updated;
+      });
+
+      // ✅ Update the selected banner to reflect latest data
+      setSelectedBanner(updatedBanner);
+
     } else {
       toast.error(res.data.message || "Failed to save banner");
     }
@@ -202,231 +270,335 @@ const handleSave = async (values) => {
 
       {/* Form */}
       {selectedBannerIndex !== null && (
-        <Formik
-          enableReinitialize
-          initialValues={getInitialValues()}
-          validationSchema={validationSchema}
-          onSubmit={handleSave}
-        >
-          {({ values, setFieldValue }) => (
-            <Form className="space-y-8">
-           
-{/* ✅ Drag-Drop Enabled Preview */}
+     <Formik
+  enableReinitialize
+  initialValues={getInitialValues(selectedBanner)} // ✅ Pass selectedBanner as dependency
+  validationSchema={validationSchema}
+  onSubmit={handleSave}
+>
+  {({ values, setFieldValue }) => {
+    console.log("OfferLeft:", values.offerLeft);
+
+    return (
+      <Form className="space-y-8">
+      
+{/* ✅ Banner Preview Section */}
 {showPreview && (
-  <div
-    className="relative mt-6 rounded-xl border border-gray-200 bg-gray-100 px-5"
-    style={{
-      width: "100%",
-      height: "400px",
-      overflow: "hidden", // keep items inside banner
-      position: "relative",
-      cursor: "default",
-    }}
-  >
-    {/* Background Image */}
-    <img
-      src={banners[selectedBannerIndex]?.url}
-      alt="preview"
-      className="w-full h-full object-cover  pointer-events-none select-none"
-      draggable="false"
-    />
+  <div className="flex flex-col lg:flex-row gap-8 mt-6 w-full justify-center items-start">
+    {/* 💻 Laptop Preview */}
+    <div className="relative flex flex-col items-center">
+      <div className="text-gray-700 text-sm font-medium mb-2">Laptop Preview</div>
 
-    {/* ✅ Draggable Elements */}
-    <div
-      className="absolute inset-0"
-      style={{
-        overflow: "visible", // prevent clipping inside children
-      }}
-    >
-      {/* 🔹 Offer */}
-      {values.offerQuote && (
-        <DraggableText
-          valueKey="offer"
-          text={values.offerQuote}
-          color={values.offerColor}
-          fontFamily={values.offerFontFamily}
-          fontSize={values.offerFontSize}
-          fontWeight={values.offerFontWeight}
-          top={values.offerTop}
-          left={values.offerLeft}
-          setFieldValue={setFieldValue}
-        />
-      )}
+      {/* Laptop Frame */}
+      <div className="relative w-[700px] px-4 max-w-full bg-gray-800 rounded-[10px] overflow-hidden border border-gray-400 shadow-lg">
+        {/* Top black bezel */}
+        <div className="bg-gray-800 w-full h-6 flex justify-center items-center">
+          <div className="w-3 h-3 bg-gray-600 rounded-full" />
+        </div>
 
-      {/* 🔹 Title */}
-      {values.title && (
-        <DraggableText
-          valueKey="title"
-          text={values.title}
-          color={values.titleColor}
-          fontFamily={values.titleFontFamily}
-          fontSize={values.titleFontSize}
-          fontWeight={values.titleFontWeight}
-          top={values.titleTop}
-          left={values.titleLeft}
-          setFieldValue={setFieldValue}
-        />
-      )}
+        {/* Banner Display Area */}
+        <div className="relative aspect-[16/9] w-full bg-gray-800 overflow-hidden">
+          <img
+            src={banners[selectedBannerIndex]?.url}
+            alt="desktop-preview"
+            className="w-[100%] h-[400px] object-cover pointer-events-none select-none mx-auto"
+            draggable="false"
+          />
 
-      {/* 🔹 Description */}
-      {values.description && (
-        <DraggableText
-          valueKey="desc"
-          text={values.description}
-          color={values.descColor}
-          fontFamily={values.descFontFamily}
-          fontSize={values.descFontSize}
-          fontWeight={values.descFontWeight}
-          top={values.descTop}
-          left={values.descLeft}
-          setFieldValue={setFieldValue}
-          textAlign="center"
-          width="80%"
-        />
-      )}
+          <div
+            id="desktop-banner-overlay"
+            className="absolute inset-0 w-full h-full overflow-hidden "
+            style={{ touchAction: "none" }}
+          >
+            {/* 🏷 Offer */}
+            {values?.offerQuote && (
+              <DraggableText
+                valueKey="offer"
+                text={values.offerQuote}
+                color={values.offerColor}
+                fontFamily={values.offerFontFamily}
+                fontSize={values.offerFontSize}
+                fontWeight={values.offerFontWeight}
+                top={values.offerTop}
+                left={values.offerLeft}
+                setFieldValue={setFieldValue}
+                parentSelector="#desktop-banner-overlay"
+              />
+            )}
 
-      {/* 🔹 Buttons */}
-      {values.buttons?.map((btn, i) => (
-        <DraggableButton
-          key={i}
-          index={i}
-          btn={btn}
-          setFieldValue={setFieldValue}
-        />
-      ))}
+            {/* 🧾 Title */}
+            {values?.title && (
+              <DraggableText
+                valueKey="title"
+                text={values.title}
+                color={values.titleColor}
+                fontFamily={values.titleFontFamily}
+                fontSize={values.titleFontSize}
+                fontWeight={values.titleFontWeight}
+                top={values.titleTop}
+                left={values.titleLeft}
+                setFieldValue={setFieldValue}
+                parentSelector="#desktop-banner-overlay"
+              />
+            )}
+
+            {/* 📝 Description */}
+            {values?.description && (
+              <DraggableText
+                valueKey="desc"
+                text={values.description}
+                color={values.descColor}
+                fontFamily={values.descFontFamily}
+                fontSize={values.descFontSize}
+                fontWeight={values.descFontWeight}
+                top={values.descTop}
+                left={values.descLeft}
+                textAlign="center"
+                setFieldValue={setFieldValue}
+                parentSelector="#desktop-banner-overlay"
+              />
+            )}
+
+            {/* 🎯 Buttons */}
+            {values?.buttons?.map((btn, i) => (
+              <DraggableButton
+                key={i}
+                index={i}
+                btn={btn}
+                setFieldValue={setFieldValue}
+                parentSelector="#desktop-banner-overlay"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Laptop Base */}
+        <div className="bg-gray-800 h-4 w-[100%]  mx-auto mt-[-1px]" />
+      </div>
+    </div>
+
+    {/* 📱 Mobile Preview */}
+    <div className="relative flex flex-col items-center">
+      <div className="text-gray-700 text-sm font-medium mb-2">Mobile Preview</div>
+
+      {/* Mobile Frame */}
+      <div className="relative bg-black rounded-[2rem] w-[270px] h-[450px] shadow-xl border-[6px] border-gray-800 overflow-hidden flex justify-center items-center">
+        <div className="absolute top-2 w-24 h-4 bg-gray-900 rounded-full" />
+
+        {/* Mobile Banner Display */}
+        <div className="relative w-[240px] h-[350px] rounded-[0.3rem] overflow-hidden bg-gray-100 mt-6">
+          <img
+            src={banners[selectedBannerIndex]?.url}
+            alt="mobile-preview"
+            className="w-full h-[130px] object-cover pointer-events-none select-none mt-10"
+            draggable="false"
+          />
+
+          <div
+            id="mobile-banner-overlay"
+            className="absolute inset-0 w-full h-[130px] overflow-hidden  mt-10"
+            style={{ touchAction: "none" }}
+          >
+            {/* 🏷 Offer */}
+            {values?.offerQuote && (
+              <DraggableText
+                valueKey="offer"
+                text={values.offerQuote}
+                color={values.offerColor}
+                fontFamily={values.offerFontFamily}
+                fontSize={Math.max(values.offerFontSize * 0.6, 10)}
+                fontWeight={values.offerFontWeight}
+                top={values.offerTop}
+                left={values.offerLeft}
+                setFieldValue={setFieldValue}
+                parentSelector="#mobile-banner-overlay"
+              />
+            )}
+
+            {/* 🧾 Title */}
+            {values?.title && (
+              <DraggableText
+                valueKey="title"
+                text={values.title}
+                color={values.titleColor}
+                fontFamily={values.titleFontFamily}
+                fontSize={Math.max(values.titleFontSize * 0.7, 12)}
+                fontWeight={values.titleFontWeight}
+                top={values.titleTop}
+                left={values.titleLeft}
+                setFieldValue={setFieldValue}
+                parentSelector="#mobile-banner-overlay"
+              />
+            )}
+
+            {/* 📝 Description */}
+            {values?.description && (
+              <DraggableText
+                valueKey="desc"
+                text={values.description}
+                color={values.descColor}
+                fontFamily={values.descFontFamily}
+                fontSize={Math.max(values.descFontSize * 0.7, 10)}
+                fontWeight={values.descFontWeight}
+                top={values.descTop}
+                left={values.descLeft}
+                textAlign="center"
+                setFieldValue={setFieldValue}
+                parentSelector="#mobile-banner-overlay"
+              />
+            )}
+
+            {/* 🎯 Buttons */}
+            {values?.buttons?.map((btn, i) => (
+              <DraggableButton
+                key={i}
+                index={i}
+                btn={{
+                  ...btn,
+                  fontSize: Math.max(btn.fontSize * 0.8, 10),
+                }}
+                setFieldValue={setFieldValue}
+                parentSelector="#mobile-banner-overlay"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 )}
 
 
-              {/* Offer Section */}
-              <Section title="Offer Text" icon={<MapPin />}>
-                <LabeledField name="offerQuote" label="Offer Text" />
-                <ThreeFieldRow>
-                  <LabeledNumber name="offerFontSize" label="Font Size" />
-                  <LabeledNumber name="offerFontWeight" label="Weight" />
-                  <SelectField
-                    label="Font Family"
-                    name="offerFontFamily"
-                    options={fontOptions}
-                    value={values.offerFontFamily}
-                    setFieldValue={setFieldValue}
-                  />
-                </ThreeFieldRow>
-                <div className="grid grid-cols-2 gap-3">
-                  <LabeledNumber name="offerTop" label="Top (%)" />
-                  <LabeledNumber name="offerLeft" label="Left (%)" />
-                </div>
-                <ColorField name="offerColor" label="Color" />
-              </Section>
+        {/* Offer Section */}
+        <Section title="Offer Text" icon={<MapPin />}>
+          <LabeledField name="offerQuote" label="Offer Text" />
+          <ThreeFieldRow>
+            <LabeledNumber name="offerFontSize" label="Font Size" />
+            <LabeledNumber name="offerFontWeight" label="Weight" />
+            <SelectField
+              label="Font Family"
+              name="offerFontFamily"
+              options={fontOptions}
+              value={values.offerFontFamily}
+              setFieldValue={setFieldValue}
+            />
+          </ThreeFieldRow>
+          <div className="grid grid-cols-2 gap-3">
+            <LabeledNumber name="offerTop" label="Top (%)" />
+            <LabeledNumber name="offerLeft" label="Left (%)" />
+          </div>
+          <ColorField name="offerColor" label="Color" />
+        </Section>
 
-              {/* Title Section */}
-              <Section title="Title" icon={<MapPin />}>
-                <LabeledField name="title" label="Title Text" />
-                <ThreeFieldRow>
-                  <LabeledNumber name="titleFontSize" label="Font Size" />
-                  <LabeledNumber name="titleFontWeight" label="Weight" />
-                  <SelectField
-                    label="Font Family"
-                    name="titleFontFamily"
-                    options={fontOptions}
-                    value={values.titleFontFamily}
-                    setFieldValue={setFieldValue}
-                  />
-                </ThreeFieldRow>
-                <div className="grid grid-cols-2 gap-3">
-                  <LabeledNumber name="titleTop" label="Top (%)" />
-                  <LabeledNumber name="titleLeft" label="Left (%)" />
-                </div>
-                <ColorField name="titleColor" label="Color" />
-              </Section>
+        {/* Title Section */}
+        <Section title="Title" icon={<MapPin />}>
+          <LabeledField name="title" label="Title Text" />
+          <ThreeFieldRow>
+            <LabeledNumber name="titleFontSize" label="Font Size" />
+            <LabeledNumber name="titleFontWeight" label="Weight" />
+            <SelectField
+              label="Font Family"
+              name="titleFontFamily"
+              options={fontOptions}
+              value={values.titleFontFamily}
+              setFieldValue={setFieldValue}
+            />
+          </ThreeFieldRow>
+          <div className="grid grid-cols-2 gap-3">
+            <LabeledNumber name="titleTop" label="Top (%)" />
+            <LabeledNumber name="titleLeft" label="Left (%)" />
+          </div>
+          <ColorField name="titleColor" label="Color" />
+        </Section>
 
-              {/* Description Section */}
-              <Section title="Description" icon={<MapPin />}>
-                <LabeledField name="description" label="Description Text" />
-                <ThreeFieldRow>
-                  <LabeledNumber name="descFontSize" label="Font Size" />
-                  <LabeledNumber name="descFontWeight" label="Weight" />
-                  <SelectField
-                    label="Font Family"
-                    name="descFontFamily"
-                    options={fontOptions}
-                    value={values.descFontFamily}
-                    setFieldValue={setFieldValue}
-                  />
-                </ThreeFieldRow>
-                <div className="grid grid-cols-2 gap-3">
-                  <LabeledNumber name="descTop" label="Top (%)" />
-                  <LabeledNumber name="descLeft" label="Left (%)" />
-                </div>
-                <ColorField name="descColor" label="Color" />
-              </Section>
+        {/* Description Section */}
+        <Section title="Description" icon={<MapPin />}>
+          <LabeledField name="description" label="Description Text" />
+          <ThreeFieldRow>
+            <LabeledNumber name="descFontSize" label="Font Size" />
+            <LabeledNumber name="descFontWeight" label="Weight" />
+            <SelectField
+              label="Font Family"
+              name="descFontFamily"
+              options={fontOptions}
+              value={values.descFontFamily}
+              setFieldValue={setFieldValue}
+            />
+          </ThreeFieldRow>
+          <div className="grid grid-cols-2 gap-3">
+            <LabeledNumber name="descTop" label="Top (%)" />
+            <LabeledNumber name="descLeft" label="Left (%)" />
+          </div>
+          <ColorField name="descColor" label="Color" />
+        </Section>
 
-              {/* Buttons */}
-              <Section title="Banner Link Buttons" >
-                <FieldArray
-                  name="buttons"
-                  render={(arrayHelpers) => (
-                    <>
+        {/* Buttons Section */}
+        <Section title="Banner Link Buttons">
+          <FieldArray
+            name="buttons"
+            render={(arrayHelpers) => (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    arrayHelpers.push({
+                      text: "Shop Now",
+                      link: "",
+                      bgColor: "#FACC15",
+                      textColor: "#000000",
+                      borderRadius: 6,
+                      top: 80,
+                      left: 50,
+                    })
+                  }
+                  className="bg-blue-400 hover:bg-blue-500 text-white px-3 py-1.5 rounded-sm text-sm mb-3"
+                >
+                  + Add Button
+                </button>
+                {values.buttons.map((btn, index) => (
+                  <div
+                    key={index}
+                    className="grid md:grid-cols-8 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 mb-2"
+                  >
+                    <Field name={`buttons[${index}].text`} className={inputClass} placeholder="Text" />
+                    <Field name={`buttons[${index}].link`} className={inputClass} placeholder="Link" />
+                    <Field name={`buttons[${index}].top`} type="number" className={inputClass} placeholder="Top" />
+                    <Field name={`buttons[${index}].left`} type="number" className={inputClass} placeholder="Left" />
+                    <Field name={`buttons[${index}].bgColor`} type="color" className="h-10 w-full border rounded-md" />
+                    <Field name={`buttons[${index}].textColor`} type="color" className="h-10 w-full border rounded-md" />
+                    <Field name={`buttons[${index}].borderRadius`} type="number" className={inputClass} placeholder="Radius" />
+                    <div className="flex items-end justify-center">
                       <button
                         type="button"
-                        onClick={() =>
-                          arrayHelpers.push({
-                            text: "Shop Now",
-                            link: "",
-                            bgColor: "#FACC15",
-                            textColor: "#000000",
-                            borderRadius: 6,
-                            top: 80,
-                            left: 50,
-                          })
-                        }
-                        className="bg-blue-400 hover:bg-blue-500 text-white px-3 py-1.5 rounded-sm text-sm mb-3"
+                        onClick={() => arrayHelpers.remove(index)}
+                        className="text-red-500 hover:text-red-600"
                       >
-                        + Add Button
+                        <Trash2 size={18} />
                       </button>
-                      {values.buttons.map((btn, index) => (
-                        <div
-                          key={index}
-                          className="grid md:grid-cols-8 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 mb-2"
-                        >
-                          <Field name={`buttons[${index}].text`} className={inputClass} placeholder="Text" />
-                          <Field name={`buttons[${index}].link`} className={inputClass} placeholder="Link" />
-                          <Field name={`buttons[${index}].top`} type="number" className={inputClass} placeholder="Top" />
-                          <Field name={`buttons[${index}].left`} type="number" className={inputClass} placeholder="Left" />
-                          <Field name={`buttons[${index}].bgColor`} type="color" className="h-10 w-full border rounded-md" />
-                          <Field name={`buttons[${index}].textColor`} type="color" className="h-10 w-full border rounded-md" />
-                          <Field name={`buttons[${index}].borderRadius`} type="number" className={inputClass} placeholder="Radius" />
-                          <div className="flex items-end justify-center">
-                            <button
-                              type="button"
-                              onClick={() => arrayHelpers.remove(index)}
-                              className="text-red-500 hover:text-red-600"
-                            >
-                              <Trash2 size={18} />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                />
-              </Section>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+          />
+        </Section>
 
-              {/* Save Button */}
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex items-center gap-2 bg-violet-400 hover:bg-violet-500 text-white px-6 py-2.5 rounded-sm  transition disabled:opacity-60"
-                >
-                  <Save size={18} />
-                  {loading ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </Form>
-          )}
-        </Formik>
+        {/* Save Button */}
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex items-center gap-2 bg-violet-400 hover:bg-violet-500 text-white px-6 py-2.5 rounded-sm transition disabled:opacity-60"
+          >
+            <Save size={18} />
+            {loading ? "Saving..." : "Save Changes"}
+          </button>
+        </div>
+      </Form>
+    );
+  }}
+</Formik>
+
       )}
     </div>
   );
@@ -483,7 +655,7 @@ const SelectField = ({ name, label, options, value, setFieldValue }) => (
   </div>
 );
 
-// ✅ Updated DraggableText Component
+// ✅ Fixed DraggableText
 const DraggableText = ({
   valueKey,
   text,
@@ -502,19 +674,27 @@ const DraggableText = ({
   const textRef = useRef(null);
   const parentRef = useRef(null);
 
+  // ✅ Ensure parent ref is available
   useEffect(() => {
     parentRef.current = textRef.current?.parentElement;
   }, []);
 
-  // ✅ Drag end updates Formik fields (in %)
-  const handleDragEnd = (event, info) => {
+  // ✅ Force initial position to apply properly
+  useEffect(() => {
+    if (textRef.current) {
+      textRef.current.style.top = `${top}%`;
+      textRef.current.style.left = `${left}%`;
+    }
+  }, [top, left]);
+
+  const handleDragEnd = () => {
     if (!parentRef.current) return;
 
     const parentRect = parentRef.current.getBoundingClientRect();
     const textRect = textRef.current.getBoundingClientRect();
 
-    let newTop = ((info.point.y - parentRect.top) / parentRect.height) * 100;
-    let newLeft = ((info.point.x - parentRect.left) / parentRect.width) * 100;
+    let newTop = ((textRect.top - parentRect.top + textRect.height / 2) / parentRect.height) * 100;
+    let newLeft = ((textRect.left - parentRect.left + textRect.width / 2) / parentRect.width) * 100;
 
     const maxTop = 100 - (textRect.height / parentRect.height) * 100;
     const maxLeft = 100 - (textRect.width / parentRect.width) * 100;
@@ -527,50 +707,55 @@ const DraggableText = ({
     setIsDragging(false);
   };
 
+  const handleClick = (e) => {
+    e.stopPropagation();
+    if (!isDragging) setIsSelected(!isSelected);
+  };
+
   return (
-    <motion.div
-      ref={textRef}
-      drag
-      dragMomentum={false}
-      dragElastic={0.05}
-      onDragStart={() => setIsDragging(true)}
-      onDragEnd={handleDragEnd}
-      onClick={() => setIsSelected(!isSelected)}
-      animate={{
-        scale: isDragging ? 1.05 : 1,
-        opacity: isDragging ? 0.95 : 1,
-      }}
-      transition={{ type: "spring", stiffness: 200, damping: 15 }}
-      style={{
-        position: "absolute",
-        top: `${top}%`,
-        left: `${left}%`,
-        color,
-        fontFamily,
-        fontSize,
-        fontWeight,
-        cursor: isDragging ? "grabbing" : isSelected ? "grab" : "pointer",
-        userSelect: "none",
-        textAlign,
-        width,
-        transform: "translate(-50%, -50%)",
-      }}
-      className={`p-1 rounded-md select-none ${
-        isSelected ? "ring-0 ring-yellow-400 bg-white/10" : ""
-      }`}
-    >
-      {isSelected && (
-        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-black text-white px-2 py-1 rounded shadow-md opacity-80">
-          Drag to reposition
-        </div>
-      )}
-      {text}
-    </motion.div>
+<motion.div
+  ref={textRef}
+  drag
+  dragMomentum={false}
+  dragElastic={0.05}
+  onDragStart={() => setIsDragging(true)}
+  onDragEnd={handleDragEnd}
+  onClick={handleClick}
+  animate={{
+    scale: isDragging ? 1.05 : 1,
+    opacity: isDragging ? 0.9 : 1,
+  }}
+  transition={{ type: "spring", stiffness: 220, damping: 20 }}
+  style={{
+    position: "absolute",
+    top: `${top}%`,         // ✅ applied immediately
+    left: `${left}%`,       // ✅ applied immediately
+    color,
+    fontFamily,
+    fontSize,
+    fontWeight,
+    cursor: isDragging ? "grabbing" : isSelected ? "grab" : "pointer",
+    userSelect: "none",
+    textAlign,
+    width:'full',
+    transform: "translate(-50%, -50%)",
+  }}
+  className={`p-1 rounded-md select-none ${
+    isSelected ? "ring-2 ring-yellow-400 bg-white/10" : ""
+  }`}
+>
+  {isSelected && (
+    <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-black text-white px-2 py-1 rounded shadow-md opacity-80 pointer-events-none">
+      Drag to reposition
+    </div>
+  )}
+  {text}
+</motion.div>
+
   );
 };
 
-
-// ✅ Updated DraggableButton Component
+// ✅ Fixed DraggableButton
 const DraggableButton = ({ btn, index, setFieldValue }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
@@ -581,17 +766,25 @@ const DraggableButton = ({ btn, index, setFieldValue }) => {
     parentRef.current = buttonRef.current?.parentElement;
   }, []);
 
-  const handleDragEnd = (event, info) => {
+  // ✅ Ensure initial render position applies correctly
+  useEffect(() => {
+    if (buttonRef.current) {
+      buttonRef.current.style.top = `${btn.top}%`;
+      buttonRef.current.style.left = `${btn.left}%`;
+    }
+  }, [btn.top, btn.left]);
+
+  const handleDragEnd = () => {
     if (!parentRef.current) return;
 
     const parentRect = parentRef.current.getBoundingClientRect();
-    const buttonRect = buttonRef.current.getBoundingClientRect();
+    const btnRect = buttonRef.current.getBoundingClientRect();
 
-    let newTop = ((info.point.y - parentRect.top) / parentRect.height) * 100;
-    let newLeft = ((info.point.x - parentRect.left) / parentRect.width) * 100;
+    let newTop = ((btnRect.top - parentRect.top + btnRect.height / 2) / parentRect.height) * 100;
+    let newLeft = ((btnRect.left - parentRect.left + btnRect.width / 2) / parentRect.width) * 100;
 
-    const maxTop = 100 - (buttonRect.height / parentRect.height) * 100;
-    const maxLeft = 100 - (buttonRect.width / parentRect.width) * 100;
+    const maxTop = 100 - (btnRect.height / parentRect.height) * 100;
+    const maxLeft = 100 - (btnRect.width / parentRect.width) * 100;
 
     newTop = Math.max(0, Math.min(newTop, maxTop));
     newLeft = Math.max(0, Math.min(newLeft, maxLeft));
@@ -604,22 +797,25 @@ const DraggableButton = ({ btn, index, setFieldValue }) => {
     setIsDragging(false);
   };
 
+  const handleClick = (e) => {
+    e.stopPropagation();
+    if (!isDragging) setIsSelected(!isSelected);
+  };
+
   return (
     <motion.button
-      type="button" // ✅ prevents form submission
+      type="button"
       ref={buttonRef}
       drag
       dragMomentum={false}
       dragElastic={0.05}
       onDragStart={() => setIsDragging(true)}
       onDragEnd={handleDragEnd}
-      onClick={() => setIsSelected(!isSelected)}
+      onClick={handleClick}
       animate={{ scale: isDragging ? 1.05 : 1 }}
       transition={{ type: "spring", stiffness: 250, damping: 20 }}
       style={{
         position: "absolute",
-        top: `${btn.top}%`,
-        left: `${btn.left}%`,
         background: btn.bgColor,
         color: btn.textColor,
         borderRadius: btn.borderRadius,
@@ -631,7 +827,7 @@ const DraggableButton = ({ btn, index, setFieldValue }) => {
       className={`shadow-md ${isSelected ? "ring-2 ring-yellow-400" : ""}`}
     >
       {isSelected && (
-        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-black text-white px-2 py-1 rounded shadow-md opacity-80">
+        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-black text-white px-2 py-1 rounded shadow-md opacity-80 pointer-events-none">
           Drag to reposition
         </div>
       )}
@@ -639,6 +835,21 @@ const DraggableButton = ({ btn, index, setFieldValue }) => {
     </motion.button>
   );
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
