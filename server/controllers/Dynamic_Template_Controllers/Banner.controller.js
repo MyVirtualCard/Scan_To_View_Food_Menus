@@ -395,6 +395,95 @@ export const deleteBannerByShop = async (req, res) => {
     });
   }
 };
+// ✅ Delete a specific banner by index
+export const deleteSpecificBannerDetails = async (req, res) => {
+  try {
+    const { shopId, index } = req.params;
+
+    const settings = await BannerSettingModel.findOne({ shopId });
+
+    if (!settings) {
+      return res.status(404).json({
+        success: false,
+        message: "No banner data found for this shop",
+      });
+    }
+
+    const bannerIndex = Number(index);
+
+    if (isNaN(bannerIndex) || bannerIndex < 0 || bannerIndex >= settings.banners.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid banner index",
+      });
+    }
+
+    // 🗑 Remove selected banner
+    settings.banners.splice(bannerIndex, 1);
+
+    await settings.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Banner deleted successfully",
+      banners: settings.banners,
+    });
+
+  } catch (error) {
+    console.error("deleteSpecificBanner Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+      error: error.message,
+    });
+  }
+};
+// ✅ Delete specific banner by bannerId
+export const deleteBannerById = async (req, res) => {
+  try {
+    const { shopId, bannerId } = req.params;
+
+    const settings = await BannerSettingModel.findOne({ shopId });
+
+    if (!settings) {
+      return res.status(404).json({
+        success: false,
+        message: "No banner data found for this shop",
+      });
+    }
+
+    const beforeDeleteLength = settings.banners.length;
+
+    // 🗑 Filter out the banner
+    settings.banners = settings.banners.filter(
+      (banner) => banner._id.toString() !== bannerId.toString()
+    );
+
+    // If nothing removed → banner not found
+    if (settings.banners.length === beforeDeleteLength) {
+      return res.status(404).json({
+        success: false,
+        message: "Banner not found",
+      });
+    }
+
+    await settings.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Banner deleted successfully",
+      banners: settings.banners,
+    });
+
+  } catch (error) {
+    console.error("deleteBannerById Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+      error: error.message,
+    });
+  }
+};
 
 // ✅ Get All Banners (Admin / Debug)
 export const getAllBanners = async (req, res) => {

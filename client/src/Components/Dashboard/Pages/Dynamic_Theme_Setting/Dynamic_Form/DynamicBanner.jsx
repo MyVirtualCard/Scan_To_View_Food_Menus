@@ -28,6 +28,7 @@ const DynamicBanner = () => {
   const [loading, setLoading] = useState(false);
   const[singleBannerData,setSingleBannerData]=useState(null)
   const [selectedBanner, setSelectedBanner] = useState(null); // single banner user is editing
+  let[reload,setReload]=useState(false)
 
   const shopId = shop?.[0]?._id;
   const userId = shop?.[0]?.userId;
@@ -91,23 +92,73 @@ const DynamicBanner = () => {
     descLeft: Number(selectedBanner?.descLeft) ||50,
 
     mobileOfferFontSize: selectedBanner?.mobileOfferFontSize || 18,
-mobileOfferTop: Number(selectedBanner?.mobileOfferTop) || 31,
-mobileOfferLeft: Number(selectedBanner?.mobileOfferLeft) || 45,
+mobileOfferTop: Number(selectedBanner?.mobileOfferTop) || 21,
+mobileOfferLeft: Number(selectedBanner?.mobileOfferLeft) || 30,
 mobileOfferColor: selectedBanner?.mobileOfferColor || "#000000",
 
 mobileTitleFontSize: selectedBanner?.mobileTitleFontSize || 18,
-mobileTitleTop: Number(selectedBanner?.mobileTitleTop) || 51,
-mobileTitleLeft: Number(selectedBanner?.mobileTitleLeft) || 45,
+mobileTitleTop: Number(selectedBanner?.mobileTitleTop) || 40,
+mobileTitleLeft: Number(selectedBanner?.mobileTitleLeft) || 25,
 mobileTitleColor: selectedBanner?.mobileTitleColor || "#fff",
 
-mobileDescFontSize: selectedBanner?.mobileDescFontSize || 14,
-mobileDescTop: Number(selectedBanner?.mobileDescTop) || 73,
-mobileDescLeft: Number(selectedBanner?.mobileDescLeft) || 45,
+mobileDescFontSize: selectedBanner?.mobileDescFontSize || 10,
+mobileDescTop: Number(selectedBanner?.mobileDescTop) || 63,
+mobileDescLeft: Number(selectedBanner?.mobileDescLeft) || 10,
 mobileDescColor: selectedBanner?.mobileDescColor || "#444444",
 
 
     buttons: selectedBanner?.buttons || [],
   };
+// Toggle Grid
+const [showGrid, setShowGrid] = useState(false);
+
+// Reset all positions
+const resetAllPositions = () => {
+  if (!defaultValues) return;
+
+  // Desktop
+  setFieldValue("offerTop", defaultValues.offerTop);
+  setFieldValue("offerLeft", defaultValues.offerLeft);
+
+  setFieldValue("titleTop", defaultValues.titleTop);
+  setFieldValue("titleLeft", defaultValues.titleLeft);
+
+  setFieldValue("descTop", defaultValues.descTop);
+  setFieldValue("descLeft", defaultValues.descLeft);
+
+  // Mobile
+  setFieldValue("mobileOfferTop", defaultValues.mobileOfferTop);
+  setFieldValue("mobileOfferLeft", defaultValues.mobileOfferLeft);
+
+  setFieldValue("mobileTitleTop", defaultValues.mobileTitleTop);
+  setFieldValue("mobileTitleLeft", defaultValues.mobileTitleLeft);
+
+  setFieldValue("mobileDescTop", defaultValues.mobileDescTop);
+  setFieldValue("mobileDescLeft", defaultValues.mobileDescLeft);
+
+  // Buttons reset
+  if (defaultValues.buttons?.length > 0) {
+    defaultValues.buttons.forEach((btn, i) => {
+      setFieldValue(`buttons.${i}.top`, btn.top || 50);
+      setFieldValue(`buttons.${i}.left`, btn.left || 50);
+    });
+  }
+
+  console.log("Reset to original defaults!");
+};
+
+// Replace banner upload
+const triggerBannerUpload = () => {
+  document.getElementById("bannerReuploadInput").click();
+};
+
+// Delete banner
+const deleteBanner = async (index) => {
+  await axios.delete(`${backendUrl}/api/theme/banner/delete/${shopId}/${index}`).then((res)=>{
+    console.log(res)
+  })
+  setReload(!reload);
+};
 
 const handleSave = async (values) => {
   try {
@@ -184,6 +235,8 @@ const handleSave = async (values) => {
     }
     return defaultValues;
   };
+
+  console.log(selectedBannerIndex)
   return (
     <div className="p-0 bg-white  shadow-none space-y-3">
       {/* Header */}
@@ -285,194 +338,291 @@ const handleSave = async (values) => {
     return (
       <Form className="space-y-8">
       
-{/* ✅ Banner Preview Section */}
+
+{/* 🧭 Enhanced Banner Preview Section */}
 {showPreview && (
-  <div className="flex flex-col lg:flex-row gap-8 mt-6 w-full justify-center items-start">
-    {/* 💻 Laptop Preview */}
-    <div className="relative flex flex-col items-center">
-      <div className="text-gray-700 text-sm font-medium mb-2">Laptop Preview</div>
+  <motion.div
+    initial={{ opacity: 0, scale: 0.98 }}
+    animate={{ opacity: 1, scale: 1 }}
+    transition={{ duration: 0.25 }}
+    className="mt-8 w-full px-6 py-6 bg-white rounded-2xl border border-gray-200 shadow-md"
+  >
+    {/* HEADER + ACTION BAR */}
+    <div className="flex items-center justify-between mb-6">
+      <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+        🖼️ Banner Customizer – Live Preview
+      </h3>
 
-      {/* Laptop Frame */}
-      <div className="relative w-[700px]  px-4 max-w-full bg-gray-800 rounded-[10px] overflow-hidden border border-gray-400 shadow-lg">
-        {/* Top black bezel */}
-        <div className="bg-gray-800 w-full h-6 flex justify-center items-center">
-          <div className="w-3 h-3 bg-gray-600 rounded-full" />
-        </div>
+      <div className="flex gap-3">
+        {/* Show Grid Toggle */}
+      <button
+  type="button"
+  onClick={() => setShowGrid(!showGrid)}
+  className={`text-xs px-3 py-1 rounded-md transition 
+    ${showGrid ? "bg-yellow-300" : "bg-gray-200 hover:bg-gray-300"}`}
+>
+  {showGrid ? "Hide Grid" : "Show Grid"}
+</button>
 
-        {/* Banner Display Area */}
-        <div className="relative aspect-[16/9] w-full bg-gray-800 overflow-hidden h-[400px]">
-          <img
-            src={banners[selectedBannerIndex]?.url}
-            alt="desktop-preview"
-            className="w-[100%] absolute inset-0 h-[400px] object-cover pointer-events-none select-none mx-auto"
-            draggable="false"
-          />
+        {/* Reset All Positions */}
+     <button
+  type="button"
+  onClick={resetAllPositions}
+  className="text-xs px-3 py-1 bg-gray-200 rounded-md hover:bg-gray-300 transition"
+>
+  Reset Positions
+</button>
 
-          <div
-            id="desktop-banner-overlay"
-            className="absolute inset-0 w-full h-full overflow-hidden "
-            style={{ touchAction: "none" }}
-          >
-            {/* 🏷 Offer */}
-            {values?.offerQuote && (
-              <DraggableText
-                valueKey="offer"
-                text={values.offerQuote}
-                color={values.offerColor}
-                fontFamily={values.offerFontFamily}
-                fontSize={values.offerFontSize}
-                fontWeight={values.offerFontWeight}
-                top={values.offerTop}
-                left={values.offerLeft}
-                setFieldValue={setFieldValue}
-                parentSelector="#desktop-banner-overlay"
-              />
-            )}
-
-            {/* 🧾 Title */}
-            {values?.title && (
-              <DraggableText
-                valueKey="title"
-                text={values.title}
-                color={values.titleColor}
-                fontFamily={values.titleFontFamily}
-                fontSize={values.titleFontSize}
-                fontWeight={values.titleFontWeight}
-                top={values.titleTop}
-                left={values.titleLeft}
-                setFieldValue={setFieldValue}
-                parentSelector="#desktop-banner-overlay"
-              />
-            )}
-
-            {/* 📝 Description */}
-            {values?.description && (
-              <DraggableText
-                valueKey="desc"
-                text={values.description}
-                color={values.descColor}
-                fontFamily={values.descFontFamily}
-                fontSize={values.descFontSize}
-                fontWeight={values.descFontWeight}
-                top={values.descTop}
-                left={values.descLeft}
-                textAlign="center"
-                setFieldValue={setFieldValue}
-                parentSelector="#desktop-banner-overlay"
-              />
-            )}
-
-            {/* 🎯 Buttons */}
-            {values?.buttons?.map((btn, i) => (
-              <DraggableButton
-                key={i}
-                index={i}
-                btn={btn}
-                setFieldValue={setFieldValue}
-                parentSelector="#desktop-banner-overlay"
-              />
-            ))}
-
-
-          </div>
-        </div>
-
-        {/* Laptop Base */}
-        <div className="bg-gray-800 h-4 w-[100%]  mx-auto mt-[-1px]" />
+        {/* Delete Banner */}
+        <button
+          onClick={() => deleteBanner(selectedBannerIndex)}
+          className="text-xs px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+        >
+          Delete Banner Details
+        </button>
       </div>
     </div>
 
-    {/* 📱 Mobile Preview */}
-    <div className="relative flex flex-col items-center">
-      <div className="text-gray-700 text-sm font-medium mb-2">Mobile Preview</div>
+    {/* LAYOUT PREVIEWS */}
+    <div className="flex flex-col xl:flex-row gap-10 justify-center items-start">
 
-      {/* Mobile Frame */}
-      <div className="relative bg-black rounded-[2rem] w-[270px] h-[450px] shadow-xl border-[6px] border-gray-800 overflow-hidden flex justify-center items-center">
-        <div className="absolute top-2 w-24 h-4 bg-gray-900 rounded-full" />
-
-        {/* Mobile Banner Display */}
-        <div className="relative w-[240px] h-[350px] rounded-[0.3rem] overflow-hidden bg-gray-100 mt-6">
-          <img
-            src={banners[selectedBannerIndex]?.url}
-            alt="mobile-preview"
-            className="w-full h-[130px] object-cover pointer-events-none select-none mt-10"
-            draggable="false"
-          />
-
-          <div
-            id="mobile-banner-overlay"
-            className="absolute inset-0 w-full h-[130px] overflow-hidden  mt-10"
-            style={{ touchAction: "none" }}
-          >
-      {/* 🏷 Offer */}
-{values?.offerQuote && (
-  <DraggableText
-    valueKey="mobileOffer"
-    text={values.offerQuote}
-    color={values.mobileOfferColor}
-    fontFamily={values.offerFontFamily}
-    fontSize={values.mobileOfferFontSize}
-    fontWeight={values.offerFontWeight}
-    top={values.mobileOfferTop}
-    left={values.mobileOfferLeft}
-    setFieldValue={setFieldValue}
-    parentSelector="#mobile-banner-overlay"
-  />
-)}
-
-{/* 🧾 Title */}
-{values?.title && (
-  <DraggableText
-    valueKey="mobileTitle"
-    text={values.title}
-    color={values.mobileTitleColor}
-    fontFamily={values.titleFontFamily}
-    fontSize={values.mobileTitleFontSize}
-    fontWeight={values.titleFontWeight}
-    top={values.mobileTitleTop}
-    left={values.mobileTitleLeft}
-    setFieldValue={setFieldValue}
-    parentSelector="#mobile-banner-overlay"
-  />
-)}
-
-{/* 📝 Description */}
-{values?.description && (
-  <DraggableText
-    valueKey="mobileDesc"
-    text={values.description}
-    color={values.mobileDescColor}
-    fontFamily={values.descFontFamily}
-    fontSize={values.mobileDescFontSize}
-    fontWeight={values.descFontWeight}
-    top={values.mobileDescTop}
-    left={values.mobileDescLeft}
-    textAlign="center"
-    setFieldValue={setFieldValue}
-    parentSelector="#mobile-banner-overlay"
-  />
-)}
-
-
-            {/* 🎯 Buttons */}
-            {values?.buttons?.map((btn, i) => (
-              <DraggableButton
-                key={i}
-                index={i}
-                btn={{
-                  ...btn,
-                  fontSize: Math.max(btn.fontSize * 0.8, 10),
-                }}
-                setFieldValue={setFieldValue}
-                parentSelector="#mobile-banner-overlay"
-              />
-            ))}
-          </div>
+      {/* 💻 LAPTOP VIEW */}
+      <motion.div
+        whileHover={{ scale: 1.01 }}
+        className="flex flex-col items-center bg-gray-50 border border-gray-200 rounded-xl p-4 shadow-sm w-full xl:w-auto"
+      >
+        <div className="text-sm font-medium text-gray-700 mb-2">
+          💻 Desktop View (16:9)
         </div>
-      </div>
-    </div>
+
+        <div className="relative bg-black rounded-lg w-[680px] max-w-full overflow-hidden border border-gray-700 shadow-inner">
+
+          {/* Banner Image */}
+          <div className="relative aspect-[16/9]">
+            <img
+              src={banners[selectedBannerIndex]?.url}
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              draggable="false"
+            />
+
+            {/* Optional GRID */}
+         
+            {showGrid && (
+  <div className="absolute inset-0 grid grid-cols-12 grid-rows-12 pointer-events-none">
+    {[...Array(12)].map((_, i) => (
+      <div
+        key={i}
+        className="border border-white/10"
+      ></div>
+    ))}
   </div>
 )}
+
+
+            {/* OVERLAY */}
+            <div
+              id="desktop-banner-overlay"
+              className="absolute inset-0 w-full h-full"
+              style={{ touchAction: "none" }}
+            >
+              {/* OFFER */}
+              {values.offerQuote && (
+                <DraggableText
+                  valueKey="offer"
+                  text={values.offerQuote}
+                  color={values.offerColor}
+                  fontFamily={values.offerFontFamily}
+                  fontSize={values.offerFontSize}
+                  fontWeight={values.offerFontWeight}
+                  top={values.offerTop}
+                  left={values.offerLeft}
+                  animateOnDrag
+                  bounded
+                  parentSelector="#desktop-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              )}
+
+              {/* TITLE */}
+              {values.title && (
+                <DraggableText
+                  valueKey="title"
+                  text={values.title}
+                  color={values.titleColor}
+                  fontFamily={values.titleFontFamily}
+                  fontSize={values.titleFontSize}
+                  fontWeight={values.titleFontWeight}
+                  top={values.titleTop}
+                  left={values.titleLeft}
+                  animateOnDrag
+                  bounded
+                  parentSelector="#desktop-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              )}
+
+              {/* DESCRIPTION */}
+              {values.description && (
+                <DraggableText
+                  valueKey="desc"
+                  text={values.description}
+                  color={values.descColor}
+                  fontFamily={values.descFontFamily}
+                  fontSize={values.descFontSize}
+                  fontWeight={values.descFontWeight}
+                  top={values.descTop}
+                  left={values.descLeft}
+                  textAlign="center"
+                  animateOnDrag
+                  bounded
+                  parentSelector="#desktop-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              )}
+
+              {/* BUTTONS */}
+              {values.buttons.map((btn, i) => (
+                <DraggableButton
+                  key={i}
+                  index={i}
+                  btn={btn}
+                  animateOnDrag
+                  bounded
+                  parentSelector="#desktop-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* 📱 MOBILE VIEW */}
+      <motion.div
+        whileHover={{ scale: 1.02 }}
+        className="flex flex-col items-center bg-gray-50 border border-gray-200 rounded-xl p-4 shadow-sm"
+      >
+        <div className="text-sm font-medium text-gray-700 mb-2">
+          📱 Mobile View (140px banner area)
+        </div>
+
+        <div className="relative bg-black rounded-[2rem] w-[260px] h-[480px] shadow-xl border-[6px] border-gray-900 overflow-hidden flex justify-center items-center">
+          
+          {/* Notch */}
+          <div className="absolute top-2 w-20 h-4 bg-gray-800 rounded-full"></div>
+
+          {/* Mobile Screen */}
+          <div className="relative w-[230px] h-[360px] mt-6 bg-gray-100 rounded-md overflow-hidden">
+
+            <img
+              src={banners[selectedBannerIndex]?.url}
+              className="w-full h-[140px] object-cover pointer-events-none"
+              draggable="false"
+            />
+
+        {showGrid && (
+  <div className="absolute inset-0 grid grid-cols-12 grid-rows-12 pointer-events-none">
+    {[...Array(12)].map((_, i) => (
+      <div
+        key={i}
+        className="border border-white/10"
+      ></div>
+    ))}
+  </div>
+)}
+
+
+            <div
+              id="mobile-banner-overlay"
+              className="absolute top-0 w-full h-[140px]"
+              style={{ touchAction: "none" }}
+            >
+              {/* OFFER */}
+              {values.offerQuote && (
+                <DraggableText
+                  valueKey="mobileOffer"
+                  text={values.offerQuote}
+                  color={values.mobileOfferColor}
+                  fontFamily={values.offerFontFamily}
+                  fontSize={values.mobileOfferFontSize}
+                  fontWeight={values.offerFontWeight}
+                  top={values.mobileOfferTop}
+                  left={values.mobileOfferLeft}
+                  animateOnDrag
+                  bounded
+                  parentSelector="#mobile-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              )}
+
+              {/* TITLE */}
+              {values.title && (
+                <DraggableText
+                  valueKey="mobileTitle"
+                  text={values.title}
+                  color={values.mobileTitleColor}
+                  fontFamily={values.titleFontFamily}
+                  fontSize={values.mobileTitleFontSize}
+                  fontWeight={values.titleFontWeight}
+                  top={values.mobileTitleTop}
+                  left={values.mobileTitleLeft}
+                  animateOnDrag
+                  bounded
+                  parentSelector="#mobile-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              )}
+
+              {/* DESCRIPTION */}
+              {values.description && (
+                <DraggableText
+                  valueKey="mobileDesc"
+                  text={values.description}
+                  color={values.mobileDescColor}
+                  fontFamily={values.descFontFamily}
+                  fontSize={values.mobileDescFontSize}
+                  fontWeight={values.descFontWeight}
+                  top={values.mobileDescTop}
+                  left={values.mobileDescLeft}
+                  textAlign="center"
+                  animateOnDrag
+                  bounded
+                  parentSelector="#mobile-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              )}
+
+              {/* BUTTONS */}
+              {values.buttons.map((btn, i) => (
+                <DraggableButton
+                  key={i}
+                  index={i}
+                  btn={{ ...btn, fontSize: btn.fontSize * 0.8 }}
+                  animateOnDrag
+                  bounded
+                  parentSelector="#mobile-banner-overlay"
+                  setFieldValue={setFieldValue}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+
+    {/* FOOTER NOTE */}
+    <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-2">
+      <svg className="w-5 h-5 text-yellow-600 mt-[2px]" fill="none" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <p className="text-sm text-gray-700">
+        <strong>Tip:</strong> After updating your banner, visit your <span className="font-medium text-yellow-700">My Shop</span> page to ensure everything matches your store branding.
+      </p>
+    </div>
+  </motion.div>
+)}
+
+
 
 
     {/* Offer Section */}

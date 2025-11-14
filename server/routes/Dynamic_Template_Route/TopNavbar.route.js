@@ -10,7 +10,9 @@ import {
 import {  saveOrUpdateBanner,
   getBannerByShop,
   deleteBannerByShop,getAllBanners, 
-  updateSpecificBanner} from "../../controllers/Dynamic_Template_Controllers/Banner.controller.js";
+  updateSpecificBanner,
+  deleteSpecificBannerDetails,
+  deleteBannerById} from "../../controllers/Dynamic_Template_Controllers/Banner.controller.js";
   
 const router = express.Router();
 
@@ -32,5 +34,8 @@ router.get("/banner", getAllBanners);                // GET /api/theme/banner
 
 // ✅ Update specific banner
 router.put("/banner/:shopId/:bannerId", updateSpecificBanner);
+router.delete("/banner/delete/:shopId/:index", deleteSpecificBannerDetails);
+// router.delete("/banner/:shopId/:bannerId", deleteBannerById);
+
 
 export default router;
