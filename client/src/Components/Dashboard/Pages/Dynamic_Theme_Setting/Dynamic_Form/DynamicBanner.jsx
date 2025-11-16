@@ -28,7 +28,9 @@ const DynamicBanner = () => {
   const [loading, setLoading] = useState(false);
   const[singleBannerData,setSingleBannerData]=useState(null)
   const [selectedBanner, setSelectedBanner] = useState(null); // single banner user is editing
-  let[reload,setReload]=useState(false)
+  let[reload,setReload]=useState(false);
+  let[DesktopView,setDesktopView]=useState(true);
+    let[MobileView,setMobileView]=useState(false);
 
   const shopId = shop?.[0]?._id;
   const userId = shop?.[0]?.userId;
@@ -160,6 +162,74 @@ const deleteBanner = async (index) => {
   setReload(!reload);
 };
 
+// const handleSave = async (values) => {
+//   try {
+//     if (!shopId || !userId) {
+//       toast.error("Shop ID or User ID missing");
+//       return;
+//     }
+
+//     if (!singleBannerData?.url) {
+//       toast.error("Please select a banner image");
+//       return;
+//     }
+
+//     setLoading(true);
+
+//     const bannerData = {
+//       ...values,
+//       banner: {
+//         url: singleBannerData.url,
+//         public_id: singleBannerData.public_id,
+//         _id: singleBannerData._id,
+//       },
+//     };
+
+//     let res;
+//     if (selectedBanner?._id) {
+//       // ✅ Update existing
+//       res = await axios.put(
+//         `${backendUrl}/api/theme/banner/${shopId}/${selectedBanner._id}`,
+//         bannerData
+//       );
+//     } else {
+//       // ✅ Create new
+//       res = await axios.post(`${backendUrl}/api/theme/banner`, {
+//         userId,
+//         shopId,
+//         bannerData,
+//       });
+//     }
+
+//     if (res.data.success) {
+//       toast.success(
+//         selectedBanner?._id
+//           ? "Banner updated successfully!"
+//           : "Banner saved successfully!"
+//       );
+
+//       const updatedBanner = res.data.data || bannerData; // depending on your backend response
+
+//       // ✅ Update local state immediately
+//       setBanners((prev) => {
+//         const updated = [...prev];
+//         updated[selectedBannerIndex] = updatedBanner;
+//         return updated;
+//       });
+
+//       // ✅ Update the selected banner to reflect latest data
+//       setSelectedBanner(updatedBanner);
+
+//     } else {
+//       toast.error(res.data.message || "Failed to save banner");
+//     }
+//   } catch (error) {
+//     console.error("Banner save error:", error);
+//     toast.error(error.response?.data?.message || "Server Error");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
 const handleSave = async (values) => {
   try {
     if (!shopId || !userId) {
@@ -184,14 +254,16 @@ const handleSave = async (values) => {
     };
 
     let res;
-    if (selectedBanner?._id) {
-      // ✅ Update existing
+    let isEdit = Boolean(selectedBanner?._id);
+
+    if (isEdit) {
+      // UPDATE EXISTING
       res = await axios.put(
         `${backendUrl}/api/theme/banner/${shopId}/${selectedBanner._id}`,
         bannerData
       );
     } else {
-      // ✅ Create new
+      // CREATE NEW
       res = await axios.post(`${backendUrl}/api/theme/banner`, {
         userId,
         shopId,
@@ -200,27 +272,36 @@ const handleSave = async (values) => {
     }
 
     if (res.data.success) {
-      toast.success(
-        selectedBanner?._id
-          ? "Banner updated successfully!"
-          : "Banner saved successfully!"
-      );
+      toast.success(isEdit ? "Banner updated!" : "Banner saved!");
 
-      const updatedBanner = res.data.data || bannerData; // depending on your backend response
+      const updatedBanner = res.data;
 
-      // ✅ Update local state immediately
       setBanners((prev) => {
         const updated = [...prev];
-        updated[selectedBannerIndex] = updatedBanner;
+
+        if (isEdit) {
+          // UPDATE EXISTING IN ARRAY
+          updated[selectedBannerIndex] = updatedBanner;
+        } else {
+          // ADD NEW BANNER
+          updated.push(updatedBanner);
+        }
+
         return updated;
       });
 
-      // ✅ Update the selected banner to reflect latest data
+      // UPDATE SELECTED BANNER
       setSelectedBanner(updatedBanner);
 
+      // SELECT NEW BANNER INDEX WHEN CREATED
+      if (!isEdit) {
+        setSelectedBannerIndex((prevIndex) => prevIndex + 1);
+      }
+
     } else {
-      toast.error(res.data.message || "Failed to save banner");
+      toast.error(res.data.message || "Failed to save banner!");
     }
+
   } catch (error) {
     console.error("Banner save error:", error);
     toast.error(error.response?.data?.message || "Server Error");
@@ -337,7 +418,45 @@ const handleSave = async (values) => {
   {({ values, setFieldValue }) => {
     return (
       <Form className="space-y-8">
-      
+      {/* VIEW MODE TOGGLE */}
+<div className="flex justify-center mb-6">
+  <div className="flex bg-gray-100 border border-gray-300 rounded-full overflow-hidden shadow-sm">
+    
+    {/* Desktop Button */}
+    <button
+      type="button"
+      onClick={() => {
+        setDesktopView(true);
+        setMobileView(false);
+      }}
+      className={`px-5 py-2 text-sm font-semibold transition-all flex items-center gap-2
+        ${DesktopView 
+          ? "bg-blue-600 text-white" 
+          : "text-gray-700 hover:bg-gray-200"
+        }`}
+    >
+      💻 Desktop
+    </button>
+
+    {/* Mobile Button */}
+    <button
+      type="button"
+      onClick={() => {
+        setMobileView(true);
+        setDesktopView(false);
+      }}
+      className={`px-5 py-2 text-sm font-semibold transition-all flex items-center gap-2
+        ${MobileView 
+          ? "bg-blue-600 text-white" 
+          : "text-gray-700 hover:bg-gray-200"
+        }`}
+    >
+      📱 Mobile
+    </button>
+
+  </div>
+</div>
+
 
 {/* 🧭 Enhanced Banner Preview Section */}
 {showPreview && (
@@ -353,39 +472,57 @@ const handleSave = async (values) => {
         🖼️ Banner Customizer – Live Preview
       </h3>
 
-      <div className="flex gap-3">
-        {/* Show Grid Toggle */}
-      <button
-  type="button"
-  onClick={() => setShowGrid(!showGrid)}
-  className={`text-xs px-3 py-1 rounded-md transition 
-    ${showGrid ? "bg-yellow-300" : "bg-gray-200 hover:bg-gray-300"}`}
->
-  {showGrid ? "Hide Grid" : "Show Grid"}
-</button>
+    <div className="flex flex-wrap gap-3 mt-3">
 
-        {/* Reset All Positions */}
-     <button
-  type="button"
-  onClick={resetAllPositions}
-  className="text-xs px-3 py-1 bg-gray-200 rounded-md hover:bg-gray-300 transition"
->
-  Reset Positions
-</button>
+  {/* Show Grid Toggle */}
+  <button
+    type="button"
+    onClick={() => {
+      setShowGrid(!showGrid);
+      toast.success(showGrid ? "Grid hidden" : "Grid shown");
+    }}
+    className={`flex items-center gap-2 text-xs px-3 py-1.5 rounded-md shadow-sm transition
+      ${showGrid ? "bg-yellow-400 text-black" : "bg-gray-200 hover:bg-gray-300"}`}
+    title={showGrid ? "Hide alignment grid" : "Show alignment grid"}
+  >
+    {showGrid ? "Hide Grid" : "Show Grid"}
+  </button>
 
-        {/* Delete Banner */}
-        <button
-          onClick={() => deleteBanner(selectedBannerIndex)}
-          className="text-xs px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
-        >
-          Delete Banner Details
-        </button>
-      </div>
+  {/* Reset Positions */}
+  <button
+    type="button"
+    onClick={() => {
+      resetAllPositions();
+      toast.success("All text positions have been reset.");
+    }}
+    className="flex items-center gap-2 text-xs px-3 py-1.5 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition shadow-sm"
+    title="Reset all draggable text to default positions"
+  >
+    🔄 Reset Positions
+  </button>
+
+  {/* Delete Banner */}
+  <button
+    onClick={() => {
+      if (window.confirm("Are you sure? This will permanently delete this banner's settings.")) {
+        deleteBanner(selectedBannerIndex);
+        toast.success("Current Banner details deleted.!");
+      }
+    }}
+    type="button"
+    className="flex items-center gap-2 text-xs px-3 py-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 transition shadow-sm"
+    title="Delete all settings for this banner"
+  >
+    🗑 Delete Banner
+  </button>
+</div>
+
     </div>
 
     {/* LAYOUT PREVIEWS */}
     <div className="flex flex-col xl:flex-row gap-10 justify-center items-start">
 
+{DesktopView && <>
       {/* 💻 LAPTOP VIEW */}
       <motion.div
         whileHover={{ scale: 1.01 }}
@@ -496,7 +633,10 @@ const handleSave = async (values) => {
           </div>
         </div>
       </motion.div>
+</>}
 
+
+{MobileView && <>
       {/* 📱 MOBILE VIEW */}
       <motion.div
         whileHover={{ scale: 1.02 }}
@@ -608,6 +748,8 @@ const handleSave = async (values) => {
           </div>
         </div>
       </motion.div>
+</> }
+
     </div>
 
     {/* FOOTER NOTE */}
@@ -625,165 +767,208 @@ const handleSave = async (values) => {
 
 
 
-    {/* Offer Section */}
+   
+{/* Offer Section */}
 <Section title="Offer Text" icon={<MapPin />}>
-  <LabeledField name="offerQuote" label="Offer Text" />
-  <ThreeFieldRow>
-    <LabeledNumber name="offerFontSize" label="Font Size (Desktop)" />
-    <LabeledNumber name="offerFontWeight" label="Weight" />
-    <SelectField
-      label="Font Family"
-      name="offerFontFamily"
-      options={fontOptions}
-      value={values.offerFontFamily}
-      setFieldValue={setFieldValue}
-    />
-  </ThreeFieldRow>
-  <div className="grid grid-cols-2 gap-3">
-    <LabeledNumber name="offerTop" label="Top (%) (Desktop)" />
-    <LabeledNumber name="offerLeft" label="Left (%) (Desktop)" />
-  </div>
-  <ColorField name="offerColor" label="Color (Desktop)" />
 
-  {/* ✅ Mobile-specific settings */}
-  <details className="mt-3 bg-gray-50 border border-gray-200 p-3 rounded-md">
-    <summary className="cursor-pointer font-semibold text-sm text-gray-700">
+  {/* Desktop View */}
+  {DesktopView && (
+    <>
+      <LabeledField name="offerQuote" label="Offer Text" />
+
+      <ThreeFieldRow>
+        <LabeledNumber name="offerFontSize" label="Font Size (Desktop)" />
+        <LabeledNumber name="offerFontWeight" label="Weight" />
+        <SelectField
+          label="Font Family"
+          name="offerFontFamily"
+          options={fontOptions}
+          value={values.offerFontFamily}
+          setFieldValue={setFieldValue}
+        />
+      </ThreeFieldRow>
+
+      <div className="grid grid-cols-2 gap-3">
+        <LabeledNumber name="offerTop" label="Top (%) (Desktop)" />
+        <LabeledNumber name="offerLeft" label="Left (%) (Desktop)" />
+      </div>
+
+      <ColorField name="offerColor" label="Color (Desktop)" />
+    </>
+  )}
+
+
+ {/* Mobile View */}
+{MobileView && (
+  <div className="mt-3 bg-gray-50 border border-gray-200 p-3 rounded-md">
+    <h4 className="font-semibold text-sm text-gray-700 mb-3">
       📱 Mobile Settings
-    </summary>
-    <div className="mt-3 space-y-2">
+    </h4>
+
+    <div className="space-y-2">
       <LabeledNumber name="mobileOfferFontSize" label="Font Size (Mobile)" />
+
       <div className="grid grid-cols-2 gap-3">
         <LabeledNumber name="mobileOfferTop" label="Top (%) (Mobile)" />
         <LabeledNumber name="mobileOfferLeft" label="Left (%) (Mobile)" />
       </div>
+
       <ColorField name="mobileOfferColor" label="Color (Mobile)" />
     </div>
-  </details>
+  </div>
+)}
+
 </Section>
+
 
 {/* Title Section */}
 <Section title="Title Text" icon={<MapPin />}>
-  <LabeledField name="title" label="Title Text" />
-  <ThreeFieldRow>
-    <LabeledNumber name="titleFontSize" label="Font Size (Desktop)" />
-    <LabeledNumber name="titleFontWeight" label="Weight" />
-    <SelectField
-      label="Font Family"
-      name="titleFontFamily"
-      options={fontOptions}
-      value={values.titleFontFamily}
-      setFieldValue={setFieldValue}
-    />
-  </ThreeFieldRow>
-  <div className="grid grid-cols-2 gap-3">
-    <LabeledNumber name="titleTop" label="Top (%) (Desktop)" />
-    <LabeledNumber name="titleLeft" label="Left (%) (Desktop)" />
-  </div>
-  <ColorField name="titleColor" label="Color (Desktop)" />
 
-  {/* ✅ Mobile settings */}
-  <details className="mt-3 bg-gray-50 border border-gray-200 p-3 rounded-md">
-    <summary className="cursor-pointer font-semibold text-sm text-gray-700">
+  {DesktopView && (
+    <>
+      <LabeledField name="title" label="Title Text" />
+      <ThreeFieldRow>
+        <LabeledNumber name="titleFontSize" label="Font Size (Desktop)" />
+        <LabeledNumber name="titleFontWeight" label="Weight" />
+        <SelectField
+          label="Font Family"
+          name="titleFontFamily"
+          options={fontOptions}
+          value={values.titleFontFamily}
+          setFieldValue={setFieldValue}
+        />
+      </ThreeFieldRow>
+
+      <div className="grid grid-cols-2 gap-3">
+        <LabeledNumber name="titleTop" label="Top (%) (Desktop)" />
+        <LabeledNumber name="titleLeft" label="Left (%) (Desktop)" />
+      </div>
+
+      <ColorField name="titleColor" label="Color (Desktop)" />
+    </>
+  )}
+{MobileView && (
+  <div className="mt-3 bg-gray-50 border border-gray-200 p-3 rounded-md">
+    <h4 className="font-semibold text-sm text-gray-700 mb-3">
       📱 Mobile Settings
-    </summary>
-    <div className="mt-3 space-y-2">
+    </h4>
+
+    <div className="space-y-2">
       <LabeledNumber name="mobileTitleFontSize" label="Font Size (Mobile)" />
+
       <div className="grid grid-cols-2 gap-3">
         <LabeledNumber name="mobileTitleTop" label="Top (%) (Mobile)" />
         <LabeledNumber name="mobileTitleLeft" label="Left (%) (Mobile)" />
       </div>
+
       <ColorField name="mobileTitleColor" label="Color (Mobile)" />
     </div>
-  </details>
+  </div>
+)}
+
 </Section>
+
+
 
 {/* Description Section */}
 <Section title="Description" icon={<MapPin />}>
-  <LabeledField name="description" label="Description Text" />
-  <ThreeFieldRow>
-    <LabeledNumber name="descFontSize" label="Font Size (Desktop)" />
-    <LabeledNumber name="descFontWeight" label="Weight" />
-    <SelectField
-      label="Font Family"
-      name="descFontFamily"
-      options={fontOptions}
-      value={values.descFontFamily}
-      setFieldValue={setFieldValue}
-    />
-  </ThreeFieldRow>
-  <div className="grid grid-cols-2 gap-3">
-    <LabeledNumber name="descTop" label="Top (%) (Desktop)" />
-    <LabeledNumber name="descLeft" label="Left (%) (Desktop)" />
-  </div>
-  <ColorField name="descColor" label="Color (Desktop)" />
 
-  {/* ✅ Mobile settings */}
-  <details className="mt-3 bg-gray-50 border border-gray-200 p-3 rounded-md">
-    <summary className="cursor-pointer font-semibold text-sm text-gray-700">
+  {/* Common Text */}
+  <LabeledField name="description" label="Description Text" />
+
+  {/* ---------------------- DESKTOP VIEW ---------------------- */}
+  {DesktopView && (
+    <>
+      <ThreeFieldRow>
+        <LabeledNumber name="descFontSize" label="Font Size (Desktop)" />
+        <LabeledNumber name="descFontWeight" label="Weight" />
+        <SelectField
+          label="Font Family"
+          name="descFontFamily"
+          options={fontOptions}
+          value={values.descFontFamily}
+          setFieldValue={setFieldValue}
+        />
+      </ThreeFieldRow>
+
+      <div className="grid grid-cols-2 gap-3">
+        <LabeledNumber name="descTop" label="Top (%) (Desktop)" />
+        <LabeledNumber name="descLeft" label="Left (%) (Desktop)" />
+      </div>
+
+      <ColorField name="descColor" label="Color (Desktop)" />
+    </>
+  )}
+
+ {/* ---------------------- MOBILE VIEW ---------------------- */}
+{MobileView && (
+  <div className="mt-3 bg-gray-50 border border-gray-200 p-3 rounded-md">
+    <h4 className="font-semibold text-sm text-gray-700 mb-3">
       📱 Mobile Settings
-    </summary>
-    <div className="mt-3 space-y-2">
+    </h4>
+
+    <div className="space-y-2">
       <LabeledNumber name="mobileDescFontSize" label="Font Size (Mobile)" />
+
       <div className="grid grid-cols-2 gap-3">
         <LabeledNumber name="mobileDescTop" label="Top (%) (Mobile)" />
         <LabeledNumber name="mobileDescLeft" label="Left (%) (Mobile)" />
       </div>
+
       <ColorField name="mobileDescColor" label="Color (Mobile)" />
     </div>
-  </details>
+  </div>
+)}
+
+
 </Section>
 
 
+
         {/* Buttons Section */}
-        <Section title="Banner Link Buttons">
-          <FieldArray
-            name="buttons"
-            render={(arrayHelpers) => (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    arrayHelpers.push({
-                      text: "Shop Now",
-                      link: "",
-                      bgColor: "#FACC15",
-                      textColor: "#000000",
-                      borderRadius: 6,
-                      top: 80,
-                      left: 50,
-                    })
-                  }
-                  className="bg-blue-400 hover:bg-blue-500 text-white px-3 py-1.5 rounded-sm text-sm mb-3"
-                >
-                  + Add Button
-                </button>
-                {values.buttons.map((btn, index) => (
-                  <div
-                    key={index}
-                    className="grid md:grid-cols-8 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 mb-2"
-                  >
-                    <Field name={`buttons[${index}].text`} className={inputClass} placeholder="Text" />
-                    <Field name={`buttons[${index}].link`} className={inputClass} placeholder="Link" />
-                    <Field name={`buttons[${index}].top`} type="number" className={inputClass} placeholder="Top" />
-                    <Field name={`buttons[${index}].left`} type="number" className={inputClass} placeholder="Left" />
-                    <Field name={`buttons[${index}].bgColor`} type="color" className="h-10 w-full border rounded-md" />
-                    <Field name={`buttons[${index}].textColor`} type="color" className="h-10 w-full border rounded-md" />
-                    <Field name={`buttons[${index}].borderRadius`} type="number" className={inputClass} placeholder="Radius" />
-                    <div className="flex items-end justify-center">
-                      <button
-                        type="button"
-                        onClick={() => arrayHelpers.remove(index)}
-                        className="text-red-500 hover:text-red-600"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </>
-            )}
-          />
-        </Section>
+<Section title="Banner Link Buttons">
+
+  {DesktopView && (
+    <FieldArray
+      name="buttons"
+      render={(arrayHelpers) => (
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              arrayHelpers.push({
+                text: "Shop Now",
+                link: "",
+                bgColor: "#FACC15",
+                textColor: "#000000",
+                borderRadius: 6,
+                top: 80,
+                left: 50,
+              })
+            }
+            className="bg-blue-400 hover:bg-blue-500 text-white px-3 py-1.5 rounded-sm text-sm mb-3"
+          >
+            + Add Button
+          </button>
+
+          {values.buttons.map((btn, index) => (
+            <div
+              key={index}
+              className="grid md:grid-cols-8 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 mb-2"
+            >
+              {/* Fields */}
+            </div>
+          ))}
+        </>
+      )}
+    />
+  )}
+
+  {MobileView && (
+    <p className="text-sm text-gray-500 italic">Buttons hidden in mobile preview.</p>
+  )}
+
+</Section>
 
         {/* Save Button */}
         <div className="flex justify-end">

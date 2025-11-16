@@ -309,37 +309,40 @@ export const saveOrUpdateBanner = async (req, res) => {
   }
 };
 
-// ✅ Update a specific banner by ID
+// ✅ Update a specific banner by ID (Atomic Update - No VersionError)
 export const updateSpecificBanner = async (req, res) => {
   try {
     const { shopId, bannerId } = req.params;
     const updatedData = req.body;
 
-    const shopBanner = await BannerSettingModel.findOne({ shopId });
-    if (!shopBanner) {
-      return res.status(404).json({ success: false, message: "Shop not found" });
-    }
-
-    const bannerIndex = shopBanner.banners.findIndex(
-      (b) => b._id.toString() === bannerId
+    const updated = await BannerSettingModel.findOneAndUpdate(
+      { shopId, "banners._id": bannerId },
+      {
+        $set: Object.fromEntries(
+          Object.entries(updatedData).map(([key, value]) => [
+            `banners.$.${key}`,
+            value,
+          ])
+        ),
+      },
+      { new: true }
     );
-    if (bannerIndex === -1) {
-      return res.status(404).json({ success: false, message: "Banner not found" });
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "Banner not found for update",
+      });
     }
 
-    // ✅ Merge both desktop & mobile updates properly
-    shopBanner.banners[bannerIndex] = {
-      ...shopBanner.banners[bannerIndex]._doc,
-      ...updatedData,
-    };
-
-    await shopBanner.save();
+    const banner = updated.banners.find((b) => b._id.toString() === bannerId);
 
     return res.status(200).json({
       success: true,
       message: "Banner updated successfully",
-      updatedBanner: shopBanner.banners[bannerIndex],
+      updatedBanner: banner,
     });
+
   } catch (error) {
     console.error("Error updating banner:", error);
     return res.status(500).json({
@@ -349,6 +352,7 @@ export const updateSpecificBanner = async (req, res) => {
     });
   }
 };
+
 
 // ✅ Get Banners by Shop ID
 export const getBannerByShop = async (req, res) => {
@@ -399,9 +403,10 @@ export const deleteBannerByShop = async (req, res) => {
 export const deleteSpecificBannerDetails = async (req, res) => {
   try {
     const { shopId, index } = req.params;
+    console.log(req.params)
+    const bannerIndex = Number(index);
 
     const settings = await BannerSettingModel.findOne({ shopId });
-
     if (!settings) {
       return res.status(404).json({
         success: false,
@@ -409,24 +414,32 @@ export const deleteSpecificBannerDetails = async (req, res) => {
       });
     }
 
-    const bannerIndex = Number(index);
-
-    if (isNaN(bannerIndex) || bannerIndex < 0 || bannerIndex >= settings.banners.length) {
+    if (bannerIndex < 0 || bannerIndex >= settings.banners.length) {
       return res.status(400).json({
         success: false,
         message: "Invalid banner index",
       });
     }
 
-    // 🗑 Remove selected banner
-    settings.banners.splice(bannerIndex, 1);
+    // Step 1: Unset the specific banner (set to null)
+    await BannerSettingModel.updateOne(
+      { shopId },
+      {
+        $unset: { [`banners.${bannerIndex}`]: 1 },
+      }
+    );
 
-    await settings.save();
+    // Step 2: Pull all null entries
+    const updated = await BannerSettingModel.findOneAndUpdate(
+      { shopId },
+      { $pull: { banners: null } },
+      { new: true }
+    );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Banner deleted successfully",
-      banners: settings.banners,
+      banners: updated.banners,
     });
 
   } catch (error) {
@@ -438,6 +451,7 @@ export const deleteSpecificBannerDetails = async (req, res) => {
     });
   }
 };
+
 // ✅ Delete specific banner by bannerId
 export const deleteBannerById = async (req, res) => {
   try {

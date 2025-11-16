@@ -475,33 +475,6 @@ console.log(formik.errors)
     },
   ];
 
-  // const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
-
-  // const checkUsername = async () => {
-  //   if (
-  //     !formik.values?.shopUsername ||
-  //     formik.values?.shopUsername.length < 3
-  //   ) {
-  //     setUsernameStatus(null);
-  //     return;
-  //   }
-
-  //   setUsernameStatus("checking");
-  //   try {
-  //     const res = await axios.get(
-  //       `${backendUrl}/api/shop/check-username/${formik.values?.shopUsername}`,
-  //       { withCredentials: true }
-  //     );
-
-  //     if (res.data.available) {
-  //       setUsernameStatus("available");
-  //     } else {
-  //       setUsernameStatus("taken");
-  //     }
-  //   } catch {
-  //     setUsernameStatus("taken");
-  //   }
-  // };
 const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
 const [existingShopUrl, setExistingShopUrl] = useState("");
 
@@ -527,7 +500,6 @@ const checkUsername = async () => {
       `${backendUrl}/api/shop/check-username/${username}`,
       { withCredentials: true }
     );
-console.log(res.data.message)
  if (res.data.available) {
 
   // setUsernameStatus("available");
@@ -1340,6 +1312,7 @@ console.log(res.data.message)
               Tap or Drop Logo
             </span>
           </label>
+    
         </div>
 
         {/* Preview Box */}
@@ -1401,7 +1374,7 @@ console.log(res.data.message)
           </div>
           
         </div>
-         <p className="text-xs text-green-800 mt-1 block grid-cols-2 col-span-2">
+               <p className="text-xs text-gray-400 mt-1 block grid-cols-2 col-span-2 text-center">
         Note : Logo must be under 2MB!.
       </p>
       </div>

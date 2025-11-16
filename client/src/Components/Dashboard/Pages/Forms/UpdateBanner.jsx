@@ -85,7 +85,62 @@ export default function UpdateBanner({ formik }) {
 
   const bannerList = formik.values.banner || [];
   const totalBanners = bannerList.length + uploadingFiles.length;
+const ImagePreview = ({ src, name, progress, deletable = false, onDelete }) => {
+  const [size, setSize] = useState({ w: 0, h: 0 });
 
+  useEffect(() => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => setSize({ w: img.width, h: img.height });
+    img.src = src;
+  }, [src]);
+
+  return (
+    <div className="relative rounded-md overflow-hidden shadow border border-gray-200 bg-white">
+      <img src={src} className="w-full h-32 sm:h-40 md:h-28 object-cover"
+ />
+
+      {/* Size */}
+      <span className="absolute top-1 left-1 bg-black/60 text-white text-[10px] px-1 rounded">
+        {size.w} × {size.h}px
+      </span>
+
+      {/* Name for uploading files */}
+      {name && (
+        <span className="absolute top-1 right-1 bg-black/60 text-white text-[10px] px-1 truncate max-w-[60px]">
+          {name}
+        </span>
+      )}
+
+      {/* Progress Bar */}
+      {progress !== undefined && (
+        <>
+          <div className="absolute bottom-0 left-0 w-full bg-gray-200 h-2">
+            <div
+              className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <span className="absolute bottom-1 right-1 text-[10px] bg-black/60 text-white px-1 rounded">
+            {progress}%
+          </span>
+        </>
+      )}
+
+      {/* Delete Button */}
+      {deletable && (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="absolute top-1 right-1 bg-red-500 text-white rounded-full text-[10px] px-1.5 py-0.5"
+        >
+          ✕
+        </button>
+      )}
+    </div>
+  );
+};
   return (
     <div className="my-6 h-auto sm:min-h-[120px]">
       <label className="block text-sm font-medium text-gray-700 mb-3">
@@ -93,15 +148,16 @@ export default function UpdateBanner({ formik }) {
         <span className="text-gray-500">(max {MAX_BANNERS})</span>
       </label>
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 h-auto sm:h-[120px]">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 h-auto sm:h-[250px]">
         {/* Upload Box */}
         {totalBanners < MAX_BANNERS && (
-          <div
+          <>
+    <div
             className="
               flex flex-col items-center justify-center 
               border-2 border-dashed border-gray-300 rounded-lg 
               p-4 sm:p-6 text-gray-500 cursor-pointer hover:border-purple-500 
-              transition w-full sm:w-52 min-h-[120px] relative
+              transition w-full sm:w-52 max-h-[120px] relative
             "
           >
             <input
@@ -121,63 +177,46 @@ export default function UpdateBanner({ formik }) {
                 Tap or <span className="underline">Browse</span>
               </p>
             </label>
-         
+                    <p className="text-xs text-gray-400 mt-1 block text-center">
+        Note : Each banner must be under 5MB!.
+      </p>
           </div>
+    
+          </>
+      
+
         )}
 
         {/* Uploaded + Uploading Banners */}
         <div
           className="
-            flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 
+            flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2
             gap-3 sm:gap-4 border border-gray-200 rounded-lg 
-            p-3 sm:p-4 bg-gray-50 relative w-full
+            p-3 sm:p-4 bg-gray-50 relative w-full h-full
           "
         >
-          {/* Uploading files with progress */}
-          {uploadingFiles.map((file) => (
-            <div
-              key={file.name}
-              className="relative rounded-md overflow-hidden shadow border border-gray-200 bg-white flex flex-col items-center justify-center h-24 sm:h-28"
-            >
-              <span className="text-[10px] sm:text-xs text-gray-600 px-2 truncate text-center">
-                {file.name}
-              </span>
-              <div className="absolute bottom-0 left-0 w-full bg-gray-200 h-2">
-                <div
-                  className="bg-gradient-to-r from-purple-500 to-indigo-600 h-2 transition-all"
-                  style={{ width: `${progressMap[file.name] || 0}%` }}
-                />
-              </div>
-              <span className="absolute bottom-1 right-1 text-[10px] bg-black/60 text-white px-1 rounded">
-                {progressMap[file.name] || 0}%
-              </span>
-            </div>
-          ))}
+{/* Uploading Files */}
+{uploadingFiles.map((file) => (
+  <ImagePreview
+    key={file.name}
+    src={URL.createObjectURL(file)}
+    name={file.name}
+    progress={progressMap[file.name] || 0}
+  />
+))}
 
-          {/* Uploaded banners */}
-          {bannerList.map((img, index) => (
-            <div
-              key={index}
-              className="relative rounded-md overflow-hidden shadow border border-gray-200"
-            >
-              <img
-                src={img.url}
-                alt={`banner-${index}`}
-                className="w-full h-20 sm:h-28 md:h-32 object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => removeBanner(index)}
-                className="
-                  absolute top-1 right-1 bg-red-500 text-white 
-                  rounded-full text-[10px] sm:text-xs px-1.5 py-0.5 opacity-90 
-                  hover:opacity-100 transition
-                "
-              >
-                ✕
-              </button>
-            </div>
-          ))}
+
+{/* Uploaded Banners */}
+{bannerList.map((img, index) => (
+  <ImagePreview
+    key={index}
+    src={img.url}
+    deletable={true}
+    onDelete={() => removeBanner(index)}
+  />
+))}
+
+
 
           {/* Empty state */}
           {uploadingFiles.length === 0 && bannerList.length === 0 && (
@@ -192,9 +231,7 @@ export default function UpdateBanner({ formik }) {
             )}
         </div>
       </div>
-         <p className="text-xs text-green-800 mt-1">
-        Note : Each banner must be under 5MB!.
-      </p>
+    
     </div>
   );
 }
