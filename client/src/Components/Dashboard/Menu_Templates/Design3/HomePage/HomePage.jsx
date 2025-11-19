@@ -16,6 +16,7 @@ const HomePage = () => {
   const [Items, setItems] = useState([]);
   const [Categories, setCategories] = useState([]);
  const [templateLoading, setTemplateLoading] = useState(true);
+ const [DynamicStyling,setDynamicStyling]=useState()
 
 
     // Detect domain & shop identifier
@@ -34,10 +35,12 @@ const HomePage = () => {
         ? `${backendUrl}/api/alldata/customShop/${hostname}`
         : `${backendUrl}/api/alldata/${shopIdentifier}`;
       const res = await axios.get(apiUrl);
-      console.log(res)
-      setItems(res.data.allItems || []);
-      setShop(res.data.shop || null);
-      setCategories(res.data.categories || []);
+    
+      setItems(res.data?.allItems || []);
+      setShop(res.data?.shop || null);
+      setCategories(res.data?.categories || []);
+      setDynamicStyling(res?.data?.DynamicStyleArray || []
+)
 
       console.log(res.data)
     } catch (err) {
@@ -47,30 +50,6 @@ const HomePage = () => {
     }
   };
 
-// Auth check
-// useEffect(() => {
-//   const checkClientLogin = async () => {
-//     try {
-//       const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
-//         withCredentials: true,
-//       });
-//       if (res.data.success) {
-//         setClient(res.data.client);
-//       } else {
-//         setClient(null);
-//       }
-//     } catch (err) {
-//       if (err.response?.status === 401) {
-//         // Unauthorized → treat as not logged in
-//         setClient(null);
-//       } else {
-//         console.error("Auth check failed:", err);
-//         setClient(null);
-//       }
-//     }
-//   };
-//   checkClientLogin();
-// }, [backendUrl, setClient]);
 
   // Fetch shop data & orders
   useEffect(() => {
@@ -103,9 +82,9 @@ const HomePage = () => {
             <TemplateLoader templateLoading={templateLoading} />
           </motion.div> :   <div className="home_page_container">
         {/* navbar */}
-        <HomeNavbar />
+        <HomeNavbar  Shop={Shop} DynamicStyling={DynamicStyling}/>
         {/* banner */}
-        <Banner/>
+        <Banner Shop={Shop} DynamicStyling={DynamicStyling}/>
    
       </div>}
     

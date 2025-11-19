@@ -42,7 +42,7 @@ const DynamicBanner = () => {
   setBanners(shop[0]?.banner);
     const fetchBanners = async () => {
       try {
-        const res = await axios.get(`${backendUrl}/api/theme/banner/${shopId}`);
+        const res = await axios.get(`${backendUrl}/api/theme/banner/${shopUsername}`);
        console.log(res.data.data)
         if (res.data.success) {
           if (res.data.data.length > 0) {

@@ -168,8 +168,8 @@ export const updateSpecificBanner = async (req, res) => {
 // ✅ Get Banners by Shop ID
 export const getBannerByShop = async (req, res) => {
   try {
-    const { shopId } = req.params;
-    const data = await BannerSettingModel.findOne({ shopId });
+    const { shopUsername } = req.params;
+    const data = await BannerSettingModel.findOne({ shopUsername });
 
     res.json({
       success: true,
@@ -183,8 +183,8 @@ export const getBannerByShop = async (req, res) => {
 // ✅ Delete all banners for a shop
 export const deleteBannerByShop = async (req, res) => {
   try {
-    const { shopId } = req.params;
-    const settings = await BannerSettingModel.findOne({ shopId });
+    const { shopUsername } = req.params;
+    const settings = await BannerSettingModel.findOne({ shopUsername });
 
     if (!settings) {
       return res.status(404).json({
@@ -214,7 +214,7 @@ export const deleteBannerByShop = async (req, res) => {
 export const deleteSpecificBannerDetails = async (req, res) => {
   try {
     const { shopId, index } = req.params;
-    console.log(req.params)
+
     const bannerIndex = Number(index);
 
     const settings = await BannerSettingModel.findOne({ shopId });

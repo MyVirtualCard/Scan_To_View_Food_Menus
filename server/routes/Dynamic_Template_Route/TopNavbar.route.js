@@ -28,8 +28,8 @@ router.get("/navbar", getAllNavbars); // GET /api/theme/navbar
 /* ---------------------- 🖼️ Banner Routes ---------------------- */
 router.post("/banner", saveOrUpdateBanner);          // POST /api/theme/banner
 router.put("/banner/update", saveOrUpdateBanner);    // PUT /api/theme/banner/update
-router.get("/banner/:shopId", getBannerByShop);      // GET /api/theme/banner/:shopId
-router.delete("/banner/:shopId", deleteBannerByShop);// DELETE /api/theme/banner/:shopId
+router.get("/banner/:shopUsername", getBannerByShop);      // GET /api/theme/banner/:shopId
+router.delete("/banner/:shopUsername", deleteBannerByShop);// DELETE /api/theme/banner/:shopId
 router.get("/banner", getAllBanners);                // GET /api/theme/banner
 
 // ✅ Update specific banner
