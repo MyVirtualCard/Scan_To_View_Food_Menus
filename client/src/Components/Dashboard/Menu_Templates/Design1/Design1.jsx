@@ -105,8 +105,6 @@ const [searchTerm, setSearchTerm] = useState("");
   const isShopHome =
     (isCustomDomain && pathParts.length === 0) ||
     (!isCustomDomain && pathParts.length === 1);
-
-    console.log(isCustomDomain)
   const hideBanner = [
     "/product/",
     "/signup",
@@ -123,6 +121,7 @@ const [searchTerm, setSearchTerm] = useState("");
         ? `${backendUrl}/api/alldata/customShop/${hostname}`
         : `${backendUrl}/api/alldata/${shopIdentifier}`;
       const res = await axios.get(apiUrl);
+      console.log(res)
       setItems(res.data.allItems || []);
       setShop(res.data.shop || null);
       setCategories(res.data.categories || []);

@@ -13,7 +13,7 @@ const TopNavbarSchema = new mongoose.Schema(
       ref: "Shop",
       required: true,
     },
-
+  shopUsername: { type: String, required: true }, // For easy filtering
   navbarStyle: {
       type: Object,
       required: true,

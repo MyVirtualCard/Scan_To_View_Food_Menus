@@ -136,6 +136,7 @@ const bannerSchema = new mongoose.Schema({
 const BannerSettingSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, required: true },
   shopId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    shopUsername: { type: String, required: true }, // For easy filtering
   banners: [bannerSchema],
 });
 

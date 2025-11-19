@@ -57,6 +57,7 @@ const formik = useFormik({
   initialValues: {
     userId: shop[0]?.userId || "",
     shopId: shop[0]?._id || "",
+    shopUsername:shop[0]?.shopUsername,
     backgroundColor: "#ffffff",
     textColor: "#000000",
     fontSize: 14,
@@ -87,6 +88,7 @@ const formik = useFormik({
       const payload = {
         userId: shop[0]?.userId,
         shopId: shop[0]?._id,
+        shopUsername:shop[0]?.shopUsername,
         navbarStyle: values,
       };
 

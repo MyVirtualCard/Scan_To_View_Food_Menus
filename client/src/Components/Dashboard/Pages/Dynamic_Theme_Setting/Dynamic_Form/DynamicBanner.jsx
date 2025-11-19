@@ -34,6 +34,7 @@ const DynamicBanner = () => {
 
   const shopId = shop?.[0]?._id;
   const userId = shop?.[0]?.userId;
+  const shopUsername=shop[0]?.shopUsername;
 
 
  useEffect(() => {
@@ -267,6 +268,7 @@ const handleSave = async (values) => {
       res = await axios.post(`${backendUrl}/api/theme/banner`, {
         userId,
         shopId,
+        shopUsername,
         bannerData,
       });
     }
@@ -316,8 +318,6 @@ const handleSave = async (values) => {
     }
     return defaultValues;
   };
-
-  console.log(selectedBannerIndex)
   return (
     <div className="p-0 bg-white  shadow-none space-y-3">
       {/* Header */}
@@ -1135,12 +1135,12 @@ export const DraggableText = ({
         width,
         transform: "translate(-50%, -50%)",
       }}
-      className={`p-1 rounded-md select-none ${
-        isSelected ? "ring-2 ring-yellow-400 bg-white/10" : ""
+      className={`p-1 rounded-sm select-none ${
+        isSelected ? "ring-1 ring-gray-400 bg-white/5" : ""
       }`}
     >
       {isSelected && (
-        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-black text-white px-2 py-1 rounded shadow-md opacity-80 pointer-events-none">
+        <div className="absolute top-0 right-0  bg-black text-white px-1 py-1 shadow-md opacity-30 pointer-events-none text-[0.5rem] font-light">
           Drag to reposition
         </div>
       )}

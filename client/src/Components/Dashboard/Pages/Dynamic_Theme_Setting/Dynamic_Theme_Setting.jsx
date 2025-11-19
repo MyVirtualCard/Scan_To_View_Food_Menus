@@ -16,6 +16,7 @@ function TopMenuList() {
 
   const menuItems = [
     { label: "Navbar", path: "/client/dynamic_theme/navbar" },
+    { label: "Offer Navbar", path: "/client/dynamic_theme/offer_navbar" },
     { label: "Banner", path: "/client/dynamic_theme/banner" },
     { label: "Footer", path: "/client/dynamic_theme/footer" },
     { label: "Product", path: "/client/dynamic_theme/product" },

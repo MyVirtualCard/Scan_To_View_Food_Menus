@@ -6,12 +6,12 @@ import TopNavbarSettingModel from "../../models/Dynamic_Template_Models/TopNavba
 // ✅ Create or Update Navbar Theme
 export const saveOrUpdateNavbar = async (req, res) => {
   try {
-    const { userId, shopId, navbarStyle } = req.body;
+    const { userId, shopId,shopUsername, navbarStyle } = req.body;
 
-    if (!shopId || !userId)
+    if (!shopId || !userId || !shopUsername)
       return res
         .status(400)
-        .json({ success: false, message: "userId and shopId are required" });
+        .json({ success: false, message: "userId , shopId or shopUsername are required" });
 
     // 🔍 Check if settings already exist for this shop
     let settings = await TopNavbarSettingModel.findOne({ shopId, userId });
@@ -32,6 +32,7 @@ export const saveOrUpdateNavbar = async (req, res) => {
     const newSettings = await TopNavbarSettingModel.create({
       userId,
       shopId,
+      shopUsername,
       navbarStyle,
     });
 

@@ -1,24 +1,114 @@
-import React from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./HomePage.scss";
 import { CiSearch } from "react-icons/ci";
 import HomeNavbar from "./Navbar/HomeNavbar";
 import Banner from "./Banner/Banner";
 import ShopCategories from "./Categories/ShopCategories";
 import BestSeller from "./BestSeller/BestSeller";
-
+import { AppContext } from "../../../../../../Context/Global_Context";
+import axios from "axios";
+import TemplateLoader from "../../Loader/TemplateLoader";
+import { motion } from "framer-motion";
 const HomePage = () => {
+  const { backendUrl, setClient, cart } = useContext(AppContext);
+
+  const [Shop, setShop] = useState(null);
+  const [Items, setItems] = useState([]);
+  const [Categories, setCategories] = useState([]);
+ const [templateLoading, setTemplateLoading] = useState(true);
+
+
+    // Detect domain & shop identifier
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+  const isCustomDomain =
+    hostname !== "localhost" && hostname !== "onlineshop4u.in";
+  const shopIdentifier = isCustomDomain ? hostname : pathParts[0];
+  const isShopHome =
+    (isCustomDomain && pathParts.length === 0) ||
+    (!isCustomDomain && pathParts.length === 1);
+  // Fetch Shop Data
+  const fetchStoreData = async () => {
+    try {
+      const apiUrl = isCustomDomain
+        ? `${backendUrl}/api/alldata/customShop/${hostname}`
+        : `${backendUrl}/api/alldata/${shopIdentifier}`;
+      const res = await axios.get(apiUrl);
+      console.log(res)
+      setItems(res.data.allItems || []);
+      setShop(res.data.shop || null);
+      setCategories(res.data.categories || []);
+
+      console.log(res.data)
+    } catch (err) {
+      console.error("❌ Fetch error:", err);
+    } finally {
+      setTemplateLoading(false);
+    }
+  };
+
+// Auth check
+// useEffect(() => {
+//   const checkClientLogin = async () => {
+//     try {
+//       const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+//         withCredentials: true,
+//       });
+//       if (res.data.success) {
+//         setClient(res.data.client);
+//       } else {
+//         setClient(null);
+//       }
+//     } catch (err) {
+//       if (err.response?.status === 401) {
+//         // Unauthorized → treat as not logged in
+//         setClient(null);
+//       } else {
+//         console.error("Auth check failed:", err);
+//         setClient(null);
+//       }
+//     }
+//   };
+//   checkClientLogin();
+// }, [backendUrl, setClient]);
+
+  // Fetch shop data & orders
+  useEffect(() => {
+    fetchStoreData();
+  }, [shopIdentifier]);
+
+  const [minLoadDone, setMinLoadDone] = useState(false);
+  const [showLoader, setShowLoader] = useState(true);
+    // --- Minimum loader (1.2s) ---
+  useEffect(() => {
+    const timer = setTimeout(() => setMinLoadDone(true), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+  // --- Hide loader when both done ---
+  useEffect(() => {
+    if (minLoadDone && !templateLoading) {
+      const t = setTimeout(() => setShowLoader(false), 200);
+      return () => clearTimeout(t);
+    }
+  }, [minLoadDone, templateLoading]);
   return (
     <>
-      <div className="home_page_container">
+    {showLoader ?           <motion.div
+            key="loader"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <TemplateLoader templateLoading={templateLoading} />
+          </motion.div> :   <div className="home_page_container">
         {/* navbar */}
         <HomeNavbar />
         {/* banner */}
         <Banner/>
-        {/* categories */}
-        <ShopCategories/>
-        {/* bestseller */}
-        <BestSeller/>
-      </div>
+   
+      </div>}
+    
     </>
   );
 };
