@@ -10,6 +10,7 @@ import axios from "axios";
 import TemplateLoader from "../../Loader/TemplateLoader";
 import { motion } from "framer-motion";
 import Offernavbar from "./Navbar/OfferNavbar";
+import CategoryList from "./Category/CategoryList";
 const HomePage = () => {
   const { backendUrl, setClient, cart } = useContext(AppContext);
 
@@ -87,6 +88,8 @@ const HomePage = () => {
         <HomeNavbar  Shop={Shop} DynamicStyling={DynamicStyling}/>
         {/* banner */}
         <Banner Shop={Shop} DynamicStyling={DynamicStyling}/>
+        {/* CategoryList */}
+        <CategoryList Categories={Categories}/>
    
       </div>}
     

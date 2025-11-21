@@ -163,7 +163,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
             >
               {item}
               {idx !== menuItems.length - 1 && (
-                <span className="mx-2 text-gray-600">|</span>
+                <span className={`mx-2 text-[${navbarStyling.hoverTextColor}]`}>|</span>
               )}
             </span>
           ))}
@@ -193,9 +193,8 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
   alt="logo"
   className="object-contain md:w-[var(--logoW)] md:h-[var(--logoH)]"
   style={{
-    "--logoW": `${navbarStyling.logoWidth}${navbarStyling.logoUnit}`,
-    "--logoH": `${navbarStyling.logoHeight}${navbarStyling.logoUnit}`,
-    height: "15px", // mobile override15
+    ...logoStyles,
+ objectFit: "contain",
   }}
 />
 
