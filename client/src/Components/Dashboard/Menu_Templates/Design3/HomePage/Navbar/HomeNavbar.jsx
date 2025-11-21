@@ -97,6 +97,7 @@ import {
   AiOutlineMenu,
   AiOutlineClose,
 } from "react-icons/ai";
+import { hover } from "framer-motion";
 
 export default function HomeNavbar({ Shop, DynamicStyling }) {
   const [open, setOpen] = useState(false);
@@ -112,7 +113,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
       fontFamily: navbarStyling.fontFamily || "inherit",
       fontSize: navbarStyling.fontSize ? `${navbarStyling.fontSize}px` : "14px",
       fontWeight: navbarStyling.fontWeight || 400,
-      padding: `${navbarStyling.paddingVertical || 14}px ${navbarStyling.paddingHorizontal || 14}px`,
+      padding: `${navbarStyling.paddingVertical || 5}px ${navbarStyling.paddingHorizontal || 5}px`,
     };
   }, [navbarStyling]);
 
@@ -120,7 +121,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
     return {
       width: navbarStyling.logoWidth
         ? `${navbarStyling.logoWidth}${navbarStyling.logoUnit || "px"}`
-        : "50px",
+        : "auto",
       height: navbarStyling.logoHeight
         ? `${navbarStyling.logoHeight}${navbarStyling.logoUnit || "px"}`
         : "50px",
@@ -140,11 +141,11 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
 
   return (
     <header
-      className="w-full h-[10vh] shadow-sm sticky top-0 z-50"
+      className="w-full h-[12vh] shadow-sm sticky top-0 z-50"
       style={{ backgroundColor: dynamicStyles.backgroundColor }}
     >
       <div
-        className="max-w-7xl mx-auto flex items-center justify-between h-full"
+        className="w-full mx-auto flex items-center justify-between h-full"
         style={dynamicStyles}
       >
         {/* LEFT MENU — DESKTOP */}
@@ -179,18 +180,29 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
 
         {/* CENTER — LOGO */}
         <div className="absolute left-1/2 -translate-x-1/2">
-          <img
+          {/* <img
             src={Shop?.logo?.url}
             alt="logo"
             style={{
               ...logoStyles,
               objectFit: "contain",
             }}
-          />
+          /> */}
+          <img
+  src={Shop?.logo?.url}
+  alt="logo"
+  className="object-contain md:w-[var(--logoW)] md:h-[var(--logoH)]"
+  style={{
+    "--logoW": `${navbarStyling.logoWidth}${navbarStyling.logoUnit}`,
+    "--logoH": `${navbarStyling.logoHeight}${navbarStyling.logoUnit}`,
+    height: "15px", // mobile override15
+  }}
+/>
+
         </div>
 
         {/* RIGHT ACTION BUTTONS */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center sm:gap-6 gap-3">
           {/* Search */}
           <CiSearch
             className="text-xl cursor-pointer"
@@ -201,7 +213,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
           <div className="relative cursor-pointer">
             <AiOutlineHeart className="text-xl" style={{ color: iconColor }} />
            <div
-  className="count absolute -top-1 -right-2 rounded-full text-[10px] w-4 h-4 flex justify-center items-center"
+  className="count absolute sm:-top-1 sm:-right-2 -top-0 -right-1 rounded-full sm:text-[10px] text-[7px] h-3 w-3 sm:w-4 sm:h-4 flex justify-center items-center"
   style={{
     backgroundColor: navbarStyling.iconColor || "#000",
     color: navbarStyling.backgroundColor || "#fff",
@@ -218,7 +230,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
               className="text-xl"
               style={{ color: iconColor }}
             />
-            <div  className="count absolute -top-1 -right-2 rounded-full text-[10px] w-4 h-4 flex justify-center items-center"
+            <div  className="count absolute sm:-top-1 sm:-right-2 -top-0 -right-1 rounded-full sm:text-[10px] text-[7px] h-3 w-3 sm:w-4 sm:h-4 flex justify-center items-center"
   style={{
     backgroundColor: navbarStyling.iconColor || "#000",
     color: navbarStyling.backgroundColor || "#fff",
@@ -228,10 +240,19 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
           </div>
 
           {/* Account */}
-          <div className="flex items-center gap-1 cursor-pointer">
-            <AiOutlineUser className="text-xl" style={{ color: iconColor }} />
-            <span className="hidden sm:block text-sm" style={{ color: iconColor }}>Sign In</span>
-          </div>
+<div
+  className="flex items-center gap-1 cursor-pointer"
+  style={{
+    color: navbarStyling.color,
+  }}
+  onMouseEnter={(e) => (e.currentTarget.style.color = navbarStyling.hoverTextColor)}
+  onMouseLeave={(e) => (e.currentTarget.style.color = navbarStyling.textColor)}
+>
+  <AiOutlineUser className="text-xl" />
+  <span className="hidden sm:block text-sm">Sign In</span>
+</div>
+
+
         </div>
       </div>
 

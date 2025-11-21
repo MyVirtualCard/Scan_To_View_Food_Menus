@@ -9,6 +9,7 @@ import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
 import TemplateLoader from "../../Loader/TemplateLoader";
 import { motion } from "framer-motion";
+import Offernavbar from "./Navbar/OfferNavbar";
 const HomePage = () => {
   const { backendUrl, setClient, cart } = useContext(AppContext);
 
@@ -80,7 +81,8 @@ const HomePage = () => {
             transition={{ duration: 0.3 }}
           >
             <TemplateLoader templateLoading={templateLoading} />
-          </motion.div> :   <div className="home_page_container">
+          </motion.div> :   <div className="home_page_container relative">
+            <Offernavbar/>
         {/* navbar */}
         <HomeNavbar  Shop={Shop} DynamicStyling={DynamicStyling}/>
         {/* banner */}

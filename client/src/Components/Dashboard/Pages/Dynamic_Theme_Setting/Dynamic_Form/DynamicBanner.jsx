@@ -24,13 +24,14 @@ const DynamicBanner = () => {
 
   const [banners, setBanners] = useState(shop?.[0]?.banner || []);
   const [selectedBannerIndex, setSelectedBannerIndex] = useState(null);
-  const [showPreview, setShowPreview] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
   const [loading, setLoading] = useState(false);
   const[singleBannerData,setSingleBannerData]=useState(null)
   const [selectedBanner, setSelectedBanner] = useState(null); // single banner user is editing
   let[reload,setReload]=useState(false);
   let[DesktopView,setDesktopView]=useState(true);
     let[MobileView,setMobileView]=useState(false);
+const [positionUpdated, setPositionUpdated] = useState(false);
 
   const shopId = shop?.[0]?._id;
   const userId = shop?.[0]?.userId;
@@ -71,7 +72,7 @@ const DynamicBanner = () => {
 
   const defaultValues = {
     offerQuote: selectedBanner?.offerQuote || "50% OFF",
-    offerFontSize: selectedBanner?.offerFontSize || 52,
+    offerFontSize: selectedBanner?.offerFontSize || 65,
     offerFontWeight: selectedBanner?.offerFontWeight || 600,
     offerFontFamily: selectedBanner?.offerFontFamily || "Playfair Display",
     offerColor: selectedBanner?.offerColor ||"#000000",
@@ -79,7 +80,7 @@ const DynamicBanner = () => {
     offerLeft: Number(selectedBanner?.offerLeft) ||50,
 
     title: selectedBanner?.title ||"Mega Sale",
-    titleFontSize: selectedBanner?.titleFontSize ||62,
+    titleFontSize: selectedBanner?.titleFontSize ||70,
     titleFontWeight: selectedBanner?.titleFontWeight ||600,
     titleFontFamily: selectedBanner?.titleFontFamily ||"Poppins",
     titleColor: selectedBanner?.titleColor ||"#000000",
@@ -87,7 +88,7 @@ const DynamicBanner = () => {
     titleLeft: Number(selectedBanner?.titleLeft) ||50,
 
     description: selectedBanner?.description ||"Get amazing deals on top products today!",
-    descFontSize: selectedBanner?.descFontSize ||18,
+    descFontSize: selectedBanner?.descFontSize ||30,
     descFontWeight: selectedBanner?.descFontWeight ||400,
     descFontFamily: selectedBanner?.descFontFamily ||"Lato",
     descColor: selectedBanner?.descColor ||"#444444",
@@ -163,74 +164,6 @@ const deleteBanner = async (index) => {
   setReload(!reload);
 };
 
-// const handleSave = async (values) => {
-//   try {
-//     if (!shopId || !userId) {
-//       toast.error("Shop ID or User ID missing");
-//       return;
-//     }
-
-//     if (!singleBannerData?.url) {
-//       toast.error("Please select a banner image");
-//       return;
-//     }
-
-//     setLoading(true);
-
-//     const bannerData = {
-//       ...values,
-//       banner: {
-//         url: singleBannerData.url,
-//         public_id: singleBannerData.public_id,
-//         _id: singleBannerData._id,
-//       },
-//     };
-
-//     let res;
-//     if (selectedBanner?._id) {
-//       // ✅ Update existing
-//       res = await axios.put(
-//         `${backendUrl}/api/theme/banner/${shopId}/${selectedBanner._id}`,
-//         bannerData
-//       );
-//     } else {
-//       // ✅ Create new
-//       res = await axios.post(`${backendUrl}/api/theme/banner`, {
-//         userId,
-//         shopId,
-//         bannerData,
-//       });
-//     }
-
-//     if (res.data.success) {
-//       toast.success(
-//         selectedBanner?._id
-//           ? "Banner updated successfully!"
-//           : "Banner saved successfully!"
-//       );
-
-//       const updatedBanner = res.data.data || bannerData; // depending on your backend response
-
-//       // ✅ Update local state immediately
-//       setBanners((prev) => {
-//         const updated = [...prev];
-//         updated[selectedBannerIndex] = updatedBanner;
-//         return updated;
-//       });
-
-//       // ✅ Update the selected banner to reflect latest data
-//       setSelectedBanner(updatedBanner);
-
-//     } else {
-//       toast.error(res.data.message || "Failed to save banner");
-//     }
-//   } catch (error) {
-//     console.error("Banner save error:", error);
-//     toast.error(error.response?.data?.message || "Server Error");
-//   } finally {
-//     setLoading(false);
-//   }
-// };
 const handleSave = async (values) => {
   try {
     if (!shopId || !userId) {
@@ -522,41 +455,104 @@ const handleSave = async (values) => {
     {/* LAYOUT PREVIEWS */}
     <div className="flex flex-col xl:flex-row gap-10 justify-center items-start">
 
-{DesktopView && <>
-      {/* 💻 LAPTOP VIEW */}
-      <motion.div
-        whileHover={{ scale: 1.01 }}
-        className="flex flex-col items-center bg-gray-50 border border-gray-200 rounded-xl p-4 shadow-sm w-full xl:w-auto"
+{DesktopView && (
+  <motion.div
+    className="
+      fixed top-10  w-full h-full 
+      bg-black/40 backdrop-blur-md 
+      flex items-center justify-center z-[99999]
+    "
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+  >
+    {/* Main Preview Box */}
+    <div
+      className="
+        relative bg-white/10 backdrop-blur-xl 
+        border border-white/20 
+        w-full max-w-[100%] h-[90vh] 
+        overflow-hidden
+      "
+    >
+      {/* Header */}
+      <div
+        className="
+          absolute top-0 left-0 w-full h-[60px] 
+         backdrop-blur-xl 
+          
+          flex items-center justify-between px-25
+          z-50
+        "
       >
-        <div className="text-sm font-medium text-gray-700 mb-2">
-          💻 Desktop View (16:9)
+        <div className="text-white text-sm font-medium tracking-wide">
+          💻 Desktop Preview (88vh)
         </div>
 
-        <div className="relative bg-black rounded-lg w-[680px] max-w-full overflow-hidden border border-gray-700 shadow-inner">
+        {/* Close Button */}
+        <button
+          className="
+            text-white px-4 py-1 rounded-lg 
+            hover:bg-red-500/80 bg-red-500/60 
+            transition-all font-medium
+          "
+          onClick={() => setDesktopView(false)}
+        >
+          ✕ Close
+        </button>
+      </div>
 
+      {/* Save Button */}
+      <motion.button
+        onClick={()=>{handleSave(),setShowPreview(false),setDesktopView(true)}}
+        animate={{
+          boxShadow: positionUpdated
+            ? [
+                "0 0 12px rgba(0,255,120,0.8)",
+                "0 0 24px rgba(0,255,120,0.8)",
+                "0 0 12px rgba(0,255,120,0.8)",
+              ]
+            : "0 0 0 rgba(0,0,0,0)",
+        }}
+        transition={{ duration: 1.2, repeat: Infinity }}
+        className="
+          absolute bottom-6 left-1/2 -translate-x-1/2
+          bg-green-500 hover:bg-green-600 
+          text-white font-semibold py-2 px-6 
+          rounded-full shadow-xl
+          z-50
+        "
+      >
+        Save Changes
+      </motion.button>
+
+      {/* Banner Preview Container */}
+      <div className="relative w-full h-full pt-[60px]">
+
+        <div
+          className="
+            relative bg-gray-300 w-full h-full 
+            max-w-[1600px] mx-auto overflow-hidden 
+           
+          "
+        >
           {/* Banner Image */}
-          <div className="relative aspect-[16/9]">
+          <div className="relative h-full w-full">
             <img
               src={banners[selectedBannerIndex]?.url}
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover"
               draggable="false"
             />
 
-            {/* Optional GRID */}
-         
+            {/* Grid */}
             {showGrid && (
-  <div className="absolute inset-0 grid grid-cols-12 grid-rows-12 pointer-events-none">
-    {[...Array(12)].map((_, i) => (
-      <div
-        key={i}
-        className="border border-white/10"
-      ></div>
-    ))}
-  </div>
-)}
+              <div className="absolute inset-0 grid grid-cols-12 grid-rows-12 pointer-events-none">
+                {[...Array(144)].map((_, i) => (
+                  <div key={i} className="border border-white/10"></div>
+                ))}
+              </div>
+            )}
 
-
-            {/* OVERLAY */}
+            {/* Dynamic Overlay */}
             <div
               id="desktop-banner-overlay"
               className="absolute inset-0 w-full h-full"
@@ -575,8 +571,12 @@ const handleSave = async (values) => {
                   left={values.offerLeft}
                   animateOnDrag
                   bounded
+                  usePercent
                   parentSelector="#desktop-banner-overlay"
-                  setFieldValue={setFieldValue}
+                  setFieldValue={(k, v) => {
+                    setFieldValue(k, v);
+                    setPositionUpdated(true); // glow trigger
+                  }}
                 />
               )}
 
@@ -593,8 +593,12 @@ const handleSave = async (values) => {
                   left={values.titleLeft}
                   animateOnDrag
                   bounded
+                  usePercent
                   parentSelector="#desktop-banner-overlay"
-                  setFieldValue={setFieldValue}
+                  setFieldValue={(k, v) => {
+                    setFieldValue(k, v);
+                    setPositionUpdated(true);
+                  }}
                 />
               )}
 
@@ -609,11 +613,14 @@ const handleSave = async (values) => {
                   fontWeight={values.descFontWeight}
                   top={values.descTop}
                   left={values.descLeft}
-                  textAlign="center"
                   animateOnDrag
                   bounded
+                  usePercent
                   parentSelector="#desktop-banner-overlay"
-                  setFieldValue={setFieldValue}
+                  setFieldValue={(k, v) => {
+                    setFieldValue(k, v);
+                    setPositionUpdated(true);
+                  }}
                 />
               )}
 
@@ -625,21 +632,28 @@ const handleSave = async (values) => {
                   btn={btn}
                   animateOnDrag
                   bounded
+                  usePercent
                   parentSelector="#desktop-banner-overlay"
-                  setFieldValue={setFieldValue}
+                  setFieldValue={(k, v) => {
+                    setFieldValue(k, v);
+                    setPositionUpdated(true);
+                  }}
                 />
               ))}
             </div>
           </div>
+
         </div>
-      </motion.div>
-</>}
+      </div>
+    </div>
+  </motion.div>
+)}
+
 
 
 {MobileView && <>
       {/* 📱 MOBILE VIEW */}
       <motion.div
-        whileHover={{ scale: 1.02 }}
         className="flex flex-col items-center bg-gray-50 border border-gray-200 rounded-xl p-4 shadow-sm"
       >
         <div className="text-sm font-medium text-gray-700 mb-2">
