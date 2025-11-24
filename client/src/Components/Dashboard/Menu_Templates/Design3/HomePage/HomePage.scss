@@ -59,5 +59,27 @@ overflow-x: hidden;
 
     }
 }
+/* Scrollbar container */
+&::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* Scrollbar track */
+&::-webkit-scrollbar-track {
+  background: transparent; 
+}
+
+/* Scrollbar thumb */
+&::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f1f1f1, #888);
+  border-radius: 10px;
+  transition: 0.3s ease-in-out;
+}
+
+/* Hover effect */
+&::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #999, #555);
+}
 
 }

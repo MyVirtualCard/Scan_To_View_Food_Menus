@@ -11,6 +11,7 @@ import TemplateLoader from "../../Loader/TemplateLoader";
 import { motion } from "framer-motion";
 import Offernavbar from "./Navbar/OfferNavbar";
 import CategoryList from "./Category/CategoryList";
+import LatestProducts from "./LatestProducts/LatestProducts";
 const HomePage = () => {
   const { backendUrl, setClient, cart } = useContext(AppContext);
 
@@ -90,6 +91,8 @@ const HomePage = () => {
         <Banner Shop={Shop} DynamicStyling={DynamicStyling}/>
         {/* CategoryList */}
         <CategoryList Categories={Categories}/>
+        {/* LatestProducts */}
+        <LatestProducts Items={Items}/>
    
       </div>}
     
