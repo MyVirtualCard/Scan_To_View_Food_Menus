@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import Offernavbar from "./Navbar/OfferNavbar";
 import CategoryList from "./Category/CategoryList";
 import LatestProducts from "./LatestProducts/LatestProducts";
+import HighLightProducts from "./HighLightProducts/HighLightProducts";
 const HomePage = () => {
   const { backendUrl, setClient, cart } = useContext(AppContext);
 
@@ -92,7 +93,10 @@ const HomePage = () => {
         {/* CategoryList */}
         <CategoryList Categories={Categories}/>
         {/* LatestProducts */}
-        <LatestProducts Items={Items}/>
+        <LatestProducts Items={Items} DynamicStyling={DynamicStyling}/>
+
+        {/* HightLightPtoducts */}
+        <HighLightProducts Items={Items} DynamicStyling={DynamicStyling}/>
    
       </div>}
     

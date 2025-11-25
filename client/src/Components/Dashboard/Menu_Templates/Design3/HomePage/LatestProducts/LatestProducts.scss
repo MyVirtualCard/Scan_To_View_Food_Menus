@@ -11,3 +11,8 @@
 .slick-dots li button:before {
   font-size: 10px;
 }
+.slick-dots li.slick-active div {
+  background-color: #2563eb !important; /* Blue active */
+  opacity: 1 !important;
+  transform: scale(1.2);
+}
