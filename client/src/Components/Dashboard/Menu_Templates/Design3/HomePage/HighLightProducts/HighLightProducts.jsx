@@ -175,16 +175,17 @@ const isOutOfStock = hasSizes
 
   return (
     <motion.div
-      whileHover={{ scale: 1.02 }}
-      className="relative bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col"
-      onClick={() =>
-        navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-      }
+      whileHover={{ scale: 1.00 }}
+      className="relative bg-white rounded-lg border border-gray-300  transition cursor-pointer flex flex-col min-h-[350px]"
+    //   style={{backgroundColor:navbarStyling?.backgroundColor ,color:navbarStyling?.textColor}}
+    //   onClick={() =>
+    //     navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
+    //   }
     >
       {/* PRODUCT LABEL BADGE */}
       {labelInfo && (
         <div
-          className={`absolute top-2 left-2 px-2 py-1 text-xs font-medium rounded border ${labelInfo.bg} ${labelInfo.color}`}
+          className={`absolute top-0 left-0 px-2 py-1 text-[0.6rem] font-semibold rounded border ${labelInfo.bg} ${labelInfo.color}`}
         >
           {labelInfo.icon} {labelInfo.text}
         </div>
@@ -216,7 +217,7 @@ const isOutOfStock = hasSizes
       </button>
 
       {/* IMAGE */}
-      <div className="w-full h-40 flex items-center justify-center bg-white overflow-hidden">
+      <div className="w-full h-40 flex items-center justify-center bg-white  border-b border-gray-200 overflow-hidden">
         <img
           src={
             item.ImageType === "Upload_Image"
@@ -231,13 +232,16 @@ const isOutOfStock = hasSizes
       </div>
 
       {/* CONTENT */}
-      <div className="p-4 flex flex-col gap-2 flex-grow">
+      <div className="py-2 px-3 flex flex-col gap-2 flex-grow relative h-60">
         <p className="text-xs text-gray-400 uppercase tracking-wide">
           {item.category || item.productType}
         </p>
 
-        <h3 className="text-sm font-semibold text-gray-800 line-clamp-2">
-          {item.itemName}
+        <h3 className="text-sm font-semibold text-gray-800 line-clamp-2"     >
+          {item.itemName} {hasVariants && selectedVariant ? `- ${selectedVariant?.label}` : ''}
+          {hasSizes && selectedSize ? `- ${selectedSize?.size}` : ''}
+        
+         
         </h3>
 
         {/* Rating */}
@@ -253,15 +257,15 @@ const isOutOfStock = hasSizes
               }
             />
           ))}
-          <span className="ml-1">{avgRating.toFixed(1)}</span>
-          <span>({ratingCount})</span>
+          <span className="ml-1"  >{avgRating.toFixed(1)}</span>
+          <span  >({ratingCount})</span>
         </div>
 
         {/* PRICE */}
         <div className="flex items-center gap-2">
-          <p className="text-lg font-bold text-[#c62828]">₹{price}</p>
+          <p className="text-[1.2rem] font-bold text-[#24378d]">₹{price}</p>
           {discount > 0 && (
-            <p className="line-through text-gray-400 text-sm">
+            <p className="line-through text-gray-600 text-sm">
               ₹{originalPrice}
             </p>
           )}
@@ -276,7 +280,7 @@ const isOutOfStock = hasSizes
                 setShowVariantDropdown(!showVariantDropdown);
                 setShowSizeDropdown(!showSizeDropdown);
               }}
-              className="px-3 py-2 bg-gray-100 rounded-md text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
+             className="px-3 py-2 bg-gray-200 border border-gray-300  text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
             >
               <span>
                 {item.itemName} - {selectedVariant?.label}
@@ -295,14 +299,15 @@ const isOutOfStock = hasSizes
             {/* Dropdown */}
             <AnimatePresence>
               {showVariantDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="mt-2 p-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm space-y-3"
-                  onClick={(e) => e.stopPropagation()}
-                >
+                      <motion.div
+  initial={{ opacity: 0, height: 0 }}
+  animate={{ opacity: 1, height: "auto" }}
+  exit={{ opacity: 0, height: 0 }}
+  transition={{ duration: 0.15 }}
+  className="mt-2 p-2 bg-gray-50 border border-gray-300 shadow-sm space-y-3 
+             absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full overflow-x-auto no-scrollbar"
+  onClick={(e) => e.stopPropagation()}
+>
                   {/* VARIANTS */}
                   {hasVariants && (
                     <div>
@@ -318,7 +323,7 @@ const isOutOfStock = hasSizes
                                 setShowVariantDropdown(false);
                             }}
                             whileTap={{ scale: 0.92 }}
-                            className={`px-3 py-1 text-xs rounded-full border whitespace-nowrap
+                            className={`px-2 py-1 text-xs rounded-full border whitespace-nowrap text-[0.6rem]
                   ${
                     selectedVariant?._id === variant._id
                       ? "bg-black text-white border-black"
@@ -344,39 +349,40 @@ const isOutOfStock = hasSizes
         {hasSizes && (
           <div className="relative">
             {/* Expand Options Section Trigger */}
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowVariantDropdown(!showVariantDropdown);
-                setShowSizeDropdown(!showSizeDropdown);
-              }}
-              className="px-3 py-2 bg-gray-100 rounded-md text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
-            >
-              <span>
-                {item.itemName} - {selectedSize?.size}
-              </span>
-              <motion.span
-                animate={{
-                  rotate: showVariantDropdown || showSizeDropdown ? 180 : 0,
-                }}
-                transition={{ duration: 0.2 }}
-                className="text-gray-600 text-xs"
-              >
-                ▼
-              </motion.span>
-            </div>
+          <div
+  onClick={(e) => {
+    e.stopPropagation();
+    setShowSizeDropdown((prev) => !prev);
+    setShowVariantDropdown(false);
+  }}
+  className="px-3 py-2 bg-gray-200 border border-gray-300  text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
+>
+  <span>
+    {item.itemName} - {selectedSize?.size}
+  </span>
+
+  <motion.span
+    animate={{ rotate: showSizeDropdown ? 180 : 0 }}
+    transition={{ duration: 0.2 }}
+    className="text-gray-600 text-xs"
+  >
+    ▼
+  </motion.span>
+</div>
+
 
             {/* Dropdown */}
             <AnimatePresence>
               {showSizeDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="mt-2 p-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm space-y-3"
-                  onClick={(e) => e.stopPropagation()}
-                >
+          <motion.div
+  initial={{ opacity: 0, height: 0 }}
+  animate={{ opacity: 1, height: "auto" }}
+  exit={{ opacity: 0, height: 0 }}
+  transition={{ duration: 0.15 }}
+  className="mt-2 p-2 bg-gray-50 border border-gray-300 shadow-sm space-y-3 
+             absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full overflow-x-auto no-scrollbar"
+  onClick={(e) => e.stopPropagation()}
+>
                   {/* VARIANTS */}
                   {hasSizes && (
                     <div>
@@ -387,12 +393,13 @@ const isOutOfStock = hasSizes
                         {item.sizes.map((variant) => (
                           <motion.button
                             key={variant.size}
-                            onClick={() => {
-                              setSelectedSize(variant),
-                                setShowSizeDropdown(false);
-                            }}
+                         onClick={() => {
+  setSelectedSize(variant);
+  setShowSizeDropdown(false); // hide after selecting size
+}}
+
                             whileTap={{ scale: 0.92 }}
-                            className={`px-3 py-1 text-xs rounded-full border whitespace-nowrap
+                            className={`px-2 py-1 text-xs rounded-full border whitespace-nowrap text-[0.6rem]
                   ${
                     selectedSize?.size === variant.size
                       ? "bg-black text-white border-black"
@@ -416,7 +423,7 @@ const isOutOfStock = hasSizes
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={handleAddToCart}
-          className="w-full py-2 mt-2 flex items-center justify-center gap-2 bg-[#c62828] text-white rounded-md font-semibold hover:bg-[#a72121] transition"
+          className="w-full absolute bottom-0 left-0 py-3 mt-2 flex items-center justify-center gap-2 bg-[#9661c2] text-white rounded-b-md font-semibold hover:bg-[#a72121] transition"
         >
           <MdAddShoppingCart size={20} />
           Add To Cart
@@ -467,7 +474,7 @@ useEffect(() => {
   const settings = {
     dots: false,
     infinite: filteredItems.length > 4,
-    slidesToShow: 4,
+    slidesToShow: 5,
     slidesToScroll: 1,
     speed: 500,
     arrows: true,
