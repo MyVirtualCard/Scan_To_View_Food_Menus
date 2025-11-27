@@ -1,0 +1,71 @@
+.deal-container {
+  background: #ffddc2;
+}
+
+.custom-swiper-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.offer-swiper {
+  padding: 10px 5px 40px;
+}
+
+/* Slide item padding */
+.slide-box {
+  padding: 5px;
+}
+
+/* CUSTOM NEXT/PREV ARROWS */
+.glass-arrow {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 20;
+
+  width: 30px;
+  height: 30px;
+
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.35);
+  color: #333;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 25px;
+  font-weight: bold;
+
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+
+  transition: all 0.25s ease;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.65);
+    transform: translateY(-50%) scale(1.1);
+  }
+}
+
+.custom-prev {
+  left: -1%;
+
+  @media (max-width: 640px) {
+    left: 0;
+  }
+}
+
+.custom-next {
+  right: -1%;
+
+  @media (max-width: 640px) {
+    right: 0;
+  }
+}
+
+/* Remove scrollbars if any overflow */
+.offer-swiper::-webkit-scrollbar {
+  display: none;
+}

@@ -13,6 +13,10 @@ import Offernavbar from "./Navbar/OfferNavbar";
 import CategoryList from "./Category/CategoryList";
 import LatestProducts from "./LatestProducts/LatestProducts";
 import HighLightProducts from "./HighLightProducts/HighLightProducts";
+import DiscountProducts from "./DiscountProducts/DiscountProducts";
+import FeatureSection from "./FeatureSection/FeatureSection";
+import NewsletterSection from "./NewsletterSection/NewsletterSection";
+import HomeFooter from "./HomeFooter/HomeFooter";
 const HomePage = () => {
   const { backendUrl, setClient, cart } = useContext(AppContext);
 
@@ -92,12 +96,23 @@ const HomePage = () => {
         <Banner Shop={Shop} DynamicStyling={DynamicStyling}/>
         {/* CategoryList */}
         <CategoryList Categories={Categories}/>
+        
         {/* LatestProducts */}
         <LatestProducts Items={Items} DynamicStyling={DynamicStyling}/>
+        
 
         {/* HightLightPtoducts */}
         <HighLightProducts Items={Items} DynamicStyling={DynamicStyling}/>
-   
+        
+   {/* Discount Products */}
+   <DiscountProducts Items={Items} DynamicStyling={DynamicStyling}/>
+
+   {/* FeatureSection */}
+   <FeatureSection/>
+   {/* NewsLetter */}
+   <NewsletterSection/>
+   {/* Footer */}
+   <HomeFooter Shop={Shop} DynamicStyling={DynamicStyling} Categories={Categories}/>
       </div>}
     
     </>

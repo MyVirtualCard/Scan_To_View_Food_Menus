@@ -145,15 +145,7 @@ const price = hasSizes
   ? selectedVariant?.offerPrice ?? selectedVariant?.price ?? item.offerPrice ?? item.price
   : item.offerPrice ?? item.price;
 
-//   const originalPrice = hasSizes
-//     ? selectedSize?.price
-//     : hasVariants
-//     ? selectedVariant?.price
-//     : item.price;
 
-//   const discount = originalPrice
-//     ? Math.round(((originalPrice - price) / originalPrice) * 100)
-//     : 0;
 
   
 const isOutOfStock = hasSizes
@@ -177,10 +169,7 @@ const isOutOfStock = hasSizes
     <motion.div
       whileHover={{ scale: 1.00 }}
       className="relative bg-white rounded-lg border border-gray-300  transition cursor-pointer flex flex-col min-h-[350px]"
-    //   style={{backgroundColor:navbarStyling?.backgroundColor ,color:navbarStyling?.textColor}}
-    //   onClick={() =>
-    //     navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-    //   }
+   
     >
       {/* PRODUCT LABEL BADGE */}
       {labelInfo && (
@@ -423,7 +412,7 @@ const isOutOfStock = hasSizes
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={handleAddToCart}
-          className="w-full absolute bottom-0 left-0 py-3 mt-2 flex items-center justify-center gap-2 bg-[#9661c2] text-white rounded-b-md font-semibold hover:bg-[#a72121] transition"
+          className="w-full absolute bottom-0 left-0 py-3 mt-2 flex items-center justify-center gap-2 bg-[#9661c2] text-white rounded-b-md font-semibold hover:bg-[#8c30d6] transition"
         >
           <MdAddShoppingCart size={20} />
           Add To Cart
@@ -439,6 +428,8 @@ const isOutOfStock = hasSizes
 
 import { Link } from "react-router-dom";
 import Slider from "react-slick";
+import { IoIosArrowForward } from "react-icons/io";
+
 const PRODUCT_LABELS = [
   { key: "best-seller", title: "Best Selling" },
   { key: "limited-stock", title: "Limited Stock" },
@@ -453,14 +444,31 @@ const HighLightProducts = ({ Items = [], DynamicStyling }) => {
   // Selected Label State
   const [selectedLabel, setSelectedLabel] = useState("best-seller");
 useEffect(() => {
-  const available = PRODUCT_LABELS.filter(l =>
-    Items.some(item => item.productLabel === l.key)
-  );
+  if (!Items || Items.length === 0) return;
 
-  if (available.length && !Items.some(i => i.productLabel === selectedLabel)) {
-    setSelectedLabel(available[0].key);
+  // Count products by label
+  const labelCounts = PRODUCT_LABELS.map((label) => {
+    const count = Items.filter((item) => item.productLabel === label.key).length;
+    return { key: label.key, count };
+  });
+
+  // Labels that exist in items
+  const validLabels = labelCounts.filter((l) => l.count > 0);
+
+  if (validLabels.length === 0) return;
+
+  // Sort: highest count first
+  validLabels.sort((a, b) => b.count - a.count);
+
+  // Highest label
+  const highestLabel = validLabels[0].key;
+
+  // Always update IF highest label is different
+  if (selectedLabel !== highestLabel) {
+    setSelectedLabel(highestLabel);
   }
 }, [Items]);
+
 
   // Filter items dynamically based on selected label
   const filteredItems = useMemo(() => {
@@ -490,7 +498,15 @@ useEffect(() => {
     <div className="w-full px-4 py-10 bg-white">
       {/* HEADER WITH LABEL FILTER BUTTONS */}
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-3xl font-bold text-gray-900">{currentLabelTitle} Products</h2>
+        <div className="flex justify-start place-items-center gap-6">
+ <h2 className="text-3xl font-bold text-gray-900">{currentLabelTitle} Products</h2>
+     
+        <Link to={'/'} className="text-[0.9rem] flex justify-start place-items-center gap-2 text-blue-600 hover:text-blue-800">
+        See All Products <IoIosArrowForward/>
+        </Link>
+  
+        </div>
+       
 
         {/* LABEL BUTTONS */}
         <div className="flex gap-2">

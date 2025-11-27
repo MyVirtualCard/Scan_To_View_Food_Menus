@@ -172,11 +172,11 @@ const ProductCard = ({ item, navbarStyling }) => {
       className="relative bg-white  border border-gray-300 shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col min-h-[300px]"
     >
       {/* Discount Badge */}
-      {discount > 0 && (
+      {/* {discount > 0 && (
         <div className="absolute top-2 left-2 bg-gradient-to-r from-red-500 to-orange-500 text-white text-xs font-semibold px-2 py-1 rounded-md shadow">
           {discount}% OFF
         </div>
-      )}
+      )} */}
 
       {/* Wishlist */}
       <button
