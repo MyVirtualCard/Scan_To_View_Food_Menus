@@ -137,3 +137,13 @@ img {
     padding: 0 8px;
   }
 }
+
+
+.form-label {
+  @apply block text-gray-700 font-medium mb-1;
+}
+
+.form-input {
+  @apply border rounded-md p-2 w-full bg-white
+         focus:ring-2 focus:ring-blue-400 outline-none;
+}

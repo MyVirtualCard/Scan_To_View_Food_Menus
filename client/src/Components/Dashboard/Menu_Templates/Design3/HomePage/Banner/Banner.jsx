@@ -160,6 +160,7 @@ export default function Banner({ Shop, DynamicStyling }) {
         ),
         lineHeight: "1.4",
         whiteSpace: "pre-wrap",
+        
       }
     : {};
 
@@ -213,7 +214,7 @@ export default function Banner({ Shop, DynamicStyling }) {
                   )}
 
                   {selectedBanner.description && (
-                    <motion.div style={descStyle}>
+                    <motion.div style={descStyle} className="text-center">
                       {selectedBanner.description}
                     </motion.div>
                   )}
@@ -225,4 +226,4 @@ export default function Banner({ Shop, DynamicStyling }) {
       </Swiper>
     </div>
   );
-}
+};

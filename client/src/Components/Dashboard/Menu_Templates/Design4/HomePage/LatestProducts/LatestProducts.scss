@@ -1,0 +1,18 @@
+/* GAP BETWEEN SLIDES */
+.slick-slide > div {
+  padding: 0 12px;      /* 12px space on both sides → 24px total gap */
+}
+
+.slick-list {
+  margin: 0 -12px;      /* Compensate padding for perfect alignment */
+}
+
+/* DOT SIZE */
+.slick-dots li button:before {
+  font-size: 10px;
+}
+.slick-dots li.slick-active div {
+  background-color: #2563eb !important; /* Blue active */
+  opacity: 1 !important;
+  transform: scale(1.2);
+}

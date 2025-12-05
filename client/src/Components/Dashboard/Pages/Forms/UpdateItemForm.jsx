@@ -16,6 +16,7 @@ import ProductDescriptionEditor from "./ProductDescriptionEditor";
 import { motion, AnimatePresence } from "framer-motion";
 import ProductTypeSelector from "./ProductTypeSelector";
 import ProductTypeUpdateSelector from "./ProductTypeUpdateSelector";
+import FootwearFields from "./FootWearFields";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -43,7 +44,6 @@ const UpdateItemForm = ({
       HandleFetchItem();
     }
   }, [SingleItemId]);
-console.log(shop)
   // Update Session
 
 const HandleFetchItem = async () => {
@@ -101,6 +101,20 @@ const HandleFetchItem = async () => {
         label: v.label,
         qty: v.qty,
         unit: v.unit || 'Kg',
+        price: v.price,
+        offerPrice: v.offerPrice || "",
+        gst: v.gst || 0,
+        gstType: v.gstType || "exclusive",
+        discount: v.discount || 0,
+        stock: v.stock || 0,
+        sku: v.sku || "",
+        barcode: v.barcode || "",
+        selected: true,
+      })) || [],
+        footwearVariants: item.footwearVariants?.map((v) => ({
+        size: v.size,
+        color: v.color,
+        brand: v.brand || '',
         price: v.price,
         offerPrice: v.offerPrice || "",
         gst: v.gst || 0,
@@ -546,7 +560,33 @@ const HandleFetchItem = async () => {
             ),
           };
           break;
-
+  case "Footwear":
+          payload.footwear = {
+            footwearVariants: (values.footwearVariants || []).map((v) => ({
+              brand: v.brand,
+              size: Number(v.size),
+              color: v.color,
+              price: Number(v.price) || 0,
+              offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+              gst: Number(v.gst) || 0,
+              gstType: v.gstType || "exclusive",
+              discount:
+                v.price && v.offerPrice
+                  ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+                  : v.discount || 0,
+              stock: Number(v.stock) || 0,
+              sku: v.sku || null,
+              barcode: v.barcode || null,
+            })),
+            brand: values.brand || "",
+            organic: values.organic || false,
+            expiryDate: values.expiryDate || null,
+            manufactureDate: values.manufactureDate || null,
+            outOfStock: (values.variants || []).every(
+              (v) => Number(v.stock) <= 0
+            ),
+          };
+          break;
         case "Electronics":
           payload.electronics = {
             brand: values.brand,
@@ -1667,6 +1707,7 @@ const HandleFetchItem = async () => {
     </div>
   </div>
 )}
+{formik.values.productType === "Footwear" &&  <FootwearFields formik={formik}/>}
 
           {/* Electronics */}
           {formik.values.productType === "Electronics" && (

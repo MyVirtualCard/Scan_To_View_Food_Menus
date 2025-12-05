@@ -15,6 +15,7 @@ import {
   Grocery,
   Electronics,
   Furniture,
+  Footwear
 } from "../models/Item.model.js";
 
 const parser = new DataUriParser();
@@ -45,6 +46,7 @@ export const CreateItem = async (req, res) => {
       electronics,
       furniture,
       productLabel,
+      footwear,
 
       // 🆕 Product Codes
       sku,
@@ -60,7 +62,6 @@ export const CreateItem = async (req, res) => {
     } = req.body || {};
 
     const userId = req.user.id;
-
     // ✅ Required fields
     if (!itemName || !description || !productType) {
       return res.status(400).json({
@@ -285,6 +286,47 @@ while (
         });
         break;
       }
+// ---------------- FOOTWEAR ----------------
+case "Footwear": {
+  if (
+    !footwear?.variants ||
+    footwear.variants.length === 0
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Footwear variants are required!",
+    });
+  }
+
+  const footwearVariants = footwear.variants.map((v) => ({
+    size: v.size,
+    color: v.color,
+    stock: v.stock || 0,
+
+    // Pricing
+    price: v.price,
+    offerPrice: v.offerPrice || null,
+    discount:
+      v.price && v.offerPrice
+        ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+        : v.discount || 0,
+
+    // Brand
+    brand: v.brand || "",
+
+    // GST
+    gst: v.gst || 0,
+    gstType: v.gstType || "exclusive",
+  }));
+
+  item = await Footwear.create({
+    ...basePayload,
+    footwearVariants,
+    outOfStock: footwearVariants.every((v) => v.stock <= 0),
+  });
+
+  break;
+}
 
       // ---------------- DEFAULT ----------------
       default: {
@@ -412,261 +454,6 @@ export const GetItemBySlug = async (req, res) => {
 };
 
 
-// export const GetItemBySlug = async (req, res) => {
-//   try {
-//     const { slug } = req.params;
-
-//     if (!slug) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Slug is required",
-//       });
-//     }
-
-//     // Find item in any collection
-//     let item =
-//       (await ItemModel.findOne({ slug })) ||
-//       (await Clothing.findOne({ slug })) ||
-//       (await Grocery.findOne({ slug })) ||
-//       (await Electronics.findOne({ slug })) ||
-//       (await Furniture.findOne({ slug }));
-
-//     if (!item) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Item not found",
-//       });
-//     }
-
-//     // Populate category names
-//     let parentCategoryName = "";
-//     let subCategoryName = "";
-
-//     if (item.parentCategory) {
-//       const parentCat = await CategoryModel.findById(item.parentCategory);
-//       if (parentCat) parentCategoryName = parentCat.categoryName;
-//     }
-
-//     if (item.subCategory) {
-//       const subCat = await CategoryModel.findById(item.subCategory);
-//       if (subCat) subCategoryName = subCat.categoryName;
-//     }
-
-//     // Convert item to plain object and attach category names
-//     const itemData = item.toObject();
-//     itemData.parentCategoryName = parentCategoryName;
-//     itemData.subCategoryName = subCategoryName;
-
-//     res.status(200).json({
-//       success: true,
-//       item: itemData,
-//     });
-//   } catch (err) {
-//     console.error("GetItemBySlug Error:", err);
-//     res.status(500).json({ success: false, message: "Server Error" });
-//   }
-// };
-
-// export const UpdateItemById = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-//     const {
-//       itemName,
-//       description,
-//       price,
-//       offerPrice,
-//        gst,
-//       gstType,
-//       showItem,
-//       shopUsername,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       parentCategory,
-//       subCategory,
-//       productType,
-//       clothing,
-//       grocery,
-//       electronics,
-//       furniture,
-//       productLabel,
-//       slug,
-//       sku,
-//       barcode,
-//       hsnCode,
-//       metaTitle,
-//       metaDescription,
-//       metaKeywords,
-//       tags,
-//     } = req.body || {};
-
-//     const userId = req.user.id;
-
-//     if (!mongoose.Types.ObjectId.isValid(id))
-//       return res.status(400).json({ success: false, message: "Invalid item ID" });
-
-//     // Find shop
-//     const shop = await ShopModel.findOne({ userId });
-//     if (!shop)
-//       return res.status(404).json({ success: false, message: "Shop not found" });
-
-//     // Convert category names to IDs if needed
-//     let parentCategoryId = parentCategory;
-//     let subCategoryId = subCategory;
-
-//     if (parentCategory && !mongoose.Types.ObjectId.isValid(parentCategory)) {
-//       const parentDoc = await CategoryModel.findOne({
-//         shopId: shop._id,
-//         categoryName: parentCategory,
-//       });
-//       if (parentDoc) parentCategoryId = parentDoc._id;
-//     }
-
-//     if (subCategory && !mongoose.Types.ObjectId.isValid(subCategory)) {
-//       const subDoc = await CategoryModel.findOne({
-//         shopId: shop._id,
-//         categoryName: subCategory,
-//       });
-//       if (subDoc) subCategoryId = subDoc._id;
-//     }
-
-//     // Find existing item
-//     const existingItem = await ItemModel.findById(id);
-//     if (!existingItem)
-//       return res.status(404).json({ success: false, message: "Item not found" });
-
-//     // Delete old image from Cloudinary if replaced
-//     if (
-//       ImageType === "Upload_Image" &&
-//       image?.public_id &&
-//       existingItem.image?.public_id &&
-//       image.public_id !== existingItem.image.public_id
-//     ) {
-//       await cloudinary.uploader.destroy(existingItem.image.public_id);
-//     }
-
-//     // Handle slug
-//     let finalSlug = slug || (itemName ? slugify(itemName, { lower: true, strict: true }) : existingItem.slug);
-
-//     // Handle SKU
-//     let finalSku = sku || existingItem.sku;
-//     if (finalSku) {
-//       const skuExists = await ItemModel.findOne({ sku: finalSku, _id: { $ne: id } });
-//       if (skuExists)
-//         return res.status(400).json({ success: false, message: "SKU already exists" });
-//     } else {
-//       // Generate a unique SKU if missing
-//       let unique = false;
-//       while (!unique) {
-//         const shortId = Math.random().toString(36).substring(2, 8).toUpperCase();
-//         const prefix = shop._id ? shop._id.toString().slice(-4) : itemName.substring(0, 4).toUpperCase();
-//         const newSku = `${prefix}-${shortId}`;
-//         const existing = await ItemModel.findOne({ sku: newSku, _id: { $ne: id } });
-//         if (!existing) {
-//           finalSku = newSku;
-//           unique = true;
-//         }
-//       }
-//     }
-
-//     // Base payload
-//     const basePayload = {
-//       itemName,
-//       description,
-//       productType,
-//       shopUsername,
-//       parentCategory: parentCategoryId || null,
-//       subCategory: subCategoryId || null,
-//       showItem,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       price,
-//       offerPrice,
-//        gst,
-//       gstType,
-//       productLabel,
-//       slug: finalSlug,
-//       sku: finalSku,
-//       barcode,
-//       hsnCode,
-//       metaTitle,
-//       metaDescription,
-//       metaKeywords,
-//       tags,
-//       discount:
-//         price && offerPrice && productType !== "Clothing"
-//           ? Math.round(((price - offerPrice) / price) * 100)
-//           : 0,
-//     };
-
-//     let updatedItem;
-
-//     // Update based on product type
-//     switch (productType) {
-//       case "Clothing":
-//         if (!clothing?.sizes || clothing.sizes.length === 0)
-//           return res.status(400).json({ success: false, message: "At least one clothing size is required!" });
-
-//         const selectedSizes = clothing.sizes.filter(
-//           (s) => s.selected || (s.price && s.price > 0)
-//         );
-//         if (selectedSizes.length === 0)
-//           return res.status(400).json({ success: false, message: "At least one valid clothing size must be selected!" });
-
-//         updatedItem = await Clothing.findByIdAndUpdate(
-//           id,
-//           { ...basePayload, sizes: clothing.sizes },
-//           { new: true }
-//         );
-//         break;
-
-//       case "Grocery":
-//         updatedItem = await Grocery.findByIdAndUpdate(
-//           id,
-//           { ...basePayload, ...grocery, outOfStock: grocery?.qty <= 0 },
-//           { new: true }
-//         );
-//         break;
-
-//       case "Electronics":
-//         updatedItem = await Electronics.findByIdAndUpdate(
-//           id,
-//           { ...basePayload, ...electronics, outOfStock: electronics?.qty <= 0 },
-//           { new: true }
-//         );
-//         break;
-
-//       case "Furniture":
-//         updatedItem = await Furniture.findByIdAndUpdate(
-//           id,
-//           { ...basePayload, ...furniture, outOfStock: furniture?.qty <= 0 },
-//           { new: true }
-//         );
-//         break;
-
-//       default:
-//         updatedItem = await ItemModel.findByIdAndUpdate(
-//           id,
-//           { ...basePayload, outOfStock: price && price > 0 ? false : true },
-//           { new: true }
-//         );
-//         break;
-//     }
-
-//     if (!updatedItem)
-//       return res.status(404).json({ success: false, message: "Item update failed" });
-
-//     res.status(200).json({ success: true, message: "Item updated successfully", item: updatedItem });
-//   } catch (err) {
-//     console.error("UpdateItemById Error:", err);
-//     res.status(500).json({ success: false, message: "Server Error" });
-//   }
-// };
-
-
 export const UpdateItemById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -691,6 +478,7 @@ export const UpdateItemById = async (req, res) => {
       electronics,
       furniture,
       productLabel,
+      footwear,
       slug,
       sku,
       barcode,
@@ -709,7 +497,7 @@ export const UpdateItemById = async (req, res) => {
 
     // ✅ Find shop
     const shop = await ShopModel.findOne({ userId, shopUsername });
-    console.log(shop)
+    
     if (!shop)
       return res.status(404).json({ success: false, message: "Shop not found" });
 
@@ -894,7 +682,46 @@ export const UpdateItemById = async (req, res) => {
         );
         break;
       }
+  // ---------------- GROCERY ----------------
+      case "Footwear": {
+        if (!footwear?.variants || footwear.variants.length === 0)
+          return res.status(400).json({
+            success: false,
+            message: "Footer variants are required!",
+          });
 
+        const footwearVariants = footwear.variants.map((v) => ({
+          size: v.size,
+          color: v.color,
+          brand: v.brand,
+          price: v.price,
+          offerPrice: v.offerPrice || null,
+          gst: v.gst || 0,
+          gstType: v.gstType || "exclusive",
+          discount:
+            v.price && v.offerPrice
+              ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+              : 0,
+          stock: v.stock || 0,
+          sku: v.sku || null,
+          barcode: v.barcode || null,
+        }));
+
+        updatedItem = await Footwear.findByIdAndUpdate(
+          id,
+          {
+            ...basePayload,
+            footwearVariants,
+            brand: footwear.brand || "",
+            organic: footwear.organic || false,
+            expiryDate: footwear.expiryDate || null,
+            manufactureDate: footwear.manufactureDate || null,
+            outOfStock: footwearVariants.every((v) => v.stock <= 0),
+          },
+          { new: true }
+        );
+        break;
+      }
       // ---------------- ELECTRONICS ----------------
       case "Electronics": {
         if (!electronics?.brand || !electronics?.model)

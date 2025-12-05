@@ -16,6 +16,7 @@ import ProductDescriptionEditor from "./ProductDescriptionEditor";
 import { motion, AnimatePresence } from "framer-motion";
 import UpdateItemForm from "./UpdateItemForm";
 import ProductTypeSelector from "./ProductTypeSelector";
+import FootwearFields from "./FootWearFields";
 const AddItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -462,6 +463,21 @@ const AddItemForm = ({
           stock: "",
         },
       ],
+      
+      footwearVariants: [
+  {
+    size: "",
+    color:"",
+    stock: "",
+    price: "",
+    offerPrice: "",
+    discount: 0,
+    brand:"",
+    gst: "",
+    gstType: "exclusive",
+  },
+],
+
       expiryDate: "",
       manufactureDate: "",
       organic: false,
@@ -556,7 +572,21 @@ const AddItemForm = ({
             })),
           };
           break;
-
+    case "Footwear":
+          payload.footwear = {
+            variants: values.footwearVariants.map((v) => ({
+              brand: v.brand,
+              size: Number(v.size),
+              color: v.color,
+              price: Number(v.price),
+              offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+              discount: v.discount ? Number(v.discount) : 0,
+              gst: v.gst ? Number(v.gst) : 0,
+              gstType: v.gstType,
+              stock: v.stock ? Number(v.stock) : 0,
+            })),
+          };
+          break;
         case "Electronics":
           payload.electronics = {
             brand: values.brand,
@@ -2046,6 +2076,9 @@ function findFirstErrorKey(obj, prefix = "") {
                   )}
                 </div>
               )}
+
+{formik.values.productType === "Footwear" &&  <FootwearFields formik={formik}/>}
+             
 
               {/* Product Highlight */}
               <div className="mt-4">

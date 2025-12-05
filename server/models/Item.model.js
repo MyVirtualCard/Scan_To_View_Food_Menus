@@ -294,6 +294,27 @@ const FurnitureSchema = new mongoose.Schema({
   weightCapacity: { type: String },
   colorOptions: [String],
 });
+// ================= Footwear =================
+const FootwearSchema = new mongoose.Schema({
+  footwearVariants: [
+    {
+      size: { type: String, required: true },     // UK/IND sizes (e.g., 6,7,8)
+      color: { type: String, required: true },    // Red, Blue, Black
+      stock: { type: Number, default: 0 },
+
+      // Pricing
+      price: { type: Number, required: true },
+      offerPrice: { type: Number },
+      discount: { type: Number, default: 0 },
+
+      brand: { type: String },
+
+      // GST
+      gst: { type: Number, default: 0 },
+      gstType: { type: String, default: "exclusive" },
+    }
+  ]
+});
 
 // ================= Base Model =================
 export const ItemModel = mongoose.model("Item", ItemBaseSchema);
@@ -306,3 +327,4 @@ export const Electronics = ItemModel.discriminator(
   ElectronicsSchema
 );
 export const Furniture = ItemModel.discriminator("Furniture", FurnitureSchema);
+export const Footwear = ItemModel.discriminator("Footwear", FootwearSchema);

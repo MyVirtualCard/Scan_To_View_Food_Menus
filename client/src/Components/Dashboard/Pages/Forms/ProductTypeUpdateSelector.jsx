@@ -4,6 +4,7 @@ const ProductTypeUpdateSelector = ({ formik }) => {
   const groceryRef = useRef(null);
   const clothingRef = useRef(null);
   const electronicsRef = useRef(null);
+  const footwearRef=useRef(null)
 
   // Auto scroll when productType changes
   useEffect(() => {
@@ -13,6 +14,9 @@ const ProductTypeUpdateSelector = ({ formik }) => {
       clothingRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (formik.values.productType === "Electronics" && electronicsRef.current) {
       electronicsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    else if (formik.values.productType === "Footwear" && footwearRef.current) {
+      footwearRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [formik.values.productType]);
 
@@ -34,6 +38,12 @@ const ProductTypeUpdateSelector = ({ formik }) => {
       icon: "💻",
       desc: "Gadgets, devices, and appliances.",
       hint: "You’ll be able to add warranty, specifications & GST.",
+    },
+     {
+      type: "Footwear",   // ✅ NEW TYPE
+      icon: "👟",
+      desc: "Shoes, sandals, slippers, sports footwear.",
+      hint: "You’ll be able to add multiple sizes, material type, stock & price.",
     },
   ];
 

@@ -3,6 +3,7 @@
 import React, { Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import ShopWrapper from "../ShopWrapper.jsx";
+import AllProducts from "../Components/Dashboard/Menu_Templates/Design4/AllProducts/AllProducts.jsx";
 
 
 // Lazy-loaded pages
@@ -48,6 +49,7 @@ const getShopChildRoutes = () => (
   <>
     <Route path="signup" element={<Signup />} />
     <Route path="login" element={<ClientLogin />} />
+    <Route path="allProducts" element={<AllProducts />} />
     <Route path="profile" element={<ProfilePage />} />
     <Route path="orders" element={<OrdersPage />} />
      <Route path="wishlist" element={<WishListPage />} />
