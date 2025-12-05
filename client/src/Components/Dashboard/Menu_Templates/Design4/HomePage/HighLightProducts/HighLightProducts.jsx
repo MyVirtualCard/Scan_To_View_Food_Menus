@@ -501,7 +501,7 @@ useEffect(() => {
         <div className="flex justify-start place-items-center gap-6">
  <h2 className="text-3xl font-bold text-gray-900">{currentLabelTitle} Products</h2>
      
-        <Link to={'/'} className="text-[0.9rem] flex justify-start place-items-center gap-2 text-blue-600 hover:text-blue-800">
+        <Link to={'products'} className="text-[0.9rem] flex justify-start place-items-center gap-2 text-blue-600 hover:text-blue-800">
         See All Products <IoIosArrowForward/>
         </Link>
   

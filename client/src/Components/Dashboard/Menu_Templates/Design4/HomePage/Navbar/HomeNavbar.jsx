@@ -1,92 +1,4 @@
-// import { useState } from "react";
-// import { CiSearch } from "react-icons/ci";
-// import { AiOutlineHeart, AiOutlineShoppingCart, AiOutlineUser, AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
-// import logo from "../../../../../../assets/logo/logo.png";
-
-// export default function HomeNavbar({Shop,DynamicStyling}) {
-//   const [open, setOpen] = useState(false);
-//   const [navbarStyling,setNavbarStyling]=useState(DynamicStyling?.topNavbar?.navbarStyle)
-
-//   return (
-//     <header className={`w-full ${navbarStyling?.backgroundColor !=null
-//  ?  navbarStyling?.backgroundColor :  'bg-white'}  h-[10vh] shadow-sm sticky top-0 z-50`}>
-//       <div className="max-w-7xl mx-auto px-4 py-4 h-[100%] flex items-center justify-between">
-
-//         {/* LEFT — MENU */}
-//         <div className="hidden lg:flex items-center gap-3 text-[14px]">
-//           <span className="text-[#8aa27a] cursor-pointer">Home</span>
-//           <span className="text-gray-900">|</span>
-
-//           <span className="hover:text-[#8aa27a] cursor-pointer">Categories</span>
-//           <span className="text-gray-900">|</span>
-
-//           <span className="hover:text-[#8aa27a] cursor-pointer">Best Selling</span>
-//           <span className="text-gray-900">|</span>
-
-//           <span className="hover:text-[#8aa27a] cursor-pointer">Famous Collection</span>
-          
-//         </div>
-
-//         {/* MOBILE HAMBURGER */}
-//         <button
-//           onClick={() => setOpen(!open)}
-//           className="lg:hidden text-3xl"
-//         >
-//           {open ? <AiOutlineClose /> : <AiOutlineMenu />}
-//         </button>
-
-//         {/* CENTER — LOGO */}
-//         <div className="absolute left-1/2 -translate-x-1/2 h-[100%]">
-//           <img src={Shop?.logo?.url} alt="logo" className="h-[100%] object-contain" />
-//         </div>
-
-//         {/* RIGHT — ACTIONS */}
-//         <div className="flex items-center gap-6 text-[15px]">
-
-//           {/* Search */}
-//           <CiSearch className="text-xl cursor-pointer" />
-
-//           {/* Wishlist */}
-//           <div className="flex items-center gap-1 cursor-pointer relative">
-//             <AiOutlineHeart className="text-xl" />
-//             <div className="count absolute -top-2 -right-2 bg-amber-700  rounded-full text-[10px] w-4 h-4 flex justify-center place-items-center text-white">
-//               0
-//             </div>
-         
-//           </div>
-//       {/* Cart */}
-//           <div className="flex items-center gap-1 cursor-pointer relative">
-//             <AiOutlineShoppingCart className="text-xl" />
-//                 <div className="count absolute -top-2 -right-2 bg-amber-700  rounded-full text-[10px] w-4 h-4 flex justify-center place-items-center text-white">
-//               0
-//             </div>
-//           </div>
-//           {/* My Account */}
-//           <div className="flex items-center gap-1 cursor-pointer">
-//             <AiOutlineUser className="text-xl" />
-//             <span className="hidden sm:block text-sm">Sign In</span>
-//           </div>
-
-    
-//         </div>
-//       </div>
-
-//       {/* MOBILE MENU DROPDOWN */}
-//       {open && (
-//         <div className="lg:hidden bg-white px-6 pb-4 space-y-4 text-[16px] font-medium border-t">
-//           <span className="block py-1">Home</span>
-//           <span className="block py-1">Shop</span>
-//           <span className="block py-1">Products</span>
-//           <span className="block py-1">Blog</span>
-//           <span className="block py-1">Pages</span>
-//         </div>
-//       )}
-//     </header>
-//   );
-// }
-
-
-import { useState, useMemo } from "react";
+import { useState, useMemo, useContext } from "react";
 import {
   CiSearch
 } from "react-icons/ci";
@@ -98,10 +10,23 @@ import {
   AiOutlineClose,
 } from "react-icons/ai";
 import { hover } from "framer-motion";
+import { Navigate, useNavigate } from "react-router-dom";
+import { AppContext } from "../../../../../../../Context/Global_Context";
 
 export default function HomeNavbar({ Shop, DynamicStyling }) {
-  const [open, setOpen] = useState(false);
 
+  let{count,totalItems}=useContext(AppContext)
+  let navigate=useNavigate();
+  const [open, setOpen] = useState(false);
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+
+  // Compute paths safely
+  const homePath =
+    hostname === "localhost" || hostname === "onlineshop4u.in"
+      ? Shop?.shopUsername
+        ? `/${Shop.shopUsername}`
+        : "/"
+      : "/";
   // Extract styling (undefined-safe)
   const navbarStyling = DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
@@ -180,22 +105,16 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
 
         {/* CENTER — LOGO */}
         <div className="absolute left-1/2 -translate-x-1/2">
-          {/* <img
-            src={Shop?.logo?.url}
-            alt="logo"
-            style={{
-              ...logoStyles,
-              objectFit: "contain",
-            }}
-          /> */}
+       
           <img
   src={Shop?.logo?.url}
   alt="logo"
-  className="object-contain md:w-[var(--logoW)] md:h-[var(--logoH)]"
+  className="object-contain md:w-[var(--logoW)] md:h-[var(--logoH)] cursor-pointer"
   style={{
     ...logoStyles,
  objectFit: "contain",
   }}
+    onClick={() => navigate(homePath)}
 />
 
         </div>
@@ -218,7 +137,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
     color: navbarStyling.backgroundColor || "#fff",
   }}
 >
-  0
+  {count || 0}
 </div>
 
           </div>
@@ -234,7 +153,7 @@ export default function HomeNavbar({ Shop, DynamicStyling }) {
     backgroundColor: navbarStyling.iconColor || "#000",
     color: navbarStyling.backgroundColor || "#fff",
   }}>
-              0
+              {totalItems || 0}
             </div>
           </div>
 

@@ -17,6 +17,7 @@ import DiscountProducts from "./DiscountProducts/DiscountProducts";
 import FeatureSection from "./FeatureSection/FeatureSection";
 import NewsletterSection from "./NewsletterSection/NewsletterSection";
 import HomeFooter from "./HomeFooter/HomeFooter";
+import AllProducts from "../AllProducts/AllProducts";
 const HomePage4 = () => {
   const { backendUrl, setClient, cart } = useContext(AppContext);
 
@@ -27,16 +28,30 @@ const HomePage4 = () => {
  const [DynamicStyling,setDynamicStyling]=useState()
 
 
-    // Detect domain & shop identifier
-  const pathParts = window.location.pathname.split("/").filter(Boolean);
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-  
-  const isCustomDomain =
-    hostname !== "localhost" && hostname !== "onlineshop4u.in";
-  const shopIdentifier = isCustomDomain ? hostname : pathParts[0];
-  const isShopHome =
-    (isCustomDomain && pathParts.length === 0) ||
-    (!isCustomDomain && pathParts.length === 1);
+ // Detect domain & shop identifier
+const pathParts = window.location.pathname.split("/").filter(Boolean);
+const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+
+const isCustomDomain =
+  hostname !== "localhost" && hostname !== "onlineshop4u.in";
+
+// shopIdentifier = trends (from /trends/products)
+const shopIdentifier = isCustomDomain ? hostname : pathParts[0];
+
+// homepage conditions
+const isShopHome =
+  (isCustomDomain && pathParts.length === 0) ||
+  (!isCustomDomain && pathParts.length === 1);
+
+// detect products page
+// Example URLs:
+// /trends/products
+// /trends/products/xyz
+// customdomain.com/products
+const isProductsPage =
+  pathParts.length >= 2 && pathParts[1].toLowerCase() === "products";
+
+
   // Fetch Shop Data
   const fetchStoreData = async () => {
     try {
@@ -131,6 +146,8 @@ return (
           </div>
         ) : (
           <div>
+            {isProductsPage && <AllProducts Shop={Shop} DynamicStyling={DynamicStyling} Items={Items}/>}
+            
             {/* This is where you can show product/category pages */}
             {/* Or leave empty if router handles other pages */}
           </div>
