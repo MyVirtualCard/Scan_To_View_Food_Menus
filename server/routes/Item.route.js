@@ -10,6 +10,7 @@ import {
   getItemsByProductType,
   getAllProducts,
   DeleteItemById,
+  filterProductsByCategories,
 
   // DeleteItemByCategoryName,
   // GetItemByCategoryName,
@@ -51,6 +52,8 @@ router.get("/sub/:subId", getItemsBySubCategory);
 
 // 🔹 Fetch items by product type
 router.get("/type/:type", getItemsByProductType);
+
+router.post("/filter-by-categories", filterProductsByCategories);
 
 // ❌ Delete single item
 router.delete("/delete/:id", ValidateToken, DeleteItemById);

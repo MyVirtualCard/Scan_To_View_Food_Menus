@@ -6,6 +6,7 @@ import { AppContext } from "../../../../../../../Context/Global_Context";
 import axios from "axios";
 
 export default function HomeFooter({Shop,DynamicStyling,Categories}) {
+    const navbarStyling = DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 let{backendUrl}=useContext(AppContext);
 let category=Categories.map((data)=>{
     return data.categoryName
@@ -46,7 +47,6 @@ let category=Categories.map((data)=>{
     };
     fetchBanner();
   }, [shopUsername, current, backendUrl]);
-  console.log(Categories)
   return (
     <footer className="w-full bg-[#646464] text-white pt-16 pb-10 px-6 md:px-12 lg:px-10">
       <div className="max-w-[100%] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12">
@@ -60,10 +60,10 @@ let category=Categories.map((data)=>{
           className="col-span-3"
         >
           <div className="flex items-center gap-2">
-            <div className="w-10 h-8 rounded-sm">
+            <div className="w-40 h-8 rounded-sm">
                 <img src={Shop?.logo?.url} alt="" />
             </div>
-            <h1 className="text-2xl font-bold">{Shop?.shopName}</h1>
+            {/* <h1 className="text-2xl font-bold">{Shop?.shopName}</h1> */}
           </div>
 
           <p className="mt-4 text-sm font-semibold">

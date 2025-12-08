@@ -392,6 +392,7 @@ const AddItemForm = ({
       sizes: [
         {
           size: "S",
+          brand:"",
           selected: false,
           price: "",
           offerPrice: "",
@@ -402,6 +403,7 @@ const AddItemForm = ({
         },
         {
           size: "M",
+           brand:"",
           selected: false,
           price: "",
           offerPrice: "",
@@ -411,6 +413,7 @@ const AddItemForm = ({
         },
         {
           size: "L",
+           brand:"",
           selected: false,
           price: "",
           offerPrice: "",
@@ -421,6 +424,7 @@ const AddItemForm = ({
         },
         {
           size: "XL",
+           brand:"",
           selected: false,
           price: "",
           offerPrice: "",
@@ -431,6 +435,7 @@ const AddItemForm = ({
         },
         {
           size: "2XL",
+           brand:"",
           selected: false,
           price: "",
           offerPrice: "",
@@ -441,6 +446,7 @@ const AddItemForm = ({
         },
         {
           size: "3XL",
+           brand:"",
           selected: false,
           price: "",
           offerPrice: "",
@@ -543,6 +549,7 @@ const AddItemForm = ({
               .filter((s) => s.selected && s.price)
               .map((s) => ({
                 size: s.size,
+                brand:s.brand,
                 price: Number(s.price),
                 offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
                 gst: s.gst ? Number(s.gst) : 0,
@@ -1093,6 +1100,39 @@ function findFirstErrorKey(obj, prefix = "") {
                   {formik.values.activeSize !== null &&
                     formik.values.sizes?.[formik.values.activeSize] && (
                       <div className="mt-0 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-6 gap-4 w-full">
+                            {/* Brand (readonly) */}
+                        <div className="relative group col-span-6">
+                          <label className="block text-xs text-gray-500 mb-1">
+                            Brand<small>(Optional)</small>
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-3 top-2.5 text-gray-400">
+                              📏
+                            </span>
+                       <input
+  type="text"
+  value={
+    formik.values.sizes?.[formik.values.activeSize]?.brand || ""
+  }
+  onChange={(e) => {
+    const updated = [...formik.values.sizes];
+    const val = e.target.value;
+
+    // ✅ correctly assign the value
+    updated[formik.values.activeSize] = {
+      ...updated[formik.values.activeSize],
+      brand: val
+    };
+
+    // ✅ update formik state
+    formik.setFieldValue("sizes", updated);
+  }}
+  placeholder="Eg: Ramraj, Boomex"
+  className="w-full border rounded-lg p-2 pl-9 text-sm focus:ring-1 focus:ring-blue-400 focus:outline-none"
+/>
+
+                          </div>
+                        </div>
                         {/* Size (readonly) */}
                         <div className="relative group">
                           <label className="block text-xs text-gray-500 mb-1">

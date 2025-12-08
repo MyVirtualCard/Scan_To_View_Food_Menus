@@ -146,7 +146,7 @@ return (
           </div>
         ) : (
           <div>
-            {isProductsPage && <AllProducts Shop={Shop} DynamicStyling={DynamicStyling} Items={Items}/>}
+            {isProductsPage && <AllProducts Shop={Shop} DynamicStyling={DynamicStyling} Items={Items} Categories={Categories}/>}
             
             {/* This is where you can show product/category pages */}
             {/* Or leave empty if router handles other pages */}

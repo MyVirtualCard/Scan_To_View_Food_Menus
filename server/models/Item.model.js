@@ -172,6 +172,7 @@ const ClothingSchema = new mongoose.Schema({
   sizes: [
     {
       size: { type: String, required: true }, // S, M, L, XL
+      brand:{ type: String, required: false},
       stock: { type: Number, default: 0 },
       price: { type: Number, required: true },
       offerPrice: { type: Number },

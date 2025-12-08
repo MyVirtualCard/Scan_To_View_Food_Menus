@@ -1,129 +1,58 @@
-import { useContext, useState,useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
-import {toast} from 'react-hot-toast'
-import {motion,AnimatePresence} from 'framer-motion'
-import { ShoppingCart, Heart, Star } from "lucide-react";
+import { motion } from "framer-motion";
+import { Heart, Star, Eye } from "lucide-react";
 import { MdAddShoppingCart } from "react-icons/md";
-export const ProductCard = ({ item, DynamicStyling }) => {
-      const navbarStyling =
-    DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
+function ProductCard({ item }) {
   const navigate = useNavigate();
-  let {
-    addToCart,
+  const { addToCart, toggleWishlist, isInWishlist } = useContext(AppContext);
 
-    getItemQuantity,
-    updateQuantity,
-    removeFromCart,
-    toggleWishlist,
-    isInWishlist,
-  } = useContext(AppContext);
-
-  const hasSizes = item?.productType === "Clothing" && item?.sizes?.length > 0;
-
-  
-  // 🧠 Type checks
-
-  const hasVariants =
-    item?.productType === "Grocery" && item?.variants?.length > 0;
-
-      const hasSizeVariants =
+  const isClothing =
+    item?.productType === "Clothing" && item?.sizes?.length > 0;
+  const isFootwear =
     item?.productType === "Footwear" && item?.footwearVariants?.length > 0;
-  // 🧩 Selections
+  const isGrocery = item?.variants?.length > 0;
+
   const [selectedSize, setSelectedSize] = useState(
-    hasSizes ? item.sizes.find((s) => s.stock > 0) || item.sizes[0] : null
+    isClothing ? item.sizes.find((s) => s.stock > 0) : null
   );
-  const [showSizeDropdown, setShowSizeDropdown] = useState(false);
-  const [showVariantDropdown, setShowVariantDropdown] = useState(false);
-
+  const [selectedFootwear, setSelectedFootwear] = useState(
+    isFootwear ? item.footwearVariants.find((v) => v.stock > 0) : null
+  );
+  const [selectedBrand, setSelectedBrand] = useState(selectedFootwear?.brand);
+  const [selectedClothBrand, setSelectedClothBrand] = useState(
+    selectedSize?.brand
+  );
   const [selectedVariant, setSelectedVariant] = useState(
-    hasVariants
-      ? item.variants.find((v) => v.stock > 0) || item.variants[0]
-      : null
+    isGrocery ? item.variants[0] : null
   );
-    const [selectedSizeVariant, setSelectedSizeVariant] = useState(
-    hasSizeVariants
-      ? item.footwearVariants.find((v) => v.stock > 0) || item.footwearVariants[0]
-      : null
-  );
-  // 💰 Dynamic pricing
-const displayPrice = 
-  (hasSizes && (selectedSize?.offerPrice || selectedSize?.price)) ||
-  (hasVariants && (selectedVariant?.offerPrice || selectedVariant?.price)) ||
-  (hasSizeVariants && (selectedSizeVariant?.offerPrice || selectedSizeVariant?.price)) ||
-  item.offerPrice || item.price;
 
+  const activeVariant =
+    (isClothing && selectedSize) ||
+    (isFootwear && selectedFootwear) ||
+    (isGrocery && selectedVariant) ||
+    {};
 
+  const displayPrice =
+    activeVariant.offerPrice ||
+    activeVariant.price ||
+    item.offerPrice ||
+    item.price;
+  const originalPrice = activeVariant.price || item.price;
+  const discount =
+    originalPrice > displayPrice
+      ? Math.round(((originalPrice - displayPrice) / originalPrice) * 100)
+      : 0;
 
-const originalPrice =
-  hasSizes
-    ? selectedSize?.price
-    : hasVariants
-    ? selectedVariant?.price
-    : hasSizeVariants
-    ? selectedSizeVariant?.price
-    : item.price;
-
-
- const discount = 
-  hasSizes
-    ? (selectedSize?.discount ||
-        (selectedSize?.price && selectedSize?.offerPrice
-          ? Math.round(
-              ((selectedSize.price - selectedSize.offerPrice) /
-                selectedSize.price) *
-                100
-            )
-          : 0))
-    : hasVariants
-    ? (selectedVariant?.discount ||
-        (selectedVariant?.price && selectedVariant?.offerPrice
-          ? Math.round(
-              ((selectedVariant.price - selectedVariant.offerPrice) /
-                selectedVariant.price) *
-                100
-            )
-          : 0))
-    : hasSizeVariants
-    ? (selectedSizeVariant?.discount ||
-        (selectedSizeVariant?.price && selectedSizeVariant?.offerPrice
-          ? Math.round(
-              ((selectedSizeVariant.price - selectedSizeVariant.offerPrice) /
-                selectedSizeVariant.price) *
-                100
-            )
-          : 0))
-    : item.price && item.offerPrice
-    ? Math.round(((item.price - item.offerPrice) / item.price) * 100)
-    : 0;
-
-const isOutOfStock =
-  hasSizes
-    ? selectedSize?.stock === 0
-    : hasVariants
-    ? selectedVariant?.stock === 0
-    : hasSizeVariants
-    ? selectedSizeVariant?.stock === 0
-    : item.stock === 0;
-
-
-  // ❤️ Wishlist Handling (localStorage)
-  // likes states
-  const [likedItems, setLikedItems] = useState([]);
-  useEffect(() => {
-    if (hasVariants && item.variants?.length > 0) {
-      setSelectedVariant(item.variants[0]); // default first variant
-    }
-      if (hasSizeVariants && item.footwearVariants?.length > 0) {
-      setSelectedSizeVariant(item.footwearVariants[0]); // default first variant
-    }
-  }, [item]);
-
-  useEffect(() => {
-    const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
-    setLikedItems(storedLikes);
-  }, []);
+  const handleAdd = (e) => {
+    e.stopPropagation();
+    if (isClothing) addToCart(item, selectedSize, "size");
+    else if (isFootwear) addToCart(item, selectedFootwear, "footwear");
+    else if (isGrocery) addToCart(item, selectedVariant, "variant");
+    else addToCart(item, null, "default");
+  };
   // ⭐ Ratings logic
   const ratingOptions = [4, 4.2, 4.3, 4.5, 4.7, 4.8, 4.9, 5]; // High ratings only
   const [avgRating, setAvgRating] = useState(item?.ratings?.average || 0);
@@ -184,59 +113,36 @@ const isOutOfStock =
     }
   }, [item]);
 
-  const handleAddToCart = (e) => {
+  const [added, setAdded] = useState(false);
+
+  const handleAddAnimated = (e) => {
     e.stopPropagation();
+    handleAdd(e);
 
-    if (hasSizes) {
-      if (!selectedSize) return toast.error("Please select a size");
-      // Each size is unique (separate entry)
-      addToCart(item, selectedSize, "size");
-    } else if (hasVariants) {
-      if (!selectedVariant) return toast.error("Please select a variant");
-      // All variants are same item (replace/update)
-      addToCart(item, selectedVariant, "variant");
-    } else {
-      addToCart(item, null, "default");
-    }
+    // play animation
+    setAdded(true);
+
+    setTimeout(() => setAdded(false), 1000);
   };
-
+  console.log(selectedFootwear?.brand);
   return (
     <motion.div
-      whileHover={{ scale: 1.02 }}
-      className="relative bg-white  border border-gray-300 shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col max-h-[400px] min-h-[400px]"
+      whileHover={{ scale: 1 }}
+      className="
+    group relative
+    bg-white border border-gray-300 
+    rounded-sm shadow-sm 
+    hover:shadow-sm 
+    hover:border-gray-300
+    transition-all duration-300 ease-in-out
+    flex flex-col overflow-hidden cursor-pointer
+    h-[430px] w-full
+  "
+      // onClick={() => navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)}
     >
-      {/* Discount Badge */}
-      {/* {discount > 0 && (
-        <div className="absolute top-2 left-2 bg-gradient-to-r from-red-500 to-orange-500 text-white text-xs font-semibold px-2 py-1 rounded-md shadow">
-          {discount}% OFF
-        </div>
-      )} */}
-
-      {/* Wishlist */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleWishlist(item._id);
-        }}
-        className="absolute top-0 right-2 bg-white shadow-md rounded-full p-2 hover:scale-110 transition"
-      >
-        <Heart
-          size={18}
-          className={
-            isInWishlist(item._id)
-              ? "text-red-500 fill-red-500"
-              : "text-gray-400"
-          }
-        />
-      </button>
-
-      {/* Image */}
-      <div
-        className="w-full h-30 md:h-[50%] flex items-center justify-center overflow-hidden relative bg-white"
-        onClick={() =>
-          navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-        }
-      >
+      {/* IMAGE SECTION */}
+      <div className="relative w-full min-h-[220px] bg-white overflow-hidden">
+        {/* IMAGE */}
         <img
           src={
             item.ImageType === "Upload_Image"
@@ -245,56 +151,89 @@ const isOutOfStock =
               ? item.ImageAddress
               : item.IconLink
           }
-          alt={item.itemName}
-          className={`w-full h-full object-contain transition ${
-            isOutOfStock ? "opacity-40" : ""
-          }`}
+          className="
+        w-full h-full object-contain p-0
+        transition-transform duration-500
+        group-hover:scale-102
+      "
         />
-        <div className="sizes">
-            
-        </div>
+
+        {/* DARK OVERLAY ON HOVER */}
+        <div
+          className="
+        absolute inset-0 
+        bg-black/20
+        opacity-0 group-hover:opacity-100
+        transition-opacity duration-300
+      "
+        ></div>
+
+        {/* Wishlist Heart */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleWishlist(item._id);
+          }}
+          className="
+        absolute top-3 right-3
+        bg-white/90 backdrop-blur-lg
+        p-2 rounded-full shadow
+        hover:scale-110 transition
+      "
+        >
+          <Heart
+            size={18}
+            className={
+              isInWishlist(item._id)
+                ? "text-red-500 fill-red-500"
+                : "text-gray-600"
+            }
+          />
+        </button>
+
+        {/* Quick View Button — Slide Up */}
+        <motion.button
+          whileTap={{ scale: 0.9 }}
+          className="
+        absolute bottom-3 left-1/2 -translate-x-1/2
+        bg-black/80 text-white text-xs
+        px-4 py-2 rounded-full shadow 
+        opacity-0 translate-y-4
+        font-semibold
+        group-hover:opacity-100 group-hover:translate-y-0
+        transition-all duration-100
+      "
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/${item.shopUsername}/product/${item.slug || item._id}`);
+          }}
+        >
+          Quick View
+        </motion.button>
       </div>
 
-      {/* OUT OF STOCK */}
-      {isOutOfStock && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-          <div className="bg-red-500 text-white text-xs px-3 py-1 rounded-full shadow">
-            Out of Stock
-          </div>
-        </div>
-      )}
+      {/* CONTENT */}
+      <div className="flex relative flex-col justify-between flex-1 p-2 gap-2">
+        {isClothing && (
+          <p className="absolute right-2 -top-1">
+            <small className="text-[0.7rem] font-medium text-gray-500">
+              {selectedClothBrand || ""}
+            </small>
+          </p>
+        )}
+        {isFootwear && (
+          <p className="absolute right-2 -top-1">
+            <small className="text-[0.7rem] font-medium text-gray-500">
+              {selectedBrand}
+            </small>
+          </p>
+        )}
+        {/* TITLE */}
+        <h3 className="text-[0.9rem] font-semibold text-gray-900 line-clamp-2 min-h-[auto]">
+          {item.itemName?.slice(0, 25) + "..."}
+        </h3>
 
-      {/* Content */}
-      <motion.div className="p-3 flex flex-col gap-2 flex-grow justify-between h-[50%] ">
-
-        <div className="flex flex-col gap-2">
-       <div className="flex justify-between place-items-center place-content-center gap-4">
-          {/* Title */}
-          <h4
-            className="text-sm font-semibold text-gray-800 line-clamp-2 h-[38px]"
-            onClick={() =>
-              navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-            }
-          >
-            {item.itemName}
-          </h4>
-       <motion.button
-  type="button"
-  className="cart"
-  whileHover={{ scale: 1.1 }}
-  onClick={handleAddToCart}
->
-  <motion.span
-    style={{ color: navbarStyling?.textColor }}
-    whileHover={{ color: '#4c4c4c' }}
-  >
-    <MdAddShoppingCart className="text-2xl" />
-  </motion.span>
-</motion.button>
-
-        </div>
-
-        {/* Rating */}
+        {/* RATING */}
         <div className="flex items-center gap-1 text-xs text-gray-600">
           {[...Array(5)].map((_, i) => (
             <Star
@@ -302,248 +241,151 @@ const isOutOfStock =
               size={12}
               className={
                 i < Math.round(avgRating)
-                  ? "text-yellow-400 fill-yellow-400"
-                  : "text-gray-300"
+                  ? "text-green-600 fill-green-600"
+                  : "text-gray-400"
               }
             />
           ))}
-          <span className="ml-1">{avgRating.toFixed(1)}</span>
-          <span>({ratingCount})</span>
+          <span className="ml-1 font-medium">{avgRating.toFixed(1)}</span>
+          <span className="text-gray-500">({ratingCount})</span>
         </div>
 
-        {/* Price */}
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-semibold text-[#3c6e2f]">
+        {/* PRICE */}
+        <div className="flex items-center gap-3">
+          <span className="text-lg font-semibold text-gray-900">
             ₹{displayPrice}
           </span>
+
           {discount > 0 && (
-            <span className="text-sm line-through text-gray-400">
+            <span className="text-md line-through text-gray-400">
               ₹{originalPrice}
             </span>
           )}
+          {discount > 0 && (
+            <small className="text-[0.8rem] text-green-600 font-semibold">
+              {discount}% Off
+            </small>
+          )}
         </div>
-        </div>
- 
 
-        {/* Variant Dropdown */}
-        {hasVariants && (
-          <div className="relative">
-            {/* Expand Options Section Trigger */}
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowVariantDropdown(!showVariantDropdown);
-                setShowSizeDropdown(!showSizeDropdown);
-              }}
-              className="px-3 py-2 bg-gray-100 rounded-md text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
-            >
-              <span>
-                {item.itemName} - {selectedVariant?.label}
-              </span>
-              <motion.span
-                animate={{
-                  rotate: showVariantDropdown || showSizeDropdown ? 180 : 0,
-                }}
-                transition={{ duration: 0.2 }}
-                className="text-gray-600 text-xs"
-              >
-                ▼
-              </motion.span>
-            </div>
+        {/* SIZE SELECTOR */}
+        {(isClothing || isFootwear) && (
+          <div className="flex gap-2 place-items-end overflow-x-auto no-scrollbar pb-1 min-h-[50px]">
+            {(isClothing ? item.sizes : item.footwearVariants).map((v) => (
+              <button
+                key={v.size || v.label}
+                onClick={(e) => {
+                  e.stopPropagation();
 
-            {/* Dropdown */}
-            <AnimatePresence>
-              {showVariantDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="mt-2 p-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm space-y-3"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {/* VARIANTS */}
-                  {hasVariants && (
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">
-                        Variants
-                      </p>
-                      <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                        {item.variants.map((variant) => (
-                          <motion.button
-                            key={variant._id}
-                            onClick={() => {
-                              setSelectedVariant(variant),
-                                setShowVariantDropdown(false);
-                            }}
-                            whileTap={{ scale: 0.92 }}
-                            className={`px-3 py-1 text-xs rounded-full border whitespace-nowrap
-                  ${
-                    selectedVariant?._id === variant._id
-                      ? "bg-black text-white border-black"
-                      : "bg-white text-gray-700 border-gray-300"
+                  if (isClothing) {
+                    setSelectedSize(v);
+                    setSelectedClothBrand(v.brand);
+                  } else {
+                    setSelectedFootwear(v);
+                    setSelectedBrand(v.brand);
                   }
-                  ${variant.stock === 0 ? "opacity-40 cursor-not-allowed" : ""}
-                `}
-                          >
-                            {variant.label}
-                          </motion.button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                }}
+                className={`
+              px-4 py-2 rounded-sm border text-xs font-medium
+              transition-all whitespace-nowrap
+              ${
+                (
+                  isClothing
+                    ? selectedSize?.size === v.size
+                    : selectedFootwear?._id === v._id
+                )
+                  ? "bg-gray-600 text-white border-gray-600"
+                  : "bg-white text-gray-700 border-gray-300"
+              }
+            `}
+              >
+                {v.size || v.label}
+              </button>
+            ))}
           </div>
         )}
-  {/* Variant Dropdown */}
-        {hasSizeVariants &&  (
-          <div className="relative">
-            {/* Expand Options Section Trigger */}
-            {!showVariantDropdown &&  <div
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowVariantDropdown(!showVariantDropdown);
-                setShowSizeDropdown(!showSizeDropdown);
-              }}
-              className="px-3 py-2 bg-gray-100 rounded-md text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
-            >
-              <span>
-                {item?.itemName?.slice(0,10)} - {selectedSizeVariant?.size}
-              </span>
+
+        {/* ADD TO CART – SLIDE UP ON HOVER */}
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          onClick={handleAddAnimated}
+          className={`
+    relative mt-auto w-full py-2 rounded-none
+    flex items-center justify-center gap-2 font-semibold
+    overflow-hidden
+    transition-all duration-300
+    ${added ? "bg-green-600" : "bg-gray-700 hover:bg-gray-[900]"}
+    text-white
+  `}
+        >
+          {/* ✨ RIPPLES */}
+          <span
+            className={`
+      absolute inset-0 opacity-0 pointer-events-none
+      bg-white/20 rounded-md
+      ${added ? "animate-ripple" : ""}
+    `}
+          ></span>
+
+          {/* 🛒 ICON WITH JUMP ANIMATION */}
+          <motion.div
+            animate={added ? { y: [-2, -8, 0], rotate: [0, -20, 0] } : {}}
+            transition={{ duration: 0.5 }}
+            className="flex items-center"
+          >
+            {added ? (
               <motion.span
-                animate={{
-                  rotate: showVariantDropdown || showSizeDropdown ? 180 : 0,
-                }}
-                transition={{ duration: 0.2 }}
-                className="text-gray-600 text-xs"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 0.3 }}
               >
-                ▼
+                ✓
               </motion.span>
-            </div>}
-           
+            ) : (
+              <MdAddShoppingCart className="text-lg" />
+            )}
+          </motion.div>
 
-            {/* Dropdown */}
-            <AnimatePresence>
-              {showVariantDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="mt-0 p-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm space-y-3"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {/* VARIANTS */}
-                  {hasSizeVariants && (
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">
-                        Variants
-                      </p>
-                      <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                        {item.footwearVariants.map((variant) => (
-                          <motion.button
-                            key={variant._id}
-                            onClick={() => {
-                              setSelectedSizeVariant(variant),
-                                setShowVariantDropdown(false);
-                            }}
-                            whileTap={{ scale: 0.92 }}
-                            className={`px-2 py-1 text-xs rounded-full border whitespace-nowrap text-[0.6rem]
-                  ${
-                    selectedSizeVariant?._id === variant._id
-                      ? "bg-black text-white border-black"
-                      : "bg-white text-gray-700 border-gray-300"
-                  }
-                  ${variant.stock === 0 ? "opacity-40 cursor-not-allowed" : ""}
-                `}
-                          >
-                            {variant.size}
-                          </motion.button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
-        {/* Size Dropdown */}
+          {/* TEXT */}
+          <motion.span
+            animate={added ? { opacity: [1, 0] } : { opacity: 1 }}
+            transition={{ duration: 0.2 }}
+            className={`${added ? "absolute opacity-0" : "opacity-100"}`}
+          >
+            Add to Cart
+          </motion.span>
 
-        {hasSizes && (
-          <div className="relative">
-            {/* Expand Options Section Trigger */}
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowVariantDropdown(!showVariantDropdown);
-                setShowSizeDropdown(!showSizeDropdown);
-              }}
-              className="px-3 py-2 bg-gray-100 rounded-md text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-200 transition flex justify-between items-center"
+          {/* ✔ SUCCESS TEXT */}
+          {added && (
+            <motion.span
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.1, duration: 0.3 }}
+              className="absolute"
             >
-              <span>
-                {item?.itemName?.slice(0,10)} - {selectedSize?.size}
-              </span>
-              <motion.span
-                animate={{
-                  rotate: showVariantDropdown || showSizeDropdown ? 180 : 0,
-                }}
-                transition={{ duration: 0.2 }}
-                className="text-gray-600 text-xs"
-              >
-                ▼
-              </motion.span>
-            </div>
+              Added!
+            </motion.span>
+          )}
 
-            {/* Dropdown */}
-            <AnimatePresence>
-              {showSizeDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="mt-2 p-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm space-y-3"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {/* VARIANTS */}
-                  {hasSizes && (
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">
-                        Sizes
-                      </p>
-                      <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                        {item.sizes.map((variant) => (
-                          <motion.button
-                            key={variant.size}
-                            onClick={() => {
-                              setSelectedSize(variant),
-                                setShowSizeDropdown(false);
-                            }}
-                            whileTap={{ scale: 0.92 }}
-                            className={`px-3 py-1 text-xs rounded-full border whitespace-nowrap
-                  ${
-                    selectedSize?.size === variant.size
-                      ? "bg-black text-white border-black"
-                      : "bg-white text-gray-700 border-gray-300"
-                  }
-                  ${variant.stock === 0 ? "opacity-40 cursor-not-allowed" : ""}
-                `}
-                          >
-                            {variant.size}
-                          </motion.button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
-      </motion.div>
+          {/* 🔹 PARTICLE BURST */}
+          {added &&
+            [...Array(6)].map((_, i) => (
+              <motion.span
+                key={i}
+                className="absolute w-1 h-1 bg-white rounded-full"
+                initial={{ opacity: 1, x: 0, y: 0 }}
+                animate={{
+                  opacity: 0,
+                  x: (i % 3 === 0 ? -1 : 1) * (10 + i * 6),
+                  y: (i % 2 === 0 ? -1 : 1) * (10 + i * 6),
+                }}
+                transition={{ duration: 0.7 }}
+              />
+            ))}
+        </motion.button>
+      </div>
     </motion.div>
   );
-};
+}
+
+export default ProductCard;

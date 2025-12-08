@@ -204,6 +204,7 @@ while (
           ...basePayload,
           sizes: clothing.sizes.map((s) => ({
             size: s.size,
+            brand:s.brand,
             stock: s.stock || 0,
             price: s.price,
             offerPrice: s.offerPrice || null,
@@ -622,6 +623,7 @@ export const UpdateItemById = async (req, res) => {
 
         const mappedSizes = clothing.sizes.map((s) => ({
           size: s.size,
+          brand:s.brand,
           stock: s.stock || 0,
           price: s.price,
           offerPrice: s.offerPrice || null,
@@ -881,6 +883,44 @@ export const getItemsByProductType = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+
+
+export const filterProductsByCategories = async (req, res) => {
+  try {
+    const { categories, shopId } = req.body;
+
+    if (!categories || categories.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No categories provided",
+      });
+    }
+
+    // ✅ Convert string IDs to ObjectId
+    const categoryObjectIds = categories.map((id) =>
+      new mongoose.Types.ObjectId(id)
+    );
+
+    const products = await ItemModel.find({
+      shopId,
+      parentCategory: { $in: categoryObjectIds },  // ✅ match ObjectIds
+    }).lean();
+
+    return res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products,
+    });
+  } catch (err) {
+    console.error("Filter Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+
 // DELETE ITEM by ID only
 export const DeleteItemById = async (req, res) => {
   try {
