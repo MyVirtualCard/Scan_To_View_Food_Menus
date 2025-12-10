@@ -9,54 +9,20 @@ function ProductCard({ item }) {
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, isInWishlist } = useContext(AppContext);
 
-  const isClothing =
-    item?.productType === "Clothing" && item?.sizes?.length > 0;
-  const isFootwear =
-    item?.productType === "Footwear" && item?.footwearVariants?.length > 0;
-  const isGrocery = item?.variants?.length > 0;
-
-  const [selectedSize, setSelectedSize] = useState(
-    isClothing ? item.sizes.find((s) => s.stock > 0) : null
-  );
-  const [selectedFootwear, setSelectedFootwear] = useState(
-    isFootwear ? item.footwearVariants.find((v) => v.stock > 0) : null
-  );
-  const [selectedBrand, setSelectedBrand] = useState(selectedFootwear?.brand);
+  // --- 🧩 SELECTED VARIANTS (ALWAYS SYNCED) ---
+  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedFootwear, setSelectedFootwear] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(null);
+  const [selectedBrand, setSelectedBrand] = useState(null);
   const [selectedClothBrand, setSelectedClothBrand] = useState(
     selectedSize?.brand
   );
-  const [selectedVariant, setSelectedVariant] = useState(
-    isGrocery ? item.variants[0] : null
-  );
 
-  const activeVariant =
-    (isClothing && selectedSize) ||
-    (isFootwear && selectedFootwear) ||
-    (isGrocery && selectedVariant) ||
-    {};
 
-  const displayPrice =
-    activeVariant.offerPrice ||
-    activeVariant.price ||
-    item.offerPrice ||
-    item.price;
-  const originalPrice = activeVariant.price || item.price;
-  const discount =
-    originalPrice > displayPrice
-      ? Math.round(((originalPrice - displayPrice) / originalPrice) * 100)
-      : 0;
-
-  const handleAdd = (e) => {
-    e.stopPropagation();
-    if (isClothing) addToCart(item, selectedSize, "size");
-    else if (isFootwear) addToCart(item, selectedFootwear, "footwear");
-    else if (isGrocery) addToCart(item, selectedVariant, "variant");
-    else addToCart(item, null, "default");
-  };
+ 
   // ⭐ Ratings logic
   const ratingOptions = [4, 4.2, 4.3, 4.5, 4.7, 4.8, 4.9, 5]; // High ratings only
-  const [avgRating, setAvgRating] = useState(item?.ratings?.average || 0);
-  const [ratingCount, setRatingCount] = useState(item?.ratings?.count || 0);
+
 
   // Function to shuffle an array
   const shuffleArray = (arr) => {
@@ -113,18 +79,84 @@ function ProductCard({ item }) {
     }
   }, [item]);
 
-  const [added, setAdded] = useState(false);
 
-  const handleAddAnimated = (e) => {
+
+  const isClothing = item?.productType === "Clothing" && item?.sizes?.length > 0;
+  const isFootwear = item?.productType === "Footwear" && item?.footwearVariants?.length > 0;
+  const isGrocery = item?.productType === "Grocery" && item?.variants?.length > 0;
+
+
+  // 🔹 Ensure correct selection after filtering
+  useEffect(() => {
+    if (isClothing) {
+      const defaultSize = item.sizes?.find((s) => s.stock > 0) || item.sizes?.[0];
+      setSelectedSize(defaultSize);
+      setSelectedBrand(defaultSize?.brand || null);
+    } else if (isFootwear) {
+      const defaultFootwear = item.footwearVariants?.find((v) => v.stock > 0) || item.footwearVariants?.[0];
+      setSelectedFootwear(defaultFootwear);
+      setSelectedBrand(defaultFootwear?.brand || null);
+    } else if (isGrocery) {
+      const defaultVariant = item.variants?.find((v) => v.stock > 0) || item.variants?.[0];
+      setSelectedVariant(defaultVariant);
+    }
+  }, [item]); // re-run if filtered data changes
+
+  // --- 🧮 ACTIVE VARIANT ---
+  const activeVariant =
+    (isClothing && selectedSize) ||
+    (isFootwear && selectedFootwear) ||
+    (isGrocery && selectedVariant) ||
+    null;
+
+  // --- 💰 PRICE + DISCOUNT ---
+  const displayPrice =
+    activeVariant?.offerPrice ??
+    activeVariant?.price ??
+    item.offerPrice ??
+    item.price ??
+    0;
+
+  const originalPrice = activeVariant?.price ?? item.price ?? 0;
+
+  const discount =
+    originalPrice > displayPrice
+      ? Math.round(((originalPrice - displayPrice) / originalPrice) * 100)
+      : 0;
+
+  // --- ❤️ WISHLIST ---
+  const handleWishlist = (e) => {
     e.stopPropagation();
-    handleAdd(e);
-
-    // play animation
-    setAdded(true);
-
-    setTimeout(() => setAdded(false), 1000);
+    toggleWishlist(item._id);
   };
-  console.log(selectedFootwear?.brand);
+
+  // --- 🛒 ADD TO CART ---
+  const handleAdd = (e) => {
+    e.stopPropagation();
+    if (isClothing) addToCart(item, selectedSize, "size");
+    else if (isFootwear) addToCart(item, selectedFootwear, "footwear");
+    else if (isGrocery) addToCart(item, selectedVariant, "variant");
+    else addToCart(item, null, "default");
+  };
+
+  // --- 🌟 RATINGS ---
+  const [avgRating, setAvgRating] = useState(4.5);
+  const [ratingCount, setRatingCount] = useState(200);
+  useEffect(() => {
+    if (item?.ratings?.average) {
+      setAvgRating(item.ratings.average);
+      setRatingCount(item.ratings.count || 0);
+    }
+  }, [item]);
+
+  // --- 🪄 ADD ANIMATION ---
+  const [added, setAdded] = useState(false);
+  const handleAddAnimated = (e) => {
+    handleAdd(e);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 800);
+  };
+
   return (
     <motion.div
       whileHover={{ scale: 1 }}
@@ -268,36 +300,29 @@ function ProductCard({ item }) {
           )}
         </div>
 
-        {/* SIZE SELECTOR */}
+  {/* SIZE SELECTOR */}
         {(isClothing || isFootwear) && (
-          <div className="flex gap-2 place-items-end overflow-x-auto no-scrollbar pb-1 min-h-[50px]">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {(isClothing ? item.sizes : item.footwearVariants).map((v) => (
               <button
                 key={v.size || v.label}
                 onClick={(e) => {
                   e.stopPropagation();
-
                   if (isClothing) {
                     setSelectedSize(v);
-                    setSelectedClothBrand(v.brand);
+                    setSelectedBrand(v.brand);
                   } else {
                     setSelectedFootwear(v);
                     setSelectedBrand(v.brand);
                   }
                 }}
-                className={`
-              px-4 py-2 rounded-sm border text-xs font-medium
-              transition-all whitespace-nowrap
-              ${
-                (
-                  isClothing
+                className={`px-4 py-2 rounded-sm border text-xs font-medium transition-colors whitespace-nowrap ${
+                  (isClothing
                     ? selectedSize?.size === v.size
-                    : selectedFootwear?._id === v._id
-                )
-                  ? "bg-gray-600 text-white border-gray-600"
-                  : "bg-white text-gray-700 border-gray-300"
-              }
-            `}
+                    : selectedFootwear?._id === v._id)
+                    ? "bg-gray-800 text-white border-gray-800"
+                    : "bg-white text-gray-700 border-gray-300"
+                }`}
               >
                 {v.size || v.label}
               </button>
@@ -389,3 +414,229 @@ function ProductCard({ item }) {
 }
 
 export default ProductCard;
+// import React, { useContext, useEffect, useState } from "react";
+// import { useNavigate } from "react-router-dom";
+// import { AppContext } from "../../../../../../Context/Global_Context";
+// import { motion } from "framer-motion";
+// import { Heart, Star } from "lucide-react";
+// import { MdAddShoppingCart } from "react-icons/md";
+
+// function ProductCard({ item }) {
+//   const navigate = useNavigate();
+//   const { addToCart, toggleWishlist, isInWishlist } = useContext(AppContext);
+
+//   const isClothing = item?.productType === "Clothing" && item?.sizes?.length > 0;
+//   const isFootwear = item?.productType === "Footwear" && item?.footwearVariants?.length > 0;
+//   const isGrocery = item?.productType === "Grocery" && item?.variants?.length > 0;
+
+//   // --- 🧩 SELECTED VARIANTS (ALWAYS SYNCED) ---
+//   const [selectedSize, setSelectedSize] = useState(null);
+//   const [selectedFootwear, setSelectedFootwear] = useState(null);
+//   const [selectedVariant, setSelectedVariant] = useState(null);
+//   const [selectedBrand, setSelectedBrand] = useState(null);
+
+//   // 🔹 Ensure correct selection after filtering
+//   useEffect(() => {
+//     if (isClothing) {
+//       const defaultSize = item.sizes?.find((s) => s.stock > 0) || item.sizes?.[0];
+//       setSelectedSize(defaultSize);
+//       setSelectedBrand(defaultSize?.brand || null);
+//     } else if (isFootwear) {
+//       const defaultFootwear = item.footwearVariants?.find((v) => v.stock > 0) || item.footwearVariants?.[0];
+//       setSelectedFootwear(defaultFootwear);
+//       setSelectedBrand(defaultFootwear?.brand || null);
+//     } else if (isGrocery) {
+//       const defaultVariant = item.variants?.find((v) => v.stock > 0) || item.variants?.[0];
+//       setSelectedVariant(defaultVariant);
+//     }
+//   }, [item]); // re-run if filtered data changes
+
+//   // --- 🧮 ACTIVE VARIANT ---
+//   const activeVariant =
+//     (isClothing && selectedSize) ||
+//     (isFootwear && selectedFootwear) ||
+//     (isGrocery && selectedVariant) ||
+//     null;
+
+//   // --- 💰 PRICE + DISCOUNT ---
+//   const displayPrice =
+//     activeVariant?.offerPrice ??
+//     activeVariant?.price ??
+//     item.offerPrice ??
+//     item.price ??
+//     0;
+
+//   const originalPrice = activeVariant?.price ?? item.price ?? 0;
+
+//   const discount =
+//     originalPrice > displayPrice
+//       ? Math.round(((originalPrice - displayPrice) / originalPrice) * 100)
+//       : 0;
+
+//   // --- ❤️ WISHLIST ---
+//   const handleWishlist = (e) => {
+//     e.stopPropagation();
+//     toggleWishlist(item._id);
+//   };
+
+//   // --- 🛒 ADD TO CART ---
+//   const handleAdd = (e) => {
+//     e.stopPropagation();
+//     if (isClothing) addToCart(item, selectedSize, "size");
+//     else if (isFootwear) addToCart(item, selectedFootwear, "footwear");
+//     else if (isGrocery) addToCart(item, selectedVariant, "variant");
+//     else addToCart(item, null, "default");
+//   };
+
+//   // --- 🌟 RATINGS ---
+//   const [avgRating, setAvgRating] = useState(4.5);
+//   const [ratingCount, setRatingCount] = useState(200);
+//   useEffect(() => {
+//     if (item?.ratings?.average) {
+//       setAvgRating(item.ratings.average);
+//       setRatingCount(item.ratings.count || 0);
+//     }
+//   }, [item]);
+
+//   // --- 🪄 ADD ANIMATION ---
+//   const [added, setAdded] = useState(false);
+//   const handleAddAnimated = (e) => {
+//     handleAdd(e);
+//     setAdded(true);
+//     setTimeout(() => setAdded(false), 800);
+//   };
+
+//   // --- JSX ---
+//   return (
+//     <motion.div
+//       whileHover={{ scale: 1.01 }}
+//       className="group relative bg-white border border-gray-300 rounded-sm shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden cursor-pointer h-[430px] w-full"
+//       onClick={() => navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)}
+//     >
+//       {/* IMAGE */}
+//       <div className="relative w-full min-h-[220px] bg-white overflow-hidden">
+//         <img
+//           src={
+//             item.ImageType === "Upload_Image"
+//               ? item.image?.url
+//               : item.ImageType === "Paste_Image_Address"
+//               ? item.ImageAddress
+//               : item.IconLink
+//           }
+//           alt={item.itemName}
+//           className="w-full h-full object-contain p-1 transition-transform duration-500 group-hover:scale-105"
+//         />
+
+//         {/* Overlay */}
+//         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+//         {/* Wishlist */}
+//         <button
+//           onClick={handleWishlist}
+//           className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg p-2 rounded-full shadow hover:scale-110 transition"
+//         >
+//           <Heart
+//             size={18}
+//             className={
+//               isInWishlist(item._id)
+//                 ? "text-red-500 fill-red-500"
+//                 : "text-gray-600"
+//             }
+//           />
+//         </button>
+//       </div>
+
+//       {/* DETAILS */}
+//       <div className="flex flex-col justify-between flex-1 p-3 gap-2">
+//         {/* Brand */}
+//         {selectedBrand && (
+//           <p className="absolute right-2 -top-1 text-[0.7rem] text-gray-500 font-medium">
+//             {selectedBrand}
+//           </p>
+//         )}
+
+//         {/* Name */}
+//         <h3 className="text-[0.9rem] font-semibold text-gray-900 line-clamp-2">
+//           {item.itemName}
+//         </h3>
+
+//         {/* Rating */}
+//         <div className="flex items-center gap-1 text-xs text-gray-600">
+//           {[...Array(5)].map((_, i) => (
+//             <Star
+//               key={i}
+//               size={12}
+//               className={
+//                 i < Math.round(avgRating)
+//                   ? "text-green-600 fill-green-600"
+//                   : "text-gray-400"
+//               }
+//             />
+//           ))}
+//           <span className="ml-1 font-medium">{avgRating.toFixed(1)}</span>
+//           <span className="text-gray-500">({ratingCount})</span>
+//         </div>
+
+//         {/* PRICE */}
+//         <div className="flex items-center gap-3">
+//           <span className="text-lg font-semibold text-gray-900">
+//             ₹{displayPrice}
+//           </span>
+//           {discount > 0 && (
+//             <>
+//               <span className="text-md line-through text-gray-400">
+//                 ₹{originalPrice}
+//               </span>
+//               <small className="text-[0.8rem] text-green-600 font-semibold">
+//                 {discount}% Off
+//               </small>
+//             </>
+//           )}
+//         </div>
+
+//         {/* SIZE SELECTOR */}
+//         {(isClothing || isFootwear) && (
+//           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 min-h-[45px]">
+//             {(isClothing ? item.sizes : item.footwearVariants).map((v) => (
+//               <button
+//                 key={v.size || v.label}
+//                 onClick={(e) => {
+//                   e.stopPropagation();
+//                   if (isClothing) {
+//                     setSelectedSize(v);
+//                     setSelectedBrand(v.brand);
+//                   } else {
+//                     setSelectedFootwear(v);
+//                     setSelectedBrand(v.brand);
+//                   }
+//                 }}
+//                 className={`px-3 py-1 rounded-sm border text-xs font-medium transition-colors whitespace-nowrap ${
+//                   (isClothing
+//                     ? selectedSize?.size === v.size
+//                     : selectedFootwear?._id === v._id)
+//                     ? "bg-gray-800 text-white border-gray-800"
+//                     : "bg-white text-gray-700 border-gray-300"
+//                 }`}
+//               >
+//                 {v.size || v.label}
+//               </button>
+//             ))}
+//           </div>
+//         )}
+
+//         {/* ADD TO CART */}
+//         <motion.button
+//           whileTap={{ scale: 0.92 }}
+//           onClick={handleAddAnimated}
+//           className={`relative mt-auto w-full py-2 rounded-sm flex items-center justify-center gap-2 font-semibold text-white transition-all ${
+//             added ? "bg-green-600" : "bg-gray-800 hover:bg-gray-900"
+//           }`}
+//         >
+//           {added ? "✓ Added" : <><MdAddShoppingCart /> Add to Cart</>}
+//         </motion.button>
+//       </div>
+//     </motion.div>
+//   );
+// }
+
+// export default ProductCard;
