@@ -9,20 +9,27 @@ const AllProducts = ({ Shop, DynamicStyling, Items,Categories }) => {
   let[Products,setProducts]=useState(Items)
   return (
     <>
-      <div className="products_container w-full h-full">
+      <div className="products_container w-full h-full relative">
         {/* navbar */}
         <HomeNavbar Shop={Shop} DynamicStyling={DynamicStyling} />
-    <div className="grid grid-cols-12 min-h-[100vh]">
-  {/* LEFT SIDENAV – SMALL WIDTH */}
-  <div className="left_sidenav col-span-2 md:col-span-2 lg:col-span-2 py-0">
-    <FilterSidebar Categories={Categories} Shop={Shop} Products={Products} setProducts={setProducts} Items={Items}/>
+<div className="grid grid-cols-12 min-h-screen relative">
+  {/* LEFT SIDENAV */}
+  <div className="col-span-2 md:col-span-2 lg:col-span-2 relative">
+    <div className="sticky top-20 h-[calc(120vh-2.5rem)] overflow-y-auto">
+      <FilterSidebar
+        Categories={Categories}
+        Shop={Shop}
+        Products={Products}
+        setProducts={setProducts}
+        Items={Items}
+      />
+    </div>
   </div>
 
-  {/* RIGHT PRODUCTS – TAKE REMAINING SPACE */}
-  <div className="right_products col-span-10 md:col-span-10 lg:col-span-10">
-    
+  {/* RIGHT PRODUCTS */}
+  <div className="col-span-10 md:col-span-10 lg:col-span-10">
     {/* TITLE */}
-    <div className="title pt-4 pl-4 text-2xl font-semibold">
+    <div className="pt-4 pl-4 text-2xl font-semibold">
       <h4>All Products</h4>
     </div>
 
@@ -49,6 +56,7 @@ const AllProducts = ({ Shop, DynamicStyling, Items,Categories }) => {
     </div>
   </div>
 </div>
+
 
 
 {/* Footer */}
