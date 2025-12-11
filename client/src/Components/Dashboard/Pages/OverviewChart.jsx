@@ -22,7 +22,7 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
 
   return (
     <motion.div
-      className="bg-white p-0 sm:p-6 w-full rounded-2xl shadow-sm"
+      className="bg-white p-0 sm:p-4 w-full rounded-sm shadow-sm w-full"
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
@@ -42,7 +42,7 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
-            barSize={window.innerWidth < 640 ? 30 : 50} // Smaller bars on mobile
+            barSize={window.innerWidth < 640 ? 20 : 50} // Smaller bars on mobile
           >
             <defs>
               <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">

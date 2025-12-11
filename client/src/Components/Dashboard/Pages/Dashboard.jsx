@@ -15,13 +15,20 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const { shop, category, items, plan, user, backendUrl, orders, setOrders,SelectedTemplate } =
     useContext(AppContext);
-
+    let navigate=useNavigate();
   let [clients, setClients] = useState([]);
   let [revenue, setRevenue] = useState(0);
+    // 🚀 Redirect if no active plan
+  useEffect(() => {
+    if (!plan || !plan.subscription || Object.keys(plan.subscription).length === 0) {
+      navigate("/client/My-Shop");
+    }
+  }, [plan, navigate]);
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -76,11 +83,11 @@ const Dashboard = () => {
       relative group overflow-hidden 
       bg-white 
       
-      shadow-[0_2px_15px_rgba(0,0,0,0.13)] hover:shadow-[0_4px_25px_rgba(0,0,0,0.15)] 
+      shadow-[0_2px_10px_rgba(0,0,0,0.13)] hover:shadow-[0_4px_25px_rgba(0,0,0,0.15)] 
              transform hover:scale-105 transition-all duration-300
       rounded-lg 
       border
-      border-gray-200
+      border-gray-300 sm:border-gray-200
       px-4 py-4 sm:px-6 sm:py-6 
     
       
@@ -160,7 +167,8 @@ const Dashboard = () => {
           title="Total Stores"
           value={TotalShop}
           gradient="bg-gradient-to-r from-purple-500 to-pink-500"
-          animation="animate-fadeInUp"
+          animation="animate-fadeInUp "
+         
         />
 
         <StatCard

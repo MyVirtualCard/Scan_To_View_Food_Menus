@@ -117,7 +117,7 @@ useEffect(() => {
         });
 
         const shopData = shopRes?.data?.data?.[0];
-        if (!shopData) throw new Error("Shop data not found");
+        if (!shopData) throw new Error("Shop data not yet Created!");
 
         if (isMounted) {
           setShop(shopRes.data.data);
@@ -156,6 +156,7 @@ useEffect(() => {
           ]);
 
         if (isMounted) {
+       
           setCategory(categoryRes?.data || []);
           setItems(itemRes?.data || []);
           setOrders(orderRes?.order || []); // empty if 404
@@ -170,7 +171,6 @@ useEffect(() => {
         if (isMounted) setLoading(false);
       }
     };
-
     if (!loading && user?.role === "user") fetchData();
 
     return () => {

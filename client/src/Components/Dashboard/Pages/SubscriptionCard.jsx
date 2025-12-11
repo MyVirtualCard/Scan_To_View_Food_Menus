@@ -160,11 +160,12 @@ const SubscriptionCard = ({ subscription,shop }) => {
       ) : (
    <div className="py-6 px-1 bg-white rounded-md border border-gray-200 shadow-sm w-full my-2 transition-all duration-300 hover:shadow-md">
   {/* Plan Header */}
-  <div className="flex items-center gap-3 mb-4 flex-wrap">
-    <BadgeCheck className="w-6 h-6 text-green-500 animate-bounce" />
+  <div className="flex items-center gap-1 mb-4 flex-wrap">
+   
     <h2 className="text-xl md:text-2xl font-bold text-indigo-600">
       {subscription.planName}
-    </h2>
+    </h2> 
+    <BadgeCheck className="w-6 h-6 text-green-500" />
   </div>
 
   {/* Progress Bar */}
@@ -205,31 +206,31 @@ const SubscriptionCard = ({ subscription,shop }) => {
   )}
 
   {/* Info Grid */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-6 text-gray-700 text-sm">
+  <div className="grid grid-cols-2 md:grid-cols-2 place-items-start place-content-start gap-2 mt-6 text-gray-700 text-sm">
     {/** Info Cards with hover effect */}
-    <div className="flex items-center gap-2 p-3  transform transition-all duration-300">
+    <div className="flex items-center gap-2 py-3  transform transition-all duration-300">
       <Calendar className="w-5 h-5 text-purple-500" />
       <span>Duration: {subscription.duration}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3transform transition-all duration-300">
+    <div className="flex items-center gap-2 py-3 transform transition-all duration-300">
       <CreditCard className="w-5 h-5 text-pink-500" />
       <span>Payment: {subscription.paymentMethod}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3  transform transition-all duration-300">
+    <div className="flex items-center gap-2 py-3  transform transition-all duration-300">
       <FileText className="w-5 h-5 text-blue-500" />
       <span>Amount: ₹{subscription.amount}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3   transform transition-all duration-300">
+    <div className="flex items-center gap-2 py-3   transform transition-all duration-300">
       <Timer className="w-5 h-5 text-green-500" />
       <span>Status: {isExpired ? "Expired" : subscription.status}</span>
     </div>
 
-    <div className="flex items-center gap-2 p-3  col-span-1 md:col-span-2 shadow-sm transform transition-all duration-300">
+    <div className="flex items-center gap-2 py-3  col-span-2 md:col-span-2  transform transition-all duration-300">
       <Calendar className="w-5 h-5 text-gray-500" />
-      <span>
+      <span className="flex justify-start place-items-center">
         {new Date(subscription.startDate).toLocaleDateString()} →{" "}
         {new Date(subscription.endDate).toLocaleDateString()}
       </span>
