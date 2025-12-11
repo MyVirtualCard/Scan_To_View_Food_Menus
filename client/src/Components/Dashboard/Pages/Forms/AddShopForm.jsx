@@ -16,7 +16,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import statesOptions from "./stateOptions";
 import { State, City } from "country-state-city";
 import CreatableSelect from "react-select/creatable";
-import { FaTruck, FaRupeeSign, FaInfoCircle } from "react-icons/fa";
+import { FaTruck, FaRupeeSign, FaInfoCircle, FaArrowRight } from "react-icons/fa";
 import { ImCancelCircle } from "react-icons/im";
 
 import {
@@ -61,6 +61,7 @@ import {
 } from "lucide-react";
 import UpdateShopForm from "./UpdateShopForm";
 import AIGenerateButton from "./GenerateDescription";
+import DeliveryOptions from "./DeliveryOptions";
 const AddShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -345,7 +346,7 @@ const handleLogoUpload = async (e) => {
       currency: "INR (₹)",
       gst: "",
       upiId: "",
-      deliveryType: "", // <-- initially "Add Delivery Type"
+      deliveryType: "free", // <-- initially "Add Delivery Type"
       deliveryPrice: 0,
 freeDeliveryLimit:0,
       // Step 2
@@ -436,7 +437,7 @@ freeDeliveryLimit:0,
           .required("Logo file size is required!"),
       }),
       banner: Yup.array()
-        .min(1, "At least 1 banner is required!")
+        .min(1, "Atleast 1 banner is required!")
         .max(5, `You can upload up to 5 banners!`),
     }),
     onSubmit: async (values) => {
@@ -776,20 +777,27 @@ const checkUsername = async () => {
   return (
     <>
       {OpenForm && (
-        <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
-          <div className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[90vh] relative ">
+        <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
+          <motion className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[90vh] relative ">
             {/* Header */}
-            <div className="flex justify-between items-center mb-6">
+            <motion className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
-                Add Your <span className="text-purple-600">Shop Details</span>
+                Add Your <span className="text-purple-600">Shop Info</span>
               </h2>
-              <div
-                className="flex items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
-                onClick={() => setOpenForm(false)}
-              >
-                Back <IoArrowRedoSharp />
-              </div>
-            </div>
+                  <motion.button
+                 whileHover={{ x: -3, scale: 1.05 }}
+                 whileTap={{ scale: 0.97 }}
+                  onClick={() => setOpenForm(false)}
+                 className="fixed top-25 right-3 md:right-10 flex items-center gap-2 px-3 py-1
+                            rounded-sm bg-white shadow-md border border-gray-200
+                            text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
+                            hover:text-white hover:shadow-lg transition-all duration-300 z-100"
+               >
+                 
+                 <span>Back</span>
+                 <FaArrowRight className=" text-lg" />
+               </motion.button>
+            </motion>
 
             {/* Form */}
             <form className="form space-y-5 max-w-6xl" onSubmit={handleFormSubmit}>
@@ -812,7 +820,7 @@ const checkUsername = async () => {
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder=" "
-                      className={`peer w-full pl-10 pr-3 pt-5 pb-2 rounded-lg text-gray-700 border outline-none transition
+                      className={`peer w-full pl-10 pr-3 pt-5 pb-2 rounded-sm text-gray-700 border outline-none transition
           ${
             formik.touched.shopName && formik.errors.shopName
               ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -838,6 +846,7 @@ const checkUsername = async () => {
                   <div className="relative">
                     <Select
                       options={shopTypeOptions}
+                      className="rounded-sm"
                       value={
                         shopTypeOptions.find(
                           (opt) => opt.value === formik.values.type
@@ -895,7 +904,7 @@ const checkUsername = async () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder=" "
-                    className={`peer text-gray-700  w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition resize-none
+                    className={`peer text-gray-700  w-full pl-10 pr-3 pt-5 pb-2 rounded-sm border outline-none transition resize-none
         ${
           formik.touched.description && formik.errors.description
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -948,7 +957,7 @@ const checkUsername = async () => {
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder=" "
-                      className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+                      className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-sm border outline-none transition
         ${
           formik.touched.addressLine1 && formik.errors.addressLine1
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -1159,7 +1168,7 @@ const checkUsername = async () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder=" "
-                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-sm border outline-none transition
         ${
           formik.touched.phone && formik.errors.phone
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -1194,7 +1203,7 @@ const checkUsername = async () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder=" "
-                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-lg border outline-none transition
+                    className={`peer text-gray-700 w-full pl-10 pr-3 pt-5 pb-2 rounded-sm border outline-none transition
         ${
           formik.touched.mapUrl && formik.errors.mapUrl
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -1236,7 +1245,7 @@ const checkUsername = async () => {
                         placeholder={field.placeholder}
                         value={formik.values[field.name]}
                         onChange={formik.handleChange}
-                        className="peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border border-gray-300 
+                        className="peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-sm border border-gray-300 
                   outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition"
                       />
                     </div>
@@ -1285,7 +1294,7 @@ const checkUsername = async () => {
         formik.handleBlur(e);
         checkUsername(); // Trigger availability check
       }}
-      className={`peer w-full pl-10 pr-28 py-3 rounded-lg border outline-none text-gray-700 transition duration-200 focus:ring-2
+      className={`peer w-full pl-10 pr-28 py-3 rounded-sm border outline-none text-gray-700 transition duration-200 focus:ring-2
         ${
           formik.touched.shopUsername && formik.errors.shopUsername
             ? "border-red-500 focus:ring-red-200"
@@ -1342,7 +1351,7 @@ const checkUsername = async () => {
 
   {/* Owned Shop Info Box */}
   {usernameStatus === "🔒 You already own this shop URL!" && (
-    <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-lg">
+    <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-sm">
       <span className="font-medium">You already own this shop — </span>
       <a
         href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
@@ -1364,7 +1373,7 @@ const checkUsername = async () => {
                     value={formik.values.upiId}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border outline-none transition
+                    className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
         ${
           formik.touched.upiId && formik.errors.upiId
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
@@ -1396,118 +1405,7 @@ const checkUsername = async () => {
 
 
 {/* Delivery Charges */}
-<div className="relative z-50 w-full bg-white p-0 rounded-2xl shadow-md border border-gray-100">
-  <label className="block text-gray-800 font-semibold mb-3 text-xl flex items-center gap-2">
-    <FaTruck className="text-green-600" />
-    Delivery Options
-  </label>
-
-  {/* Toggle Buttons */}
-  <div className="flex gap-4 mb-6">
-    {/* Free Delivery */}
-    <button
-      type="button"
-      className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-sm font-semibold transition-all border ${
-        formik.values.deliveryType === "free"
-          ? "bg-green-700 text-white border-green-700 shadow-md"
-          : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-      }`}
-      onClick={() => {
-        formik.setFieldValue("deliveryType", "free");
-        formik.setFieldValue("deliveryPrice", 0);
-      }}
-    >
-      <FaTruck className="text-lg" />
-      Free Delivery
-    </button>
-
-    {/* Custom Delivery */}
-    <button
-      type="button"
-      className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-sm font-semibold transition-all border ${
-        formik.values.deliveryType === "custom"
-          ? "bg-blue-500 text-white border-blue-500 shadow-md"
-          : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-      }`}
-      onClick={() => {
-        formik.setFieldValue("deliveryType", "custom");
-        formik.setFieldValue("deliveryPrice", "");
-      }}
-    >
-      <FaRupeeSign className="text-lg" />
-      Custom Price
-    </button>
-  </div>
-
-  {/* Info Note */}
-  <div className="flex items-start gap-2 mb-4 text-gray-600 text-sm">
-    <FaInfoCircle className="text-blue-500 mt-0.5" />
-    <p>
-      Choose <strong>Free Delivery</strong> if you include delivery cost in your item price,  
-      or select <strong>Custom Price</strong> to charge separately per order.
-    </p>
-  </div>
-
-  {/* Custom Delivery Fields */}
-  {formik.values.deliveryType === "custom" && (
-    <div className="mt-4 w-full space-y-5 border-t border-gray-200 pt-4">
-      {/* Delivery Price */}
-      <div>
-        <label className="block text-gray-800 font-medium mb-1">
-          Delivery Price <span className="text-gray-500 text-sm">(₹ per order)</span>
-        </label>
-        <input
-          type="number"
-          min={0}
-          placeholder="Enter delivery price"
-          className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          value={formik.values.deliveryPrice || ""}
-          onChange={(e) =>
-            formik.setFieldValue("deliveryPrice", e.target.value)
-          }
-        />
-        {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
-          <p className="text-red-500 text-sm mt-1">{formik.errors.deliveryPrice}</p>
-        )}
-      </div>
-
-      {/* Free Delivery Limit */}
-      <div>
-        <label className="block text-gray-800 font-medium mb-1">
-          Free Delivery Limit <span className="text-gray-500 text-sm">(optional)</span>
-        </label>
-        <div className="flex items-center gap-2">
-          <FaRupeeSign className="text-gray-600" />
-          <input
-            type="number"
-            min={0}
-            placeholder="Enter minimum cart value for free delivery"
-            className="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-green-400"
-            value={formik.values.freeDeliveryLimit || ""}
-            onChange={(e) =>
-              formik.setFieldValue("freeDeliveryLimit", e.target.value)
-            }
-          />
-        </div>
-
-        <div className="flex items-start gap-2 mt-2 text-sm text-gray-500">
-          <FaInfoCircle className="mt-0.5 text-green-500" />
-          <p>
-            Customers will see: <em>“Add ₹
-            {formik.values.freeDeliveryLimit
-              ? Math.max(
-                  0,
-                  formik.values.freeDeliveryLimit -
-                    (formik.values.cartSubTotal || 0)
-                )
-              : 0}{" "}
-            more to unlock Free Delivery”</em>
-          </p>
-        </div>
-      </div>
-    </div>
-  )}
-</div>
+<DeliveryOptions formik={formik}/>
 
 
 {/* ===============================
@@ -1531,7 +1429,7 @@ const checkUsername = async () => {
           className="
             flex flex-col items-center justify-center 
             border-2 border-dashed border-gray-300 
-            rounded-lg p-4 sm:p-6 text-gray-500 
+            rounded-sm p-4 sm:p-6 text-gray-500 
             cursor-pointer hover:border-purple-500 transition
             w-35 sm:w-32 max-h-[120px]
           "
@@ -1564,7 +1462,7 @@ const checkUsername = async () => {
         {/* Preview Box */}
         <div
           className="
-            flex-1 border border-gray-300 rounded-lg p-3 sm:p-2 
+            flex-1 border border-gray-300 rounded-sm p-3 sm:p-2 
             flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
           "
         >
@@ -1593,7 +1491,7 @@ const checkUsername = async () => {
                 <img
                   src={formik.values.logo.url}
                   alt="logo"
-                  className="w-[95%] h-[98%] object-cover rounded-md"
+                  className="w-auto object-contain rounded-md"
                 />
                 <button
                   type="button"
@@ -1620,7 +1518,7 @@ const checkUsername = async () => {
           </div>
           
         </div>
-         <p className="text-xs text-green-800 mt-1 block grid-cols-2 col-span-2">
+         <p className="text-xs text-gray-500 mt-1 block grid-cols-2 col-span-2">
         Note : Logo must be under 2MB!.
       </p>
       </div>
@@ -1645,24 +1543,24 @@ const checkUsername = async () => {
               </div>
 
               {/* Submit */}
-              <div className="flex justify-end gap-6 mr-5 sm:mr-1">
+              <div className="flex sm:justify-end justify-between w-[100%] mx-auto sm:gap-15  sm:mr-1">
                       <button
                   type="button"
-                  className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-gray-600 to-gray-700 text-white px-8 py-2 rounded-md shadow-lg hover:from-gray-700 hover:to-gray-800 transition"
+                  className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-gray-600 to-gray-700 text-white px-8 py-2 rounded-sm shadow-lg hover:from-gray-700 hover:to-gray-800 transition"
                      onClick={() => setOpenForm(false)}
                 >
                   <ImCancelCircle/> Cancel 
                 </button>
                 <button
                   type="submit"
-                  className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-purple-600 to-indigo-700 text-white px-8 py-2 rounded-md shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+                  className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-purple-600 to-indigo-700 text-white px-8 py-2 rounded-sm shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
                 >
                   <FaSave /> Save 
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </motion>
+        </motion>
       )}
       {ShopEditFormToggle && (
         <UpdateShopForm

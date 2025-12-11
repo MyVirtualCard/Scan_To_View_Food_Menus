@@ -20,6 +20,9 @@ import debounce from "lodash.debounce";
 import Select from "react-select";
 import { RxUpdate } from "react-icons/rx";
 import { State, City } from "country-state-city";
+import { MdCancelPresentation } from "react-icons/md";
+import { FaArrowRight } from "react-icons/fa6";
+
 import {
   Utensils,
   ShoppingCart,
@@ -48,11 +51,15 @@ import {
   Truck,
   Scissors,
   Wrench,
+  Cross,
 } from "lucide-react";
 import UpdateBanner from "./UpdateBanner";
 import CreatableSelect from "react-select/creatable";
 import { FaTruck, FaRupeeSign, FaInfoCircle } from "react-icons/fa";
 import { ImCancelCircle } from "react-icons/im";
+import DeliveryOptions from "./DeliveryOptions";
+import { FcCancel } from "react-icons/fc";
+import { FaCross } from "react-icons/fa6";
 const UpdateShopForm = ({
   setOpenForm,
   ShopEditFormToggle,
@@ -565,23 +572,30 @@ const checkUsername = async () => {
   }, [formik.values.city]);
   return (
     <>
-      <div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
+      <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
         <div className="bg-white mx-auto p-1 md:p-4 w-full max-w-8xl shadow-2xl overflow-y-auto h-auto min-h-[90vh] relative ">
           {/* Header */}
-          <div className="flex justify-between items-center mb-6">
+          <motion className="flex justify-between items-center mb-6">
             <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
-              Edit Your <span className="text-purple-600">Shop</span>
+              Edit Your <span className="text-purple-600">Shop Info</span>
             </h2>
-            <div
-              className="flex fixed top-21 right-2 md:right-10 items-center gap-2 text-red-500 cursor-pointer hover:text-red-700"
-              onClick={() => setShopEditFormToggle(false)}
-            >
-              Back <IoArrowRedoSharp />
-            </div>
-          </div>
+            <motion.button
+      whileHover={{ x: -3, scale: 1.05 }}
+      whileTap={{ scale: 0.97 }}
+       onClick={() => setShopEditFormToggle(false)}
+      className="fixed top-25 right-3 md:right-10 flex items-center gap-2 px-3 py-1
+                 rounded-sm bg-white shadow-md border border-gray-200
+                 text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
+                 hover:text-white hover:shadow-lg transition-all duration-300"
+    >
+      
+      <span>Back</span>
+      <FaArrowRight className=" text-lg" />
+    </motion.button>
+          </motion>
 
           {/* Form */}
-          <form className="form space-y-10 max-w-6xl" onSubmit={formik.handleSubmit}>
+          <form className="form space-y-10 max-w-6xl w-full" onSubmit={formik.handleSubmit}>
             {/* Section: Basic Details */}
             <div>
               <h3 className="font-semibold text-lg sm:text-xl mb-2 sm:mb-5 text-gray-700">
@@ -1154,118 +1168,8 @@ const checkUsername = async () => {
                 </p>
               </div>
               {/* Delivery Charges */}
-              <div className="relative z-50 w-full bg-white p-0 rounded-2xl shadow-md border border-gray-100">
-                <label className="block text-gray-800 font-semibold mb-3 text-xl flex items-center gap-2">
-                  <FaTruck className="text-green-600" />
-                  Delivery Options
-                </label>
-              
-                {/* Toggle Buttons */}
-                <div className="flex gap-4 mb-6">
-                  {/* Free Delivery */}
-                  <button
-                    type="button"
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-sm font-semibold transition-all border ${
-                      formik.values.deliveryType === "free"
-                        ? "bg-green-700 text-white border-green-700 shadow-md"
-                        : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-                    }`}
-                    onClick={() => {
-                      formik.setFieldValue("deliveryType", "free");
-                      formik.setFieldValue("deliveryPrice", 0);
-                    }}
-                  >
-                    <FaTruck className="text-lg" />
-                    Free Delivery
-                  </button>
-              
-                  {/* Custom Delivery */}
-                  <button
-                    type="button"
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-sm font-semibold transition-all border ${
-                      formik.values.deliveryType === "custom"
-                        ? "bg-blue-500 text-white border-blue-500 shadow-md"
-                        : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-                    }`}
-                    onClick={() => {
-                      formik.setFieldValue("deliveryType", "custom");
-                      formik.setFieldValue("deliveryPrice", "");
-                    }}
-                  >
-                    <FaRupeeSign className="text-lg" />
-                    Custom Price
-                  </button>
-                </div>
-              
-                {/* Info Note */}
-                <div className="flex items-start gap-2 mb-4 text-gray-600 text-sm">
-                  <FaInfoCircle className="text-blue-500 mt-0.5" />
-                  <p>
-                    Choose <strong>Free Delivery</strong> if you include delivery cost in your item price,  
-                    or select <strong>Custom Price</strong> to charge separately per order.
-                  </p>
-                </div>
-              
-                {/* Custom Delivery Fields */}
-                {formik.values.deliveryType === "custom" && (
-                  <div className="mt-4 w-full space-y-5 border-t border-gray-200 pt-4">
-                    {/* Delivery Price */}
-                    <div>
-                      <label className="block text-gray-800 font-medium mb-1">
-                        Delivery Price <span className="text-gray-500 text-sm">(₹ per order)</span>
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        placeholder="Enter delivery price"
-                        className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                        value={formik.values.deliveryPrice || ""}
-                        onChange={(e) =>
-                          formik.setFieldValue("deliveryPrice", e.target.value)
-                        }
-                      />
-                      {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
-                        <p className="text-red-500 text-sm mt-1">{formik.errors.deliveryPrice}</p>
-                      )}
-                    </div>
-              
-                    {/* Free Delivery Limit */}
-                    <div>
-                      <label className="block text-gray-800 font-medium mb-1">
-                        Free Delivery Limit <span className="text-gray-500 text-sm">(optional)</span>
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <FaRupeeSign className="text-gray-600" />
-                        <input
-                          type="number"
-                          min={0}
-                          placeholder="Enter minimum cart value for free delivery"
-                          className="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-green-400"
-                          value={formik.values.freeDeliveryLimit || ""}
-                          onChange={(e) =>
-                            formik.setFieldValue("freeDeliveryLimit", e.target.value)
-                          }
-                        />
-                      </div>
-              
-                      <div className="flex items-start gap-2 mt-2 text-sm text-gray-500">
-                        <FaInfoCircle className="mt-0.5 text-green-500" />
-                        <p>
-                          Customers will see: <em>“Add ₹
-                          {formik.values.freeDeliveryLimit
-                            ? Math.max(
-                                0,
-                                formik.values.freeDeliveryLimit -
-                                  (formik.values.cartSubTotal || 0)
-                              )
-                            : 0}{" "}
-                          more to unlock Free Delivery”</em>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+          
+              <DeliveryOptions formik={formik}/>
 <div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-8">
   {/* Banner Upload (Left on large screens, Top on mobile) */}
 
@@ -1347,7 +1251,7 @@ const checkUsername = async () => {
                 <img
                   src={formik.values.logo.url}
                   alt="logo"
-                  className="w-[95%] h-[98%] object-cover rounded-md"
+                  className="w-auto object-contain rounded-md"
                 />
                 <button
                   type="button"
@@ -1415,17 +1319,24 @@ const checkUsername = async () => {
             </div>
 
             {/* Submit */}
-            <div className="flex justify-end">
+            <div className="flex sm:justify-end justify-between gap-10 w-full">
+                  <button
+                type="button"
+                className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-red-300 to-red-400 text-white px-4 sm:px-8 py-2 rounded-sm shadow-lg hover:from-red-400 hover:to-red-300 transition"
+                      onClick={() => setShopEditFormToggle(false)}
+              >
+                Cancel <MdCancelPresentation className="text-2xl text-white" />
+              </button>
               <button
                 type="submit"
-                className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-8 py-3 rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+                className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-4 sm:px-8 py-2 rounded-sm shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
               >
                 Update <RxUpdate />
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </motion>
     </>
   );
 };

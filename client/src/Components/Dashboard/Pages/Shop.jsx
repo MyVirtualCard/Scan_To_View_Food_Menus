@@ -160,55 +160,7 @@ const Shop_Content = () => {
         >
           {hasActivePlan ? (
             <>
-              {/*If No Shop Found Display Add Shop Note */}
-              {/* {!OpenForm && shop?.length <= 0 && (
-                <div className="shop_container">
-                  <div className="icon">
-                    <Lottie
-                      animationData={shopAnime}
-                      background="transparent"
-                      speed="1"
-                      style={
-                        window.innerWidth > 776
-                          ? { width: "25%" }
-                          : { width: "50%" }
-                      }
-                      loop
-                      autoplay
-                    ></Lottie>
-                  </div>
-            
-                  <motion.div
-                    className="note mb-6"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3, duration: 0.6 }}
-                  >
-                    <p className="text-gray-700 text-lg md:text-xl font-medium text-center">
-                      Your business journey starts here! 🚀 <br />
-                      <span className="text-purple-600 font-semibold text-center text-sm">
-                        Ready to add your first Shop?
-                      </span>
-                    </p>
-                  </motion.div>
-
-                  <motion.div
-                    className="action"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6, duration: 0.6 }}
-                  >
-                    <motion.button
-                      onClick={() => setOpenForm(true)}
-                      className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg font-semibold"
-                      whileHover={{ scale: 1.05, y: -3 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <FaPlus className="icon" /> Create Shop
-                    </motion.button>
-                  </motion.div>
-                </div>
-              )} */}
+    
 {/* If No Shop Found Display Add Shop Note */}
 {!OpenForm && shop?.length <= 0 && (
   <div className="flex flex-col items-center justify-center text-center min-h-[70vh] px-4 py-2 md:py-2 bg-gradient-to-b from-gray-50 to-white">
@@ -259,7 +211,7 @@ const Shop_Content = () => {
     >
       <motion.button
         onClick={() => setOpenForm(true)}
-        className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-4 py-3 rounded-md shadow-lg hover:shadow-xl hover:from-purple-600 hover:to-indigo-600 transition-all text-md font-semibold"
+        className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-4 py-3 rounded-sm shadow-lg hover:shadow-xl hover:from-purple-600 hover:to-indigo-600 transition-all text-md font-semibold"
         whileHover={{ scale: 1.05, y: -4 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -316,8 +268,8 @@ const Shop_Content = () => {
                       <>
                         {/* Title */}
                         {!FullDescription && (
-                          <h3 className="text-2xl font-bold text-gray-800 mb-6">
-                            Your Shops
+                          <h3 className="text-2xl font-semibold text-gray-800 mb-6">
+                            Your Shop Basic Info
                           </h3>
                         )}
 
@@ -381,17 +333,17 @@ const Shop_Content = () => {
                               {shop.map((data, index) => (
                                 <tr key={index}>
                                   {/* Shop Name + Logo */}
-                                  <td className="px-4 py-3 flex flex-col items-start gap-1 w-[220px]">
+                                  <td className="px-4 py-3 flex flex-col items-start gap-3 w-[220px]">
                                     <img
                                       src={
                                         data.logo?.url ||
                                         "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                                       }
                                       alt="logo"
-                                      className="w-12  rounded-lg object-cover border border-gray-300 shadow-sm"
+                                      className="w-[50%]  rounded-sm object-cover"
                                     />
                                     <div>
-                                      <p className="font-bold text-gray-800 font-medium">
+                                      <p className=" text-gray-800 font-medium">
                                         {data.shopName}
                                       </p>
                                       <small className="text-gray-500">
@@ -576,11 +528,11 @@ const Shop_Content = () => {
 
             <motion.button
               onClick={() => setOpenForm(true)}
-              className="flex items-center justify-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all text-base sm:text-lg font-semibold"
+              className="flex items-center justify-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-sm shadow-lg hover:shadow-xl transition-all text-base sm:text-lg font-semibold"
               whileHover={{ scale: 1.05, y: -3 }}
               whileTap={{ scale: 0.95 }}
             >
-              <FaPlus className="icon" /> Create Shop
+              <FaPlus className="icon" /> Create Your Shop
             </motion.button>
           </div>
         )}
@@ -604,8 +556,8 @@ const Shop_Content = () => {
         {!OpenForm && !ShopEditFormToggle && shop?.length > 0 && <>
             {/* Title */}
                         {!FullDescription && (
-                          <h3 className="text-xl font-bold text-gray-800 mb-1 p-2">
-                            Your Shops
+                          <h3 className="text-xl font-semibold text-gray-800 mb-1 p-2">
+                             Your Shop Basic Info
                           </h3>
                         )}
 
@@ -689,28 +641,26 @@ const Shop_Content = () => {
             {shop.map((data, index) => (
               <motion.div
                 key={index}
-                className="bg-white rounded-md border border-gray-300  p-4 flex flex-col gap-3"
+                className="bg-white rounded-md border border-gray-300  p-2 flex flex-col gap-3"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
               >
                 {/* Logo + Name */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col items-start gap-2 w-full ">
                   <img
                     src={
-                      data.logo?.url ||
+                      data?.logo?.url ||
                       "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                     }
                     alt="logo"
-                    className="w-12 h-12 rounded-md object-cover border border-gray-300"
+                    className="max-w-[110px] h-auto max-h-[30px] rounded-sm object-cover "
                   />
-                  <div>
-                    <p className="font-semibold text-gray-800 text-sm sm:text-base">
-                      {data.shopName}
-                    </p>
-                    <small className="text-gray-500 text-xs">{data.type}</small>
-                  </div>
+               
+                  
+                    <small className="text-blue-800 text-[0.8rem] font-medium">{data.type}</small>
+                  
                 </div>
 
                 {/* Description */}
@@ -758,13 +708,13 @@ const Shop_Content = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="flex justify-between gap-2 mt-3">
+                <div className="flex justify-between gap-2 mt-3 border-t border-gray-300">
                   <button
                     onClick={() => {
                       setShopEditFormToggle(true);
                       setSingleShopId(data._id);
                     }}
-                    className="flex-1 text-gray-600 flex justify-center items-center gap-1 px-3 py-2 rounded-md text-sm hover:text-gray-700 hover:shadow-md transition"
+                    className="flex-1 text-gray-600 flex justify-center items-center gap-1 px-3 py-2 text-sm hover:text-gray-800  transition font-semibold text-[0.9rem]"
                   >
                     <CiEdit /> Edit
                   </button>
@@ -773,7 +723,7 @@ const Shop_Content = () => {
                       setDeletePopupToggle(true);
                       setDeleteShopId(data._id);
                     }}
-                    className="flex-1 text-red-500 flex justify-center items-center gap-1 px-3 py-2 rounded-md text-sm hover:text-red-700 hover:shadow-md transition"
+                    className="flex-1 text-red-500 flex justify-center items-center gap-1 px-3 py-2 text-sm hover:text-red-700 transition text-[0.9rem] font-semibold"
                   >
                     <AiOutlineDelete /> Delete
                   </button>

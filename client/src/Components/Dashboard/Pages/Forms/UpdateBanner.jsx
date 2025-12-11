@@ -96,8 +96,8 @@ const ImagePreview = ({ src, name, progress, deletable = false, onDelete }) => {
   }, [src]);
 
   return (
-    <div className="relative rounded-md overflow-hidden shadow border border-gray-200 bg-white">
-      <img src={src} className="w-full h-32 sm:h-40 md:h-28 object-cover"
+    <div className="relative rounded-none overflow-hidden shadow border border-gray-200 bg-white">
+      <img src={src} className="w-full h-auto sm:h-auto md:h-auto object-cover"
  />
 
       {/* Size */}

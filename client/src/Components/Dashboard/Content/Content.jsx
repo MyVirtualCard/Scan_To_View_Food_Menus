@@ -25,7 +25,14 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let navigate = useNavigate();
   let location = useLocation();
   let [showLogout, setShowLogout] = useState(false);
-  let { backendUrl, setUser, shop, plan,SelectedTemplate,setSelectedTemplate } = useContext(AppContext);
+  let {
+    backendUrl,
+    setUser,
+    shop,
+    plan,
+    SelectedTemplate,
+    setSelectedTemplate,
+  } = useContext(AppContext);
   let { fullScreen, setFullScreen } = useState(false);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
@@ -79,32 +86,29 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         });
     }
   };
-    async function fetchCurrentTemplate() {
-      try {
-        const res = await axios.get(
-          `${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`,
-          { withCredentials: true }
-        );
-  
-        const template = res.data?.data;
-  
-        if (!template) {
-    
-          setSelectedTemplate(null);
-        } else {
-      
-          setSelectedTemplate(template?.SelectedTemplate);
-          
-        }
-      } catch (error) {
-        toast.error(error.response?.data?.message || "Failed to fetch template");
-        console.error(error);
+  async function fetchCurrentTemplate() {
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/menu_template/${shop[0]?.shopUsername}`,
+        { withCredentials: true }
+      );
+
+      const template = res.data?.data;
+
+      if (!template) {
+        setSelectedTemplate(null);
+      } else {
+        setSelectedTemplate(template?.SelectedTemplate);
       }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to fetch template");
+      console.error(error);
     }
-  
-    useEffect(() => {
-      fetchCurrentTemplate();
-    }, []);
+  }
+
+  useEffect(() => {
+    fetchCurrentTemplate();
+  }, []);
   return (
     <>
       <div className="content_container relative">
@@ -128,15 +132,15 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               <MenuIcon className="" />
             </button>
             <div
-              className="support flex sm:hidden  justify-center gap-1 place-items-center text-white bg-gray-400 rounded-sm  px-2 py-1 "
+              className="support flex sm:hidden  justify-center gap-1 place-items-center px-2 py-1 "
               onClick={() => setOpen(!open)}
             >
-              <FcOnlineSupport className="text-lg" />
-              <small className="text-sm">Support</small>
+              <FcOnlineSupport className="text-[1.4rem]" />
+            
             </div>
           </div>
           <div className="right_side">
-            {shop?.length > 0 && SelectedTemplate !=null && (
+            {shop?.length > 0 && SelectedTemplate != null && (
               <>
                 {shop[0]?.customDomain ? (
                   <a
@@ -205,18 +209,11 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               className={`logo ${
                 shop.length <= 0 &&
                 "from-purple-500 to-indigo-500  bg-gradient-to-r"
-              }  text-white shadow-md`}
+              }  from-purple-500 to-indigo-500  bg-gradient-to-r`}
               onClick={() => setShowLogout(!showLogout)}
             >
               {shop.length > 0 ? (
-                <img
-                  src={
-                    shop[0].logo?.url ||
-                    "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                  }
-                  alt="logo"
-                  className=" w-10 h-10 sm:w-12 sm:h-12  rounded-full bg-white object-cover border border-gray-300 shadow-sm"
-                />
+                <>{shop[0]?.shopName?.charAt(0)?.toUpperCase()}</>
               ) : (
                 <>{user?.firstname?.charAt(0)?.toUpperCase()}</>
               )}
@@ -241,52 +238,52 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               <FaCaretDown className="text-gray-600" />
             </div>
 
-           
-                 {/* Dropdown Menu */}
-      {showLogout && (
-        <div
-          className="absolute -right-3 top-13 mt-3 w-56 bg-white rounded-md shadow-lg border border-gray-300 z-[100]"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* User Info */}
-          <div className="px-4 py-3 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <FiUser className="text-gray-500 text-xl" />
-              <div>
-                <p className="font-semibold text-gray-800 text-sm">
-                  {user?.firstname || "John Doe"}
-                </p>
-                <p className="text-gray-500 text-xs flex items-center gap-1">
-                  <FiMail className="text-gray-400" /> {user?.email || "user@example.com"}
-                </p>
-              </div>
-            </div>
-          </div>
+            {/* Dropdown Menu */}
+            {showLogout && (
+              <div
+                className="absolute -right-3 top-13 mt-3 w-56 bg-white rounded-md shadow-lg border border-gray-300 z-[100]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* User Info */}
+                <div className="px-4 py-3 border-b border-gray-100">
+                  <div className="flex items-center gap-3">
+                    <FiUser className="text-gray-500 text-xl" />
+                    <div>
+                      <p className="font-semibold text-gray-800 text-sm">
+                        {user?.firstname || "John Doe"}
+                      </p>
+                      <p className="text-gray-500 text-xs flex items-center gap-1">
+                        <FiMail className="text-gray-400" />{" "}
+                        {user?.email || "user@example.com"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-          {/* Menu Options */}
-          <ul className="text-sm text-gray-700">
-            <li>
-              <Link
-                to="/client/profile-settings"
-                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition"
-              >
-                <FiSettings className="text-gray-500" /> Profile Settings
-              </Link>
-            </li>
-            <li>
-              <button
-                onClick={() => {
-                  logout();
-                  setShowLogout(false);
-                }}
-                className="w-full text-left flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-gray-100 transition"
-              >
-                <FiLogOut /> Log Out
-              </button>
-            </li>
-          </ul>
-        </div>
-      )}
+                {/* Menu Options */}
+                <ul className="text-sm text-gray-700">
+                  <li>
+                    <Link
+                      to="/client/profile-settings"
+                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition"
+                    >
+                      <FiSettings className="text-gray-500" /> Profile Settings
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        logout();
+                        setShowLogout(false);
+                      }}
+                      className="w-full text-left flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-gray-100 transition"
+                    >
+                      <FiLogOut /> Log Out
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            )}
           </div>
         </div>
         <div

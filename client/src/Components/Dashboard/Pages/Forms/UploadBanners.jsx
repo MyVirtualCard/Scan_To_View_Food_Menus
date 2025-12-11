@@ -240,7 +240,7 @@ const UploadBanners = ({
           </p>
         )}
       </div>
-      <p className="text-xs text-green-800 mt-1">
+      <p className="text-xs text-gray-600 mt-1">
         Note : Each banner must be under 5MB!.
       </p>
     </div>

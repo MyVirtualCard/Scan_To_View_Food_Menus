@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./AllProducts.scss";
-import HomeNavbar from "../HomePage/Navbar/HomeNavbar";
+import HomeNavbar from "./Navbar/HomeNavbar";
 import ProductCard from './ProductCard'
 import HomeFooter from "../HomePage/HomeFooter/HomeFooter";
 import FilterSidebar from "./FilterSidebar";
