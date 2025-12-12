@@ -95,7 +95,7 @@ const Items = () => {
     fetchItems(username, controller);
 
     return () => controller.abort();
-  }, [shop?.[0].shopUsername, backendUrl]);
+  }, [shop?.[0]?.shopUsername, backendUrl]);
 
   // 🔹 Fetch by parent category
   const fetchItemsByCategory = async (catName) => {

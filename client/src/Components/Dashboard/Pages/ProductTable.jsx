@@ -390,14 +390,14 @@ const ProductTable = ({
                 products.map((data, index) => (
                   <motion.div
                     key={data._id}
-                    className="bg-white border border-gray-200 rounded-xl p-4 shadow-md hover:shadow-lg transition-all duration-200 relative overflow-hidden"
+                    className="bg-white border border-gray-300 rounded-sm p-4   transition-all duration-200 relative overflow-hidden mb-4"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.3, delay: index * 0.05 }}
                   >
                     {/* Index Badge */}
-                    <span className="absolute top-0 left-1 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded-full z-10">
+                    <span className="absolute top-0 left-0 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded-sm z-1">
                       #{index + 1}
                     </span>
 
@@ -415,7 +415,7 @@ const ProductTable = ({
                             : "https://via.placeholder.com/120"
                         }
                         alt={data.itemName}
-                        className="w-20 h-15 rounded-md object-cover border border-gray-200 hover:scale-104"
+                        className="w-25 h-auto rounded-md object-cover border border-gray-200 hover:scale-104"
                         onClick={() => {
                           setItemEditFormToggle(true);
                           setSingleItemId(data.slug);
@@ -430,102 +430,166 @@ const ProductTable = ({
                           {data.productType}
                         </p>
 
-                        {/* Prices */}
-                        <div className="mt-2 text-sm">
-                          <p className="text-gray-700">
-                            <strong>MRP:</strong>
-                            {data.productType === "Clothing" ? (
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {data.sizes?.map((s, i) => (
-                                  <span
-                                    key={i}
-                                    className="bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md text-[11px]"
-                                  >
-                                    {s.size}: ₹{s.price}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : data.productType === "Grocery" &&
-                              data.variants?.length > 0 ? (
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {data.variants?.map((v, i) => (
-                                  <span
-                                    key={i}
-                                    className="bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md text-[11px]"
-                                  >
-                                    {v.label}: ₹{v.price}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : (
-                              `₹${data.price || "-"}`
-                            )}
-                          </p>
-                        </div>
+                    {/* 🔹 Prices */}
+<div className="mt-2 text-sm">
+  <p className="text-gray-700">
+    <p className="font-semibold">MRP:</p>
+    {(() => {
+      // Map the correct field based on product type
+      if (data.productType === "Clothing" && Array.isArray(data.sizes)) {
+        return (
+          <div className="flex flex-wrap gap-1 mt-1">
+            {data.sizes.map((s, i) => (
+              <span
+                key={i}
+                className="bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md text-[11px]"
+              >
+                {s.size}: ₹{s.price}
+              </span>
+            ))}
+          </div>
+        );
+      }
+
+      if (data.productType === "Grocery" && Array.isArray(data.variants)) {
+        return (
+          <div className="flex flex-wrap gap-1 mt-1">
+            {data.variants.map((v, i) => (
+              <span
+                key={i}
+                className="bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md text-[11px]"
+              >
+                {v.label}: ₹{v.price}
+              </span>
+            ))}
+          </div>
+        );
+      }
+
+      if (data.productType === "Footwear" && Array.isArray(data.footwearVariants)) {
+        return (
+          <div className="flex flex-wrap gap-1 mt-1">
+            {data.footwearVariants.map((f, i) => (
+              <span
+                key={i}
+                className="bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md text-[11px]"
+              >
+                {f.size}: ₹{f.price}
+              </span>
+            ))}
+          </div>
+        );
+      }
+
+      // Default fallback
+      return ` ₹${data.price || "-"}`;
+    })()}
+  </p>
+</div>
+
                       </div>
                     </div>
 
-                    {/* Offer Prices */}
-                    {((data.productType === "Clothing" &&
-                      data.sizes?.some((s) => s.offerPrice)) ||
-                      (data.productType === "Grocery" &&
-                        data.variants?.some((v) => v.offerPrice)) ||
-                      (data.offerPrice && data.productType !== "Clothing")) && (
-                      <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-2">
-                        <p className="text-[12px] font-semibold text-green-700 mb-1">
-                          🎉 Offer Prices:
-                        </p>
-                        {data.productType === "Clothing" &&
-                          data.sizes
-                            ?.filter((s) => s.offerPrice)
-                            .map((s, i) => (
-                              <span
-                                key={i}
-                                className="inline-block bg-green-600 text-white px-2 py-0.5 rounded-full text-[11px] mr-1 mb-1"
-                              >
-                                {s.size}: ₹{s.offerPrice}
-                              </span>
-                            ))}
-                        {data.productType === "Grocery" &&
-                          data.variants
-                            ?.filter((v) => v.offerPrice)
-                            .map((v, i) => (
-                              <span
-                                key={i}
-                                className="inline-block bg-green-600 text-white px-2 py-0.5 rounded-full text-[11px] mr-1 mb-1"
-                              >
-                                {v.label}: ₹{v.offerPrice}
-                              </span>
-                            ))}
-                        {data.offerPrice && data.productType !== "Clothing" && (
-                          <span className="inline-block bg-green-600 text-white px-2 py-0.5 rounded-full text-[11px]">
-                            ₹{data.offerPrice}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                
+                    {/* 🔹 Offer Prices */}
+{(() => {
+  // Map product types to their respective variant keys and label fields
+  const variantMap = {
+    Clothing: { key: "sizes", label: "size" },
+    Grocery: { key: "variants", label: "label" },
+    Footwear: { key: "footwearVariants", label: "size" },
+  };
 
-                    {/* Product Details */}
-                    <div className="mt-3 text-xs text-gray-600 space-y-1">
-                      {data.productType === "Grocery" && (
-                        <p>
-                          🏷️ Stock: {data.stock}/{data.qty} | Unit:{" "}
-                          {data.unit || "-"}
-                        </p>
-                      )}
-                      {data.productType === "Clothing" &&
-                        data.sizes?.map((s, i) => (
-                          <p key={i}>
-                            👕 {s.size}: Stock {s.stock}
-                          </p>
-                        ))}
-                      {data.productType === "Electronics" && (
-                        <p>🛠️ Warranty: {data.warranty || "-"}</p>
-                      )}
-                    </div>
+  const variantInfo = variantMap[data.productType];
+  const variants = variantInfo ? data[variantInfo.key] : [];
+
+  // Check if any offer prices exist
+  const hasOffer =
+    (Array.isArray(variants) && variants.some((v) => v.offerPrice)) ||
+    (!!data.offerPrice && !variantInfo);
+
+  if (!hasOffer) return null;
+
+  return (
+    <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-2">
+      <p className="text-[12px] font-semibold text-green-700 mb-1">
+        🎉 Offer Prices:
+      </p>
+
+      {/* Render variant-based offers */}
+      {Array.isArray(variants) && variants.length > 0 ? (
+        variants
+          .filter((v) => v.offerPrice)
+          .map((v, i) => (
+            <span
+              key={i}
+              className="inline-block bg-green-600 text-white px-2 py-0.5 rounded-full text-[11px] mr-1 mb-1"
+            >
+              {v[variantInfo.label]}: ₹{v.offerPrice}
+            </span>
+          ))
+      ) : (
+        // Fallback for single offer price
+        <span className="inline-block bg-green-600 text-white px-2 py-0.5 rounded-full text-[11px]">
+          ₹{data.offerPrice}
+        </span>
+      )}
+    </div>
+  );
+})()}
+
+
+              {/* 🔹 Product Details */}
+<div className="mt-3 text-xs text-gray-600 space-y-1">
+  {(() => {
+    switch (data.productType) {
+      case "Grocery":
+        return (
+          <p>
+            🏷️ Stock: {data.stock ?? "-"} / {data.qty ?? "-"} | Unit:{" "}
+            {data.unit || "-"}
+          </p>
+        );
+
+      case "Clothing":
+        return (
+          <>
+            {data.sizes?.map((s, i) => (
+              <p key={i}>
+                👕 {s.size}: Stock {s.stock ?? "-"}
+              </p>
+            ))}
+          </>
+        );
+
+      case "Footwear":
+        return (
+          <>
+            {data.footwearVariants?.map((f, i) => (
+              <p key={i}>
+                👟 {f.size}: Stock {f.stock ?? "-"}
+              </p>
+            ))}
+          </>
+        );
+
+      case "Electronics":
+        return (
+          <p>
+            🛠️ Warranty: {data.warranty || "-"} | Stock:{" "}
+            {data.stock ?? "-"}
+          </p>
+        );
+
+      default:
+        return <p>📦 Stock: {data.stock ?? "-"}</p>;
+    }
+  })()}
+</div>
+
 
                     {/* Actions */}
-                    <div className="flex justify-end gap-3 mt-4 border-t border-gray-100 pt-2">
+                    <div className="flex justify-end gap-10 mt-4 border-t border-gray-100 pt-2">
                       <button
                         className="text-red-600 hover:text-red-800 flex items-center gap-1 text-sm"
                         onClick={() => HandleDelete(data._id)}

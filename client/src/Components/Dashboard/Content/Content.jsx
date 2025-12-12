@@ -21,6 +21,7 @@ import { LuSettings } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { FcOnlineSupport } from "react-icons/fc";
 import { FiUser, FiSettings, FiMail } from "react-icons/fi";
+import MobileQuickNav from "../MobileQuickNav";
 const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let navigate = useNavigate();
   let location = useLocation();
@@ -109,6 +110,57 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   useEffect(() => {
     fetchCurrentTemplate();
   }, []);
+  
+    const [visible, setVisible] = useState(true);
+  const menuItems = [
+    "Dashboard",
+    "Shop Info",
+    "Categories",
+    "Products",
+    "Theme",
+    "Clients",
+    "Orders",
+    "Domain Mapping",
+    "Theme Settings",
+  ];
+  
+  const [activeIndex, setActiveIndex] = useState(0);
+    // 🧭 Optional: Navigate to routes (match your actual sidebar route structure)
+    const paths = [
+      "dashboard",
+      "My-Shop",
+      "My-Category",
+      "My-Items",
+      "Menu-Template",
+      "users",
+      "My-Orders",
+      "Domain",
+      "dynamic_theme/navbar"
+    ];
+  // Handle menu navigation
+  const handleMenuChange = (direction) => {
+    setActiveIndex((prev) => {
+      if (direction === "next" && prev < menuItems.length - 1) return prev + 1;
+      if (direction === "prev" && prev > 0) return prev - 1;
+      if ("vibrate" in navigator) navigator.vibrate(15);
+      return prev;
+    });
+  
+    // 🧭 Optional: Navigate to routes (match your actual sidebar route structure)
+    const paths = [
+      "dashboard",
+      "My-Shop",
+      "My-Category",
+      "My-Items",
+      "Menu-Template",
+      "users",
+      "My-Orders",
+      "Domain",
+      "dynamic_theme/navbar"
+    ];
+    navigate(`/client/${paths[activeIndex + (direction === "next" ? 1 : -1)]}`);
+  };
+  
   return (
     <>
       <div className="content_container relative">
@@ -287,13 +339,31 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
           </div>
         </div>
         <div
-          className="page_container relative"
+          className="page_container relative z-[1000]"
           onClick={() => {
             setShowLogout(false), setOpen(false);
           }}
         >
           <Outlet />
+           {/* ✅ Move MobileQuickNav OUTSIDE stacking context */}
+  <div className="fixed bottom-0 left-0 w-full h-[5vh] z-[1]">
+    <MobileQuickNav
+      menuItems={menuItems}
+      activeIndex={activeIndex}
+      handleMenuChange={handleMenuChange}
+      paths={paths}
+      setVisible={setVisible}
+      visible={visible}
+    />
+  </div>
         </div>
+        {/* mobile device left and right arrow for change menus */}
+<div>
+
+ 
+</div>
+
+
       </div>
     </>
   );

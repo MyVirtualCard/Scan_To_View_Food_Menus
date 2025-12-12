@@ -176,19 +176,19 @@ const CategoryList = ({
               {category.map((data, index) => (
                 <motion.div
                   key={data._id}
-                  className="bg-white rounded-lg shadow-sm border border-gray-300 p-4 relative overflow-hidden"
+                  className="bg-white rounded-sm border border-gray-300 p-4 relative overflow-hidden"
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
                 >
                   {/* Serial Number Tag */}
-                  <span className="absolute top-2 left-2 bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full shadow z-10">
+                  <span className="absolute top-0 left-0 bg-gray-800 text-white text-xs px-2 py-0.5 rounded-sm shadow z-1">
                     #{index + 1}
                   </span>
 
                   {/* Header Section */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-start gap-4">
                     <div className="flex-shrink-0">
                       <img
                         src={
@@ -202,7 +202,7 @@ const CategoryList = ({
                             : "https://via.placeholder.com/120"
                         }
                         alt={data.categoryName}
-                        className="w-20 h-20 rounded-lg object-cover border border-gray-300 hover:scale-102 cursor-pointer"
+                        className="w-20 h-auto rounded-lg object-cover border border-gray-300 hover:scale-102 cursor-pointer"
                         onClick={() => {
                           setSeletedCategory(data);
                           setCategoryEditFormToggle(true);
@@ -218,6 +218,10 @@ const CategoryList = ({
                       <p className="text-xs text-blue-600 mt-1 break-all">
                         <small className="text-gray-700">Slug : </small>{" "}
                         {data.slug}
+                      </p>
+                        <p className="text-xs text-gray-600 mt-1 break-all">
+                        <small className="text-green-800">KeyWords : </small>{" "}
+                        {data.metaKeywords}
                       </p>
                     </div>
                   </div>
@@ -246,7 +250,7 @@ const CategoryList = ({
                   )}
 
                   {/* Actions */}
-                  <div className="flex justify-end gap-3 mt-4 relative">
+                  <div className="flex justify-end gap-8 mt-4 relative">
                     {DeleteCategoryId != data._id && (
                       <>
                         <button

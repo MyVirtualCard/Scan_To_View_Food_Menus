@@ -777,8 +777,8 @@ const checkUsername = async () => {
   return (
     <>
       {OpenForm && (
-        <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
-          <motion className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[90vh] relative ">
+        <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
+          <motion className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[100vh] relative ">
             {/* Header */}
             <motion className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
@@ -1563,12 +1563,15 @@ const checkUsername = async () => {
         </motion>
       )}
       {ShopEditFormToggle && (
-        <UpdateShopForm
+         <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
+     <UpdateShopForm
           updateFormik={updateFormik}
           setOpenForm={setOpenForm}
           ShopEditFormToggle={ShopEditFormToggle}
           setShopEditFormToggle={setShopEditFormToggle}
         />
+         </motion>
+   
       )}
     </>
   );

@@ -528,10 +528,10 @@ const handleFormSubmit = async (e) => {
     <>
       {CategoryFormToggle && (
         <>
-          <div className="category_container z-15 bg-black">
+          <div className="category_container  z-[1000]">
             <form
               onSubmit={handleFormSubmit}
-              className="p-4 space-y-4 form_container bg-white z-20 max-w-6xl"
+              className="p-4 space-y-4 form_container bg-white z-[1000] max-w-6xl "
             >
               <h2 className="text-lg font-semibold">Add New Category</h2>
               <div
@@ -1199,7 +1199,7 @@ const handleFormSubmit = async (e) => {
               </div>
 
               {/* Actions */}
-              <div className="actions flex justify-end gap-4 w-full mt-6 ">
+              <div className="actions flex justify-end gap-4 w-full pb-15 ">
                 <button
                   type="button"
                   className={`mt-4 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
@@ -1229,7 +1229,9 @@ const handleFormSubmit = async (e) => {
       )}
 
       {CategoryEditFormToggle && (
-        <UpdateCategoryForm
+        <div className="z-[1000] category_container">
+
+   <UpdateCategoryForm
           setCategoryFormToggle={setCategoryFormToggle}
           CategoryFormToggle={CategoryFormToggle}
           SelectedShop={SelectedShop}
@@ -1244,6 +1246,8 @@ const handleFormSubmit = async (e) => {
           setCategoryCount={setCategoryCount}
           FetchCategory={FetchCategory}
         />
+        </div>
+     
       )}
     </>
   );

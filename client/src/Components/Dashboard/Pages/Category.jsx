@@ -69,7 +69,7 @@ const Category = () => {
     }
 
     return (
-      <div className="w-full max-w-md mx-start mt-4">
+      <div className="w-full max-w-md mx-start mt-4 z-[2]">
         <div className="flex justify-between items-center mb-1">
           <span className="text-sm font-medium text-gray-700">
             Categories Usage
@@ -166,7 +166,7 @@ const Category = () => {
 
   return (
     <>
-      <div className="category_container w-full z-10">
+      <div className="category_container w-full">
         {shop?.length <= 0 && (
           <div className="no_category_content">
             <div className="icon">
@@ -200,7 +200,7 @@ const Category = () => {
 
         {CategoryFormToggle || CategoryEditFormToggle ? (
           <>
-            <div className="category_fullWidth_container z-15">
+            <div className="category_fullWidth_container">
               <AddCategoryForm
                 setCategoryFormToggle={setCategoryFormToggle}
                 CategoryFormToggle={CategoryFormToggle}

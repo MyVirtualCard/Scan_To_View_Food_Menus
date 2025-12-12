@@ -115,7 +115,7 @@ const Dashboard = () => {
         <Icon size={20} className="sm:size-[28px]" />
       </div>
 
-      <div className="relative z-10 sm:ml-5">
+      <div className="relative z-1 sm:ml-5">
         <p className="text-gray-500 text-[12px] sm:text-sm font-medium">
           {title}
         </p>
@@ -127,7 +127,7 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="dashboard_page_container sm:p-6 p-1 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div className="dashboard_page_container sm:p-6 p-1  bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       {/* Welcome Section */}
       <div className="flex items-center justify-between mb-2 sm:mb-5">
         <h4 className="text-2xl lg:text-4xl font-extrabold text-gray-800 tracking-tight">
@@ -215,7 +215,7 @@ const Dashboard = () => {
       </div>
 
       {/* Overview Chart */}
-      <div className="bg-white p-0 transform transition-all duration-500 hover:scale-[1.01]">
+      <div className="bg-white p-0 pb-20 transform transition-all duration-500 hover:scale-[1.01]">
         <OverviewChart
           TotalShop={TotalShop}
           TotalCategory={TotalCategory}

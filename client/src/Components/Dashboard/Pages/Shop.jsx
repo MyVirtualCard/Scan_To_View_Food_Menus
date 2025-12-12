@@ -156,7 +156,7 @@ const Shop_Content = () => {
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -20 }}
     transition={{ duration: 0.6, ease: "easeOut" }}
-    className="hidden md:block"
+    className="hidden md:block z-[10] "
         >
           {hasActivePlan ? (
             <>
@@ -246,7 +246,7 @@ const Shop_Content = () => {
               {/* //Shop Create Form And Edit Form */}
               {OpenForm || ShopEditFormToggle ? (
                 <>
-                  <div className="addshop_container">
+                  <div className="addshop_container z-[10000]">
                     <AddShopForm
                       setOpenForm={setOpenForm}
                       OpenForm={OpenForm}
@@ -333,14 +333,14 @@ const Shop_Content = () => {
                               {shop.map((data, index) => (
                                 <tr key={index}>
                                   {/* Shop Name + Logo */}
-                                  <td className="px-4 py-3 flex flex-col items-start gap-3 w-[220px]">
+                                  <td className="px-4 py-3 flex flex-col items-start gap-3 w-[220px] ">
                                     <img
                                       src={
                                         data.logo?.url ||
                                         "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                                       }
                                       alt="logo"
-                                      className="w-[50%]  rounded-sm object-cover"
+                                      className="w-[70%] h-[20px]  rounded-sm object-cover"
                                     />
                                     <div>
                                       <p className=" text-gray-800 font-medium">
@@ -440,13 +440,13 @@ const Shop_Content = () => {
                     <AnimatePresence>
                       {DeletePopupToggle && (
                         <motion.div
-                          className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                          className="fixed inset-0  bg-black/40 flex items-center justify-center z-[999]"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                         >
                           <motion.div
-                            className="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full text-center"
+                            className="bg-white rounded-sm  p-6 max-w-sm w-full text-center"
                             initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.8, opacity: 0 }}
@@ -457,13 +457,13 @@ const Shop_Content = () => {
                             </p>
                             <div className="flex justify-center gap-4">
                               <button
-                                className="px-4 py-2 rounded-lg border border-gray-400 text-gray-600 hover:bg-gray-100"
+                                className="px-4 py-2 rounded-sm border border-gray-400 text-gray-600 hover:bg-gray-100"
                                 onClick={() => setDeletePopupToggle(false)}
                               >
                                 Cancel
                               </button>
                               <button
-                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+                                className="px-4 py-2 rounded-sm bg-red-600 text-white hover:bg-red-700"
                                 onClick={() => HandleShopDelete()}
                               >
                                 Delete
@@ -605,7 +605,7 @@ const Shop_Content = () => {
                           exit={{ opacity: 0 }}
                         >
                           <motion.div
-                            className="bg-white rounded-xl shadow-lg p-6 m-5 max-w-sm w-full text-center"
+                            className="bg-white rounded-sm shadow-lg p-6 m-5 max-w-sm w-full text-center"
                             initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.8, opacity: 0 }}

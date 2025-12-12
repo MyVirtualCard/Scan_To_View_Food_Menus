@@ -572,8 +572,8 @@ const checkUsername = async () => {
   }, [formik.values.city]);
   return (
     <>
-      <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center -z-1">
-        <div className="bg-white mx-auto p-1 md:p-4 w-full max-w-8xl shadow-2xl overflow-y-auto h-auto min-h-[90vh] relative ">
+  <motion.div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
+        <div className="bg-white mx-auto p-0 md:p-4 w-full max-w-8xl overflow-y-auto h-auto min-h-[90vh] relative z-[1000]">
           {/* Header */}
           <motion className="flex justify-between items-center mb-6">
             <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
@@ -1319,7 +1319,7 @@ const checkUsername = async () => {
             </div>
 
             {/* Submit */}
-            <div className="flex sm:justify-end justify-between gap-10 w-full">
+            <div className="flex sm:justify-end justify-between px-2 gap-10 w-full">
                   <button
                 type="button"
                 className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-red-300 to-red-400 text-white px-4 sm:px-8 py-2 rounded-sm shadow-lg hover:from-red-400 hover:to-red-300 transition"
@@ -1336,7 +1336,7 @@ const checkUsername = async () => {
             </div>
           </form>
         </div>
-      </motion>
+      </motion.div>
     </>
   );
 };

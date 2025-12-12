@@ -765,9 +765,9 @@ const HandleFetchItem = async () => {
   };
   return (
     <>
-      <div className="relative itemform_container">
+      <div className="relative itemform_container z-[1000]">
         <div
-          className="close_form"
+          className="close_form z-[1000]"
           onClick={() => {
             setItemEditFormToggle(false), setItemFormToggle(false);
           }}
@@ -2203,7 +2203,7 @@ const HandleFetchItem = async () => {
                           : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
                       }
                       alt="Preview"
-                      className="object-contain w-full h-[120px] sm:h-[180px]"
+                      className="object-contain w-full h-auto sm:h-[180px]"
                     />
                   </label>
                 </div>
@@ -2560,7 +2560,7 @@ const HandleFetchItem = async () => {
               </label>
             </div>
           </div>
-          <div className="actions flex justify-end gap-4 w-full">
+          <div className="actions flex justify-end gap-4 w-full pb-15">
             {/* Save Button */}
             <button
               type="button"

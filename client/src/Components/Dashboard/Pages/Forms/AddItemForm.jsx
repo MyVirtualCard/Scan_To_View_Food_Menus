@@ -850,16 +850,16 @@ function findFirstErrorKey(obj, prefix = "") {
     <>
       {ItemFormToggle && (
         <>
-          <div className="relative itemform_container ">
+          <div className="relative itemform_container z-[1000] ">
             <div
-              className="close_form"
+              className="close_form z-[1000]"
               onClick={() => setItemFormToggle(false)}
             >
               <IoMdClose />
             </div>
             <form
               onSubmit={handleFormSubmit}
-              className="p-1 space-y-3 Item_form_container max-w-6xl"
+              className="p-1 space-y-3 Item_form_container max-w-6xl "
             >
               <h2 className="text-lg font-semibold">Add New Product</h2>
 
@@ -2709,7 +2709,7 @@ function findFirstErrorKey(obj, prefix = "") {
                   </label>
                 </div>
               </div>
-              <div className="actions flex justify-end gap-4 w-full mb-15">
+              <div className="actions flex justify-end gap-4 w-full pb-15">
                 {/* Save Button */}
                 <button
                   type="button"

@@ -12,6 +12,8 @@ import { MdOutlineSupportAgent } from "react-icons/md";
 import Lottie from "lottie-react";
 import chatBotAnime from "../../assets/Lottie_Animation/chatbot.json";
 import { Helmet } from "react-helmet-async";
+import { motion, AnimatePresence } from "framer-motion";
+
 const Dashboard = () => {
   const {
     user,
@@ -118,7 +120,7 @@ useEffect(() => {
       controller.abort();
     };
   }, [user, loading, location.pathname, reload]);
-
+  
   return (
     <>
          <Helmet>
@@ -276,9 +278,17 @@ useEffect(() => {
 
 </div>
 
+
+
+
+
     </div>
     </>
   );
 };
 
 export default Dashboard;
+
+
+
+ 
