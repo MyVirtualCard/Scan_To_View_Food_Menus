@@ -222,48 +222,10 @@ const Category = () => {
           <>
             {shop?.length > 0 ? (
               <>
-                <div className="category_shop_detail_container ">
-                  <div className="title">
-                    <h4>Created Shops</h4>
-                  </div>
-                  {shop?.map((data, index) => {
-                    return (
-                      <div
-                        className={`shop_detail`}
-                        key={index}
-                        id="active-shop"
-                        onClick={() => setSelectedShop(data)}
-                      >
-                        <div className="left">
-                          <div className="logo1">
-                            {data?.logo?.url == null ? (
-                              <img
-                                src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                                alt="logo"
-                              />
-                            ) : (
-                              <img src={data?.logo?.url} alt="logo"></img>
-                            )}
-                          </div>
-                        </div>
-                        <div className="right">
-                          <h5>{data?.shopName}</h5>
-                          <small>
-                            {data?.type === "Both" &&
-                              "Both Vegetarian & Non-Vegetarian Hotel"}
-                            {data?.type}
-                          </small>
-                          <p className="place">
-                            {data?.city} , {data?.state}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                
 
                 <div className="category_content w-full">
-                  <div className="header_session w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 px-1">
+                  <div className="header_session w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 px-3">
                     <div className="title sm:hidden block w-full  justify-start font-semibold text-[1.2rem]">
                       <h4>All Product Categories</h4>
                     </div>

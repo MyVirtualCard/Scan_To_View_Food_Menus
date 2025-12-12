@@ -14,7 +14,7 @@ const ProductTable = ({
 }) => {
   const [loadingProducts, setLoadingProducts] = useState(false);
   return (
-    <div className="bg-white shadow rounded-lg py-4">
+    <div className="bg-white shadow rounded-lg pt-4 pb-14">
       {/* TABLE VIEW - Desktop */}
       <div className="hidden md:block overflow-x-auto overflow-y-hidden w-full rounded-lg">
         <table className="min-w-full divide-y divide-gray-200">
@@ -65,7 +65,7 @@ const ProductTable = ({
                               : "https://via.placeholder.com/100"
                           }
                           alt={data.itemName}
-                          className="w-20 h-20 object-contain rounded-md mx-auto cursor-pointer hover:scale-105"
+                          className="w-auto max-w-30 h-20 object-contain rounded-md mx-auto cursor-pointer hover:scale-105"
                           onClick={() => {
                             setItemEditFormToggle(true);
                             setSingleItemId(data._id);

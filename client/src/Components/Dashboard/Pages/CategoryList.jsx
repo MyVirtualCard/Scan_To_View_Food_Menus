@@ -70,7 +70,7 @@ const CategoryList = ({
                               : "https://via.placeholder.com/100"
                           }
                           alt="Category"
-                          className="w-25 h-15 object-cover rounded-md mx-auto  hover:scale-102 cursor-pointer"
+                          className="w-auto h-15 object-cover rounded-md mx-auto  hover:scale-102 cursor-pointer"
                           onClick={() => {
                             setSeletedCategory(data);
                             setCategoryEditFormToggle(true);
