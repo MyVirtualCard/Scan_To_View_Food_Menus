@@ -225,7 +225,7 @@ const Category = () => {
                 
 
                 <div className="category_content w-full">
-                  <div className="header_session w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 px-3">
+                  <div className="header_session w-full flex flex-col sm:flex-row justify-between items-start sm:items-center sm:gap-2 gap-4 sm:px-3 px-1">
                     <div className="title sm:hidden block w-full  justify-start font-semibold text-[1.2rem]">
                       <h4>All Product Categories</h4>
                     </div>

@@ -14,7 +14,7 @@ const ProductTable = ({
 }) => {
   const [loadingProducts, setLoadingProducts] = useState(false);
   return (
-    <div className="bg-white shadow rounded-lg pt-4 pb-14">
+    <div className="bg-white  rounded-lg pt-4 pb-14">
       {/* TABLE VIEW - Desktop */}
       <div className="hidden md:block overflow-x-auto overflow-y-hidden w-full rounded-lg">
         <table className="min-w-full divide-y divide-gray-200">
@@ -34,7 +34,7 @@ const ProductTable = ({
           </thead>
 
           {/* Body */}
-          <tbody className="bg-gray-100 divide-y divide-gray-200">
+          <tbody className="bg-white divide-y divide-gray-200 border-b border-gray-300">
             <AnimatePresence>
               {products?.length > 0 ? (
                 products.map((data, index) => {

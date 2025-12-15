@@ -583,7 +583,7 @@ const checkUsername = async () => {
       whileHover={{ x: -3, scale: 1.05 }}
       whileTap={{ scale: 0.97 }}
        onClick={() => setShopEditFormToggle(false)}
-      className="fixed sm:top-25 top-18 right-3 md:right-10 flex items-center gap-2 px-3 py-1
+      className="fixed sm:top-25 top-23 right-3 md:right-10 flex items-center gap-2 px-3 py-1
                  rounded-sm bg-white shadow-md border border-gray-200
                  text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
                  hover:text-white hover:shadow-lg transition-all duration-300 z-[999]"
@@ -1182,7 +1182,7 @@ const checkUsername = async () => {
       </label>
 
       {/* ✅ Responsive wrapper */}
-      <div className=" h-[120px] grid grid-cols-2 w-full gap-2">
+      <div className=" h-[120px] grid grid-cols-2 w-full gap-2 sm:px-0 px-1">
         {/* Upload Box */}
         <div
           className="
@@ -1278,7 +1278,7 @@ const checkUsername = async () => {
           </div>
           
         </div>
-               <p className="text-xs text-gray-400 mt-1 block grid-cols-2 col-span-2 text-center">
+               <p className="text-xs text-gray-400 mt-1 block grid-cols-2 col-span-2 text-start">
         Note : Logo must be under 2MB!.
       </p>
       </div>

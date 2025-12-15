@@ -256,7 +256,7 @@ useEffect(() => {
 <div className="fixed -bottom-0 right-0 z-[9999]">
   {/* 🟢 Chat Window (kept mounted) */}
   <div
-    className={`absolute -bottom-20 sm:-bottom-20 right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl sm:rounded-2xl overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
+    className={`absolute -bottom-19 sm:-bottom-19 right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl sm:rounded-sm overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
       ${
         open
           ? "opacity-100 translate-y-0 visible"

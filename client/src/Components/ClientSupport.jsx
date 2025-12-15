@@ -212,7 +212,7 @@ export default function LiveChat({ user }) {
 
   return (
     <div className="w-full sm:w-[100%] h-[90vh] flex justify-center items-center bg-gray-100">
-      <div className="relative flex flex-col w-full max-w-md h-[100%] bg-white sm:rounded-2xl shadow-xl overflow-hidden border border-emerald-100">
+      <div className="relative flex flex-col w-full max-w-md h-[100%] bg-white sm:rounded-sm shadow-xl overflow-hidden border border-emerald-100">
         {/* Header */}
         <div className="p-4 bg-gradient-to-r from-emerald-600 via-green-600 to-lime-500 text-white flex items-center gap-3">
           <img src={logo} alt="Logo" className="w-12 h-12 rounded-full object-cover" />

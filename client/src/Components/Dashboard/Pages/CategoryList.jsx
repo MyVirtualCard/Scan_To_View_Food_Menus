@@ -307,7 +307,7 @@ const CategoryList = ({
           </div>
         </>
       ) : (
-        <div className="text-center py-6">
+        <div className="text-center py-10">
           <small className="text-gray-500">
             Nothing to see... yet. Add your first category! 🚀
           </small>

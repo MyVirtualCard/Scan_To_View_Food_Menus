@@ -65,7 +65,7 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
           transition={{ type: "spring", stiffness: 200, damping: 25 }}
           className="fixed bottom-0 left-0 z-[30]  right-0 sm:hidden max-w-[98%] mx-auto"
         >
-          <div className="flex items-center justify-between bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-2 py-3 shadow-xl rounded-t-md backdrop-blur-md border-t border-white/10">
+          <div className="flex items-center justify-between bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-2 py-3 shadow-xl rounded-t-[1rem] backdrop-blur-md border-t border-white/10">
             {/* Left Arrow */}
             <motion.button
               whileTap={{ scale: 0.9 }}

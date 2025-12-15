@@ -281,7 +281,7 @@ const Items = () => {
 
               {/* 🔹 Item Table */}
               <div className="category_content w-full">
-                <div className="header_session flex flex-col sm:flex-row items-start sm:items-center justify-between w-full p-0 sm:p-2 gap-2 sm:gap-0">
+                <div className="header_session flex flex-col sm:flex-row items-start sm:items-center justify-between w-full p-0 sm:p-2 gap-6 sm:gap-0">
                   {/* Left Section */}
                   <div className="left w-full sm:w-auto">
                     <Usage limit={limit} usage={usage} title={"Product"} />
