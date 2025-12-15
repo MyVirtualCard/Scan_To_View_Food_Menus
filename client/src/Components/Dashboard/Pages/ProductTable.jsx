@@ -357,10 +357,10 @@ const ProductTable = ({
       </div>
 
       {/* CARD VIEW - Mobile */}
-      <div className="block md:hidden space-y-4 mt-1 mb-7">
+      <div className="block md:hidden space-y-4 mt-1 mb-7 mx-auto">
         {products.length > 0 && (
           <div className="w-full mb-1">
-            <div className="bg-white shadow-sm rounded-md p-3 flex items-center justify-between border border-gray-200">
+            <div className="bg-white shadow-sm rounded-md p-3 flex items-center justify-between border border-gray-200 mx-auto">
               <h2 className="text-gray-800 font-semibold text-sm sm:text-base flex items-center gap-2">
                 <MdInventory className="text-blue-500" /> Total Products
               </h2>

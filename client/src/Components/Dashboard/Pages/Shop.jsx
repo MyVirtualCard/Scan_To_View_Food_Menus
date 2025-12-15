@@ -333,14 +333,14 @@ const Shop_Content = () => {
                               {shop.map((data, index) => (
                                 <tr key={index}>
                                   {/* Shop Name + Logo */}
-                                  <td className="px-4 py-3 flex flex-col items-start gap-3 w-[220px] ">
+                                  <td className="px-4 py-3 flex flex-col items-start gap-1 w-[220px] ">
                                     <img
                                       src={
                                         data.logo?.url ||
                                         "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                                       }
                                       alt="logo"
-                                      className="w-[70%] h-[20px]  rounded-sm object-cover"
+                                      className="max-w-[70%] max-h-[60px]  rounded-sm object-cover"
                                     />
                                     <div>
                                       <p className=" text-gray-800 font-medium">
@@ -648,17 +648,17 @@ const Shop_Content = () => {
                 transition={{ duration: 0.3, delay: index * 0.05 }}
               >
                 {/* Logo + Name */}
-                <div className="flex flex-col items-start gap-2 w-full ">
+                <div className="flex flex-col items-start gap-0 w-full ">
                   <img
                     src={
                       data?.logo?.url ||
                       "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
                     }
                     alt="logo"
-                    className="max-w-[110px] h-auto max-h-[30px] rounded-sm object-cover "
+                    className="max-w-[110px] h-auto max-h-[80px] rounded-sm object-cover mb-2  "
                   />
                
-                  
+                               <small className="text-gray-800 text-[1rem] font-medium">{data.shopName}</small>
                     <small className="text-blue-800 text-[0.8rem] font-medium">{data.type}</small>
                   
                 </div>

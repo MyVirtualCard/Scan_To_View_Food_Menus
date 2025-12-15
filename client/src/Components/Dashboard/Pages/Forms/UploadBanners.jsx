@@ -9,8 +9,8 @@ const UploadBanners = ({
   ShopEditFormToggle,
   updatedBannerImages,
   setUpdatedBannerImages,
+  uploadingFiles, setUploadingFiles
 }) => {
-  const [uploadingFiles, setUploadingFiles] = useState([]);
   const [progressMap, setProgressMap] = useState({});
 
   const handleFiles = async (files, replaceIndex = null) => {
@@ -203,25 +203,7 @@ const UploadBanners = ({
                   ✕
                 </button>
 
-                {/* Update */}
-                {/* <input
-          type="file"
-          accept="image/*"
-          onChange={(e) => updateBanner(i, e.target.files[0])}
-          className="hidden"
-          id={`updateBanner-${i}`}
-        /> */}
-                {/* <label
-          htmlFor={`updateBanner-${i}`}
-          className="absolute bottom-1 right-1 bg-blue-500 text-white text-[10px] sm:text-xs px-1.5 py-0.5 rounded cursor-pointer opacity-80 hover:opacity-100"
-        >
-          ✎
-        </label> */}
-
-                {/* Hover overlay */}
-                {/* <div className="absolute inset-0 bg-blue-500/20 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] sm:text-xs text-blue-700 font-semibold transition">
-          Drop to Replace
-        </div> */}
+             
               </div>
             ))}
 

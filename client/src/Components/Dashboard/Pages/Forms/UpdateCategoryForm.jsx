@@ -513,7 +513,7 @@ const handleFormSubmit = async (e) => {
             Update {data?.categoryName} Category
           </h2>
           <div
-            className="close_form"
+            className="close_form z-[999]"
             onClick={() => setCategoryEditFormToggle(false)}
           >
             <IoMdClose />
@@ -716,7 +716,7 @@ const handleFormSubmit = async (e) => {
                   : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
               }
               alt="Preview"
-              className="w-45 h-35 object-cover shadow rounded-sm"
+              className="sm:w-45 sm:h-35 w-50 max-h-100 object-cover shadow rounded-sm"
             />
 
             
@@ -850,7 +850,7 @@ const handleFormSubmit = async (e) => {
               : "https://img.icons8.com/?size=100&id=OZzk5umGngVd&format=png&color=000000"
           }
           alt="icon preview"
-          className="w-16 h-16 object-contain border border-gray-300 rounded-md mb-2"
+          className="sm:w-16 sm:h-16 object-contain border border-gray-300 rounded-md mb-2"
         />
         <label htmlFor="IconLink" className="text-sm font-medium text-gray-700">
           Paste Icon Link

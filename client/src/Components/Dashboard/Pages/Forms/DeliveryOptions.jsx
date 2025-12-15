@@ -227,7 +227,7 @@ export default function DeliveryOptions({ formik }) {
     </div>
     {/* ✅ Error Display */}
     {formik.touched.deliveryPrice && formik.errors.deliveryPrice && (
-      <p className="text-red-500 text-sm absolute right-5 top-10 mt-1 font-small">
+      <p className="text-red-500 text-[0.8rem] absolute right-1 top-19 mt-1 font-small">
         {formik.errors.deliveryPrice}
       </p>
     )}

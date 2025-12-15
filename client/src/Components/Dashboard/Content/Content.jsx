@@ -339,7 +339,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
           </div>
         </div>
         <div
-          className="page_container relative z-[1000]"
+          className="page_container relative z-[900]"
           onClick={() => {
             setShowLogout(false), setOpen(false);
           }}

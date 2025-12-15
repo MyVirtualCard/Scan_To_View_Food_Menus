@@ -583,10 +583,10 @@ const checkUsername = async () => {
       whileHover={{ x: -3, scale: 1.05 }}
       whileTap={{ scale: 0.97 }}
        onClick={() => setShopEditFormToggle(false)}
-      className="fixed top-25 right-3 md:right-10 flex items-center gap-2 px-3 py-1
+      className="fixed sm:top-25 top-18 right-3 md:right-10 flex items-center gap-2 px-3 py-1
                  rounded-sm bg-white shadow-md border border-gray-200
                  text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
-                 hover:text-white hover:shadow-lg transition-all duration-300"
+                 hover:text-white hover:shadow-lg transition-all duration-300 z-[999]"
     >
       
       <span>Back</span>
@@ -1088,7 +1088,7 @@ const checkUsername = async () => {
     )}
 
     {usernameStatus === "🔒 You already own this shop URL!" && (
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 text-sm font-medium flex items-center gap-1">
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600  text-[0.7rem] sm:text-sm font-medium flex items-center gap-1">
         🔗 {usernameStatus}
       </div>
     )}
@@ -1116,14 +1116,14 @@ const checkUsername = async () => {
   {/* Owned Shop Info Box */}
   {usernameStatus === "🔒 You already own this shop URL!" && (
     <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-lg">
-      <span className="font-medium">You already own this shop — </span>
+      <span className="font-medium">You already own this URL — </span>
       <a
         href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
         target="_blank"
         rel="noopener noreferrer"
         className="underline hover:text-blue-900"
       >
-        View your shop
+        Visit your shop
       </a>
     </div>
   )}

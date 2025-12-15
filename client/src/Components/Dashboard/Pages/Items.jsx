@@ -241,7 +241,7 @@ const Items = () => {
           ) : (
             <>
               {/* 🔹 Parent Categories */}
-              <div className="category_section my-0 w-full px-2">
+              <div className="category_section mx-auto w-full px-2">
                 <h4 className="text-lg font-semibold mb-3">
                   Filter Your Products
                 </h4>

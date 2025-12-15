@@ -16,7 +16,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import statesOptions from "./stateOptions";
 import { State, City } from "country-state-city";
 import CreatableSelect from "react-select/creatable";
-import { FaTruck, FaRupeeSign, FaInfoCircle, FaArrowRight } from "react-icons/fa";
+import {
+  FaTruck,
+  FaRupeeSign,
+  FaInfoCircle,
+  FaArrowRight,
+  FaSpinner,
+} from "react-icons/fa";
 import { ImCancelCircle } from "react-icons/im";
 
 import {
@@ -274,66 +280,67 @@ const AddShopForm = ({
     data?.banner || []
   );
   //Upload Image
-const [uploading, setUploading] = useState(false);
-const [progress, setProgress] = useState(0);
+  const [uploading, setUploading] = useState(false);
+    const [uploadingFiles, setUploadingFiles] = useState([]);
+  const [progress, setProgress] = useState(0);
+console.log(uploadingFiles)
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-const handleLogoUpload = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  if (file.size > 2 * 1024 * 1024) {
-    toast.error("Logo must be under 2MB");
-    return;
-  }
-
-  setUploading(true);
-  setProgress(0);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine");
-  formData.append("folder", "logos");
-
-  try {
-    // ✅ Use Axios to track upload progress
-    const res = await axios.post(
-      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-      formData,
-      {
-        onUploadProgress: (progressEvent) => {
-          const percent = Math.round(
-            (progressEvent.loaded * 100) / progressEvent.total
-          );
-          setProgress(percent);
-        },
-      }
-    );
-
-    const data = res.data;
-
-    if (data.secure_url && data.public_id) {
-      const newLogo = {
-        url: data.secure_url,
-        public_id: data.public_id,
-        size: file.size,
-      };
-
-      formik.setFieldValue("logo", newLogo);
-      toast.success(formik.values.logo ? "Logo updated!" : "Logo uploaded!");
-    } else {
-      toast.error("Logo upload failed");
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Logo must be under 2MB");
+      return;
     }
-  } catch (err) {
-    console.error("Cloudinary upload error:", err);
-    toast.error("Upload failed");
-  } finally {
-    // Wait a moment so the user sees the completed bar
-    setTimeout(() => {
-      setUploading(false);
-      setProgress(0);
-    }, 600);
-  }
-};
+
+    setUploading(true);
+    setProgress(0);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("folder", "logos");
+
+    try {
+      // ✅ Use Axios to track upload progress
+      const res = await axios.post(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
+        {
+          onUploadProgress: (progressEvent) => {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setProgress(percent);
+          },
+        }
+      );
+
+      const data = res.data;
+
+      if (data.secure_url && data.public_id) {
+        const newLogo = {
+          url: data.secure_url,
+          public_id: data.public_id,
+          size: file.size,
+        };
+
+        formik.setFieldValue("logo", newLogo);
+        toast.success(formik.values.logo ? "Logo updated!" : "Logo uploaded!");
+      } else {
+        toast.error("Logo upload failed");
+      }
+    } catch (err) {
+      console.error("Cloudinary upload error:", err);
+      toast.error("Upload failed");
+    } finally {
+      // Wait a moment so the user sees the completed bar
+      setTimeout(() => {
+        setUploading(false);
+        setProgress(0);
+      }, 600);
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -348,7 +355,7 @@ const handleLogoUpload = async (e) => {
       upiId: "",
       deliveryType: "free", // <-- initially "Add Delivery Type"
       deliveryPrice: 0,
-freeDeliveryLimit:0,
+      freeDeliveryLimit: 0,
       // Step 2
       addressLine1: "",
       addressLine2: "",
@@ -412,23 +419,22 @@ freeDeliveryLimit:0,
           /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
           "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)!"
         ),
-          // 🟢 Custom Delivery Validation
-  deliveryType: Yup.string().oneOf(["free", "custom"]).required(),
-  deliveryPrice: Yup.number()
-    .when("deliveryType", {
-      is: "custom",
-      then: (schema) =>
-        schema
-          .required("Delivery price is required for custom delivery!")
-          .min(1, "Delivery price must be greater than 0!"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+      // 🟢 Custom Delivery Validation
+      deliveryType: Yup.string().oneOf(["free", "custom"]).required(),
+      deliveryPrice: Yup.number().when("deliveryType", {
+        is: "custom",
+        then: (schema) =>
+          schema
+            .required("Delivery price is required for custom delivery!")
+            .min(1, "Delivery price must be greater than 0!"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
 
-  freeDeliveryLimit: Yup.number()
-    .nullable()
-    .notRequired()
-    .min(0, "Free delivery limit must be a positive number!"),
-   
+      freeDeliveryLimit: Yup.number()
+        .nullable()
+        .notRequired()
+        .min(0, "Free delivery limit must be a positive number!"),
+
       logo: Yup.object({
         url: Yup.string().url().required("Logo is required!"),
         public_id: Yup.string().required("Logo public_id is required!"),
@@ -469,84 +475,94 @@ freeDeliveryLimit:0,
     },
   });
   function markAllTouched(values) {
-  const touched = {};
-  Object.keys(values).forEach((key) => {
-    const value = values[key];
-    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-      touched[key] = markAllTouched(value);
-    } else if (Array.isArray(value)) {
-      touched[key] = value.map((v) =>
-        typeof v === "object" ? markAllTouched(v) : true
-      );
-    } else {
-      touched[key] = true;
-    }
-  });
-  return touched;
-}
+    const touched = {};
+    Object.keys(values).forEach((key) => {
+      const value = values[key];
+      if (
+        value !== null &&
+        typeof value === "object" &&
+        !Array.isArray(value)
+      ) {
+        touched[key] = markAllTouched(value);
+      } else if (Array.isArray(value)) {
+        touched[key] = value.map((v) =>
+          typeof v === "object" ? markAllTouched(v) : true
+        );
+      } else {
+        touched[key] = true;
+      }
+    });
+    return touched;
+  }
 
-const handleFormSubmit = async (e) => {
-  e.preventDefault();
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    // 🔹 Step 1: Recursively mark all fields (including nested) as touched
-    const allTouched = markAllTouched(formik.values);
-    await formik.setTouched(allTouched);
+    try {
+      // 🔹 Step 1: Recursively mark all fields (including nested) as touched
+      const allTouched = markAllTouched(formik.values);
+      await formik.setTouched(allTouched);
 
-    // 🔹 Step 2: Validate entire form
-    const errors = await formik.validateForm();
+      // 🔹 Step 2: Validate entire form
+      const errors = await formik.validateForm();
 
-    if (Object.keys(errors).length > 0) {
-      // Find the first invalid field key (even nested)
-      const firstErrorKey = findFirstErrorKey(errors);
+      if (Object.keys(errors).length > 0) {
+        // Find the first invalid field key (even nested)
+        const firstErrorKey = findFirstErrorKey(errors);
 
-      if (firstErrorKey) {
-        const selector = `[name="${firstErrorKey
-          .replace(/\./g, "\\.")
-          .replace(/\[/g, "\\[")
-          .replace(/\]/g, "\\]")}"]`;
+        if (firstErrorKey) {
+          const selector = `[name="${firstErrorKey
+            .replace(/\./g, "\\.")
+            .replace(/\[/g, "\\[")
+            .replace(/\]/g, "\\]")}"]`;
 
-        const errorElement = document.querySelector(selector);
+          const errorElement = document.querySelector(selector);
 
-        if (errorElement) {
-          errorElement.scrollIntoView({ behavior: "smooth", block: "center" });
-          errorElement.focus({ preventScroll: true });
+          if (errorElement) {
+            errorElement.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+            errorElement.focus({ preventScroll: true });
 
-          // Highlight the field visually
-          errorElement.classList.add("ring-1", "ring-red-400");
-          setTimeout(() => errorElement.classList.remove("ring-1", "ring-red-400"), 500);
-        } else {
-          // If field not in DOM (like hidden section), show a toast
-          toast.error("Please fill all required fields!");
+            // Highlight the field visually
+            errorElement.classList.add("ring-1", "ring-red-400");
+            setTimeout(
+              () => errorElement.classList.remove("ring-1", "ring-red-400"),
+              500
+            );
+          } else {
+            // If field not in DOM (like hidden section), show a toast
+            toast.error("Please fill all required fields!");
+          }
         }
+
+        return; // Stop submission
       }
 
-      return; // Stop submission
+      // 🔹 Step 3: Submit form if valid
+      await formik.submitForm();
+    } catch (err) {
+      console.error("Validation error:", err);
     }
+  };
 
-    // 🔹 Step 3: Submit form if valid
-    await formik.submitForm();
-  } catch (err) {
-    console.error("Validation error:", err);
+  // 🧩 Helper function to get first nested error key
+  function findFirstErrorKey(obj, prefix = "") {
+    for (const key in obj) {
+      const value = obj[key];
+      const fullKey = prefix ? `${prefix}.${key}` : key;
+
+      if (typeof value === "string") {
+        return fullKey;
+      }
+      if (typeof value === "object" && value !== null) {
+        const nested = findFirstErrorKey(value, fullKey);
+        if (nested) return nested;
+      }
+    }
+    return null;
   }
-};
-
-// 🧩 Helper function to get first nested error key
-function findFirstErrorKey(obj, prefix = "") {
-  for (const key in obj) {
-    const value = obj[key];
-    const fullKey = prefix ? `${prefix}.${key}` : key;
-
-    if (typeof value === "string") {
-      return fullKey;
-    }
-    if (typeof value === "object" && value !== null) {
-      const nested = findFirstErrorKey(value, fullKey);
-      if (nested) return nested;
-    }
-  }
-  return null;
-}
   //Update Session
   const updateFormik = useFormik({
     initialValues: {
@@ -557,8 +573,8 @@ function findFirstErrorKey(obj, prefix = "") {
       description: data?.description || "",
       currency: data?.currency || "INR (₹)",
       deliveryType: data?.deliveryType || "",
-      deliveryPrice:data?.deliveryPrice || 0,
-      freeDeliveryLimit:data?.freeDeliveryLimit ||0,
+      deliveryPrice: data?.deliveryPrice || 0,
+      freeDeliveryLimit: data?.freeDeliveryLimit || 0,
       upiId: data?.upiId || "",
 
       // Step 2
@@ -687,50 +703,46 @@ function findFirstErrorKey(obj, prefix = "") {
     },
   ];
 
-  
-const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
-const [existingShopUrl, setExistingShopUrl] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
+  const [existingShopUrl, setExistingShopUrl] = useState("");
 
-const checkUsername = async () => {
-  const username = formik.values?.shopUsername?.trim();
+  const checkUsername = async () => {
+    const username = formik.values?.shopUsername?.trim();
 
-  // ✅ Skip if empty or too short
-  if (!username || username.length < 3) {
-    setUsernameStatus(null);
-    return;
-  }
+    // ✅ Skip if empty or too short
+    if (!username || username.length < 3) {
+      setUsernameStatus(null);
+      return;
+    }
 
-  // ✅ Skip checking if username hasn't changed (for edit mode)
-  if (username === user?.shopUsername) {
-    setUsernameStatus(null); // don’t show any status if same as original
-    setExistingShopUrl("");
-    return;
-  }
+    // ✅ Skip checking if username hasn't changed (for edit mode)
+    if (username === user?.shopUsername) {
+      setUsernameStatus(null); // don’t show any status if same as original
+      setExistingShopUrl("");
+      return;
+    }
 
-  setUsernameStatus("checking");
-  try {
-    const res = await axios.get(
-      `${backendUrl}/api/shop/check-username/${username}`,
-      { withCredentials: true }
-    );
- if (res.data.available) {
+    setUsernameStatus("checking");
+    try {
+      const res = await axios.get(
+        `${backendUrl}/api/shop/check-username/${username}`,
+        { withCredentials: true }
+      );
+      if (res.data.available) {
+        // setUsernameStatus("available");
+        setUsernameStatus(res.data.message);
+      } else if (res.data.ownedByUser) {
+        setUsernameStatus(res.data.message);
 
-  // setUsernameStatus("available");
-  setUsernameStatus(res.data.message);
-} else if (res.data.ownedByUser) {
-  setUsernameStatus(res.data.message);
- 
-  setExistingShopUrl(`https://onlineshop4u.in/${username}`);
-} else {
-  setUsernameStatus(res.data.message);
- 
-}
-
-  } catch (error) {
-    setUsernameStatus("taken");
-    setExistingShopUrl("");
-  }
-};
+        setExistingShopUrl(`https://onlineshop4u.in/${username}`);
+      } else {
+        setUsernameStatus(res.data.message);
+      }
+    } catch (error) {
+      setUsernameStatus("taken");
+      setExistingShopUrl("");
+    }
+  };
   // debounce the API call (500ms delay after stop typing)
   const debouncedCheckUsername = debounce(checkUsername, 500);
 
@@ -784,23 +796,25 @@ const checkUsername = async () => {
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
                 Add Your <span className="text-purple-600">Shop Info</span>
               </h2>
-                  <motion.button
-                 whileHover={{ x: -3, scale: 1.05 }}
-                 whileTap={{ scale: 0.97 }}
-                  onClick={() => setOpenForm(false)}
-                 className="fixed top-25 right-3 md:right-10 flex items-center gap-2 px-3 py-1
+              <motion.button
+                whileHover={{ x: -3, scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setOpenForm(false)}
+                className="fixed sm:top-25 top-18 right-3 md:right-10 flex items-center gap-2 px-3 py-1
                             rounded-sm bg-white shadow-md border border-gray-200
                             text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
-                            hover:text-white hover:shadow-lg transition-all duration-300 z-100"
-               >
-                 
-                 <span>Back</span>
-                 <FaArrowRight className=" text-lg" />
-               </motion.button>
+                            hover:text-white hover:shadow-lg transition-all duration-300 z-[999]"
+              >
+                <span>Back</span>
+                <FaArrowRight className=" text-lg" />
+              </motion.button>
             </motion>
 
             {/* Form */}
-            <form className="form space-y-5 max-w-6xl" onSubmit={handleFormSubmit}>
+            <form
+              className="form space-y-5 max-w-6xl"
+              onSubmit={handleFormSubmit}
+            >
               {/* Section: Basic Details */}
               <div>
                 <h3 className="font-semibold text-xl mb-2 text-gray-700">
@@ -846,7 +860,7 @@ const checkUsername = async () => {
                   <div className="relative">
                     <Select
                       options={shopTypeOptions}
-                      className="rounded-sm"
+                      className="rounded-sm z-[1005] bg-white"
                       value={
                         shopTypeOptions.find(
                           (opt) => opt.value === formik.values.type
@@ -945,7 +959,7 @@ const checkUsername = async () => {
 
                 {/* State & City */}
                 <div className="grid md:grid-cols-2 gap-6 mt-2">
-                    {/* Address Line 1 */}
+                  {/* Address Line 1 */}
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                       🏠
@@ -982,7 +996,7 @@ const checkUsername = async () => {
                   </div>
                   {/* State Dropdown */}
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-[1000]">
                       🌐
                     </span>
                     <Select
@@ -1003,7 +1017,7 @@ const checkUsername = async () => {
                       }}
                       onBlur={() => formik.setFieldTouched("state", true)}
                       placeholder="Select State"
-                      className="w-full"
+                      className="w-full z-[999]"
                       styles={{
                         control: (base, state) => ({
                           ...base,
@@ -1031,8 +1045,8 @@ const checkUsername = async () => {
                   </div>
 
                   {/* City Dropdown */}
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10">
+                  <div className="relative z-[2]">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-[1000]">
                       🏙️
                     </span>
                     <Select
@@ -1060,7 +1074,7 @@ const checkUsername = async () => {
                       }
                       onBlur={() => formik.setFieldTouched("city", true)}
                       placeholder="Select City"
-                      className="w-full"
+                      className="w-full z-[999] bg-white"
                       styles={{
                         control: (base, state) => ({
                           ...base,
@@ -1081,71 +1095,74 @@ const checkUsername = async () => {
                       }}
                     />
                     {formik.touched.city && formik.errors.city && (
-                      <p className="text-red-500 text-sm mt-1 absolute right-1 -bottom-0 z-10">
+                      <p className="text-red-500 text-sm mt-1 absolute right-1 -bottom-0 z-[10]">
                         {formik.errors.city}
                       </p>
                     )}
                   </div>
-                    {/* Pincode */}
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-1">
+                  {/* Pincode */}
+                  <div className="relative z-[1]">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-[1000]">
                       📮
                     </span>
 
-                 {pincodeOptions.length > 0 ? (
-  // ✅ Dropdown + manual entry allowed
-  <CreatableSelect
-    options={pincodeOptions}
-    name="pincode"
-    isLoading={loadingPincode}
-    value={
-      formik.values.pincode
-        ? { value: formik.values.pincode, label: formik.values.pincode }
-        : null
-    }
-    onChange={(option) =>
-      formik.setFieldValue("pincode", option?.value || "")
-    }
-    onBlur={() => formik.setFieldTouched("pincode", true)}
-    placeholder="Select or enter Pincode"
-    isDisabled={!formik.values.city}
-    styles={{
-      control: (base, state) => ({
-        ...base,
-        borderRadius: "0.5rem",
-        padding: "0.5rem",
-        paddingLeft: "1.5rem",
-        zIndex: "5",
-        borderColor:
-          formik.touched.pincode && formik.errors.pincode
-            ? "red"
-            : state.isFocused
-            ? "#9333ea"
-            : "#d1d5db",
-        boxShadow: state.isFocused
-          ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
-          : "none",
-      }),
-    }}
-  />
-) : (
-  // ✅ Regular text input if no options from API
-  <input
-    type="text"
-    name="pincode"
-    value={formik.values.pincode}
-    onChange={formik.handleChange}
-    onBlur={formik.handleBlur}
-    placeholder="Enter Pincode"
-    disabled={!formik.values.city}
-    className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
-      formik.touched.pincode && formik.errors.pincode
-        ? "border-red-500"
-        : "border-gray-300"
-    }`}
-  />
-)}
-
+                    {pincodeOptions.length > 0 ? (
+                      // ✅ Dropdown + manual entry allowed
+                      <CreatableSelect
+                        options={pincodeOptions}
+                        name="pincode"
+                        isLoading={loadingPincode}
+                        value={
+                          formik.values.pincode
+                            ? {
+                                value: formik.values.pincode,
+                                label: formik.values.pincode,
+                              }
+                            : null
+                        }
+                        onChange={(option) =>
+                          formik.setFieldValue("pincode", option?.value || "")
+                        }
+                        onBlur={() => formik.setFieldTouched("pincode", true)}
+                        placeholder="Select or enter Pincode"
+                        isDisabled={!formik.values.city}
+                        className="z-[999]"
+                        styles={{
+                          control: (base, state) => ({
+                            ...base,
+                            borderRadius: "0.5rem",
+                            padding: "0.5rem",
+                            paddingLeft: "1.5rem",
+                            zIndex: "5",
+                            borderColor:
+                              formik.touched.pincode && formik.errors.pincode
+                                ? "red"
+                                : state.isFocused
+                                ? "#9333ea"
+                                : "#d1d5db",
+                            boxShadow: state.isFocused
+                              ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
+                              : "none",
+                          }),
+                        }}
+                      />
+                    ) : (
+                      // ✅ Regular text input if no options from API
+                      <input
+                        type="text"
+                        name="pincode"
+                        value={formik.values.pincode}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        placeholder="Enter Pincode"
+                        disabled={!formik.values.city}
+                        className={`w-full border rounded-md outline-none pl-10 pr-3 pt-4 pb-3 ${
+                          formik.touched.pincode && formik.errors.pincode
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
+                      />
+                    )}
 
                     {formik.touched.pincode && formik.errors.pincode && (
                       <p className="text-red-500 text-sm mt-1 absolute right-1 bottom-0">
@@ -1155,7 +1172,6 @@ const checkUsername = async () => {
                   </div>
                 </div>
 
-              
                 {/* Mobile Number */}
                 <div className="relative mt-6">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -1230,7 +1246,10 @@ const checkUsername = async () => {
               {/* Section: Social Links */}
               <div>
                 <h3 className="font-semibold text-xl mb-5 text-gray-700">
-                  🌐 Social Link <span className="text-gray-400 font-normal text-sm">(Optional)</span>
+                  🌐 Social Link{" "}
+                  <span className="text-gray-400 font-normal text-sm">
+                    (Optional)
+                  </span>
                 </h3>
                 <div className="grid md:grid-cols-2 gap-6">
                   {socialInputs.map((field) => (
@@ -1259,111 +1278,118 @@ const checkUsername = async () => {
                   🎨 Branding
                 </h3>
 
-          
-{/* -------------------- Shop Username Field -------------------- */}
-<div className="relative mb-6">
-  {/* Label */}
-  <label
-    htmlFor="shopUsername"
-    className="block text-sm font-medium text-gray-700 mb-1"
-  >
-    Shop URL <span className="text-red-500">*</span>
-  </label>
+                {/* -------------------- Shop Username Field -------------------- */}
+                <div className="relative mb-6">
+                  {/* Label */}
+                  <label
+                    htmlFor="shopUsername"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Shop URL <span className="text-red-500">*</span>
+                  </label>
 
-  {/* Input Wrapper */}
-  <div className="relative">
-    {/* Left Icon */}
-    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">
-      🔗
-    </span>
+                  {/* Input Wrapper */}
+                  <div className="relative">
+                    {/* Left Icon */}
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">
+                      🔗
+                    </span>
 
-    {/* Username Input */}
-    <input
-      id="shopUsername"
-      type="text"
-      name="shopUsername"
-      placeholder="Enter your unique shop username"
-      value={formik.values.shopUsername}
-      onChange={(e) => {
-        let value = e.target.value.toLowerCase();
-        value = value.replace(/[^a-z0-9-]/g, ""); // Allow only letters, numbers & hyphens
-        value = value.replace(/--+/g, "-"); // Prevent multiple consecutive hyphens
-        formik.setFieldValue("shopUsername", value);
-      }}
-      onBlur={(e) => {
-        formik.handleBlur(e);
-        checkUsername(); // Trigger availability check
-      }}
-      className={`peer w-full pl-10 pr-28 py-3 rounded-sm border outline-none text-gray-700 transition duration-200 focus:ring-2
+                    {/* Username Input */}
+                    <input
+                      id="shopUsername"
+                      type="text"
+                      name="shopUsername"
+                      placeholder="Enter your unique shop username"
+                      value={formik.values.shopUsername}
+                      onChange={(e) => {
+                        let value = e.target.value.toLowerCase();
+                        value = value.replace(/[^a-z0-9-]/g, ""); // Allow only letters, numbers & hyphens
+                        value = value.replace(/--+/g, "-"); // Prevent multiple consecutive hyphens
+                        formik.setFieldValue("shopUsername", value);
+                      }}
+                      onBlur={(e) => {
+                        formik.handleBlur(e);
+                        checkUsername(); // Trigger availability check
+                      }}
+                      className={`peer w-full pl-10 pr-28 py-3 rounded-sm border outline-none text-gray-700 transition duration-200 focus:ring-2
         ${
           formik.touched.shopUsername && formik.errors.shopUsername
             ? "border-red-500 focus:ring-red-200"
             : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
         }`}
-    />
+                    />
 
-    {/* Status Indicator (Right Side) */}
-    {usernameStatus === "checking" && (
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm flex items-center gap-1">
-        <span className="animate-spin">⏳</span>
-        Checking...
-      </div>
-    )}
+                    {/* Status Indicator (Right Side) */}
+                    {usernameStatus === "checking" && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm flex items-center gap-1">
+                        <span className="animate-spin">⏳</span>
+                        Checking...
+                      </div>
+                    )}
 
-    {usernameStatus === "✅ Shop URL is available!" && (
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600 text-sm font-medium flex items-center gap-1">
-        {usernameStatus}
-      </div>
-    )}
+                    {usernameStatus === "✅ Shop URL is available!" && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600 text-sm font-medium flex items-center gap-1">
+                        {usernameStatus}
+                      </div>
+                    )}
 
-    {usernameStatus === "⚠️ This shop URL is already taken!" && (
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500 text-sm font-medium flex items-center gap-1">
-        {usernameStatus}
-      </div>
-    )}
+                    {usernameStatus ===
+                      "⚠️ This shop URL is already taken!" && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500 text-sm font-medium flex items-center gap-1">
+                        {usernameStatus}
+                      </div>
+                    )}
 
-    {usernameStatus === "🔒 You already own this shop URL!" && (
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 text-sm font-medium flex items-center gap-1">
-        🔗 {usernameStatus}
-      </div>
-    )}
-     {/* Validation Error */}
-  {formik.touched.shopUsername && formik.errors.shopUsername && (
-    <p className="text-red-500 text-sm mt-1 absolute right-3 bottom-1">{formik.errors.shopUsername}</p>
-  )}
-  </div>
+                    {usernameStatus === "🔒 You already own this shop URL!" && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 text-sm font-medium flex items-center gap-1">
+                        🔗 {usernameStatus}
+                      </div>
+                    )}
+                    {/* Validation Error */}
+                    {formik.touched.shopUsername &&
+                      formik.errors.shopUsername && (
+                        <p className="text-red-500 text-sm mt-1 absolute right-3 bottom-1">
+                          {formik.errors.shopUsername}
+                        </p>
+                      )}
+                  </div>
 
- 
+                  {/* Live URL Preview */}
+                  <div className="mt-2 text-sm text-gray-600">
+                    Live Shop URL:{" "}
+                    <a
+                      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                        formik.values.shopUsername
+                      }`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline"
+                    >
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {formik.values.shopUsername || "---"}
+                    </a>
+                  </div>
 
-  {/* Live URL Preview */}
-  <div className="mt-2 text-sm text-gray-600">
-   Live Shop URL:{" "}
-    <a
-      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-blue-600 hover:underline"
-    >
-      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
-      {formik.values.shopUsername || "---"}
-    </a>
-  </div>
-
-  {/* Owned Shop Info Box */}
-  {usernameStatus === "🔒 You already own this shop URL!" && (
-    <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-sm">
-      <span className="font-medium">You already own this shop — </span>
-      <a
-        href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline hover:text-blue-900"
-      >
-        View your shop
-      </a>
-    </div>
-  )}
-</div>
+                  {/* Owned Shop Info Box */}
+                  {usernameStatus === "🔒 You already own this shop URL!" && (
+                    <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-sm">
+                      <span className="font-medium">
+                        You already own this shop —{" "}
+                      </span>
+                      <a
+                        href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
+                          formik.values.shopUsername
+                        }`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-blue-900"
+                      >
+                        View your shop
+                      </a>
+                    </div>
+                  )}
+                </div>
                 {/* 🆕 UPI ID Input */}
                 <div className="relative mb-6">
                   <input
@@ -1402,160 +1428,175 @@ const checkUsername = async () => {
                   </p>
                 </div>
 
+                {/* Delivery Charges */}
+                <DeliveryOptions formik={formik} />
 
-
-{/* Delivery Charges */}
-<DeliveryOptions formik={formik}/>
-
-
-{/* ===============================
+                {/* ===============================
      🖼️ Banner + Logo Upload Section
    =============================== */}
-<div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-3">
-  {/* Banner Upload (Left on large screens, Top on mobile) */}
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-3">
+                  {/* Banner Upload (Left on large screens, Top on mobile) */}
 
+                  {/* Logo Upload (Right on large screens, Bottom on mobile) */}
+                  <div className="">
+                    <div className="sm:my-6">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Shop Logo
+                      </label>
 
-  {/* Logo Upload (Right on large screens, Bottom on mobile) */}
-  <div className="">
-    <div className="sm:my-6">
-      <label className="block text-sm font-medium text-gray-700 mb-2">
-        Shop Logo
-      </label>
-
-      {/* ✅ Responsive wrapper */}
-      <div className=" h-[120px] grid grid-cols-2 w-full gap-2">
-        {/* Upload Box */}
-        <div
-          className="
+                      {/* ✅ Responsive wrapper */}
+                      <div className=" h-[120px] grid grid-cols-2 w-full gap-2">
+                        {/* Upload Box */}
+                        <div
+                          className="
             flex flex-col items-center justify-center 
             border-2 border-dashed border-gray-300 
             rounded-sm p-4 sm:p-6 text-gray-500 
             cursor-pointer hover:border-purple-500 transition
             w-35 sm:w-32 max-h-[120px]
           "
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (e.dataTransfer.files.length > 0) {
-              handleLogoUpload({ target: { files: [e.dataTransfer.files[0]] } });
-            }
-          }}
-        >
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleLogoUpload}
-            className="hidden"
-            id="logoUpload"
-          />
-          <label
-            htmlFor="logoUpload"
-            className="flex flex-col items-center justify-center"
-          >
-            <span className="text-3xl sm:text-4xl">📂</span>
-            <span className="mt-1 text-xs sm:text-sm text-center">
-              Tap or Drop Logo
-            </span>
-          </label>
-        </div>
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            if (e.dataTransfer.files.length > 0) {
+                              handleLogoUpload({
+                                target: { files: [e.dataTransfer.files[0]] },
+                              });
+                            }
+                          }}
+                        >
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleLogoUpload}
+                            className="hidden"
+                            id="logoUpload"
+                          />
+                          <label
+                            htmlFor="logoUpload"
+                            className="flex flex-col items-center justify-center"
+                          >
+                            <span className="text-3xl sm:text-4xl">📂</span>
+                            <span className="mt-1 text-xs sm:text-sm text-center">
+                              Tap or Drop Logo
+                            </span>
+                          </label>
+                        </div>
 
-        {/* Preview Box */}
-        <div
-          className="
+                        {/* Preview Box */}
+                        <div
+                          className="
             flex-1 border border-gray-300 rounded-sm p-3 sm:p-2 
             flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
           "
-        >
-          <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
-            {/* Upload progress bar */}
-           {uploading && (
-  <div className="absolute bottom-2 left-2 right-2 px-2">
-    <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-      <div
-        className="
+                        >
+                          <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
+                            {/* Upload progress bar */}
+                            {uploading && (
+                              <div className="absolute bottom-2 left-2 right-2 px-2">
+                                <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                  <div
+                                    className="
           bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-600 
           h-2 rounded-full 
           transition-[width] duration-500 ease-in-out
           animate-gradient-x
         "
-        style={{ width: `${progress}%` }}
-      />
-    </div>
-  </div>
-)}
+                                    style={{ width: `${progress}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
 
-
-            {/* Show logo preview */}
-            {formik.values.logo?.url ? (
-              <div className="relative w-[100%] h-[100%] sm:w-full sm:h-full   overflow-hidden max-h-[120px] mx-auto justify-center flex">
-                <img
-                  src={formik.values.logo.url}
-                  alt="logo"
-                  className="w-auto object-contain rounded-md"
-                />
-                <button
-                  type="button"
-                  className="
+                            {/* Show logo preview */}
+                            {formik.values.logo?.url ? (
+                              <div className="relative w-[100%] h-[100%] sm:w-full sm:h-full   overflow-hidden max-h-[120px] mx-auto justify-center flex">
+                                <img
+                                  src={formik.values.logo.url}
+                                  alt="logo"
+                                  className="w-auto object-contain rounded-md"
+                                />
+                                <button
+                                  type="button"
+                                  className="
                     absolute top-0 right-0 bg-red-500 
                     text-white rounded-sm px-1 text-xs sm:text-sm
                   "
-                  onClick={() =>
-                    formik.setFieldValue("logo", {
-                      url: "",
-                      public_id: "",
-                      size: 0,
-                    })
-                  }
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <span className="text-gray-400 text-sm sm:text-base text-center justify-center flex place-items-center w-full">
-               Logo Not Found!
-              </span>
-            )}
-          </div>
-          
-        </div>
-         <p className="text-xs text-gray-500 mt-1 block grid-cols-2 col-span-2">
-        Note : Logo must be under 2MB!.
-      </p>
-      </div>
+                                  onClick={() =>
+                                    formik.setFieldValue("logo", {
+                                      url: "",
+                                      public_id: "",
+                                      size: 0,
+                                    })
+                                  }
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-gray-400 text-sm sm:text-base text-center justify-center flex place-items-center w-full">
+                                Logo Not Found!
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1 block grid-cols-2 col-span-2">
+                          Note : Logo must be under 2MB!.
+                        </p>
+                      </div>
 
-      {/* Error Message */}
-      {formik.touched.logo && formik.errors.logo?.url && (
-        <p className="text-red-500 text-sm mt-8">{formik.errors.logo.url}</p>
-      )}
-    </div>
-  </div>
-    <div>
-    <UploadBanners
-      formik={formik}
-      ShopEditFormToggle={ShopEditFormToggle}
-      updatedBannerImages={updatedBannerImages}
-      setUpdatedBannerImages={setUpdatedBannerImages}
-    />
-  </div>
-</div>
-
-
+                      {/* Error Message */}
+                      {formik.touched.logo && formik.errors.logo?.url && (
+                        <p className="text-red-500 text-sm sm:mt-8">
+                          {formik.errors.logo.url}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <UploadBanners
+                      formik={formik}
+                      ShopEditFormToggle={ShopEditFormToggle}
+                      updatedBannerImages={updatedBannerImages}
+                      setUpdatedBannerImages={setUpdatedBannerImages}
+                      uploadingFiles={uploadingFiles} setUploadingFiles={setUploadingFiles}
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Submit */}
               <div className="flex sm:justify-end justify-between w-[100%] mx-auto sm:gap-15  sm:mr-1">
-                      <button
+                <button
                   type="button"
                   className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-gray-600 to-gray-700 text-white px-8 py-2 rounded-sm shadow-lg hover:from-gray-700 hover:to-gray-800 transition"
-                     onClick={() => setOpenForm(false)}
+                  onClick={() => setOpenForm(false)}
                 >
-                  <ImCancelCircle/> Cancel 
+                  <ImCancelCircle /> Cancel
                 </button>
+
+             
                 <button
                   type="submit"
-                  className="bg-gradient-to-r flex justify-center place-items-center gap-3 from-purple-600 to-indigo-700 text-white px-8 py-2 rounded-sm shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+                  disabled={uploading || uploadingFiles.length>0}
+                  className={`flex justify-center items-center gap-3 px-8 py-2 rounded-sm shadow-lg text-white transition 
+        ${
+          uploading || uploadingFiles.length>0
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
+        }`}
                 >
-                  <FaSave /> Save 
+                  {uploading || uploadingFiles.length>0 ? (
+                    <>
+                      <FaSpinner className="animate-spin text-white" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <FaSave />
+                      Save
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -1563,19 +1604,17 @@ const checkUsername = async () => {
         </motion>
       )}
       {ShopEditFormToggle && (
-         <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
-     <UpdateShopForm
-          updateFormik={updateFormik}
-          setOpenForm={setOpenForm}
-          ShopEditFormToggle={ShopEditFormToggle}
-          setShopEditFormToggle={setShopEditFormToggle}
-        />
-         </motion>
-   
+        <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
+          <UpdateShopForm
+            updateFormik={updateFormik}
+            setOpenForm={setOpenForm}
+            ShopEditFormToggle={ShopEditFormToggle}
+            setShopEditFormToggle={setShopEditFormToggle}
+          />
+        </motion>
       )}
     </>
   );
 };
-
 
 export default AddShopForm;
