@@ -5,6 +5,7 @@ import { PlusCircle, Shirt, Tag, Layers } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 export default function ClothingVariants({ formik, allSizes }) {
+  console.log(formik.values.sizes)
   const getError = (index, field) =>
     formik.touched.sizes?.[index]?.[field] &&
     formik.errors.sizes?.[index]?.[field];

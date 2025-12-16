@@ -296,16 +296,13 @@ const AddItemForm = ({
           .min(1, "Add at least one footwear variant!"),
     }),
 
-// ✅ Clothing validation
 sizes: Yup.array().when("productType", {
   is: "Clothing",
   then: (schema) =>
     schema
       .of(
         Yup.object().shape({
-          size: Yup.string()
-            .nullable()
-            .notRequired(), // ✅ not required per item; only global test enforces at least one valid
+          size: Yup.string().nullable().notRequired(),
           selected: Yup.boolean().default(false),
           price: Yup.number()
             .transform((val, orig) => (orig === "" ? null : val))
@@ -345,7 +342,7 @@ sizes: Yup.array().when("productType", {
           );
         }
       )
-      .required("At least one valid size is required"), // ✅ ensures empty array fails but not partial entries
+      .required("At least one valid size is required"),
   otherwise: (schema) => schema.notRequired(),
 }),
 
@@ -587,28 +584,28 @@ sizes: Yup.array().when("productType", {
         tags: values.tags ? values.tags.split(",").map((t) => t.trim()) : [],
       };
 
+
       // ✅ Type-specific
       switch (values.productType) {
-        case "Clothing":
-          payload.clothing = {
-            sizes: values.sizes
-              .filter((s) => s.selected && s.price)
-              .map((s) => ({
-                size: s.size,
-                brand: s.brand,
-                price: Number(s.price),
-                offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
-                gst: s.gst ? Number(s.gst) : 0,
-                gstType: s.gstType,
-                discount: s.discount ? Number(s.discount) : 0,
-                stock: s.stock ? Number(s.stock) : 0,
-                finalPrice: s.offerPrice
-                  ? Number(s.offerPrice)
-                  : Number(s.price) -
-                    (Number(s.price) * (Number(s.discount) || 0)) / 100,
-              })),
-          };
-          break;
+   case "Clothing":
+  payload.clothing = {
+    sizes: values.sizes
+      .filter((s) => s.price && s.stock > 0)
+      .map((s) => ({
+        size: s.size,
+        brand: s.brand || "",
+        price: Number(s.price) || 0,
+        offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
+        discount:
+          s.price && s.offerPrice
+            ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
+            : s.discount || 0,
+        gst: s.gst ? Number(s.gst) : 0,
+        gstType: s.gstType || "exclusive",
+        stock: s.stock ? Number(s.stock) : 0,
+      })),
+  };
+  break;
 
         case "Grocery":
           payload.grocery = {
@@ -738,7 +735,7 @@ sizes: Yup.array().when("productType", {
       }
     },
   });
-  
+
   function markAllTouched(values) {
     const touched = {};
     Object.keys(values).forEach((key) => {

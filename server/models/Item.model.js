@@ -168,23 +168,37 @@ ItemBaseSchema.index({ shopId: 1, parentCategory: 1, productType: 1 });
 
 
 // ================= Clothing =================
+// const ClothingSchema = new mongoose.Schema({
+//   sizes: [
+//     {
+//       size: { type: String, required: true }, // S, M, L, XL
+//       brand:{ type: String, required: false},
+//       stock: { type: Number, default: 0 },
+//       price: { type: Number, required: true },
+//       offerPrice: { type: Number },
+//       discount: { type: Number, default: 0 },
+//       gst: {
+//         type: Number,
+//         default:0
+//       },
+//       gstType: {
+//         type: String,
+//         default: "exclusive",
+//       }
+//     },
+//   ],
+// });
 const ClothingSchema = new mongoose.Schema({
   sizes: [
     {
-      size: { type: String, required: true }, // S, M, L, XL
-      brand:{ type: String, required: false},
+      size: { type: String, required: true },
+      brand: { type: String, default: "" },
       stock: { type: Number, default: 0 },
-      price: { type: Number, required: true },
-      offerPrice: { type: Number },
+      price: { type: Number, required: false }, // 🔥 not required
+      offerPrice: { type: Number, default: null },
       discount: { type: Number, default: 0 },
-      gst: {
-        type: Number,
-        default:0
-      },
-      gstType: {
-        type: String,
-        default: "exclusive",
-      }
+      gst: { type: Number, default: 0 },
+      gstType: { type: String, default: "exclusive" },
     },
   ],
 });
@@ -315,6 +329,13 @@ const FootwearSchema = new mongoose.Schema({
       gstType: { type: String, default: "exclusive" },
     }
   ]
+});
+
+ClothingSchema.pre("save", function (next) {
+  if (!this.sizes || this.sizes.length === 0) {
+    return next(new Error("At least one size required"));
+  }
+  next();
 });
 
 // ================= Base Model =================
