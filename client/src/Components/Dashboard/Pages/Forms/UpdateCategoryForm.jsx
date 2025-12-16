@@ -37,56 +37,110 @@ const UpdateCategoryForm = ({
   const [selectedParent, setSelectedParent] = useState(null);
   let [data, setData] = useState();
       const [uploadProgress, setUploadProgress] = useState(0);
-  // Fetch Specific Category data
-  let HandleFetchCategory = async () => {
-    const toastId = toast.loading("Fetching...");
-    try {
-      await axios
-        .get(
-          `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,
-          { withCredentials: true }
-        )
-        .then((res) => {
-          toast.dismiss(toastId); // ✅ remove loading
-          console.log(res?.data?.data?.parentCategoryName);
-          setData(res?.data?.data);
+  // // Fetch Specific Category data
+  // let HandleFetchCategory = async () => {
+  //   const toastId = toast.loading("Fetching...");
+  //   try {
+  //     await axios
+  //       .get(
+  //         `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,
+  //         { withCredentials: true }
+  //       )
+  //       .then((res) => {
+  //         toast.dismiss(toastId); // ✅ remove loading
+  //         console.log(res?.data?.data?.parentCategoryName);
+  //         setData(res?.data?.data);
 
-          // Pre-select parent category in dropdown
-          setSelectedParent(res.data.data.parentCategoryName || "");
-        })
-        .catch((error) => {
-          toast.dismiss(toastId);
-          console.error(error.message);
-        });
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error.message);
-    }
-  };
-  let HandleFetchCategoryNames = async () => {
-    const toastId = toast.loading("Fetching...");
+  //         // Pre-select parent category in dropdown
+  //         setSelectedParent(res.data.data.parentCategoryName || "");
+  //       })
+  //       .catch((error) => {
+  //         toast.dismiss(toastId);
+  //         console.error(error.message);
+  //       });
+  //   } catch (error) {
+  //     toast.dismiss(toastId);
+  //     toast.error(error.message);
+  //   }
+  // };
+  // let HandleFetchCategoryNames = async () => {
+  //   const toastId = toast.loading("Fetching...");
+  //   try {
+  //     const res = await axios.get(
+  //       `${backendUrl}/api/category/AllCategoryNames/${shop[0]?.shopUsername}`,
+  //       { withCredentials: true }
+  //     );
+  //     toast.dismiss(toastId);
+  //     if (res.data?.success) {
+  //       setCategories(res.data?.allCategories); // ✅ array of categories
+  //     } else {
+  //       setCategories([]);
+  //     }
+  //   } catch (error) {
+  //     toast.dismiss(toastId);
+  //     console.error(error.message);
+  //   }
+  // };
+  // useEffect(() => {
+  //   HandleFetchCategory();
+  //   HandleFetchCategoryNames();
+  // }, []);
+
+  const fetchSingleCategory = async (shopUsername, categoryId, signal) => {
+  const res = await axios.get(
+    `${backendUrl}/api/category/singleCategory/${shopUsername}/${categoryId}`,
+    { withCredentials: true, signal }
+  );
+  return res.data?.data;
+};
+const fetchCategoryNames = async (shopUsername, signal) => {
+  const res = await axios.get(
+    `${backendUrl}/api/category/AllCategoryNames/${shopUsername}`,
+    { withCredentials: true, signal }
+  );
+  return res.data?.success ? res.data.allCategories : [];
+};
+useEffect(() => {
+  if (!shop?.[0]?.shopUsername || !SingleCategoryId) return;
+
+  const controller = new AbortController();
+
+  (async () => {
     try {
-      const res = await axios.get(
-        `${backendUrl}/api/category/AllCategoryNames/${shop[0]?.shopUsername}`,
-        { withCredentials: true }
-      );
-      toast.dismiss(toastId);
-      if (res.data?.success) {
-        setCategories(res.data?.allCategories); // ✅ array of categories
-      } else {
-        setCategories([]);
+      setLoading(true);
+
+      const [category, allCategories] = await Promise.all([
+        fetchSingleCategory(
+          SeletedCategory?.shopUsername,
+          SingleCategoryId,
+          controller.signal
+        ),
+        fetchCategoryNames(shop[0].shopUsername, controller.signal),
+      ]);
+
+      if (category) {
+        setData(category);
+        setSelectedParent(category.parentCategoryName || "");
       }
-    } catch (error) {
-      toast.dismiss(toastId);
-      console.error(error.message);
-    }
-  };
-  useEffect(() => {
-    HandleFetchCategory();
-    HandleFetchCategoryNames();
-  }, []);
 
-  useEffect(() => {}, [CategoryEditFormToggle]);
+      setCategories(allCategories);
+    } catch (err) {
+      if (!axios.isCancel(err)) {
+        toast.error(err.message || "Failed to fetch category");
+      }
+    } finally {
+      setLoading(false);
+    }
+  })();
+
+  return () => controller.abort();
+}, [
+  SingleCategoryId,
+  SeletedCategory?.shopUsername,
+  shop,
+  backendUrl,
+]);
+
 
   // helper slugify (keeps slashes for nested slugs like parent/child)
   const slugify = (text = "") =>

@@ -42,131 +42,229 @@ const UpdateItemForm = ({
   const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
   const [initialValues, setInitialValues] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
-  useEffect(() => {
-    if (SingleItemId) {
-      HandleFetchItem();
-    }
-  }, [SingleItemId]);
-  // Update Session
+//   useEffect(() => {
+//     if (SingleItemId) {
+//       HandleFetchItem();
+//     }
+//   }, [SingleItemId]);
+//   // Update Session
 
-const HandleFetchItem = async () => {
-  const toastId = toast.loading("Fetching...");
-  try {
-    const res = await axios.get(
-      `${backendUrl}/api/item/slug/${SingleItemSlug}/${shop[0]?._id}`,
-      { withCredentials: true }
-    );
+// const HandleFetchItem = async () => {
+//   const toastId = toast.loading("Fetching...");
+//   try {
+//     const res = await axios.get(
+//       `${backendUrl}/api/item/slug/${SingleItemSlug}/${shop[0]?._id}`,
+//       { withCredentials: true }
+//     );
 
-    toast.dismiss(toastId);
-    const item = res.data.item;
-    setId(item._id);
+//     toast.dismiss(toastId);
+//     const item = res.data.item;
+//     setId(item._id);
 
-    // Map API categories
-    const parentCatName = item.parentCategoryName || "";
-    const subCatName = item.subCategoryName || "";
+//     // Map API categories
+//     const parentCatName = item.parentCategoryName || "";
+//     const subCatName = item.subCategoryName || "";
 
-    // Map initial values for Formik
-    const initialData = {
-      shopUsername: item.shopUsername || "",
-      parentCategory: parentCatName,
-      subCategory: subCatName,
-      productType: item.productType || "Grocery",
-      productLabel: item.productLabel || "",
-      itemName: item.itemName || "",
-      description: item.description || "",
-      showItem: item.showItem ?? true,
-      outOfStock: item.outOfStock ?? false,
-      ImageType: item.ImageType || "Upload_Image",
-      ImageAddress: item.ImageAddress || "",
-      IconLink: item.IconLink || "",
-      image: item.image || { url: "", public_id: "" },
-      slug: item.slug || "",
+//     // Map initial values for Formik
+//     const initialData = {
+//       shopUsername: item.shopUsername || "",
+//       parentCategory: parentCatName,
+//       subCategory: subCatName,
+//       productType: item.productType || "Grocery",
+//       productLabel: item.productLabel || "",
+//       itemName: item.itemName || "",
+//       description: item.description || "",
+//       showItem: item.showItem ?? true,
+//       outOfStock: item.outOfStock ?? false,
+//       ImageType: item.ImageType || "Upload_Image",
+//       ImageAddress: item.ImageAddress || "",
+//       IconLink: item.IconLink || "",
+//       image: item.image || { url: "", public_id: "" },
+//       slug: item.slug || "",
 
-      // Product Codes
-      sku: item.sku || "",
-      barcode: item.barcode || "",
-      hsnCode: item.hsnCode || "",
+//       // Product Codes
+//       sku: item.sku || "",
+//       barcode: item.barcode || "",
+//       hsnCode: item.hsnCode || "",
 
-      // SEO / Meta
-      metaTitle: item.metaTitle || "",
-      metaDescription: item.metaDescription || "",
-      metaKeywords: item.metaKeywords || "",
-      tags: item.tags || "",
+//       // SEO / Meta
+//       metaTitle: item.metaTitle || "",
+//       metaDescription: item.metaDescription || "",
+//       metaKeywords: item.metaKeywords || "",
+//       tags: item.tags || "",
 
-      // ----- CLOTHING -----
-      sizes: item.sizes?.map((s) => ({
-        ...s,
-        selected: true,
-      })) || [],
+//       // ----- CLOTHING -----
+//       sizes: item.sizes?.map((s) => ({
+//         ...s,
+//         selected: true,
+//       })) || [],
 
-      // ----- GROCERY -----
-      variants: item.variants?.map((v) => ({
-        label: v.label,
-        qty: v.qty,
-        unit: v.unit || 'Kg',
-        price: v.price,
-        offerPrice: v.offerPrice || "",
-        gst: v.gst || 0,
-        gstType: v.gstType || "exclusive",
-        discount: v.discount || 0,
-        stock: v.stock || 0,
-        sku: v.sku || "",
-        barcode: v.barcode || "",
-        selected: true,
-      })) || [],
-        footwearVariants: item.footwearVariants?.map((v) => ({
-        size: v.size,
-        color: v.color,
-        brand: v.brand || '',
-        price: v.price,
-        offerPrice: v.offerPrice || "",
-        gst: v.gst || 0,
-        gstType: v.gstType || "exclusive",
-        discount: v.discount || 0,
-        stock: v.stock || 0,
-        sku: v.sku || "",
-        barcode: v.barcode || "",
-        selected: true,
-      })) || [],
-      brand: item.brand || "",
-      organic: item.organic || false,
-      expiryDate: item.expiryDate || "",
-      manufactureDate: item.manufactureDate || "",
+//       // ----- GROCERY -----
+//       variants: item.variants?.map((v) => ({
+//         label: v.label,
+//         qty: v.qty,
+//         unit: v.unit || 'Kg',
+//         price: v.price,
+//         offerPrice: v.offerPrice || "",
+//         gst: v.gst || 0,
+//         gstType: v.gstType || "exclusive",
+//         discount: v.discount || 0,
+//         stock: v.stock || 0,
+//         sku: v.sku || "",
+//         barcode: v.barcode || "",
+//         selected: true,
+//       })) || [],
+//         footwearVariants: item.footwearVariants?.map((v) => ({
+//         size: v.size,
+//         color: v.color,
+//         brand: v.brand || '',
+//         price: v.price,
+//         offerPrice: v.offerPrice || "",
+//         gst: v.gst || 0,
+//         gstType: v.gstType || "exclusive",
+//         discount: v.discount || 0,
+//         stock: v.stock || 0,
+//         sku: v.sku || "",
+//         barcode: v.barcode || "",
+//         selected: true,
+//       })) || [],
+//       brand: item.brand || "",
+//       organic: item.organic || false,
+//       expiryDate: item.expiryDate || "",
+//       manufactureDate: item.manufactureDate || "",
 
-      // ----- ELECTRONICS -----
-      electronics: {
-        brand: item.brand || "",
-        model: item.model || "",
-        warranty: item.warranty || "",
-        color: item.color || "",
-        features: item.features || "",
-        qty: item.qty || 1,
-        price: item.price || "",
-        offerPrice: item.offerPrice || "",
-        discount: item.discount || 0,
-        stock: item.stock || "",
-      },
+//       // ----- ELECTRONICS -----
+//       electronics: {
+//         brand: item.brand || "",
+//         model: item.model || "",
+//         warranty: item.warranty || "",
+//         color: item.color || "",
+//         features: item.features || "",
+//         qty: item.qty || 1,
+//         price: item.price || "",
+//         offerPrice: item.offerPrice || "",
+//         discount: item.discount || 0,
+//         stock: item.stock || "",
+//       },
 
-      // ----- FURNITURE -----
-      furniture: {
-        material: item.furniture?.material || "",
-        dimensions: item.furniture?.dimensions || "",
-        weightCapacity: item.furniture?.weightCapacity || "",
-        color: item.furniture?.color || "",
-        qty: item.furniture?.qty || 1,
-        price: item.furniture?.price || "",
-        offerPrice: item.furniture?.offerPrice || "",
-        discount: item.furniture?.discount || 0,
-        stock: item.furniture?.stock || "",
-      },
-    };
+//       // ----- FURNITURE -----
+//       furniture: {
+//         material: item.furniture?.material || "",
+//         dimensions: item.furniture?.dimensions || "",
+//         weightCapacity: item.furniture?.weightCapacity || "",
+//         color: item.furniture?.color || "",
+//         qty: item.furniture?.qty || 1,
+//         price: item.furniture?.price || "",
+//         offerPrice: item.furniture?.offerPrice || "",
+//         discount: item.furniture?.discount || 0,
+//         stock: item.furniture?.stock || "",
+//       },
+//     };
 
-    setInitialValues(initialData);
-  } catch (error) {
-    toast.dismiss(toastId);
-    toast.error(error.response?.data?.message || error.message);
-  }
+//     setInitialValues(initialData);
+//   } catch (error) {
+//     toast.dismiss(toastId);
+//     toast.error(error.response?.data?.message || error.message);
+//   }
+// };
+const mapItemToFormValues = (item) => ({
+  shopUsername: item.shopUsername || "",
+  parentCategory: item.parentCategoryName || "",
+  subCategory: item.subCategoryName || "",
+  productType: item.productType || "Grocery",
+  productLabel: item.productLabel || "",
+  itemName: item.itemName || "",
+  description: item.description || "",
+  showItem: item.showItem ?? true,
+  outOfStock: item.outOfStock ?? false,
+
+  ImageType: item.ImageType || "Upload_Image",
+  ImageAddress: item.ImageAddress || "",
+  IconLink: item.IconLink || "",
+  image: item.image || { url: "", public_id: "" },
+  slug: item.slug || "",
+
+  sku: item.sku || "",
+  barcode: item.barcode || "",
+  hsnCode: item.hsnCode || "",
+
+  metaTitle: item.metaTitle || "",
+  metaDescription: item.metaDescription || "",
+  metaKeywords: item.metaKeywords || "",
+  tags: item.tags || "",
+
+  sizes: item.sizes?.map(s => ({ ...s, selected: true })) || [],
+
+  variants: item.variants?.map(v => ({
+    ...v,
+    unit: v.unit || "Kg",
+    selected: true,
+  })) || [],
+
+  footwearVariants: item.footwearVariants?.map(v => ({
+    ...v,
+    selected: true,
+  })) || [],
+
+  electronics: {
+    brand: item.brand || "",
+    model: item.model || "",
+    warranty: item.warranty || "",
+    color: item.color || "",
+    features: item.features || "",
+    qty: item.qty || 1,
+    price: item.price || "",
+    offerPrice: item.offerPrice || "",
+    discount: item.discount || 0,
+    stock: item.stock || 0,
+  },
+
+  furniture: {
+    material: item.furniture?.material || "",
+    dimensions: item.furniture?.dimensions || "",
+    weightCapacity: item.furniture?.weightCapacity || "",
+    color: item.furniture?.color || "",
+    qty: item.furniture?.qty || 1,
+    price: item.furniture?.price || "",
+    offerPrice: item.furniture?.offerPrice || "",
+    discount: item.furniture?.discount || 0,
+    stock: item.furniture?.stock || 0,
+  },
+});
+const fetchItem = async (slug, shopId, signal) => {
+  const res = await axios.get(
+    `${backendUrl}/api/item/slug/${slug}/${shopId}`,
+    { withCredentials: true, signal }
+  );
+  return res.data.item;
 };
+useEffect(() => {
+  if (!SingleItemSlug || !shop?.[0]?._id) return;
+
+  const controller = new AbortController();
+
+  (async () => {
+    try {
+      setLoading(true);
+      const item = await fetchItem(
+        SingleItemSlug,
+        shop[0]._id,
+        controller.signal
+      );
+
+      setId(item._id);
+      setInitialValues(mapItemToFormValues(item));
+    } catch (err) {
+      if (!axios.isCancel(err)) {
+        toast.error(err.response?.data?.message || err.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  })();
+
+  return () => controller.abort();
+}, [SingleItemSlug, shop]);
 
   const handleUpdateFileChange = async (e) => {
     const file = e.target.files[0];

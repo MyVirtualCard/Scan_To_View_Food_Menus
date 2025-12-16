@@ -168,26 +168,7 @@ ItemBaseSchema.index({ shopId: 1, parentCategory: 1, productType: 1 });
 
 
 // ================= Clothing =================
-// const ClothingSchema = new mongoose.Schema({
-//   sizes: [
-//     {
-//       size: { type: String, required: true }, // S, M, L, XL
-//       brand:{ type: String, required: false},
-//       stock: { type: Number, default: 0 },
-//       price: { type: Number, required: true },
-//       offerPrice: { type: Number },
-//       discount: { type: Number, default: 0 },
-//       gst: {
-//         type: Number,
-//         default:0
-//       },
-//       gstType: {
-//         type: String,
-//         default: "exclusive",
-//       }
-//     },
-//   ],
-// });
+
 const ClothingSchema = new mongoose.Schema({
   sizes: [
     {
@@ -294,13 +275,88 @@ GrocerySchema.virtual("variantsWithGST").get(function () {
 });
 GrocerySchema.index({ "variants.label": 1, "variants.sku": 1 });
 // ================= Electronics =================
-const ElectronicsSchema = new mongoose.Schema({
-  brand: { type: String, required: true },
-  model: { type: String, required: true },
-  warranty: { type: String },
-  color: { type: String },
-  features: { type: String },
-});
+// ================= Electronics =================
+const ElectronicsSchema = new mongoose.Schema(
+  {
+    brand: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    model: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    warranty: {
+      type: String,
+      default: "",
+    },
+
+    color: {
+      type: String,
+      default: "",
+    },
+
+    features: {
+      type: String,
+      default: "",
+    },
+
+    sku: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+
+    // ===== Pricing =====
+    price: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    offerPrice: {
+      type: Number,
+      default: null,
+      validate: {
+        validator: function (v) {
+          if (!v) return true;
+          return v < this.price;
+        },
+        message: "Offer price must be less than price",
+      },
+    },
+
+    discount: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+
+    // ===== Stock =====
+    stock: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    outOfStock: {
+      type: Boolean,
+      default: false,
+    },
+
+    qty: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+  },
+  { _id: false }
+);
 
 // ================= Furniture =================
 const FurnitureSchema = new mongoose.Schema({
@@ -335,6 +391,18 @@ ClothingSchema.pre("save", function (next) {
   if (!this.sizes || this.sizes.length === 0) {
     return next(new Error("At least one size required"));
   }
+  next();
+});
+ElectronicsSchema.pre("save", function (next) {
+  if (this.offerPrice && this.price) {
+    this.discount = Math.round(
+      ((this.price - this.offerPrice) / this.price) * 100
+    );
+  } else {
+    this.discount = 0;
+  }
+
+  this.outOfStock = this.stock <= 0;
   next();
 });
 

@@ -533,7 +533,7 @@ while (
 
     // ✅ Product-type-specific creation
     switch (productType) {
-      // ---------------- CLOTHING ----------------
+
       // ---------------- CLOTHING ----------------
 case "Clothing": {
   // ✅ support both nested and direct sizes array
@@ -610,22 +610,99 @@ case "Clothing": {
         break;
       }
 
-      // ---------------- ELECTRONICS ----------------
-      case "Electronics": {
-        if (!electronics?.brand || !electronics?.model) {
-          return res.status(400).json({
-            success: false,
-            message: "Electronics must include brand and model!",
-          });
-        }
 
-        item = await Electronics.create({
-          ...basePayload,
-          ...electronics,
-          outOfStock: electronics.stock <= 0,
-        });
-        break;
-      }
+// ---------------- ELECTRONICS ----------------
+case "Electronics": {
+  if (!electronics) {
+    return res.status(400).json({
+      success: false,
+      message: "Electronics data is required!",
+    });
+  }
+
+  const {
+    brand,
+    model,
+    warranty,
+    color,
+    features,
+    sku: electronicsSku,
+    price,
+    offerPrice,
+    stock,
+    qty,
+  } = electronics;
+
+  // 🔒 Hard validations
+  if (!brand || !model) {
+    return res.status(400).json({
+      success: false,
+      message: "Electronics must include brand and model!",
+    });
+  }
+
+  if (!price || Number(price) <= 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Valid electronics price is required!",
+    });
+  }
+
+  if (stock === undefined || Number(stock) < 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Valid electronics stock is required!",
+    });
+  }
+
+  // 🔹 Normalize numbers
+  const normalizedPrice = Number(price);
+  const normalizedOffer =
+    offerPrice && Number(offerPrice) > 0 ? Number(offerPrice) : null;
+  const normalizedStock = Number(stock);
+  const normalizedQty = qty && qty > 0 ? Number(qty) : 1;
+
+  // 🔹 Offer sanity check
+  if (normalizedOffer && normalizedOffer >= normalizedPrice) {
+    return res.status(400).json({
+      success: false,
+      message: "Offer price must be less than price!",
+    });
+  }
+
+  // 🔹 Backend discount (single source of truth)
+  const electronicsDiscount =
+    normalizedOffer && normalizedPrice
+      ? Math.round(
+          ((normalizedPrice - normalizedOffer) / normalizedPrice) * 100
+        )
+      : 0;
+
+  item = await Electronics.create({
+    ...basePayload,
+
+    // Core
+    brand: brand.trim(),
+    model: model.trim(),
+    warranty: warranty || "",
+    color: color || "",
+    features: features || "",
+    sku: electronicsSku || null,
+
+    // Pricing
+    price: normalizedPrice,
+    offerPrice: normalizedOffer,
+    discount: electronicsDiscount,
+
+    // Stock
+    stock: normalizedStock,
+    qty: normalizedQty,
+    outOfStock: normalizedStock <= 0,
+  });
+
+  break;
+}
+
 
       // ---------------- FURNITURE ----------------
       case "Furniture": {
