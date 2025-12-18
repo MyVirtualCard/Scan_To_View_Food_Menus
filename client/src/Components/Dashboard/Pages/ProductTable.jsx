@@ -23,6 +23,7 @@ const ProductTable = ({
             <tr>
               <th className="px-2 py-3 text-center text-[0.9rem]">S.No</th>
               <th className="px-4 py-3 text-center text-[0.9rem]">Image</th>
+            
               <th className="px-4 py-3 text-left text-[0.9rem]">
                 Product Name
               </th>
@@ -38,7 +39,7 @@ const ProductTable = ({
             <AnimatePresence>
               {products?.length > 0 ? (
                 products.map((data, index) => {
-                  console.log(data);
+               
                   return (
                     <motion.tr
                       key={data._id}
@@ -145,6 +146,25 @@ const ProductTable = ({
                         ) : (
                           ""
                         )}
+                        
+                        {data.productType === "Electronics" &&
+                        data.electronicsVariants?.length > 0 ? (
+                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
+                            {data.electronicsVariants.map((v, i) => (
+                              <div
+                                key={i}
+                                className="bg-white  shadow-sm rounded-md px-2 py-1 w-full text-xs flex flex-col items-start hover:border-gray-400 transition gap-1"
+                              >
+                              
+                                <span className="text-gray-600 text-[1rem]">
+                                  ₹{v.price}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          ""
+                        )}
                       </td>
 
                       {/* 💚 Offer Price */}
@@ -235,6 +255,39 @@ const ProductTable = ({
                                 Null
                               </span>
                             )}
+                                
+                          </div>
+                        ) : data.offerPrice ? (
+                          // 🏷️ Single product with offer price
+                          <span className="text-green-700">
+                            ₹{data.offerPrice}
+                          </span>
+                        ) : (
+                        ''
+                        )}
+                         { data.productType === "Electronics" &&
+                          data.electronicsVariants?.length > 0 ? (
+                          // 🛒 Grocery variants with offer price
+                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
+                            {data.electronicsVariants.some((v) => v.offerPrice) ? (
+                              data.electronicsVariants
+                                .filter((v) => v.offerPrice)
+                                .map((v, i) => (
+                                  <div
+                                    key={i}
+                                    className="bg-green-50  px-2 py-1 w-full text-[1rem] flex flex-col items-center hover:bg-green-100 transition"
+                                  >
+                                    
+                                    <span className="text-green-700">
+                                      ₹{v.offerPrice}
+                                    </span>
+                                  </div>
+                                ))
+                            ) : (
+                              <span className="text-gray-400 font-light col-span-full text-left">
+                                Null
+                              </span>
+                            )}
                           </div>
                         ) : data.offerPrice ? (
                           // 🏷️ Single product with offer price
@@ -313,7 +366,26 @@ const ProductTable = ({
                           </div>
                         )}
                         {data.productType === "Electronics" && (
-                          <span>Warranty: {data.warranty || "-"}</span>
+                          <div className="flex flex-wrap justify-start gap-1">
+                            {data.electronicsVariants?.length > 0 ? (
+                              data.electronicsVariants.map((v, i) => (
+                                <div
+                                  key={i}
+                                  className="flex flex-col items-start gap-1 text-xs bg-white px-2 py-1 rounded shadow-sm"
+                                >
+                                  <small>Warranty : {v.warranty}</small>
+                                  <span className="text-gray-600">
+                                    Stock: {v.stock} | GST: {v.gst}%
+                                  </span>
+                                </div>
+                              ))
+                            ) : (
+                              <span>
+                                Stock: {data.stock}/{data.qty} | Unit:{" "}
+                                {data.unit || "-"}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </td>
 

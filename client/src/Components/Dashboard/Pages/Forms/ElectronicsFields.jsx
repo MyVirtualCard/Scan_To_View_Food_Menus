@@ -1,184 +1,403 @@
-// components/ProductSections/ElectronicsFields.jsx
-import React, { useMemo } from "react";
+import React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CiSquarePlus } from "react-icons/ci";
 
-export default function ElectronicsFields({ formik }) {
-  const e = formik.values.electronics || {};
+export default function ElectronicsVariants({ formik }) {
+  const handleAddVariant = () => {
+  const newVariant = {
+  brand: "",
+  model: "",
+  color: "",
+  warranty: "",
 
-  // 🔹 Derived discount (UI only, NEVER sent to backend)
-  const discount = useMemo(() => {
-    if (e.price && e.offerPrice) {
-      return Math.round(((e.price - e.offerPrice) / e.price) * 100);
-    }
-    return 0;
-  }, [e.price, e.offerPrice]);
+  features: [
+    // {
+    //   title: "",
+    //   description: "",
+    // }
+  ],
 
-  // 🔹 Helpers
-  const setNumber = (path, value, fallback = "") => {
-    const num = Number(value);
-    formik.setFieldValue(path, Number.isFinite(num) ? num : fallback);
+  price: "",
+  offerPrice: "",
+  discount: 0,
+
+  gst: 0,
+  gstType: "exclusive",
+  stock: 0,
+
+  sku: "",
+  barcode: "",
+};
+
+
+
+    formik.setFieldValue("electronicsVariants", [
+      newVariant,
+      ...formik.values.electronicsVariants,
+    ]);
   };
 
-  const setStock = (value) => {
-    const stock = Number(value);
-    formik.setFieldValue("electronics.stock", stock > 0 ? stock : 0);
-    formik.setFieldValue("electronics.outOfStock", stock <= 0);
+  const handleRemove = (index) => {
+    const updated = [...formik.values.electronicsVariants];
+    updated.splice(index, 1);
+    formik.setFieldValue("electronicsVariants", updated);
   };
 
   return (
-    <div className="space-y-6 mt-2">
-      {/* ================= DETAILS ================= */}
-      <Card title="⚙️ Electronics Details">
-        <Grid>
-          <Field label="Brand" icon="🏷️">
-            <TextInput formik={formik} name="electronics.brand" />
-          </Field>
+    <motion.div layout className="space-y-6  pt-1">
+      {/* HEADER */}
+      <div className="flex justify-between items-center flex-wrap gap-3">
+        <h3 className="text-lg font-semibold text-gray-800">
+          ⚡ Electronics Variants
+        </h3>
 
-          <Field label="Model" icon="📝">
-            <TextInput formik={formik} name="electronics.model" />
-          </Field>
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={handleAddVariant}
+          className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-2 rounded-sm text-sm shadow-md"
+        >
+          <CiSquarePlus className="text-xl" />
+          Add Variant
+        </motion.button>
+      </div>
 
-          <Field label="Warranty" icon="⏱️">
-            <TextInput formik={formik} name="electronics.warranty" />
-          </Field>
-        </Grid>
+      <div className="grid lg:grid-cols-3 gap-5">
+        {/* FORM */}
+        <div className="lg:col-span-2 space-y-4">
+          <AnimatePresence initial={false}>
+            {formik.values.electronicsVariants.map((v, index) => {
+              const label = `${v.brand} ${v.model}${
+                v.color ? " - " + v.color : ""
+              }`;
 
-        <Grid className="mt-4">
-          <Field label="SKU / Code" icon="🔑">
-            <TextInput formik={formik} name="electronics.sku" />
-          </Field>
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  className="relative bg-white border border-gray-300 rounded-sm p-4 hover:shadow-md"
+                >
+                  {formik.values.electronicsVariants.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(index)}
+                      className="absolute top-2 right-2 text-red-500 text-xs font-bold"
+                    >
+                      ✕
+                    </button>
+                  )}
 
-          <Field label="Color" icon="🎨">
-            <TextInput formik={formik} name="electronics.color" />
-          </Field>
+                  {/* BASIC INFO */}
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    <Input
+                      label="Brand *"
+                      value={v.brand}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].brand`,
+                          e.target.value
+                        )
+                      }
+                    />
 
-          <Field label="Features" icon="✨">
-            <TextInput formik={formik} name="electronics.features" />
-          </Field>
-        </Grid>
-      </Card>
+                    <Input
+                      label="Model *"
+                      value={v.model}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].model`,
+                          e.target.value
+                        )
+                      }
+                    />
 
-      {/* ================= PRICING ================= */}
-      <Card title="💰 Pricing & Stock">
-        <Grid>
-          <Field label="MRP (₹)" icon="💲">
-            <NumberInput
-              value={e.price}
-              onChange={(ev) =>
-                setNumber("electronics.price", ev.target.value)
-              }
-            />
-          </Field>
+                    <Input
+                      label="Color"
+                      value={v.color}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].color`,
+                          e.target.value
+                        )
+                      }
+                    />
+                  </div>
+<Select
+  label="Warranty"
+  icon={() => <span>🛡️</span>}
+  value={v.warranty}
+  options={[
+    "No Warranty",
+    "3 Months",
+    "6 Months",
+    "8 Months",
+    "1 Year",
+    "2 Years",
+  ]}
+  onChange={(e) =>
+    formik.setFieldValue(
+      `electronicsVariants[${index}].warranty`,
+      e.target.value
+    )
+  }
+/>
 
-          <Field label="Offer Price (₹)" icon="🏷️">
-            <NumberInput
-              value={e.offerPrice}
-              onChange={(ev) =>
-                setNumber("electronics.offerPrice", ev.target.value)
-              }
-            />
-          </Field>
+<FeaturesEditor
+  value={v.features}
+  onChange={(features) =>
+    formik.setFieldValue(
+      `electronicsVariants[${index}].features`,
+      features
+    )
+  }
+/>
 
-          <Field label="Stock Quantity" icon="📦">
-            <NumberInput value={e.stock} onChange={(ev) => setStock(ev.target.value)} />
-          </Field>
-        </Grid>
 
-        {discount > 0 && (
-          <span className="inline-block mt-3 bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-medium">
-            {discount}% OFF
-          </span>
-        )}
-      </Card>
 
-      {/* ================= LIVE PREVIEW ================= */}
-      {(e.price || e.offerPrice) && (
-        <div className="bg-gradient-to-r from-gray-50 to-green-50 border rounded-2xl p-4 flex justify-between items-center">
-          <div>
-            <h4 className="font-semibold text-gray-800">
-              {e.brand || "—"} {e.model || ""}
-            </h4>
-            <p className="text-xs text-gray-500">{e.features}</p>
-          </div>
+                  {/* PRICE */}
+                  <div className="grid sm:grid-cols-3 gap-4 mt-3">
+                    <NumberInput
+                      label="MRP (₹)"
+                      value={v.price}
+                      onChange={(e) => {
+                        const price = Number(e.target.value);
+                        const offer = Number(v.offerPrice);
 
-          {e.outOfStock ? (
-            <Badge red>Out of Stock</Badge>
-          ) : e.offerPrice ? (
-            <div className="flex items-center gap-2">
-              <span className="line-through text-gray-400 text-sm">
-                ₹{e.price}
-              </span>
-              <span className="text-green-700 font-bold">
-                ₹{e.offerPrice}
-              </span>
-              {discount > 0 && <Badge red>{discount}% Off</Badge>}
-            </div>
-          ) : (
-            <span className="font-semibold text-gray-700">₹{e.price}</span>
-          )}
+                        let discount =
+                          offer && offer < price
+                            ? Math.round(((price - offer) / price) * 100)
+                            : 0;
+
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].price`,
+                          price
+                        );
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].discount`,
+                          discount
+                        );
+                      }}
+                    />
+
+                    <NumberInput
+                      label="Offer Price (₹)"
+                      value={v.offerPrice}
+                      onChange={(e) => {
+                        const offer = Number(e.target.value);
+                        const price = Number(v.price);
+
+                        let discount =
+                          price && offer < price
+                            ? Math.round(((price - offer) / price) * 100)
+                            : 0;
+
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].offerPrice`,
+                          offer
+                        );
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].discount`,
+                          discount
+                        );
+                      }}
+                    />
+
+                    <NumberInput
+                      label="Stock"
+                      value={v.stock}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].stock`,
+                          Number(e.target.value)
+                        )
+                      }
+                    />
+                  </div>
+
+                  {/* GST */}
+                  <div className="grid sm:grid-cols-2 gap-4 mt-3">
+                    <Select
+                      label="GST (%)"
+                      value={v.gst}
+                      options={[0,2,4, 5,6,8,10, 12,14,16, 18, 28]}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].gst`,
+                          Number(e.target.value)
+                        )
+                      }
+                    />
+
+                    <Select
+                      label="GST Type"
+                      value={v.gstType}
+                      options={["exclusive", "inclusive"]}
+                      onChange={(e) =>
+                        formik.setFieldValue(
+                          `electronicsVariants[${index}].gstType`,
+                          e.target.value
+                        )
+                      }
+                    />
+                  </div>
+
+                  {v.discount > 0 && (
+                    <span className="inline-block mt-3 text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
+                      {v.discount}% OFF
+                    </span>
+                  )}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </div>
-      )}
-    </div>
+
+        {/* PREVIEW */}
+        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 border border-gray-300 rounded-sm p-3 max-h-[500px] overflow-y-auto">
+          <h4 className="font-semibold mb-2">🧾 Live Preview</h4>
+
+          <div className="grid grid-cols-1 gap-3">
+            {formik.values.electronicsVariants.map((v, i) => {
+              const base = Number(v.offerPrice || v.price || 0);
+              const gst = Number(v.gst || 0);
+              const final =
+                v.gstType === "exclusive"
+                  ? base + (base * gst) / 100
+                  : base;
+
+              const label = `${v.brand} ${v.model}`;
+
+              return (
+                <div
+                  key={i}
+                  className="bg-white border border-blue-200 rounded-md p-3 shadow-sm"
+                >
+                  <p className="font-semibold text-sm">{label}</p>
+                  <p className="text-xs text-gray-600">
+                    ₹{final.toFixed(2)}
+                    {v.discount > 0 && (
+                      <span className="text-red-500 ml-1">
+                        ({v.discount}% OFF)
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Stock: {v.stock}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
-/* ================= UI HELPERS ================= */
+/* ===== UI HELPERS ===== */
 
-const Card = ({ title, children }) => (
-  <div className="bg-white border rounded-2xl p-4 shadow-sm">
-    <h3 className="text-sm font-semibold text-gray-600 mb-4 border-b pb-2">
-      {title}
-    </h3>
-    {children}
-  </div>
-);
-
-const Grid = ({ children, className = "" }) => (
-  <div
-    className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 ${className}`}
-  >
-    {children}
-  </div>
-);
-
-const Field = ({ label, icon, children }) => (
-  <div>
-    <label className="block text-sm font-medium text-gray-600 mb-1">
+const Input = ({ label, icon: Icon, ...props }) => (
+  <div className="space-y-1">
+    <label className="text-[11px] uppercase tracking-wide text-gray-600">
       {label}
     </label>
-    <div className="relative">
-      <span className="absolute left-3 top-2.5 text-gray-400">{icon}</span>
-      {children}
+    <div className="flex items-center gap-2 border border-gray-400 rounded-sm px-3 py-2 focus-within:ring-2 ring-indigo-400 transition">
+      {Icon && <Icon className="text-gray-400 text-sm" />}
+      <input
+        {...props}
+        className="bg-transparent outline-none w-full text-sm"
+      />
     </div>
   </div>
 );
 
-const TextInput = ({ formik, name }) => (
-  <input
-    type="text"
-    name={name}
-    value={formik.values?.electronics?.[name.split(".")[1]] || ""}
-    onChange={formik.handleChange}
-    className="w-full border rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400"
-  />
+
+const NumberInput = Input;
+
+const Select = ({ label, options, icon: Icon, ...props }) => (
+  <div className="space-y-1">
+    <label className="text-[11px] uppercase tracking-wide text-gray-600">
+      {label}
+    </label>
+    <div className="flex items-center gap-2 border border-gray-400 rounded-sm px-3 py-2 focus-within:ring-2 ring-indigo-400">
+      {Icon && <Icon className="text-gray-400 text-sm" />}
+      <select
+        {...props}
+        className="bg-transparent outline-none w-full text-sm"
+      >
+        {options.map(o => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+    </div>
+  </div>
 );
 
-const NumberInput = ({ value, onChange }) => (
-  <input
-    type="number"
-    value={value ?? ""}
-    onChange={onChange}
-    className="w-full border rounded-lg p-2 pl-9 focus:ring-1 focus:ring-green-400"
-  />
-);
 
-const Badge = ({ children, red }) => (
-  <span
-    className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-      red
-        ? "bg-red-100 text-red-600"
-        : "bg-green-100 text-green-700"
-    }`}
-  >
-    {children}
-  </span>
-);
+
+const FeaturesEditor = ({ value = [], onChange }) => {
+  const addFeature = () =>
+    onChange([...value, { title: "", description: "" }]);
+
+  const update = (i, k, v) => {
+    const copy = [...value];
+    copy[i][k] = v;
+    onChange(copy);
+  };
+
+  const remove = (i) => {
+    const copy = [...value];
+    copy.splice(i, 1);
+    onChange(copy);
+  };
+
+  return (
+    <div className="mt-4 bg-gray-50 rounded-xl p-0">
+      <div className="flex justify-between items-center mb-3">
+        <span className="text-xs font-semibold text-gray-700 flex items-center gap-2">
+          ⚙️ Key Features
+        </span>
+        <button
+          type="button"
+          onClick={addFeature}
+          className="text-xs px-3 py-1 rounded-sm border border-gray-400 bg-indigo-100 text-indigo-600 hover:bg-indigo-200"
+        >
+          + Add
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {value.map((f, i) => (
+          <div key={i} className=" rounded-sm p-3 py-3 shadow-sm relative flex flex-col gap-3 ">
+            <button
+              onClick={() => remove(i)}
+              className="absolute top-0 right-1 flex place-items-center justify-center text-white bg-red-500 w-5 h-5 rounded-full text-[0.6rem] hover:bg-red-400"
+            >
+              ✕
+            </button>
+
+            <input
+              placeholder="Feature title (e.g. Bluetooth 5.3)"
+              value={f.title}
+              onChange={(e) => update(i, "title", e.target.value)}
+              className="w-full text-sm border border-gray-400 font-normal outline-none mb-1 p-3"
+            />
+
+            <textarea
+              placeholder="Short description"
+              value={f.description}
+              onChange={(e) => update(i, "description", e.target.value)}
+              rows={4}
+              className="w-full text-sm border border-gray-400 text-gray-700 outline-none resize-none p-3"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
