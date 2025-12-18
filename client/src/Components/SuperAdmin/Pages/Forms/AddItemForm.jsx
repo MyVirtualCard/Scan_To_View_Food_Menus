@@ -135,8 +135,8 @@ const AddItemForm = ({
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // replace with your preset
-    formData.append("folder", "items"); // optional
+    formData.append("upload_preset", "Grocery"); // replace with your preset
+    formData.append("folder", "Images"); // optional
 
     try {
       const res = await fetch(
@@ -174,8 +174,8 @@ const AddItemForm = ({
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "zap_dine"); // Cloudinary preset
-    formData.append("folder", "items"); // Optional: upload to specific folder
+    formData.append("upload_preset", "Grocery"); // Cloudinary preset
+    formData.append("folder", "Images"); // Optional: upload to specific folder
 
     try {
       // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)

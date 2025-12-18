@@ -181,69 +181,78 @@ const ClothingSchema = new mongoose.Schema({
 });
 
 // ================= Grocery =================
-const GrocerySchema = new mongoose.Schema({
-  variants: [
-    {
-      label: { type: String, required: true }, // e.g. "500g", "1kg", "5kg"
-      qty: { type: Number, required: true }, // numeric value (e.g. 500)
-      unit: {
-        type: String,
-        enum: [
-          "Piece",
-          "Pack",
-          "Set",
-          "Pair",
-          "Combo",
-          "Kg",
-          "Gram",
-          "mg",
-          "Quintal",
-          "Tonne",
-          "Litre",
-          "ml",
-          "Gallon",
-          "Pint",
-          "mm",
-          "cm",
-          "Inch",
-          "Foot",
-          "Meter",
-          "Yard",
-          "Nos",
-          "Dozen",
-          "Gross",
-          "Roll",
-          "Sheet",
-          "Box",
-          "Carton",
-          "Case",
-          "Size",
-          "Carat",
-          "Unit",
-        ],
-        required: true,
-      },
-
-      // 🔹 Pricing
-      price: { type: Number, required: true },
-      offerPrice: { type: Number },
-      gst: { type: Number, default: 0 },
-      gstType: { type: String, default: "exclusive" },
-      discount: { type: Number, default: 0 },
-      stock: { type: Number, default: 0 },
-
-      // Optional — if you want per-variant SKU/barcode
-      sku: { type: String },
-      barcode: { type: String },
+const GroceryVariantSchema = new mongoose.Schema(
+  {
+    // 🔹 Variant Identity
+    label: { type: String, required: true }, // "500g", "1kg"
+    qty: { type: Number, required: true },
+    unit: {
+      type: String,
+      enum: [
+        "Piece","Pack","Set","Pair","Combo",
+        "Kg","Gram","mg","Quintal","Tonne",
+        "Litre","ml","Gallon","Pint",
+        "mm","cm","Inch","Foot","Meter","Yard",
+        "Nos","Dozen","Gross","Roll","Sheet",
+        "Box","Carton","Case","Size","Carat","Unit",
+      ],
+      required: true,
     },
-  ],
 
-  // Optional: Shared fields for all variants
+    // 🔹 Pricing
+    price: { type: Number, required: true },
+    offerPrice: { type: Number },
+    discount: { type: Number, default: 0 },
+    gst: { type: Number, default: 0 },
+    gstType: {
+      type: String,
+      enum: ["inclusive", "exclusive"],
+      default: "exclusive",
+    },
+    stock: { type: Number, default: 0 },
+
+    // 🔹 Codes
+    sku: { type: String },
+    barcode: { type: String },
+
+    // 🔹 Image handling
+    ImageType: {
+      type: String,
+      enum: ["Upload_Image", "Paste_Image_Address"],
+      default: "Upload_Image",
+    },
+
+    // ✅ MULTIPLE pasted image URLs
+    ImageAddress: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+
+    // ✅ MULTIPLE uploaded images (Cloudinary / local)
+    images: [
+      {
+        url: { type: String },
+        public_id: { type: String },
+      },
+    ],
+  },
+  { _id: false }
+);
+const GrocerySchema = new mongoose.Schema({
+  variants: {
+    type: [GroceryVariantSchema],
+    validate: v => Array.isArray(v) && v.length > 0,
+  },
+
+  // 🔹 Shared fields
   brand: { type: String },
   organic: { type: Boolean, default: false },
   expiryDate: { type: Date },
   manufactureDate: { type: Date },
 });
+
 GrocerySchema.virtual("variantsWithGST").get(function () {
   return this.variants.map((v) => {
     const gstPercent = v.gst || 0;

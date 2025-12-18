@@ -24,774 +24,6 @@ const parser = new DataUriParser();
 // ======================================================
 // ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
 // ======================================================
-// export const CreateItem = async (req, res) => {
-//   try {
-//     const {
-//       itemName,
-//       description,
-//       price,
-//       offerPrice,
-//       gst,
-//       gstType,
-//       showItem,
-//       shopUsername,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       parentCategory,
-//       subCategory,
-//       productType,
-//       clothing,
-//       grocery,
-//       electronics,
-//       furniture,
-//       productLabel,
-//       footwear,
-
-//       // 🆕 Product Codes
-//       sku,
-//       barcode,
-//       hsnCode,
-
-//       // 🆕 SEO / Meta fields
-//       metaTitle,
-//       metaDescription,
-//       metaKeywords,
-//       tags,
-//       slug,
-//     } = req.body || {};
-
-//     const userId = req.user.id;
-//     // ✅ Required fields
-//     if (!itemName || !description || !productType) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "itemName, description, and productType are required!",
-//       });
-//     }
-
-//     // ✅ Validate shop
-//     const shop = await ShopModel.findOne({ userId, shopUsername });
-//     if (!shop) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Shop not found!",
-//       });
-//     }
-
-//     // ✅ Convert category names → ObjectIds (if passed as string)
-//     let parentCategoryId = parentCategory;
-//     let subCategoryId = subCategory;
-
-//     if (parentCategory && !mongoose.Types.ObjectId.isValid(parentCategory)) {
-//       const parentDoc = await CategoryModel.findOne({
-//         shopId: shop._id,
-//         categoryName: parentCategory,
-//       });
-//       if (parentDoc) parentCategoryId = parentDoc._id;
-//     }
-//     if (subCategory && !mongoose.Types.ObjectId.isValid(subCategory)) {
-//       const subDoc = await CategoryModel.findOne({
-//         shopId: shop._id,
-//         categoryName: subCategory,
-//       });
-//       if (subDoc) subCategoryId = subDoc._id;
-//     }
-
-//     // ✅ Subscription validation
-//     const activeSub = await SubscriptionModel.findOne({
-//       userId,
-//       status: "active",
-//     });
-//     if (!activeSub) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "No active subscription. Please subscribe first!",
-//       });
-//     }
-
-//     if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Your subscription expired. Please renew!",
-//       });
-//     }
-
-//     // ✅ Plan limit check
-//     const maxItems = PLAN_ITEM_LIMITS[activeSub.planName] || 0;
-//     const currentItemCount = await ItemModel.countDocuments({
-//       shopId: shop._id,
-//     });
-
-//     if (currentItemCount >= maxItems) {
-//       return res.status(403).json({
-//         success: false,
-//         message: `Your ${activeSub.planName} allows only ${maxItems} items.`,
-//       });
-//     }
-
-
-//     // ✅ Generate slug (auto-unique)
-// let baseSlug = slug
-//   ? slugify(slug, { lower: true, strict: true })
-//   : slugify(itemName, { lower: true, strict: true });
-
-// let finalSlug = baseSlug;
-// let counter = 1;
-
-// while (
-//   await ItemModel.findOne({
-//     shopId: shop._id,
-//     slug: finalSlug,
-//   })
-// ) {
-//   finalSlug = `${baseSlug}-${counter}`;
-//   counter++;
-// }
-
-
-//     // ✅ Discount (for simple or variant-less products)
-//     let discount = 0;
-//     if (price && offerPrice && productType !== "Clothing" && productType !== "Grocery") {
-//       discount = Math.round(((price - offerPrice) / price) * 100);
-//     }
-
-//     // ✅ Base payload
-//     const basePayload = {
-//       userId,
-//       shopId: shop._id,
-//       shopUsername: shop.shopUsername,
-//       parentCategory: parentCategoryId || null,
-//       subCategory: subCategoryId || null,
-//       itemName,
-//       description,
-//       productType,
-//       showItem,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       price,
-//       offerPrice,
-//       gst,
-//       gstType,
-//       discount,
-//       productLabel,
-//       sku,
-//       barcode,
-//       hsnCode,
-//       metaTitle,
-//       metaDescription,
-//       metaKeywords,
-//       tags,
-//       slug: finalSlug,
-//     };
-
-//     let item;
-
-//     // ✅ Product-type-specific creation
-//     switch (productType) {
-//       // ---------------- CLOTHING ----------------
-// case "Clothing": {
-//   const sizes = clothing?.sizes || req.body.sizes || [];
-
-//   if (!sizes || sizes.length === 0) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Clothing sizes are required!",
-//     });
-//   }
-
-//   const formattedSizes = sizes.map((s) => ({
-//     size: s.size,
-//     brand: s.brand,
-//     stock: s.stock || 0,
-//     price: s.price,
-//     offerPrice: s.offerPrice || null,
-//     discount:
-//       s.price && s.offerPrice
-//         ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
-//         : s.discount || 0,
-//     gst: s.gst || 0,
-//     gstType: s.gstType || "exclusive",
-//   }));
-
-//   item = await Clothing.create({
-//     ...basePayload,
-//     sizes: formattedSizes,
-//     outOfStock: formattedSizes.every((v) => v.stock <= 0),
-//   });
-//   break;
-// }
-
-//       // ---------------- GROCERY ----------------
-//       case "Grocery": {
-//         if (!grocery?.variants || grocery.variants.length === 0) {
-//           return res.status(400).json({
-//             success: false,
-//             message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
-//           });
-//         }
-
-//         const variants = grocery.variants.map((v) => ({
-//           label: v.label, // "500g"
-//           qty: v.qty, // 500
-//           unit: v.unit, // "Gram"
-//           price: v.price,
-//           offerPrice: v.offerPrice || null,
-//           gst: v.gst || 0,
-//           gstType: v.gstType || "exclusive",
-//           discount:
-//             v.price && v.offerPrice
-//               ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-//               : 0,
-//           stock: v.stock || 0,
-//           sku: v.sku || null,
-//           barcode: v.barcode || null,
-//         }));
-
-//         item = await Grocery.create({
-//           ...basePayload,
-//           variants,
-//           brand: grocery.brand || "",
-//           organic: grocery.organic || false,
-//           expiryDate: grocery.expiryDate || null,
-//           manufactureDate: grocery.manufactureDate || null,
-//           outOfStock: variants.every((v) => v.stock <= 0),
-//         });
-//         break;
-//       }
-
-//       // ---------------- ELECTRONICS ----------------
-//       case "Electronics": {
-//         if (!electronics?.brand || !electronics?.model) {
-//           return res.status(400).json({
-//             success: false,
-//             message: "Electronics must include brand and model!",
-//           });
-//         }
-
-//         item = await Electronics.create({
-//           ...basePayload,
-//           ...electronics,
-//           outOfStock: electronics.stock <= 0,
-//         });
-//         break;
-//       }
-
-//       // ---------------- FURNITURE ----------------
-//       case "Furniture": {
-//         if (!furniture?.material || !furniture?.dimensions) {
-//           return res.status(400).json({
-//             success: false,
-//             message: "Furniture must include material and dimensions!",
-//           });
-//         }
-
-//         item = await Furniture.create({
-//           ...basePayload,
-//           ...furniture,
-//           outOfStock: furniture.stock <= 0,
-//         });
-//         break;
-//       }
-// // ---------------- FOOTWEAR ----------------
-// case "Footwear": {
-//   if (
-//     !footwear?.variants ||
-//     footwear.variants.length === 0
-//   ) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Footwear variants are required!",
-//     });
-//   }
-
-//   const footwearVariants = footwear.variants.map((v) => ({
-//     size: v.size,
-//     color: v.color,
-//     stock: v.stock || 0,
-
-//     // Pricing
-//     price: v.price,
-//     offerPrice: v.offerPrice || null,
-//     discount:
-//       v.price && v.offerPrice
-//         ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-//         : v.discount || 0,
-
-//     // Brand
-//     brand: v.brand || "",
-
-//     // GST
-//     gst: v.gst || 0,
-//     gstType: v.gstType || "exclusive",
-//   }));
-
-//   item = await Footwear.create({
-//     ...basePayload,
-//     footwearVariants,
-//     outOfStock: footwearVariants.every((v) => v.stock <= 0),
-//   });
-
-//   break;
-// }
-
-//       // ---------------- DEFAULT ----------------
-//       default: {
-//         item = await ItemModel.create({
-//           ...basePayload,
-//           outOfStock: price && price > 0 ? false : true,
-//         });
-//         break;
-//       }
-//     }
-
-//     return res.status(201).json({
-//       success: true,
-//       message: "Item created successfully!",
-//       item,
-//     });
-//   } catch (err) {
-//     console.error("CreateItem Error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Server Error",
-//       error: err.message,
-//     });
-//   }
-// };
-
-// ======================================================
-// ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
-// ======================================================
-// export const CreateItem = async (req, res) => {
-//   try {
-//     const {
-//       itemName,
-//       description,
-//       price,
-//       offerPrice,
-//       gst,
-//       gstType,
-//       showItem,
-//       shopUsername,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       parentCategory,
-//       subCategory,
-//       productType,
-//       clothing,
-//       grocery,
-//       electronics,
-//       furniture,
-//       productLabel,
-//       footwear,
-
-//       // 🆕 Product Codes
-//       sku,
-//       barcode,
-//       hsnCode,
-
-//       // 🆕 SEO / Meta fields
-//       metaTitle,
-//       metaDescription,
-//       metaKeywords,
-//       tags,
-//       slug,
-//     } = req.body || {};
-
-//     const userId = req.user.id;
-//     // ✅ Required fields
-//     if (!itemName || !description || !productType) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "itemName, description, and productType are required!",
-//       });
-//     }
-
-//     // ✅ Validate shop
-//     const shop = await ShopModel.findOne({ userId, shopUsername });
-//     if (!shop) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Shop not found!",
-//       });
-//     }
-
-//     // ✅ Convert category names → ObjectIds (if passed as string)
-//     let parentCategoryId = parentCategory;
-//     let subCategoryId = subCategory;
-
-//     if (parentCategory && !mongoose.Types.ObjectId.isValid(parentCategory)) {
-//       const parentDoc = await CategoryModel.findOne({
-//         shopId: shop._id,
-//         categoryName: parentCategory,
-//       });
-//       if (parentDoc) parentCategoryId = parentDoc._id;
-//     }
-//     if (subCategory && !mongoose.Types.ObjectId.isValid(subCategory)) {
-//       const subDoc = await CategoryModel.findOne({
-//         shopId: shop._id,
-//         categoryName: subCategory,
-//       });
-//       if (subDoc) subCategoryId = subDoc._id;
-//     }
-
-//     // ✅ Subscription validation
-//     const activeSub = await SubscriptionModel.findOne({
-//       userId,
-//       status: "active",
-//     });
-//     if (!activeSub) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "No active subscription. Please subscribe first!",
-//       });
-//     }
-
-//     if (activeSub.planName !== "Free Plan" && activeSub.endDate < new Date()) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Your subscription expired. Please renew!",
-//       });
-//     }
-
-//     // ✅ Plan limit check
-//     const maxItems = PLAN_ITEM_LIMITS[activeSub.planName] || 0;
-//     const currentItemCount = await ItemModel.countDocuments({
-//       shopId: shop._id,
-//     });
-
-//     if (currentItemCount >= maxItems) {
-//       return res.status(403).json({
-//         success: false,
-//         message: `Your ${activeSub.planName} allows only ${maxItems} items.`,
-//       });
-//     }
-
-
-//     // ✅ Generate slug (auto-unique)
-// let baseSlug = slug
-//   ? slugify(slug, { lower: true, strict: true })
-//   : slugify(itemName, { lower: true, strict: true });
-
-// let finalSlug = baseSlug;
-// let counter = 1;
-
-// while (
-//   await ItemModel.findOne({
-//     shopId: shop._id,
-//     slug: finalSlug,
-//   })
-// ) {
-//   finalSlug = `${baseSlug}-${counter}`;
-//   counter++;
-// }
-
-
-//     // ✅ Discount (for simple or variant-less products)
-//     let discount = 0;
-//     if (price && offerPrice && productType !== "Clothing" && productType !== "Grocery") {
-//       discount = Math.round(((price - offerPrice) / price) * 100);
-//     }
-
-//     // ✅ Base payload
-//     const basePayload = {
-//       userId,
-//       shopId: shop._id,
-//       shopUsername: shop.shopUsername,
-//       parentCategory: parentCategoryId || null,
-//       subCategory: subCategoryId || null,
-//       itemName,
-//       description,
-//       productType,
-//       showItem,
-//       image,
-//       ImageType,
-//       ImageAddress,
-//       IconLink,
-//       price,
-//       offerPrice,
-//       gst,
-//       gstType,
-//       discount,
-//       productLabel,
-//       sku,
-//       barcode,
-//       hsnCode,
-//       metaTitle,
-//       metaDescription,
-//       metaKeywords,
-//       tags,
-//       slug: finalSlug,
-//     };
-
-//     let item;
-
-//     // ✅ Product-type-specific creation
-//     switch (productType) {
-
-//       // ---------------- CLOTHING ----------------
-// case "Clothing": {
-//   // ✅ support both nested and direct sizes array
-//   const sizes = clothing?.sizes || req.body.sizes || [];
-
-//   if (!Array.isArray(sizes) || sizes.length === 0) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Clothing sizes are required!",
-//     });
-//   }
-
-//   // ✅ Format sizes cleanly before saving
-//   const formattedSizes = sizes.map((s) => ({
-//     size: s.size,
-//     brand: s.brand?.trim() || "",
-//     stock: Number(s.stock) || 0,
-//     price: Number(s.price) || 0,
-//     offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
-//     discount:
-//       s.price && s.offerPrice
-//         ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
-//         : s.discount || 0,
-//     gst: Number(s.gst) || 0,
-//     gstType: s.gstType || "exclusive",
-//   }));
-
-//   // ✅ Create the clothing product
-//   item = await Clothing.create({
-//     ...basePayload,
-//     sizes: formattedSizes,
-//     outOfStock: formattedSizes.every((v) => v.stock <= 0),
-//   });
-
-//   break;
-// }
-
-
-//       // ---------------- GROCERY ----------------
-//       case "Grocery": {
-//         if (!grocery?.variants || grocery.variants.length === 0) {
-//           return res.status(400).json({
-//             success: false,
-//             message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
-//           });
-//         }
-
-//         const variants = grocery.variants.map((v) => ({
-//           label: v.label, // "500g"
-//           qty: v.qty, // 500
-//           unit: v.unit, // "Gram"
-//           price: v.price,
-//           offerPrice: v.offerPrice || null,
-//           gst: v.gst || 0,
-//           gstType: v.gstType || "exclusive",
-//           discount:
-//             v.price && v.offerPrice
-//               ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-//               : 0,
-//           stock: v.stock || 0,
-//           sku: v.sku || null,
-//           barcode: v.barcode || null,
-//         }));
-
-//         item = await Grocery.create({
-//           ...basePayload,
-//           variants,
-//           brand: grocery.brand || "",
-//           organic: grocery.organic || false,
-//           expiryDate: grocery.expiryDate || null,
-//           manufactureDate: grocery.manufactureDate || null,
-//           outOfStock: variants.every((v) => v.stock <= 0),
-//         });
-//         break;
-//       }
-
-
-// // ---------------- ELECTRONICS ----------------
-// case "Electronics": {
-//   if (!electronics) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Electronics data is required!",
-//     });
-//   }
-
-//   const {
-//     brand,
-//     model,
-//     warranty,
-//     color,
-//     features,
-//     sku: electronicsSku,
-//     price,
-//     offerPrice,
-//     stock,
-//     qty,
-//   } = electronics;
-
-//   // 🔒 Hard validations
-//   if (!brand || !model) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Electronics must include brand and model!",
-//     });
-//   }
-
-//   if (!price || Number(price) <= 0) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Valid electronics price is required!",
-//     });
-//   }
-
-//   if (stock === undefined || Number(stock) < 0) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Valid electronics stock is required!",
-//     });
-//   }
-
-//   // 🔹 Normalize numbers
-//   const normalizedPrice = Number(price);
-//   const normalizedOffer =
-//     offerPrice && Number(offerPrice) > 0 ? Number(offerPrice) : null;
-//   const normalizedStock = Number(stock);
-//   const normalizedQty = qty && qty > 0 ? Number(qty) : 1;
-
-//   // 🔹 Offer sanity check
-//   if (normalizedOffer && normalizedOffer >= normalizedPrice) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Offer price must be less than price!",
-//     });
-//   }
-
-//   // 🔹 Backend discount (single source of truth)
-//   const electronicsDiscount =
-//     normalizedOffer && normalizedPrice
-//       ? Math.round(
-//           ((normalizedPrice - normalizedOffer) / normalizedPrice) * 100
-//         )
-//       : 0;
-
-//   item = await Electronics.create({
-//     ...basePayload,
-
-//     // Core
-//     brand: brand.trim(),
-//     model: model.trim(),
-//     warranty: warranty || "",
-//     color: color || "",
-//     features: features || "",
-//     sku: electronicsSku || null,
-
-//     // Pricing
-//     price: normalizedPrice,
-//     offerPrice: normalizedOffer,
-//     discount: electronicsDiscount,
-
-//     // Stock
-//     stock: normalizedStock,
-//     qty: normalizedQty,
-//     outOfStock: normalizedStock <= 0,
-//   });
-
-//   break;
-// }
-
-
-//       // ---------------- FURNITURE ----------------
-//       case "Furniture": {
-//         if (!furniture?.material || !furniture?.dimensions) {
-//           return res.status(400).json({
-//             success: false,
-//             message: "Furniture must include material and dimensions!",
-//           });
-//         }
-
-//         item = await Furniture.create({
-//           ...basePayload,
-//           ...furniture,
-//           outOfStock: furniture.stock <= 0,
-//         });
-//         break;
-//       }
-// // ---------------- FOOTWEAR ----------------
-// case "Footwear": {
-//   if (
-//     !footwear?.variants ||
-//     footwear.variants.length === 0
-//   ) {
-//     return res.status(400).json({
-//       success: false,
-//       message: "Footwear variants are required!",
-//     });
-//   }
-
-//   const footwearVariants = footwear.variants.map((v) => ({
-//     size: v.size,
-//     color: v.color,
-//     stock: v.stock || 0,
-
-//     // Pricing
-//     price: v.price,
-//     offerPrice: v.offerPrice || null,
-//     discount:
-//       v.price && v.offerPrice
-//         ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-//         : v.discount || 0,
-
-//     // Brand
-//     brand: v.brand || "",
-
-//     // GST
-//     gst: v.gst || 0,
-//     gstType: v.gstType || "exclusive",
-//   }));
-
-//   item = await Footwear.create({
-//     ...basePayload,
-//     footwearVariants,
-//     outOfStock: footwearVariants.every((v) => v.stock <= 0),
-//   });
-
-//   break;
-// }
-
-//       // ---------------- DEFAULT ----------------
-//       default: {
-//         item = await ItemModel.create({
-//           ...basePayload,
-//           outOfStock: price && price > 0 ? false : true,
-//         });
-//         break;
-//       }
-//     }
-
-//     return res.status(201).json({
-//       success: true,
-//       message: "Item created successfully!",
-//       item,
-//     });
-//   } catch (err) {
-//     console.error("CreateItem Error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Server Error",
-//       error: err.message,
-//     });
-//   }
-// };
-
-
-// ======================================================
-// ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
-// ======================================================
 export const CreateItem = async (req, res) => {
   try {
     const {
@@ -998,44 +230,87 @@ case "Clothing": {
   break;
 }
 
-
       // ---------------- GROCERY ----------------
-      case "Grocery": {
-        if (!grocery?.variants || grocery.variants.length === 0) {
-          return res.status(400).json({
-            success: false,
-            message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
-          });
-        }
+case "Grocery": {
+  if (
+    !grocery?.variants ||
+    !Array.isArray(grocery.variants) ||
+    grocery.variants.length === 0
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
+    });
+  }
 
-        const variants = grocery.variants.map((v) => ({
-          label: v.label, // "500g"
-          qty: v.qty, // 500
-          unit: v.unit, // "Gram"
-          price: v.price,
-          offerPrice: v.offerPrice || null,
-          gst: v.gst || 0,
-          gstType: v.gstType || "exclusive",
-          discount:
-            v.price && v.offerPrice
-              ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-              : 0,
-          stock: v.stock || 0,
-          sku: v.sku || null,
-          barcode: v.barcode || null,
-        }));
+  const variants = grocery.variants.map((v, index) => {
+    // 🛑 HARD validation (fail fast)
+    if (!v.label || !v.qty || !v.unit || !v.price) {
+      throw new Error(
+        `Invalid grocery variant at index ${index}. label, qty, unit, price required`
+      );
+    }
 
-        item = await Grocery.create({
-          ...basePayload,
-          variants,
-          brand: grocery.brand || "",
-          organic: grocery.organic || false,
-          expiryDate: grocery.expiryDate || null,
-          manufactureDate: grocery.manufactureDate || null,
-          outOfStock: variants.every((v) => v.stock <= 0),
-        });
-        break;
-      }
+    return {
+      label: v.label.trim(),
+      qty: Number(v.qty),
+      unit: v.unit,
+
+      // 💰 Pricing
+      price: Number(v.price),
+      offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+      discount:
+        v.price && v.offerPrice && v.offerPrice < v.price
+          ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+          : 0,
+      gst: v.gst ? Number(v.gst) : 0,
+      gstType: v.gstType || "exclusive",
+      stock: v.stock ? Number(v.stock) : 0,
+
+      // 🔢 Codes
+      sku: v.sku || null,
+      barcode: v.barcode || null,
+
+      // 🖼️ IMAGE HANDLING (NEW – REQUIRED)
+      ImageType: v.ImageType || "Upload_Image",
+
+      // ✅ MULTIPLE pasted URLs
+      ImageAddress: Array.isArray(v.ImageAddress)
+        ? v.ImageAddress.filter(Boolean)
+        : [],
+
+      // ✅ MULTIPLE uploaded images
+      images: Array.isArray(v.images)
+        ? v.images.map(img => ({
+            url: img.url,
+            public_id: img.public_id,
+          }))
+        : [],
+    };
+  });
+
+  item = await Grocery.create({
+    ...basePayload,
+
+    // 🚫 DO NOT pass item-level image fields for grocery
+    image: undefined,
+    ImageType: undefined,
+    ImageAddress: undefined,
+    IconLink: undefined,
+
+    variants,
+
+    brand: grocery.brand || "",
+    organic: Boolean(grocery.organic),
+    expiryDate: grocery.expiryDate || null,
+    manufactureDate: grocery.manufactureDate || null,
+
+    outOfStock: variants.every(v => v.stock <= 0),
+  });
+
+  break;
+}
+
 
       // ---------------- ELECTRONICS ----------------
 // ---------------- ELECTRONICS ----------------

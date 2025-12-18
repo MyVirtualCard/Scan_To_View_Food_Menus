@@ -1,11 +1,15 @@
 
 
 import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import { useRef, useEffect } from "react";
 import { CiSquarePlus } from "react-icons/ci";
-
+import toast from "react-hot-toast";
+import axios from "axios";
 export default function GroceryVariants({ formik, units }) {
   const variantRefs = useRef([]);
+const [uploading, setUploading] = useState(false);
+const [uploadProgress, setUploadProgress] = useState(0);
 
   // Focus on new variant
   useEffect(() => {
@@ -16,17 +20,23 @@ export default function GroceryVariants({ formik, units }) {
   }, [formik.values.groceryVariants.length]);
 
   const handleAddVariant = () => {
-    const newVariant = {
-      label: "",
-      qty: "",
-      unit: "",
-      price: "",
-      offerPrice: "",
-      discount: 0,
-      gst: "",
-      gstType: "exclusive",
-      stock: "",
-    };
+
+const newVariant = {
+  label: "",
+  qty: "",
+  unit: "",
+  price: "",
+  offerPrice: "",
+  discount: 0,
+  gst: "",
+  gstType: "exclusive",
+  stock: "",
+
+  // 🔥 IMAGE FIELDS (PER VARIANT)
+  ImageType: "Upload_Image", // Upload_Image | Paste_Image_Address | Both
+  ImageAddress: [],
+  images: [],
+};
 
     formik.setFieldValue("groceryVariants", [
       newVariant,
@@ -39,6 +49,100 @@ export default function GroceryVariants({ formik, units }) {
     updated.splice(index, 1);
     formik.setFieldValue("groceryVariants", updated);
   };
+const handleVariantFileUpload = async (index, files) => {
+  if (!files || files.length === 0) return;
+
+  const maxSize = 2 * 1024 * 1024; // 2MB
+  const uploadedImages = [];
+  let failedCount = 0;
+
+  setUploading(true);
+  setUploadProgress(0);
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+
+    // ❌ Size check
+    if (file.size > maxSize) {
+      toast.error(`${file.name} is larger than 2MB`);
+      failedCount++;
+      continue;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", "zap_dine"); // MUST be unsigned
+      formData.append("folder", "items/grocery");
+
+      const res = await axios.post(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          onUploadProgress: (progressEvent) => {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setUploadProgress(percent);
+          },
+        }
+      );
+
+      const data = res.data;
+
+      if (data?.secure_url && data?.public_id) {
+        uploadedImages.push({
+          url: data.secure_url,
+          public_id: data.public_id,
+        });
+      } else {
+        failedCount++;
+      }
+    } catch (err) {
+      failedCount++;
+      console.error(
+        "Cloudinary upload error:",
+        err.response?.data || err.message
+      );
+    }
+  }
+
+  // ✅ Append only successful uploads
+  if (uploadedImages.length > 0) {
+    const existing =
+      formik.values.groceryVariants[index].images || [];
+
+    formik.setFieldValue(
+      `groceryVariants[${index}].images`,
+      [...existing, ...uploadedImages]
+    );
+  }
+
+  // ✅ Honest toasts
+  if (uploadedImages.length && failedCount === 0) {
+    toast.success("All images uploaded successfully");
+  } else if (uploadedImages.length && failedCount > 0) {
+    toast.error(`${failedCount} image(s) failed to upload`);
+  } else {
+    toast.error("All image uploads failed");
+  }
+
+  setUploading(false);
+  setUploadProgress(0);
+};
+
+
+const handleAddImageLink = (index, url) => {
+  if (!url) return;
+
+  const existing = formik.values.groceryVariants[index].ImageAddress || [];
+
+  formik.setFieldValue(
+    `groceryVariants[${index}].ImageAddress`,
+    [...existing, url]
+  );
+};
 
   return (
     <motion.div
@@ -309,6 +413,233 @@ export default function GroceryVariants({ formik, units }) {
                       )}
                   </div>
                 </div>
+ {/* 🖼️ Variant Images */}
+<div className="mt-5 pt-1">
+  <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-1">
+    🖼️ Variant Images <sup className="text-red-500">*</sup>
+  </h4>
+
+  {/* Image Type Switch */}
+  <div className="mb-4">
+    <select
+      value={variant.ImageType}
+      onChange={(e) =>
+        formik.setFieldValue(
+          `groceryVariants[${index}].ImageType`,
+          e.target.value
+        )
+      }
+      className="border rounded-md p-2 text-sm w-full bg-white"
+    >
+      <option value="Upload_Image">Upload Images</option>
+      <option value="Paste_Image_Address">Paste Image Links</option>
+    </select>
+  </div>
+
+
+{/* ================= UPLOAD MODE ================= */}
+{variant.ImageType === "Upload_Image" && (
+  <div className="space-y-4">
+
+    {/* Upload Zone */}
+    <label
+      className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center transition
+        ${
+          uploading
+            ? "border-green-400 bg-green-50 cursor-not-allowed"
+            : "border-gray-300 hover:border-green-400 hover:bg-green-50"
+        }`}
+    >
+      <span className="text-3xl mb-1">
+        {uploading ? "⏳" : "📤"}
+      </span>
+
+      <span className="text-sm font-semibold text-gray-700">
+        {uploading ? "Uploading images..." : "Click to upload images"}
+      </span>
+
+      <span className="text-xs text-gray-500">
+        {uploading
+          ? `${uploadProgress}% completed`
+          : "You can upload multiple times"}
+      </span>
+
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        disabled={uploading}
+        className="hidden"
+        onChange={(e) =>
+          handleVariantFileUpload(index, e.target.files)
+        }
+      />
+
+      {/* Progress Bar Overlay */}
+      {uploading && (
+        <div className="absolute bottom-0 left-0 w-full h-1 bg-gray-200 rounded-b-lg overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-300"
+            style={{ width: `${uploadProgress}%` }}
+          />
+        </div>
+      )}
+    </label>
+
+    {/* Preview Grid */}
+    {variant.images?.length > 0 && (
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        {variant.images.map((img, i) => (
+          <div
+            key={i}
+            className="group relative rounded-sm overflow-hidden border border-gray-300 shadow-sm bg-white"
+          >
+            <img
+              src={img.url}
+              className="w-full h-24 object-cover transition group-hover:scale-105"
+            />
+
+            {/* Remove */}
+            {!uploading && (
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = [...variant.images];
+                  updated.splice(i, 1);
+                  formik.setFieldValue(
+                    `groceryVariants[${index}].images`,
+                    updated
+                  );
+                }}
+                className="absolute top-1 right-1 bg-black/70 text-white text-xs rounded-full px-2 py-0.5 opacity-0 group-hover:opacity-100 transition"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    )}
+
+    {/* Uploading Skeletons */}
+    {uploading && (
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        {[1, 2, 3].map((_, i) => (
+          <div
+            key={i}
+            className="h-24 rounded-lg bg-gray-200 animate-pulse"
+          />
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
+
+
+{/* ================= PASTE MODE ================= */}
+{variant.ImageType === "Paste_Image_Address" && (
+  <div className="space-y-4">
+
+    {/* Paste Input + Add Button */}
+    <div className="flex gap-2">
+      <input
+        type="text"
+        placeholder="Paste image URL (https://...)"
+        className="border rounded-md p-2 text-sm w-full"
+        value={variant._tempImageUrl || ""}
+        onChange={(e) =>
+          formik.setFieldValue(
+            `groceryVariants[${index}]._tempImageUrl`,
+            e.target.value
+          )
+        }
+      />
+
+      <button
+        type="button"
+        onClick={() => {
+          const url = variant._tempImageUrl?.trim();
+
+          // ❌ basic validation
+          if (!url) return;
+          if (!/^https?:\/\/.+/i.test(url)) {
+            toast.error("Please enter a valid image URL");
+            return;
+          }
+
+          const existing = variant.ImageAddress || [];
+
+          // ❌ prevent duplicates
+          if (existing.includes(url)) {
+            toast.error("This image URL is already added");
+            return;
+          }
+
+          formik.setFieldValue(
+            `groceryVariants[${index}].ImageAddress`,
+            [...existing, url]
+          );
+
+          // clear temp input
+          formik.setFieldValue(
+            `groceryVariants[${index}]._tempImageUrl`,
+            ""
+          );
+        }}
+        className="px-4 py-2 text-sm rounded-md bg-green-600 text-white hover:bg-green-700 transition"
+      >
+        Add
+      </button>
+    </div>
+
+    <p className="text-xs text-gray-500">
+      You can add multiple image URLs. JPG, PNG, WEBP recommended.
+    </p>
+
+    {/* Preview Grid */}
+    {variant.ImageAddress?.length > 0 && (
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        {variant.ImageAddress.map((url, i) => (
+          <div
+            key={i}
+            className="group relative rounded-sm overflow-hidden border border-gray-300 shadow-sm bg-white"
+          >
+            <img
+              src={url}
+              alt={`variant-${index}-img-${i}`}
+              className="w-full h-24 object-cover transition group-hover:scale-105"
+              onError={(e) => {
+                e.target.src =
+                  "https://via.placeholder.com/150?text=Invalid+Image";
+              }}
+            />
+
+            {/* Remove */}
+            <button
+              type="button"
+              onClick={() => {
+                const updated = [...variant.ImageAddress];
+                updated.splice(i, 1);
+                formik.setFieldValue(
+                  `groceryVariants[${index}].ImageAddress`,
+                  updated
+                );
+              }}
+              className="absolute top-1 right-1 bg-black/70 text-white text-xs rounded-full px-2 py-0.5 opacity-0 group-hover:opacity-100 transition"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
+</div>
+
+
               </motion.div>
             ))}
           </AnimatePresence>

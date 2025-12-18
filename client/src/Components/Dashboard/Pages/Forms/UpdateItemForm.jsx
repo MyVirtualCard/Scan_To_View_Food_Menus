@@ -267,8 +267,8 @@ useEffect(() => {
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "zap_dine");
-    formData.append("folder", "items");
+    formData.append("upload_preset", "Grocery");
+    formData.append("folder", "Images");
 
     try {
       const maxSize = 2 * 1024 * 1024;
