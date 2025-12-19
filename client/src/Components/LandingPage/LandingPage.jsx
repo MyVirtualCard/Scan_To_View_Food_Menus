@@ -172,7 +172,7 @@ export default function LandingPage() {
     {
       name: "Welcome Plan",
       monthly: 999,
-      yearly: 4999,
+      yearly: 6999,
       color: "from-amber-50 to-orange-100",
       features: [
         "Sub Domain",
@@ -187,7 +187,7 @@ export default function LandingPage() {
     {
       name: "Starter Plan",
       monthly: 1999,
-      yearly: 7999,
+      yearly: 9999,
       color: "from-violet-50 to-purple-100",
       features: [
         "Sub Domain",

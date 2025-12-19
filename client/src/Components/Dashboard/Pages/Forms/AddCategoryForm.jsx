@@ -531,7 +531,7 @@ const handleFormSubmit = async (e) => {
           <div className="category_container  z-[1000]">
             <form
               onSubmit={handleFormSubmit}
-              className="p-4 space-y-4 form_container bg-white z-[1000] max-w-6xl "
+              className="p-4 space-y-4 form_container bg-white z-[1000] max-w-9xl "
             >
               <h2 className="text-lg font-semibold">Add New Category</h2>
               <div

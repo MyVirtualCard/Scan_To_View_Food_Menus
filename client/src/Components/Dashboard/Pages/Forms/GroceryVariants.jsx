@@ -10,6 +10,7 @@ export default function GroceryVariants({ formik, units }) {
   const variantRefs = useRef([]);
 const [uploading, setUploading] = useState(false);
 const [uploadProgress, setUploadProgress] = useState(0);
+const [activePreviewIndex, setActivePreviewIndex] = useState(null);
 
   // Focus on new variant
   useEffect(() => {
@@ -147,10 +148,13 @@ const handleAddImageLink = (index, url) => {
   return (
     <motion.div
       layout
-      className="form_group mt-0 space-y-6 border-t border-gray-200 pt-4"
+      className="form_group mt-0 space-y-6 border-t border-gray-200 pt-4 relative"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
+      <div className="absolute">
+        <small>{formik.values.groceryVariants.index}</small>
+      </div>
       {/* Header */}
       <div className="flex items-center justify-between w-full flex-wrap gap-3">
         <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
@@ -173,9 +177,10 @@ const handleAddImageLink = (index, url) => {
       )}
 
       {/* Variant Cards */}
-      <div className="grid w-full lg:grid-cols-3 gap-5">
+      <div className="grid w-full lg:grid-cols-3 gap-5 relative">
+        
         {/* ✅ VARIANT FORM LIST */}
-        <div className="col-span-full lg:col-span-2 space-y-4 relative">
+        <div className="col-span-full lg:col-span-3 space-y-4 relative">
           <AnimatePresence initial={false}>
             {formik.values.groceryVariants.map((variant, index) => (
               <motion.div
@@ -186,6 +191,18 @@ const handleAddImageLink = (index, url) => {
                 transition={{ duration: 0.3 }}
                 className="relative bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all duration-300"
               >
+                <button
+  type="button"
+  onClick={() =>
+    setActivePreviewIndex(
+      activePreviewIndex === index ? null : index
+    )
+  }
+  className="absolute top-2 left-2 text-xs bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700 transition"
+>
+  👁 Preview
+</button>
+
                 {/* Remove Button */}
                 {formik.values.groceryVariants.length > 1 && (
                   <motion.button
@@ -447,7 +464,7 @@ const handleAddImageLink = (index, url) => {
         ${
           uploading
             ? "border-green-400 bg-green-50 cursor-not-allowed"
-            : "border-gray-300 hover:border-green-400 hover:bg-green-50"
+            : "border-gray-400 hover:border-green-400 hover:bg-green-50"
         }`}
     >
       <span className="text-3xl mb-1">
@@ -639,68 +656,55 @@ const handleAddImageLink = (index, url) => {
 
 </div>
 
+<AnimatePresence>
+  {activePreviewIndex === index && (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="absolute z-50 right-4 bottom-4 w-64 bg-white border border-gray-300 rounded-lg shadow-xl p-3"
+    >
+      <p className="font-semibold text-sm text-gray-800 mb-1">
+        {variant.label || "Variant Preview"}
+      </p>
+
+      <p className="text-xs text-gray-600 mb-1">
+        Price: ₹{variant.offerPrice || variant.price || 0}
+        {variant.discount > 0 && (
+          <span className="text-red-500 ml-1">
+            ({variant.discount}% OFF)
+          </span>
+        )}
+      </p>
+
+      <p className="text-xs text-gray-500 mb-2">
+        Stock: {variant.stock || 0}
+      </p>
+
+      {/* Image Preview */}
+      <div className="grid grid-cols-3 gap-1">
+        {(variant.images?.length > 0
+          ? variant.images.map((i) => i.url)
+          : variant.ImageAddress
+        )?.slice(0, 3)?.map((img, i) => (
+          <img
+            key={i}
+            src={img}
+            className="h-12 w-full object-cover rounded"
+          />
+        ))}
+      </div>
+    </motion.div>
+  )}
+</AnimatePresence>
 
               </motion.div>
             ))}
           </AnimatePresence>
+          
         </div>
 
-        {/* ✅ PREVIEW SECTION */}
-        <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-sm sm:p-4 p-2 shadow-inner max-h-[500px] overflow-y-auto">
-          <h4 className="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
-            🧾 Live Preview
-          </h4>
-
-          {formik.values.groceryVariants.length === 0 ? (
-            <p className="text-gray-500 italic text-sm text-center py-6">
-              No variants added yet.
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 gap-3">
-              {formik.values.groceryVariants.map((v, i) => {
-                const displayLabel =
-                  v.label || `${v.qty || ""}${v.unit ? ` ${v.unit}` : ""}`;
-                const base = Number(v.offerPrice || v.price || 0);
-                const gstPercent = Number(v.gst || 0);
-                let gstValue = 0;
-                let finalPrice = base;
-
-                if (v.gstType === "exclusive") {
-                  gstValue = (base * gstPercent) / 100;
-                  finalPrice = base + gstValue;
-                } else {
-                  gstValue = (base * gstPercent) / (100 + gstPercent);
-                }
-
-                return (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    whileHover={{ scale: 1.05 }}
-                    className="bg-white border border-green-200 rounded-md p-3 shadow-sm cursor-pointer hover:shadow-md transition-all"
-                  >
-                    <p className="font-semibold text-gray-800 text-sm mb-1">
-                      {displayLabel}
-                    </p>
-                    <p className="text-xs text-gray-600 mb-1">
-                      ₹{finalPrice.toFixed(2)}{" "}
-                      {v.discount > 0 && (
-                        <span className="text-red-500 font-medium">
-                          ({v.discount}% OFF)
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      Stock: {v.stock || 0} | GST: {v.gst}% {v.gstType}
-                    </p>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+    
       </div>
     </motion.div>
   );

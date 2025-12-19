@@ -939,7 +939,7 @@ footwearVariants: Yup.array().when("productType", {
         </div>
         <form
           onSubmit={handleFormSubmit}
-          className="p-1 space-y-3 Item_form_container max-w-6xl "
+          className="p-1 space-y-3 Item_form_container max-w-9xl "
         >
           <h2 className="text-lg font-semibold">Update Product</h2>
 
