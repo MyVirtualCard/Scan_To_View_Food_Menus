@@ -10,11 +10,11 @@ import logo from "../../../assets/logo/shop4ufav.png";
 const PLAN_MAP = {
   "Welcome Plan": {
     monthly: { price: 999, duration: "1M" },
-    yearly: { price: 4999, duration: "1Y" },
+    yearly: { price: 6999, duration: "1Y" },
   },
   "Starter Plan": {
     monthly: { price: 1999, duration: "1M" },
-    yearly: { price: 7999, duration: "1Y" },
+    yearly: { price: 9999, duration: "1Y" },
   },
   "Business Plan": {
     monthly: { price: 3999, duration: "1M" },
