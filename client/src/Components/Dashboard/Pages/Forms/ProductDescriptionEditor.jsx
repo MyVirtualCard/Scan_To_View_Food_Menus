@@ -29,6 +29,7 @@ const formats = [
   "link", "image",
 ];
 
+
 export default function ProductDescriptionEditor({ formik }) {
 
     let {backendUrl}=useContext(AppContext);
@@ -52,13 +53,20 @@ export default function ProductDescriptionEditor({ formik }) {
       editor.off("text-change", adjustHeight);
     };
   }, []);
+  useEffect(() => {
+  const editor = quillRef.current?.getEditor();
+  if (!editor) return;
+
+  editor.format("color", "#000");
+}, []);
   return (
     <div className="form_group desc relative">
       <label className="text-gray-500 text-1xl font-medium">
         Description <small className="text-red-700 text-md">*</small>
       </label>
       <div className="relative w-full">
-       <ReactQuill
+<ReactQuill
+  ref={quillRef}
   theme="snow"
   value={formik.values.description}
   onChange={(content) =>
@@ -68,20 +76,11 @@ export default function ProductDescriptionEditor({ formik }) {
   modules={modules}
   formats={formats}
   placeholder="Write a rich product description..."
-  className="bg-white rounded border border-gray-400"
- style={{height: "250px", overflow: "hidden" }} // start height
+  className="rounded border border-gray-400"
+  style={{ height: "250px", overflow: "hidden" }}
 />
 
-        {/* Generate button */}
-        {/* <div className="absolute bottom-2 right-4 z-10">
-        
-<AIGenerateButton 
-  backendUrl={backendUrl} 
-  formik={formik} 
-  fieldName="itemName" 
-  apiEndpoint="generate-item-description" 
-/>
-        </div> */}
+
          {formik.touched.description && formik.errors.description && (
         <p className="text-red-500 text-sm mt-1 absolute bottom-1 right-1">
           {formik.errors.description}

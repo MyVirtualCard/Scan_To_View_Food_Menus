@@ -43,131 +43,7 @@ const UpdateItemForm = ({
   const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
   const [initialValues, setInitialValues] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
-//   useEffect(() => {
-//     if (SingleItemId) {
-//       HandleFetchItem();
-//     }
-//   }, [SingleItemId]);
-//   // Update Session
 
-// const HandleFetchItem = async () => {
-//   const toastId = toast.loading("Fetching...");
-//   try {
-//     const res = await axios.get(
-//       `${backendUrl}/api/item/slug/${SingleItemSlug}/${shop[0]?._id}`,
-//       { withCredentials: true }
-//     );
-
-//     toast.dismiss(toastId);
-//     const item = res.data.item;
-//     setId(item._id);
-
-//     // Map API categories
-//     const parentCatName = item.parentCategoryName || "";
-//     const subCatName = item.subCategoryName || "";
-
-//     // Map initial values for Formik
-//     const initialData = {
-//       shopUsername: item.shopUsername || "",
-//       parentCategory: parentCatName,
-//       subCategory: subCatName,
-//       productType: item.productType || "Grocery",
-//       productLabel: item.productLabel || "",
-//       itemName: item.itemName || "",
-//       description: item.description || "",
-//       showItem: item.showItem ?? true,
-//       outOfStock: item.outOfStock ?? false,
-//       ImageType: item.ImageType || "Upload_Image",
-//       ImageAddress: item.ImageAddress || "",
-//       IconLink: item.IconLink || "",
-//       image: item.image || { url: "", public_id: "" },
-//       slug: item.slug || "",
-
-//       // Product Codes
-//       sku: item.sku || "",
-//       barcode: item.barcode || "",
-//       hsnCode: item.hsnCode || "",
-
-//       // SEO / Meta
-//       metaTitle: item.metaTitle || "",
-//       metaDescription: item.metaDescription || "",
-//       metaKeywords: item.metaKeywords || "",
-//       tags: item.tags || "",
-
-//       // ----- CLOTHING -----
-//       sizes: item.sizes?.map((s) => ({
-//         ...s,
-//         selected: true,
-//       })) || [],
-
-//       // ----- GROCERY -----
-//       variants: item.variants?.map((v) => ({
-//         label: v.label,
-//         qty: v.qty,
-//         unit: v.unit || 'Kg',
-//         price: v.price,
-//         offerPrice: v.offerPrice || "",
-//         gst: v.gst || 0,
-//         gstType: v.gstType || "exclusive",
-//         discount: v.discount || 0,
-//         stock: v.stock || 0,
-//         sku: v.sku || "",
-//         barcode: v.barcode || "",
-//         selected: true,
-//       })) || [],
-//         footwearVariants: item.footwearVariants?.map((v) => ({
-//         size: v.size,
-//         color: v.color,
-//         brand: v.brand || '',
-//         price: v.price,
-//         offerPrice: v.offerPrice || "",
-//         gst: v.gst || 0,
-//         gstType: v.gstType || "exclusive",
-//         discount: v.discount || 0,
-//         stock: v.stock || 0,
-//         sku: v.sku || "",
-//         barcode: v.barcode || "",
-//         selected: true,
-//       })) || [],
-//       brand: item.brand || "",
-//       organic: item.organic || false,
-//       expiryDate: item.expiryDate || "",
-//       manufactureDate: item.manufactureDate || "",
-
-//       // ----- ELECTRONICS -----
-//       electronics: {
-//         brand: item.brand || "",
-//         model: item.model || "",
-//         warranty: item.warranty || "",
-//         color: item.color || "",
-//         features: item.features || "",
-//         qty: item.qty || 1,
-//         price: item.price || "",
-//         offerPrice: item.offerPrice || "",
-//         discount: item.discount || 0,
-//         stock: item.stock || "",
-//       },
-
-//       // ----- FURNITURE -----
-//       furniture: {
-//         material: item.furniture?.material || "",
-//         dimensions: item.furniture?.dimensions || "",
-//         weightCapacity: item.furniture?.weightCapacity || "",
-//         color: item.furniture?.color || "",
-//         qty: item.furniture?.qty || 1,
-//         price: item.furniture?.price || "",
-//         offerPrice: item.furniture?.offerPrice || "",
-//         discount: item.furniture?.discount || 0,
-//         stock: item.furniture?.stock || "",
-//       },
-//     };
-
-//     setInitialValues(initialData);
-//   } catch (error) {
-//     toast.dismiss(toastId);
-//     toast.error(error.response?.data?.message || error.message);
-//   }
-// };
 const mapItemToFormValues = (item) => ({
   shopUsername: item.shopUsername || "",
   parentCategory: item.parentCategoryName || "",
@@ -261,55 +137,6 @@ useEffect(() => {
   return () => controller.abort();
 }, [SingleItemSlug, shop]);
 
-  const handleUpdateFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "Grocery");
-    formData.append("folder", "Images");
-
-    try {
-      const maxSize = 2 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast.error("Image size should be under 2MB");
-        return;
-      }
-
-      setUploading(true);
-
-      const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-          onUploadProgress: (progressEvent) => {
-            const percent = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setUploadProgress(percent);
-          },
-        }
-      );
-
-      const uploadedImage = {
-        url: response.data.secure_url,
-        public_id: response.data.public_id,
-      };
-
-      setUploadedUrl(uploadedImage.url); // for preview
-
-      // ✅ Update Formik so the new image is saved
-      formik.setFieldValue("image", uploadedImage);
-    } catch (err) {
-      console.error("Image upload failed", err);
-      toast.error("Image upload failed");
-    } finally {
-      setUploading(false);
-      setUploadProgress(0); // reset progress after upload
-    }
-  };
 
   const units = [
     // General
@@ -458,7 +285,55 @@ useEffect(() => {
                     )
                     .min(0, "Offer price cannot be negative")
                     .max(Yup.ref("price"), "Offer price cannot exceed price"),
-    
+       // 🔥 IMAGE TYPE
+ImageType: Yup.string()
+  .oneOf(["Upload_Image", "Paste_Image_Address"])
+  .required("Please select an image type!"),
+
+// 🔥 UPLOAD IMAGE MODE
+images: Yup.array().when("ImageType", {
+  is: "Upload_Image",
+  then: (schema) =>
+    schema
+      .of(
+        Yup.object().shape({
+          url: Yup.string()
+            .required("Image URL missing")
+            .url("Invalid image URL"),
+          public_id: Yup.string().nullable(),
+        })
+      )
+      .min(1, "At least one image is required!")
+      .required(),
+  otherwise: (schema) =>
+    schema
+      .strip() // 🚨 THIS IS THE FIX
+      .default([]),
+}),
+
+// 🔥 PASTE IMAGE MODE
+ImageAddress: Yup.array().when("ImageType", {
+  is: "Paste_Image_Address",
+  then: (schema) =>
+    schema
+      .of(
+        Yup.string().test(
+          "image-url-or-base64",
+          "Invalid image format",
+          (value) =>
+            typeof value === "string" &&
+            (
+              value.startsWith("http://") ||
+              value.startsWith("https://") ||
+              value.startsWith("data:image/")
+            )
+        )
+      )
+      .min(1, "At least one image is required!"),
+  otherwise: (schema) => schema.strip(),
+}),
+
+
                   discount: Yup.number()
                     .nullable()
                     .transform((value, originalValue) =>
@@ -589,38 +464,6 @@ footwearVariants: Yup.array().when("productType", {
           )
           .min(1, "At least one Electrical variant is required!"),
     }),
-    ImageType: Yup.string()
-      .oneOf(["Upload_Image", "Paste_Image_Address"])
-      .required("Please select an image type!"),
-
-    image: Yup.object().when("ImageType", {
-      is: "Upload_Image",
-      then: (schema) =>
-        schema.shape({
-          url: Yup.string()
-            .required("Image upload is required!")
-            .url("Invalid image URL format!"),
-          public_id: Yup.string().nullable(),
-        }),
-      otherwise: (schema) =>
-        schema.shape({
-          url: Yup.string().url("Invalid image URL format!"),
-          public_id: Yup.string().nullable(),
-        }),
-    }),
-
-    ImageAddress: Yup.string().when("ImageType", {
-      is: "Paste_Image_Address",
-      then: (schema) => schema.required("Image address is required!"),
-
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    IconLink: Yup.string().when("ImageType", {
-      is: "Icon_Link",
-      then: (schema) =>
-        schema.required("Icon link is required!").url("Must be a valid URL!"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
   });
 
   const formik = useFormik({
@@ -700,6 +543,22 @@ footwearVariants: Yup.array().when("productType", {
               stock: Number(v.stock) || 0,
               sku: v.sku || null,
               barcode: v.barcode || null,
+             productLabel:v.productLabel || 'none',
+              // 🔹 Image handling (CRITICAL)
+      ImageType: v.ImageType || "Upload_Image",
+
+      // ✅ multiple pasted image URLs
+      ImageAddress: Array.isArray(v.ImageAddress)
+        ? v.ImageAddress.filter(Boolean)
+        : [],
+
+      // ✅ multiple uploaded images
+      images: Array.isArray(v.images)
+        ? v.images.map((img) => ({
+            url: img.url,
+            public_id: img.public_id,
+          }))
+        : [],
             })),
             brand: values.brand || "",
             organic: values.organic || false,
@@ -1072,396 +931,13 @@ footwearVariants: Yup.array().when("productType", {
                       )}
          {/* Grocery Section */}
 
-{formik.values.productType === "Grocery" && <GroceryVariantsUpdate formik={formik} units={units}/>}
+{formik.values.productType === "Grocery" && <GroceryVariantsUpdate formik={formik} units={units} Id={Id}/>}
 {formik.values.productType === "Footwear" &&  <FootwearFields formik={formik}/>}
 
           {/* Electronics */}
         {formik.values.productType === "Electronics" &&  <ElectronicsVariants formik={formik}/>}
 
-          {/* Product Highlight */}
-          <div className="mt-4">
-            <label className="block text-gray-700 font-medium mb-2">
-              Product Highlight
-            </label>
-
-            {/* Responsive container */}
-            <div
-              className="
-    grid grid-cols-2 gap-3 p-2
-    sm:grid-cols-3
-    md:grid-cols-4
-    lg:grid-cols-5
-    xl:grid-cols-6
-    overflow-visible
-  "
-            >
-              {[
-                {
-                  value: "",
-                  label: "None",
-                  color: "gray",
-                  icon: "",
-                  tooltip: "No highlight badge will be shown",
-                },
-                {
-                  value: "limited-time",
-                  label: "Limited Time",
-                  color: "blue",
-                  icon: "⏳",
-                  tooltip: "Available only for a short period",
-                },
-                {
-                  value: "limited-stock",
-                  label: "Limited Stock",
-                  color: "red",
-                  icon: "📦",
-                  tooltip: "Hurry! Only a few left in stock",
-                },
-                {
-                  value: "new-arrival",
-                  label: "New Arrival",
-                  color: "green",
-                  icon: "🆕",
-                  tooltip: "Recently added to the store",
-                },
-                {
-                  value: "best-seller",
-                  label: "Best Seller",
-                  color: "orange",
-                  icon: "🔥",
-                  tooltip: "Customer favorite product",
-                },
-              ].map((item) => {
-                const isSelected = formik.values.productLabel === item.value;
-                return (
-                  <label
-                    key={item.value}
-                    className={`
-          relative flex items-center justify-center cursor-pointer rounded-md p-2
-          transition min-w-[100px]
-          ${
-            isSelected
-              ? `border border-${item.color}-500 bg-${item.color}-50 shadow-md`
-              : "border border-gray-200 hover:border-gray-400 bg-white"
-          }
-          hover:scale-105
-        `}
-                  >
-                    <input
-                      type="radio"
-                      name="productLabel"
-                      value={item.value}
-                      checked={isSelected}
-                      onChange={formik.handleChange}
-                      className="absolute opacity-0 w-0 h-0"
-                    />
-
-                    {/* Badge Content */}
-                    <div className="flex items-center gap-1 justify-center">
-                      {item.icon && (
-                        <span className={`text-${item.color}-600 text-sm`}>
-                          {item.icon}
-                        </span>
-                      )}
-                      <span
-                        className={`text-${item.color}-700 font-semibold text-xs sm:text-sm truncate`}
-                      >
-                        {item.label}
-                      </span>
-                    </div>
-
-                    {/* Active selection indicator */}
-                    {isSelected && (
-                      <span
-                        className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-${item.color}-500 shadow-md animate-pulse`}
-                      ></span>
-                    )}
-                  </label>
-                );
-              })}
-            </div>
-
-            <small className="block text-gray-500 mt-2 italic text-sm">
-              Pick one highlight (optional). Customers will see this badge on
-              the product card.
-            </small>
-          </div>
-
-          <label htmlFor="image" className="text-gray-600">
-            Product Image
-          </label>
-          <div className="image_type">
-            <div className="banner_type">
-              <label htmlFor="ImageType">Image Type</label>
-              <select
-                name="ImageType"
-                onBlur={formik.handleBlur}
-                onChange={formik.handleChange}
-                value={formik.values.ImageType}
-              >
-                <option value="Upload_Image">Upload_Image</option>
-
-                <option value="Paste_Image_Address">Paste_Image_Address</option>
-                <option value="Icon_Link">Icon_Link</option>
-              </select>
-            </div>
-          </div>
-
-          {formik.values.ImageType === "Upload_Image" && (
-            <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md bg-gray-50 relative">
-              <div className="relative flex flex-col sm:flex-row w-full items-center justify-between gap-4">
-                {/* Upload Button */}
-                <label className="cursor-pointer text-center sm:w-48 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-2 border-gray-200 p-4 rounded-md bg-white shadow-sm transition hover:shadow-md">
-                  <div className="text-4xl mb-2">📷</div>
-                  <span className="block text-sm font-medium">
-                    Click to Update Product image
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleUpdateFileChange}
-                    className="hidden"
-                  />
-                </label>
-
-                {/* Preview */}
-                <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
-                  <img
-                    src={
-                      formik.values?.image?.url ||
-                      "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                    }
-                    alt="item preview"
-                    className={`w-28 h-28 object-cover rounded  border border-gray-200 transition-all ${
-                      uploading ? "filter blur-sm brightness-90" : ""
-                    }`}
-                  />
-
-                  {/* Overlay with spinner */}
-                  {uploading && (
-                    <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
-                      <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
-                    </div>
-                  )}
-
-                  <p className="text-xs text-gray-500 text-center">
-                    <sup className="text-red-500">*</sup>Only files up to{" "}
-                    <strong>2MB</strong> are allowed.
-                  </p>
-
-                  {/* Validation error */}
-                  {formik.touched.image?.url && formik.errors.image?.url && (
-                    <div className="error text-red-500 text-sm mt-1 text-center">
-                      {formik.errors.image?.url}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Upload Progress */}
-              {uploading && (
-                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-11/12 bg-gray-200 rounded-full h-2 mt-4 overflow-hidden shadow-inner">
-                  <div
-                    className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white text-xs font-semibold transition-all"
-                    style={{ width: `${uploadProgress}%` }}
-                  >
-                    {uploadProgress}%
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* //ImageAddress Upload */}
-          {formik.values.ImageType === "Paste_Image_Address" && (
-            <div className="flex flex-col gap-4 w-full">
-              {/* Image Preview + Search Section */}
-              <div className="flex flex-col sm:flex-row gap-4">
-                {/* Image Preview */}
-                <div className="sm:w-1/6 w-full flex justify-start">
-                  <label
-                    htmlFor="Image"
-                    className="w-full sm:w-[180px] border border-gray-300 rounded-lg bg-gray-50 overflow-hidden flex justify-center items-center"
-                  >
-                    <img
-                      src={
-                        formik.values.ImageAddress?.length > 0
-                          ? formik.values.ImageAddress
-                          : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
-                      }
-                      alt="Preview"
-                      className="object-contain w-full h-auto sm:h-[180px]"
-                    />
-                  </label>
-                </div>
-
-                {/* Search Input */}
-                <div className="flex-1 sm:flex-1/2 relative flex flex-col gap-2">
-                  <label
-                    htmlFor="categoryImageName"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Enter Product Name to Search
-                  </label>
-                  <input
-                    type="text"
-                    name="categoryImageName"
-                    id="categoryImageName"
-                    placeholder="e.g., Apple image png"
-                    onBlur={formik.handleBlur}
-                    onChange={formik.handleChange}
-                    value={formik.values.productImageName}
-                    className={`border rounded-md p-2 py-3 w-full sm:w-100 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
-                      formik.errors.productImageName &&
-                      formik.touched.productImageName
-                        ? "border-red-400 focus:ring-red-400"
-                        : "border-gray-400 focus:ring-indigo-400"
-                    }`}
-                  />
-                  <p className="text-xs text-gray-500">
-                    🔍 Try searching for{" "}
-                    <span className="font-medium">“Banana png”</span>,{" "}
-                    <span className="font-medium">“Apple transparent”</span>, or{" "}
-                    <span className="font-medium">“Vegetable icon”</span>.
-                  </p>
-
-                  {/* Auto Search Result Tooltip / Component */}
-                  <div className="absolute flex-1 sm:flex-1/2 left-80 top-7 sm:top-8 z-10">
-                    <AutoImage
-                      backendUrl={backendUrl}
-                      formik={formik}
-                      images={images}
-                      setImages={setImages}
-                      loading={loading}
-                      setLoading={setLoading}
-                      page={page}
-                      setPage={setPage}
-                      showTooltip={showTooltip}
-                      setShowTooltip={setShowTooltip}
-                      tooltipText={tooltipText}
-                      setTooltipText={setTooltipText}
-                      hasMore={hasMore}
-                      setHasMore={setHasMore}
-                      loaderRef={loaderRef}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Image Gallery */}
-              {images.length > 0 && (
-                <div className="w-full">
-                  <h4 className="text-gray-800 font-semibold text-sm mb-2">
-                    Select Your Perfect Image
-                  </h4>
-
-                  <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
-                    {images.map((url, idx) => (
-                      <img
-                        key={idx}
-                        src={url}
-                        alt={`option-${idx}`}
-                        className="w-full h-24 object-contain border border-gray-200 rounded-md cursor-pointer hover:ring-2 hover:ring-green-500 transition-all"
-                        onClick={() => {
-                          formik.setFieldValue("ImageAddress", url);
-                          toast.success("Image selected ✅");
-                        }}
-                      />
-                    ))}
-
-                    <div
-                      ref={loaderRef}
-                      className="col-span-full flex justify-center py-2"
-                    >
-                      {loading && (
-                        <span className="text-gray-500 text-xs">
-                          Loading...
-                        </span>
-                      )}
-                      {!hasMore && !loading && (
-                        <span className="text-gray-400 text-xs">
-                          No more results
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Paste Image Address Section */}
-              <div className="w-full relative">
-                <label
-                  htmlFor="ImageAddress"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Paste Image Address
-                </label>
-                <input
-                  type="text"
-                  id="ImageAddress"
-                  name="ImageAddress"
-                  placeholder="https://img.asistostech.com/free-photo/..."
-                  onBlur={formik.handleBlur}
-                  onChange={formik.handleChange}
-                  value={formik.values.ImageAddress}
-                  className={`mt-1 border rounded-md p-2 py-3 w-full text-sm focus:outline-none focus:ring-2 ${
-                    formik.errors.ImageAddress && formik.touched.ImageAddress
-                      ? "border-red-400 focus:ring-red-400"
-                      : "border-gray-400 focus:ring-indigo-400"
-                  }`}
-                />
-                {formik.errors.ImageAddress && formik.touched.ImageAddress && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {formik.errors.ImageAddress}
-                  </p>
-                )}
-                <div className="error text-red-500 text-xs mt-1 right-0 absolute">
-                  {formik.errors.ImageAddress}
-                </div>
-              </div>
-            </div>
-          )}
-          {/* //Icon_Tag Upload*/}
-          {formik.values.ImageType == "Icon_Link" ? (
-            <>
-              <div className="form_group serviceImage">
-                <label htmlFor="Image">
-                  <img
-                    src={
-                      formik.values.IconLink != null &&
-                      formik.values.IconLink != undefined &&
-                      formik.values.IconLink.length > 0
-                        ? formik.values.IconLink
-                        : "https://img.icons8.com/?size=100&id=OZzk5umGngVd&format=png&color=000000"
-                    }
-                    alt=""
-                    className="icon_image"
-                  />
-
-                  {/* <i className="bx bxs-edit-location"></i> */}
-                </label>
-                <label htmlFor="IconLink">Paste Icon Link</label>
-                <input
-                  type="text"
-                  placeholder="Eg : https://img.icons8.com/?size=100&id=0W25y0EGmKP4&format=png&color=000000"
-                  name="IconLink"
-                  id="IconLink"
-                  onBlur={formik.handleBlur}
-                  onChange={formik.handleChange}
-                  value={formik.values.IconLink}
-                  className={
-                    formik.errors.IconLink && formik.touched.IconLink
-                      ? "input_error"
-                      : "input_success"
-                  }
-                />
-                <div className="error">{formik.errors.IconLink}</div>
-              </div>
-            </>
-          ) : (
-            ""
-          )}
-
+          
           {/* ===== Product Codes & SEO / Meta Fields ===== */}
           <div className="space-y-4">
             {/* ===== Product Codes Row ===== */}

@@ -30,10 +30,7 @@ const ItemBaseSchema = new mongoose.Schema(
       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],
       required: true,
     },
-    productLabel: {
-      type: String, // "limited-time", "best-seller", etc.
-      default: "",
-    },
+
 
     showItem: { type: Boolean, default: true },
     outOfStock: { type: Boolean, default: false },
@@ -50,16 +47,6 @@ const ItemBaseSchema = new mongoose.Schema(
     },
     discount: { type: Number, default: 0 },
     stock: { type: Number, default: 0 },
-
-    // 🔹 Images
-    ImageType: { type: String },
-    IconLink: { type: String },
-    ImageAddress: { type: String },
-    image: {
-      url: { type: String },
-      public_id: { type: String },
-    },
- 
     // 🔹 Ratings
     ratings: {
       average: { type: Number, default: 0 },
@@ -181,65 +168,61 @@ const ClothingSchema = new mongoose.Schema({
 });
 
 // ================= Grocery =================
-const GroceryVariantSchema = new mongoose.Schema(
-  {
-    // 🔹 Variant Identity
-    label: { type: String, required: true }, // "500g", "1kg"
-    qty: { type: Number, required: true },
-    unit: {
-      type: String,
-      enum: [
-        "Piece","Pack","Set","Pair","Combo",
-        "Kg","Gram","mg","Quintal","Tonne",
-        "Litre","ml","Gallon","Pint",
-        "mm","cm","Inch","Foot","Meter","Yard",
-        "Nos","Dozen","Gross","Roll","Sheet",
-        "Box","Carton","Case","Size","Carat","Unit",
-      ],
-      required: true,
-    },
-
-    // 🔹 Pricing
-    price: { type: Number, required: true },
-    offerPrice: { type: Number },
-    discount: { type: Number, default: 0 },
-    gst: { type: Number, default: 0 },
-    gstType: {
-      type: String,
-      enum: ["inclusive", "exclusive"],
-      default: "exclusive",
-    },
-    stock: { type: Number, default: 0 },
-
-    // 🔹 Codes
-    sku: { type: String },
-    barcode: { type: String },
-
-    // 🔹 Image handling
-    ImageType: {
-      type: String,
-      enum: ["Upload_Image", "Paste_Image_Address"],
-      default: "Upload_Image",
-    },
-
-    // ✅ MULTIPLE pasted image URLs
-    ImageAddress: [
-      {
-        type: String,
-        trim: true,
-      },
+const GroceryVariantSchema = new mongoose.Schema({
+  // 🔹 Variant Identity (AUTO _id)
+  label: { type: String, required: true },
+  qty: { type: Number, required: true },
+  unit: {
+    type: String,
+    enum: [
+      "Piece","Pack","Set","Pair","Combo",
+      "Kg","Gram","mg","Quintal","Tonne",
+      "Litre","ml","Gallon","Pint",
+      "mm","cm","Inch","Foot","Meter","Yard",
+      "Nos","Dozen","Gross","Roll","Sheet",
+      "Box","Carton","Case","Size","Carat","Unit",
     ],
-
-    // ✅ MULTIPLE uploaded images (Cloudinary / local)
-    images: [
-      {
-        url: { type: String },
-        public_id: { type: String },
-      },
-    ],
+    required: true,
   },
-  { _id: false }
-);
+
+  // 🔹 Pricing
+  price: { type: Number, required: true },
+  offerPrice: { type: Number },
+  discount: { type: Number, default: 0 },
+  gst: { type: Number, default: 0 },
+  gstType: {
+    type: String,
+    enum: ["inclusive", "exclusive"],
+    default: "exclusive",
+  },
+  stock: { type: Number, default: 0 },
+
+  // 🔹 Codes
+  sku: { type: String },
+  barcode: { type: String },
+
+  productLabel: {
+    type: String,
+    default: "",
+  },
+
+  // 🔹 Image handling
+  ImageType: {
+    type: String,
+    enum: ["Upload_Image", "Paste_Image_Address"],
+    default: "Upload_Image",
+  },
+
+  ImageAddress: [{ type: String, trim: true }],
+
+  images: [
+    {
+      url: String,
+      public_id: String,
+    },
+  ],
+});
+
 const GrocerySchema = new mongoose.Schema({
   variants: {
     type: [GroceryVariantSchema],

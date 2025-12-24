@@ -11,12 +11,8 @@ import {
   getAllProducts,
   DeleteItemById,
   filterProductsByCategories,
+deleteGroceryVariantImage
 
-  // DeleteItemByCategoryName,
-  // GetItemByCategoryName,
-
-  // UpdateSpecificItemById,
-  // GetSpecificCategoryProducts,
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 //Memory storage (buffer) for Cloudinary
@@ -58,7 +54,8 @@ router.post("/filter-by-categories", filterProductsByCategories);
 // ❌ Delete single item
 router.delete("/delete/:id", ValidateToken, DeleteItemById);
 
-
+// ❌ Delete Varient image
+router.delete("/deleteImage/:id/grocery/variant-image", ValidateToken, deleteGroceryVariantImage);
 
 
 export default router;

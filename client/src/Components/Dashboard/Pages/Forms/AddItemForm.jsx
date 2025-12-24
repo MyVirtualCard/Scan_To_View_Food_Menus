@@ -73,62 +73,7 @@ const AddItemForm = ({
     HandleFetchItem();
   }, [SingleItemId]);
 
-  //Upload Image
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    // ✅ Check file size (2MB = 2 * 1024 * 1024 bytes)
-    const maxSize = 2 * 1024 * 1024;
-    if (file.size > maxSize) {
-      toast.error("Image size should be under 2MB");
-      return;
-    }
-
-    setUploading(true);
-    setUploadProgress(0); // reset progress
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "Grocery"); // your preset
-    formData.append("folder", "Images"); // optional folder
-
-    try {
-      const res = await axios.post(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-          onUploadProgress: (progressEvent) => {
-            const percent = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setUploadProgress(percent);
-          },
-        }
-      );
-
-      const data = res.data;
-
-      if (data.secure_url && data.public_id) {
-        setUploadedUrl(data.secure_url); // show preview
-
-        // ✅ set both in Formik
-        formik.setFieldValue("image", {
-          url: data.secure_url,
-          public_id: data.public_id,
-        });
-      } else {
-        toast.error("Image upload failed");
-      }
-    } catch (err) {
-      toast.error("Upload failed");
-      console.error("Cloudinary error", err);
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const units = [
     // General
@@ -179,22 +124,9 @@ const AddItemForm = ({
     "Unit",
   ];
 
-  const number = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   //auto image
-  const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  const [page, setPage] = useState(1);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [tooltipText, setTooltipText] = useState("Search Image");
-  const [hasMore, setHasMore] = useState(true);
   const [categories, setCategories] = useState([]);
-  const [parentCategory, setParentCategory] = useState("");
-  const [subCategories, setSubCategories] = useState([]);
-  const [subCategory, setSubCategory] = useState("");
-
-  const loaderRef = useRef(null);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -212,6 +144,7 @@ const AddItemForm = ({
     };
     fetchCategories();
   }, [shop[0]?.shopUsername]);
+
 
   const validationSchema = Yup.object().shape({
     itemName: Yup.string().required("Item name is required!"),
@@ -294,7 +227,7 @@ groceryVariants: Yup.array().when("productType", {
                     public_id: Yup.string().nullable(),
                   })
                 )
-                .min(1, "At least one image is required"),
+                .min(1, "At least one image is required!"),
             otherwise: (schema) => schema.notRequired(),
           }),
 
@@ -307,7 +240,7 @@ groceryVariants: Yup.array().when("productType", {
                     .url("Invalid image URL")
                     .required()
                 )
-                .min(1, "At least one image link is required"),
+                .min(1, "At least one image link is required!"),
             otherwise: (schema) => schema.notRequired(),
           }),
         })
@@ -427,7 +360,6 @@ groceryVariants: Yup.array().when("productType", {
       parentCategory: "",
       subCategory: "",
       productType: "Grocery", // default
-      productLabel: "",
 
       // Common
       itemName: "",
@@ -537,6 +469,7 @@ groceryVariants: [
     // 🔹 Codes
     sku: "",
     barcode: "",
+    productLabel:"",
 
     // 🔹 Image handling (NEW)
     ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
@@ -610,6 +543,15 @@ electronicsVariants: [
     validationSchema: validationSchema,
 
     onSubmit: async (values, { resetForm }) => {
+      const skus = formik.values.groceryVariants.map(v => v.sku);
+const duplicates = skus.filter(
+  (sku, i) => skus.indexOf(sku) !== i
+);
+
+if (duplicates.length) {
+  toast.error("Duplicate SKUs detected. Each variant must be unique.");
+  return;
+};
       let payload = {
         itemName: values.itemName,
         description: values.description,
@@ -622,11 +564,8 @@ electronicsVariants: [
         ImageType: values.ImageType,
         ImageAddress: values.ImageAddress,
         IconLink: values.IconLink,
-        productLabel: values.productLabel,
 
         // 🔹 New fields
-        sku: values.sku || undefined, // optional, backend will auto if missing
-        barcode: values.barcode,
         hsnCode: values.hsnCode,
         metaTitle: values.metaTitle,
         metaDescription: values.metaDescription,
@@ -690,6 +629,7 @@ case "Grocery":
       // 🔹 Codes
       sku: v.sku || null,
       barcode: v.barcode || null,
+      productLabel:v.productLabel || 'none',
 
       // 🔹 Image handling (CRITICAL)
       ImageType: v.ImageType || "Upload_Image",
@@ -832,6 +772,7 @@ case "Electronics":
       }
     },
   });
+
 
   function markAllTouched(values) {
     const touched = {};
@@ -1160,117 +1101,7 @@ case "Electronics":
                 <FootwearFields formik={formik} />
               )}
 
-              {/* Product Highlight */}
-              <div className="mt-4">
-                <label className="block text-gray-700 font-medium mb-2">
-                  Product Highlight
-                </label>
 
-                {/* Scrollable container for mobile, grid for larger screens */}
-                <div
-                  className="   grid grid-cols-2 gap-3 p-2
-    sm:grid-cols-3
-    md:grid-cols-4
-    lg:grid-cols-5
-    xl:grid-cols-6
-    overflow-visible"
-                >
-                  {[
-                    {
-                      value: "",
-                      label: "None",
-                      color: "gray",
-                      icon: "",
-                      tooltip: "No highlight badge will be shown",
-                    },
-                    {
-                      value: "limited-time",
-                      label: "Limited Time",
-                      color: "blue",
-                      icon: "⏳",
-                      tooltip: "Available only for a short period",
-                    },
-                    {
-                      value: "limited-stock",
-                      label: "Limited Stock",
-                      color: "red",
-                      icon: "📦",
-                      tooltip: "Hurry! Only a few left in stock",
-                    },
-                    {
-                      value: "new-arrival",
-                      label: "New Arrival",
-                      color: "green",
-                      icon: "🆕",
-                      tooltip: "Recently added to the store",
-                    },
-                    {
-                      value: "best-seller",
-                      label: "Best Seller",
-                      color: "orange",
-                      icon: "🔥",
-                      tooltip: "Customer favorite product",
-                    },
-                  ].map((item) => {
-                    const isSelected =
-                      formik.values.productLabel === item.value;
-                    return (
-                      <label
-                        key={item.value}
-                        className={`
-            relative flex items-center justify-center cursor-pointer rounded-md p-2 flex-shrink-0 transition min-w-[100px]
-            ${
-              isSelected
-                ? `border-1 border-${item.color}-500 bg-${item.color}-50 shadow-md`
-                : "border border-gray-200 hover:border-gray-400 bg-white"
-            } 
-            hover:scale-105
-          `}
-                      >
-                        <input
-                          type="radio"
-                          name="productLabel"
-                          value={item.value}
-                          checked={isSelected}
-                          onChange={formik.handleChange}
-                          className="absolute opacity-0 w-0 h-0"
-                        />
-
-                        {/* Badge Content */}
-                        <div className="flex items-center gap-1 justify-center">
-                          {item.icon && (
-                            <span className={`text-${item.color}-600 text-sm`}>
-                              {item.icon}
-                            </span>
-                          )}
-                          <span
-                            className={`text-${item.color}-700 font-semibold text-xs sm:text-sm truncate`}
-                          >
-                            {item.label}
-                          </span>
-                        </div>
-
-                        {/* Tooltip */}
-                        <span className="absolute hidden group-hover:block sm:group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {item.tooltip}
-                        </span>
-
-                        {/* Active selection indicator */}
-                        {isSelected && (
-                          <span
-                            className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-${item.color}-500 shadow-md animate-pulse`}
-                          ></span>
-                        )}
-                      </label>
-                    );
-                  })}
-                </div>
-
-                <small className="block text-gray-500 mt-2 italic text-sm">
-                  Pick one highlight (optional). Customers will see this badge
-                  on the product card.
-                </small>
-              </div>
 
               {/* ===== Product Codes & SEO / Meta Fields ===== */}
               <div className="space-y-4">

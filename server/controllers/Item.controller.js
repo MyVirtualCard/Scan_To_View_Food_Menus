@@ -46,7 +46,7 @@ export const CreateItem = async (req, res) => {
       grocery,
       electronics,
       furniture,
-      productLabel,
+
       footwear,
 
       // 🆕 Product Codes
@@ -168,16 +168,12 @@ while (
       description,
       productType,
       showItem,
-      image,
-      ImageType,
-      ImageAddress,
-      IconLink,
       price,
       offerPrice,
       gst,
       gstType,
       discount,
-      productLabel,
+
       sku,
       barcode,
       hsnCode,
@@ -270,7 +266,7 @@ case "Grocery": {
       // 🔢 Codes
       sku: v.sku || null,
       barcode: v.barcode || null,
-
+      productLabel:v.productLabel || 'None',
       // 🖼️ IMAGE HANDLING (NEW – REQUIRED)
       ImageType: v.ImageType || "Upload_Image",
 
@@ -312,7 +308,7 @@ case "Grocery": {
 }
 
 
-      // ---------------- ELECTRONICS ----------------
+
 // ---------------- ELECTRONICS ----------------
 case "Electronics": {
   if (
@@ -570,10 +566,6 @@ export const UpdateItemById = async (req, res) => {
       gstType,
       showItem,
       shopUsername,
-      image,
-      ImageType,
-      ImageAddress,
-      IconLink,
       parentCategory,
       subCategory,
       productType,
@@ -629,15 +621,7 @@ export const UpdateItemById = async (req, res) => {
     if (!existingItem)
       return res.status(404).json({ success: false, message: "Item not found" });
 
-    // ✅ Delete replaced image from Cloudinary
-    if (
-      ImageType === "Upload_Image" &&
-      image?.public_id &&
-      existingItem.image?.public_id &&
-      image.public_id !== existingItem.image.public_id
-    ) {
-      await cloudinary.uploader.destroy(existingItem.image.public_id);
-    }
+    
 
     // ✅ Slug handling
     let finalSlug = slug
@@ -693,10 +677,6 @@ export const UpdateItemById = async (req, res) => {
       parentCategory: parentCategoryId || null,
       subCategory: subCategoryId || null,
       showItem,
-      image,
-      ImageType,
-      ImageAddress,
-      IconLink,
       price,
       offerPrice,
       gst,
@@ -746,47 +726,123 @@ export const UpdateItemById = async (req, res) => {
         );
         break;
       }
+// ---------------- GROCERY ----------------
+case "Grocery": {
+  if (!grocery?.variants || grocery.variants.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Grocery variants are required!",
+    });
+  }
 
-      // ---------------- GROCERY ----------------
-      case "Grocery": {
-        if (!grocery?.variants || grocery.variants.length === 0)
-          return res.status(400).json({
-            success: false,
-            message: "Grocery variants are required!",
-          });
+  // 🔥 Existing item (important)
+  const existingGrocery = await Grocery.findById(id);
+  if (!existingGrocery) {
+    return res.status(404).json({
+      success: false,
+      message: "Grocery item not found",
+    });
+  }
 
-        const variants = grocery.variants.map((v) => ({
-          label: v.label,
-          qty: v.qty,
-          unit: v.unit,
-          price: v.price,
-          offerPrice: v.offerPrice || null,
-          gst: v.gst || 0,
-          gstType: v.gstType || "exclusive",
-          discount:
-            v.price && v.offerPrice
-              ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-              : 0,
-          stock: v.stock || 0,
-          sku: v.sku || null,
-          barcode: v.barcode || null,
-        }));
+  
+// 🔥 DELETE ONLY REMOVED VARIANT IMAGES (SAFE)
+// for (const oldVariant of existingGrocery.variants) {
+//   const newVariant = grocery.variants.find(
+//     v => v._id && v._id.toString() === oldVariant._id.toString()
+//   );
 
-        updatedItem = await Grocery.findByIdAndUpdate(
-          id,
-          {
-            ...basePayload,
-            variants,
-            brand: grocery.brand || "",
-            organic: grocery.organic || false,
-            expiryDate: grocery.expiryDate || null,
-            manufactureDate: grocery.manufactureDate || null,
-            outOfStock: variants.every((v) => v.stock <= 0),
-          },
-          { new: true }
-        );
-        break;
-      }
+//   // Variant removed → delete all its images
+//   if (!newVariant) {
+//     for (const img of oldVariant.images || []) {
+//       if (img.public_id) {
+//         try {
+//           await cloudinary.uploader.destroy(img.public_id);
+//         } catch (err) {
+//           console.error("Cloudinary delete failed:", img.public_id);
+//         }
+//       }
+//     }
+//     continue;
+//   }
+
+//   const oldImages = oldVariant.images || [];
+//   const newImages = newVariant.images || [];
+
+//   const newPublicIds = newImages
+//     .map(img => img.public_id)
+//     .filter(Boolean);
+
+//   // Delete ONLY removed images
+//   for (const oldImg of oldImages) {
+//     if (
+//       oldImg.public_id &&
+//       !newPublicIds.includes(oldImg.public_id)
+//     ) {
+//       try {
+//         await cloudinary.uploader.destroy(oldImg.public_id);
+//       } catch (err) {
+//         console.error("Cloudinary delete failed:", oldImg.public_id);
+//       }
+//     }
+//   }
+// }
+
+
+
+
+  // ✅ Map variants cleanly
+const variants = grocery.variants.map(v => ({
+  _id: v._id, // 🔥 REQUIRED
+
+  label: v.label,
+  qty: Number(v.qty),
+  unit: v.unit,
+
+  price: Number(v.price),
+  offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+
+  discount:
+    v.price && v.offerPrice
+      ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+      : 0,
+
+  gst: v.gst || 0,
+  gstType: v.gstType || "exclusive",
+
+  stock: v.stock || 0,
+
+  sku: v.sku || null,
+  barcode: v.barcode || null,
+
+  ImageType: v.ImageType || "Upload_Image",
+  ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
+
+  images: Array.isArray(v.images)
+    ? v.images.map(img => ({
+        url: img.url,
+        public_id: img.public_id,
+      }))
+    : [],
+}));
+
+
+  updatedItem = await Grocery.findByIdAndUpdate(
+    id,
+    {
+      ...basePayload,
+      variants,
+      brand: grocery.brand || "",
+      organic: Boolean(grocery.organic),
+      expiryDate: grocery.expiryDate || null,
+      manufactureDate: grocery.manufactureDate || null,
+      outOfStock: variants.every(v => v.stock <= 0),
+    },
+    { new: true }
+  );
+
+  break;
+}
+
   // ---------------- GROCERY ----------------
       case "Footwear": {
         if (!footwear?.variants || footwear.variants.length === 0)
@@ -937,6 +993,61 @@ case "Electronics": {
       success: false,
       message: "Server Error",
       error: err.message,
+    });
+  }
+};
+export const deleteGroceryVariantImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { variantId, public_id } = req.body;
+console.log(req.body)
+    if (!variantId || !public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "variantId and public_id are required",
+      });
+    }
+
+    const item = await Grocery.findById(id);
+    console.log(item)
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
+    }
+
+    const variant = item.variants.id(variantId);
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Variant not found",
+      });
+    }
+
+    // 🔥 Delete from Cloudinary
+    try {
+      await cloudinary.uploader.destroy(public_id);
+    } catch (err) {
+      console.error("Cloudinary delete failed:", public_id);
+    }
+
+    // 🔥 Remove from DB
+    variant.images = variant.images.filter(
+      img => img.public_id !== public_id
+    );
+
+    await item.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Image deleted successfully",
+    });
+  } catch (err) {
+    console.error("deleteGroceryVariantImage Error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
     });
   }
 };
