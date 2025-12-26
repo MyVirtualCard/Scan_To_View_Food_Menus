@@ -21,6 +21,7 @@ import GroceryVariants from "./GroceryVariants";
 import GroceryVariantsUpdate from "./GroceryVariantsUpdate";
 import ClothingVariants from "./ClothingVariants";
 import ElectronicsVariants from "./ElectronicsFields";
+import { useParams } from "react-router-dom";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -44,65 +45,169 @@ const UpdateItemForm = ({
   const [initialValues, setInitialValues] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
 
+// const mapItemToFormValues = (item) => ({
+//   shopUsername: item.shopUsername || "",
+//   parentCategory: item.parentCategoryName || "",
+//   subCategory: item.subCategoryName || "",
+//   productType: item.productType || "Grocery",
+//   productLabel: item.productLabel || "",
+//   itemName: item.itemName || "",
+//   description: item.description || "",
+//   showItem: item.showItem ?? true,
+//   outOfStock: item.outOfStock ?? false,
+
+//   ImageType: item.ImageType || "Upload_Image",
+//   ImageAddress: item.ImageAddress || [],
+//   IconLink: item.IconLink || "",
+//   image: item.image || { url: "", public_id: "" },
+//   slug: item.slug || "",
+
+//   sku: item.sku || "",
+//   barcode: item.barcode || "",
+//   hsnCode: item.hsnCode || "",
+
+//   metaTitle: item.metaTitle || "",
+//   metaDescription: item.metaDescription || "",
+//   metaKeywords: item.metaKeywords || "",
+//   tags: item.tags || "",
+
+//   sizes: item.sizes?.map(s => ({ ...s, selected: true })) || [],
+
+//   variants: item.variants?.map(v => ({
+//     ...v,
+//     unit: v.unit || "Kg",
+//     selected: true,
+//   })) || [],
+
+//   footwearVariants: item.footwearVariants?.map(v => ({
+//     ...v,
+//     selected: true,
+//   })) || [],
+//   electronicsVariants: item.electronicsVariants?.map(v => ({
+//     ...v,
+//     unit: v.unit || "Kg",
+//     selected: true,
+//   })) || [],
+
+
+
+//   furniture: {
+//     material: item.furniture?.material || "",
+//     dimensions: item.furniture?.dimensions || "",
+//     weightCapacity: item.furniture?.weightCapacity || "",
+//     color: item.furniture?.color || "",
+//     qty: item.furniture?.qty || 1,
+//     price: item.furniture?.price || "",
+//     offerPrice: item.furniture?.offerPrice || "",
+//     discount: item.furniture?.discount || 0,
+//     stock: item.furniture?.stock || 0,
+//   },
+// });
+
+
 const mapItemToFormValues = (item) => ({
-  shopUsername: item.shopUsername || "",
-  parentCategory: item.parentCategoryName || "",
-  subCategory: item.subCategoryName || "",
-  productType: item.productType || "Grocery",
-  productLabel: item.productLabel || "",
-  itemName: item.itemName || "",
-  description: item.description || "",
+  shopUsername: item.shopUsername ?? "",
+  parentCategory: item.parentCategoryName ?? "",
+  subCategory: item.subCategoryName ?? "",
+  productType: item.productType ?? "Grocery",
+  productLabel: item.productLabel ?? "none",
+
+  itemName: item.itemName ?? "",
+  description: item.description ?? "",
+
   showItem: item.showItem ?? true,
   outOfStock: item.outOfStock ?? false,
 
-  ImageType: item.ImageType || "Upload_Image",
-  ImageAddress: item.ImageAddress || "",
-  IconLink: item.IconLink || "",
-  image: item.image || { url: "", public_id: "" },
-  slug: item.slug || "",
+  ImageType: item.ImageType ?? "Upload_Image",
+  ImageAddress: Array.isArray(item.ImageAddress) ? item.ImageAddress : [],
+  IconLink: item.IconLink ?? "",
+  image: item.image ?? { url: "", public_id: "" },
+  slug: item.slug ?? "",
 
-  sku: item.sku || "",
-  barcode: item.barcode || "",
-  hsnCode: item.hsnCode || "",
+  sku: item.sku ?? "",
+  barcode: item.barcode ?? "",
+  hsnCode: item.hsnCode ?? "",
 
-  metaTitle: item.metaTitle || "",
-  metaDescription: item.metaDescription || "",
-  metaKeywords: item.metaKeywords || "",
-  tags: item.tags || "",
+  metaTitle: item.metaTitle ?? "",
+  metaDescription: item.metaDescription ?? "",
+  metaKeywords: item.metaKeywords ?? "",
+  tags: item.tags ?? "",
 
-  sizes: item.sizes?.map(s => ({ ...s, selected: true })) || [],
-
-  variants: item.variants?.map(v => ({
-    ...v,
-    unit: v.unit || "Kg",
+  sizes: (item.sizes ?? []).map((s) => ({
+    size: s.size ?? "",
+    brand: s.brand ?? "",
     selected: true,
-  })) || [],
+    price: s.price ?? "",
+    offerPrice: s.offerPrice ?? "",
+    discount: s.discount ?? 0,
+    stock: s.stock ?? 0,
+    gst: s.gst ?? 0,
+    gstType: s.gstType ?? "exclusive",
+  })),
 
-  footwearVariants: item.footwearVariants?.map(v => ({
-    ...v,
+  variants: (item.variants ?? []).map((v) => ({
+    label: v.label ?? "",
+    qty: v.qty ?? "",
+    unit: v.unit ?? "Kg",
+    price: v.price ?? "",
+    offerPrice: v.offerPrice ?? "",
+    discount: v.discount ?? 0,
+    stock: v.stock ?? "",
+    gst: v.gst ?? 0,
+    gstType: v.gstType ?? "exclusive",
+
+    sku: v.sku ?? "",
+    skuMode: v.skuMode ?? "auto",
+    barcode: v.barcode ?? "",
+
+    productLabel: v.productLabel ?? "none",
+    ImageType: v.ImageType ?? "Upload_Image",
+    images: Array.isArray(v.images) ? v.images : [],
+    ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
+
+    newImages: [],
+    deletedImages: [],
+    _tempImageUrl: "",
+  })),
+
+  footwearVariants: (item.footwearVariants ?? []).map((v) => ({
+    size: v.size ?? "",
+    price: v.price ?? "",
+    stock: v.stock ?? "",
+    gst: v.gst ?? 0,
+    gstType: v.gstType ?? "exclusive",
     selected: true,
-  })) || [],
-  electronicsVariants: item.electronicsVariants?.map(v => ({
-    ...v,
-    unit: v.unit || "Kg",
+  })),
+
+  electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
+    brand: v.brand ?? "",
+    model: v.model ?? "",
+    warranty: v.warranty ?? "",
+    price: v.price ?? "",
+    offerPrice: v.offerPrice ?? "",
+    discount: v.discount ?? 0,
+    stock: v.stock ?? "",
+    gst: v.gst ?? 0,
+    gstType: v.gstType ?? "exclusive",
+    sku: v.sku ?? "",
+    barcode: v.barcode ?? "",
     selected: true,
-  })) || [],
-
-
+  })),
 
   furniture: {
-    material: item.furniture?.material || "",
-    dimensions: item.furniture?.dimensions || "",
-    weightCapacity: item.furniture?.weightCapacity || "",
-    color: item.furniture?.color || "",
-    qty: item.furniture?.qty || 1,
-    price: item.furniture?.price || "",
-    offerPrice: item.furniture?.offerPrice || "",
-    discount: item.furniture?.discount || 0,
-    stock: item.furniture?.stock || 0,
+    material: item.furniture?.material ?? "",
+    dimensions: item.furniture?.dimensions ?? "",
+    weightCapacity: item.furniture?.weightCapacity ?? "",
+    color: item.furniture?.color ?? "",
+    qty: item.furniture?.qty ?? 1,
+    price: item.furniture?.price ?? "",
+    offerPrice: item.furniture?.offerPrice ?? "",
+    discount: item.furniture?.discount ?? 0,
+    stock: item.furniture?.stock ?? 0,
   },
 });
-const fetchItem = async (slug, shopId, signal) => {
+
+const fetchItem = async ( shopId,slug, signal) => {
   const res = await axios.get(
     `${backendUrl}/api/item/slug/${slug}/${shopId}`,
     { withCredentials: true, signal }
@@ -110,16 +215,25 @@ const fetchItem = async (slug, shopId, signal) => {
   return res.data.item;
 };
 useEffect(() => {
-  if (!SingleItemSlug || !shop?.[0]?._id) return;
+  if (
+    !SingleItemSlug ||
+    SingleItemSlug === "null" ||
+    SingleItemSlug === "undefined" ||
+    !shop?.[0]?._id
+  ) {
+    return;
+  }
 
   const controller = new AbortController();
 
   (async () => {
     try {
       setLoading(true);
+
       const item = await fetchItem(
-        SingleItemSlug,
+       
         shop[0]._id,
+         SingleItemSlug,
         controller.signal
       );
 
@@ -136,6 +250,13 @@ useEffect(() => {
 
   return () => controller.abort();
 }, [SingleItemSlug, shop]);
+const { slug } = useParams();
+
+useEffect(() => {
+  if (slug && slug !== "null") {
+    setSingleItemSlug(slug);
+  }
+}, [slug]);
 
 
   const units = [
@@ -437,7 +558,6 @@ footwearVariants: Yup.array().when("productType", {
       .min(1, "Add at least one footwear variant!"),
 }),
 
-    // Electronics
      // Electronics
      electronicsVariants: Yup.array().when("productType", {
       is: "Electronics",
@@ -484,11 +604,6 @@ footwearVariants: Yup.array().when("productType", {
         parentCategory: values.parentCategory,
         subCategory: values.subCategory,
         showItem: values.showItem,
-        image: values.image,
-        ImageType: values.ImageType,
-        ImageAddress: values.ImageAddress,
-        IconLink: values.IconLink,
-        productLabel: values.productLabel,
         slug: values.slug,
         sku: values.sku || undefined,
         barcode: values.barcode || undefined,
@@ -544,6 +659,7 @@ footwearVariants: Yup.array().when("productType", {
               sku: v.sku || null,
               barcode: v.barcode || null,
              productLabel:v.productLabel || 'none',
+             
               // 🔹 Image handling (CRITICAL)
       ImageType: v.ImageType || "Upload_Image",
 
@@ -938,159 +1054,165 @@ footwearVariants: Yup.array().when("productType", {
         {formik.values.productType === "Electronics" &&  <ElectronicsVariants formik={formik}/>}
 
           
-          {/* ===== Product Codes & SEO / Meta Fields ===== */}
-          <div className="space-y-4">
-            {/* ===== Product Codes Row ===== */}
-            <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-              {/* SKU */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  SKU{" "}
-                  <small className="text-gray-500 text-sm">
-                    (Leave blank for auto)
-                  </small>
-                </label>
-                <input
-                  type="text"
-                  name="sku"
-                  className="w-full border p-2"
-                  placeholder="Auto-generated if left blank"
-                  {...formik.getFieldProps("sku")}
-                />
-                {formik.touched.sku && formik.errors.sku && (
-                  <div className="text-red-500 text-sm error">
-                    {formik.errors.sku}
-                  </div>
-                )}
-              </div>
+   {/* ===== Product Codes & SEO Details ===== */}
+<div className="mt-8 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-6">
 
-              {/* Barcode */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  Barcode
-                </label>
-                <input
-                  type="text"
-                  name="barcode"
-                  className="w-full border p-2"
-                  {...formik.getFieldProps("barcode")}
-                />
-                {formik.touched.barcode && formik.errors.barcode && (
-                  <div className="text-red-500 text-sm error">
-                    {formik.errors.barcode}
-                  </div>
-                )}
-              </div>
+  {/* ===== Section Title ===== */}
+  <div className="border-b border-gray-300 pb-3">
+    <h3 className="text-lg font-semibold text-gray-800">
+      Product Codes & SEO Details
+    </h3>
+    <p className="text-sm text-gray-500">
+      Identification codes and search engine optimization information
+    </p>
+  </div>
 
-              {/* HSN Code */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  HSN Code
-                </label>
-                <input
-                  type="text"
-                  name="hsnCode"
-                  className="w-full border p-2"
-                  {...formik.getFieldProps("hsnCode")}
-                />
-                {formik.touched.hsnCode && formik.errors.hsnCode && (
-                  <div className="text-red-500 text-sm error">
-                    {formik.errors.hsnCode}
-                  </div>
-                )}
-              </div>
-            </div>
+  {/* ===== Product Codes ===== */}
+  <div className="space-y-4">
+    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+      Product Identification
+    </h4>
 
-            {/* ===== Meta Title & Keywords Row ===== */}
-            <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-              {/* Meta Title */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  Meta Title
-                </label>
-                <input
-                  type="text"
-                  name="metaTitle"
-                  className="w-full border p-2"
-                  placeholder="Auto-generated from Item Name & Category"
-                  {...formik.getFieldProps("metaTitle")}
-                />
-                {formik.touched.metaTitle && formik.errors.metaTitle && (
-                  <div className="text-red-500 text-sm error">
-                    {formik.errors.metaTitle}
-                  </div>
-                )}
-              </div>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* SKU */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          SKU <span className="text-xs text-gray-400">(Auto if empty)</span>
+        </label>
+        <input
+          type="text"
+          name="sku"
+          placeholder="Auto-generated"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                     focus:ring-2 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("sku")}
+        />
+        {formik.touched.sku && formik.errors.sku && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.sku}</p>
+        )}
+      </div>
 
-              {/* Meta Keywords */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  Meta Keywords{" "}
-                  <small className="text-gray-500 text-sm">
-                    (comma separated)
-                  </small>
-                </label>
-                <input
-                  type="text"
-                  name="metaKeywords"
-                  className="w-full border p-2"
-                  placeholder="Auto-generated from Item Name & Category"
-                  {...formik.getFieldProps("metaKeywords")}
-                />
-                {formik.touched.metaKeywords && formik.errors.metaKeywords && (
-                  <div className="text-red-500 text-sm error">
-                    {formik.errors.metaKeywords}
-                  </div>
-                )}
-              </div>
-            </div>
+      {/* Barcode */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Barcode
+        </label>
+        <input
+          type="text"
+          name="barcode"
+          placeholder="Optional"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                     focus:ring-2 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("barcode")}
+        />
+        {formik.touched.barcode && formik.errors.barcode && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.barcode}</p>
+        )}
+      </div>
 
-            {/* ===== Meta Description & Tags Row ===== */}
-            <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-              {/* Meta Description */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  Meta Description
-                </label>
-                <textarea
-                  name="metaDescription"
-                  id="metaDescription"
-                  rows={3}
-                  className="w-full border p-2"
-                  placeholder="Auto-generated from Item Name & Category"
-                  {...formik.getFieldProps("metaDescription")}
-                ></textarea>
-                {formik.touched.metaDescription &&
-                  formik.errors.metaDescription && (
-                    <div className="text-red-500 text-sm error">
-                      {formik.errors.metaDescription}
-                    </div>
-                  )}
-              </div>
+      {/* HSN Code */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          HSN Code
+        </label>
+        <input
+          type="text"
+          name="hsnCode"
+          placeholder="Tax classification"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                     focus:ring-2 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("hsnCode")}
+        />
+        {formik.touched.hsnCode && formik.errors.hsnCode && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.hsnCode}</p>
+        )}
+      </div>
+    </div>
+  </div>
 
-              {/* Tags */}
-              <div className="flex-1 form_group relative">
-                <label className="text-gray-500 text-1xl font-medium">
-                  Tags{" "}
-                  <small className="text-gray-500 text-sm">
-                    (comma separated)
-                  </small>
-                </label>
-                <input
-                  type="text"
-                  name="tags"
-                  className="w-full border p-2"
-                  placeholder="Auto-generated from Item Name & Category"
-                  {...formik.getFieldProps("tags")}
-                />
-                {formik.touched.tags && formik.errors.tags && (
-                  <div className="text-red-500 text-sm error">
-                    {formik.errors.tags}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+  {/* ===== SEO Metadata ===== */}
+  <div className="space-y-4">
+    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+      SEO Metadata
+    </h4>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Meta Title */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Meta Title
+        </label>
+        <input
+          type="text"
+          name="metaTitle"
+          placeholder="Auto from product name"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                     focus:ring-2 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("metaTitle")}
+        />
+        {formik.touched.metaTitle && formik.errors.metaTitle && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.metaTitle}</p>
+        )}
+      </div>
+
+      {/* Meta Keywords */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Meta Keywords <span className="text-xs text-gray-400">(comma separated)</span>
+        </label>
+        <input
+          type="text"
+          name="metaKeywords"
+          placeholder="keyword1, keyword2"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                     focus:ring-2 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("metaKeywords")}
+        />
+        {formik.touched.metaKeywords && formik.errors.metaKeywords && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.metaKeywords}</p>
+        )}
+      </div>
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Meta Description */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Meta Description
+        </label>
+        <textarea
+          rows={3}
+          name="metaDescription"
+          placeholder="Short SEO-friendly description"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none
+                     focus:ring-1 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("metaDescription")}
+        />
+        {formik.touched.metaDescription && formik.errors.metaDescription && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.metaDescription}</p>
+        )}
+      </div>
+
+      {/* Tags */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Tags <span className="text-xs text-gray-400">(comma separated)</span>
+        </label>
+        <input
+          type="text"
+          name="tags"
+          placeholder="tag1, tag2"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                     focus:ring-2 focus:ring-green-300 focus:border-green-400"
+          {...formik.getFieldProps("tags")}
+        />
+        {formik.touched.tags && formik.errors.tags && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.tags}</p>
+        )}
+      </div>
+    </div>
+  </div>
+</div>
 
           <div className="flex justify-between w-full">
             <div className="form_group ">

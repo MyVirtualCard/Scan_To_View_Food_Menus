@@ -744,52 +744,6 @@ case "Grocery": {
     });
   }
 
-  
-// 🔥 DELETE ONLY REMOVED VARIANT IMAGES (SAFE)
-// for (const oldVariant of existingGrocery.variants) {
-//   const newVariant = grocery.variants.find(
-//     v => v._id && v._id.toString() === oldVariant._id.toString()
-//   );
-
-//   // Variant removed → delete all its images
-//   if (!newVariant) {
-//     for (const img of oldVariant.images || []) {
-//       if (img.public_id) {
-//         try {
-//           await cloudinary.uploader.destroy(img.public_id);
-//         } catch (err) {
-//           console.error("Cloudinary delete failed:", img.public_id);
-//         }
-//       }
-//     }
-//     continue;
-//   }
-
-//   const oldImages = oldVariant.images || [];
-//   const newImages = newVariant.images || [];
-
-//   const newPublicIds = newImages
-//     .map(img => img.public_id)
-//     .filter(Boolean);
-
-//   // Delete ONLY removed images
-//   for (const oldImg of oldImages) {
-//     if (
-//       oldImg.public_id &&
-//       !newPublicIds.includes(oldImg.public_id)
-//     ) {
-//       try {
-//         await cloudinary.uploader.destroy(oldImg.public_id);
-//       } catch (err) {
-//         console.error("Cloudinary delete failed:", oldImg.public_id);
-//       }
-//     }
-//   }
-// }
-
-
-
-
   // ✅ Map variants cleanly
 const variants = grocery.variants.map(v => ({
   _id: v._id, // 🔥 REQUIRED
@@ -813,7 +767,7 @@ const variants = grocery.variants.map(v => ({
 
   sku: v.sku || null,
   barcode: v.barcode || null,
-
+   productLabel:v.productLabel || 'none',
   ImageType: v.ImageType || "Upload_Image",
   ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
 
@@ -1009,7 +963,7 @@ console.log(req.body)
     }
 
     const item = await Grocery.findById(id);
-    console.log(item)
+   
     if (!item) {
       return res.status(404).json({
         success: false,

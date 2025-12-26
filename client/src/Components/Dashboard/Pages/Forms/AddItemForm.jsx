@@ -230,19 +230,27 @@ groceryVariants: Yup.array().when("productType", {
                 .min(1, "At least one image is required!"),
             otherwise: (schema) => schema.notRequired(),
           }),
-
-          ImageAddress: Yup.array().when("ImageType", {
-            is: "Paste_Image_Address",
-            then: (schema) =>
-              schema
-                .of(
-                  Yup.string()
-                    .url("Invalid image URL")
-                    .required()
-                )
-                .min(1, "At least one image link is required!"),
-            otherwise: (schema) => schema.notRequired(),
-          }),
+// 🔥 PASTE IMAGE MODE
+ImageAddress: Yup.array().when("ImageType", {
+  is: "Paste_Image_Address",
+  then: (schema) =>
+    schema
+      .of(
+        Yup.string().test(
+          "image-url-or-base64",
+          "Invalid image format",
+          (value) =>
+            typeof value === "string" &&
+            (
+              value.startsWith("http://") ||
+              value.startsWith("https://") ||
+              value.startsWith("data:image/")
+            )
+        )
+      )
+      .min(1, "At least one image is required!"),
+  otherwise: (schema) => schema.strip(),
+}),
         })
       )
       .min(1, "At least one grocery variant is required!"),
