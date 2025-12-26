@@ -1,4 +1,4 @@
-import { motion, AnimatePresence,Reorder } from "framer-motion";
+import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { useState } from "react";
 import { useRef, useEffect } from "react";
 import { CiSquarePlus } from "react-icons/ci";
@@ -11,8 +11,8 @@ export default function GroceryVariants({ formik, units }) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [activePreviewIndex, setActivePreviewIndex] = useState(null);
-const [activeEditIndex, setActiveEditIndex] = useState(null);
-const MAX_IMAGES = 5;
+  const [activeEditIndex, setActiveEditIndex] = useState(null);
+  const MAX_IMAGES = 5;
 
   // Focus on new variant
   useEffect(() => {
@@ -23,25 +23,24 @@ const MAX_IMAGES = 5;
   }, [formik.values.groceryVariants.length]);
 
   const handleAddVariant = () => {
-  const newVariant = {
-  label: "",
-  qty: "",
-  unit: "",
-  price: "",
-  offerPrice: "",
-  discount: 0,
-  gst: "",
-  sku: "",
-  skuMode: "auto", // 🔥 auto | manual
-  barcode: "",
-  productLabel:"none",
-  gstType: "exclusive",
-  stock: "",
-  ImageType: "Upload_Image",
-  ImageAddress: [],
-  images: [],
-
-};
+    const newVariant = {
+      label: "",
+      qty: "",
+      unit: "",
+      price: "",
+      offerPrice: "",
+      discount: 0,
+      gst: "",
+      sku: "",
+      skuMode: "auto", // 🔥 auto | manual
+      barcode: "",
+      productLabel: "none",
+      gstType: "exclusive",
+      stock: "",
+      ImageType: "Upload_Image",
+      ImageAddress: [],
+      images: [],
+    };
 
     formik.setFieldValue("groceryVariants", [
       newVariant,
@@ -58,7 +57,7 @@ const MAX_IMAGES = 5;
     if (!files || files.length === 0) return;
 
     const MAX_IMAGES = 5;
-    const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+    const MAX_SIZE = 2 * 1024 * 1024;
 
     const existing = formik.values.groceryVariants[index].images || [];
 
@@ -68,66 +67,72 @@ const MAX_IMAGES = 5;
     }
 
     const remainingSlots = MAX_IMAGES - existing.length;
-    const selectedFiles = Array.from(files);
+    const filesToUpload = Array.from(files).slice(0, remainingSlots);
 
-    if (selectedFiles.length > remainingSlots) {
+    if (files.length > remainingSlots) {
       toast.error(
         `Only ${remainingSlots} more image(s) allowed. Extra files ignored.`
       );
     }
 
-    const filesToUpload = selectedFiles.slice(0, remainingSlots);
+    setUploading(true);
+    setUploadProgress(0);
 
     const uploadedImages = [];
     let failedCount = 0;
 
-    setUploading(true);
-    setUploadProgress(0);
+    // 🔑 TOTAL BYTES FOR ALL FILES
+    const totalBytes = filesToUpload.reduce((sum, f) => sum + f.size, 0);
 
-    for (let file of filesToUpload) {
-      // ❌ Size check
-      if (file.size > MAX_SIZE) {
-        toast.error(`${file.name} exceeds 2MB`);
-        failedCount++;
-        continue;
-      }
+    let uploadedBytes = 0;
 
-      try {
+    const uploadPromises = filesToUpload
+      .map((file) => {
+        if (file.size > MAX_SIZE) {
+          toast.error(`${file.name} exceeds 2MB`);
+          failedCount++;
+          return null;
+        }
+
         const formData = new FormData();
+        const uploadedAt = Date.now();
+
         formData.append("file", file);
         formData.append("upload_preset", "zap_dine");
-        formData.append("folder", "items/grocery");
 
-        const res = await axios.post(
+        // 🔥 TEMP upload
+        formData.append("folder", "temp/items/grocery");
+        formData.append("context", `temp=true|uploadedAt=${uploadedAt}`);
+        formData.append("tags", "temp");
+
+        return axios.post(
           "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
           formData,
           {
             headers: { "Content-Type": "multipart/form-data" },
             onUploadProgress: (e) => {
-              const percent = Math.round((e.loaded * 100) / e.total);
+              uploadedBytes += e.loaded;
+              const percent = Math.round((uploadedBytes / totalBytes) * 100);
               setUploadProgress(percent);
             },
           }
         );
+      })
+      .filter(Boolean);
 
-        if (res.data?.secure_url && res.data?.public_id) {
-          uploadedImages.push({
-            url: res.data.secure_url,
-            public_id: res.data.public_id,
-          });
-        } else {
-          failedCount++;
-        }
-      } catch (err) {
+    const results = await Promise.allSettled(uploadPromises);
+
+    for (const res of results) {
+      if (res.status === "fulfilled" && res.value?.data) {
+        uploadedImages.push({
+          url: res.value.data.secure_url,
+          public_id: res.value.data.public_id,
+        });
+      } else {
         failedCount++;
-        console.error(
-          "Cloudinary upload error:",
-          err.response?.data || err.message
-        );
       }
     }
 
-    // ✅ Append successful uploads
     if (uploadedImages.length > 0) {
       formik.setFieldValue(`groceryVariants[${index}].images`, [
         ...existing,
@@ -135,9 +140,8 @@ const MAX_IMAGES = 5;
       ]);
     }
 
-    // ✅ Honest feedback
     if (uploadedImages.length && failedCount === 0) {
-      toast.success("Images uploaded successfully");
+      toast.success("Images Added");
     } else if (uploadedImages.length && failedCount > 0) {
       toast.error(`${failedCount} image(s) failed to upload`);
     } else {
@@ -145,72 +149,68 @@ const MAX_IMAGES = 5;
     }
 
     setUploading(false);
-    setUploadProgress(0);
-  };
-const generateSku = (name, label) =>
-  `${name || "PRODUCT"}-${label || "VARIANT"}`
-    .toUpperCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^A-Z0-9-]/g, "");
-
-const updateVariantLabelAndSku = (index, updates) => {
-  const variant = formik.values.groceryVariants[index];
-
-  const updatedVariant = {
-    ...variant,
-    ...updates,
+    setUploadProgress(100);
   };
 
-  const label = `${updatedVariant.qty || ""}${updatedVariant.unit || ""}`;
-  updatedVariant.label = label;
+  const generateSku = (name, label) =>
+    `${name || "PRODUCT"}-${label || "VARIANT"}`
+      .toUpperCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^A-Z0-9-]/g, "");
 
-  if (
-    updatedVariant.skuMode === "auto" &&
-    formik.values.itemName
-  ) {
-    updatedVariant.sku = generateSku(formik.values.itemName, label);
-  }
+  const updateVariantLabelAndSku = (index, updates) => {
+    const variant = formik.values.groceryVariants[index];
 
-  const updatedVariants = [...formik.values.groceryVariants];
-  updatedVariants[index] = updatedVariant;
+    const updatedVariant = {
+      ...variant,
+      ...updates,
+    };
 
-  formik.setFieldValue("groceryVariants", updatedVariants);
-};
+    const label = `${updatedVariant.qty || ""}${updatedVariant.unit || ""}`;
+    updatedVariant.label = label;
 
-useEffect(() => {
-  const updated = formik.values.groceryVariants.map((v) => {
-    if (v.skuMode === "auto") {
-      return {
-        ...v,
-        sku: generateSku(formik.values.itemName, v.label),
-      };
+    if (updatedVariant.skuMode === "auto" && formik.values.itemName) {
+      updatedVariant.sku = generateSku(formik.values.itemName, label);
     }
-    return v;
-  });
 
-  formik.setFieldValue("groceryVariants", updated);
-}, [formik.values.itemName]);
+    const updatedVariants = [...formik.values.groceryVariants];
+    updatedVariants[index] = updatedVariant;
 
-const isVariantInvalid = (variant) => {
-  return (
-    !variant.label ||
-    !variant.price ||
-    !variant.stock ||
-    (
-      variant.ImageType === "Upload_Image"
+    formik.setFieldValue("groceryVariants", updatedVariants);
+  };
+
+  useEffect(() => {
+    const updated = formik.values.groceryVariants.map((v) => {
+      if (v.skuMode === "auto") {
+        return {
+          ...v,
+          sku: generateSku(formik.values.itemName, v.label),
+        };
+      }
+      return v;
+    });
+
+    formik.setFieldValue("groceryVariants", updated);
+  }, [formik.values.itemName]);
+
+  const isVariantInvalid = (variant) => {
+    return (
+      !variant.label ||
+      !variant.price ||
+      !variant.stock ||
+      (variant.ImageType === "Upload_Image"
         ? !variant.images?.length
-        : !variant.ImageAddress?.length
-    )
-  );
-};
-const isProbablyUrl = (value) => {
-  try {
-    new URL(value, window.location.origin);
-    return true;
-  } catch {
-    return false;
-  }
-};
+        : !variant.ImageAddress?.length)
+    );
+  };
+  const isProbablyUrl = (value) => {
+    try {
+      new URL(value, window.location.origin);
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   return (
     <motion.div
@@ -253,9 +253,9 @@ const isProbablyUrl = (value) => {
                 formik.touched.groceryVariants?.[index] &&
                 (formik.errors.groceryVariants?.[index]?.images ||
                   formik.errors.groceryVariants?.[index]?.ImageAddress);
-const invalid = isVariantInvalid(variant);
-const isEditing = activeEditIndex === index;
-console.log(variant)
+              const invalid = isVariantInvalid(variant);
+              const isEditing = activeEditIndex === index;
+              console.log(variant);
               return (
                 <motion.div
                   key={index}
@@ -265,125 +265,117 @@ console.log(variant)
                   transition={{ duration: 0.3 }}
                   className="relative bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all duration-300"
                 >
-
                   <motion.div
-  layout
-  animate={
-    isEditing
-      ? { borderColor: "#22c55e" } // green
-      : invalid
-      ? { borderColor: "#ef4444" } // red
-      : { borderColor: "#e5e7eb" } // gray
-  }
-  transition={{ duration: 0.3 }}
-  className={`flex items-center justify-between bg-white border rounded-md px-3 py-2 shadow-sm transition
+                    layout
+                    animate={
+                      isEditing
+                        ? { borderColor: "#22c55e" } // green
+                        : invalid
+                        ? { borderColor: "#ef4444" } // red
+                        : { borderColor: "#e5e7eb" } // gray
+                    }
+                    transition={{ duration: 0.3 }}
+                    className={`flex items-center justify-between bg-white border rounded-md px-3 py-2 shadow-sm transition
     ${invalid ? "animate-pulse" : ""}
   `}
-  
->
+                  >
+                    {/* LEFT SIDE */}
+                    <div className="flex items-center gap-3">
+                      {/* IMAGE */}
+                      <div className="relative w-16 h-14 flex items-center justify-center border border-gray-300 rounded-lg bg-gray-50 overflow-hidden">
+                        <img
+                          src={
+                            variant.ImageType === "Upload_Image" &&
+                            variant?.images?.length > 0
+                              ? variant.images[0].url
+                              : variant.ImageType === "Paste_Image_Address" &&
+                                variant?.ImageAddress?.length > 0
+                              ? variant.ImageAddress[0]
+                              : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s"
+                          }
+                          alt={variant.label || "Variant image"}
+                          className={`w-full h-full object-contain ${
+                            !variant?.images?.length &&
+                            !variant?.ImageAddress?.length
+                              ? "opacity-100"
+                              : "opacity-100"
+                          }`}
+                          onError={(e) =>
+                            (e.currentTarget.src =
+                              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s")
+                          }
+                        />
+                      </div>
 
-  {/* LEFT SIDE */}
-  <div className="flex items-center gap-3">
-    {/* IMAGE */}
-<div className="relative w-16 h-14 flex items-center justify-center border border-gray-300 rounded-lg bg-gray-50 overflow-hidden">
-  <img
-    src={
-      variant.ImageType === "Upload_Image" &&
-      variant?.images?.length > 0
-        ? variant.images[0].url
-        : variant.ImageType === "Paste_Image_Address" &&
-          variant?.ImageAddress?.length > 0
-        ? variant.ImageAddress[0]
-        : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s'
-    }
-    alt={variant.label || "Variant image"}
-    className={`w-full h-full object-contain ${
-      (!variant?.images?.length && !variant?.ImageAddress?.length)
-        ? "opacity-100"
-        : "opacity-100"
-    }`}
-    onError={(e) => (e.currentTarget.src = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s')}
-  />
+                      {/* INFO */}
+                      <div className="flex items-center gap-2">
+                        <div className="text-sm font-semibold text-gray-800 flex flex-col gap-1">
+                          <span>{variant.label || "New Variant"}</span>
+                          <div className="font-semibold text-gray-900 flex gap-3">
+                            <span>
+                              ₹{variant.offerPrice || variant.price || 0}
+                            </span>
+                            <span>
+                              {variant.offerPrice &&
+                                variant.price &&
+                                variant.offerPrice < variant.price && (
+                                  <span className="line-through">
+                                    ₹{variant.price}
+                                  </span>
+                                )}
+                            </span>
+                          </div>
 
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              variant.stock > 0
+                                ? "bg-green-100 text-green-700"
+                                : "bg-red-100 text-red-600"
+                            }`}
+                          >
+                            {variant.stock > 0 ? "In Stock" : "Out"}
+                          </span>
+                        </div>
 
-</div>
+                        {/* ✅ Editing Tick */}
+                        {isEditing && (
+                          <motion.span
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            className="text-green-600 text-sm"
+                            title="Currently editing"
+                          >
+                            ✅
+                          </motion.span>
+                        )}
 
+                        {/* 🚨 Invalid Warning */}
+                        {!isEditing && invalid && (
+                          <motion.span
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: [0, 1, 0] }}
+                            transition={{ repeat: Infinity, duration: 1.5 }}
+                            className="text-red-500 text-sm"
+                            title="Incomplete variant"
+                          >
+                            ⚠️
+                          </motion.span>
+                        )}
+                      </div>
+                    </div>
 
-    {/* INFO */}
- <div className="flex items-center gap-2">
-  <div className="text-sm font-semibold text-gray-800 flex flex-col gap-1">
-   <span>
-     {variant.label || "New Variant"}
-    </span>
-            <div className="font-semibold text-gray-900 flex gap-3">
-  
-          <span>
-        ₹{variant.offerPrice || variant.price || 0}
-          </span>
-          <span>
-               {variant.offerPrice &&
-          variant.price &&
-          variant.offerPrice < variant.price && (
-            <span className="line-through">
-              ₹{variant.price}
-            </span>
-          )}
-          </span>
-        </div>
-
-     
-
-        <span
-          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-            variant.stock > 0
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-600"
-          }`}
-        >
-          {variant.stock > 0 ? "In Stock" : "Out"}
-        </span>
-  </div>
-
-  {/* ✅ Editing Tick */}
-  {isEditing && (
-    <motion.span
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      transition={{ type: "spring", stiffness: 300 }}
-      className="text-green-600 text-sm"
-      title="Currently editing"
-    >
-      ✅
-    </motion.span>
-  )}
-
-  {/* 🚨 Invalid Warning */}
-  {!isEditing && invalid && (
-    <motion.span
-      initial={{ opacity: 0 }}
-      animate={{ opacity: [0, 1, 0] }}
-      transition={{ repeat: Infinity, duration: 1.5 }}
-      className="text-red-500 text-sm"
-      title="Incomplete variant"
-    >
-      ⚠️
-    </motion.span>
-  )}
-</div>
-
-  </div>
-
-  {/* ACTIONS */}
-  <div className="flex items-center gap-2">
-    {/* EDIT / CLOSE */}
-    <motion.button
-  whileTap={{ scale: 0.9 }}
-  whileHover={{ scale: 1.05 }}
-  type="button"
-  onClick={() =>
-    setActiveEditIndex(isEditing ? null : index)
-  }
-  className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full transition
+                    {/* ACTIONS */}
+                    <div className="flex items-center gap-2">
+                      {/* EDIT / CLOSE */}
+                      <motion.button
+                        whileTap={{ scale: 0.9 }}
+                        whileHover={{ scale: 1.05 }}
+                        type="button"
+                        onClick={() =>
+                          setActiveEditIndex(isEditing ? null : index)
+                        }
+                        className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full transition
     ${
       isEditing
         ? "bg-green-100 text-green-700"
@@ -392,364 +384,379 @@ console.log(variant)
         : "bg-blue-600 text-white hover:bg-blue-700"
     }
   `}
->
-  {isEditing ? (
-    <>🔽 <span>Editing</span></>
-  ) : invalid ? (
-    <>⚠️ <span>Fix</span></>
-  ) : (
-    <>✏️ <span>Edit</span></>
-  )}
-</motion.button>
-
-
-    {/* DELETE */}
-    {!isEditing &&    <motion.button
-    type="button"
-      whileTap={{ scale: 0.85 }}
-      whileHover={{ scale: 1.1 }}
-      onClick={() => handleRemove(index)}
-      className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
-      title="Delete Variant"
-    >
-      🗑️
-    </motion.button> }
-
-  </div>
-</motion.div>
-
-         
- {activeEditIndex === index && (
-  <motion.div
-    initial={{ opacity: 0, height: 0 }}
-    animate={{ opacity: 1, height: "auto" }}
-    exit={{ opacity: 0, height: 0 }}
-    className="mt-2 border border-dashed border-blue-300 rounded-lg p-3 bg-blue-50"
-  >    
-
-
-                  {/* Quantity + Unit + Stock */}
-                  <div className="grid grid-cols-3 sm:grid-cols-3 gap-4">
-                    {/* Quantity */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        Pack Size <sup className="text-red-500">*</sup>
-                      </label>
-                      <input
-                        type="number"
-                        name={`groceryVariants[${index}].qty`}
-                        value={variant.qty}
-onChange={(e) =>
-  updateVariantLabelAndSku(index, { qty: e.target.value })
-}
-
-
-
-                        placeholder={`e.g. 500${variant.unit}`}
-                        className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-                      />
-                      {formik.touched.groceryVariants?.[index]?.qty &&
-                        formik.errors.groceryVariants?.[index]?.qty && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].qty}
-                          </p>
-                        )}
-                    </div>
-
-                    {/* Unit */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        Unit <sup className="text-red-500">*</sup>
-                      </label>
-                      <select
-                        name={`groceryVariants[${index}].unit`}
-                        value={variant.unit}
-onChange={(e) =>
-  updateVariantLabelAndSku(index, { unit: e.target.value })
-}
-
-
-
-
-                        className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
                       >
-                        <option value="">Select Unit</option>
-                        {units.map((u) => (
-                          <option key={u} value={u}>
-                            {u}
-                          </option>
-                        ))}
-                      </select>
-                      {formik.touched.groceryVariants?.[index]?.unit &&
-                        formik.errors.groceryVariants?.[index]?.unit && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].unit}
-                          </p>
+                        {isEditing ? (
+                          <>
+                            🔽 <span>Editing</span>
+                          </>
+                        ) : invalid ? (
+                          <>
+                            ⚠️ <span>Fix</span>
+                          </>
+                        ) : (
+                          <>
+                            ✏️ <span>Edit</span>
+                          </>
                         )}
-                    </div>
+                      </motion.button>
 
-                    {/* Stock */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        Stock <sup className="text-red-500">*</sup>
-                      </label>
-                      <input
-                        type="number"
-                        name={`groceryVariants[${index}].stock`}
-                        value={variant.stock}
-                        onChange={formik.handleChange}
-                        placeholder="Qty"
-                        className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-                      />
-                      {formik.touched.groceryVariants?.[index]?.stock &&
-                        formik.errors.groceryVariants?.[index]?.stock && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].stock}
-                          </p>
-                        )}
-                    </div>
-                  </div>
-
-                  {/* Price + Offer Price */}
-                  <div className="grid grid-cols-2 gap-4 mt-3">
-                    {/* MRP */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        MRP (₹) <sup className="text-red-500">*</sup>
-                      </label>
-                      <input
-                        type="number"
-                        name={`groceryVariants[${index}].price`}
-                        value={variant.price}
-                        onChange={(e) => {
-                          const price = Number(e.target.value);
-                          formik.setFieldValue(
-                            `groceryVariants[${index}].price`,
-                            price
-                          );
-                          if (variant.offerPrice) {
-                            const discount = price
-                              ? Math.round(
-                                  ((price - variant.offerPrice) / price) * 100
-                                )
-                              : 0;
-                            formik.setFieldValue(
-                              `groceryVariants[${index}].discount`,
-                              discount
-                            );
-                          }
-                        }}
-                        placeholder="e.g. 100"
-                        className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-                      />
-                      {formik.touched.groceryVariants?.[index]?.price &&
-                        formik.errors.groceryVariants?.[index]?.price && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].price}
-                          </p>
-                        )}
-                    </div>
-
-                    {/* Offer Price */}
-                    <div className="relative">
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        Offer Price (₹)
-                      </label>
-                      <input
-                        type="number"
-                        name={`groceryVariants[${index}].offerPrice`}
-                        value={variant.offerPrice}
-                        onChange={(e) => {
-                          const offerPrice = Number(e.target.value);
-                          formik.setFieldValue(
-                            `groceryVariants[${index}].offerPrice`,
-                            offerPrice
-                          );
-                          if (variant.price) {
-                            const discount = variant.price
-                              ? Math.round(
-                                  ((variant.price - offerPrice) /
-                                    variant.price) *
-                                    100
-                                )
-                              : 0;
-                            formik.setFieldValue(
-                              `groceryVariants[${index}].discount`,
-                              discount
-                            );
-                          }
-                        }}
-                        placeholder="e.g. 80"
-                        className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-                      />
-                      {variant.discount > 0 && (
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className="absolute right-2 top-[34px] text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full"
+                      {/* DELETE */}
+                      {!isEditing && (
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.85 }}
+                          whileHover={{ scale: 1.1 }}
+                          onClick={() => handleRemove(index)}
+                          className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
+                          title="Delete Variant"
                         >
-                          {variant.discount}% OFF
-                        </motion.span>
+                          🗑️
+                        </motion.button>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
 
-                  {/* GST Settings */}
-                  <div className="grid grid-cols-2 gap-4 mt-3">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        GST (%)
-                      </label>
-                      <select
-                        name={`groceryVariants[${index}].gst`}
-                        value={variant.gst}
-                        onChange={(e) =>
-                          formik.setFieldValue(
-                            `groceryVariants[${index}].gst`,
-                            Number(e.target.value)
-                          )
-                        }
-                        className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
-                      >
-                        <option value="">Select</option>
-                        {[0, 2, 5, 12, 18, 28].map((g) => (
-                          <option key={g} value={g}>
-                            {g}%
-                          </option>
-                        ))}
-                      </select>
-                      {formik.touched.groceryVariants?.[index]?.gst &&
-                        formik.errors.groceryVariants?.[index]?.gst && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].gst}
+                  {activeEditIndex === index && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="mt-2 border border-dashed border-blue-300 rounded-lg p-3 bg-blue-50"
+                    >
+                      {/* Quantity + Unit + Stock */}
+                      <div className="grid grid-cols-3 sm:grid-cols-3 gap-4">
+                        {/* Quantity */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            Pack Size <sup className="text-red-500">*</sup>
+                          </label>
+                          <input
+                            type="number"
+                            name={`groceryVariants[${index}].qty`}
+                            value={variant.qty}
+                            onChange={(e) =>
+                              updateVariantLabelAndSku(index, {
+                                qty: e.target.value,
+                              })
+                            }
+                            placeholder={`e.g. 500${variant.unit}`}
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
+                          {formik.touched.groceryVariants?.[index]?.qty &&
+                            formik.errors.groceryVariants?.[index]?.qty && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].qty}
+                              </p>
+                            )}
+                        </div>
+
+                        {/* Unit */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            Unit <sup className="text-red-500">*</sup>
+                          </label>
+                          <select
+                            name={`groceryVariants[${index}].unit`}
+                            value={variant.unit}
+                            onChange={(e) =>
+                              updateVariantLabelAndSku(index, {
+                                unit: e.target.value,
+                              })
+                            }
+                            className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
+                          >
+                            <option value="">Select Unit</option>
+                            {units.map((u) => (
+                              <option key={u} value={u}>
+                                {u}
+                              </option>
+                            ))}
+                          </select>
+                          {formik.touched.groceryVariants?.[index]?.unit &&
+                            formik.errors.groceryVariants?.[index]?.unit && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].unit}
+                              </p>
+                            )}
+                        </div>
+
+                        {/* Stock */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            Stock <sup className="text-red-500">*</sup>
+                          </label>
+                          <input
+                            type="number"
+                            name={`groceryVariants[${index}].stock`}
+                            value={variant.stock}
+                            onChange={formik.handleChange}
+                            placeholder="Qty"
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
+                          {formik.touched.groceryVariants?.[index]?.stock &&
+                            formik.errors.groceryVariants?.[index]?.stock && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].stock}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+
+                      {/* Price + Offer Price */}
+                      <div className="grid grid-cols-2 gap-4 mt-3">
+                        {/* MRP */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            MRP (₹) <sup className="text-red-500">*</sup>
+                          </label>
+                          <input
+                            type="number"
+                            name={`groceryVariants[${index}].price`}
+                            value={variant.price}
+                            onChange={(e) => {
+                              const price = Number(e.target.value);
+                              formik.setFieldValue(
+                                `groceryVariants[${index}].price`,
+                                price
+                              );
+                              if (variant.offerPrice) {
+                                const discount = price
+                                  ? Math.round(
+                                      ((price - variant.offerPrice) / price) *
+                                        100
+                                    )
+                                  : 0;
+                                formik.setFieldValue(
+                                  `groceryVariants[${index}].discount`,
+                                  discount
+                                );
+                              }
+                            }}
+                            placeholder="e.g. 100"
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
+                          {formik.touched.groceryVariants?.[index]?.price &&
+                            formik.errors.groceryVariants?.[index]?.price && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].price}
+                              </p>
+                            )}
+                        </div>
+
+                        {/* Offer Price */}
+                        <div className="relative">
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            Offer Price (₹)
+                          </label>
+                          <input
+                            type="number"
+                            name={`groceryVariants[${index}].offerPrice`}
+                            value={variant.offerPrice}
+                            onChange={(e) => {
+                              const offerPrice = Number(e.target.value);
+                              formik.setFieldValue(
+                                `groceryVariants[${index}].offerPrice`,
+                                offerPrice
+                              );
+                              if (variant.price) {
+                                const discount = variant.price
+                                  ? Math.round(
+                                      ((variant.price - offerPrice) /
+                                        variant.price) *
+                                        100
+                                    )
+                                  : 0;
+                                formik.setFieldValue(
+                                  `groceryVariants[${index}].discount`,
+                                  discount
+                                );
+                              }
+                            }}
+                            placeholder="e.g. 80"
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
+                          {variant.discount > 0 && (
+                            <motion.span
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              className="absolute right-2 top-[34px] text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full"
+                            >
+                              {variant.discount}% OFF
+                            </motion.span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* GST Settings */}
+                      <div className="grid grid-cols-2 gap-4 mt-3">
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            GST (%)
+                          </label>
+                          <select
+                            name={`groceryVariants[${index}].gst`}
+                            value={variant.gst}
+                            onChange={(e) =>
+                              formik.setFieldValue(
+                                `groceryVariants[${index}].gst`,
+                                Number(e.target.value)
+                              )
+                            }
+                            className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
+                          >
+                            <option value="">Select</option>
+                            {[0, 2, 5, 12, 18, 28].map((g) => (
+                              <option key={g} value={g}>
+                                {g}%
+                              </option>
+                            ))}
+                          </select>
+                          {formik.touched.groceryVariants?.[index]?.gst &&
+                            formik.errors.groceryVariants?.[index]?.gst && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].gst}
+                              </p>
+                            )}
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            GST Type
+                          </label>
+                          <select
+                            name={`groceryVariants[${index}].gstType`}
+                            value={variant.gstType}
+                            onChange={formik.handleChange}
+                            className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
+                          >
+                            <option value="exclusive">Exclusive</option>
+                            <option value="inclusive">Inclusive</option>
+                          </select>
+                          {formik.touched.groceryVariants?.[index]?.gstType &&
+                            formik.errors.groceryVariants?.[index]?.gstType && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].gstType}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      {/* 🔢 SKU & BARCODE */}
+                      <div className="grid grid-cols-2 gap-4 mt-4">
+                        {/* SKU */}
+                        <div className="relative">
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            🔖 SKU <sup className="text-red-500">*</sup>
+                          </label>
+
+                          <input
+                            type="text"
+                            value={variant.sku}
+                            onChange={(e) => {
+                              const value = e.target.value
+                                .toUpperCase()
+                                .replace(/\s+/g, "-");
+
+                              const updatedVariants = [
+                                ...formik.values.groceryVariants,
+                              ];
+                              updatedVariants[index] = {
+                                ...variant,
+                                sku: value,
+                                skuMode: "manual", // 🔥 LOCK IT
+                              };
+
+                              formik.setFieldValue(
+                                "groceryVariants",
+                                updatedVariants
+                              );
+                            }}
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
+
+                          <p className="text-[10px] text-gray-400 mt-1">
+                            {variant.sku
+                              ? `Current: ${variant.sku}`
+                              : `Auto: ${generateSku(
+                                  formik.values.itemName,
+                                  variant.label
+                                )}`}
                           </p>
-                        )}
-                    </div>
 
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        GST Type
-                      </label>
-                      <select
-                        name={`groceryVariants[${index}].gstType`}
-                        value={variant.gstType}
-                        onChange={formik.handleChange}
-                        className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
-                      >
-                        <option value="exclusive">Exclusive</option>
-                        <option value="inclusive">Inclusive</option>
-                      </select>
-                      {formik.touched.groceryVariants?.[index]?.gstType &&
-                        formik.errors.groceryVariants?.[index]?.gstType && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].gstType}
-                          </p>
-                        )}
-                    </div>
-                  </div>
-                  {/* 🔢 SKU & BARCODE */}
-                  <div className="grid grid-cols-2 gap-4 mt-4">
-                    {/* SKU */}
-                    <div className="relative">
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        🔖 SKU <sup className="text-red-500">*</sup>
-                      </label>
- 
-<input
-  type="text"
-  value={variant.sku}
-  onChange={(e) => {
-    const value = e.target.value
-      .toUpperCase()
-      .replace(/\s+/g, "-");
+                          {formik.touched.groceryVariants?.[index]?.sku &&
+                            formik.errors.groceryVariants?.[index]?.sku && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.groceryVariants[index].sku}
+                              </p>
+                            )}
+                        </div>
 
-    const updatedVariants = [...formik.values.groceryVariants];
-    updatedVariants[index] = {
-      ...variant,
-      sku: value,
-      skuMode: "manual", // 🔥 LOCK IT
-    };
+                        {/* BARCODE */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            🧾 Barcode
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Optional"
+                            value={variant.barcode}
+                            onChange={(e) =>
+                              formik.setFieldValue(
+                                `groceryVariants[${index}].barcode`,
+                                e.target.value
+                              )
+                            }
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
+                        </div>
+                      </div>
 
-    formik.setFieldValue("groceryVariants", updatedVariants);
-  }}
-  className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-/>
+                      {/* 🖼️ Variant Images */}
+                      <div className="mt-5 pt-1">
+                        <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-1">
+                          🖼️ Variant Images{" "}
+                          <sup className="text-red-500">*</sup>
+                        </h4>
 
+                        {/* Image Type Switch */}
+                        <div className="mb-4">
+                          <select
+                            value={variant.ImageType}
+                            onChange={(e) => {
+                              const type = e.target.value;
+                              formik.setFieldValue(
+                                `groceryVariants[${index}].ImageType`,
+                                type
+                              );
 
+                              if (type === "Upload_Image") {
+                                formik.setFieldValue(
+                                  `groceryVariants[${index}].ImageAddress`,
+                                  []
+                                );
+                              } else {
+                                formik.setFieldValue(
+                                  `groceryVariants[${index}].images`,
+                                  []
+                                );
+                              }
+                            }}
+                            className="border rounded-md p-2 text-sm w-full bg-white"
+                          >
+                            <option value="Upload_Image">Upload Images</option>
+                            <option value="Paste_Image_Address">
+                              Paste Image Links
+                            </option>
+                          </select>
+                        </div>
 
-                     <p className="text-[10px] text-gray-400 mt-1">
-  {variant.sku
-    ? `Current: ${variant.sku}`
-    : `Auto: ${generateSku(formik.values.itemName, variant.label)}`}
-</p>
-
-                      {formik.touched.groceryVariants?.[index]?.sku &&
-                        formik.errors.groceryVariants?.[index]?.sku && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {formik.errors.groceryVariants[index].sku}
-                          </p>
-                        )}
-                    </div>
-
-                    {/* BARCODE */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        🧾 Barcode
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Optional"
-                        value={variant.barcode}
-                        onChange={(e) =>
-                          formik.setFieldValue(
-                            `groceryVariants[${index}].barcode`,
-                            e.target.value
-                          )
-                        }
-                        className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* 🖼️ Variant Images */}
-                  <div className="mt-5 pt-1">
-                    <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-1">
-                      🖼️ Variant Images <sup className="text-red-500">*</sup>
-                    </h4>
-
-                    {/* Image Type Switch */}
-                    <div className="mb-4">
-                      <select
-                        value={variant.ImageType}
-                       
-                        onChange={(e) => {
-  const type = e.target.value;
-  formik.setFieldValue(`groceryVariants[${index}].ImageType`, type);
-
-  if (type === "Upload_Image") {
-    formik.setFieldValue(`groceryVariants[${index}].ImageAddress`, []);
-  } else {
-    formik.setFieldValue(`groceryVariants[${index}].images`, []);
-  }
-}}
-
-                        className="border rounded-md p-2 text-sm w-full bg-white"
-                      >
-                        <option value="Upload_Image">Upload Images</option>
-                        <option value="Paste_Image_Address">
-                          Paste Image Links
-                        </option>
-                      </select>
-                    </div>
-
-                    {/* ================= UPLOAD MODE ================= */}
-                    {variant.ImageType === "Upload_Image" && (
-                      <div className="space-y-4">
-                        {/* Upload Zone */}
-                        {variant.images?.length < 5 && (
-                          <>
-                            <label
-                              className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center transition
+                        {/* ================= UPLOAD MODE ================= */}
+                        {variant.ImageType === "Upload_Image" && (
+                          <div className="space-y-4">
+                            {/* Upload Zone */}
+                            {variant.images?.length < 5 && (
+                              <>
+                                <label
+                                  className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center transition
     ${
       imageError
         ? "border-red-500 bg-red-50"
@@ -757,354 +764,423 @@ onChange={(e) =>
         ? "border-green-400 bg-green-50 cursor-not-allowed"
         : "border-gray-400 hover:border-green-400 hover:bg-green-50"
     }`}
-                            >
-                              {/* ❌ Image Validation Error */}
-                              {formik.touched.groceryVariants?.[index] &&
-                                (formik.errors.groceryVariants?.[index]
-                                  ?.images ||
-                                  formik.errors.groceryVariants?.[index]
-                                    ?.ImageAddress) && (
-                                  <p className="text-xs text-red-600 absolute bottom-1 right-2 text-start">
-                                    {formik.errors.groceryVariants[index]
-                                      .images ||
-                                      formik.errors.groceryVariants[index]
-                                        .ImageAddress}
-                                  </p>
-                                )}
-                              <span className="text-3xl mb-1">
-                                {uploading ? "⏳" : "📤"}
-                              </span>
+                                >
+                                  {/* ❌ Image Validation Error */}
+                                  {formik.touched.groceryVariants?.[index] &&
+                                    (formik.errors.groceryVariants?.[index]
+                                      ?.images ||
+                                      formik.errors.groceryVariants?.[index]
+                                        ?.ImageAddress) && (
+                                      <p className="text-xs text-red-600 absolute bottom-1 right-2 text-start">
+                                        {formik.errors.groceryVariants[index]
+                                          .images ||
+                                          formik.errors.groceryVariants[index]
+                                            .ImageAddress}
+                                      </p>
+                                    )}
+                                  <span className="text-3xl mb-1">
+                                    {uploading ? "⏳" : "📤"}
+                                  </span>
 
-                              <span className="text-sm font-semibold text-gray-700">
-                                {uploading
-                                  ? "Uploading images..."
-                                  : "Click to upload images"}
-                              </span>
+                                  <span className="text-sm font-semibold text-gray-700">
+                                    {uploading
+                                      ? "Uploading images..."
+                                      : "Click to upload images"}
+                                  </span>
 
-                              <span className="text-xs text-gray-500">
-                                {uploading
-                                  ? `${uploadProgress}% completed`
-                                  : "You can upload multiple times"}
-                              </span>
+                                  <span className="text-xs text-gray-500">
+                                    {uploading
+                                      ? `${uploadProgress}% completed`
+                                      : "You can upload multiple times"}
+                                  </span>
 
-                              <input
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                disabled={uploading}
-                                className="hidden"
-                                onChange={(e) =>
-                                  handleVariantFileUpload(index, e.target.files)
-                                }
-                              />
-
-                              {/* Progress Bar Overlay */}
-                              {uploading && (
-                                <div className="absolute bottom-0 left-0 w-full h-1 bg-gray-200 rounded-b-lg overflow-hidden">
-                                  <div
-                                    className="h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-300"
-                                    style={{ width: `${uploadProgress}%` }}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    disabled={uploading}
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleVariantFileUpload(
+                                        index,
+                                        e.target.files
+                                      )
+                                    }
                                   />
-                                </div>
-                              )}
-                            </label>
 
-                            <span className="text-[11px] text-gray-500">
-                              Max file size: 2MB per image • JPG / PNG / WEBP
-                            </span>
-                          </>
-                        )}
+                                  {/* Progress Bar Overlay */}
+                                  {/* Upload Progress */}
+                                  {uploading && (
+                                    <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+                                      {/* Label */}
+                                      <div className="flex justify-between text-[11px] text-gray-600 mb-1">
+                                        <span className="font-medium">
+                                          Uploading images…
+                                        </span>
+                                        <span className="tabular-nums">
+                                          {uploadProgress}%
+                                        </span>
+                                      </div>
 
-                        {/* Preview Grid */}
-                        {variant.images?.length > 0 && (
-                          <div>
-                        {variant.images?.length > 0 && (
-  <Reorder.Group
-    axis="x"
-    values={variant.images}
-    onReorder={(newOrder) =>
-      formik.setFieldValue(
-        `groceryVariants[${index}].images`,
-        newOrder
-      )
-    }
-    className="grid grid-cols-3 sm:grid-cols-7 gap-3"
-  >
-    {variant.images.map((img, i) => (
-      <Reorder.Item
-        key={img.public_id || img.url}
-        value={img}
-        whileHover={{ scale: 1.03 }}
-        className="group relative rounded-md overflow-hidden border border-gray-300 bg-white shadow-sm"
-      >
-        {/* IMAGE */}
-        <img
-          src={img.url}
-          className="w-auto h-24 object-cover mx-auto"
-        />
+                                      {/* Progress Track */}
+                                      <div className="relative h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+                                        {/* Animated Bar */}
+                                        <div
+                                          className="absolute left-0 top-0 h-full rounded-full
+                   bg-gradient-to-r from-green-400 via-emerald-500 to-green-600
+                   transition-[width] duration-300 ease-out
+                   animate-pulse"
+                                          style={{
+                                            width: `${uploadProgress}%`,
+                                          }}
+                                        />
 
-        {/* DRAG HANDLE */}
-        {!uploading && (
-          <div className="absolute top-1 left-1 bg-black/60 text-white p-1 rounded
-          opacity-0 group-hover:opacity-100 transition cursor-grab">
-            <GripVertical size={14} />
-          </div>
-        )}
+                                        {/* Shine effect */}
+                                        <div
+                                          className="absolute inset-0 bg-white/30
+                   animate-[shimmer_1.5s_infinite]"
+                                          style={{
+                                            maskImage:
+                                              "linear-gradient(120deg, transparent 30%, white 50%, transparent 70%)",
+                                          }}
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
+                                  {!uploading && uploadProgress === 100 && (
+                                    <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+                                      <div className="flex items-center gap-2 text-xs text-green-700">
+                                        <span className="animate-bounce">
+                                          ✅
+                                        </span>
+                                        <span>Upload complete</span>
+                                      </div>
+                                    </div>
+                                  )}
+                                </label>
 
-        {/* REMOVE */}
-        {!uploading && (
-          <button
-            type="button"
-            onClick={() => {
-              const updated = variant.images.filter(
-                (_, idx) => idx !== i
-              );
-              formik.setFieldValue(
-                `groceryVariants[${index}].images`,
-                updated
-              );
-            }}
-            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full
+                                <span className="text-[11px] text-gray-500">
+                                  Max file size: 2MB per image • JPG / PNG /
+                                  WEBP
+                                </span>
+                              </>
+                            )}
+
+                            {/* Preview Grid */}
+
+                            <div>
+                              {variant.images?.length > 0 && (
+                                <Reorder.Group
+                                  axis="x"
+                                  values={variant.images}
+                                  onReorder={(newOrder) =>
+                                    formik.setFieldValue(
+                                      `groceryVariants[${index}].images`,
+                                      newOrder
+                                    )
+                                  }
+                                  className="grid grid-cols-3 sm:grid-cols-7 gap-3"
+                                >
+                                  {variant.images.map((img, i) => (
+                                    <Reorder.Item
+                                      key={img.public_id || img.url}
+                                      value={img}
+                                      whileHover={{ scale: 1.03 }}
+                                      className="group relative rounded-md overflow-hidden border border-gray-300 bg-white shadow-sm hover:border-green-500"
+                                    >
+                                      {/* IMAGE */}
+                                      <img
+                                        src={img.url}
+                                        className="w-auto h-24 object-cover mx-auto"
+                                      />
+                                      <div className="count absolute -top-1 font-semibold left-0">
+                                        <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                                          #{i + 1}
+                                        </small>
+                                      </div>
+                                      {/* DRAG HANDLE */}
+                                      {!uploading && (
+                                        <div
+                                          className="absolute inset-0 flex items-center justify-center
+    bg-black/0 group-hover:bg-black/10
+    opacity-0 group-hover:opacity-100
+    transition cursor-grab"
+                                        >
+                                          <div className="bg-blue-500 text-white p-1 rounded-sm">
+                                            <GripVertical size={16} />
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* REMOVE */}
+                                      {!uploading && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const updated =
+                                              variant.images.filter(
+                                                (_, idx) => idx !== i
+                                              );
+                                            formik.setFieldValue(
+                                              `groceryVariants[${index}].images`,
+                                              updated
+                                            );
+                                          }}
+                                          className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full
             opacity-0 group-hover:opacity-100 hover:bg-red-600 transition"
-          >
-            <X size={14} />
-          </button>
-        )}
+                                        >
+                                          <X size={14} />
+                                        </button>
+                                      )}
 
-        {/* COVER BADGE */}
-        {i === 0 && (
-          <span className="absolute bottom-1 left-1 bg-green-600 text-white
-          text-[10px] px-2 py-0.5 rounded">
-            Cover
-          </span>
-        )}
-      </Reorder.Item>
-    ))}
-  </Reorder.Group>
-)}
+                                      {/* COVER BADGE */}
+                                      {i === 0 && (
+                                        <span
+                                          className="absolute bottom-0 left-0 bg-green-600 text-white
+          text-[10px] px-2 py-0.5 rounded-sm"
+                                        >
+                                          Cover Image
+                                        </span>
+                                      )}
+                                    </Reorder.Item>
+                                  ))}
+                                </Reorder.Group>
+                              )}
+                            </div>
 
+                            {/* Uploading Skeletons */}
+                            {uploading && (
+                              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                                {[1, 2, 3].map((_, i) => (
+                                  <div
+                                    key={i}
+                                    className="h-24 rounded-lg bg-gray-300 animate-pulse"
+                                  />
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
 
-                        {/* Uploading Skeletons */}
-                        {uploading && (
-                          <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                            {[1, 2, 3].map((_, i) => (
-                              <div
-                                key={i}
-                                className="h-24 rounded-lg bg-gray-200 animate-pulse"
-                              />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-            
-          
-{/* ================= PASTE MODE ================= */}
-{variant.ImageType === "Paste_Image_Address" && (
-  <div className="space-y-4">
-    {/* INPUT + ADD */}
-    <div className="flex gap-2">
-      <input
-        type="text"
-        placeholder="Paste image URL (https://...)"
-        value={variant._tempImageUrl || ""}
-        onChange={(e) =>
-          formik.setFieldValue(
-            `groceryVariants[${index}]._tempImageUrl`,
-            e.target.value
-          )
-        }
-        disabled={variant.ImageAddress?.length >= MAX_IMAGES}
-        className="flex-1 border rounded-md px-3 py-2 text-sm
+                        {/* ================= PASTE MODE ================= */}
+                        {variant.ImageType === "Paste_Image_Address" && (
+                          <div className="space-y-4">
+                            {/* INPUT + ADD */}
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                placeholder="Paste image URL (https://...)"
+                                value={variant._tempImageUrl || ""}
+                                onChange={(e) =>
+                                  formik.setFieldValue(
+                                    `groceryVariants[${index}]._tempImageUrl`,
+                                    e.target.value
+                                  )
+                                }
+                                disabled={
+                                  variant.ImageAddress?.length >= MAX_IMAGES
+                                }
+                                className="flex-1 border rounded-md px-3 py-2 text-sm
         focus:ring-green-500 outline-none
         disabled:bg-gray-100 disabled:cursor-not-allowed"
-      />
+                              />
 
-      <motion.button
-        type="button"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.9 }}
-        disabled={
-          !variant._tempImageUrl?.trim() ||
-          variant.ImageAddress?.length >= MAX_IMAGES
-        }
-        onClick={() => {
-          const url = variant._tempImageUrl?.trim();
-          if (!url) return;
+                              <motion.button
+                                type="button"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.9 }}
+                                disabled={
+                                  !variant._tempImageUrl?.trim() ||
+                                  variant.ImageAddress?.length >= MAX_IMAGES
+                                }
+                                onClick={() => {
+                                  const url = variant._tempImageUrl?.trim();
+                                  if (!url) return;
 
-          if (!isProbablyUrl(url)) {
-            toast.error("Invalid image URL");
-            return;
-          }
+                                  if (!isProbablyUrl(url)) {
+                                    toast.error("Invalid image URL");
+                                    return;
+                                  }
 
-          const existing = variant.ImageAddress || [];
-          if (existing.includes(url)) {
-            toast.error("Image already added");
-            return;
-          }
+                                  const existing = variant.ImageAddress || [];
+                                  if (existing.includes(url)) {
+                                    toast.error("Image already added");
+                                    return;
+                                  }
 
-          if (existing.length >= MAX_IMAGES) {
-            toast.error(`Maximum ${MAX_IMAGES} images allowed`);
-            return;
-          }
+                                  if (existing.length >= MAX_IMAGES) {
+                                    toast.error(
+                                      `Maximum ${MAX_IMAGES} images allowed`
+                                    );
+                                    return;
+                                  }
 
-          formik.setFieldValue(
-            `groceryVariants[${index}].ImageAddress`,
-            [...existing, url]
-          );
+                                  formik.setFieldValue(
+                                    `groceryVariants[${index}].ImageAddress`,
+                                    [...existing, url]
+                                  );
 
-          formik.setFieldValue(
-            `groceryVariants[${index}]._tempImageUrl`,
-            ""
-          );
-        }}
-        className="px-4 py-2 rounded-md font-semibold text-sm
+                                  formik.setFieldValue(
+                                    `groceryVariants[${index}]._tempImageUrl`,
+                                    ""
+                                  );
+                                }}
+                                className="px-4 py-2 rounded-md font-semibold text-sm
         bg-green-600 text-white flex items-center gap-2
         hover:bg-green-700 transition
         disabled:opacity-40 disabled:cursor-not-allowed"
-      >
-        <CiSquarePlus className="text-lg" />
-        Add
-      </motion.button>
-    </div>
+                              >
+                                <CiSquarePlus className="text-lg" />
+                                Add
+                              </motion.button>
+                            </div>
 
-    <p className="text-xs text-gray-500">
-      Max {MAX_IMAGES} images. First image is used as product cover.
-    </p>
+                            <p className="text-xs text-gray-500">
+                              Max {MAX_IMAGES} images. First image is used as
+                              product cover.
+                            </p>
 
-    {/* IMAGE PREVIEW + DRAG */}
-    <AnimatePresence>
-      {variant.ImageAddress?.length > 0 && (
-        <Reorder.Group
-          axis="x"
-          values={variant.ImageAddress}
-          onReorder={(newOrder) =>
-            formik.setFieldValue(
-              `groceryVariants[${index}].ImageAddress`,
-              newOrder
-            )
-          }
-          className="grid grid-cols-3 sm:grid-cols-7 gap-4"
-        >
-          {variant.ImageAddress.map((url) => (
-            <Reorder.Item
-              key={url}
-              value={url}
-              whileHover={{ scale: 1.03 }}
-              className="relative group rounded-md overflow-hidden border border-gray-300 bg-white shadow-sm"
-            >
-              {/* IMAGE */}
-              <img
-                src={url}
-                onError={(e) =>
-                  (e.currentTarget.src = "/placeholder.png")
-                }
-                className="w-25 h-24 object-cover justify-center place-items-center place-content-center mx-auto"
-              />
+                            {/* IMAGE PREVIEW + DRAG */}
+                            <AnimatePresence>
+                              {variant.ImageAddress?.length > 0 && (
+                                <Reorder.Group
+                                  axis="x"
+                                  values={variant.ImageAddress}
+                                  onReorder={(newOrder) =>
+                                    formik.setFieldValue(
+                                      `groceryVariants[${index}].ImageAddress`,
+                                      newOrder
+                                    )
+                                  }
+                                  className="grid grid-cols-3 sm:grid-cols-7 gap-4"
+                                >
+                                  {variant.ImageAddress.map((url, i) => (
+                                    <Reorder.Item
+                                      key={url}
+                                      value={url}
+                                      whileHover={{ scale: 1.03 }}
+                                      className="relative group rounded-md overflow-hidden border border-gray-300 bg-white shadow-sm hover:border-green-500"
+                                    >
+                                      {/* IMAGE */}
+                                      <img
+                                        src={url}
+                                        onError={(e) =>
+                                          (e.currentTarget.src =
+                                            "/placeholder.png")
+                                        }
+                                        className="w-25 h-24 object-cover justify-center place-items-center place-content-center mx-auto"
+                                      />
 
-              {/* DRAG HANDLE */}
-              <div className="absolute top-1 left-1 bg-black/60 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition cursor-grab" tooltip='drag'>
-                <GripVertical size={14} />
-              </div>
+                                      <div className="count absolute -top-1 font-semibold left-0">
+                                        <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                                          #{i + 1}
+                                        </small>
+                                      </div>
+                                      {/* DRAG HANDLE */}
+                                      <div
+                                        className="absolute inset-0 flex items-center justify-center
+    bg-black/0 group-hover:bg-black/10
+    opacity-0 group-hover:opacity-100
+    transition cursor-grab"
+                                      >
+                                        <div className="bg-blue-500 text-white p-1 rounded-sm">
+                                          <GripVertical size={16} />
+                                        </div>
+                                      </div>
 
-              {/* REMOVE */}
-              <button
-                type="button"
-                onClick={() => {
-                  const updated = variant.ImageAddress.filter(
-                    (img) => img !== url
-                  );
-                  formik.setFieldValue(
-                    `groceryVariants[${index}].ImageAddress`,
-                    updated
-                  );
-                }}
-                className="absolute top-1 right-1 bg-red-400 text-white p-1 rounded-full
+                                      {/* REMOVE */}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const updated =
+                                            variant.ImageAddress.filter(
+                                              (img) => img !== url
+                                            );
+                                          formik.setFieldValue(
+                                            `groceryVariants[${index}].ImageAddress`,
+                                            updated
+                                          );
+                                        }}
+                                        className="absolute top-1 right-1 bg-red-400 text-white p-1 rounded-full
                 opacity-0 group-hover:opacity-100 transition hover:bg-red-500 hover:text-white"
-              >
-                <X size={14} />
-              </button>
+                                      >
+                                        <X size={14} />
+                                      </button>
 
-              {/* COVER BADGE */}
-              {variant.ImageAddress[0] === url && (
-                <span className="absolute bottom-0 left-0 bg-green-600 text-white text-[10px] px-2 py-0.5 rounded-sm">
-                  Cover Image
-                </span>
-              )}
-            </Reorder.Item>
-          ))}
-        </Reorder.Group>
-      )}
-    </AnimatePresence>
-  </div>
-)}
+                                      {/* COVER BADGE */}
+                                      {variant.ImageAddress[0] === url && (
+                                        <span className="absolute bottom-0 left-0 bg-green-600 text-white text-[10px] px-2 py-0.5 rounded-sm">
+                                          Cover Image
+                                        </span>
+                                      )}
+                                    </Reorder.Item>
+                                  ))}
+                                </Reorder.Group>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
+                      </div>
 
+                      {/* Product Highlight */}
+                      <div className="mt-4">
+                        <label className="block text-gray-700 font-medium mb-2">
+                          Product Highlight
+                        </label>
 
-
-                  </div>
-
-                                {/* Product Highlight */}
-              <div className="mt-4">
-                <label className="block text-gray-700 font-medium mb-2">
-                  Product Highlight
-                </label>
-
-                {/* Scrollable container for mobile, grid for larger screens */}
-                <div
-                  className="   grid grid-cols-2 gap-3 p-2
+                        {/* Scrollable container for mobile, grid for larger screens */}
+                        <div
+                          className="   grid grid-cols-2 gap-3 p-2
     sm:grid-cols-3
     md:grid-cols-4
     lg:grid-cols-5
     xl:grid-cols-6
     overflow-visible"
-                >
-                  {[
-                    {
-                      value: "none",
-                      label: "None",
-                      color: "gray",
-                      icon: "",
-                      tooltip: "No highlight badge will be shown",
-                    },
-                    {
-                      value: "limited-time",
-                      label: "Limited Time",
-                      color: "blue",
-                      icon: "⏳",
-                      tooltip: "Available only for a short period",
-                    },
-                    {
-                      value: "limited-stock",
-                      label: "Limited Stock",
-                      color: "red",
-                      icon: "📦",
-                      tooltip: "Hurry! Only a few left in stock",
-                    },
-                    {
-                      value: "new-arrival",
-                      label: "New Arrival",
-                      color: "green",
-                      icon: "🆕",
-                      tooltip: "Recently added to the store",
-                    },
-                    {
-                      value: "best-seller",
-                      label: "Best Seller",
-                      color: "orange",
-                      icon: "🔥",
-                      tooltip: "Customer favorite product",
-                    },
-                  ].map((item) => {
-                 const isSelected =
-  variant.productLabel === item.value;
+                        >
+                          {[
+                            {
+                              value: "none",
+                              label: "None",
+                              color: "gray",
+                              icon: "",
+                              tooltip: "No highlight badge will be shown",
+                            },
+                            {
+                              value: "limited-time",
+                              label: "Limited Time",
+                              color: "blue",
+                              icon: "⏳",
+                              tooltip: "Available only for a short period",
+                            },
+                            {
+                              value: "limited-stock",
+                              label: "Limited Stock",
+                              color: "red",
+                              icon: "📦",
+                              tooltip: "Hurry! Only a few left in stock",
+                            },
+                            {
+                              value: "new-arrival",
+                              label: "New Arrival",
+                              color: "green",
+                              icon: "🆕",
+                              tooltip: "Recently added to the store",
+                            },
+                            {
+                              value: "best-seller",
+                              label: "Best Seller",
+                              color: "orange",
+                              icon: "🔥",
+                              tooltip: "Customer favorite product",
+                            },
+                          ].map((item) => {
+                            const isSelected =
+                              variant.productLabel === item.value;
 
-                    return (
-                      <label
-                        key={item.value}
-                        className={`
+                            return (
+                              <label
+                                key={item.value}
+                                className={`
             relative flex items-center justify-center cursor-pointer rounded-md p-2 flex-shrink-0 transition min-w-[100px]
             ${
               isSelected
@@ -1113,59 +1189,60 @@ onChange={(e) =>
             } 
             hover:scale-105
           `}
-                      >
-                      <input
-  type="radio"
-  name={`groceryVariants[${index}].productLabel`}
-  value={item.value}
-  checked={variant.productLabel === item.value}
-  onChange={() =>
-    formik.setFieldValue(
-      `groceryVariants[${index}].productLabel`,
-      item.value
-    )
-  }
-  className="absolute opacity-0 w-0 h-0"
-/>
+                              >
+                                <input
+                                  type="radio"
+                                  name={`groceryVariants[${index}].productLabel`}
+                                  value={item.value}
+                                  checked={variant.productLabel === item.value}
+                                  onChange={() =>
+                                    formik.setFieldValue(
+                                      `groceryVariants[${index}].productLabel`,
+                                      item.value
+                                    )
+                                  }
+                                  className="absolute opacity-0 w-0 h-0"
+                                />
 
+                                {/* Badge Content */}
+                                <div className="flex items-center gap-1 justify-center">
+                                  {item.icon && (
+                                    <span
+                                      className={`text-${item.color}-600 text-sm`}
+                                    >
+                                      {item.icon}
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`text-${item.color}-700 font-semibold text-xs sm:text-sm truncate`}
+                                  >
+                                    {item.label}
+                                  </span>
+                                </div>
 
-                        {/* Badge Content */}
-                        <div className="flex items-center gap-1 justify-center">
-                          {item.icon && (
-                            <span className={`text-${item.color}-600 text-sm`}>
-                              {item.icon}
-                            </span>
-                          )}
-                          <span
-                            className={`text-${item.color}-700 font-semibold text-xs sm:text-sm truncate`}
-                          >
-                            {item.label}
-                          </span>
+                                {/* Tooltip */}
+                                <span className="absolute hidden group-hover:block sm:group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  {item.tooltip}
+                                </span>
+
+                                {/* Active selection indicator */}
+                                {isSelected && (
+                                  <span
+                                    className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-${item.color}-500 shadow-md animate-pulse`}
+                                  ></span>
+                                )}
+                              </label>
+                            );
+                          })}
                         </div>
 
-                        {/* Tooltip */}
-                        <span className="absolute hidden group-hover:block sm:group-hover:block bg-black text-white text-xs rounded-md px-2 py-1 -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {item.tooltip}
-                        </span>
-
-                        {/* Active selection indicator */}
-                        {isSelected && (
-                          <span
-                            className={`absolute -top-1 -right-1 w-2 h-2 rounded-full bg-${item.color}-500 shadow-md animate-pulse`}
-                          ></span>
-                        )}
-                      </label>
-                    );
-                  })}
-                </div>
-
-                <small className="block text-gray-500 mt-2 italic text-sm">
-                  Pick one highlight (optional). Customers will see this badge
-                  on the product card.
-                </small>
-              </div>
-               </motion.div>
-)}
+                        <small className="block text-gray-500 mt-2 italic text-sm">
+                          Pick one highlight (optional). Customers will see this
+                          badge on the product card.
+                        </small>
+                      </div>
+                    </motion.div>
+                  )}
                 </motion.div>
               );
             })}

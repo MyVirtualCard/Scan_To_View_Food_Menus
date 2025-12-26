@@ -13,7 +13,7 @@ import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
 import ShopModel from "./models/Shop.model.js";
 import { referralCapture } from "./middleware/referal.js";
-
+import './jobs/tempImageCleanup.job.js';
 // === Routes ===
 import UserRouter from "./routes/UserAuth.route.js";
 import ClientAuthRoute from "./routes/ClientsAuth.route.js";
@@ -91,7 +91,6 @@ function isAllowedOrigin(origin) {
     return false;
   }
 }
-console.log(allowedCustomDomains);
 // === Middlewares ===
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

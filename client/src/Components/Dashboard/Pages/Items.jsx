@@ -150,26 +150,23 @@ const Items = () => {
       setSelectedCategory(category[0]);
     }
   }, [category]);
+const HandleDelete = async (itemId) => {
+  const toastId = toast.loading("Deleting...");
+  try {
+    await axios.delete(
+      `${backendUrl}/api/item/delete/${itemId}`,
+      { withCredentials: true }
+    );
 
-  const HandleDelete = async (itemId) => {
-    const toastId = toast.loading("Deleting...");
-    try {
-      const res = await axios.delete(
-        `${backendUrl}/api/item/delete/${itemId}`,
-        { withCredentials: true }
-      );
+    toast.dismiss(toastId);
+    toast.success("Item deleted successfully");
+    await fetchItems(shop?.[0]?.shopUsername);
+  } catch (error) {
+    toast.dismiss(toastId);
+    toast.error(error.response?.data?.message || error.message);
+  }
+};
 
-      toast.dismiss(toastId);
-      toast.success("Item deleted successfully");
-      await fetchItems(shop?.[0]?.shopUsername);
-
-      // 🔹 Usage auto-updated from fetchItems response
-      // (remove manual setUsage to avoid desync issues)
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error.response?.data?.message || error.message);
-    }
-  };
 
   const shouldShowLoader = loading || !minLoadingDone;
 

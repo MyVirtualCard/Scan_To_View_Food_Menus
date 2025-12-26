@@ -50,68 +50,127 @@ const MAX_IMAGES = 5;
     ]);
   };
 
+/* ---------------- IMAGE UPLOAD (UPDATE MODE) ---------------- */
+const handleVariantFileUpload = async (index, files) => {
+  if (!files || files.length === 0) return;
 
-  /* ---------------- IMAGE UPLOAD ---------------- */
-  const handleVariantFileUpload = async (index, files) => {
-    const MAX = 5;
-    const variant = formik.values.variants[index];
+  const MAX = 5;
+  const MAX_SIZE = 2 * 1024 * 1024;
 
-    const totalCount = variant.images?.length || 0;
+  const variants = [...formik.values.variants];
+  const variant = variants[index];
 
-    if (totalCount >= MAX) {
-      toast.error("Max 5 images allowed");
-      return;
-    }
+  const existingCount = variant.images?.length || 0;
+  if (existingCount >= MAX) {
+    toast.error("Max 5 images allowed");
+    return;
+  }
 
-    setUploading(true);
-    setUploadProgress(0);
+  const remainingSlots = MAX - existingCount;
+  const filesToUpload = Array.from(files).slice(0, remainingSlots);
 
-    const uploadedImages = [];
+  if (files.length > remainingSlots) {
+    toast.error(
+      `Only ${remainingSlots} more image(s) allowed. Extra files ignored.`
+    );
+  }
 
-    try {
-      for (let i = 0; i < files.length; i++) {
-        if (variant.images.length + uploadedImages.length >= MAX) break;
+  setUploading(true);
+  setUploadProgress(0);
 
-        const file = files[i];
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", "zap_dine");
-        formData.append("folder", "items/grocery");
+  const uploadedImages = [];
+  let failedCount = 0;
 
-        const res = await axios.post(
-          "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-          formData,
-          {
-            onUploadProgress: (e) => {
-              const percent = Math.round((e.loaded * 100) / e.total);
-              setUploadProgress(percent);
-            },
-          }
-        );
+  // 🔑 Progress aggregation
+  const totalBytes = filesToUpload.reduce(
+    (sum, f) => sum + f.size,
+    0
+  );
+  let uploadedBytes = 0;
 
-        uploadedImages.push({
-          url: res.data.secure_url,
-          public_id: res.data.public_id,
-        });
+  try {
+    const uploadPromises = filesToUpload.map((file) => {
+      if (file.size > MAX_SIZE) {
+        toast.error(`${file.name} exceeds 2MB`);
+        failedCount++;
+        return null;
       }
 
-      const updatedVariants = [...formik.values.variants];
-      const current = updatedVariants[index];
+      const formData = new FormData();
+      const uploadedAt = Date.now();
 
-      updatedVariants[index] = {
-        ...current,
-        images: [...current.images, ...uploadedImages], // ✅ UI
-        newImages: [...current.newImages, ...uploadedImages], // ✅ backend
+      formData.append("file", file);
+      formData.append("upload_preset", "zap_dine");
+
+      // 🔥 TEMP upload only
+      formData.append("folder", "temp/items/grocery");
+      formData.append(
+        "context",
+        `temp=true|uploadedAt=${uploadedAt}`
+      );
+      formData.append("tags", "temp");
+
+      return axios.post(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          onUploadProgress: (e) => {
+            uploadedBytes += e.loaded;
+            const percent = Math.min(
+              100,
+              Math.round((uploadedBytes / totalBytes) * 100)
+            );
+            setUploadProgress(percent);
+          },
+        }
+      );
+    }).filter(Boolean);
+
+    const results = await Promise.allSettled(uploadPromises);
+
+    for (const res of results) {
+      if (res.status === "fulfilled" && res.value?.data) {
+        uploadedImages.push({
+          url: res.value.data.secure_url,
+          public_id: res.value.data.public_id, // temp id
+        });
+      } else {
+        failedCount++;
+      }
+    }
+
+    if (uploadedImages.length > 0) {
+      variants[index] = {
+        ...variant,
+        images: [...variant.images, ...uploadedImages],
+        newImages: [...(variant.newImages || []), ...uploadedImages],
       };
 
-      formik.setFieldValue("variants", updatedVariants);
-    } catch (err) {
-      toast.error("Image upload failed");
-    } finally {
+      formik.setFieldValue("variants", variants);
+    }
+
+    if (uploadedImages.length && failedCount === 0) {
+      toast.success("Images Added");
+    } else if (uploadedImages.length && failedCount > 0) {
+      toast.error(`${failedCount} image(s) failed to upload`);
+    } else {
+      toast.error("No images were uploaded");
+    }
+  } catch (err) {
+    console.error("Update upload failed:", err);
+    toast.error("Image upload failed");
+  } finally {
+    setUploadProgress(100);
+
+    // allow user to see completion
+    setTimeout(() => {
       setUploading(false);
       setUploadProgress(0);
-    }
-  };
+    }, 600);
+  }
+};
+
 
   const generateSku = (name, label) =>
     `${name || "PRODUCT"}-${label || "VARIANT"}`
@@ -303,7 +362,7 @@ const isEditing = activeEditIndex === index;
   {/* LEFT SIDE */}
   <div className="flex items-center gap-3">
     {/* IMAGE */}
-<div className="relative w-16 h-14 flex items-center justify-center border border-gray-300 rounded-lg bg-gray-50 overflow-hidden">
+<div className="relative w-16 h-14 flex items-center justify-center border border-gray-300 rounded-lg bg-gray-50 ">
   <img
     src={
       variant.ImageType === "Upload_Image" &&
@@ -322,8 +381,10 @@ const isEditing = activeEditIndex === index;
     }`}
     onError={(e) => (e.currentTarget.src = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s')}
   />
-
-
+{/* 
+        <div className="count absolute -top-2 font-semibold left-0">
+<small className="text-[0.6rem] text-gray-700 p-1 font-bold">#{index+1}</small>
+        </div> */}
 </div>
 
 
@@ -808,14 +869,52 @@ const isEditing = activeEditIndex === index;
                               />
 
                               {/* Progress Bar Overlay */}
-                              {uploading && (
-                                <div className="absolute bottom-0 left-0 w-full h-1 bg-gray-200 rounded-b-lg overflow-hidden">
-                                  <div
-                                    className="h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-300"
-                                    style={{ width: `${uploadProgress}%` }}
-                                  />
-                                </div>
-                              )}
+                      {/* Upload Progress (Update Mode) */}
+{uploading && (
+  <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+    {/* Status Row */}
+    <div className="flex justify-between items-center text-[11px] text-gray-600 mb-1">
+      <span className="font-medium">Uploading images…</span>
+      <span className="tabular-nums font-semibold">
+        {uploadProgress}%
+      </span>
+    </div>
+
+    {/* Progress Track */}
+    <div className="relative h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+      {/* Progress Bar */}
+      <div
+        className="
+          absolute left-0 top-0 h-full rounded-full
+          bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-600
+          transition-[width] duration-300 ease-out
+          animate-pulse
+        "
+        style={{ width: `${uploadProgress}%` }}
+      />
+
+      {/* Subtle shine */}
+      <div
+        className="absolute inset-0 opacity-30 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(120deg, transparent 30%, white 50%, transparent 70%)",
+          animation: "shimmer 1.5s infinite",
+        }}
+      />
+    </div>
+  </div>
+)}
+{/* Upload Complete */}
+{!uploading && uploadProgress === 100 && (
+  <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+    <div className="flex items-center gap-2 text-xs font-medium text-green-700">
+      <span className="animate-bounce">✔</span>
+      <span>Images uploaded</span>
+    </div>
+  </div>
+)}
+
                             </label>
 
                             <span className="text-[11px] text-gray-500">
@@ -845,26 +944,34 @@ const isEditing = activeEditIndex === index;
       <Reorder.Item
         key={img.public_id || img.url} // ✅ stable key
         value={img}
-        whileHover={{ scale: 1.04 }}
+        whileHover={{ scale: 1.02}}
         className="group relative rounded-md overflow-hidden
-        border border-gray-300 bg-white shadow-sm"
+        border border-gray-300 bg-white shadow-sm hover:border-green-800"
       >
         {/* IMAGE */}
         <img
           src={img.url}
-          className="w-25 h-24 object-cover mx-auto"
+          className="w-auto h-24 object-cover mx-auto"
         />
+        <div className="count absolute -top-1 font-semibold left-0">
+<small className="text-[0.7rem] text-gray-700 p-1 font-bold">#{i+1}</small>
+        </div>
 
-        {/* DRAG HANDLE */}
-        {!uploading && (
-          <div
-            className="absolute top-1 left-1 bg-black/60 text-white
-            p-1 rounded opacity-0 group-hover:opacity-100
-            cursor-grab transition"
-          >
-            <GripVertical size={14} />
-          </div>
-        )}
+     
+  {/* DRAG HANDLE */}
+{!uploading && (
+  <div
+    className="absolute inset-0 flex items-center justify-center
+    bg-black/0 group-hover:bg-black/10
+    opacity-0 group-hover:opacity-100
+    transition cursor-grab"
+  >
+    <div className="bg-blue-500 text-white p-1 rounded-sm">
+      <GripVertical size={16} />
+    </div>
+  </div>
+)}
+
 
         {/* REMOVE */}
         {!uploading && (
@@ -1027,9 +1134,9 @@ const isEditing = activeEditIndex === index;
           <Reorder.Item
             key={url}              // ✅ stable key (URL is unique here)
             value={url}
-            whileHover={{ scale: 1.04 }}
+            whileHover={{ scale: 1.03 }}
             className="group relative rounded-md overflow-hidden
-            border border-gray-300 bg-white shadow-sm"
+            border border-gray-300 bg-white shadow-sm  hover:border-green-800"
           >
             <img
               src={url}
@@ -1037,15 +1144,25 @@ const isEditing = activeEditIndex === index;
                 (e.currentTarget.src =
                   "https://via.placeholder.com/150?text=Invalid+Image")
               }
-              className="w-auto h-24 object-cover mx-auto"
+              className="w-auto h-24 object-cover mx-auto "
             />
 
-            {/* DRAG HANDLE */}
-            <div className="absolute top-1 left-1 bg-black/60 text-white
-            p-1 rounded opacity-0 group-hover:opacity-100
-            cursor-grab transition">
-              <GripVertical size={14} />
-            </div>
+                         <div className="count absolute -top-1 font-semibold left-0">
+<small className="text-[0.7rem] text-gray-700 p-1 font-bold">#{i+1}</small>
+        </div>
+  {/* DRAG HANDLE */}
+  <div
+    className="absolute inset-0 flex items-center justify-center
+    bg-black/0 group-hover:bg-black/10
+    opacity-0 group-hover:opacity-100
+    transition cursor-grab"
+  >
+    <div className="bg-blue-500 text-white p-1 rounded-sm">
+      <GripVertical size={16} />
+    </div>
+  </div>
+
+
 
             {/* REMOVE */}
             <button

@@ -21,6 +21,42 @@ import { features } from "process";
 
 const parser = new DataUriParser();
 
+const finalizeImages = async (variants, shopId) => {
+  const finalizedVariants = [];
+
+  for (const v of variants) {
+    let finalizedImages = [];
+
+    if (v.ImageType === "Upload_Image") {
+      for (const img of v.images || []) {
+        if (!img.public_id?.startsWith("temp/")) continue;
+
+        const newPublicId = img.public_id.replace(
+          "temp/items/grocery",
+          `items/grocery/${shopId}`
+        );
+
+        const result = await cloudinary.uploader.rename(
+          img.public_id,
+          newPublicId
+        );
+
+        finalizedImages.push({
+          url: result.secure_url,
+          public_id: result.public_id,
+        });
+      }
+    }
+
+    finalizedVariants.push({
+      ...v,
+      images: finalizedImages,
+    });
+  }
+
+  return finalizedVariants;
+};
+
 // ======================================================
 // ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
 // ======================================================
@@ -284,25 +320,31 @@ case "Grocery": {
         : [],
     };
   });
+// 🔥 Promote temp images → permanent
+const finalizedVariants = await finalizeImages(
+  variants,
+  shop._id
+);
 
-  item = await Grocery.create({
-    ...basePayload,
+item = await Grocery.create({
+  ...basePayload,
 
-    // 🚫 DO NOT pass item-level image fields for grocery
-    image: undefined,
-    ImageType: undefined,
-    ImageAddress: undefined,
-    IconLink: undefined,
+  // 🚫 no item-level image fields
+  image: undefined,
+  ImageType: undefined,
+  ImageAddress: undefined,
+  IconLink: undefined,
 
-    variants,
+  variants: finalizedVariants,
 
-    brand: grocery.brand || "",
-    organic: Boolean(grocery.organic),
-    expiryDate: grocery.expiryDate || null,
-    manufactureDate: grocery.manufactureDate || null,
+  brand: grocery.brand || "",
+  organic: Boolean(grocery.organic),
+  expiryDate: grocery.expiryDate || null,
+  manufactureDate: grocery.manufactureDate || null,
 
-    outOfStock: variants.every(v => v.stock <= 0),
-  });
+  outOfStock: finalizedVariants.every(v => v.stock <= 0),
+});
+
 
   break;
 }
@@ -441,14 +483,31 @@ case "Footwear": {
       message: "Item created successfully!",
       item,
     });
-  } catch (err) {
-    console.error("CreateItem Error:", err);
-    return res.status(500).json({
-      success: false,
-      message: "Server Error",
-      error: err.message,
-    });
+  }  catch (err) {
+  console.error("CreateItem Error:", err);
+
+  // 🧹 CLEANUP TEMP IMAGES ON FAILURE
+  try {
+    const variants =
+      req.body?.grocery?.variants || [];
+
+    for (const v of variants) {
+      for (const img of v.images || []) {
+        if (img.public_id?.startsWith("temp/")) {
+          await cloudinary.uploader.destroy(img.public_id);
+        }
+      }
+    }
+  } catch (cleanupErr) {
+    console.error("Temp image cleanup failed:", cleanupErr.message);
   }
+
+  return res.status(500).json({
+    success: false,
+    message: "Server Error",
+    error: err.message,
+  });
+}
 };
 
 
@@ -954,7 +1013,6 @@ export const deleteGroceryVariantImage = async (req, res) => {
   try {
     const { id } = req.params;
     const { variantId, public_id } = req.body;
-console.log(req.body)
     if (!variantId || !public_id) {
       return res.status(400).json({
         success: false,
@@ -1132,31 +1190,84 @@ export const filterProductsByCategories = async (req, res) => {
 
 
 // DELETE ITEM by ID only
+// export const DeleteItemById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     // Find the item first
+//     const item = await ItemModel.findById(id);
+//     if (!item) {
+//       return res.status(404).json({ success: false, message: "Item not found" });
+//     }
+
+//     // Delete image from Cloudinary if uploaded
+//     if (item.image?.public_id) {
+//       try {
+//         await cloudinary.uploader.destroy(item.image.public_id);
+//       } catch (err) {
+//         console.error("Cloudinary deletion error:", err);
+//       }
+//     }
+
+//     // Delete the item from DB
+//     await ItemModel.findByIdAndDelete(id);
+
+//     res.status(200).json({ success: true, message: "Item deleted successfully", data: item });
+//   } catch (err) {
+//     console.error("Delete Item Error:", err);
+//     res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
+
+// DELETE ITEM by ID (delete all variant images from Cloudinary)
 export const DeleteItemById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Find the item first
     const item = await ItemModel.findById(id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Item not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found" });
     }
 
-    // Delete image from Cloudinary if uploaded
-    if (item.image?.public_id) {
-      try {
-        await cloudinary.uploader.destroy(item.image.public_id);
-      } catch (err) {
-        console.error("Cloudinary deletion error:", err);
+    // 🧹 Collect Cloudinary deletions
+    const deletions = [];
+
+    for (const variant of item.variants || []) {
+      if (
+        variant.ImageType === "Upload_Image" &&
+        Array.isArray(variant.images)
+      ) {
+        for (const img of variant.images) {
+          if (img.public_id) {
+            deletions.push(
+              cloudinary.uploader.destroy(img.public_id)
+            );
+          }
+        }
       }
     }
 
-    // Delete the item from DB
+    // 🚀 Execute deletions in parallel
+    if (deletions.length > 0) {
+      await Promise.allSettled(deletions);
+    }
+
+    // 🗑️ Delete item document
     await ItemModel.findByIdAndDelete(id);
 
-    res.status(200).json({ success: true, message: "Item deleted successfully", data: item });
+    return res.status(200).json({
+      success: true,
+      message: "Item and all images deleted successfully",
+      data: item,
+    });
   } catch (err) {
     console.error("Delete Item Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
   }
 };
+
