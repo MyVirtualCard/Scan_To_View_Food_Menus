@@ -151,22 +151,6 @@ ItemBaseSchema.pre("save", async function (next) {
 ItemBaseSchema.index({ itemName: "text", description: "text" });
 ItemBaseSchema.index({ shopId: 1, parentCategory: 1, productType: 1 });
 
-// ================= Clothing =================
-const ClothingSchema = new mongoose.Schema({
-  sizes: [
-    {
-      size: { type: String, required: true },
-      brand: { type: String, default: "" },
-      stock: { type: Number, default: 0 },
-      price: { type: Number, required: false }, // 🔥 not required
-      offerPrice: { type: Number, default: null },
-      discount: { type: Number, default: 0 },
-      gst: { type: Number, default: 0 },
-      gstType: { type: String, default: "exclusive" },
-    },
-  ],
-});
-
 // ================= Grocery =================
 const GroceryVariantSchema = new mongoose.Schema({
   // 🔹 Variant Identity (AUTO _id)
@@ -234,6 +218,66 @@ const GrocerySchema = new mongoose.Schema({
   organic: { type: Boolean, default: false },
   expiryDate: { type: Date },
   manufactureDate: { type: Date },
+});
+// ================= Clothing Variant =================
+const ClothingVariantSchema = new mongoose.Schema({
+  // 🔹 Variant Identity
+  size: { type: String, required: true }, // S, M, L, XL, 32, 34 etc
+  brand: { type: String, default: "" },
+
+  // 🔹 Pricing
+  price: { type: Number }, // not required (allows draft)
+  offerPrice: { type: Number },
+  discount: { type: Number, default: 0 },
+  gst: { type: Number, default: 0 },
+  gstType: {
+    type: String,
+    enum: ["inclusive", "exclusive"],
+    default: "exclusive",
+  },
+
+  // 🔹 Inventory
+  stock: { type: Number, default: 0 },
+
+  // 🔹 Codes
+  sku: { type: String },
+  barcode: { type: String },
+
+  productLabel: {
+    type: String,
+    default: "",
+  },
+
+  // 🔹 Image handling (same as grocery)
+  ImageType: {
+    type: String,
+    enum: ["Upload_Image", "Paste_Image_Address"],
+    default: "Upload_Image",
+  },
+
+  ImageAddress: [{ type: String, trim: true }],
+
+  images: [
+    {
+      url: String,
+      public_id: String,
+    },
+  ],
+});
+// ================= Clothing =================
+const ClothingSchema = new mongoose.Schema({
+  sizes: {
+    type: [ClothingVariantSchema],
+    validate: v => Array.isArray(v) && v.length > 0,
+  },
+
+  // 🔹 Shared clothing-level fields
+  material: { type: String },
+  fit: { type: String }, // Slim, Regular, Oversized
+  gender: {
+    type: String,
+    enum: ["Men", "Women", "Unisex", "Kids"],
+  },
 });
 
 GrocerySchema.virtual("variantsWithGST").get(function () {

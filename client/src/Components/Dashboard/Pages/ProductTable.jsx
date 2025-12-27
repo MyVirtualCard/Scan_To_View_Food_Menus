@@ -14,24 +14,73 @@ const ProductTable = ({
 }) => {
   const [loadingProducts, setLoadingProducts] = useState(false);
 
-  const getProductCoverImage = (product) => {
-    const variant = product?.variants?.[0];
-    if (!variant) return "https://via.placeholder.com/100";
+const PLACEHOLDER = "https://via.placeholder.com/100";
 
-    if (variant.ImageType === "Upload_Image") {
-      return variant.images?.[0]?.url;
+const getProductCoverImage = (product) => {
+  if (!product) return PLACEHOLDER;
+
+  switch (product.productType) {
+    // ---------------- GROCERY ----------------
+    case "Grocery": {
+      const v = product.variants?.[0];
+      if (!v) return PLACEHOLDER;
+
+      if (v.ImageType === "Upload_Image" && v.images?.length)
+        return v.images[0].url;
+
+      if (
+        v.ImageType === "Paste_Image_Address" &&
+        v.ImageAddress?.length
+      )
+        return v.ImageAddress[0];
+
+      return PLACEHOLDER;
     }
 
-    if (variant.ImageType === "Paste_Image_Address") {
-      return variant.ImageAddress?.[0];
+    // ---------------- CLOTHING ----------------
+    case "Clothing": {
+      const s = product.sizes?.[0];
+      if (!s) return PLACEHOLDER;
+
+      if (s.ImageType === "Upload_Image" && s.images?.length)
+        return s.images[0].url;
+
+      if (
+        s.ImageType === "Paste_Image_Address" &&
+        s.ImageAddress?.length
+      )
+        return s.ImageAddress[0];
+
+      return PLACEHOLDER;
     }
 
-    if (variant.ImageType === "Icon_Link") {
-      return variant.IconLink;
+    // ---------------- FOOTWEAR ----------------
+    case "Footwear": {
+      const v = product.footwearVariants?.[0];
+      if (!v) return PLACEHOLDER;
+
+      // Footwear usually uses images array directly
+      if (v.images?.length) return v.images[0].url;
+
+      return PLACEHOLDER;
     }
 
-    return "https://via.placeholder.com/100";
-  };
+    // ---------------- ELECTRONICS ----------------
+    case "Electronics": {
+      const v = product.electronicsVariants?.[0];
+      if (!v) return PLACEHOLDER;
+
+      if (v.images?.length) return v.images[0].url;
+
+      return PLACEHOLDER;
+    }
+
+    // ---------------- DEFAULT ----------------
+    default:
+      return PLACEHOLDER;
+  }
+};
+
 
   return (
     <div className="bg-white  rounded-lg pt-4 pb-14">

@@ -22,6 +22,7 @@ import GroceryVariantsUpdate from "./GroceryVariantsUpdate";
 import ClothingVariants from "./ClothingVariants";
 import ElectronicsVariants from "./ElectronicsFields";
 import { useParams } from "react-router-dom";
+import ClothingVariantUpdate from "./ClothingVariantUpdate";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -45,219 +46,228 @@ const UpdateItemForm = ({
   const [initialValues, setInitialValues] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-// const mapItemToFormValues = (item) => ({
-//   shopUsername: item.shopUsername || "",
-//   parentCategory: item.parentCategoryName || "",
-//   subCategory: item.subCategoryName || "",
-//   productType: item.productType || "Grocery",
-//   productLabel: item.productLabel || "",
-//   itemName: item.itemName || "",
-//   description: item.description || "",
-//   showItem: item.showItem ?? true,
-//   outOfStock: item.outOfStock ?? false,
+  // const mapItemToFormValues = (item) => ({
+  //   shopUsername: item.shopUsername || "",
+  //   parentCategory: item.parentCategoryName || "",
+  //   subCategory: item.subCategoryName || "",
+  //   productType: item.productType || "Grocery",
+  //   productLabel: item.productLabel || "",
+  //   itemName: item.itemName || "",
+  //   description: item.description || "",
+  //   showItem: item.showItem ?? true,
+  //   outOfStock: item.outOfStock ?? false,
 
-//   ImageType: item.ImageType || "Upload_Image",
-//   ImageAddress: item.ImageAddress || [],
-//   IconLink: item.IconLink || "",
-//   image: item.image || { url: "", public_id: "" },
-//   slug: item.slug || "",
+  //   ImageType: item.ImageType || "Upload_Image",
+  //   ImageAddress: item.ImageAddress || [],
+  //   IconLink: item.IconLink || "",
+  //   image: item.image || { url: "", public_id: "" },
+  //   slug: item.slug || "",
 
-//   sku: item.sku || "",
-//   barcode: item.barcode || "",
-//   hsnCode: item.hsnCode || "",
+  //   sku: item.sku || "",
+  //   barcode: item.barcode || "",
+  //   hsnCode: item.hsnCode || "",
 
-//   metaTitle: item.metaTitle || "",
-//   metaDescription: item.metaDescription || "",
-//   metaKeywords: item.metaKeywords || "",
-//   tags: item.tags || "",
+  //   metaTitle: item.metaTitle || "",
+  //   metaDescription: item.metaDescription || "",
+  //   metaKeywords: item.metaKeywords || "",
+  //   tags: item.tags || "",
 
-//   sizes: item.sizes?.map(s => ({ ...s, selected: true })) || [],
+  //   sizes: item.sizes?.map(s => ({ ...s, selected: true })) || [],
 
-//   variants: item.variants?.map(v => ({
-//     ...v,
-//     unit: v.unit || "Kg",
-//     selected: true,
-//   })) || [],
+  //   variants: item.variants?.map(v => ({
+  //     ...v,
+  //     unit: v.unit || "Kg",
+  //     selected: true,
+  //   })) || [],
 
-//   footwearVariants: item.footwearVariants?.map(v => ({
-//     ...v,
-//     selected: true,
-//   })) || [],
-//   electronicsVariants: item.electronicsVariants?.map(v => ({
-//     ...v,
-//     unit: v.unit || "Kg",
-//     selected: true,
-//   })) || [],
+  //   footwearVariants: item.footwearVariants?.map(v => ({
+  //     ...v,
+  //     selected: true,
+  //   })) || [],
+  //   electronicsVariants: item.electronicsVariants?.map(v => ({
+  //     ...v,
+  //     unit: v.unit || "Kg",
+  //     selected: true,
+  //   })) || [],
 
+  //   furniture: {
+  //     material: item.furniture?.material || "",
+  //     dimensions: item.furniture?.dimensions || "",
+  //     weightCapacity: item.furniture?.weightCapacity || "",
+  //     color: item.furniture?.color || "",
+  //     qty: item.furniture?.qty || 1,
+  //     price: item.furniture?.price || "",
+  //     offerPrice: item.furniture?.offerPrice || "",
+  //     discount: item.furniture?.discount || 0,
+  //     stock: item.furniture?.stock || 0,
+  //   },
+  // });
 
+  const mapItemToFormValues = (item) => ({
+    shopUsername: item.shopUsername ?? "",
+    parentCategory: item.parentCategoryName ?? "",
+    subCategory: item.subCategoryName ?? "",
+    productType: item.productType ?? "Grocery",
+    productLabel: item.productLabel ?? "none",
 
-//   furniture: {
-//     material: item.furniture?.material || "",
-//     dimensions: item.furniture?.dimensions || "",
-//     weightCapacity: item.furniture?.weightCapacity || "",
-//     color: item.furniture?.color || "",
-//     qty: item.furniture?.qty || 1,
-//     price: item.furniture?.price || "",
-//     offerPrice: item.furniture?.offerPrice || "",
-//     discount: item.furniture?.discount || 0,
-//     stock: item.furniture?.stock || 0,
-//   },
-// });
+    itemName: item.itemName ?? "",
+    description: item.description ?? "",
 
+    showItem: item.showItem ?? true,
+    outOfStock: item.outOfStock ?? false,
 
-const mapItemToFormValues = (item) => ({
-  shopUsername: item.shopUsername ?? "",
-  parentCategory: item.parentCategoryName ?? "",
-  subCategory: item.subCategoryName ?? "",
-  productType: item.productType ?? "Grocery",
-  productLabel: item.productLabel ?? "none",
+    ImageType: item.ImageType ?? "Upload_Image",
+    ImageAddress: Array.isArray(item.ImageAddress) ? item.ImageAddress : [],
+    IconLink: item.IconLink ?? "",
+    image: item.image ?? { url: "", public_id: "" },
+    slug: item.slug ?? "",
 
-  itemName: item.itemName ?? "",
-  description: item.description ?? "",
+    sku: item.sku ?? "",
+    barcode: item.barcode ?? "",
+    hsnCode: item.hsnCode ?? "",
 
-  showItem: item.showItem ?? true,
-  outOfStock: item.outOfStock ?? false,
+    metaTitle: item.metaTitle ?? "",
+    metaDescription: item.metaDescription ?? "",
+    metaKeywords: item.metaKeywords ?? "",
+    tags: item.tags ?? "",
 
-  ImageType: item.ImageType ?? "Upload_Image",
-  ImageAddress: Array.isArray(item.ImageAddress) ? item.ImageAddress : [],
-  IconLink: item.IconLink ?? "",
-  image: item.image ?? { url: "", public_id: "" },
-  slug: item.slug ?? "",
+    sizes: (item.sizes ?? []).map((s) => ({
+      size: s.size ?? "",
+      brand: s.brand ?? "",
+      selected: true,
+      price: s.price ?? "",
+      offerPrice: s.offerPrice ?? "",
+      discount: s.discount ?? 0,
+      stock: s.stock ?? 0,
+      gst: s.gst ?? 0,
+      gstType: s.gstType ?? "exclusive",
 
-  sku: item.sku ?? "",
-  barcode: item.barcode ?? "",
-  hsnCode: item.hsnCode ?? "",
+      sku: s.sku ?? "",
+      skuMode: s.skuMode ?? "auto",
+      barcode: s.barcode ?? "",
 
-  metaTitle: item.metaTitle ?? "",
-  metaDescription: item.metaDescription ?? "",
-  metaKeywords: item.metaKeywords ?? "",
-  tags: item.tags ?? "",
+      productLabel: s.productLabel ?? "none",
+      ImageType: s.ImageType ?? "Upload_Image",
+      images: Array.isArray(s.images) ? s.images : [],
+      ImageAddress: Array.isArray(s.ImageAddress) ? s.ImageAddress : [],
 
-  sizes: (item.sizes ?? []).map((s) => ({
-    size: s.size ?? "",
-    brand: s.brand ?? "",
-    selected: true,
-    price: s.price ?? "",
-    offerPrice: s.offerPrice ?? "",
-    discount: s.discount ?? 0,
-    stock: s.stock ?? 0,
-    gst: s.gst ?? 0,
-    gstType: s.gstType ?? "exclusive",
-  })),
+      newImages: [],
+      deletedImages: [],
+      _tempImageUrl: "",
+      _id:s._id
+    })),
 
-  variants: (item.variants ?? []).map((v) => ({
-    label: v.label ?? "",
-    qty: v.qty ?? "",
-    unit: v.unit ?? "Kg",
-    price: v.price ?? "",
-    offerPrice: v.offerPrice ?? "",
-    discount: v.discount ?? 0,
-    stock: v.stock ?? "",
-    gst: v.gst ?? 0,
-    gstType: v.gstType ?? "exclusive",
+    variants: (item.variants ?? []).map((v) => ({
+      label: v.label ?? "",
+      qty: v.qty ?? "",
+      unit: v.unit ?? "Kg",
+      price: v.price ?? "",
+      offerPrice: v.offerPrice ?? "",
+      discount: v.discount ?? 0,
+      stock: v.stock ?? "",
+      gst: v.gst ?? 0,
+      gstType: v.gstType ?? "exclusive",
 
-    sku: v.sku ?? "",
-    skuMode: v.skuMode ?? "auto",
-    barcode: v.barcode ?? "",
+      sku: v.sku ?? "",
+      skuMode: v.skuMode ?? "auto",
+      barcode: v.barcode ?? "",
 
-    productLabel: v.productLabel ?? "none",
-    ImageType: v.ImageType ?? "Upload_Image",
-    images: Array.isArray(v.images) ? v.images : [],
-    ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
+      productLabel: v.productLabel ?? "none",
+      ImageType: v.ImageType ?? "Upload_Image",
+      images: Array.isArray(v.images) ? v.images : [],
+      ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
 
-    newImages: [],
-    deletedImages: [],
-    _tempImageUrl: "",
-  })),
+      newImages: [],
+      deletedImages: [],
+      _tempImageUrl: "",
+    })),
 
-  footwearVariants: (item.footwearVariants ?? []).map((v) => ({
-    size: v.size ?? "",
-    price: v.price ?? "",
-    stock: v.stock ?? "",
-    gst: v.gst ?? 0,
-    gstType: v.gstType ?? "exclusive",
-    selected: true,
-  })),
+    footwearVariants: (item.footwearVariants ?? []).map((v) => ({
+      size: v.size ?? "",
+      price: v.price ?? "",
+      stock: v.stock ?? "",
+      gst: v.gst ?? 0,
+      gstType: v.gstType ?? "exclusive",
+      selected: true,
+    })),
 
-  electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
-    brand: v.brand ?? "",
-    model: v.model ?? "",
-    warranty: v.warranty ?? "",
-    price: v.price ?? "",
-    offerPrice: v.offerPrice ?? "",
-    discount: v.discount ?? 0,
-    stock: v.stock ?? "",
-    gst: v.gst ?? 0,
-    gstType: v.gstType ?? "exclusive",
-    sku: v.sku ?? "",
-    barcode: v.barcode ?? "",
-    selected: true,
-  })),
+    electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
+      brand: v.brand ?? "",
+      model: v.model ?? "",
+      warranty: v.warranty ?? "",
+      price: v.price ?? "",
+      offerPrice: v.offerPrice ?? "",
+      discount: v.discount ?? 0,
+      stock: v.stock ?? "",
+      gst: v.gst ?? 0,
+      gstType: v.gstType ?? "exclusive",
+      sku: v.sku ?? "",
+      barcode: v.barcode ?? "",
+      selected: true,
+    })),
 
-  furniture: {
-    material: item.furniture?.material ?? "",
-    dimensions: item.furniture?.dimensions ?? "",
-    weightCapacity: item.furniture?.weightCapacity ?? "",
-    color: item.furniture?.color ?? "",
-    qty: item.furniture?.qty ?? 1,
-    price: item.furniture?.price ?? "",
-    offerPrice: item.furniture?.offerPrice ?? "",
-    discount: item.furniture?.discount ?? 0,
-    stock: item.furniture?.stock ?? 0,
-  },
-});
+    furniture: {
+      material: item.furniture?.material ?? "",
+      dimensions: item.furniture?.dimensions ?? "",
+      weightCapacity: item.furniture?.weightCapacity ?? "",
+      color: item.furniture?.color ?? "",
+      qty: item.furniture?.qty ?? 1,
+      price: item.furniture?.price ?? "",
+      offerPrice: item.furniture?.offerPrice ?? "",
+      discount: item.furniture?.discount ?? 0,
+      stock: item.furniture?.stock ?? 0,
+    },
+  });
 
-const fetchItem = async ( shopId,slug, signal) => {
-  const res = await axios.get(
-    `${backendUrl}/api/item/slug/${slug}/${shopId}`,
-    { withCredentials: true, signal }
-  );
-  return res.data.item;
-};
-useEffect(() => {
-  if (
-    !SingleItemSlug ||
-    SingleItemSlug === "null" ||
-    SingleItemSlug === "undefined" ||
-    !shop?.[0]?._id
-  ) {
-    return;
-  }
-
-  const controller = new AbortController();
-
-  (async () => {
-    try {
-      setLoading(true);
-
-      const item = await fetchItem(
-       
-        shop[0]._id,
-         SingleItemSlug,
-        controller.signal
-      );
-
-      setId(item._id);
-      setInitialValues(mapItemToFormValues(item));
-    } catch (err) {
-      if (!axios.isCancel(err)) {
-        toast.error(err.response?.data?.message || err.message);
-      }
-    } finally {
-      setLoading(false);
+  const fetchItem = async (shopId, slug, signal) => {
+    const res = await axios.get(
+      `${backendUrl}/api/item/slug/${slug}/${shopId}`,
+      { withCredentials: true, signal }
+    );
+    return res.data.item;
+  };
+  useEffect(() => {
+    if (
+      !SingleItemSlug ||
+      SingleItemSlug === "null" ||
+      SingleItemSlug === "undefined" ||
+      !shop?.[0]?._id
+    ) {
+      return;
     }
-  })();
 
-  return () => controller.abort();
-}, [SingleItemSlug, shop]);
-const { slug } = useParams();
+    const controller = new AbortController();
 
-useEffect(() => {
-  if (slug && slug !== "null") {
-    setSingleItemSlug(slug);
-  }
-}, [slug]);
+    (async () => {
+      try {
+        setLoading(true);
 
+        const item = await fetchItem(
+          shop[0]._id,
+          SingleItemSlug,
+          controller.signal
+        );
+
+        setId(item._id);
+        setInitialValues(mapItemToFormValues(item));
+      } catch (err) {
+        if (!axios.isCancel(err)) {
+          toast.error(err.response?.data?.message || err.message);
+        }
+      } finally {
+        setLoading(false);
+      }
+    })();
+
+    return () => controller.abort();
+  }, [SingleItemSlug, shop]);
+  const { slug } = useParams();
+
+  useEffect(() => {
+    if (slug && slug !== "null") {
+      setSingleItemSlug(slug);
+    }
+  }, [slug]);
 
   const units = [
     // General
@@ -378,208 +388,202 @@ useEffect(() => {
       .notOneOf([""], "Please select a valid product category!"),
 
     productType: Yup.string().required("Product type is required!"),
-       // 🆕 Grocery Variants
-        variants: Yup.array().when("productType", {
-          is: "Grocery",
-          then: (schema) =>
-            schema
-              .of(
-                Yup.object().shape({
-                  label: Yup.string().trim().required("Variant label is required!"),
-    
-                  qty: Yup.number()
-                    .typeError("Quantity must be a number")
-                    .positive("Quantity must be greater than 0")
-                    .required("Quantity is required!"),
-    
-                  unit: Yup.string().trim().required("Unit is required!"),
-    
-                  price: Yup.number()
-                    .typeError("Price must be a number")
-                    .positive("Price must be greater than 0")
-                    .required("Price is required!"),
-    
-                  offerPrice: Yup.number()
-                    .nullable()
-                    .transform((value, originalValue) =>
-                      String(originalValue).trim() === "" ? null : value
+    // 🆕 Grocery Variants
+    variants: Yup.array().when("productType", {
+      is: "Grocery",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.object().shape({
+              label: Yup.string().trim().required("Variant label is required!"),
+
+              qty: Yup.number()
+                .typeError("Quantity must be a number")
+                .positive("Quantity must be greater than 0")
+                .required("Quantity is required!"),
+
+              unit: Yup.string().trim().required("Unit is required!"),
+
+              price: Yup.number()
+                .typeError("Price must be a number")
+                .positive("Price must be greater than 0")
+                .required("Price is required!"),
+
+              offerPrice: Yup.number()
+                .nullable()
+                .transform((value, originalValue) =>
+                  String(originalValue).trim() === "" ? null : value
+                )
+                .min(0, "Offer price cannot be negative")
+                .max(Yup.ref("price"), "Offer price cannot exceed price"),
+              // 🔥 IMAGE TYPE
+              ImageType: Yup.string()
+                .oneOf(["Upload_Image", "Paste_Image_Address"])
+                .required("Please select an image type!"),
+
+              // 🔥 UPLOAD IMAGE MODE
+              images: Yup.array().when("ImageType", {
+                is: "Upload_Image",
+                then: (schema) =>
+                  schema
+                    .of(
+                      Yup.object().shape({
+                        url: Yup.string()
+                          .required("Image URL missing")
+                          .url("Invalid image URL"),
+                        public_id: Yup.string().nullable(),
+                      })
                     )
-                    .min(0, "Offer price cannot be negative")
-                    .max(Yup.ref("price"), "Offer price cannot exceed price"),
-       // 🔥 IMAGE TYPE
-ImageType: Yup.string()
-  .oneOf(["Upload_Image", "Paste_Image_Address"])
-  .required("Please select an image type!"),
+                    .min(1, "At least one image is required!")
+                    .required(),
+                otherwise: (schema) =>
+                  schema
+                    .strip() // 🚨 THIS IS THE FIX
+                    .default([]),
+              }),
 
-// 🔥 UPLOAD IMAGE MODE
-images: Yup.array().when("ImageType", {
-  is: "Upload_Image",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.object().shape({
-          url: Yup.string()
-            .required("Image URL missing")
-            .url("Invalid image URL"),
-          public_id: Yup.string().nullable(),
-        })
-      )
-      .min(1, "At least one image is required!")
-      .required(),
-  otherwise: (schema) =>
-    schema
-      .strip() // 🚨 THIS IS THE FIX
-      .default([]),
-}),
-
-// 🔥 PASTE IMAGE MODE
-ImageAddress: Yup.array().when("ImageType", {
-  is: "Paste_Image_Address",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.string().test(
-          "image-url-or-base64",
-          "Invalid image format",
-          (value) =>
-            typeof value === "string" &&
-            (
-              value.startsWith("http://") ||
-              value.startsWith("https://") ||
-              value.startsWith("data:image/")
-            )
-        )
-      )
-      .min(1, "At least one image is required!"),
-  otherwise: (schema) => schema.strip(),
-}),
-
-
-                  discount: Yup.number()
-                    .nullable()
-                    .transform((value, originalValue) =>
-                      String(originalValue).trim() === "" ? null : value
+              // 🔥 PASTE IMAGE MODE
+              ImageAddress: Yup.array().when("ImageType", {
+                is: "Paste_Image_Address",
+                then: (schema) =>
+                  schema
+                    .of(
+                      Yup.string().test(
+                        "image-url-or-base64",
+                        "Invalid image format",
+                        (value) =>
+                          typeof value === "string" &&
+                          (value.startsWith("http://") ||
+                            value.startsWith("https://") ||
+                            value.startsWith("data:image/"))
+                      )
                     )
-                    .min(0, "Discount cannot be negative"),
-    
-                  gst: Yup.number()
-                    .typeError("GST must be a number")
-                    .min(0, "GST cannot be negative")
-                    .max(100, "GST cannot exceed 100%")
-                    .required("GST is required!"),
-    
-                  gstType: Yup.string()
-                    .oneOf(["exclusive", "inclusive"], "Invalid GST type")
-                    .required("GST type is required!"),
-    
-                  stock: Yup.number()
-                    .typeError("Stock must be a number")
-                    .min(0, "Stock cannot be negative")
-                    .required("Stock is required!"),
-                })
-              )
-              .min(1, "At least one grocery variant is required!"),
-        }),
+                    .min(1, "At least one image is required!"),
+                otherwise: (schema) => schema.strip(),
+              }),
 
-// ✅ Clothing validation
-sizes: Yup.array().when("productType", {
-  is: "Clothing",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.object().shape({
-          size: Yup.string()
-            .nullable()
-            .notRequired(), // ✅ not required per item; only global test enforces at least one valid
-          selected: Yup.boolean().default(false),
-          price: Yup.number()
-            .transform((val, orig) => (orig === "" ? null : val))
-            .nullable()
-            .when("selected", {
-              is: true,
-              then: (s) =>
-                s
-                  .typeError("Price must be a number")
-                  .required("Price required for this size")
-                  .moreThan(0, "Price must be greater than 0"),
-            }),
-          offerPrice: Yup.number()
-            .transform((val, orig) => (orig === "" ? null : val))
-            .nullable(),
-          stock: Yup.number()
-            .transform((val, orig) => (orig === "" ? null : val))
-            .nullable()
-            .when("selected", {
-              is: true,
-              then: (s) =>
-                s
-                  .typeError("Stock must be a number")
-                  .required("Stock required")
-                  .min(1, "Stock must be at least 1"),
-            }),
-          discount: Yup.number().nullable(),
-        })
-      )
-      .test(
-        "at-least-one-size",
-        "At least one size must have Price and Stock",
-        (sizes) => {
-          if (!Array.isArray(sizes) || sizes.length === 0) return false;
-          return sizes.some(
-            (s) => Number(s?.price) > 0 && Number(s?.stock) > 0
-          );
-        }
-      )
-      .required("At least one valid size is required"), // ✅ ensures empty array fails but not partial entries
-  otherwise: (schema) => schema.notRequired(),
-}),
-footwearVariants: Yup.array().when("productType", {
-  is: "Footwear",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.object().shape({
-          size: Yup.number()
-            .typeError("Size must be a number")
-            .required("Size is required!"),
-          price: Yup.number()
-            .typeError("Price must be a number")
-            .required("Price is required!"),
-          stock: Yup.number()
-            .typeError("Stock must be a number")
-            .required("Stock is required!"),
-          gst: Yup.number()
-            .typeError("GST must be a number")
-            .required("GST is required!"),
-          gstType: Yup.string()
-            .required("GST type is required!"),
-        })
-      )
-      .min(1, "Add at least one footwear variant!"),
-}),
+              discount: Yup.number()
+                .nullable()
+                .transform((value, originalValue) =>
+                  String(originalValue).trim() === "" ? null : value
+                )
+                .min(0, "Discount cannot be negative"),
 
-     // Electronics
-     electronicsVariants: Yup.array().when("productType", {
+              gst: Yup.number()
+                .typeError("GST must be a number")
+                .min(0, "GST cannot be negative")
+                .max(100, "GST cannot exceed 100%")
+                .required("GST is required!"),
+
+              gstType: Yup.string()
+                .oneOf(["exclusive", "inclusive"], "Invalid GST type")
+                .required("GST type is required!"),
+
+              stock: Yup.number()
+                .typeError("Stock must be a number")
+                .min(0, "Stock cannot be negative")
+                .required("Stock is required!"),
+            })
+          )
+          .min(1, "At least one grocery variant is required!"),
+    }),
+
+    // ✅ Clothing validation
+    sizes: Yup.array().when("productType", {
+      is: "Clothing",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.object().shape({
+              size: Yup.string().nullable().notRequired(), // ✅ not required per item; only global test enforces at least one valid
+              selected: Yup.boolean().default(false),
+              price: Yup.number()
+                .transform((val, orig) => (orig === "" ? null : val))
+                .nullable()
+                .when("selected", {
+                  is: true,
+                  then: (s) =>
+                    s
+                      .typeError("Price must be a number")
+                      .required("Price required for this size")
+                      .moreThan(0, "Price must be greater than 0"),
+                }),
+              offerPrice: Yup.number()
+                .transform((val, orig) => (orig === "" ? null : val))
+                .nullable(),
+              stock: Yup.number()
+                .transform((val, orig) => (orig === "" ? null : val))
+                .nullable()
+                .when("selected", {
+                  is: true,
+                  then: (s) =>
+                    s
+                      .typeError("Stock must be a number")
+                      .required("Stock required")
+                      .min(1, "Stock must be at least 1"),
+                }),
+              discount: Yup.number().nullable(),
+            })
+          )
+          .test(
+            "at-least-one-size",
+            "At least one size must have Price and Stock",
+            (sizes) => {
+              if (!Array.isArray(sizes) || sizes.length === 0) return false;
+              return sizes.some(
+                (s) => Number(s?.price) > 0 && Number(s?.stock) > 0
+              );
+            }
+          )
+          .required("At least one valid size is required"), // ✅ ensures empty array fails but not partial entries
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    footwearVariants: Yup.array().when("productType", {
+      is: "Footwear",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.object().shape({
+              size: Yup.number()
+                .typeError("Size must be a number")
+                .required("Size is required!"),
+              price: Yup.number()
+                .typeError("Price must be a number")
+                .required("Price is required!"),
+              stock: Yup.number()
+                .typeError("Stock must be a number")
+                .required("Stock is required!"),
+              gst: Yup.number()
+                .typeError("GST must be a number")
+                .required("GST is required!"),
+              gstType: Yup.string().required("GST type is required!"),
+            })
+          )
+          .min(1, "Add at least one footwear variant!"),
+    }),
+
+    // Electronics
+    electronicsVariants: Yup.array().when("productType", {
       is: "Electronics",
       then: (schema) =>
         schema
           .of(
             Yup.object().shape({
-          brand: Yup.string().when("productType", {
-      is: "Electronics",
-      then: (schema) => schema.required("Brand is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    model: Yup.string().when("productType", {
-      is: "Electronics",
-      then: (schema) => schema.required("Model number is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    warranty: Yup.string().when("productType", {
-      is: "Electronics",
-      then: (schema) => schema.required("Warranty info is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+              brand: Yup.string().when("productType", {
+                is: "Electronics",
+                then: (schema) => schema.required("Brand is required"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
+              model: Yup.string().when("productType", {
+                is: "Electronics",
+                then: (schema) => schema.required("Model number is required"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
+              warranty: Yup.string().when("productType", {
+                is: "Electronics",
+                then: (schema) => schema.required("Warranty info is required"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
             })
           )
           .min(1, "At least one Electrical variant is required!"),
@@ -626,7 +630,7 @@ footwearVariants: Yup.array().when("productType", {
               .filter((s) => s.price)
               .map((s) => ({
                 size: s.size,
-                brand:s.brand,
+                brand: s.brand,
                 price: Number(s.price),
                 offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
                 discount: s.discount ? Number(s.discount) : 0,
@@ -637,6 +641,27 @@ footwearVariants: Yup.array().when("productType", {
                   ? Number(s.offerPrice)
                   : Number(s.price) -
                     (Number(s.price) * (s.discount || 0)) / 100,
+                sku: s.sku || null,
+                barcode: s.barcode || null,
+                productLabel: s.productLabel || "none",
+
+                // 🔹 Image handling (CRITICAL)
+                ImageType: s.ImageType || "Upload_Image",
+
+                // ✅ multiple pasted image URLs
+                ImageAddress: Array.isArray(s.ImageAddress)
+                  ? s.ImageAddress.filter(Boolean)
+                  : undefined,
+
+                // ✅ multiple uploaded images
+                
+                  images: Array.isArray(s.images)
+  ? s.images.map((img) => ({
+      url: img.url,
+      public_id: img.public_id,
+    }))
+  : undefined, // 👈 DO NOT FORCE EMPTY ARRAY
+
               })),
           };
           break;
@@ -658,23 +683,23 @@ footwearVariants: Yup.array().when("productType", {
               stock: Number(v.stock) || 0,
               sku: v.sku || null,
               barcode: v.barcode || null,
-             productLabel:v.productLabel || 'none',
-             
+              productLabel: v.productLabel || "none",
+
               // 🔹 Image handling (CRITICAL)
-      ImageType: v.ImageType || "Upload_Image",
+              ImageType: v.ImageType || "Upload_Image",
 
-      // ✅ multiple pasted image URLs
-      ImageAddress: Array.isArray(v.ImageAddress)
-        ? v.ImageAddress.filter(Boolean)
-        : [],
+              // ✅ multiple pasted image URLs
+              ImageAddress: Array.isArray(v.ImageAddress)
+                ? v.ImageAddress.filter(Boolean)
+                : [],
 
-      // ✅ multiple uploaded images
-      images: Array.isArray(v.images)
-        ? v.images.map((img) => ({
-            url: img.url,
-            public_id: img.public_id,
-          }))
-        : [],
+              // ✅ multiple uploaded images
+              images: Array.isArray(v.images)
+                ? v.images.map((img) => ({
+                    url: img.url,
+                    public_id: img.public_id,
+                  }))
+                : [],
             })),
             brand: values.brand || "",
             organic: values.organic || false,
@@ -685,7 +710,7 @@ footwearVariants: Yup.array().when("productType", {
             ),
           };
           break;
-  case "Footwear":
+        case "Footwear":
           payload.footwear = {
             footwearVariants: (values.footwearVariants || []).map((v) => ({
               brand: v.brand,
@@ -712,44 +737,44 @@ footwearVariants: Yup.array().when("productType", {
             ),
           };
           break;
-     case "Electronics":
-  payload.electronics = {
-    variants: values.electronicsVariants
-      .filter(v => v.brand && v.model && v.price)
-      .map(v => ({
-        brand: v.brand,
-        model: v.model,
-        warranty: v.warranty || "",
-        color: v.color || "",
+        case "Electronics":
+          payload.electronics = {
+            variants: values.electronicsVariants
+              .filter((v) => v.brand && v.model && v.price)
+              .map((v) => ({
+                brand: v.brand,
+                model: v.model,
+                warranty: v.warranty || "",
+                color: v.color || "",
 
-        // ✅ CORRECT FEATURES HANDLING
-        features: Array.isArray(v.features)
-          ? v.features
-              .filter(f => f.title)
-              .map(f => ({
-                title: f.title,
-                description: f.description || "",
-              }))
-          : [],
+                // ✅ CORRECT FEATURES HANDLING
+                features: Array.isArray(v.features)
+                  ? v.features
+                      .filter((f) => f.title)
+                      .map((f) => ({
+                        title: f.title,
+                        description: f.description || "",
+                      }))
+                  : [],
 
-        price: Number(v.price),
-        offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+                price: Number(v.price),
+                offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
 
-        discount:
-          v.price && v.offerPrice && v.offerPrice < v.price
-            ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-            : 0,
+                discount:
+                  v.price && v.offerPrice && v.offerPrice < v.price
+                    ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+                    : 0,
 
-        gst: Number(v.gst) || 0,
-        gstType: v.gstType || "exclusive",
+                gst: Number(v.gst) || 0,
+                gstType: v.gstType || "exclusive",
 
-        stock: Number(v.stock) || 0,
+                stock: Number(v.stock) || 0,
 
-        sku: v.sku || undefined,
-        barcode: v.barcode || undefined,
-      })),
-  };
-  break;
+                sku: v.sku || undefined,
+                barcode: v.barcode || undefined,
+              })),
+          };
+          break;
 
         case "Furniture":
           payload.furniture = {
@@ -813,11 +838,15 @@ footwearVariants: Yup.array().when("productType", {
       }
     },
   });
-    function markAllTouched(values) {
+  function markAllTouched(values) {
     const touched = {};
     Object.keys(values).forEach((key) => {
       const value = values[key];
-      if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      if (
+        value !== null &&
+        typeof value === "object" &&
+        !Array.isArray(value)
+      ) {
         touched[key] = markAllTouched(value);
       } else if (Array.isArray(value)) {
         touched[key] = value.map((v) =>
@@ -829,59 +858,65 @@ footwearVariants: Yup.array().when("productType", {
     });
     return touched;
   }
-  
+
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-  
+
     try {
       // 🔹 Step 1: Recursively mark all fields (including nested) as touched
       const allTouched = markAllTouched(formik.values);
       await formik.setTouched(allTouched);
-  
+
       // 🔹 Step 2: Validate entire form
       const errors = await formik.validateForm();
-  
+
       if (Object.keys(errors).length > 0) {
         // Find the first invalid field key (even nested)
         const firstErrorKey = findFirstErrorKey(errors);
-  
+
         if (firstErrorKey) {
           const selector = `[name="${firstErrorKey
             .replace(/\./g, "\\.")
             .replace(/\[/g, "\\[")
             .replace(/\]/g, "\\]")}"]`;
-  
+
           const errorElement = document.querySelector(selector);
-  
+
           if (errorElement) {
-            errorElement.scrollIntoView({ behavior: "smooth", block: "center" });
+            errorElement.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
             errorElement.focus({ preventScroll: true });
-  
+
             // Highlight the field visually
             errorElement.classList.add("ring-1", "ring-red-400");
-            setTimeout(() => errorElement.classList.remove("ring-1", "ring-red-400"), 500);
+            setTimeout(
+              () => errorElement.classList.remove("ring-1", "ring-red-400"),
+              500
+            );
           } else {
             // If field not in DOM (like hidden section), show a toast
             toast.error("Please fill all required fields!");
           }
         }
-  
+
         return; // Stop submission
       }
-  
+
       // 🔹 Step 3: Submit form if valid
       await formik.submitForm();
     } catch (err) {
       console.error("Validation error:", err);
     }
   };
-  
+
   // 🧩 Helper function to get first nested error key
   function findFirstErrorKey(obj, prefix = "") {
     for (const key in obj) {
       const value = obj[key];
       const fullKey = prefix ? `${prefix}.${key}` : key;
-  
+
       if (typeof value === "string") {
         return fullKey;
       }
@@ -1036,183 +1071,212 @@ footwearVariants: Yup.array().when("productType", {
           {/* Decription */}
           <ProductDescriptionEditor formik={formik} />
 
-        
-         {/* Clothing Product Fields */}
-        
-                      {formik.values.productType === "Clothing" && (
-                        <ClothingVariants
-                          formik={formik}
-                          allSizes={["XS", "S", "M", "L", "XL", "2XL", "3XL"]}
-                        />
-                      )}
-         {/* Grocery Section */}
+          {/* Clothing Product Fields */}
 
-{formik.values.productType === "Grocery" && <GroceryVariantsUpdate formik={formik} units={units} Id={Id}/>}
-{formik.values.productType === "Footwear" &&  <FootwearFields formik={formik}/>}
+          {formik.values.productType === "Clothing" && (
+            <ClothingVariantUpdate
+              formik={formik}
+              allSizes={["XS", "S", "M", "L", "XL", "2XL", "3XL"]}
+               Id={Id}
+            />
+          )}
+          {/* Grocery Section */}
+
+          {formik.values.productType === "Grocery" && (
+            <GroceryVariantsUpdate formik={formik} units={units} Id={Id} />
+          )}
+          {formik.values.productType === "Footwear" && (
+            <FootwearFields formik={formik} />
+          )}
 
           {/* Electronics */}
-        {formik.values.productType === "Electronics" &&  <ElectronicsVariants formik={formik}/>}
+          {formik.values.productType === "Electronics" && (
+            <ElectronicsVariants formik={formik} />
+          )}
 
-          
-   {/* ===== Product Codes & SEO Details ===== */}
-<div className="mt-8 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-6">
+          {/* ===== Product Codes & SEO Details ===== */}
+          <div className="mt-8 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-6">
+            {/* ===== Section Title ===== */}
+            <div className="border-b border-gray-300 pb-3">
+              <h3 className="text-lg font-semibold text-gray-800">
+                Product Codes & SEO Details
+              </h3>
+              <p className="text-sm text-gray-500">
+                Identification codes and search engine optimization information
+              </p>
+            </div>
 
-  {/* ===== Section Title ===== */}
-  <div className="border-b border-gray-300 pb-3">
-    <h3 className="text-lg font-semibold text-gray-800">
-      Product Codes & SEO Details
-    </h3>
-    <p className="text-sm text-gray-500">
-      Identification codes and search engine optimization information
-    </p>
-  </div>
+            {/* ===== Product Codes ===== */}
+            <div className="space-y-4">
+              <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+                Product Identification
+              </h4>
 
-  {/* ===== Product Codes ===== */}
-  <div className="space-y-4">
-    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-      Product Identification
-    </h4>
-
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {/* SKU */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          SKU <span className="text-xs text-gray-400">(Auto if empty)</span>
-        </label>
-        <input
-          type="text"
-          name="sku"
-          placeholder="Auto-generated"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* SKU */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    SKU{" "}
+                    <span className="text-xs text-gray-400">
+                      (Auto if empty)
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    name="sku"
+                    placeholder="Auto-generated"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
                      focus:ring-2 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("sku")}
-        />
-        {formik.touched.sku && formik.errors.sku && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.sku}</p>
-        )}
-      </div>
+                    {...formik.getFieldProps("sku")}
+                  />
+                  {formik.touched.sku && formik.errors.sku && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {formik.errors.sku}
+                    </p>
+                  )}
+                </div>
 
-      {/* Barcode */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          Barcode
-        </label>
-        <input
-          type="text"
-          name="barcode"
-          placeholder="Optional"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                {/* Barcode */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Barcode
+                  </label>
+                  <input
+                    type="text"
+                    name="barcode"
+                    placeholder="Optional"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
                      focus:ring-2 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("barcode")}
-        />
-        {formik.touched.barcode && formik.errors.barcode && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.barcode}</p>
-        )}
-      </div>
+                    {...formik.getFieldProps("barcode")}
+                  />
+                  {formik.touched.barcode && formik.errors.barcode && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {formik.errors.barcode}
+                    </p>
+                  )}
+                </div>
 
-      {/* HSN Code */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          HSN Code
-        </label>
-        <input
-          type="text"
-          name="hsnCode"
-          placeholder="Tax classification"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                {/* HSN Code */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    HSN Code
+                  </label>
+                  <input
+                    type="text"
+                    name="hsnCode"
+                    placeholder="Tax classification"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
                      focus:ring-2 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("hsnCode")}
-        />
-        {formik.touched.hsnCode && formik.errors.hsnCode && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.hsnCode}</p>
-        )}
-      </div>
-    </div>
-  </div>
+                    {...formik.getFieldProps("hsnCode")}
+                  />
+                  {formik.touched.hsnCode && formik.errors.hsnCode && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {formik.errors.hsnCode}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
 
-  {/* ===== SEO Metadata ===== */}
-  <div className="space-y-4">
-    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-      SEO Metadata
-    </h4>
+            {/* ===== SEO Metadata ===== */}
+            <div className="space-y-4">
+              <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+                SEO Metadata
+              </h4>
 
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {/* Meta Title */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          Meta Title
-        </label>
-        <input
-          type="text"
-          name="metaTitle"
-          placeholder="Auto from product name"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Meta Title */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Meta Title
+                  </label>
+                  <input
+                    type="text"
+                    name="metaTitle"
+                    placeholder="Auto from product name"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
                      focus:ring-2 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("metaTitle")}
-        />
-        {formik.touched.metaTitle && formik.errors.metaTitle && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.metaTitle}</p>
-        )}
-      </div>
+                    {...formik.getFieldProps("metaTitle")}
+                  />
+                  {formik.touched.metaTitle && formik.errors.metaTitle && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {formik.errors.metaTitle}
+                    </p>
+                  )}
+                </div>
 
-      {/* Meta Keywords */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          Meta Keywords <span className="text-xs text-gray-400">(comma separated)</span>
-        </label>
-        <input
-          type="text"
-          name="metaKeywords"
-          placeholder="keyword1, keyword2"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                {/* Meta Keywords */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Meta Keywords{" "}
+                    <span className="text-xs text-gray-400">
+                      (comma separated)
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    name="metaKeywords"
+                    placeholder="keyword1, keyword2"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
                      focus:ring-2 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("metaKeywords")}
-        />
-        {formik.touched.metaKeywords && formik.errors.metaKeywords && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.metaKeywords}</p>
-        )}
-      </div>
-    </div>
+                    {...formik.getFieldProps("metaKeywords")}
+                  />
+                  {formik.touched.metaKeywords &&
+                    formik.errors.metaKeywords && (
+                      <p className="text-xs text-red-500 mt-1">
+                        {formik.errors.metaKeywords}
+                      </p>
+                    )}
+                </div>
+              </div>
 
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {/* Meta Description */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          Meta Description
-        </label>
-        <textarea
-          rows={3}
-          name="metaDescription"
-          placeholder="Short SEO-friendly description"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Meta Description */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Meta Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    name="metaDescription"
+                    placeholder="Short SEO-friendly description"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none
                      focus:ring-1 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("metaDescription")}
-        />
-        {formik.touched.metaDescription && formik.errors.metaDescription && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.metaDescription}</p>
-        )}
-      </div>
+                    {...formik.getFieldProps("metaDescription")}
+                  />
+                  {formik.touched.metaDescription &&
+                    formik.errors.metaDescription && (
+                      <p className="text-xs text-red-500 mt-1">
+                        {formik.errors.metaDescription}
+                      </p>
+                    )}
+                </div>
 
-      {/* Tags */}
-      <div className="form_group">
-        <label className="block text-sm font-medium text-gray-600 mb-1">
-          Tags <span className="text-xs text-gray-400">(comma separated)</span>
-        </label>
-        <input
-          type="text"
-          name="tags"
-          placeholder="tag1, tag2"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+                {/* Tags */}
+                <div className="form_group">
+                  <label className="block text-sm font-medium text-gray-600 mb-1">
+                    Tags{" "}
+                    <span className="text-xs text-gray-400">
+                      (comma separated)
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    name="tags"
+                    placeholder="tag1, tag2"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
                      focus:ring-2 focus:ring-green-300 focus:border-green-400"
-          {...formik.getFieldProps("tags")}
-        />
-        {formik.touched.tags && formik.errors.tags && (
-          <p className="text-xs text-red-500 mt-1">{formik.errors.tags}</p>
-        )}
-      </div>
-    </div>
-  </div>
-</div>
+                    {...formik.getFieldProps("tags")}
+                  />
+                  {formik.touched.tags && formik.errors.tags && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {formik.errors.tags}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="flex justify-between w-full">
             <div className="form_group ">

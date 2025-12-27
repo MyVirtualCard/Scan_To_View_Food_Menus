@@ -1,34 +1,137 @@
 
 
-import { motion, AnimatePresence } from "framer-motion";
+import axios from "axios";
+import { motion, AnimatePresence,Reorder } from "framer-motion";
 import { PlusCircle, Shirt, Tag, Layers } from "lucide-react";
+import { useState } from "react";
 import { useEffect, useRef } from "react";
-
+import toast from "react-hot-toast";
+import { GripVertical, X } from "lucide-react";
+import { CiSquarePlus } from "react-icons/ci";
 export default function ClothingVariants({ formik, allSizes }) {
-  console.log(formik.values.sizes)
+
+const createEmptyClothingVariant = (size) => ({
+  size,
+  brand: "",
+  price: "",
+  offerPrice: "",
+  discount: 0,
+  stock: 0,
+  outOfStock: false,
+
+  sku: "",
+  skuMode: "auto",
+  barcode: "",
+
+  productLabel: "none",
+
+  gst: "",
+  gstType: "exclusive",
+
+  ImageType: "Upload_Image",
+  ImageAddress: [],
+  images: [],
+
+  _tempImageUrl: "", // ✅ REQUIRED
+});
+
+
   const getError = (index, field) =>
     formik.touched.sizes?.[index]?.[field] &&
     formik.errors.sizes?.[index]?.[field];
+    
+const MAX_IMAGES = 5;
+const MAX_SIZE = 2 * 1024 * 1024;
 
-  // ✅ Add default S, M, L if no sizes exist
-  useEffect(() => {
-    if (!formik.values.sizes || formik.values.sizes.length === 0) {
-      const defaults = ["S"].map((s) => ({
-        size: s,
-        price: 0,
-        offerPrice: 0,
-        discount: 0,
-        stock: 0,
-        outOfStock: false,
-        selected: false,
-        gst: "",
-        gstType: "exclusive",
-        brand: "",
-      }));
-      formik.setFieldValue("sizes", defaults);
-      formik.setFieldValue("activeSize", 0);
+const isProbablyUrl = (value) => {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const [uploading, setUploading] = useState(false);
+const [uploadProgress, setUploadProgress] = useState(0);
+const handleClothingImageUpload = async (files) => {
+  if (!files?.length) return;
+
+  const existing = activeSize.images || [];
+  if (existing.length >= MAX_IMAGES) {
+    toast.error("Maximum 5 images allowed");
+    return;
+  }
+
+  const remaining = MAX_IMAGES - existing.length;
+  const toUpload = Array.from(files).slice(0, remaining);
+
+  setUploading(true);
+  setUploadProgress(0);
+
+  let uploadedBytes = 0;
+  const totalBytes = toUpload.reduce((s, f) => s + f.size, 0);
+
+  const uploads = toUpload.map((file) => {
+    if (file.size > MAX_SIZE) {
+      toast.error(`${file.name} exceeds 2MB`);
+      return null;
     }
-  }, []);
+
+    const formData = new FormData();
+        const progressMap = new Map();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("tags", "temp");
+    formData.append("folder", "temp/items/clothing");
+
+    return axios.post(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      formData,
+      {
+  onUploadProgress: (e) => {
+    progressMap.set(file.name, e.loaded);
+    const totalLoaded = [...progressMap.values()].reduce((a, b) => a + b, 0);
+    setUploadProgress(Math.round((totalLoaded / totalBytes) * 100));
+  }
+      }
+    );
+  }).filter(Boolean);
+
+  const results = await Promise.allSettled(uploads);
+
+  const uploaded = results
+    .filter(r => r.status === "fulfilled")
+    .map(r => ({
+      url: r.value.data.secure_url,
+      public_id: r.value.data.public_id,
+    }));
+
+  if (uploaded.length) {
+    const updated = [...formik.values.sizes];
+    updated[activeIndex].images = [...existing, ...uploaded];
+    formik.setFieldValue("sizes", updated);
+    toast.success("Images uploaded");
+  }
+
+  setUploading(false);
+};
+const normalizeClothingVariant = (variant) => ({
+  ...createEmptyClothingVariant(variant.size),
+  ...variant,
+});
+useEffect(() => {
+  if (formik.values.productType === "Clothing") {
+    clearTimeout(revalidateTimeout.current);
+    revalidateTimeout.current = setTimeout(() => {
+      formik.validateField("sizes");
+    }, 250);
+  }
+}, [formik.values.sizes.length, activeIndex]);
+
+
+
+
+
 
   // ✅ Light revalidation (no spam)
   const revalidateTimeout = useRef(null);
@@ -40,28 +143,85 @@ export default function ClothingVariants({ formik, allSizes }) {
       }, 250);
     }
   }, [JSON.stringify(formik.values.sizes)]);
+const activeIndex =
+  typeof formik.values.activeSize === "number"
+    ? formik.values.activeSize
+    : null;
 
-  const activeIndex = formik.values.activeSize;
-  const activeSize = formik.values.sizes?.[activeIndex] || null;
+const activeSize =
+  activeIndex !== null
+    ? formik.values.sizes?.[activeIndex]
+    : null;
 
-  const handleAddSize = (size) => {
-    if (!size) return;
-    const updated = [...formik.values.sizes];
-    updated.push({
-      size,
-      price: 0,
-      offerPrice: 0,
-      discount: 0,
-      stock: 0,
-      outOfStock: false,
-      selected: false,
-      gst: "",
-      gstType: "exclusive",
-      brand: "",
-    });
-    formik.setFieldValue("sizes", updated);
-    formik.setFieldValue("activeSize", updated.length - 1);
-  };
+
+
+const handleAddSize = (size) => {
+  if (!size) return;
+
+  const updated = [...formik.values.sizes, createEmptyClothingVariant(size)];
+  formik.setFieldValue("sizes", updated);
+  formik.setFieldValue("activeSize", updated.length - 1);
+};
+
+useEffect(() => {
+  if (!activeSize) return;
+  if (activeSize.skuMode !== "auto") return;
+  if (!formik.values.itemName) return;
+
+  const updated = [...formik.values.sizes];
+  updated[activeIndex].sku =
+    `${formik.values.itemName}-${activeSize.size}`
+      .toUpperCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^A-Z0-9-]/g, "");
+
+  formik.setFieldValue("sizes", updated);
+}, [formik.values.itemName, activeSize?.size]);
+const confirmDeleteSize = ({ size, onConfirm }) => {
+  toast.custom(
+    (t) => (
+      <div
+        className={`
+          bg-white rounded-lg shadow-lg 
+          p-4 flex flex-col gap-3 w-[280px] border border-gray-300
+          ${t.visible ? "animate-enter" : "animate-leave"}
+        `}
+      >
+        <p className="text-sm font-semibold text-gray-800">
+          Remove size <span className="text-red-600">{size}</span>?
+        </p>
+
+        <p className="text-xs text-gray-500">
+          This action cannot be undone.
+        </p>
+
+        <div className="flex justify-end gap-2 mt-2">
+          <button
+            onClick={() => toast.dismiss(t.id)}
+            className="px-3 py-1.5 text-xs rounded-md
+            border border-gray-300 text-gray-700
+            hover:bg-gray-100 transition"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={() => {
+              toast.dismiss(t.id);
+              onConfirm();
+            }}
+            className="px-3 py-1.5 text-xs rounded-md
+            bg-red-600 text-white
+            hover:bg-red-700 transition"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    ),
+    { duration: Infinity }
+  );
+};
 
   return (
     <div className="form_group mt-3 space-y-4">
@@ -92,17 +252,12 @@ export default function ClothingVariants({ formik, allSizes }) {
               className={`relative rounded-md border p-3 text-center shadow-sm cursor-pointer transition-all ${
                 activeIndex === index
                   ? "border-blue-600 bg-blue-50 shadow-md"
-                  : "border-gray-200 bg-white hover:border-blue-300"
+                  : "border-gray-300 bg-white hover:border-blue-300"
               }`}
-              onClick={() => {
-                // ✅ mark selected + activate editor
-                const updated = formik.values.sizes.map((s, i) => ({
-                  ...s,
-                  selected: i === index,
-                }));
-                formik.setFieldValue("sizes", updated);
-                formik.setFieldValue("activeSize", index);
-              }}
+         onClick={() => {
+  formik.setFieldValue("activeSize", index);
+}}
+
             >
               <h4 className="font-semibold text-gray-800">{item.size}</h4>
               <p className="text-xs text-gray-500">Stock: {item.stock || 0}</p>
@@ -115,15 +270,33 @@ export default function ClothingVariants({ formik, allSizes }) {
            
               <button
                 type="button"
-                className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-xs hover:bg-red-100"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const updated = [...formik.values.sizes];
-                  updated.splice(index, 1);
-                  formik.setFieldValue("sizes", updated);
-                  if (activeIndex === index)
-                    formik.setFieldValue("activeSize", null);
-                }}
+                className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-md hover:bg-red-100  place-items-center"
+onClick={(e) => {
+  e.stopPropagation();
+
+  confirmDeleteSize({
+    size: item.size,
+    onConfirm: () => {
+  const updated = [...formik.values.sizes];
+  updated.splice(index, 1);
+  formik.setFieldValue("sizes", updated);
+
+  const current = formik.values.activeSize;
+
+  if (current === index) {
+    formik.setFieldValue("activeSize", null);
+  } else if (current > index) {
+    formik.setFieldValue("activeSize", current - 1);
+  }
+
+  toast.success(`Size ${item.size} removed`);
+}
+
+  });
+}}
+
+
+
               >
                 ×
               </button>
@@ -146,6 +319,20 @@ export default function ClothingVariants({ formik, allSizes }) {
             </motion.button>
           ))}
       </div>
+{activeIndex === null && (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    className="mt-6 border border-dashed border-gray-300 rounded-lg p-6 text-center bg-gray-50"
+  >
+    <p className="text-gray-600 text-sm font-medium">
+      👆 Select a size to start editing
+    </p>
+    <p className="text-xs text-gray-500 mt-1">
+      Choose any size card above to manage price, stock, and images
+    </p>
+  </motion.div>
+)}
 
       {/* Active Editor */}
       {activeSize && (
@@ -158,7 +345,7 @@ export default function ClothingVariants({ formik, allSizes }) {
           </h4>
 
           {/* Fields */}
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {/* Brand */}
             <div className="col-span-2">
               <label className="text-xs text-gray-500">Brand</label>
@@ -234,6 +421,37 @@ export default function ClothingVariants({ formik, allSizes }) {
                 className="w-full border rounded-md p-2 text-sm focus:ring-1 focus:ring-green-400 outline-none"
               />
             </div>
+{/* SKU */}
+<div>
+  <label className="text-xs text-gray-500">SKU</label>
+  <input
+    type="text"
+    value={activeSize.sku}
+    onChange={(e) => {
+      const updated = [...formik.values.sizes];
+      updated[activeIndex].sku =
+        e.target.value.toUpperCase().replace(/\s+/g, "-");
+      updated[activeIndex].skuMode = "manual";
+      formik.setFieldValue("sizes", updated);
+    }}
+    className="w-full border rounded-md p-2 text-sm"
+  />
+</div>
+
+{/* Barcode */}
+<div>
+  <label className="text-xs text-gray-500">Barcode</label>
+  <input
+    type="text"
+    value={activeSize.barcode}
+    onChange={(e) => {
+      const updated = [...formik.values.sizes];
+      updated[activeIndex].barcode = e.target.value;
+      formik.setFieldValue("sizes", updated);
+    }}
+    className="w-full border rounded-md p-2 text-sm"
+  />
+</div>
 
             {/* Stock */}
             <div>
@@ -294,7 +512,501 @@ export default function ClothingVariants({ formik, allSizes }) {
                 <option value="inclusive">Inclusive</option>
               </select>
             </div>
+
+
           </div>
+{/* 🖼️ Variant Images */}
+<div className="mt-5 pt-1">
+  <h4 className="text-sm font-semibold text-gray-800 mb-3">
+    🖼️ Size-{activeSize.size} Images <sup className="text-red-500">*</sup>
+  </h4>
+
+  {/* Image Type */}
+  <select
+    value={activeSize.ImageType}
+ onChange={(e) => {
+  const updated = [...formik.values.sizes];
+  updated[activeIndex].ImageType = e.target.value;
+  formik.setFieldValue("sizes", updated);
+}}
+
+    className="border rounded-md p-2 text-sm w-full bg-white mb-4"
+  >
+    <option value="Upload_Image">Upload Images</option>
+    <option value="Paste_Image_Address">Paste Image Links</option>
+  </select>
+
+{/* ================= UPLOAD MODE ================= */}
+{activeSize.ImageType === "Upload_Image" && (
+  <div className="space-y-4">
+    {/* Upload Zone */}
+    {activeSize.images?.length < MAX_IMAGES && (
+      <>
+        <label
+          className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5
+          flex flex-col items-center justify-center transition
+          ${
+            uploading
+              ? "border-green-400 bg-green-50 cursor-not-allowed"
+              : "border-gray-400 hover:border-green-400 hover:bg-green-50"
+          }`}
+        >
+          <span className="text-3xl mb-1">
+            {uploading ? "⏳" : "📤"}
+          </span>
+
+          <span className="text-sm font-semibold text-gray-700">
+            {uploading
+              ? "Uploading images..."
+              : "Click to upload images"}
+          </span>
+
+          <span className="text-xs text-gray-500">
+            {uploading
+              ? `${uploadProgress}% completed`
+              : "You can upload multiple times"}
+          </span>
+
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={uploading}
+            className="hidden"
+            onChange={(e) =>
+              handleClothingImageUpload(e.target.files)
+            }
+          />
+
+          {/* Upload Progress */}
+          {uploading && (
+            <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+              <div className="flex justify-between text-[11px] text-gray-600 mb-1">
+                <span className="font-medium">
+                  Uploading images…
+                </span>
+                <span className="tabular-nums">
+                  {uploadProgress}%
+                </span>
+              </div>
+
+              <div className="relative h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+                <div
+                  className="absolute left-0 top-0 h-full rounded-full
+                  bg-gradient-to-r from-green-400 via-emerald-500 to-green-600
+                  transition-[width] duration-300 ease-out animate-pulse"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+                <div
+                  className="absolute inset-0 bg-white/30
+                  animate-[shimmer_1.5s_infinite]"
+                  style={{
+                    maskImage:
+                      "linear-gradient(120deg, transparent 30%, white 50%, transparent 70%)",
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {!uploading && uploadProgress === 100 && (
+            <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+              <div className="flex items-center gap-2 text-xs text-green-700">
+                <span className="animate-bounce">✅</span>
+                <span>Upload complete</span>
+              </div>
+            </div>
+          )}
+        </label>
+
+        <span className="text-[11px] text-gray-500">
+          Max file size: 2MB per image • JPG / PNG / WEBP
+        </span>
+      </>
+    )}
+
+    {/* Preview Grid */}
+    {activeSize.images?.length > 0 && (
+      <Reorder.Group
+        axis="x"
+        values={activeSize.images}
+        onReorder={(newOrder) => {
+          const updated = [...formik.values.sizes];
+          updated[activeIndex].images = newOrder;
+          formik.setFieldValue("sizes", updated);
+        }}
+        className="grid grid-cols-3 sm:grid-cols-6 gap-3"
+      >
+        {activeSize.images.map((img, i) => (
+          <Reorder.Item
+            key={img.public_id || img.url}
+            value={img}
+            whileHover={{ scale: 1.03 }}
+            className="group relative rounded-md overflow-hidden
+            border border-gray-300 bg-white shadow-sm hover:border-green-500"
+          >
+            {/* IMAGE */}
+            <img
+              src={img.url}
+              className="w-auto h-24 object-cover mx-auto"
+            />
+
+            {/* INDEX */}
+            <div className="absolute -top-1 left-0">
+              <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                #{i + 1}
+              </small>
+            </div>
+
+            {/* DRAG HANDLE */}
+            {!uploading && (
+              <div
+                className="absolute inset-0 flex items-center justify-center
+                bg-black/0 group-hover:bg-black/10
+                opacity-0 group-hover:opacity-100 transition cursor-grab"
+              >
+                <div className="bg-blue-500 text-white p-1 rounded-sm">
+                  <GripVertical size={16} />
+                </div>
+              </div>
+            )}
+
+            {/* REMOVE */}
+            {!uploading && (
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = [...formik.values.sizes];
+                  updated[activeIndex].images =
+                    updated[activeIndex].images.filter(
+                      (_, idx) => idx !== i
+                    );
+                  formik.setFieldValue("sizes", updated);
+                }}
+                className="absolute top-1 right-1 bg-red-500 text-white p-1
+                rounded-full opacity-0 group-hover:opacity-100
+                hover:bg-red-600 transition"
+              >
+                <X size={14} />
+              </button>
+            )}
+
+            {/* COVER BADGE */}
+            {i === 0 && (
+              <span
+                className="absolute bottom-0 left-0 bg-green-600 text-white
+                text-[10px] px-2 py-0.5 rounded-sm"
+              >
+                Cover Image
+              </span>
+            )}
+          </Reorder.Item>
+        ))}
+      </Reorder.Group>
+    )}
+
+    {/* Uploading Skeletons */}
+    {uploading && (
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        {[1, 2, 3].map((_, i) => (
+          <div
+            key={i}
+            className="h-24 rounded-lg bg-gray-300 animate-pulse"
+          />
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
+  
+   {/* ================= PASTE MODE ================= */}
+  {activeSize.ImageType === "Paste_Image_Address" && (
+    <div className="space-y-4 relative">
+      {/* INPUT + ADD */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          placeholder="Paste image URL (https://...)"
+          value={activeSize._tempImageUrl || ""}
+          disabled={activeSize.ImageAddress?.length >= MAX_IMAGES}
+          onChange={(e) => {
+            const updated = [...formik.values.sizes];
+            updated[activeIndex]._tempImageUrl = e.target.value;
+            formik.setFieldValue("sizes", updated);
+          }}
+          className="flex-1 border rounded-md px-3 py-2 text-sm
+          focus:ring-green-500 outline-none
+          disabled:bg-gray-100 disabled:cursor-not-allowed"
+        />
+  
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.9 }}
+          disabled={
+            !activeSize._tempImageUrl?.trim() ||
+            activeSize.ImageAddress?.length >= MAX_IMAGES
+          }
+          onClick={() => {
+            const url = activeSize._tempImageUrl?.trim();
+            if (!url) return;
+  
+            if (!isProbablyUrl(url)) {
+              toast.error("Invalid image URL");
+              return;
+            }
+  
+            const existing = activeSize.ImageAddress || [];
+  
+            if (existing.includes(url)) {
+              toast.error("Image already added");
+              return;
+            }
+  
+            if (existing.length >= MAX_IMAGES) {
+              toast.error(`Maximum ${MAX_IMAGES} images allowed`);
+              return;
+            }
+  
+            const updated = [...formik.values.sizes];
+            updated[activeIndex].ImageAddress = [...existing, url];
+            updated[activeIndex]._tempImageUrl = "";
+            formik.setFieldValue("sizes", updated);
+          }}
+          className="px-4 py-2 text-sm rounded-md font-semibold
+          bg-green-600 text-white flex items-center gap-2
+          hover:bg-green-700 transition
+          disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Add
+        </motion.button>
+      </div>
+  
+      <p className="text-xs text-gray-500">
+        Max {MAX_IMAGES} images. First image is used as product cover.
+      </p>
+  
+      {/* PREVIEW + DRAG */}
+      {activeSize.ImageAddress?.length > 0 && (
+        <Reorder.Group
+          axis="x"
+          values={activeSize.ImageAddress}
+          onReorder={(newOrder) => {
+            const updated = [...formik.values.sizes];
+            updated[activeIndex].ImageAddress = newOrder;
+            formik.setFieldValue("sizes", updated);
+          }}
+          className="grid grid-cols-3 sm:grid-cols-7 gap-3 my-4"
+        >
+          {activeSize.ImageAddress.map((url, i) => (
+            <Reorder.Item
+              key={url}
+              value={url}
+              whileHover={{ scale: 1.03 }}
+              className="group relative rounded-md overflow-hidden
+              border border-gray-300 bg-white shadow-sm hover:border-green-600"
+            >
+              <img
+                src={url}
+                onError={(e) =>
+                  (e.currentTarget.src =
+                    "https://via.placeholder.com/150?text=Invalid+Image")
+                }
+                className="w-auto h-24 object-cover mx-auto"
+              />
+  
+              <div className="absolute -top-1 left-0">
+                <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                  #{i + 1}
+                </small>
+              </div>
+  
+              {/* DRAG HANDLE */}
+              <div
+                className="absolute inset-0 flex items-center justify-center
+                bg-black/0 group-hover:bg-black/10
+                opacity-0 group-hover:opacity-100
+                transition cursor-grab"
+              >
+                <div className="bg-blue-500 text-white p-1 rounded-sm">
+                  <GripVertical size={16} />
+                </div>
+              </div>
+  
+              {/* REMOVE */}
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = [...formik.values.sizes];
+                  updated[activeIndex].ImageAddress =
+                    updated[activeIndex].ImageAddress.filter(
+                      (_, idx) => idx !== i
+                    );
+                  formik.setFieldValue("sizes", updated);
+                }}
+                className="absolute top-1 right-1 bg-red-500 text-white
+                p-1 rounded-full opacity-0 group-hover:opacity-100
+                hover:bg-red-600 transition"
+              >
+                <X size={14} />
+              </button>
+  
+              {/* COVER */}
+              {i === 0 && (
+                <span className="absolute bottom-0 left-0 bg-green-600
+                text-white text-[10px] px-2 py-0.5 rounded">
+                  Cover Image
+                </span>
+              )}
+            </Reorder.Item>
+          ))}
+        </Reorder.Group>
+      )}
+    </div>
+  )}
+  
+</div>
+
+
+
+             
+                {/* Product Highlight */}
+<div className="mt-8">
+  <label className="block text-gray-700 font-medium mb-2">
+    Product Highlight
+  </label>
+
+  <div
+    className="
+      grid grid-cols-2 gap-3 p-2
+      sm:grid-cols-3
+      md:grid-cols-4
+      lg:grid-cols-5
+      xl:grid-cols-6
+    "
+  >
+    {[
+      {
+        value: "none",
+        label: "None",
+        icon: "",
+        tooltip: "No highlight badge will be shown",
+        classes: {
+          active: "border-gray-400 bg-gray-100",
+          text: "text-gray-700",
+          dot: "bg-gray-400",
+        },
+      },
+      {
+        value: "limited-time",
+        label: "Limited Time",
+        icon: "⏳",
+        tooltip: "Available only for a short period",
+        classes: {
+          active: "border-blue-500 bg-blue-50",
+          text: "text-blue-700",
+          dot: "bg-blue-500",
+        },
+      },
+      {
+        value: "limited-stock",
+        label: "Limited Stock",
+        icon: "📦",
+        tooltip: "Hurry! Only a few left in stock",
+        classes: {
+          active: "border-red-500 bg-red-50",
+          text: "text-red-700",
+          dot: "bg-red-500",
+        },
+      },
+      {
+        value: "new-arrival",
+        label: "New Arrival",
+        icon: "🆕",
+        tooltip: "Recently added to the store",
+        classes: {
+          active: "border-green-500 bg-green-50",
+          text: "text-green-700",
+          dot: "bg-green-500",
+        },
+      },
+      {
+        value: "best-seller",
+        label: "Best Seller",
+        icon: "🔥",
+        tooltip: "Customer favorite product",
+        classes: {
+          active: "border-orange-500 bg-orange-50",
+          text: "text-orange-700",
+          dot: "bg-orange-500",
+        },
+      },
+    ].map((item) => {
+      const isSelected = activeSize.productLabel === item.value;
+
+      return (
+        <label
+          key={item.value}
+          className={`
+            group relative flex items-center justify-center
+            cursor-pointer rounded-md p-2 min-w-[100px]
+            border transition-all
+            ${
+              isSelected
+                ? `${item.classes.active} shadow-md`
+                : "border-gray-300 bg-white hover:border-gray-400"
+            }
+            hover:scale-105
+          `}
+        >
+          <input
+            type="radio"
+            className="absolute opacity-0 w-0 h-0"
+            checked={isSelected}
+            onChange={() => {
+              const updated = [...formik.values.sizes];
+              updated[activeIndex].productLabel = item.value;
+              formik.setFieldValue("sizes", updated);
+            }}
+          />
+
+          {/* Badge Content */}
+          <div className={`flex items-center gap-1 ${item.classes.text}`}>
+            {item.icon && <span className="text-sm">{item.icon}</span>}
+            <span className="font-semibold text-xs sm:text-sm truncate">
+              {item.label}
+            </span>
+          </div>
+
+          {/* Tooltip */}
+          <span
+            className="
+              absolute -top-6 left-1/2 -translate-x-1/2
+              bg-black text-white text-[0.6rem] rounded-sm px-2 py-1
+              whitespace-nowrap z-10
+              opacity-0 group-hover:opacity-100
+              transition-opacity
+            "
+          >
+            {item.tooltip}
+          </span>
+
+          {/* Active Indicator */}
+          {isSelected && (
+            <span
+              className={`absolute -top-1 -right-1 w-2 h-2 rounded-full ${item.classes.dot} animate-pulse`}
+            />
+          )}
+        </label>
+      );
+    })}
+  </div>
+
+  <small className="block text-gray-500 mt-2 italic text-sm">
+    Pick one highlight (optional). Customers will see this badge on the product card.
+  </small>
+</div>
 
           {/* Preview */}
           <motion.div

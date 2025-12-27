@@ -21,7 +21,7 @@ import { features } from "process";
 
 const parser = new DataUriParser();
 
-const finalizeImages = async (variants, shopId) => {
+const finalizeGroceryImages = async (variants, shopId) => {
   const finalizedVariants = [];
 
   for (const v of variants) {
@@ -55,6 +55,33 @@ const finalizeImages = async (variants, shopId) => {
   }
 
   return finalizedVariants;
+};
+  // 🔥 Promote temp images → permanent (same infra as grocery)
+
+export const finalizeClothingImages = async (sizes, shopId) => {
+  for (const size of sizes) {
+    for (const img of size.images || []) {
+      if (!img.public_id.startsWith("temp/")) continue;
+
+      // rename only temp images
+      const newId = img.public_id.replace(
+        "temp/items/clothing",
+        `items/${shopId}/clothing`
+      );
+
+      if (newId === img.public_id) continue;
+
+      const res = await cloudinary.uploader.rename(
+        img.public_id,
+        newId
+      );
+
+      img.public_id = res.public_id;
+      img.url = res.secure_url;
+    }
+  }
+
+  return sizes;
 };
 
 // ======================================================
@@ -224,44 +251,6 @@ while (
 
     // ✅ Product-type-specific creation
     switch (productType) {
-
-      // ---------------- CLOTHING ----------------
-case "Clothing": {
-  // ✅ support both nested and direct sizes array
-  const sizes = clothing?.sizes || req.body.sizes || [];
-
-  if (!Array.isArray(sizes) || sizes.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Clothing sizes are required!",
-    });
-  }
-
-  // ✅ Format sizes cleanly before saving
-  const formattedSizes = sizes.map((s) => ({
-    size: s.size,
-    brand: s.brand?.trim() || "",
-    stock: Number(s.stock) || 0,
-    price: Number(s.price) || 0,
-    offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
-    discount:
-      s.price && s.offerPrice
-        ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
-        : s.discount || 0,
-    gst: Number(s.gst) || 0,
-    gstType: s.gstType || "exclusive",
-  }));
-
-  // ✅ Create the clothing product
-  item = await Clothing.create({
-    ...basePayload,
-    sizes: formattedSizes,
-    outOfStock: formattedSizes.every((v) => v.stock <= 0),
-  });
-
-  break;
-}
-
       // ---------------- GROCERY ----------------
 case "Grocery": {
   if (
@@ -321,7 +310,7 @@ case "Grocery": {
     };
   });
 // 🔥 Promote temp images → permanent
-const finalizedVariants = await finalizeImages(
+const finalizedVariants = await finalizeGroceryImages(
   variants,
   shop._id
 );
@@ -348,8 +337,88 @@ item = await Grocery.create({
 
   break;
 }
+// ---------------- CLOTHING ----------------
+case "Clothing": {
+  const rawSizes = clothing?.sizes || req.body.sizes;
+
+  if (!Array.isArray(rawSizes) || rawSizes.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "At least one clothing size variant is required",
+    });
+  }
+
+  // 🛑 HARD VALIDATION + NORMALIZATION
+  const variants = rawSizes.map((s, index) => {
+    if (!s.size) {
+      throw new Error(`Clothing variant ${index}: size is required`);
+    }
+
+    if (!s.price && !s.offerPrice) {
+      throw new Error(
+        `Clothing variant ${index}: price or offerPrice is required`
+      );
+    }
+
+    const price = s.price ? Number(s.price) : null;
+    const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
+
+    return {
+      // 🔹 Identity
+      size: s.size.trim(),
+      brand: s.brand?.trim() || "",
+
+      // 🔹 Pricing
+      price,
+      offerPrice,
+      discount:
+        price && offerPrice && offerPrice < price
+          ? Math.round(((price - offerPrice) / price) * 100)
+          : 0,
+
+      gst: Number(s.gst) || 0,
+      gstType: s.gstType || "exclusive",
+
+      // 🔹 Inventory
+      stock: Number(s.stock) || 0,
+
+      // 🔹 Codes
+      sku: s.sku || null,
+      barcode: s.barcode || null,
+      productLabel: s.productLabel || "",
+
+      // 🔹 Image Handling (MATCHES GROCERY)
+      ImageType: s.ImageType || "Upload_Image",
+
+      ImageAddress: Array.isArray(s.ImageAddress)
+        ? s.ImageAddress.filter(Boolean)
+        : [],
+
+      images: Array.isArray(s.images)
+        ? s.images.map(img => ({
+            url: img.url,
+            public_id: img.public_id,
+          }))
+        : [],
+    };
+  });
 
 
+// 🔥 Promote temp images → permanent
+const finalizedVariants = await finalizeClothingImages(
+  variants,
+  shop._id
+);
+
+  item = await Clothing.create({
+    ...basePayload,
+    sizes: finalizedVariants,
+
+    outOfStock: finalizedVariants.every(v => v.stock <= 0),
+  });
+
+  break;
+}
 
 // ---------------- ELECTRONICS ----------------
 case "Electronics": {
@@ -612,6 +681,24 @@ export const GetItemBySlug = async (req, res) => {
   }
 };
 
+async function deleteRemovedClothingImages(oldSizes, newSizes) {
+  const oldIds = [];
+  const newIds = [];
+
+  oldSizes.forEach(s =>
+    s.images?.forEach(i => i.public_id && oldIds.push(i.public_id))
+  );
+
+  newSizes.forEach(s =>
+    s.images?.forEach(i => i.public_id && newIds.push(i.public_id))
+  );
+
+  const toDelete = oldIds.filter(id => !newIds.includes(id));
+
+  await Promise.allSettled(
+    toDelete.map(id => cloudinary.uploader.destroy(id))
+  );
+}
 
 export const UpdateItemById = async (req, res) => {
   try {
@@ -756,35 +843,7 @@ export const UpdateItemById = async (req, res) => {
 
     // ✅ Product-type-specific updates
     switch (productType) {
-      // ---------------- CLOTHING ----------------
-      case "Clothing": {
-        if (!clothing?.sizes || clothing.sizes.length === 0)
-          return res
-            .status(400)
-            .json({ success: false, message: "Clothing sizes are required!" });
 
-        const mappedSizes = clothing.sizes.map((s) => ({
-          size: s.size,
-          brand:s.brand,
-          stock: s.stock || 0,
-          price: s.price,
-          offerPrice: s.offerPrice || null,
-          discount:
-            s.discount ??
-            (s.price && s.offerPrice
-              ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
-              : 0),
-          gst: s.gst || 0,
-          gstType: s.gstType || "exclusive",
-        }));
-
-        updatedItem = await Clothing.findByIdAndUpdate(
-          id,
-          { ...basePayload, sizes: mappedSizes },
-          { new: true }
-        );
-        break;
-      }
 // ---------------- GROCERY ----------------
 case "Grocery": {
   if (!grocery?.variants || grocery.variants.length === 0) {
@@ -849,6 +908,115 @@ const variants = grocery.variants.map(v => ({
       expiryDate: grocery.expiryDate || null,
       manufactureDate: grocery.manufactureDate || null,
       outOfStock: variants.every(v => v.stock <= 0),
+    },
+    { new: true }
+  );
+
+  break;
+}
+// ---------------- CLOTHING ----------------
+case "Clothing": {
+  if (!clothing?.sizes || clothing.sizes.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Clothing sizes are required!",
+    });
+  }
+
+  // 🔥 Existing item check
+  const existingClothing = await Clothing.findById(id);
+  if (!existingClothing) {
+    return res.status(404).json({
+      success: false,
+      message: "Clothing item not found!",
+    });
+  }
+  const existingSizeMap = new Map(
+  existingClothing.sizes.map(s => [s._id.toString(), s])
+);
+const oldPublicIds = [];
+
+existingClothing.sizes.forEach(size => {
+  size.images?.forEach(img => {
+    if (img.public_id) oldPublicIds.push(img.public_id);
+  });
+});
+
+  // ✅ Normalize sizes (safe + stable)
+const sizes = clothing.sizes.map((s, index) => {
+
+  const existing = s._id
+    ? existingSizeMap.get(s._id.toString())
+    : null;
+
+  const price = s.price ? Number(s.price) : null;
+  const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
+
+  return {
+    _id: s._id || undefined,
+
+    size: s.size.trim(),
+    brand: s.brand?.trim() || "",
+
+    price,
+    offerPrice,
+
+    discount:
+      price && offerPrice && offerPrice < price
+        ? Math.round(((price - offerPrice) / price) * 100)
+        : 0,
+
+    gst: Number(s.gst) || 0,
+    gstType: s.gstType || "exclusive",
+
+    stock: Number(s.stock) || 0,
+
+    sku: s.sku || null,
+    barcode: s.barcode || null,
+
+    productLabel: s.productLabel || "none",
+
+    ImageType: s.ImageType || existing?.ImageType || "Upload_Image",
+
+    // ✅ MERGE, NOT REPLACE
+    ImageAddress:
+      s.ImageAddress?.length
+        ? s.ImageAddress.filter(Boolean)
+        : existing?.ImageAddress || [],
+
+    images:
+      s.images?.length
+        ? s.images
+        : existing?.images || [],
+        
+  };
+});
+
+
+  // 🔥 Promote temp images → permanent (SAFE)
+  const finalizedSizes = await finalizeClothingImages(
+    sizes,
+    existingClothing.shopId
+  );
+const newPublicIds = [];
+
+sizes.forEach(size => {
+  size.images?.forEach(img => {
+    if (img.public_id) newPublicIds.push(img.public_id);
+  });
+});
+const imagesToDelete = oldPublicIds.filter(
+  pid => !newPublicIds.includes(pid)
+);
+// 🔥 CLOUDINARY CLEANUP (CRITICAL)
+await deleteRemovedClothingImages(existingClothing.sizes, finalizedSizes);
+
+  updatedItem = await Clothing.findByIdAndUpdate(
+    id,
+    {
+      ...basePayload,
+      sizes: finalizedSizes,
+      outOfStock: finalizedSizes.every(s => s.stock <= 0),
     },
     { new: true }
   );
@@ -1063,6 +1231,64 @@ export const deleteGroceryVariantImage = async (req, res) => {
     });
   }
 };
+export const deleteClothingSizeImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { sizeId, public_id } = req.body;
+
+    if (!sizeId || !public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "sizeId and public_id are required",
+      });
+    }
+
+    // 🔎 Find clothing item
+    const item = await Clothing.findById(id);
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Clothing item not found",
+      });
+    }
+
+    // 🔎 Find size (subdocument)
+    const size = item.sizes.id(sizeId);
+    if (!size) {
+      return res.status(404).json({
+        success: false,
+        message: "Clothing size not found",
+      });
+    }
+
+    // ☁️ Delete from Cloudinary (safe)
+    try {
+      await cloudinary.uploader.destroy(public_id);
+    } catch (err) {
+      // Don't fail DB op if Cloudinary already deleted it
+      console.warn("⚠️ Cloudinary delete skipped:", public_id);
+    }
+
+    // 🧹 Remove from DB
+    size.images = size.images.filter(
+      img => img.public_id !== public_id
+    );
+
+    await item.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Image deleted successfully",
+    });
+
+  } catch (err) {
+    console.error("deleteClothingSizeImage Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
 
 
 const getModelByType = (type) => {
@@ -1189,79 +1415,125 @@ export const filterProductsByCategories = async (req, res) => {
 };
 
 
-// DELETE ITEM by ID only
+
+// DELETE ITEM by ID (delete all variant images from Cloudinary)
 // export const DeleteItemById = async (req, res) => {
 //   try {
 //     const { id } = req.params;
 
-//     // Find the item first
 //     const item = await ItemModel.findById(id);
 //     if (!item) {
-//       return res.status(404).json({ success: false, message: "Item not found" });
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Item not found" });
 //     }
 
-//     // Delete image from Cloudinary if uploaded
-//     if (item.image?.public_id) {
-//       try {
-//         await cloudinary.uploader.destroy(item.image.public_id);
-//       } catch (err) {
-//         console.error("Cloudinary deletion error:", err);
+//     // 🧹 Collect Cloudinary deletions
+//     const deletions = [];
+
+//     for (const variant of item.variants || []) {
+//       if (
+//         variant.ImageType === "Upload_Image" &&
+//         Array.isArray(variant.images)
+//       ) {
+//         for (const img of variant.images) {
+//           if (img.public_id) {
+//             deletions.push(
+//               cloudinary.uploader.destroy(img.public_id)
+//             );
+//           }
+//         }
 //       }
+//     };
+//   for (const sizes of item.sizes || []) {
+//       if (
+//         sizes.ImageType === "Upload_Image" &&
+//         Array.isArray(sizes.images)
+//       ) {
+//         for (const img of sizes.images) {
+//           if (img.public_id) {
+//             deletions.push(
+//               cloudinary.uploader.destroy(img.public_id)
+//             );
+//           }
+//         }
+//       }
+//     };
+//     // 🚀 Execute deletions in parallel
+//     if (deletions.length > 0) {
+//       await Promise.allSettled(deletions);
 //     }
 
-//     // Delete the item from DB
+//     // 🗑️ Delete item document
 //     await ItemModel.findByIdAndDelete(id);
 
-//     res.status(200).json({ success: true, message: "Item deleted successfully", data: item });
+//     return res.status(200).json({
+//       success: true,
+//       message: "Item and all images deleted successfully!",
+//       data: item,
+//     });
 //   } catch (err) {
 //     console.error("Delete Item Error:", err);
-//     res.status(500).json({ success: false, message: "Server error" });
+//     return res.status(500).json({
+//       success: false,
+//       message: "Server error",
+//     });
 //   }
 // };
 
-// DELETE ITEM by ID (delete all variant images from Cloudinary)
 export const DeleteItemById = async (req, res) => {
   try {
     const { id } = req.params;
 
     const item = await ItemModel.findById(id);
+    
     if (!item) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Item not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
     }
 
-    // 🧹 Collect Cloudinary deletions
     const deletions = [];
 
-    for (const variant of item.variants || []) {
-      if (
-        variant.ImageType === "Upload_Image" &&
-        Array.isArray(variant.images)
-      ) {
-        for (const img of variant.images) {
-          if (img.public_id) {
-            deletions.push(
-              cloudinary.uploader.destroy(img.public_id)
-            );
-          }
+    const collectImages = (images) => {
+      if (!Array.isArray(images)) return;
+
+      for (const img of images) {
+        if (img?.public_id) {
+          deletions.push(
+            cloudinary.uploader.destroy(img.public_id)
+          );
         }
       }
+    };
+
+    // 🔹 Variants
+    for (const variant of item.variants || []) {
+      collectImages(variant.images);
+    }
+    // 🔹 Sizes
+    for (const size of item.sizes || []) {
+      collectImages(size.images);
     }
 
-    // 🚀 Execute deletions in parallel
-    if (deletions.length > 0) {
-      await Promise.allSettled(deletions);
+    if (deletions.length) {
+      const results = await Promise.allSettled(deletions);
+
+      results.forEach((r) => {
+        if (r.status === "rejected") {
+          console.error("Cloudinary delete failed:", r.reason);
+        }
+      });
     }
 
-    // 🗑️ Delete item document
     await ItemModel.findByIdAndDelete(id);
 
     return res.status(200).json({
       success: true,
-      message: "Item and all images deleted successfully",
-      data: item,
+      message: "Item and all uploaded images deleted successfully",
     });
+
   } catch (err) {
     console.error("Delete Item Error:", err);
     return res.status(500).json({
@@ -1270,4 +1542,3 @@ export const DeleteItemById = async (req, res) => {
     });
   }
 };
-

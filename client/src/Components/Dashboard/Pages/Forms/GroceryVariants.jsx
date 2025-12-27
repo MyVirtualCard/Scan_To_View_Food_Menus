@@ -99,7 +99,7 @@ export default function GroceryVariants({ formik, units }) {
 
         formData.append("file", file);
         formData.append("upload_preset", "zap_dine");
-
+formData.append("tags", "temp");
         // 🔥 TEMP upload
         formData.append("folder", "temp/items/grocery");
         formData.append("context", `temp=true|uploadedAt=${uploadedAt}`);
@@ -255,7 +255,7 @@ export default function GroceryVariants({ formik, units }) {
                   formik.errors.groceryVariants?.[index]?.ImageAddress);
               const invalid = isVariantInvalid(variant);
               const isEditing = activeEditIndex === index;
-              console.log(variant);
+            
               return (
                 <motion.div
                   key={index}

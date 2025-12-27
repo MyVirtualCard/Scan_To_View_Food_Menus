@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useEffect, useState, useRef } from "react";
 import TimePicker from "react-time-picker";
 import { useFormik } from "formik";
@@ -73,8 +71,6 @@ const AddItemForm = ({
     HandleFetchItem();
   }, [SingleItemId]);
 
-
-
   const units = [
     // General
     "Piece",
@@ -124,7 +120,6 @@ const AddItemForm = ({
     "Unit",
   ];
 
-
   //auto image
   const [categories, setCategories] = useState([]);
 
@@ -145,7 +140,6 @@ const AddItemForm = ({
     fetchCategories();
   }, [shop[0]?.shopUsername]);
 
-
   const validationSchema = Yup.object().shape({
     itemName: Yup.string().required("Item name is required!"),
     description: Yup.string().required("Description is required!"),
@@ -155,106 +149,95 @@ const AddItemForm = ({
 
     productType: Yup.string().required("Product type is required!"),
     // 🆕 Grocery Variants
-groceryVariants: Yup.array().when("productType", {
-  is: "Grocery",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.object().shape({
-          // 🔹 Basic fields
-          label: Yup.string()
-            .trim()
-            .required("Variant label is required!"),
+    groceryVariants: Yup.array().when("productType", {
+      is: "Grocery",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.object().shape({
+              // 🔹 Basic fields
+              label: Yup.string().trim().required("Variant label is required!"),
 
-          qty: Yup.number()
-            .typeError("Quantity must be a number")
-            .positive("Quantity must be greater than 0")
-            .required("Quantity is required!"),
+              qty: Yup.number()
+                .typeError("Quantity must be a number")
+                .positive("Quantity must be greater than 0")
+                .required("Quantity is required!"),
 
-          unit: Yup.string()
-            .trim()
-            .required("Unit is required!"),
+              unit: Yup.string().trim().required("Unit is required!"),
 
-          price: Yup.number()
-            .typeError("Price must be a number")
-            .positive("Price must be greater than 0")
-            .required("Price is required!"),
+              price: Yup.number()
+                .typeError("Price must be a number")
+                .positive("Price must be greater than 0")
+                .required("Price is required!"),
 
-          offerPrice: Yup.number()
-            .nullable()
-            .transform((value, originalValue) =>
-              String(originalValue).trim() === "" ? null : value
-            )
-            .min(0, "Offer price cannot be negative")
-            .max(
-              Yup.ref("price"),
-              "Offer price cannot exceed price"
-            ),
-
-          discount: Yup.number()
-            .nullable()
-            .min(0, "Discount cannot be negative"),
-
-          gst: Yup.number()
-            .typeError("GST must be a number")
-            .min(0, "GST cannot be negative")
-            .max(100, "GST cannot exceed 100%")
-            .required("GST is required!"),
-
-          gstType: Yup.string()
-            .oneOf(["exclusive", "inclusive"])
-            .required("GST type is required!"),
-
-          stock: Yup.number()
-            .typeError("Stock must be a number")
-            .min(0, "Stock cannot be negative")
-            .required("Stock is required!"),
-
-          // 🔥 IMAGE VALIDATION (PER VARIANT)
-          ImageType: Yup.string()
-            .oneOf(["Upload_Image", "Paste_Image_Address"])
-            .required("Please select an image type!"),
-
-          images: Yup.array().when("ImageType", {
-            is: "Upload_Image",
-            then: (schema) =>
-              schema
-                .of(
-                  Yup.object().shape({
-                    url: Yup.string()
-                      .url("Invalid image URL")
-                      .required(),
-                    public_id: Yup.string().nullable(),
-                  })
+              offerPrice: Yup.number()
+                .nullable()
+                .transform((value, originalValue) =>
+                  String(originalValue).trim() === "" ? null : value
                 )
-                .min(1, "At least one image is required!"),
-            otherwise: (schema) => schema.notRequired(),
-          }),
-// 🔥 PASTE IMAGE MODE
-ImageAddress: Yup.array().when("ImageType", {
-  is: "Paste_Image_Address",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.string().test(
-          "image-url-or-base64",
-          "Invalid image format",
-          (value) =>
-            typeof value === "string" &&
-            (
-              value.startsWith("http://") ||
-              value.startsWith("https://") ||
-              value.startsWith("data:image/")
-            )
-        )
-      )
-      .min(1, "At least one image is required!"),
-  otherwise: (schema) => schema.strip(),
-}),
-        })
-      )
-      .min(1, "At least one grocery variant is required!"),
-}),
+                .min(0, "Offer price cannot be negative")
+                .max(Yup.ref("price"), "Offer price cannot exceed price"),
+
+              discount: Yup.number()
+                .nullable()
+                .min(0, "Discount cannot be negative"),
+
+              gst: Yup.number()
+                .typeError("GST must be a number")
+                .min(0, "GST cannot be negative")
+                .max(100, "GST cannot exceed 100%")
+                .required("GST is required!"),
+
+              gstType: Yup.string()
+                .oneOf(["exclusive", "inclusive"])
+                .required("GST type is required!"),
+
+              stock: Yup.number()
+                .typeError("Stock must be a number")
+                .min(0, "Stock cannot be negative")
+                .required("Stock is required!"),
+
+              // 🔥 IMAGE VALIDATION (PER VARIANT)
+              ImageType: Yup.string()
+                .oneOf(["Upload_Image", "Paste_Image_Address"])
+                .required("Please select an image type!"),
+
+              images: Yup.array().when("ImageType", {
+                is: "Upload_Image",
+                then: (schema) =>
+                  schema
+                    .of(
+                      Yup.object().shape({
+                        url: Yup.string().url("Invalid image URL").required(),
+                        public_id: Yup.string().nullable(),
+                      })
+                    )
+                    .min(1, "At least one image is required!"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
+              // 🔥 PASTE IMAGE MODE
+              ImageAddress: Yup.array().when("ImageType", {
+                is: "Paste_Image_Address",
+                then: (schema) =>
+                  schema
+                    .of(
+                      Yup.string().test(
+                        "image-url-or-base64",
+                        "Invalid image format",
+                        (value) =>
+                          typeof value === "string" &&
+                          (value.startsWith("http://") ||
+                            value.startsWith("https://") ||
+                            value.startsWith("data:image/"))
+                      )
+                    )
+                    .min(1, "At least one image is required!"),
+                otherwise: (schema) => schema.strip(),
+              }),
+            })
+          )
+          .min(1, "At least one grocery variant is required!"),
+    }),
 
     footwearVariants: Yup.array().when("productType", {
       is: "Footwear",
@@ -329,35 +312,32 @@ ImageAddress: Yup.array().when("ImageType", {
           .required("At least one valid size is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
-       // Electronics
-     electronicsVariants: Yup.array().when("productType", {
+    // Electronics
+    electronicsVariants: Yup.array().when("productType", {
       is: "Electronics",
       then: (schema) =>
         schema
           .of(
             Yup.object().shape({
-          brand: Yup.string().when("productType", {
-      is: "Electronics",
-      then: (schema) => schema.required("Brand is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    model: Yup.string().when("productType", {
-      is: "Electronics",
-      then: (schema) => schema.required("Model number is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    warranty: Yup.string().when("productType", {
-      is: "Electronics",
-      then: (schema) => schema.required("Warranty info is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+              brand: Yup.string().when("productType", {
+                is: "Electronics",
+                then: (schema) => schema.required("Brand is required"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
+              model: Yup.string().when("productType", {
+                is: "Electronics",
+                then: (schema) => schema.required("Model number is required"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
+              warranty: Yup.string().when("productType", {
+                is: "Electronics",
+                then: (schema) => schema.required("Warranty info is required"),
+                otherwise: (schema) => schema.notRequired(),
+              }),
             })
           )
           .min(1, "At least one Electrical variant is required!"),
     }),
- 
-
-   
   });
 
   // Create
@@ -403,6 +383,23 @@ ImageAddress: Yup.array().when("ImageType", {
           stock: 0,
           gst: 0,
           gstType: "exclusive",
+           // 🔹 Codes
+          sku: "",
+          barcode: "",
+          productLabel: "",
+
+          // 🔹 Image handling (NEW)
+          ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
+
+          // ✅ Multiple pasted URLs
+          ImageAddress: [
+            // "https://example.com/front.jpg"
+          ],
+
+          // ✅ Multiple uploaded images
+          images: [
+            // { url: "", public_id: "" }
+          ],
         },
         // {
         //   size: "M",
@@ -459,41 +456,40 @@ ImageAddress: Yup.array().when("ImageType", {
         //   gstType: "exclusive",
         // },
       ],
-groceryVariants: [
-  {
-    // 🔹 Variant identity
-    label: "1Kg",
-    qty: 1,
-    unit: "Kg",
+      groceryVariants: [
+        {
+          // 🔹 Variant identity
+          label: "1Kg",
+          qty: 1,
+          unit: "Kg",
 
-    // 🔹 Pricing
-    price: "",
-    offerPrice: "",
-    discount: 0,
-    gst: 0,
-    gstType: "exclusive",
-    stock: "",
+          // 🔹 Pricing
+          price: "",
+          offerPrice: "",
+          discount: 0,
+          gst: 0,
+          gstType: "exclusive",
+          stock: "",
 
-    // 🔹 Codes
-    sku: "",
-    barcode: "",
-    productLabel:"",
+          // 🔹 Codes
+          sku: "",
+          barcode: "",
+          productLabel: "",
 
-    // 🔹 Image handling (NEW)
-    ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
+          // 🔹 Image handling (NEW)
+          ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
 
-    // ✅ Multiple pasted URLs
-    ImageAddress: [
-      // "https://example.com/front.jpg"
-    ],
+          // ✅ Multiple pasted URLs
+          ImageAddress: [
+            // "https://example.com/front.jpg"
+          ],
 
-    // ✅ Multiple uploaded images
-    images: [
-      // { url: "", public_id: "" }
-    ],
-  },
-],
-
+          // ✅ Multiple uploaded images
+          images: [
+            // { url: "", public_id: "" }
+          ],
+        },
+      ],
 
       footwearVariants: [
         {
@@ -508,33 +504,32 @@ groceryVariants: [
           gstType: "exclusive",
         },
       ],
-electronicsVariants: [
-  {
-    brand: "",
-    model: "",
-    warranty: "",
-    color: "",
+      electronicsVariants: [
+        {
+          brand: "",
+          model: "",
+          warranty: "",
+          color: "",
 
-    features: [], // ✅ array of { title, description }
+          features: [], // ✅ array of { title, description }
 
-    price: "",
-    offerPrice: "",
-    discount: 0,
+          price: "",
+          offerPrice: "",
+          discount: 0,
 
-    gst: 0,
-    gstType: "exclusive",
+          gst: 0,
+          gstType: "exclusive",
 
-    stock: 0,
+          stock: 0,
 
-    sku: "",
-    barcode: "",
-  },
-],
+          sku: "",
+          barcode: "",
+        },
+      ],
 
       expiryDate: "",
       manufactureDate: "",
       organic: false,
- 
 
       // Furniture
       material: "",
@@ -551,15 +546,13 @@ electronicsVariants: [
     validationSchema: validationSchema,
 
     onSubmit: async (values, { resetForm }) => {
-      const skus = formik.values.groceryVariants.map(v => v.sku);
-const duplicates = skus.filter(
-  (sku, i) => skus.indexOf(sku) !== i
-);
+      const skus = formik.values.groceryVariants.map((v) => v.sku);
+      const duplicates = skus.filter((sku, i) => skus.indexOf(sku) !== i);
 
-if (duplicates.length) {
-  toast.error("Duplicate SKUs detected. Each variant must be unique.");
-  return;
-};
+      if (duplicates.length) {
+        toast.error("Duplicate SKUs detected. Each variant must be unique.");
+        return;
+      }
       let payload = {
         itemName: values.itemName,
         description: values.description,
@@ -582,13 +575,14 @@ if (duplicates.length) {
           : [],
         tags: values.tags ? values.tags.split(",").map((t) => t.trim()) : [],
       };
-if (
-  values.productType === "Electronics" &&
-  values.electronicsVariants.filter(v => v.brand && v.model && v.price).length === 0
-) {
-  toast.error("Add at least one valid electronics variant");
-  return;
-}
+      if (
+        values.productType === "Electronics" &&
+        values.electronicsVariants.filter((v) => v.brand && v.model && v.price)
+          .length === 0
+      ) {
+        toast.error("Add at least one valid electronics variant");
+        return;
+      }
 
       // ✅ Type-specific
       switch (values.productType) {
@@ -608,55 +602,78 @@ if (
                 gst: s.gst ? Number(s.gst) : 0,
                 gstType: s.gstType || "exclusive",
                 stock: s.stock ? Number(s.stock) : 0,
+                // 🔹 Codes
+                sku: s.sku || null,
+                barcode: s.barcode || null,
+                productLabel: s.productLabel || "none",
+
+                // 🔹 Image handling (CRITICAL)
+                ImageType: s.ImageType || "Upload_Image",
+
+                // ✅ multiple pasted image URLs
+                ImageAddress: Array.isArray(s.ImageAddress)
+                  ? s.ImageAddress.filter(Boolean)
+                  : [],
+
+                // ✅ multiple uploaded images
+                images: Array.isArray(s.images)
+                  ? s.images.map((img) => ({
+                      url: img.url,
+                      public_id: img.public_id,
+                    }))
+                  : [],
               })),
           };
           break;
-case "Grocery":
-  payload.grocery = {
-    variants: values.groceryVariants.map((v) => ({
-      // 🔹 Identity
-      label: v.label?.trim(),
-      qty: Number(v.qty),
-      unit: v.unit,
+        case "Grocery":
+          payload.grocery = {
+            variants: values.groceryVariants.map((v) => ({
+              // 🔹 Identity
+              label: v.label?.trim(),
+              qty: Number(v.qty),
+              unit: v.unit,
 
-      // 🔹 Pricing
-      price: Number(v.price),
-      offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
-      discount:
-        v.price && v.offerPrice && Number(v.offerPrice) < Number(v.price)
-          ? Math.round(
-              ((Number(v.price) - Number(v.offerPrice)) / Number(v.price)) *
-                100
-            )
-          : Number(v.discount) || 0,
+              // 🔹 Pricing
+              price: Number(v.price),
+              offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+              discount:
+                v.price &&
+                v.offerPrice &&
+                Number(v.offerPrice) < Number(v.price)
+                  ? Math.round(
+                      ((Number(v.price) - Number(v.offerPrice)) /
+                        Number(v.price)) *
+                        100
+                    )
+                  : Number(v.discount) || 0,
 
-      gst: v.gst ? Number(v.gst) : 0,
-      gstType: v.gstType || "exclusive",
-      stock: v.stock ? Number(v.stock) : 0,
+              gst: v.gst ? Number(v.gst) : 0,
+              gstType: v.gstType || "exclusive",
+              stock: v.stock ? Number(v.stock) : 0,
 
-      // 🔹 Codes
-      sku: v.sku || null,
-      barcode: v.barcode || null,
-      productLabel:v.productLabel || 'none',
+              // 🔹 Codes
+              sku: v.sku || null,
+              barcode: v.barcode || null,
+              productLabel: v.productLabel || "none",
 
-      // 🔹 Image handling (CRITICAL)
-      ImageType: v.ImageType || "Upload_Image",
+              // 🔹 Image handling (CRITICAL)
+              ImageType: v.ImageType || "Upload_Image",
 
-      // ✅ multiple pasted image URLs
-      ImageAddress: Array.isArray(v.ImageAddress)
-        ? v.ImageAddress.filter(Boolean)
-        : [],
+              // ✅ multiple pasted image URLs
+              ImageAddress: Array.isArray(v.ImageAddress)
+                ? v.ImageAddress.filter(Boolean)
+                : [],
 
-      // ✅ multiple uploaded images
-      images: Array.isArray(v.images)
-        ? v.images.map((img) => ({
-            url: img.url,
-            public_id: img.public_id,
-          }))
-        : [],
-    })),
-  };
-  break;
+              // ✅ multiple uploaded images
+              images: Array.isArray(v.images)
+                ? v.images.map((img) => ({
+                    url: img.url,
+                    public_id: img.public_id,
+                  }))
+                : [],
+            })),
+          };
+          break;
 
         case "Footwear":
           payload.footwear = {
@@ -674,45 +691,45 @@ case "Grocery":
           };
           break;
 
-// ---- PAYLOAD BUILD ----
-case "Electronics":
-  payload.electronics = {
-    variants: values.electronicsVariants
-      .filter(v => v.brand && v.model && v.price)
-      .map(v => ({
-        brand: v.brand,
-        model: v.model,
-        warranty: v.warranty || "",
-        color: v.color || "",
+        // ---- PAYLOAD BUILD ----
+        case "Electronics":
+          payload.electronics = {
+            variants: values.electronicsVariants
+              .filter((v) => v.brand && v.model && v.price)
+              .map((v) => ({
+                brand: v.brand,
+                model: v.model,
+                warranty: v.warranty || "",
+                color: v.color || "",
 
-        // ✅ CORRECT FEATURES HANDLING
-        features: Array.isArray(v.features)
-          ? v.features
-              .filter(f => f.title)
-              .map(f => ({
-                title: f.title,
-                description: f.description || "",
-              }))
-          : [],
+                // ✅ CORRECT FEATURES HANDLING
+                features: Array.isArray(v.features)
+                  ? v.features
+                      .filter((f) => f.title)
+                      .map((f) => ({
+                        title: f.title,
+                        description: f.description || "",
+                      }))
+                  : [],
 
-        price: Number(v.price),
-        offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+                price: Number(v.price),
+                offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
 
-        discount:
-          v.price && v.offerPrice && v.offerPrice < v.price
-            ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-            : 0,
+                discount:
+                  v.price && v.offerPrice && v.offerPrice < v.price
+                    ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+                    : 0,
 
-        gst: Number(v.gst) || 0,
-        gstType: v.gstType || "exclusive",
+                gst: Number(v.gst) || 0,
+                gstType: v.gstType || "exclusive",
 
-        stock: Number(v.stock) || 0,
+                stock: Number(v.stock) || 0,
 
-        sku: v.sku || undefined,
-        barcode: v.barcode || undefined,
-      })),
-  };
-  break;
+                sku: v.sku || undefined,
+                barcode: v.barcode || undefined,
+              })),
+          };
+          break;
 
         case "Furniture":
           payload.furniture = {
@@ -753,7 +770,6 @@ case "Electronics":
           break;
       }
 
-
       // API Call
       const toastId = toast.loading("Creating...");
       try {
@@ -780,7 +796,6 @@ case "Electronics":
       }
     },
   });
-
 
   function markAllTouched(values) {
     const touched = {};
@@ -1102,14 +1117,12 @@ case "Electronics":
 
               {/* Electronics */}
               {formik.values.productType === "Electronics" && (
-               <ElectronicsVariants  formik={formik}/>
+                <ElectronicsVariants formik={formik} />
               )}
 
               {formik.values.productType === "Footwear" && (
                 <FootwearFields formik={formik} />
               )}
-
-
 
               {/* ===== Product Codes & SEO / Meta Fields ===== */}
               <div className="space-y-4">
