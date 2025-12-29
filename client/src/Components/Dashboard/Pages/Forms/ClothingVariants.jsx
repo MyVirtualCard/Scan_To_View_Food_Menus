@@ -119,14 +119,7 @@ const normalizeClothingVariant = (variant) => ({
   ...createEmptyClothingVariant(variant.size),
   ...variant,
 });
-useEffect(() => {
-  if (formik.values.productType === "Clothing") {
-    clearTimeout(revalidateTimeout.current);
-    revalidateTimeout.current = setTimeout(() => {
-      formik.validateField("sizes");
-    }, 250);
-  }
-}, [formik.values.sizes.length, activeIndex]);
+
 
 
 
@@ -162,7 +155,14 @@ const handleAddSize = (size) => {
   formik.setFieldValue("sizes", updated);
   formik.setFieldValue("activeSize", updated.length - 1);
 };
-
+useEffect(() => {
+  if (formik.values.productType === "Clothing") {
+    clearTimeout(revalidateTimeout.current);
+    revalidateTimeout.current = setTimeout(() => {
+      formik.validateField("sizes");
+    }, 250);
+  }
+}, [formik.values.sizes.length, activeIndex]);
 useEffect(() => {
   if (!activeSize) return;
   if (activeSize.skuMode !== "auto") return;

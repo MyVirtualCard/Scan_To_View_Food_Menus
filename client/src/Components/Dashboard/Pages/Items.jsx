@@ -152,6 +152,7 @@ const Items = () => {
   }, [category]);
 const HandleDelete = async (itemId) => {
   const toastId = toast.loading("Deleting...");
+
   try {
     await axios.delete(
       `${backendUrl}/api/item/delete/${itemId}`,
@@ -160,12 +161,22 @@ const HandleDelete = async (itemId) => {
 
     toast.dismiss(toastId);
     toast.success("Item deleted successfully");
+
+    // 🔥 CRITICAL STATE RESET
+    setItemEditFormToggle(false);
+    setItemFormToggle(false);
+    setSingleItemId(null);
+    setSingleItemSlug(null);
+
+    // Refresh items list
     await fetchItems(shop?.[0]?.shopUsername);
+
   } catch (error) {
     toast.dismiss(toastId);
     toast.error(error.response?.data?.message || error.message);
   }
 };
+
 
 
   const shouldShowLoader = loading || !minLoadingDone;

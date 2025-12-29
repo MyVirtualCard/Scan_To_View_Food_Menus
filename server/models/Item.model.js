@@ -280,6 +280,66 @@ const ClothingSchema = new mongoose.Schema({
   },
 });
 
+
+// ================= Footwear Variant =================
+const FootwearVariantSchema = new mongoose.Schema({
+  // 🔹 Identity (AUTO _id)
+  size: { type: String, required: true },     // 6, 7, 8, 9
+  color: { type: String, required: true },    // Black, White
+  brand: { type: String, default: "" },
+
+  // 🔹 Pricing
+  price: { type: Number, required: true },
+  offerPrice: { type: Number },
+  discount: { type: Number, default: 0 },
+
+  // 🔹 Stock
+  stock: { type: Number, default: 0 },
+
+  // 🔹 GST
+  gst: { type: Number, default: 0 },
+  gstType: {
+    type: String,
+    enum: ["inclusive", "exclusive"],
+    default: "exclusive",
+  },
+
+  // 🔹 Codes
+  sku: { type: String },
+  barcode: { type: String },
+
+  productLabel: {
+    type: String,
+    default: "none",
+  },
+
+  // 🔹 Image handling (MATCH GROCERY & CLOTHING)
+  ImageType: {
+    type: String,
+    enum: ["Upload_Image", "Paste_Image_Address"],
+    default: "Upload_Image",
+  },
+
+  ImageAddress: [{ type: String, trim: true }],
+
+  images: [
+    {
+      url: String,
+      public_id: String,
+    },
+  ],
+});
+// ================= Footwear =================
+const FootwearSchema = new mongoose.Schema({
+  footwearVariants: {
+    type: [FootwearVariantSchema],
+    validate: v => Array.isArray(v) && v.length > 0,
+  },
+
+  // 🔹 Shared fields
+  outOfStock: { type: Boolean, default: false },
+});
+
 GrocerySchema.virtual("variantsWithGST").get(function () {
   return this.variants.map((v) => {
     const gstPercent = v.gst || 0;
@@ -347,27 +407,8 @@ const FurnitureSchema = new mongoose.Schema({
   weightCapacity: { type: String },
   colorOptions: [String],
 });
-// ================= Footwear =================
-const FootwearSchema = new mongoose.Schema({
-  footwearVariants: [
-    {
-      size: { type: String, required: true }, // UK/IND sizes (e.g., 6,7,8)
-      color: { type: String, required: true }, // Red, Blue, Black
-      stock: { type: Number, default: 0 },
 
-      // Pricing
-      price: { type: Number, required: true },
-      offerPrice: { type: Number },
-      discount: { type: Number, default: 0 },
 
-      brand: { type: String },
-
-      // GST
-      gst: { type: Number, default: 0 },
-      gstType: { type: String, default: "exclusive" },
-    },
-  ],
-});
 
 ClothingSchema.pre("save", function (next) {
   if (!this.sizes || this.sizes.length === 0) {

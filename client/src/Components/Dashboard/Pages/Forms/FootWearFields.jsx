@@ -1,346 +1,36 @@
-// import { motion, AnimatePresence } from "framer-motion";
-// import { CiSquarePlus } from "react-icons/ci";
-// export default function FootwearFields({ formik }) {
-
-//   return (
-//     <div className="form_group mt-5 space-y-5">
-//       {/* Header */}
-//       <div className="flex items-center justify-between w-full flex-wrap gap-3">
-//         <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-//           👟 Footwear Variants
-//         </h3>
-
-//         {/* Add Variant */}
-//         <motion.button
-//           whileHover={{ scale: 1.05 }}
-//           whileTap={{ scale: 0.95 }}
-//           type="button"
-//           onClick={() =>
-//             formik.setFieldValue("footwearVariants", [
-//               ...formik.values.footwearVariants,
-//               {
-//                 size: "",
-//                 color: "",
-//                 stock: "",
-//                 price: "",
-//                 offerPrice: "",
-//                 discount: 0,
-//                   brand: "", 
-//                 gst: "",
-//                 gstType: "exclusive",
-//               },
-//             ])
-//           }
-//     className="flex items-center gap-2 from-purple-500 to-indigo-500  bg-gradient-to-r hover:bg-gradient-to-l text-white px-4 py-2 rounded-sm text-sm shadow-md"
-//         >
-//            <CiSquarePlus className="text-white text-2xl"/> Add Variant
-//         </motion.button>
-//       </div>
-
-//       <div className="grid w-full lg:grid-cols-3 gap-5">
-//         {/* VARIANT FORM LIST */}
-//         <div className="col-span-full lg:col-span-2 space-y-4">
-//           <AnimatePresence>
-//             {formik.values.footwearVariants.map((variant, index) => (
-//               <motion.div
-//                 key={index}
-//                 initial={{ opacity: 0, y: 10 }}
-//                 animate={{ opacity: 1, y: 0 }}
-//                 exit={{ opacity: 0 }}
-//                 transition={{ duration: 0.2 }}
-//                 className="relative bg-white border border-gray-200 rounded-md p-2 transition text-sm"
-//               >
-//                 {/* Remove */}
-//                 {formik.values.footwearVariants.length > 1 && (
-//                   <motion.button
-//                     whileHover={{ scale: 1.1 }}
-//                     type="button"
-//                     onClick={() => {
-//                       const updated = [...formik.values.footwearVariants];
-//                       updated.splice(index, 1);
-//                       formik.setFieldValue("footwearVariants", updated);
-//                     }}
-//                     className="absolute top-2 right-2 text-red-500 hover:text-red-700 text-xs"
-//                   >
-//                     ✕
-//                   </motion.button>
-//                 )}
-// {/* BRAND NAME */}
-// <div className="my-3">
-//   <label className="block text-gray-700 font-medium mb-1">
-//     Brand Name <small className="text-gray-500">(Optional)</small>
-//   </label>
-//   <input
-//     type="text"
-//     name={`footwearVariants[${index}].brand`}
-//     value={variant.brand}
-//     onChange={formik.handleChange}
-//     placeholder="e.g. Nike, Adidas, Bata"
-//     className="border rounded-md p-2 w-full focus:ring-1 focus:ring-blue-400 outline-none"
-//   />
-// </div>
-
-//                 {/* SIZE + STOCK */}
-//                 <div className="grid grid-cols-3 gap-3">
-//                   {/* Size */}
-//                   <div>
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       Size <sup className="text-red-500">*</sup>
-//                     </label>
-//                     <select
-//                       name={`footwearVariants[${index}].size`}
-//                       value={variant.size}
-//                       onChange={formik.handleChange}
-//                       className="border rounded-md p-2 w-full bg-white focus:ring-1 focus:ring-blue-400 outline-none"
-//                     >
-//                       <option value="">Select Size</option>
-//                       {[5, 6, 7, 8, 9, 10, 11].map((size) => (
-//                         <option key={size} value={size}>
-//                           {size} UK/India
-//                         </option>
-//                       ))}
-//                     </select>
-//                   </div>
-//     {/* Color */}
-//                   <div>
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       Color <small className="text-gray-500">(Optional)</small>
-//                     </label>
-//                     <input
-//                       type="text"
-//                       name={`footwearVariants[${index}].color`}
-//                       value={variant.color}
-//                       onChange={formik.handleChange}
-//                       placeholder="e.g. Black , Blue"
-//                       className="border rounded-md p-2 w-full focus:ring-1 focus:ring-blue-400 outline-none"
-//                     />
-//                   </div>
-
-//                   {/* Stock */}
-//                   <div>
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       Stock <sup className="text-red-500">*</sup>
-//                     </label>
-//                     <input
-//                       type="number"
-//                       name={`footwearVariants[${index}].stock`}
-//                       value={variant.stock}
-//                       onChange={formik.handleChange}
-//                       placeholder="e.g. 10"
-//                       className="border rounded-md p-2 w-full focus:ring-1 focus:ring-blue-400 outline-none"
-//                     />
-//                   </div>
-//                 </div>
-
-//                 {/* PRICE + OFFER PRICE */}
-//                 <div className="grid grid-cols-2 gap-3 mt-3">
-//                   {/* MRP */}
-//                   <div>
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       MRP (₹) <sup className="text-red-500">*</sup>
-//                     </label>
-//                     <input
-//                       type="number"
-//                       name={`footwearVariants[${index}].price`}
-//                       value={variant.price}
-//                       onChange={(e) => {
-//                         const price = Number(e.target.value);
-//                         formik.setFieldValue(
-//                           `footwearVariants[${index}].price`,
-//                           price > 0 ? price : ""
-//                         );
-
-//                         if (variant.offerPrice) {
-//                           const discount = Math.round(
-//                             ((price - variant.offerPrice) / price) * 100
-//                           );
-//                           formik.setFieldValue(
-//                             `footwearVariants[${index}].discount`,
-//                             discount
-//                           );
-//                         }
-//                       }}
-//                       placeholder="e.g. 999"
-//                       className="border rounded-md p-2 w-full focus:ring-1 focus:ring-blue-400 outline-none"
-//                     />
-//                   </div>
-
-//                   {/* Offer Price */}
-//                   <div className="relative">
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       Offer Price (₹)
-//                     </label>
-//                     <input
-//                       type="number"
-//                       name={`footwearVariants[${index}].offerPrice`}
-//                       value={variant.offerPrice}
-//                       onChange={(e) => {
-//                         const offerPrice = Number(e.target.value);
-//                         formik.setFieldValue(
-//                           `footwearVariants[${index}].offerPrice`,
-//                           offerPrice > 0 ? offerPrice : ""
-//                         );
-
-//                         if (variant.price) {
-//                           const discount = Math.round(
-//                             ((variant.price - offerPrice) /
-//                               variant.price) *
-//                               100
-//                           );
-//                           formik.setFieldValue(
-//                             `footwearVariants[${index}].discount`,
-//                             discount
-//                           );
-//                         }
-//                       }}
-//                       placeholder="e.g. 799"
-//                       className="border rounded-md p-2 w-full focus:ring-1 focus:ring-blue-400 outline-none"
-//                     />
-
-//                     {variant.discount > 0 && (
-//                       <span className="absolute right-2 top-[34px] text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full">
-//                         {variant.discount}% OFF
-//                       </span>
-//                     )}
-//                   </div>
-//                 </div>
-
-//                 {/* GST */}
-//                 <div className="grid grid-cols-2 gap-3 mt-3">
-//                   <div>
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       GST (%)
-//                     </label>
-//                     <select
-//                       name={`footwearVariants[${index}].gst`}
-//                       value={variant.gst}
-//                       onChange={(e) =>
-//                         formik.setFieldValue(
-//                           `footwearVariants[${index}].gst`,
-//                           Number(e.target.value)
-//                         )
-//                       }
-//                       className="border rounded-md p-2 w-full bg-white focus:ring-1 focus:ring-blue-400 outline-none"
-//                     >
-//                       <option value="">Select GST</option>
-//                       {[0, 5, 12, 18].map((g) => (
-//                         <option key={g} value={g}>
-//                           {g}%
-//                         </option>
-//                       ))}
-//                     </select>
-//                   </div>
-
-//                   <div>
-//                     <label className="block text-gray-700 font-medium mb-1">
-//                       GST Type
-//                     </label>
-//                     <select
-//                       name={`footwearVariants[${index}].gstType`}
-//                       value={variant.gstType}
-//                       onChange={formik.handleChange}
-//                       className="border rounded-md p-2 w-full bg-white focus:ring-1 focus:ring-blue-400 outline-none"
-//                     >
-//                       <option value="exclusive">Exclusive</option>
-//                       <option value="inclusive">Inclusive</option>
-//                     </select>
-//                   </div>
-//                 </div>
-//               </motion.div>
-//             ))}
-//           </AnimatePresence>
-//         </div>
-
-//         {/* PREVIEW */}
-//         <div className="bg-blue-50 border border-blue-200 rounded-md p-4 shadow-inner">
-//           <h4 className="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
-//             👟 Preview
-//           </h4>
-
-//           {formik.values.footwearVariants.length === 0 ? (
-//             <p className="text-gray-500 italic text-sm text-center py-6">
-//               No variants added yet.
-//             </p>
-//           ) : (
-//             <div className="flex flex-wrap gap-3 sm:flex-nowrap sm:overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 scroll-smooth snap-x snap-mandatory">
-//               {formik.values.footwearVariants.map((v, i) => {
-//                 const base = Number(v.offerPrice || v.price || 0);
-//                 const gstPercent = Number(v.gst || 0);
-//                 let gstValue = 0;
-//                 let finalPrice = base;
-
-//                 if (v.gstType === "exclusive") {
-//                   gstValue = (base * gstPercent) / 100;
-//                   finalPrice = base + gstValue;
-//                 } else {
-//                   gstValue =
-//                     (base * gstPercent) / (100 + gstPercent);
-//                 }
-
-//                 return (
-//                   <motion.div
-//                     key={i}
-//                     initial={{ opacity: 0, y: 5 }}
-//                     animate={{ opacity: 1, y: 0 }}
-//                     exit={{ opacity: 0 }}
-//                     className="min-w-full sm:min-w-[180px] bg-white border border-blue-100 rounded-md p-3 shadow-sm hover:shadow-md transition-all duration-200 snap-center"
-//                   >
-//                   <p className="font-semibold text-gray-800 text-sm mb-1">
-//   {v.brand && <span className="text-blue-600">{v.brand}</span>} 
-//   {v.brand && " • "}
-//   Size {v.size}
-//   {v.color && ` • ${v.color.slice(0, 1).toUpperCase() + v.color.slice(1, 50)} Color`}
-// </p>
-
-                    
-//                     <p className="text-xs text-gray-500 mb-1">
-//                       ₹{finalPrice.toFixed(2)}{" "}
-//                       {v.discount > 0 && (
-//                         <span className="text-red-500 font-medium">
-//                           ({v.discount}% OFF)
-//                         </span>
-//                       )}
-//                     </p>
-//                     <p className="text-xs text-gray-600">
-//                       Stock: {v.stock || 0} | GST: {v.gst}% {v.gstType}
-//                     </p>
-//                   </motion.div>
-//                 );
-//               })}
-//             </div>
-//           )}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
 
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Reorder } from "framer-motion";
+import { useState } from "react";
+import { useRef, useEffect } from "react";
 import { CiSquarePlus } from "react-icons/ci";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { X, GripVertical } from "lucide-react";
 
 export default function FootwearFields({ formik }) {
+  console.log(formik.values.footwearVariants)
   const getError = (index, field) =>
     formik.touched.footwearVariants?.[index]?.[field] &&
     formik.errors.footwearVariants?.[index]?.[field];
+  const variantRefs = useRef([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [activeEditIndex, setActiveEditIndex] = useState(null);
+  const MAX_IMAGES = 5;
 
-  return (
-    <div className="form_group mt-5 space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between w-full flex-wrap gap-3">
-        <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-          👟 Footwear Variants
-        </h3>
+  
+  // Focus on new variant
+  useEffect(() => {
+    const lastIndex = formik.values.footwearVariants.length - 1;
+    if (variantRefs.current[lastIndex]) {
+      // variantRefs.current[lastIndex].focus();
+    }
+  }, [formik.values.footwearVariants.length]);
 
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          type="button"
-          onClick={() =>
-            formik.setFieldValue("footwearVariants", [
-              ...formik.values.footwearVariants,
-              {
-                brand: "",
+  const handleAddVariant = () => {
+    const newVariant = {
+           brand: "",
                 color: "",
                 stock: "",
                 price: "",
@@ -349,13 +39,194 @@ export default function FootwearFields({ formik }) {
                 size: "",
                 gst: 0,
                 gstType: "exclusive",
-              },
-            ])
+      sku: "",
+      skuMode: "auto", // 🔥 auto | manual
+      barcode: "",
+      productLabel: "none",
+      ImageType: "Upload_Image",
+      ImageAddress: [],
+      images: [],
+    };
+
+    formik.setFieldValue("footwearVariants", [
+      newVariant,
+      ...formik.values.footwearVariants,
+    ]);
+  };
+
+  const handleRemove = (index) => {
+    const updated = [...formik.values.footwearVariants];
+    updated.splice(index, 1);
+    formik.setFieldValue("footwearVariants", updated);
+  };
+  const handleVariantFileUpload = async (index, files) => {
+    if (!files || files.length === 0) return;
+
+    const MAX_IMAGES = 5;
+    const MAX_SIZE = 2 * 1024 * 1024;
+
+    const existing = formik.values.footwearVariants[index].images || [];
+
+    if (existing.length >= MAX_IMAGES) {
+      toast.error("Maximum 5 images allowed per variant");
+      return;
+    }
+
+    const remainingSlots = MAX_IMAGES - existing.length;
+    const filesToUpload = Array.from(files).slice(0, remainingSlots);
+
+    if (files.length > remainingSlots) {
+      toast.error(
+        `Only ${remainingSlots} more image(s) allowed. Extra files ignored.`
+      );
+    }
+
+    setUploading(true);
+    setUploadProgress(0);
+
+    const uploadedImages = [];
+    let failedCount = 0;
+
+    // 🔑 TOTAL BYTES FOR ALL FILES
+    const totalBytes = filesToUpload.reduce((sum, f) => sum + f.size, 0);
+
+    let uploadedBytes = 0;
+
+    const uploadPromises = filesToUpload
+      .map((file) => {
+        if (file.size > MAX_SIZE) {
+          toast.error(`${file.name} exceeds 2MB`);
+          failedCount++;
+          return null;
+        }
+
+        const formData = new FormData();
+        const uploadedAt = Date.now();
+
+        formData.append("file", file);
+        formData.append("upload_preset", "zap_dine");
+formData.append("tags", "temp");
+        // 🔥 TEMP upload
+        formData.append("folder", "temp/items/grocery");
+        formData.append("context", `temp=true|uploadedAt=${uploadedAt}`);
+        formData.append("tags", "temp");
+
+        return axios.post(
+          "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+          formData,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+            onUploadProgress: (e) => {
+              uploadedBytes += e.loaded;
+              const percent = Math.round((uploadedBytes / totalBytes) * 100);
+              setUploadProgress(percent);
+            },
           }
-          className="flex items-center gap-2 from-purple-500 to-indigo-500 bg-gradient-to-r hover:bg-gradient-to-l text-white px-4 py-2 rounded-sm text-sm shadow-md"
-        >
-          <CiSquarePlus className="text-white text-2xl" /> Add Variant
-        </motion.button>
+        );
+      })
+      .filter(Boolean);
+
+    const results = await Promise.allSettled(uploadPromises);
+
+    for (const res of results) {
+      if (res.status === "fulfilled" && res.value?.data) {
+        uploadedImages.push({
+          url: res.value.data.secure_url,
+          public_id: res.value.data.public_id,
+        });
+      } else {
+        failedCount++;
+      }
+    }
+
+    if (uploadedImages.length > 0) {
+      formik.setFieldValue(`footwearVariants[${index}].images`, [
+        ...existing,
+        ...uploadedImages,
+      ]);
+    }
+
+    if (uploadedImages.length && failedCount === 0) {
+      toast.success("Images Added");
+    } else if (uploadedImages.length && failedCount > 0) {
+      toast.error(`${failedCount} image(s) failed to upload`);
+    } else {
+      toast.error("No images were uploaded");
+    }
+
+    setUploading(false);
+    setUploadProgress(100);
+  };
+
+  const generateSku = (name, label) =>
+    `${name || "PRODUCT"}-${label || "VARIANT"}`
+      .toUpperCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^A-Z0-9-]/g, "");
+
+  const updateVariantLabelAndSku = (index, updates) => {
+    const variant = formik.values.footwearVariants[index];
+
+    const updatedVariant = {
+      ...variant,
+      ...updates,
+    };
+
+    const label = `${updatedVariant.qty || ""}${updatedVariant.unit || ""}`;
+    updatedVariant.label = label;
+
+    if (updatedVariant.skuMode === "auto" && formik.values.itemName) {
+      updatedVariant.sku = generateSku(formik.values.itemName, label);
+    }
+
+    const updatedVariants = [...formik.values.footwearVariants];
+    updatedVariants[index] = updatedVariant;
+
+    formik.setFieldValue("footwearVariants", updatedVariants);
+  };
+
+  useEffect(() => {
+    const updated = formik.values.footwearVariants.map((v) => {
+      if (v.skuMode === "auto") {
+        return {
+          ...v,
+          sku: generateSku(formik.values.itemName, v.label),
+        };
+      }
+      return v;
+    });
+
+    formik.setFieldValue("footwearVariants", updated);
+  }, [formik.values.itemName]);
+
+  const isVariantInvalid = (variant) => {
+    return (
+      !variant.label ||
+      !variant.price ||
+      !variant.stock ||
+      (variant.ImageType === "Upload_Image"
+        ? !variant.images?.length
+        : !variant.ImageAddress?.length)
+    );
+  };
+  const isProbablyUrl = (value) => {
+    try {
+      new URL(value, window.location.origin);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  return (
+    <div className="relative form_group mt-5 space-y-5">
+         <div className="absolute">
+        <small>{formik.values.footwearVariants.index}</small>
+      </div>
+      {/* Header */}
+      <div className="flex items-center justify-between w-full flex-wrap gap-3">
+        <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+          👟 Footwear Variants
+        </h3>
       </div>
 
       {/* Top-level error */}
@@ -363,9 +234,9 @@ export default function FootwearFields({ formik }) {
         <p className="text-red-500 text-sm">{formik.errors.footwearVariants}</p>
       )}
 
-      <div className="grid w-full lg:grid-cols-3 gap-5">
-        {/* LEFT SIDE: Variants Form */}
-        <div className="col-span-full lg:col-span-2 space-y-4">
+      <div className="grid w-full lg:grid-cols-1 gap-5">
+        {/*Footer Variants Form */}
+        <div className="col-span-full lg:col-span-1 space-y-4">
           <AnimatePresence>
             {formik.values.footwearVariants.map((variant, index) => (
               <motion.div
@@ -619,75 +490,6 @@ export default function FootwearFields({ formik }) {
           </AnimatePresence>
         </div>
 
-       {/* PREVIEW */}
-<div className="bg-blue-50 border border-blue-200 rounded-md p-4 shadow-inner">
-  <h4 className="text-base font-semibold text-gray-800 mb-3 flex items-center gap-2">
-    👟 Preview
-  </h4>
-
-  {formik.values.footwearVariants.length === 0 ? (
-    <p className="text-gray-500 italic text-sm text-center py-6">
-      No variants added yet.
-    </p>
-  ) : (
-    <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 gap-4">
-      {formik.values.footwearVariants.map((v, i) => {
-        const base = Number(v.offerPrice || v.price || 0);
-        const gstPercent = Number(v.gst || 0);
-        let finalPrice = base;
-        if (v.gstType === "exclusive")
-          finalPrice = base + (base * gstPercent) / 100;
-        else if (v.gstType === "inclusive")
-          finalPrice = base - (base * gstPercent) / (100 + gstPercent);
-
-        return (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            whileHover={{ scale: 1.03 }}
-            transition={{ duration: 0.25 }}
-            className="bg-white border border-blue-100 rounded-md p-3 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h5 className="font-semibold text-gray-800 text-sm flex items-center gap-2 truncate">
-                  🏷️{" "}
-                  {v.brand && <span className="text-blue-600">{v.brand}</span>}{" "}
-                  {v.brand && "|"} Size-{v.size}
-                  {v.color &&
-                    ` | ${
-                      v.color.charAt(0).toUpperCase() + v.color.slice(1)
-                    }`}
-                </h5>
-                {v.discount > 0 && (
-                  <span className="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
-                    {v.discount}% OFF
-                  </span>
-                )}
-              </div>
-
-              <p className="text-xs text-gray-600 mb-1">
-                ₹{finalPrice.toFixed(2)}{" "}
-                <span className="text-gray-400">
-                  (GST {v.gst || 0}% {v.gstType})
-                </span>
-              </p>
-              <p className="text-xs text-gray-500">
-                Stock: {v.stock || 0} | Base ₹{v.price || "-"}
-              </p>
-            </div>
-
-            <div className="mt-2 border-t border-blue-100 pt-1 text-[10px] text-gray-400 text-right">
-              #{i + 1}
-            </div>
-          </motion.div>
-        );
-      })}
-    </div>
-  )}
-</div>
 
       </div>
     </div>

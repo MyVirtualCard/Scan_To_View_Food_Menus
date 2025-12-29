@@ -83,7 +83,31 @@ export const finalizeClothingImages = async (sizes, shopId) => {
 
   return sizes;
 };
+export const finalizeFootwearImages = async (sizes, shopId) => {
+  for (const size of sizes) {
+    for (const img of size.images || []) {
+      if (!img.public_id.startsWith("temp/")) continue;
 
+      // rename only temp images
+      const newId = img.public_id.replace(
+        "temp/items/footwear",
+        `items/${shopId}/footwear`
+      );
+
+      if (newId === img.public_id) continue;
+
+      const res = await cloudinary.uploader.rename(
+        img.public_id,
+        newId
+      );
+
+      img.public_id = res.public_id;
+      img.url = res.secure_url;
+    }
+  }
+
+  return sizes;
+};
 // ======================================================
 // ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
 // ======================================================
@@ -419,6 +443,86 @@ const finalizedVariants = await finalizeClothingImages(
 
   break;
 }
+// ---------------- FOOTWEAR ----------------
+case "Footwear": {
+  if (
+    !footwear?.variants ||
+    !Array.isArray(footwear.variants) ||
+    footwear.variants.length === 0
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "At least one footwear variant is required!",
+    });
+  }
+
+  const variants = footwear.variants.map((v, index) => {
+    if (!v.size || !v.color || !v.price) {
+      throw new Error(
+        `Footwear variant ${index}: size, color and price are required`
+      );
+    }
+
+    const price = Number(v.price);
+    const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
+
+    return {
+      // 🔹 Identity
+      size: v.size.trim(),
+      color: v.color.trim(),
+      brand: v.brand?.trim() || "",
+
+      // 🔹 Pricing
+      price,
+      offerPrice,
+      discount:
+        price && offerPrice && offerPrice < price
+          ? Math.round(((price - offerPrice) / price) * 100)
+          : 0,
+
+      // 🔹 Stock
+      stock: Number(v.stock) || 0,
+
+      // 🔹 GST
+      gst: Number(v.gst) || 0,
+      gstType: v.gstType || "exclusive",
+
+      // 🔹 Codes
+      sku: v.sku || null,
+      barcode: v.barcode || null,
+
+      productLabel: v.productLabel || "none",
+
+      // 🔹 Image Handling (MATCH Grocery & Clothing)
+      ImageType: v.ImageType || "Upload_Image",
+
+      ImageAddress: Array.isArray(v.ImageAddress)
+        ? v.ImageAddress.filter(Boolean)
+        : [],
+
+      images: Array.isArray(v.images)
+        ? v.images.map(img => ({
+            url: img.url,
+            public_id: img.public_id,
+          }))
+        : [],
+    };
+  });
+
+  // 🔥 Promote temp images → permanent (YOU SHOULD ADD THIS)
+  const finalizedVariants = await finalizeFootwearImages(
+    variants,
+    shop._id
+  );
+
+  item = await Footwear.create({
+    ...basePayload,
+    footwearVariants: finalizedVariants,
+    outOfStock: finalizedVariants.every(v => v.stock <= 0),
+  });
+
+  break;
+}
 
 // ---------------- ELECTRONICS ----------------
 case "Electronics": {
@@ -495,47 +599,7 @@ case "Electronics": {
         });
         break;
       }
-// ---------------- FOOTWEAR ----------------
-case "Footwear": {
-  if (
-    !footwear?.variants ||
-    footwear.variants.length === 0
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Footwear variants are required!",
-    });
-  }
 
-  const footwearVariants = footwear.variants.map((v) => ({
-    size: v.size,
-    color: v.color,
-    stock: v.stock || 0,
-
-    // Pricing
-    price: v.price,
-    offerPrice: v.offerPrice || null,
-    discount:
-      v.price && v.offerPrice
-        ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-        : v.discount || 0,
-
-    // Brand
-    brand: v.brand || "",
-
-    // GST
-    gst: v.gst || 0,
-    gstType: v.gstType || "exclusive",
-  }));
-
-  item = await Footwear.create({
-    ...basePayload,
-    footwearVariants,
-    outOfStock: footwearVariants.every((v) => v.stock <= 0),
-  });
-
-  break;
-}
 
       // ---------------- DEFAULT ----------------
       default: {

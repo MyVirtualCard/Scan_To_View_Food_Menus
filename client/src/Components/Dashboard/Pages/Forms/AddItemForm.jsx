@@ -45,6 +45,8 @@ const AddItemForm = ({
   const [uploadedUrl, setUploadedUrl] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
   const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
+  const isEditMode = location.pathname.includes("/edit");
+
   const HandleFetchItem = async () => {
     if (!SingleItemId) return;
 
@@ -61,15 +63,22 @@ const AddItemForm = ({
       setData(res.data.item);
       // setUploadedUrl(res.data.item.image); // optional
     } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error?.message || "Failed to fetch item");
-    }
+  if (error.response?.status === 404) {
+    toast.error("Item no longer exists");
+    setSingleItemId(null);
+    setSingleItemSlug(null);
+    setItemEditFormToggle(false);
+    return;
+  }
+}
+
   };
 
-  useEffect(() => {
-    if (!SingleItemId) return; // ✅ only run if SingleItemId exists
-    HandleFetchItem();
-  }, [SingleItemId]);
+useEffect(() => {
+  if (!isEditMode) return;
+  HandleFetchItem();
+}, [isEditMode]);
+
 
   const units = [
     // General

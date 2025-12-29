@@ -10,7 +10,6 @@ export default function GroceryVariants({ formik, units }) {
   const variantRefs = useRef([]);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [activePreviewIndex, setActivePreviewIndex] = useState(null);
   const [activeEditIndex, setActiveEditIndex] = useState(null);
   const MAX_IMAGES = 5;
 
@@ -1249,6 +1248,7 @@ formData.append("tags", "temp");
           </AnimatePresence>
         </div>
       </div>
+      
     </motion.div>
   );
 }
