@@ -115,16 +115,6 @@ const handleClothingImageUpload = async (files) => {
 
   setUploading(false);
 };
-const normalizeClothingVariant = (variant) => ({
-  ...createEmptyClothingVariant(variant.size),
-  ...variant,
-});
-
-
-
-
-
-
 
   // ✅ Light revalidation (no spam)
   const revalidateTimeout = useRef(null);

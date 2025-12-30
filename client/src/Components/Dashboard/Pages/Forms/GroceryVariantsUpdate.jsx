@@ -464,7 +464,7 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
                           </>
                         ) : invalid ? (
                           <>
-                            ⚠️ <span>Fix</span>
+                            ✏️ <span>Edit</span>
                           </>
                         ) : (
                           <>

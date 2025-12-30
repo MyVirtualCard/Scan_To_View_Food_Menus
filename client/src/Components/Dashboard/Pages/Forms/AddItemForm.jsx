@@ -248,29 +248,67 @@ useEffect(() => {
           .min(1, "At least one grocery variant is required!"),
     }),
 
-    footwearVariants: Yup.array().when("productType", {
-      is: "Footwear",
-      then: (schema) =>
-        schema
-          .of(
-            Yup.object().shape({
-              size: Yup.number()
-                .typeError("Size must be a number")
-                .required("Size is required!"),
-              price: Yup.number()
-                .typeError("Price must be a number")
-                .required("Price is required!"),
-              stock: Yup.number()
-                .typeError("Stock must be a number")
-                .required("Stock is required!"),
-              gst: Yup.number()
-                .typeError("GST must be a number")
-                .required("GST is required!"),
-              gstType: Yup.string().required("GST type is required!"),
-            })
-          )
-          .min(1, "Add at least one footwear variant!"),
-    }),
+   footwearVariants: Yup.array().when("productType", {
+  is: "Footwear",
+  then: (schema) =>
+    schema
+      .of(
+        Yup.object().shape({
+          size: Yup.string()
+            .required("Size is required"),
+
+          colors: Yup.array()
+            .of(
+              Yup.object().shape({
+                colorName: Yup.string()
+                  .required("Color name is required"),
+
+                colorCode: Yup.string().nullable(),
+
+                price: Yup.number()
+                  .typeError("Price must be a number")
+                  .positive("Price must be greater than 0")
+                  .required("Price is required"),
+
+                offerPrice: Yup.number()
+                  .nullable()
+                  .max(
+                    Yup.ref("price"),
+                    "Offer price cannot exceed price"
+                  ),
+
+                stock: Yup.number()
+                  .typeError("Stock must be a number")
+                  .min(0, "Stock cannot be negative")
+                  .required("Stock is required"),
+
+                gst: Yup.number()
+                  .min(0)
+                  .max(100),
+
+                gstType: Yup.string()
+                  .oneOf(["exclusive", "inclusive"])
+                  .required(),
+
+                sku: Yup.string()
+                  .required("SKU is required"),
+
+                images: Yup.array()
+                  .of(
+                    Yup.object().shape({
+                      url: Yup.string().url().required(),
+                      public_id: Yup.string().required(),
+                    })
+                  )
+                  .min(1, "At least one image is required"),
+              })
+            )
+            .min(1, "At least one color is required"),
+        })
+      )
+      .min(1, "At least one size variant is required"),
+}),
+
 
     sizes: Yup.array().when("productType", {
       is: "Clothing",
@@ -356,7 +394,7 @@ useEffect(() => {
       shopUsername: shop[0]?.shopUsername || "",
       parentCategory: "",
       subCategory: "",
-      productType: "Grocery", // default
+      productType: "", // default
 
       // Common
       itemName: "",
@@ -500,19 +538,36 @@ useEffect(() => {
         },
       ],
 
-      footwearVariants: [
-        {
-          size: "",
-          color: "",
-          stock: "",
-          price: "",
-          offerPrice: "",
-          discount: 0,
-          brand: "",
-          gst: "",
-          gstType: "exclusive",
-        },
-      ],
+footwearVariants: [
+  {
+    size: "",
+    colors: [
+      {
+        colorName: "",
+        colorCode: "",
+        price: "",
+        offerPrice: "",
+        discount: 0,
+        stock: "",
+        gst: 0,
+        gstType: "exclusive",
+
+        sku: "",
+        barcode: "",
+        productLabel: "none",
+      // 🔹 Image handling (NEW)
+          ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
+
+          // ✅ Multiple pasted URLs
+          ImageAddress: [
+            // "https://example.com/front.jpg"
+          ],
+        images: [],          // uploaded images only
+      },
+    ],
+  },
+],
+
       electronicsVariants: [
         {
           brand: "",
@@ -684,21 +739,40 @@ useEffect(() => {
           };
           break;
 
-        case "Footwear":
-          payload.footwear = {
-            variants: values.footwearVariants.map((v) => ({
-              brand: v.brand,
-              size: Number(v.size),
-              color: v.color,
-              price: Number(v.price),
-              offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
-              discount: v.discount ? Number(v.discount) : 0,
-              gst: v.gst ? Number(v.gst) : 0,
-              gstType: v.gstType,
-              stock: v.stock ? Number(v.stock) : 0,
-            })),
-          };
-          break;
+    case "Footwear":
+  payload.footwear = {
+    variants: values.footwearVariants.map((sizeBlock) => ({
+      size: sizeBlock.size,
+      colors: sizeBlock.colors.map((c) => ({
+        colorName: c.colorName,
+        colorCode: c.colorCode || "",
+        price: Number(c.price),
+        offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
+        discount:
+          c.offerPrice && c.price
+            ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
+            : 0,
+        stock: Number(c.stock),
+        gst: Number(c.gst) || 0,
+        gstType: c.gstType,
+        sku: c.sku,
+        barcode: c.barcode || null,
+        productLabel: c.productLabel || "none",
+               // 🔹 Image handling (CRITICAL)
+              ImageType: c.ImageType || "Upload_Image",
+
+              // ✅ multiple pasted image URLs
+              ImageAddress: Array.isArray(c.ImageAddress)
+                ? c.ImageAddress.filter(Boolean)
+                : [],
+        images: c.images.map((img) => ({
+          url: img.url,
+          public_id: img.public_id,
+        })),
+      })),
+    })),
+  };
+  break;
 
         // ---- PAYLOAD BUILD ----
         case "Electronics":
@@ -985,91 +1059,125 @@ useEffect(() => {
               onSubmit={handleFormSubmit}
               className="p-1 space-y-3 Item_form_container max-w-9xl "
             >
-              <h2 className="text-lg font-semibold">Add New Product</h2>
+              <h2 className="text-2xl font-semibold text-violet-500">Add New Product</h2>
+{/* ================= CATEGORY SELECTION ================= */}
+<div className="mt-0 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-1">
 
-              {/* category */}
-              <div className="category flex time_group justify-between w-full mx:flex-col">
-                {/* Parent Category */}
-                {categories?.length > 0 && (
-                  <div className="form_group relative">
-                    <label
-                      htmlFor="parentCategory"
-                      className="text-gray-500 text-1xl font-medium"
-                    >
-                      Product Category{" "}
-                      <small className="text-red-700 text-md">*</small>
-                    </label>
-                    <select
-                      name="parentCategory"
-                      id="parentCategory"
-                      value={formik.values.parentCategory}
-                      onChange={formik.handleChange}
-                      className="w-full border border-gray-400 outline-none rounded-md p-2 select text-gray-700"
-                    >
-                      <option value="">{`<---  Select Your Product Category  --->`}</option>
-                      {categories?.map((cat, index) => (
-                        <option key={index} value={cat.parentCategory}>
-                          {cat.parentCategory}
-                        </option>
-                      ))}
-                    </select>
-                    {formik.touched.parentCategory &&
-                      formik.errors.parentCategory && (
-                        <p className="text-red-500 text-sm mt-1 absolute bottom-1 right-5">
-                          {formik.errors.parentCategory}
-                        </p>
-                      )}
-                  </div>
-                )}
+  {/* Section Header */}
+  <div className="border-b border-gray-200 pb-1">
+    <h3 className="text-md font-semibold text-gray-500">
+      Product Category
+    </h3>
+    <p className="text-sm text-gray-500 mt-1">
+      Choose where this product should appear in your store
+    </p>
+  </div>
 
-                {/* Sub-Category */}
-                {formik.values.parentCategory &&
-                  categories?.find(
-                    (cat) => cat.parentCategory === formik.values.parentCategory
-                  )?.children?.length > 0 && (
-                    <div className="form_group">
-                      <label
-                        htmlFor="subCategory"
-                        className="text-gray-500 text-1xl font-medium"
-                      >
-                        Sub-Category <small>(optional)</small>
-                      </label>
-                      <select
-                        name="subCategory"
-                        id="subCategory"
-                        value={formik.values.subCategory}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        className={`w-full border outline-none rounded-md p-2 select text-gray-700 
-          ${
-            formik.touched.subCategory && formik.errors.subCategory
-              ? "border-red-500"
-              : "border-gray-400"
-          }`}
-                      >
-                        <option value="">{`<-- Select Sub-Category -->`}</option>
-                        {categories
-                          ?.find(
-                            (cat) =>
-                              cat.parentCategory ===
-                              formik.values.parentCategory
-                          )
-                          ?.children?.map((sub, index) => (
-                            <option key={index} value={sub}>
-                              {sub}
-                            </option>
-                          ))}
-                      </select>
+  {/* Category Fields */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                      {formik.touched.subCategory &&
-                        formik.errors.subCategory && (
-                          <p className="text-red-500 text-sm mt-1">
-                            {formik.errors.subCategory}
-                          </p>
-                        )}
-                    </div>
-                  )}
-              </div>
+    {/* ===== Parent Category ===== */}
+    {categories?.length > 0 && (
+      <div className="form_group">
+        <label
+          htmlFor="parentCategory"
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Main Category <span className="text-red-500">*</span>
+        </label>
+
+        <select
+          name="parentCategory"
+          id="parentCategory"
+          value={formik.values.parentCategory}
+          onChange={(e) => {
+            formik.handleChange(e);
+            // reset sub-category when parent changes
+            formik.setFieldValue("subCategory", "");
+          }}
+          className={`w-full rounded-md border px-3 py-2 text-sm outline-none transition
+            ${
+              formik.touched.parentCategory && formik.errors.parentCategory
+                ? "border-red-400 focus:ring-2 focus:ring-red-200"
+                : "border-gray-300 focus:ring-2 focus:ring-blue-200"
+            }`}
+        >
+          <option value="">Select a product category</option>
+          {categories.map((cat, index) => (
+            <option key={index} value={cat.parentCategory}>
+              {cat.parentCategory}
+            </option>
+          ))}
+        </select>
+
+        <p className="text-xs text-gray-500 mt-1 flex gap-1">
+          Example: {categories.slice(0,5).map((cat, index) => (
+            <option key={index} value={cat.parentCategory}>
+              {cat.parentCategory} ,
+            </option>
+          ))}
+        </p>
+
+        {formik.touched.parentCategory && formik.errors.parentCategory && (
+          <p className="text-xs text-red-500 mt-1">
+            {formik.errors.parentCategory}
+          </p>
+        )}
+      </div>
+    )}
+
+    {/* ===== Sub Category ===== */}
+    {formik.values.parentCategory &&
+      categories?.find(
+        (cat) => cat.parentCategory === formik.values.parentCategory
+      )?.children?.length > 0 && (
+        <div className="form_group animate-fadeIn">
+          <label
+            htmlFor="subCategory"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Sub-Category <span className="text-gray-400">(Optional)</span>
+          </label>
+
+          <select
+            name="subCategory"
+            id="subCategory"
+            value={formik.values.subCategory}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className={`w-full rounded-md border px-3 py-2 text-sm outline-none transition
+              ${
+                formik.touched.subCategory && formik.errors.subCategory
+                  ? "border-red-400 focus:ring-2 focus:ring-red-200"
+                  : "border-gray-300 focus:ring-2 focus:ring-blue-200"
+              }`}
+          >
+            <option value="">Select a sub-category</option>
+            {categories
+              .find(
+                (cat) =>
+                  cat.parentCategory === formik.values.parentCategory
+              )
+              ?.children.map((sub, index) => (
+                <option key={index} value={sub}>
+                  {sub}
+                </option>
+              ))}
+          </select>
+
+          <p className="text-xs text-gray-500 mt-1">
+            Helps customers find your product faster
+          </p>
+
+          {formik.touched.subCategory && formik.errors.subCategory && (
+            <p className="text-xs text-red-500 mt-1">
+              {formik.errors.subCategory}
+            </p>
+          )}
+        </div>
+      )}
+  </div>
+</div>
 
               {/* productName */}
               <div className="form_group relative mb-4">
@@ -1133,166 +1241,174 @@ useEffect(() => {
                 <FootwearFields formik={formik} />
               )}
 
-              {/* ===== Product Codes & SEO / Meta Fields ===== */}
-              <div className="space-y-4">
-                {/* ===== Product Codes Row ===== */}
-                <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-                  {/* SKU */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-sm font-medium">
-                      SKU{" "}
-                      <small className="text-gray-500 text-sm">
-                        (Leave blank for auto)
-                      </small>
-                    </label>
-                    <input
-                      type="text"
-                      name="sku"
-                      className="w-full border border-gray-300 p-2"
-                      placeholder="Auto-generated  if left blank"
-                      {...formik.getFieldProps("sku")}
-                    />
-                    {formik.touched.sku && formik.errors.sku && (
-                      <div className="text-red-500 text-sm error">
-                        {formik.errors.sku}
-                      </div>
-                    )}
-                  </div>
+            {/* ===== Product Codes & SEO Details ===== */}
+<div className="mt-0 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-8">
 
-                  {/* Barcode */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-sm font-medium">
-                      Barcode
-                      <small className="text-gray-500 text-sm">
-                        (optional)
-                      </small>
-                    </label>
-                    <input
-                      type="text"
-                      name="barcode"
-                      className="w-full border border-gray-300 p-2"
-                      {...formik.getFieldProps("barcode")}
-                    />
-                    {formik.touched.barcode && formik.errors.barcode && (
-                      <div className="text-red-500 text-sm error">
-                        {formik.errors.barcode}
-                      </div>
-                    )}
-                  </div>
+  {/* ===== Section Header ===== */}
+  <div className="border-b border-gray-200 pb-0">
+    <h3 className="text-lg font-semibold text-gray-800">
+      Product Codes & SEO Details
+    </h3>
+    <p className="text-sm text-gray-500 mt-1">
+      Identification codes and search engine optimization information
+    </p>
+  </div>
 
-                  {/* HSN Code */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-1xl font-medium">
-                      HSN Code
-                      <small className="text-gray-500 text-sm">
-                        (optional)
-                      </small>
-                    </label>
-                    <input
-                      type="text"
-                      name="hsnCode"
-                      className="w-full border border-gray-300 p-2"
-                      {...formik.getFieldProps("hsnCode")}
-                    />
-                    {formik.touched.hsnCode && formik.errors.hsnCode && (
-                      <div className="text-red-500 text-sm error">
-                        {formik.errors.hsnCode}
-                      </div>
-                    )}
-                  </div>
-                </div>
+  {/* ===== Product Identification ===== */}
+  <div className="space-y-4">
+    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+      Product Identification
+    </h4>
 
-                {/* ===== Meta Title & Keywords Row ===== */}
-                <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-                  {/* Meta Title */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-sm font-medium">
-                      Meta Title
-                    </label>
-                    <input
-                      type="text"
-                      name="metaTitle"
-                      className="w-full border border-gray-300 p-2"
-                      placeholder="Auto-generated from Item Name & Category"
-                      {...formik.getFieldProps("metaTitle")}
-                    />
-                    {formik.touched.metaTitle && formik.errors.metaTitle && (
-                      <div className="text-red-500 text-sm error">
-                        {formik.errors.metaTitle}
-                      </div>
-                    )}
-                  </div>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* SKU */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          SKU <span className="text-xs text-gray-400">(Auto if empty)</span>
+        </label>
+        <input
+          type="text"
+          name="sku"
+          placeholder="Auto-generated"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("sku")}
+        />
+        {formik.touched.sku && formik.errors.sku && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.sku}</p>
+        )}
+      </div>
 
-                  {/* Meta Keywords */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-sm font-medium">
-                      Meta Keywords{" "}
-                      <small className="text-gray-500 text-sm">
-                        (comma separated)
-                      </small>
-                    </label>
-                    <input
-                      type="text"
-                      name="metaKeywords"
-                      className="w-full border border-gray-300 p-2"
-                      placeholder="Auto-generated from Item Name & Category"
-                      {...formik.getFieldProps("metaKeywords")}
-                    />
-                    {formik.touched.metaKeywords &&
-                      formik.errors.metaKeywords && (
-                        <div className="text-red-500 text-sm error">
-                          {formik.errors.metaKeywords}
-                        </div>
-                      )}
-                  </div>
-                </div>
+      {/* Barcode */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Barcode <span className="text-xs text-gray-400">(Optional)</span>
+        </label>
+        <input
+          type="text"
+          name="barcode"
+          placeholder="Optional"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("barcode")}
+        />
+        {formik.touched.barcode && formik.errors.barcode && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.barcode}</p>
+        )}
+      </div>
 
-                {/* ===== Meta Description & Tags Row ===== */}
-                <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-                  {/* Meta Description */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-sm font-medium">
-                      Meta Description
-                    </label>
-                    <textarea
-                      name="metaDescription"
-                      id="metaDescription"
-                      rows={3}
-                      className="w-full border border-gray-400 rounded-sm p-2"
-                      placeholder="Auto-generated from Item Name & Category"
-                      {...formik.getFieldProps("metaDescription")}
-                    ></textarea>
-                    {formik.touched.metaDescription &&
-                      formik.errors.metaDescription && (
-                        <div className="text-red-500 text-sm error">
-                          {formik.errors.metaDescription}
-                        </div>
-                      )}
-                  </div>
+      {/* HSN */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          HSN Code <span className="text-xs text-gray-400">(Tax classification)</span>
+        </label>
+        <input
+          type="text"
+          name="hsnCode"
+          placeholder="e.g. 6404"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("hsnCode")}
+        />
+        {formik.touched.hsnCode && formik.errors.hsnCode && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.hsnCode}</p>
+        )}
+      </div>
+    </div>
+  </div>
 
-                  {/* Tags */}
-                  <div className="flex-1 form_group relative">
-                    <label className="text-gray-500 text-1xl font-medium">
-                      Tags{" "}
-                      <small className="text-gray-500 text-sm">
-                        (comma separated)
-                      </small>
-                    </label>
-                    <input
-                      type="text"
-                      name="tags"
-                      className="w-full border p-2"
-                      placeholder="Auto-generated from Item Name & Category"
-                      {...formik.getFieldProps("tags")}
-                    />
-                    {formik.touched.tags && formik.errors.tags && (
-                      <div className="text-red-500 text-sm error">
-                        {formik.errors.tags}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+  {/* ===== SEO Metadata ===== */}
+  <div className="space-y-4">
+    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+      SEO Metadata
+    </h4>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Meta Title */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Meta Title
+        </label>
+        <input
+          type="text"
+          name="metaTitle"
+          placeholder="Auto from product name"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("metaTitle")}
+        />
+        {formik.touched.metaTitle && formik.errors.metaTitle && (
+          <p className="text-xs text-red-500 mt-1">
+            {formik.errors.metaTitle}
+          </p>
+        )}
+      </div>
+
+      {/* Meta Keywords */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Meta Keywords{" "}
+          <span className="text-xs text-gray-400">(comma separated)</span>
+        </label>
+        <input
+          type="text"
+          name="metaKeywords"
+          placeholder="shoe, sneakers, sports"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("metaKeywords")}
+        />
+        {formik.touched.metaKeywords && formik.errors.metaKeywords && (
+          <p className="text-xs text-red-500 mt-1">
+            {formik.errors.metaKeywords}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Meta Description */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Meta Description
+        </label>
+        <textarea
+          rows={3}
+          name="metaDescription"
+          placeholder="SEO friendly description (150–160 chars)"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("metaDescription")}
+        />
+        {formik.touched.metaDescription &&
+          formik.errors.metaDescription && (
+            <p className="text-xs text-red-500 mt-1">
+              {formik.errors.metaDescription}
+            </p>
+          )}
+      </div>
+
+      {/* Tags */}
+      <div className="form_group">
+        <label className="block text-sm font-medium text-gray-600 mb-1">
+          Tags <span className="text-xs text-gray-400">(comma separated)</span>
+        </label>
+        <input
+          type="text"
+          name="tags"
+          placeholder="men, sports, casual"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm
+          focus:ring-1 focus:ring-green-300 focus:border-green-400 outline-none"
+          {...formik.getFieldProps("tags")}
+        />
+        {formik.touched.tags && formik.errors.tags && (
+          <p className="text-xs text-red-500 mt-1">{formik.errors.tags}</p>
+        )}
+      </div>
+    </div>
+  </div>
+</div>
+
 
               <div className="flex justify-between w-full">
                 <div className="form_group ">

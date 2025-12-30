@@ -83,31 +83,31 @@ export const finalizeClothingImages = async (sizes, shopId) => {
 
   return sizes;
 };
-export const finalizeFootwearImages = async (sizes, shopId) => {
-  for (const size of sizes) {
-    for (const img of size.images || []) {
-      if (!img.public_id.startsWith("temp/")) continue;
+export const finalizeFootwearImages = async (images, shopId) => {
+  const finalized = [];
 
-      // rename only temp images
-      const newId = img.public_id.replace(
-        "temp/items/footwear",
-        `items/${shopId}/footwear`
-      );
-
-      if (newId === img.public_id) continue;
-
-      const res = await cloudinary.uploader.rename(
-        img.public_id,
-        newId
-      );
-
-      img.public_id = res.public_id;
-      img.url = res.secure_url;
+  for (const img of images) {
+    if (!img.public_id?.startsWith("temp/")) {
+      finalized.push(img);
+      continue;
     }
+
+    const newPublicId = img.public_id.replace(
+      "temp/",
+      `shops/${shopId}/footwear/`
+    );
+
+    await cloudinary.uploader.rename(img.public_id, newPublicId);
+
+    finalized.push({
+      url: img.url.replace("temp/", `shops/${shopId}/footwear/`),
+      public_id: newPublicId,
+    });
   }
 
-  return sizes;
+  return finalized;
 };
+
 // ======================================================
 // ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
 // ======================================================
@@ -443,6 +443,7 @@ const finalizedVariants = await finalizeClothingImages(
 
   break;
 }
+
 // ---------------- FOOTWEAR ----------------
 case "Footwear": {
   if (
@@ -452,77 +453,113 @@ case "Footwear": {
   ) {
     return res.status(400).json({
       success: false,
-      message: "At least one footwear variant is required!",
+      message: "At least one footwear size variant is required",
     });
   }
 
-  const variants = footwear.variants.map((v, index) => {
-    if (!v.size || !v.color || !v.price) {
+  let totalStock = 0;
+
+  const sizeVariants = [];
+
+  for (let i = 0; i < footwear.variants.length; i++) {
+    const sizeBlock = footwear.variants[i];
+
+    if (!sizeBlock.size) {
+      throw new Error(`Footwear size variant ${i}: size is required`);
+    }
+
+    if (
+      !Array.isArray(sizeBlock.colors) ||
+      sizeBlock.colors.length === 0
+    ) {
       throw new Error(
-        `Footwear variant ${index}: size, color and price are required`
+        `Footwear size ${sizeBlock.size}: at least one color is required`
       );
     }
 
-    const price = Number(v.price);
-    const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
+    const colors = [];
 
-    return {
-      // 🔹 Identity
-      size: v.size.trim(),
-      color: v.color.trim(),
-      brand: v.brand?.trim() || "",
+    for (let j = 0; j < sizeBlock.colors.length; j++) {
+      const c = sizeBlock.colors[j];
 
-      // 🔹 Pricing
-      price,
-      offerPrice,
-      discount:
-        price && offerPrice && offerPrice < price
-          ? Math.round(((price - offerPrice) / price) * 100)
-          : 0,
+      if (!c.colorName || !c.price || c.stock === undefined) {
+        throw new Error(
+          `Footwear size ${sizeBlock.size}, color ${j}: colorName, price, stock required`
+        );
+      }
 
-      // 🔹 Stock
-      stock: Number(v.stock) || 0,
+      if (!Array.isArray(c.images) || c.images.length === 0) {
+        throw new Error(
+          `Footwear size ${sizeBlock.size}, color ${c.colorName}: at least one image required`
+        );
+      }
 
-      // 🔹 GST
-      gst: Number(v.gst) || 0,
-      gstType: v.gstType || "exclusive",
+      const price = Number(c.price);
+      const offerPrice = c.offerPrice ? Number(c.offerPrice) : null;
 
-      // 🔹 Codes
-      sku: v.sku || null,
-      barcode: v.barcode || null,
+      const finalizedImages = await finalizeFootwearImages(
+        c.images,
+        shop._id
+      );
 
-      productLabel: v.productLabel || "none",
+      colors.push({
+        colorName: c.colorName.trim(),
+        colorCode: c.colorCode || "",
 
-      // 🔹 Image Handling (MATCH Grocery & Clothing)
-      ImageType: v.ImageType || "Upload_Image",
+        price,
+        offerPrice,
+        discount:
+          price && offerPrice && offerPrice < price
+            ? Math.round(((price - offerPrice) / price) * 100)
+            : 0,
 
-      ImageAddress: Array.isArray(v.ImageAddress)
-        ? v.ImageAddress.filter(Boolean)
+        stock: Number(c.stock),
+        gst: Number(c.gst) || 0,
+        gstType: c.gstType || "exclusive",
+
+        sku: c.sku,
+        barcode: c.barcode || null,
+        productLabel: c.productLabel || "none",
+
+      // 🔹 Image Handling (MATCHES GROCERY)
+      ImageType: c.ImageType || "Upload_Image",
+
+      ImageAddress: Array.isArray(c.ImageAddress)
+        ? c.ImageAddress.filter(Boolean)
         : [],
 
-      images: Array.isArray(v.images)
-        ? v.images.map(img => ({
-            url: img.url,
-            public_id: img.public_id,
-          }))
-        : [],
-    };
-  });
+      // images: Array.isArray(c.images)
+      //   ? c.images.map(img => ({
+      //       url: img.url,
+      //       public_id: img.public_id,
+      //     }))
+      //   : [],
+        images: finalizedImages,
+      });
 
-  // 🔥 Promote temp images → permanent (YOU SHOULD ADD THIS)
-  const finalizedVariants = await finalizeFootwearImages(
-    variants,
-    shop._id
-  );
+      totalStock += Number(c.stock);
+    }
+
+    sizeVariants.push({
+      size: sizeBlock.size.trim(),
+      skuBase: `${itemName}-${sizeBlock.size}`
+        .toUpperCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^A-Z0-9-]/g, ""),
+      colors,
+    });
+  }
 
   item = await Footwear.create({
     ...basePayload,
-    footwearVariants: finalizedVariants,
-    outOfStock: finalizedVariants.every(v => v.stock <= 0),
+    footwearVariants: sizeVariants,
+    totalStock,
+    outOfStock: totalStock === 0,
   });
 
   break;
 }
+
 
 // ---------------- ELECTRONICS ----------------
 case "Electronics": {
@@ -1481,61 +1518,60 @@ export const filterProductsByCategories = async (req, res) => {
 
 
 // DELETE ITEM by ID (delete all variant images from Cloudinary)
+
 // export const DeleteItemById = async (req, res) => {
 //   try {
 //     const { id } = req.params;
 
 //     const item = await ItemModel.findById(id);
+    
 //     if (!item) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Item not found" });
+//       return res.status(404).json({
+//         success: false,
+//         message: "Item not found",
+//       });
 //     }
 
-//     // 🧹 Collect Cloudinary deletions
 //     const deletions = [];
 
+//     const collectImages = (images) => {
+//       if (!Array.isArray(images)) return;
+
+//       for (const img of images) {
+//         if (img?.public_id) {
+//           deletions.push(
+//             cloudinary.uploader.destroy(img.public_id)
+//           );
+//         }
+//       }
+//     };
+
+//     // 🔹 Variants
 //     for (const variant of item.variants || []) {
-//       if (
-//         variant.ImageType === "Upload_Image" &&
-//         Array.isArray(variant.images)
-//       ) {
-//         for (const img of variant.images) {
-//           if (img.public_id) {
-//             deletions.push(
-//               cloudinary.uploader.destroy(img.public_id)
-//             );
-//           }
-//         }
-//       }
-//     };
-//   for (const sizes of item.sizes || []) {
-//       if (
-//         sizes.ImageType === "Upload_Image" &&
-//         Array.isArray(sizes.images)
-//       ) {
-//         for (const img of sizes.images) {
-//           if (img.public_id) {
-//             deletions.push(
-//               cloudinary.uploader.destroy(img.public_id)
-//             );
-//           }
-//         }
-//       }
-//     };
-//     // 🚀 Execute deletions in parallel
-//     if (deletions.length > 0) {
-//       await Promise.allSettled(deletions);
+//       collectImages(variant.images);
+//     }
+//     // 🔹 Sizes
+//     for (const size of item.sizes || []) {
+//       collectImages(size.images);
 //     }
 
-//     // 🗑️ Delete item document
+//     if (deletions.length) {
+//       const results = await Promise.allSettled(deletions);
+
+//       results.forEach((r) => {
+//         if (r.status === "rejected") {
+//           console.error("Cloudinary delete failed:", r.reason);
+//         }
+//       });
+//     }
+
 //     await ItemModel.findByIdAndDelete(id);
 
 //     return res.status(200).json({
 //       success: true,
-//       message: "Item and all images deleted successfully!",
-//       data: item,
+//       message: "Item and all uploaded images deleted successfully",
 //     });
+
 //   } catch (err) {
 //     console.error("Delete Item Error:", err);
 //     return res.status(500).json({
@@ -1550,7 +1586,6 @@ export const DeleteItemById = async (req, res) => {
     const { id } = req.params;
 
     const item = await ItemModel.findById(id);
-    
     if (!item) {
       return res.status(404).json({
         success: false,
@@ -1560,9 +1595,8 @@ export const DeleteItemById = async (req, res) => {
 
     const deletions = [];
 
-    const collectImages = (images) => {
+    const collectImages = (images = []) => {
       if (!Array.isArray(images)) return;
-
       for (const img of images) {
         if (img?.public_id) {
           deletions.push(
@@ -1572,16 +1606,36 @@ export const DeleteItemById = async (req, res) => {
       }
     };
 
-    // 🔹 Variants
-    for (const variant of item.variants || []) {
-      collectImages(variant.images);
-    }
-    // 🔹 Sizes
-    for (const size of item.sizes || []) {
-      collectImages(size.images);
+    /* ---------------- GROCERY ---------------- */
+    if (Array.isArray(item.variants)) {
+      for (const v of item.variants) {
+        collectImages(v.images);
+      }
     }
 
-    if (deletions.length) {
+    /* ---------------- CLOTHING ---------------- */
+    if (Array.isArray(item.sizes)) {
+      for (const s of item.sizes) {
+        collectImages(s.images);
+      }
+    }
+
+    /* ---------------- FOOTWEAR (CRITICAL) ---------------- */
+    if (Array.isArray(item.footwearVariants)) {
+      for (const size of item.footwearVariants) {
+        if (!Array.isArray(size.colors)) continue;
+
+        for (const color of size.colors) {
+          collectImages(color.images);
+        }
+      }
+    }
+
+    /* ---------------- OPTIONAL FUTURE TYPES ---------------- */
+    // Electronics / Furniture images can be added here later
+
+    /* ---------------- CLOUDINARY DELETE ---------------- */
+    if (deletions.length > 0) {
       const results = await Promise.allSettled(deletions);
 
       results.forEach((r) => {
@@ -1595,9 +1649,8 @@ export const DeleteItemById = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Item and all uploaded images deleted successfully",
+      message: "Item and all related images deleted successfully",
     });
-
   } catch (err) {
     console.error("Delete Item Error:", err);
     return res.status(500).json({

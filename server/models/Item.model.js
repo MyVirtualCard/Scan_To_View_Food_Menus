@@ -282,38 +282,56 @@ const ClothingSchema = new mongoose.Schema({
 
 
 // ================= Footwear Variant =================
-const FootwearVariantSchema = new mongoose.Schema({
-  // 🔹 Identity (AUTO _id)
-  size: { type: String, required: true },     // 6, 7, 8, 9
-  color: { type: String, required: true },    // Black, White
-  brand: { type: String, default: "" },
+const FootwearColorSchema = new mongoose.Schema(
+  {
+    colorName: {
+      type: String,
+      required: true, // Black, White
+      trim: true,
+    },
 
-  // 🔹 Pricing
-  price: { type: Number, required: true },
-  offerPrice: { type: Number },
-  discount: { type: Number, default: 0 },
+    colorCode: {
+      type: String, // #000000
+      trim: true,
+    },
 
-  // 🔹 Stock
-  stock: { type: Number, default: 0 },
+    // 🔹 Pricing
+    price: { type: Number, required: true },
+    offerPrice: { type: Number },
+    discount: { type: Number, default: 0 },
 
-  // 🔹 GST
-  gst: { type: Number, default: 0 },
-  gstType: {
-    type: String,
-    enum: ["inclusive", "exclusive"],
-    default: "exclusive",
-  },
+    // 🔹 Inventory
+    stock: { type: Number, required: true },
 
-  // 🔹 Codes
-  sku: { type: String },
-  barcode: { type: String },
+    // 🔹 Tax
+    gst: { type: Number, default: 0 },
+    gstType: {
+      type: String,
+      enum: ["inclusive", "exclusive"],
+      default: "exclusive",
+    },
 
-  productLabel: {
-    type: String,
-    default: "none",
-  },
+    // 🔹 Codes
+    sku: {
+      type: String,
+      required: true,
+      uppercase: true,
+      index: true,
+    },
+    barcode: { type: String },
 
-  // 🔹 Image handling (MATCH GROCERY & CLOTHING)
+    productLabel: {
+      type: String,
+      enum: [
+        "none",
+        "new-arrival",
+        "best-seller",
+        "limited-stock",
+        "limited-time",
+      ],
+      default: "none",
+    },
+ // 🔹 Image handling (same as grocery)
   ImageType: {
     type: String,
     enum: ["Upload_Image", "Paste_Image_Address"],
@@ -321,24 +339,52 @@ const FootwearVariantSchema = new mongoose.Schema({
   },
 
   ImageAddress: [{ type: String, trim: true }],
-
-  images: [
-    {
-      url: String,
-      public_id: String,
-    },
-  ],
-});
-// ================= Footwear =================
-const FootwearSchema = new mongoose.Schema({
-  footwearVariants: {
-    type: [FootwearVariantSchema],
-    validate: v => Array.isArray(v) && v.length > 0,
+    // 🔹 Images (COLOR-SPECIFIC)
+    images: [
+      {
+        url: { type: String, required: true },
+        public_id: { type: String, required: true },
+      },
+    ],
   },
+  { _id: true }
+);
 
-  // 🔹 Shared fields
-  outOfStock: { type: Boolean, default: false },
-});
+// ================= Footwear =================
+const FootwearSizeSchema = new mongoose.Schema(
+  {
+    size: {
+      type: String,
+      required: true, // 6, 7, 8, 9
+      trim: true,
+    },
+
+    skuBase: {
+      type: String,
+      uppercase: true, // e.g. NIKE-AIR-8
+    },
+
+    colors: {
+      type: [FootwearColorSchema],
+      validate: v => Array.isArray(v) && v.length > 0,
+    },
+  },
+  { _id: true }
+);
+const FootwearSchema = new mongoose.Schema(
+  {
+    footwearVariants: {
+      type: [FootwearSizeSchema],
+      validate: v => Array.isArray(v) && v.length > 0,
+    },
+
+    // 🔹 Derived fields (AUTO)
+    totalStock: { type: Number, default: 0 },
+    outOfStock: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
 
 GrocerySchema.virtual("variantsWithGST").get(function () {
   return this.variants.map((v) => {
@@ -414,6 +460,20 @@ ClothingSchema.pre("save", function (next) {
   if (!this.sizes || this.sizes.length === 0) {
     return next(new Error("At least one size required"));
   }
+  next();
+});
+FootwearSchema.pre("save", function (next) {
+  let stock = 0;
+
+  this.footwearVariants.forEach(size => {
+    size.colors.forEach(color => {
+      stock += color.stock || 0;
+    });
+  });
+
+  this.totalStock = stock;
+  this.outOfStock = stock === 0;
+
   next();
 });
 

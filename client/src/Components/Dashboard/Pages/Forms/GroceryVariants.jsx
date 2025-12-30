@@ -390,7 +390,7 @@ formData.append("tags", "temp");
                           </>
                         ) : invalid ? (
                           <>
-                            ⚠️ <span>Fix</span>
+                            ✏️ <span>Edit</span>
                           </>
                         ) : (
                           <>
