@@ -153,13 +153,16 @@ const deleteFootwearImage = async ({
   imageIndex,
 }) => {
   const size = formik.values.footwearVariants?.[sizeIndex];
-  const color = size?.colors?.[colorIndex];
-  const image = color?.images?.[imageIndex];
+  if (!size || !Array.isArray(size.colors)) return;
 
+  const color = size.colors[colorIndex];
+  if (!color || !Array.isArray(color.images)) return;
+
+  const image = color.images[imageIndex];
   if (!image) return;
 
-  // 🟢 UI-only delete (create mode or unsaved image)
-  if (!itemId || !size?._id || !color?._id || !image.public_id) {
+  // 🟢 CASE 1: ITEM NOT SAVED YET → UI ONLY
+  if (!itemId) {
     formik.setFieldValue(
       `footwearVariants[${sizeIndex}].colors[${colorIndex}].images`,
       color.images.filter((_, i) => i !== imageIndex)
@@ -167,8 +170,18 @@ const deleteFootwearImage = async ({
     return;
   }
 
-  // 🔴 Backend delete (update mode)
+  // 🟢 CASE 2: Saved item, but image missing identifiers
+  if (!size._id || !color._id || !image.public_id) {
+    formik.setFieldValue(
+      `footwearVariants[${sizeIndex}].colors[${colorIndex}].images`,
+      color.images.filter((_, i) => i !== imageIndex)
+    );
+    return;
+  }
+
+  // 🔴 CASE 3: FULLY SAVED → BACKEND DELETE
   const toastId = toast.loading("Deleting image...");
+
   try {
     await axios.delete(
       `${backendUrl}/api/item/deleteImage/${itemId}/footwear/color-image`,
@@ -189,12 +202,14 @@ const deleteFootwearImage = async ({
 
     toast.success("Image deleted");
   } catch (err) {
-    console.error("Delete footwear image failed:", err);
-    toast.error(err.response.data.message);
+    toast.error(
+      err?.response?.data?.message || "Failed to delete image"
+    );
   } finally {
     toast.dismiss(toastId);
   }
 };
+
 
 
 

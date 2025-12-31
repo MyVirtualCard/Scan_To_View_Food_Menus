@@ -84,20 +84,28 @@ export const finalizeClothingImages = async (sizes, shopId) => {
   return sizes;
 };
 export const finalizeFootwearImages = async (variants, shopId) => {
+  if (!Array.isArray(variants)) return variants;
+
   for (const size of variants) {
+    // 🛑 HARD GUARD — THIS WAS MISSING
+    if (!Array.isArray(size.colors) || size.colors.length === 0) {
+      continue;
+    }
+
     for (const color of size.colors) {
-      if (!Array.isArray(color.images)) continue;
+      if (!Array.isArray(color.images) || color.images.length === 0) {
+        continue;
+      }
 
       const finalizedImages = [];
 
       for (const img of color.images) {
-        // ✅ Already finalized → KEEP
-        if (!img.public_id?.startsWith("temp/items/footwear/")) {
+        // ✅ Already finalized
+        if (!img?.public_id?.startsWith("temp/items/footwear/")) {
           finalizedImages.push(img);
           continue;
         }
 
-        // 🔥 TEMP IMAGE → MOVE ONCE
         const newPublicId = img.public_id.replace(
           "temp/items/footwear",
           `shops/${shopId}/footwear/items`
@@ -106,9 +114,8 @@ export const finalizeFootwearImages = async (variants, shopId) => {
         try {
           await cloudinary.uploader.rename(img.public_id, newPublicId);
         } catch (err) {
-          // 🔴 If temp image already gone → DO NOT CRASH UPDATE
+          // ⚠️ Temp image already removed by cron
           if (err.http_code === 404) {
-            console.warn("Temp image already finalized:", img.public_id);
             finalizedImages.push({
               url: img.url.replace(
                 "temp/items/footwear",
@@ -130,14 +137,12 @@ export const finalizeFootwearImages = async (variants, shopId) => {
         });
       }
 
-      // 🔥 THIS IS WHAT ACTUALLY SAVES TO DB
       color.images = finalizedImages;
     }
   }
 
   return variants;
 };
-
 
 
 // ======================================================
@@ -1969,14 +1974,16 @@ export const deleteClothingSizeImage = async (req, res) => {
   }
 };
 
+
 export const deleteFootwearColorImage = async (req, res) => {
   try {
     const { id } = req.params;
-
     const { sizeId, colorId, public_id } = req.body;
-if (!mongoose.Types.ObjectId.isValid(id)) {
-  return res.status(400).json({ message: "Invalid item id" });
-}
+console.log(req.body)
+    // 🔒 Validate IDs
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid item id" });
+    }
 
     if (!sizeId || !colorId || !public_id) {
       return res.status(400).json({
@@ -1993,9 +2000,7 @@ if (!mongoose.Types.ObjectId.isValid(id)) {
       });
     }
 
-    console.log(item)
-
-    // 🔐 Ownership check (important)
+    // 🔐 Ownership check
     if (!item.userId.equals(req.user.id)) {
       return res.status(403).json({
         success: false,
@@ -2003,8 +2008,8 @@ if (!mongoose.Types.ObjectId.isValid(id)) {
       });
     }
 
-    const size = item.footwearVariants.id(sizeId);
-    if (!size) {
+    const size = item.footwearVariants?.id(sizeId);
+    if (!size || !Array.isArray(size.colors)) {
       return res.status(404).json({
         success: false,
         message: "Footwear size not found",
@@ -2012,35 +2017,36 @@ if (!mongoose.Types.ObjectId.isValid(id)) {
     }
 
     const color = size.colors.id(colorId);
-    if (!color) {
+    if (!color || !Array.isArray(color.images)) {
       return res.status(404).json({
         success: false,
         message: "Footwear color not found",
       });
     }
 
-    // ☁️ Cloudinary delete (safe)
-    try {
-      // if (!img?.public_id) return;
-await cloudinary.uploader.destroy(img.public_id);
-
-    
-    } catch (err) {
-      console.warn("Cloudinary delete skipped:", public_id);
-    }
-
-    const beforeCount = color.images.length;
-
-    color.images = color.images.filter(
-      img => img.public_id !== public_id
+    // 🔎 Verify image exists FIRST
+    const imageExists = color.images.some(
+      img => img.public_id === public_id
     );
 
-    if (color.images.length === beforeCount) {
+    if (!imageExists) {
       return res.status(404).json({
         success: false,
         message: "Image not found in color",
       });
     }
+
+    // ☁️ Delete from Cloudinary (safe)
+    try {
+      await cloudinary.uploader.destroy(public_id);
+    } catch (err) {
+      console.warn("Cloudinary delete skipped:", public_id);
+    }
+
+    // 🗑 Remove from DB
+    color.images = color.images.filter(
+      img => img.public_id !== public_id
+    );
 
     await item.save();
 

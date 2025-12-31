@@ -189,6 +189,7 @@ useEffect(() => {
 
   formik.setFieldValue("sizes", updated);
 }, [formik.values.itemName, activeSize?.size]);
+
 const deleteSizeImage = async ({
   itemId,
   sizeId,        // ✅ correct name
