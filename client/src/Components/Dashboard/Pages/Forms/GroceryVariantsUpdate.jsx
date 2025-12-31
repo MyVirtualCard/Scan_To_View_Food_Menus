@@ -192,11 +192,74 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
 
     formik.setFieldValue("variants", updatedVariants);
   };
-  const handleRemove = (index) => {
+
+
+const handleRemove = async (index, variantId) => {
+  const toastId = toast.loading("Deleting variant...");
+
+  try {
+    await axios.delete(
+      `${backendUrl}/api/item/grocery/${Id}/variant`,
+      {
+        data: { variantId },
+        withCredentials: true,
+      }
+    );
+
     const updated = [...formik.values.variants];
     updated.splice(index, 1);
     formik.setFieldValue("variants", updated);
-  };
+
+    toast.success("Variant deleted", { id: toastId });
+
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to delete variant", { id: toastId });
+  }
+};
+const confirmDeleteVariant = (index, variantId,label) => {
+  toast(
+    (t) => (
+      <div className="relative w-full  z-[9999] flex items-center justify-center  px-3 h-screen bg-none">
+        <div className="w-[90vw] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-sm rounded-md bg-white p-4 shadow-xl border border-gray-300">
+          <p className="text-sm font-semibold text-gray-800">
+            Delete this {label} variant permanently?
+          </p>
+
+          <p className="mt-1 text-xs text-gray-500">
+            All images and related data for this variant will be permanently deleted.
+            This action cannot be undone.
+          </p>
+
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              onClick={() => toast.dismiss(t.id)}
+              className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={() => {
+                toast.dismiss(t.id);
+                handleRemove(index, variantId);
+              }}
+              className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    ),
+    {
+      duration: Infinity,
+      position: "top-center", // fallback safety
+    }
+  );
+};
+
+
   useEffect(() => {
     if (!formik.values.variants?.length) return;
 
@@ -224,8 +287,7 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
     formik.setFieldValue("variants", normalized, false);
     // eslint-disable-next-line
   }, []);
-
-  const deleteVariantImage = async ({
+ const deleteVariantImage = async ({
     itemId,
     variantId,
     public_id,
@@ -269,6 +331,7 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
       toast.error("Failed to delete image");
     }
   };
+
   const isVariantInvalid = (variant) => {
     return (
       !variant.label ||
@@ -324,6 +387,8 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
                   formik.errors.variants?.[index]?.ImageAddress);
               const invalid = isVariantInvalid(variant);
               const isEditing = activeEditIndex === index;
+
+          
 
               return (
                 <motion.div
@@ -475,16 +540,19 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
 
                       {/* DELETE */}
                       {!isEditing && (
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.85 }}
-                          whileHover={{ scale: 1.1 }}
-                          onClick={() => handleRemove(index)}
-                          className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
-                          title="Delete Variant"
-                        >
-                          🗑️
-                        </motion.button>
+                   
+ <motion.button
+  type="button"
+  whileTap={{ scale: 0.85 }}
+  whileHover={{ scale: 1.1 }}
+  onClick={() => confirmDeleteVariant(index, variant._id,variant.label )}
+  className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
+  title="Delete Variant"
+>
+  🗑️
+</motion.button>
+
+
                       )}
                     </div>
                   </motion.div>
@@ -975,6 +1043,7 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
                                           </div>
                                         )}
 
+                                  
                                         {/* REMOVE */}
                                         {!uploading && (
                                           <button
@@ -1012,6 +1081,7 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
                                             <X size={14} />
                                           </button>
                                         )}
+
 
                                         {/* COVER BADGE */}
                                         {i === 0 && (

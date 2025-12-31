@@ -507,7 +507,7 @@ useEffect(() => {
         {
           // 🔹 Variant identity
           label: "1Kg",
-          qty: 1,
+          qty: '',
           unit: "Kg",
 
           // 🔹 Pricing
@@ -520,6 +520,7 @@ useEffect(() => {
 
           // 🔹 Codes
           sku: "",
+          skuMode:"auto",
           barcode: "",
           productLabel: "",
 
@@ -743,7 +744,7 @@ footwearVariants: [
   payload.footwear = {
     variants: values.footwearVariants.map((sizeBlock) => ({
       size: sizeBlock.size,
-      colors: sizeBlock.colors.map((c) => ({
+      colors: sizeBlock.colors.filter((c) => ({
         colorName: c.colorName,
         colorCode: c.colorCode || "",
         price: Number(c.price),
@@ -986,52 +987,71 @@ footwearVariants: [
     metaKeywords: false,
     tags: false,
   });
+const generateSku = (itemName) => {
+  const base = (itemName || "ITEM")
+    .slice(0, 3)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
 
-  useEffect(() => {
-    const category = formik.values.productType || "Other";
-    const itemName = formik.values.itemName || "";
+  const shortId = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `${base}-${shortId}`;
+};
 
-    // 🔹 SKU
-    if (!manualEdit.sku) {
-      const shortId = Math.random().toString(36).substring(2, 6).toUpperCase();
-      formik.setFieldValue(
-        "sku",
-        `${itemName.slice(0, 3).toUpperCase()}-${shortId}`
-      );
-    }
+const buildMeta = ({ itemName, category, shopName }) => ({
+  metaTitle: `${itemName} | ${category} | ${shopName}`,
+  metaDescription: `Buy ${itemName} from our ${category} collection at ${shopName}. Best prices and quality guaranteed.`,
+  metaKeywords: [itemName, category, shopName]
+    .filter(Boolean)
+    .map(v => v.toLowerCase())
+    .join(", "),
+  tags: [itemName, category].filter(Boolean).join(", "),
+});
 
-    // 🔹 Meta Title
-    if (!manualEdit.metaTitle) {
-      formik.setFieldValue(
-        "metaTitle",
-        `${itemName} | ${category} | ${shop[0]?.shopName || ""}`
-      );
-    }
+useEffect(() => {
+  const itemName = formik.values.itemName || "";
+  const category = formik.values.productType || "Other";
+  const shopName = shop[0]?.shopName || "";
 
-    // 🔹 Meta Description
-    if (!manualEdit.metaDescription) {
-      formik.setFieldValue(
-        "metaDescription",
-        `Buy ${itemName} from our ${category} collection at ${
-          shop[0]?.shopName || ""
-        }. Best prices and quality guaranteed.`
-      );
-    }
+  const updates = {};
 
-    // 🔹 Meta Keywords
-    if (!manualEdit.metaKeywords) {
-      const keywords = [itemName, category, shop[0]?.shopName]
-        .filter(Boolean)
-        .map((k) => k.toLowerCase());
-      formik.setFieldValue("metaKeywords", keywords.join(", "));
-    }
+  // 🔹 SKU (only once unless manually edited)
+  if (!manualEdit.sku && !formik.values.sku) {
+    updates.sku = generateSku(itemName);
+  }
 
-    // 🔹 Tags
-    if (!manualEdit.tags) {
-      const tags = [itemName, category].filter(Boolean);
-      formik.setFieldValue("tags", tags.join(", "));
-    }
-  }, [formik.values.itemName, formik.values.productType, shop]);
+  // 🔹 Meta & SEO
+  if (
+    !manualEdit.metaTitle ||
+    !manualEdit.metaDescription ||
+    !manualEdit.metaKeywords ||
+    !manualEdit.tags
+  ) {
+    const meta = buildMeta({ itemName, category, shopName });
+
+    if (!manualEdit.metaTitle) updates.metaTitle = meta.metaTitle;
+    if (!manualEdit.metaDescription) updates.metaDescription = meta.metaDescription;
+    if (!manualEdit.metaKeywords) updates.metaKeywords = meta.metaKeywords;
+    if (!manualEdit.tags) updates.tags = meta.tags;
+  }
+
+  // 🔹 Apply once
+  if (Object.keys(updates).length > 0) {
+    formik.setValues({
+      ...formik.values,
+      ...updates,
+    });
+  }
+}, [
+  formik.values.itemName,
+  formik.values.productType,
+  shop,
+]);
+useEffect(() => {
+  if (formik.values.sku && !manualEdit.sku) {
+    setManualEdit(prev => ({ ...prev, sku: true }));
+  }
+}, []);
+
   // ✅ Place Row here, not inside JSX
   const Row = ({ label, value, bold, highlight }) => (
     <div

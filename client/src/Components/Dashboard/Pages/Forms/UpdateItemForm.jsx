@@ -23,6 +23,7 @@ import ClothingVariants from "./ClothingVariants";
 import ElectronicsVariants from "./ElectronicsFields";
 import { useParams } from "react-router-dom";
 import ClothingVariantUpdate from "./ClothingVariantUpdate";
+import FootwearFieldsUpdate from "./FootWearFielsUpdate";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -104,6 +105,7 @@ const UpdateItemForm = ({
   // });
 
   const mapItemToFormValues = (item) => ({
+
     shopUsername: item.shopUsername ?? "",
     parentCategory: item.parentCategoryName ?? "",
     subCategory: item.subCategoryName ?? "",
@@ -180,16 +182,49 @@ const UpdateItemForm = ({
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
+        _id:v._id
     })),
+footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
+  _id: variant._id, // ✅ REQUIRED
 
-    footwearVariants: (item.footwearVariants ?? []).map((v) => ({
-      size: v.size ?? "",
-      price: v.price ?? "",
-      stock: v.stock ?? "",
-      gst: v.gst ?? 0,
-      gstType: v.gstType ?? "exclusive",
-      selected: true,
-    })),
+  size: variant.size ?? "",
+
+  colors: (variant.colors ?? []).map((color) => ({
+    _id: color._id, // ✅ REQUIRED
+
+    colorName: color.colorName ?? "",
+    colorCode: color.colorCode ?? "#000000",
+
+    price: color.price ?? "",
+    offerPrice: color.offerPrice ?? "",
+    discount: color.discount ?? 0,
+    stock: color.stock ?? "",
+
+    gst: color.gst ?? 0,
+    gstType: color.gstType ?? "exclusive",
+
+    sku: color.sku ?? "",
+    barcode: color.barcode ?? "",
+    productLabel: color.productLabel ?? "none",
+
+    ImageType: color.ImageType ?? "Upload_Image",
+
+    ImageAddress: Array.isArray(color.ImageAddress)
+      ? color.ImageAddress
+      : [],
+
+    images: Array.isArray(color.images)
+      ? color.images.map((img) => ({
+          _id: img._id,           // ✅ optional but recommended
+          url: img.url,
+          public_id: img.public_id,
+        }))
+      : [],
+
+    _tempImageUrl: "",
+  })),
+})),
+
 
     electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
       brand: v.brand ?? "",
@@ -249,6 +284,7 @@ const UpdateItemForm = ({
         );
 
         setId(item._id);
+      
         setInitialValues(mapItemToFormValues(item));
       } catch (err) {
         if (!axios.isCancel(err)) {
@@ -538,29 +574,66 @@ const UpdateItemForm = ({
           .required("At least one valid size is required"), // ✅ ensures empty array fails but not partial entries
       otherwise: (schema) => schema.notRequired(),
     }),
-    footwearVariants: Yup.array().when("productType", {
-      is: "Footwear",
-      then: (schema) =>
-        schema
-          .of(
-            Yup.object().shape({
-              size: Yup.number()
-                .typeError("Size must be a number")
-                .required("Size is required!"),
-              price: Yup.number()
-                .typeError("Price must be a number")
-                .required("Price is required!"),
-              stock: Yup.number()
-                .typeError("Stock must be a number")
-                .required("Stock is required!"),
-              gst: Yup.number()
-                .typeError("GST must be a number")
-                .required("GST is required!"),
-              gstType: Yup.string().required("GST type is required!"),
-            })
-          )
-          .min(1, "Add at least one footwear variant!"),
-    }),
+     footwearVariants: Yup.array().when("productType", {
+    is: "Footwear",
+    then: (schema) =>
+      schema
+        .of(
+          Yup.object().shape({
+            size: Yup.string()
+              .required("Size is required"),
+  
+            colors: Yup.array()
+              .of(
+                Yup.object().shape({
+                  colorName: Yup.string()
+                    .required("Color name is required"),
+  
+                  colorCode: Yup.string().nullable(),
+  
+                  price: Yup.number()
+                    .typeError("Price must be a number")
+                    .positive("Price must be greater than 0")
+                    .required("Price is required"),
+  
+                  offerPrice: Yup.number()
+                    .nullable()
+                    .max(
+                      Yup.ref("price"),
+                      "Offer price cannot exceed price"
+                    ),
+  
+                  stock: Yup.number()
+                    .typeError("Stock must be a number")
+                    .min(0, "Stock cannot be negative")
+                    .required("Stock is required"),
+  
+                  gst: Yup.number()
+                    .min(0)
+                    .max(100),
+  
+                  gstType: Yup.string()
+                    .oneOf(["exclusive", "inclusive"])
+                    .required(),
+  
+                  sku: Yup.string()
+                    .required("SKU is required"),
+  
+                  images: Yup.array()
+                    .of(
+                      Yup.object().shape({
+                        url: Yup.string().url().required(),
+                        public_id: Yup.string().required(),
+                      })
+                    )
+                    .min(1, "At least one image is required"),
+                })
+              )
+              .min(1, "At least one color is required"),
+          })
+        )
+        .min(1, "At least one size variant is required"),
+  }),
 
     // Electronics
     electronicsVariants: Yup.array().when("productType", {
@@ -621,6 +694,7 @@ const UpdateItemForm = ({
           ? values.tags
           : values.tags?.split?.(",").map((t) => t.trim()) || [],
       };
+      console.log(values)
 
       // ----- Product Type Specific -----
       switch (values.productType) {
@@ -669,6 +743,7 @@ const UpdateItemForm = ({
         case "Grocery":
           payload.grocery = {
             variants: (values.variants || []).map((v) => ({
+              
               label: v.label || `${v.qty || ""}${v.unit || ""}`,
               qty: Number(v.qty) || 0,
               unit: v.unit || "",
@@ -710,34 +785,58 @@ const UpdateItemForm = ({
             ),
           };
           break;
-        case "Footwear":
-          payload.footwear = {
-            footwearVariants: (values.footwearVariants || []).map((v) => ({
-              brand: v.brand,
-              size: Number(v.size),
-              color: v.color,
-              price: Number(v.price) || 0,
-              offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
-              gst: Number(v.gst) || 0,
-              gstType: v.gstType || "exclusive",
-              discount:
-                v.price && v.offerPrice
-                  ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-                  : v.discount || 0,
-              stock: Number(v.stock) || 0,
-              sku: v.sku || null,
-              barcode: v.barcode || null,
-            })),
-            brand: values.brand || "",
-            organic: values.organic || false,
-            expiryDate: values.expiryDate || null,
-            manufactureDate: values.manufactureDate || null,
-            outOfStock: (values.variants || []).every(
-              (v) => Number(v.stock) <= 0
-            ),
-          };
-          break;
-        case "Electronics":
+ case "Footwear":
+  payload.footwear = {
+    variants: values.footwearVariants.map((sizeBlock) => ({
+      _id: sizeBlock._id || undefined, // 🔥 REQUIRED
+
+      size: sizeBlock.size,
+      skuBase: sizeBlock.skuBase || undefined,
+
+      colors: sizeBlock.colors.map((c) => ({
+        _id: c._id || undefined, // 🔥 REQUIRED
+
+        colorName: c.colorName,
+        colorCode: c.colorCode || "",
+
+        price: Number(c.price),
+        offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
+
+     discount:
+  c.offerPrice && c.price
+    ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
+    : 0,
+
+
+        stock: Number(c.stock) || 0,
+        gst: Number(c.gst) || 0,
+        gstType: c.gstType || "exclusive",
+
+        sku: c.sku || null,
+        barcode: c.barcode || null,
+        productLabel: c.productLabel || "none",
+
+        ImageType: c.ImageType || "Upload_Image",
+
+        ImageAddress: Array.isArray(c.ImageAddress)
+          ? c.ImageAddress.filter(Boolean)
+          : undefined, // ⚠️ DO NOT FORCE EMPTY ARRAY
+
+
+images: Array.isArray(c.images)
+  ? c.images.map(img => ({
+      url: img.url,
+      public_id: img.public_id,
+    }))
+  : undefined
+
+
+      })),
+    })),
+  };
+  break;
+
+          case "Electronics":
           payload.electronics = {
             variants: values.electronicsVariants
               .filter((v) => v.brand && v.model && v.price)
@@ -1086,7 +1185,7 @@ const UpdateItemForm = ({
             <GroceryVariantsUpdate formik={formik} units={units} Id={Id} />
           )}
           {formik.values.productType === "Footwear" && (
-            <FootwearFields formik={formik} />
+            <FootwearFieldsUpdate formik={formik} Id={Id} />
           )}
 
           {/* Electronics */}

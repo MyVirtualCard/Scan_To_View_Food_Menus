@@ -83,30 +83,62 @@ export const finalizeClothingImages = async (sizes, shopId) => {
 
   return sizes;
 };
-export const finalizeFootwearImages = async (images, shopId) => {
-  const finalized = [];
+export const finalizeFootwearImages = async (variants, shopId) => {
+  for (const size of variants) {
+    for (const color of size.colors) {
+      if (!Array.isArray(color.images)) continue;
 
-  for (const img of images) {
-    if (!img.public_id?.startsWith("temp/")) {
-      finalized.push(img);
-      continue;
+      const finalizedImages = [];
+
+      for (const img of color.images) {
+        // ✅ Already finalized → KEEP
+        if (!img.public_id?.startsWith("temp/items/footwear/")) {
+          finalizedImages.push(img);
+          continue;
+        }
+
+        // 🔥 TEMP IMAGE → MOVE ONCE
+        const newPublicId = img.public_id.replace(
+          "temp/items/footwear",
+          `shops/${shopId}/footwear/items`
+        );
+
+        try {
+          await cloudinary.uploader.rename(img.public_id, newPublicId);
+        } catch (err) {
+          // 🔴 If temp image already gone → DO NOT CRASH UPDATE
+          if (err.http_code === 404) {
+            console.warn("Temp image already finalized:", img.public_id);
+            finalizedImages.push({
+              url: img.url.replace(
+                "temp/items/footwear",
+                `shops/${shopId}/footwear/items`
+              ),
+              public_id: newPublicId,
+            });
+            continue;
+          }
+          throw err;
+        }
+
+        finalizedImages.push({
+          url: img.url.replace(
+            "temp/items/footwear",
+            `shops/${shopId}/footwear/items`
+          ),
+          public_id: newPublicId,
+        });
+      }
+
+      // 🔥 THIS IS WHAT ACTUALLY SAVES TO DB
+      color.images = finalizedImages;
     }
-
-    const newPublicId = img.public_id.replace(
-      "temp/",
-      `shops/${shopId}/footwear/`
-    );
-
-    await cloudinary.uploader.rename(img.public_id, newPublicId);
-
-    finalized.push({
-      url: img.url.replace("temp/", `shops/${shopId}/footwear/`),
-      public_id: newPublicId,
-    });
   }
 
-  return finalized;
+  return variants;
 };
+
+
 
 // ======================================================
 // ✅ CREATE ITEM CONTROLLER — Updated for Grocery Variants
@@ -801,6 +833,551 @@ async function deleteRemovedClothingImages(oldSizes, newSizes) {
   );
 }
 
+// export const UpdateItemById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+//     const {
+//       itemName,
+//       description,
+//       price,
+//       offerPrice,
+//       gst,
+//       gstType,
+//       showItem,
+//       shopUsername,
+//       parentCategory,
+//       subCategory,
+//       productType,
+//       clothing,
+//       grocery,
+//       electronics,
+//       furniture,
+//       productLabel,
+//       footwear,
+//       slug,
+//       sku,
+//       barcode,
+//       hsnCode,
+//       metaTitle,
+//       metaDescription,
+//       metaKeywords,
+//       tags,
+//     } = req.body || {};
+
+//     const userId = req.user.id;
+    
+
+//     if (!mongoose.Types.ObjectId.isValid(id))
+//       return res.status(400).json({ success: false, message: "Invalid item ID" });
+
+//     // ✅ Find shop
+//     const shop = await ShopModel.findOne({ userId, shopUsername });
+    
+//     if (!shop)
+//       return res.status(404).json({ success: false, message: "Shop not found" });
+
+//     // ✅ Convert category names → ObjectIds
+//     let parentCategoryId = parentCategory;
+//     let subCategoryId = subCategory;
+
+//     if (parentCategory && !mongoose.Types.ObjectId.isValid(parentCategory)) {
+//       const parentDoc = await CategoryModel.findOne({
+//         shopId: shop._id,
+//         categoryName: parentCategory,
+//       });
+//       if (parentDoc) parentCategoryId = parentDoc._id;
+//     }
+//     if (subCategory && !mongoose.Types.ObjectId.isValid(subCategory)) {
+//       const subDoc = await CategoryModel.findOne({
+//         shopId: shop._id,
+//         categoryName: subCategory,
+//       });
+//       if (subDoc) subCategoryId = subDoc._id;
+//     }
+
+//     // ✅ Fetch existing item
+//     const existingItem = await ItemModel.findById(id);
+//     if (!existingItem)
+//       return res.status(404).json({ success: false, message: "Item not found" });
+// const existingSizeMap = new Map(
+//   existingItem.footwearVariants.map(s => [s._id.toString(), s])
+// );
+
+    
+
+//     // ✅ Slug handling
+//     let finalSlug = slug
+//       ? slugify(slug, { lower: true, strict: true })
+//       : slugify(itemName || existingItem.itemName, { lower: true, strict: true });
+
+//     const slugExists = await ItemModel.findOne({
+//       shopId: shop._id,
+//       slug: finalSlug,
+//       _id: { $ne: id },
+//     });
+//     if (slugExists) {
+//       return res.status(400).json({
+//         success: false,
+//         message: `Slug "${finalSlug}" already exists for this shop.`,
+//       });
+//     }
+
+//     // ✅ SKU handling
+//     let finalSku = sku || existingItem.sku;
+//     if (finalSku) {
+//       const skuExists = await ItemModel.findOne({ sku: finalSku, _id: { $ne: id } });
+//       if (skuExists)
+//         return res.status(400).json({ success: false, message: "SKU already exists!" });
+//     } else {
+//       // Generate SKU if missing
+//       let unique = false;
+//       while (!unique) {
+//         const shortId = Math.random().toString(36).substring(2, 8).toUpperCase();
+//         const prefix =
+//           shop._id?.toString().slice(-4) || itemName.substring(0, 4).toUpperCase();
+//         const newSku = `${prefix}-${shortId}`;
+//         const existing = await ItemModel.findOne({ sku: newSku, _id: { $ne: id } });
+//         if (!existing) {
+//           finalSku = newSku;
+//           unique = true;
+//         }
+//       }
+//     }
+
+//     // ✅ Discount
+//     const discount =
+//       price && offerPrice && productType !== "Clothing" && productType !== "Grocery"
+//         ? Math.round(((price - offerPrice) / price) * 100)
+//         : 0;
+
+//     // ✅ Base payload
+//     const basePayload = {
+//       itemName,
+//       description,
+//       productType,
+//       shopUsername,
+//       parentCategory: parentCategoryId || null,
+//       subCategory: subCategoryId || null,
+//       showItem,
+//       price,
+//       offerPrice,
+//       gst,
+//       gstType,
+//       discount,
+//       productLabel,
+//       sku: finalSku,
+//       barcode,
+//       hsnCode,
+//       metaTitle,
+//       metaDescription,
+//       metaKeywords,
+//       tags,
+//       slug: finalSlug,
+//     };
+
+//     let updatedItem;
+
+//     // ✅ Product-type-specific updates
+//     switch (productType) {
+
+// // ---------------- GROCERY ----------------
+// case "Grocery": {
+//   if (!grocery?.variants || grocery.variants.length === 0) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Grocery variants are required!",
+//     });
+//   }
+
+//   // 🔥 Existing item (important)
+//   const existingGrocery = await Grocery.findById(id);
+//   if (!existingGrocery) {
+//     return res.status(404).json({
+//       success: false,
+//       message: "Grocery item not found",
+//     });
+//   }
+
+//   // ✅ Map variants cleanly
+// const variants = grocery.variants.map(v => ({
+//   _id: v._id, // 🔥 REQUIRED
+
+//   label: v.label,
+//   qty: Number(v.qty),
+//   unit: v.unit,
+
+//   price: Number(v.price),
+//   offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+
+//   discount:
+//     v.price && v.offerPrice
+//       ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+//       : 0,
+
+//   gst: v.gst || 0,
+//   gstType: v.gstType || "exclusive",
+
+//   stock: v.stock || 0,
+
+//   sku: v.sku || null,
+//   barcode: v.barcode || null,
+//    productLabel:v.productLabel || 'none',
+//   ImageType: v.ImageType || "Upload_Image",
+//   ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
+
+//   images: Array.isArray(v.images)
+//     ? v.images.map(img => ({
+//         url: img.url,
+//         public_id: img.public_id,
+//       }))
+//     : [],
+
+
+// }));
+
+
+//   updatedItem = await Grocery.findByIdAndUpdate(
+//     id,
+//     {
+//       ...basePayload,
+//       variants,
+//       brand: grocery.brand || "",
+//       organic: Boolean(grocery.organic),
+//       expiryDate: grocery.expiryDate || null,
+//       manufactureDate: grocery.manufactureDate || null,
+//       outOfStock: variants.every(v => v.stock <= 0),
+//     },
+//     { new: true }
+//   );
+
+//   break;
+// }
+// // ---------------- CLOTHING ----------------
+// case "Clothing": {
+//   if (!clothing?.sizes || clothing.sizes.length === 0) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Clothing sizes are required!",
+//     });
+//   }
+
+//   // 🔥 Existing item check
+//   const existingClothing = await Clothing.findById(id);
+//   if (!existingClothing) {
+//     return res.status(404).json({
+//       success: false,
+//       message: "Clothing item not found!",
+//     });
+//   }
+//   const existingSizeMap = new Map(
+//   existingClothing.sizes.map(s => [s._id.toString(), s])
+// );
+// const oldPublicIds = [];
+
+// existingClothing.sizes.forEach(size => {
+//   size.images?.forEach(img => {
+//     if (img.public_id) oldPublicIds.push(img.public_id);
+//   });
+// });
+
+//   // ✅ Normalize sizes (safe + stable)
+// const sizes = clothing.sizes.map((s, index) => {
+
+//   const existing = s._id
+//     ? existingSizeMap.get(s._id.toString())
+//     : null;
+
+//   const price = s.price ? Number(s.price) : null;
+//   const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
+
+//   return {
+//     _id: s._id || undefined,
+
+//     size: s.size.trim(),
+//     brand: s.brand?.trim() || "",
+
+//     price,
+//     offerPrice,
+
+//     discount:
+//       price && offerPrice && offerPrice < price
+//         ? Math.round(((price - offerPrice) / price) * 100)
+//         : 0,
+
+//     gst: Number(s.gst) || 0,
+//     gstType: s.gstType || "exclusive",
+
+//     stock: Number(s.stock) || 0,
+
+//     sku: s.sku || null,
+//     barcode: s.barcode || null,
+
+//     productLabel: s.productLabel || "none",
+
+//     ImageType: s.ImageType || existing?.ImageType || "Upload_Image",
+
+//     // ✅ MERGE, NOT REPLACE
+//     ImageAddress:
+//       s.ImageAddress?.length
+//         ? s.ImageAddress.filter(Boolean)
+//         : existing?.ImageAddress || [],
+
+//     images:
+//       s.images?.length
+//         ? s.images
+//         : existing?.images || [],
+        
+//   };
+// });
+
+
+//   // 🔥 Promote temp images → permanent (SAFE)
+//   const finalizedSizes = await finalizeClothingImages(
+//     sizes,
+//     existingClothing.shopId
+//   );
+// const newPublicIds = [];
+
+// sizes.forEach(size => {
+//   size.images?.forEach(img => {
+//     if (img.public_id) newPublicIds.push(img.public_id);
+//   });
+// });
+// const imagesToDelete = oldPublicIds.filter(
+//   pid => !newPublicIds.includes(pid)
+// );
+// // 🔥 CLOUDINARY CLEANUP (CRITICAL)
+// // await deleteRemovedClothingImages(existingClothing.sizes, finalizedSizes);
+
+//   updatedItem = await Clothing.findByIdAndUpdate(
+//     id,
+//     {
+//       ...basePayload,
+//       sizes: finalizedSizes,
+//       outOfStock: finalizedSizes.every(s => s.stock <= 0),
+//     },
+//     { new: true }
+//   );
+
+//   break;
+// }
+// case "Footwear": {
+//   if (!footwear?.variants?.length) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Footwear variants are required!",
+//     });
+//   }
+
+//   const existingSizeMap = new Map(
+//     existingItem.footwearVariants.map(s => [s._id.toString(), s])
+//   );
+
+//   const oldPublicIds = [];
+//   existingItem.footwearVariants.forEach(size => {
+//     size.colors.forEach(color => {
+//       color.images?.forEach(img => img.public_id && oldPublicIds.push(img.public_id));
+//     });
+//   });
+
+//   const footwearVariants = footwear.variants.map(size => {
+//     const existingSize = size._id
+//       ? existingSizeMap.get(size._id.toString())
+//       : null;
+
+//     return {
+//       _id: size._id || undefined,
+//       size: size.size,
+//       skuBase: size.skuBase || existingSize?.skuBase,
+
+//       colors: size.colors.map(color => {
+//         const existingColor = existingSize?.colors?.id(color._id);
+
+//         const price = Number(color.price);
+//         const offerPrice = color.offerPrice ? Number(color.offerPrice) : null;
+
+//         return {
+//           _id: color._id || undefined,
+//           colorName: color.colorName,
+//           colorCode: color.colorCode,
+//           price,
+//           offerPrice,
+//           discount:
+//             price && offerPrice && offerPrice < price
+//               ? Math.round(((price - offerPrice) / price) * 100)
+//               : 0,
+//           stock: Number(color.stock) || 0,
+//           gst: Number(color.gst) || 0,
+//           gstType: color.gstType || "exclusive",
+//           sku: color.sku || null,
+//           barcode: color.barcode || null,
+//           productLabel: color.productLabel || "none",
+//           ImageType: color.ImageType || existingColor?.ImageType || "Upload_Image",
+//           ImageAddress:
+//             color.ImageAddress?.length
+//               ? color.ImageAddress.filter(Boolean)
+//               : existingColor?.ImageAddress || [],
+//           images:
+//             color.images?.length
+//               ? color.images
+//               : existingColor?.images || [],
+//         };
+//       }),
+//     };
+//   });
+
+//   const finalizedVariants = await finalizeFootwearImages(
+//     footwearVariants,
+//     existingItem.shopId
+//   );
+
+//   const newPublicIds = [];
+//   finalizedVariants.forEach(size =>
+//     size.colors.forEach(color =>
+//       color.images?.forEach(img => img.public_id && newPublicIds.push(img.public_id))
+//     )
+//   );
+
+//   // await deleteRemovedFootwearImages(
+//   //   oldPublicIds.filter(pid => !newPublicIds.includes(pid))
+//   // );
+
+//   const totalStock = finalizedVariants.reduce(
+//     (sum, size) =>
+//       sum + size.colors.reduce((s, c) => s + (c.stock || 0), 0),
+//     0
+//   );
+
+//   updatedItem = await ItemModel.findByIdAndUpdate(
+//     id,
+//     {
+//       ...basePayload,
+//       footwearVariants: finalizedVariants,
+//       totalStock,
+//       outOfStock: totalStock <= 0,
+//     },
+//     { new: true }
+//   );
+
+//   break;
+// }
+
+
+      
+//    // ---------------- ELECTRONICS ----------------
+// case "Electronics": {
+//   if (
+//     !electronics?.variants ||
+//     !Array.isArray(electronics.variants) ||
+//     electronics.variants.length === 0
+//   ) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "At least one electronics variant is required",
+//     });
+//   }
+
+//   const electronicsVariants = electronics.variants
+//     .filter(v => v.brand && v.model && v.price)
+//     .map(v => ({
+//       brand: v.brand,
+//       model: v.model,
+//       warranty: v.warranty || "",
+//       color: v.color || "",
+//       features: v.features || "",
+
+//       price: Number(v.price),
+//       offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+
+//       discount:
+//         v.price && v.offerPrice && v.offerPrice < v.price
+//           ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+//           : 0,
+
+//       gst: v.gst ? Number(v.gst) : 0,
+//       gstType: v.gstType || "exclusive",
+
+//       stock: v.stock ? Number(v.stock) : 0,
+
+//       sku: v.sku || null,
+//       barcode: v.barcode || null,
+//     }));
+
+//   if (electronicsVariants.length === 0) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Invalid electronics variants",
+//     });
+//   }
+
+//   const outOfStock = electronicsVariants.every(v => v.stock <= 0);
+
+//   updatedItem = await Electronics.findByIdAndUpdate(
+//     id,
+//     {
+//       ...basePayload,
+//       electronicsVariants,
+//       outOfStock,
+//     },
+//     { new: true }
+//   );
+
+//   break;
+// }
+
+//       // ---------------- FURNITURE ----------------
+//       case "Furniture": {
+//         if (!furniture?.material || !furniture?.dimensions)
+//           return res.status(400).json({
+//             success: false,
+//             message: "Furniture must include material and dimensions!",
+//           });
+
+//         updatedItem = await Furniture.findByIdAndUpdate(
+//           id,
+//           {
+//             ...basePayload,
+//             ...furniture,
+//             outOfStock: furniture.stock <= 0,
+//           },
+//           { new: true }
+//         );
+//         break;
+//       }
+
+//       // ---------------- DEFAULT ----------------
+//       default: {
+//         updatedItem = await ItemModel.findByIdAndUpdate(
+//           id,
+//           { ...basePayload, outOfStock: price && price > 0 ? false : true },
+//           { new: true }
+//         );
+//         break;
+//       }
+//     }
+
+//     if (!updatedItem)
+//       return res.status(404).json({
+//         success: false,
+//         message: "Item update failed",
+//       });
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Item updated successfully!",
+//       item: updatedItem,
+//     });
+//   } catch (err) {
+//     console.error("UpdateItemById Error:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "Server Error",
+//       error: err.message,
+//     });
+//   }
+// };
+
+
 export const UpdateItemById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -1278,6 +1855,7 @@ case "Electronics": {
     });
   }
 };
+
 export const deleteGroceryVariantImage = async (req, res) => {
   try {
     const { id } = req.params;
@@ -1385,6 +1963,219 @@ export const deleteClothingSizeImage = async (req, res) => {
   } catch (err) {
     console.error("deleteClothingSizeImage Error:", err);
     return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const deleteFootwearColorImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { sizeId, colorId, public_id } = req.body;
+if (!mongoose.Types.ObjectId.isValid(id)) {
+  return res.status(400).json({ message: "Invalid item id" });
+}
+
+    if (!sizeId || !colorId || !public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "sizeId, colorId and public_id are required",
+      });
+    }
+
+    const item = await ItemModel.findById(id);
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
+    }
+
+    console.log(item)
+
+    // 🔐 Ownership check (important)
+    if (!item.userId.equals(req.user.id)) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const size = item.footwearVariants.id(sizeId);
+    if (!size) {
+      return res.status(404).json({
+        success: false,
+        message: "Footwear size not found",
+      });
+    }
+
+    const color = size.colors.id(colorId);
+    if (!color) {
+      return res.status(404).json({
+        success: false,
+        message: "Footwear color not found",
+      });
+    }
+
+    // ☁️ Cloudinary delete (safe)
+    try {
+      // if (!img?.public_id) return;
+await cloudinary.uploader.destroy(img.public_id);
+
+    
+    } catch (err) {
+      console.warn("Cloudinary delete skipped:", public_id);
+    }
+
+    const beforeCount = color.images.length;
+
+    color.images = color.images.filter(
+      img => img.public_id !== public_id
+    );
+
+    if (color.images.length === beforeCount) {
+      return res.status(404).json({
+        success: false,
+        message: "Image not found in color",
+      });
+    }
+
+    await item.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Footwear image deleted successfully",
+    });
+
+  } catch (err) {
+    console.error("deleteFootwearColorImage Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+// export const deleteGroceryVariantImages = async (req, res) => {
+//   try {
+//     const { id } = req.params;        // Item ID
+//     const { variantId } = req.body;   // Variant ID
+
+//     if (!variantId) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "variantId is required",
+//       });
+//     }
+
+//     const item = await Grocery.findById(id);
+//     if (!item) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Item not found",
+//       });
+//     }
+
+//     const variant = item.variants.id(variantId);
+//     if (!variant) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Variant not found",
+//       });
+//     }
+
+//     // 🛑 Nothing to delete
+//     if (!Array.isArray(variant.images) || variant.images.length === 0) {
+//       return res.status(200).json({
+//         success: true,
+//         message: "No images to delete",
+//       });
+//     }
+
+//     // 🔥 Collect public_ids
+//     const publicIds = variant.images
+//       .map(img => img?.public_id)
+//       .filter(Boolean);
+
+//     // 🔥 Batch delete from Cloudinary (FAST & SAFE)
+//     if (publicIds.length > 0) {
+//       await cloudinary.api.delete_resources(publicIds, {
+//         resource_type: "image",
+//       });
+//     }
+
+//     // 🔥 Clear images from variant
+//     variant.images = [];
+
+//     await item.save();
+
+//     res.status(200).json({
+//       success: true,
+//       message: "All variant images deleted successfully",
+//     });
+
+//   } catch (err) {
+//     console.error("deleteGroceryVariantImages Error:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "Server error",
+//     });
+//   }
+// };
+
+export const deleteGroceryVariant = async (req, res) => {
+  try {
+    const { id } = req.params;      // Item ID
+    const { variantId } = req.body; // Variant ID
+
+    if (!variantId) {
+      return res.status(400).json({
+        success: false,
+        message: "variantId is required",
+      });
+    }
+
+    const item = await Grocery.findById(id);
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
+    }
+
+    const variant = item.variants.id(variantId);
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Variant not found",
+      });
+    }
+
+    // 🔥 DELETE ALL VARIANT IMAGES
+    const publicIds = (variant.images || [])
+      .map(img => img?.public_id)
+      .filter(Boolean);
+
+    if (publicIds.length > 0) {
+      await cloudinary.api.delete_resources(publicIds, {
+        resource_type: "image",
+      });
+    }
+
+    // 🔥 REMOVE VARIANT ITSELF
+    variant.deleteOne(); // Mongoose subdoc removal
+
+    await item.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Variant and images deleted successfully",
+    });
+
+  } catch (err) {
+    console.error("deleteGroceryVariant Error:", err);
+    res.status(500).json({
       success: false,
       message: "Server error",
     });

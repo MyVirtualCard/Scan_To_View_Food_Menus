@@ -269,7 +269,7 @@ const ProductTypeSelector = ({ formik }) => {
               {isActive && (
                 <motion.div
                   layoutId="activeGlow"
-                  className={`absolute inset-0 rounded-lg bg-gradient-to-br ${opt.bg} opacity-40 blur-md`}
+                  className={`absolute inset-0 rounded-lg bg-gradient-to-br ${opt.bg} opacity-10 blur-md`}
                 />
               )}
             </motion.button>
@@ -286,7 +286,7 @@ const ProductTypeSelector = ({ formik }) => {
             exit={{ opacity: 0 }}
             className="text-sm text-red-600"
           >
-            Please select one product type to continue.
+            Please select one product type to continue!☝️
           </motion.p>
         )}
       </AnimatePresence>

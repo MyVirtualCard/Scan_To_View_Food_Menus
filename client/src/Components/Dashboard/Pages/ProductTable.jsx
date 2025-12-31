@@ -16,70 +16,55 @@ const ProductTable = ({
 
 const PLACEHOLDER = "https://via.placeholder.com/100";
 
-const getProductCoverImage = (product) => {
+ const getProductCoverImage = (product) => {
   if (!product) return PLACEHOLDER;
 
   switch (product.productType) {
+
     // ---------------- GROCERY ----------------
     case "Grocery": {
-      const v = product.variants?.[0];
-      if (!v) return PLACEHOLDER;
-
-      if (v.ImageType === "Upload_Image" && v.images?.length)
-        return v.images[0].url;
-
-      if (
-        v.ImageType === "Paste_Image_Address" &&
-        v.ImageAddress?.length
-      )
-        return v.ImageAddress[0];
-
+      for (const v of product.variants || []) {
+        if (v.images?.length) return v.images[0].url;
+        if (v.ImageAddress?.length) return v.ImageAddress[0];
+      }
       return PLACEHOLDER;
     }
 
     // ---------------- CLOTHING ----------------
     case "Clothing": {
-      const s = product.sizes?.[0];
-      if (!s) return PLACEHOLDER;
-
-      if (s.ImageType === "Upload_Image" && s.images?.length)
-        return s.images[0].url;
-
-      if (
-        s.ImageType === "Paste_Image_Address" &&
-        s.ImageAddress?.length
-      )
-        return s.ImageAddress[0];
-
+      for (const size of product.sizes || []) {
+        if (size.images?.length) return size.images[0].url;
+        if (size.ImageAddress?.length) return size.ImageAddress[0];
+      }
       return PLACEHOLDER;
     }
 
     // ---------------- FOOTWEAR ----------------
     case "Footwear": {
-      const v = product.footwearVariants?.[0];
-      if (!v) return PLACEHOLDER;
-
-      // Footwear usually uses images array directly
-      if (v.images?.length) return v.images[0].url;
-
+      for (const size of product.footwearVariants || []) {
+        for (const color of size.colors || []) {
+          if (color.images?.length) return color.images[0].url;
+          if (color.ImageAddress?.length) return color.ImageAddress[0];
+        }
+      }
       return PLACEHOLDER;
     }
 
     // ---------------- ELECTRONICS ----------------
     case "Electronics": {
-      const v = product.electronicsVariants?.[0];
-      if (!v) return PLACEHOLDER;
-
-      if (v.images?.length) return v.images[0].url;
-
+      for (const v of product.electronicsVariants || []) {
+        if (v.images?.length) return v.images[0].url;
+      }
       return PLACEHOLDER;
     }
 
-    // ---------------- DEFAULT ----------------
-    default:
-      return PLACEHOLDER;
+    // ---------------- FURNITURE / OTHER ----------------
+    default: {
+      return product.image?.url || PLACEHOLDER;
+    }
   }
 };
+
 
 
   return (

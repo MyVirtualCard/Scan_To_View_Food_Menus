@@ -21,31 +21,38 @@ export default function GroceryVariants({ formik, units }) {
     }
   }, [formik.values.groceryVariants.length]);
 
-  const handleAddVariant = () => {
-    const newVariant = {
-      label: "",
-      qty: "",
-      unit: "",
-      price: "",
-      offerPrice: "",
-      discount: 0,
-      gst: "",
-      sku: "",
-      skuMode: "auto", // 🔥 auto | manual
-      barcode: "",
-      productLabel: "none",
-      gstType: "exclusive",
-      stock: "",
-      ImageType: "Upload_Image",
-      ImageAddress: [],
-      images: [],
-    };
+const generateSku = (itemName, label) =>
+  `${itemName || "PRODUCT"}-${label || "VARIANT"}`
+    .toUpperCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^A-Z0-9-]/g, "");
 
-    formik.setFieldValue("groceryVariants", [
-      newVariant,
-      ...formik.values.groceryVariants,
-    ]);
+const handleAddVariant = () => {
+  const newVariant = {
+    label: "",
+    qty: "",
+    unit: "",
+    price: "",
+    offerPrice: "",
+    discount: 0,
+    gst: "",
+    skuMode: "auto",
+    sku: generateSku(formik.values.itemName, ""),
+    barcode: "",
+    productLabel: "none",
+    gstType: "exclusive",
+    stock: "",
+    ImageType: "Upload_Image",
+    ImageAddress: [],
+    images: [],
   };
+
+  formik.setFieldValue("groceryVariants", [
+    newVariant,
+    ...formik.values.groceryVariants,
+  ]);
+};
+
 
   const handleRemove = (index) => {
     const updated = [...formik.values.groceryVariants];
@@ -98,7 +105,7 @@ export default function GroceryVariants({ formik, units }) {
 
         formData.append("file", file);
         formData.append("upload_preset", "zap_dine");
-formData.append("tags", "temp");
+        formData.append("tags", "temp");
         // 🔥 TEMP upload
         formData.append("folder", "temp/items/grocery");
         formData.append("context", `temp=true|uploadedAt=${uploadedAt}`);
@@ -151,11 +158,6 @@ formData.append("tags", "temp");
     setUploadProgress(100);
   };
 
-  const generateSku = (name, label) =>
-    `${name || "PRODUCT"}-${label || "VARIANT"}`
-      .toUpperCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^A-Z0-9-]/g, "");
 
   const updateVariantLabelAndSku = (index, updates) => {
     const variant = formik.values.groceryVariants[index];
@@ -191,6 +193,29 @@ formData.append("tags", "temp");
 
     formik.setFieldValue("groceryVariants", updated);
   }, [formik.values.itemName]);
+
+useEffect(() => {
+  const itemName = formik.values.itemName || "";
+
+  const updated = formik.values.groceryVariants.map((v) => {
+    if (v.skuMode !== "auto") return v;
+
+    const label = `${v.qty || ""}${v.unit || ""}`;
+
+    return {
+      ...v,
+      label,
+      sku: generateSku(itemName, label),
+    };
+  });
+
+  formik.setFieldValue("groceryVariants", updated);
+}, [
+  formik.values.itemName,
+  formik.values.groceryVariants.map(v => v.qty).join(","),
+  formik.values.groceryVariants.map(v => v.unit).join(","),
+]);
+
 
   const isVariantInvalid = (variant) => {
     return (
@@ -254,7 +279,7 @@ formData.append("tags", "temp");
                   formik.errors.groceryVariants?.[index]?.ImageAddress);
               const invalid = isVariantInvalid(variant);
               const isEditing = activeEditIndex === index;
-            
+
               return (
                 <motion.div
                   key={index}
@@ -438,7 +463,7 @@ formData.append("tags", "temp");
                                 qty: e.target.value,
                               })
                             }
-                            placeholder={`e.g. 500${variant.unit}`}
+                            placeholder={`e.g. 1${variant.unit}`}
                             className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
                           />
                           {formik.touched.groceryVariants?.[index]?.qty &&
@@ -647,39 +672,40 @@ formData.append("tags", "temp");
                             🔖 SKU <sup className="text-red-500">*</sup>
                           </label>
 
-                          <input
-                            type="text"
-                            value={variant.sku}
-                            onChange={(e) => {
-                              const value = e.target.value
-                                .toUpperCase()
-                                .replace(/\s+/g, "-");
+                         <input
+  type="text"
+  value={variant.sku}
+  onChange={(e) => {
+    const value = e.target.value
+      .toUpperCase()
+      .replace(/\s+/g, "-");
 
-                              const updatedVariants = [
-                                ...formik.values.groceryVariants,
-                              ];
-                              updatedVariants[index] = {
-                                ...variant,
-                                sku: value,
-                                skuMode: "manual", // 🔥 LOCK IT
-                              };
+    const updated = [...formik.values.groceryVariants];
+    updated[index] = {
+      ...variant,
+      sku: value,
+      skuMode: "manual",
+    };
 
-                              formik.setFieldValue(
-                                "groceryVariants",
-                                updatedVariants
-                              );
-                            }}
-                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-                          />
+    formik.setFieldValue("groceryVariants", updated);
+  }}
+  className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+/>
+
 
                           <p className="text-[10px] text-gray-400 mt-1">
-                            {variant.sku
-                              ? `Current: ${variant.sku}`
-                              : `Auto: ${generateSku(
-                                  formik.values.itemName,
-                                  variant.label
-                                )}`}
+                            {variant.skuMode === "manual"
+                              ? `Manual: ${variant.sku}`
+                              : `Auto: ${variant.sku}`}
                           </p>
+
+                          <span className="text-[10px] text-gray-500">
+                            SKU Mode:{" "}
+                            {variant.skuMode === "auto"
+                              ? "Auto-generated"
+                              : "Manual"}
+                          </span>
+           
 
                           {formik.touched.groceryVariants?.[index]?.sku &&
                             formik.errors.groceryVariants?.[index]?.sku && (
@@ -1248,7 +1274,6 @@ formData.append("tags", "temp");
           </AnimatePresence>
         </div>
       </div>
-      
     </motion.div>
   );
 }

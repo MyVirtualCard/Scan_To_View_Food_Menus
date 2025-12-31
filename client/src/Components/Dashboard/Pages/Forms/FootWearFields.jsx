@@ -1,3 +1,4 @@
+
 import axios from "axios";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { X, Plus, GripVertical } from "lucide-react";
@@ -144,20 +145,6 @@ export default function FootwearFields({ formik }) {
   };
 
   /* ---------------- IMAGE REMOVE ---------------- */
-
-  const removeImage = (i, j, k, type = "images") => {
-    const copy = [...variants];
-    copy[i].colors[j][type].splice(k, 1);
-    update("footwearVariants", copy);
-  };
-  const MAX_IMAGES = 5;
-
-  const updateColor = (i, j, key, value) => {
-    const updated = [...formik.values.footwearVariants];
-    updated[i].colors[j][key] = value;
-    formik.setFieldValue("footwearVariants", updated);
-  };
-
   const isProbablyUrl = (value) => {
     try {
       new URL(value);
@@ -308,7 +295,7 @@ export default function FootwearFields({ formik }) {
             )}
 
             {/* COLORS */}
-            {sizeBlock.colors.map((c, j) => (
+            {sizeBlock?.colors?.map((c, j) => (
               <div
                 key={j}
                 className="border border-gray-100 rounded-md p-0 bg-gray-50 space-y-3"
@@ -514,10 +501,11 @@ export default function FootwearFields({ formik }) {
                                       const updated = c.images.filter(
                                         (_, idx) => idx !== i
                                       );
-                                      formik.setFieldValue(
-                                        `footwearVariants[${i}].images`,
-                                        updated
-                                      );
+                                    formik.setFieldValue(
+  `footwearVariants[${1}].colors[${j}].images`,
+  updated
+);
+
                                     }}
                                     className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full
                   opacity-0 group-hover:opacity-100 hover:bg-red-600 transition"
