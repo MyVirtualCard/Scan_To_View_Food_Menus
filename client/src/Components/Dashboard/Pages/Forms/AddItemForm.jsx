@@ -150,6 +150,44 @@ useEffect(() => {
     };
     fetchCategories();
   }, [shop[0]?.shopUsername]);
+const imageValidation = {
+  ImageType: Yup.string()
+    .oneOf(["Upload_Image", "Paste_Image_Address"])
+    .required("Image type is required"),
+
+  images: Yup.array().when("ImageType", {
+    is: "Upload_Image",
+    then: (s) =>
+      s
+        .of(
+          Yup.object({
+            url: Yup.string().url().required(),
+            public_id: Yup.string().required(),
+          })
+        )
+        .min(1, "At least one image is required"),
+    otherwise: (s) => s.notRequired(),
+  }),
+
+  ImageAddress: Yup.array().when("ImageType", {
+    is: "Paste_Image_Address",
+    then: (s) =>
+      s
+        .of(Yup.string().url("Invalid image URL"))
+        .min(1, "At least one image URL is required"),
+    otherwise: (s) => s.notRequired(),
+  }),
+
+  productLabel: Yup.string()
+    .oneOf([
+      "none",
+      "limited-time",
+      "limited-stock",
+      "new-arrival",
+      "best-seller",
+    ])
+    .default("none"),
+};
 
   const validationSchema = Yup.object().shape({
     itemName: Yup.string().required("Item name is required!"),
@@ -311,56 +349,42 @@ useEffect(() => {
       .min(1, "At least one size variant is required"),
 }),
 
+sizes: Yup.array().when("productType", {
+  is: "Clothing",
+  then: (schema) =>
+    schema
+      .of(
+        Yup.object().shape({
+          size: Yup.string().required("Size is required"),
 
-    sizes: Yup.array().when("productType", {
-      is: "Clothing",
-      then: (schema) =>
-        schema
-          .of(
-            Yup.object().shape({
-              size: Yup.string().nullable().notRequired(),
-              selected: Yup.boolean().default(false),
-              price: Yup.number()
-                .transform((val, orig) => (orig === "" ? null : val))
-                .nullable()
-                .when("selected", {
-                  is: true,
-                  then: (s) =>
-                    s
-                      .typeError("Price must be a number")
-                      .required("Price required for this size")
-                      .moreThan(0, "Price must be greater than 0"),
-                }),
-              offerPrice: Yup.number()
-                .transform((val, orig) => (orig === "" ? null : val))
-                .nullable(),
-              stock: Yup.number()
-                .transform((val, orig) => (orig === "" ? null : val))
-                .nullable()
-                .when("selected", {
-                  is: true,
-                  then: (s) =>
-                    s
-                      .typeError("Stock must be a number")
-                      .required("Stock required")
-                      .min(1, "Stock must be at least 1"),
-                }),
-              discount: Yup.number().nullable(),
-            })
-          )
-          .test(
-            "at-least-one-size",
-            "At least one size must have Price and Stock",
-            (sizes) => {
-              if (!Array.isArray(sizes) || sizes.length === 0) return false;
-              return sizes.some(
-                (s) => Number(s?.price) > 0 && Number(s?.stock) > 0
-              );
-            }
-          )
-          .required("At least one valid size is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+          price: Yup.number()
+            .typeError("Price must be a number")
+            .positive("Price must be greater than 0")
+            .required("Price is required"),
+
+          offerPrice: Yup.number()
+            .nullable()
+            .max(
+              Yup.ref("price"),
+              "Offer price cannot exceed price"
+            ),
+
+          stock: Yup.number()
+            .typeError("Stock must be a number")
+            .min(0, "Stock cannot be negative")
+            .required("Stock is required"),
+
+          sku: Yup.string().required("SKU is required"),
+
+          discount: Yup.number().nullable(),
+
+          ...imageValidation,
+        })
+      )
+      .min(1, "At least one size is required"),
+  otherwise: (schema) => schema.notRequired(),
+}),
+
     // Electronics
     electronicsVariants: Yup.array().when("productType", {
       is: "Electronics",
@@ -426,8 +450,8 @@ useEffect(() => {
           size: "S",
           brand: "",
           selected: false,
-          price: "",
-          offerPrice: "",
+          price: 0,
+          offerPrice: 0,
           discount: 0,
           stock: 0,
           gst: 0,
@@ -435,7 +459,7 @@ useEffect(() => {
            // 🔹 Codes
           sku: "",
           barcode: "",
-          productLabel: "",
+          productLabel: "none",
 
           // 🔹 Image handling (NEW)
           ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both

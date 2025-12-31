@@ -13,8 +13,8 @@ export default function ClothingVariants({ formik, allSizes }) {
 const createEmptyClothingVariant = (size) => ({
   size,
   brand: "",
-  price: "",
-  offerPrice: "",
+  price: 0,
+  offerPrice: 0,
   discount: 0,
   stock: 0,
   outOfStock: false,
@@ -34,6 +34,22 @@ const createEmptyClothingVariant = (size) => ({
 
   _tempImageUrl: "", // ✅ REQUIRED
 });
+
+const sizeHasError = (index) => {
+  return Boolean(formik.errors.sizes?.[index]);
+};
+const [submitted, setSubmitted] = useState(false);
+const getSizeErrors = (index) => {
+  const hasTouched =
+    formik.touched.sizes?.[index] || submitted;
+
+  if (!hasTouched) return [];
+
+  const err = formik.errors.sizes?.[index];
+  if (!err || typeof err !== "object") return [];
+
+  return Object.values(err).filter(Boolean);
+};
 
 
   const getError = (index, field) =>
@@ -65,34 +81,44 @@ const handleClothingImageUpload = async (files) => {
   const remaining = MAX_IMAGES - existing.length;
   const toUpload = Array.from(files).slice(0, remaining);
 
+  const totalBytes = toUpload.reduce((s, f) => s + f.size, 0);
+  const progressMap = new Map();
+  const batchUploadedAt = Date.now();
+
   setUploading(true);
   setUploadProgress(0);
 
-  let uploadedBytes = 0;
-  const totalBytes = toUpload.reduce((s, f) => s + f.size, 0);
-
-  const uploads = toUpload.map((file) => {
+  const uploads = toUpload.map((file, index) => {
     if (file.size > MAX_SIZE) {
       toast.error(`${file.name} exceeds 2MB`);
       return null;
     }
 
     const formData = new FormData();
-        const progressMap = new Map();
     formData.append("file", file);
     formData.append("upload_preset", "zap_dine");
-    formData.append("tags", "temp");
     formData.append("folder", "temp/items/clothing");
+    formData.append("tags", "temp,clothing");
+    formData.append(
+      "context",
+      `uploadedAt=${batchUploadedAt}|temp=true`
+    );
 
     return axios.post(
       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
       formData,
       {
-  onUploadProgress: (e) => {
-    progressMap.set(file.name, e.loaded);
-    const totalLoaded = [...progressMap.values()].reduce((a, b) => a + b, 0);
-    setUploadProgress(Math.round((totalLoaded / totalBytes) * 100));
-  }
+        onUploadProgress: (e) => {
+          progressMap.set(index, e.loaded);
+          const totalLoaded = [...progressMap.values()].reduce(
+            (a, b) => a + b,
+            0
+          );
+          
+          setUploadProgress(
+            Math.round((totalLoaded / totalBytes) * 100)
+          );
+        },
       }
     );
   }).filter(Boolean);
@@ -100,21 +126,27 @@ const handleClothingImageUpload = async (files) => {
   const results = await Promise.allSettled(uploads);
 
   const uploaded = results
-    .filter(r => r.status === "fulfilled")
-    .map(r => ({
+    .filter((r) => r.status === "fulfilled")
+    .map((r) => ({
       url: r.value.data.secure_url,
       public_id: r.value.data.public_id,
     }));
 
-  if (uploaded.length) {
-    const updated = [...formik.values.sizes];
-    updated[activeIndex].images = [...existing, ...uploaded];
-    formik.setFieldValue("sizes", updated);
-    toast.success("Images uploaded");
+  if (!uploaded.length) {
+    toast.error("Image upload failed");
+    setUploading(false);
+    return;
   }
 
+  const updated = [...formik.values.sizes];
+  updated[activeIndex].images = [...existing, ...uploaded];
+  formik.setFieldValue("sizes", updated);
+
+  toast.success(`${uploaded.length} image(s) uploaded`);
   setUploading(false);
 };
+
+
 
   // ✅ Light revalidation (no spam)
   const revalidateTimeout = useRef(null);
@@ -233,32 +265,96 @@ const confirmDeleteSize = ({ size, onConfirm }) => {
       {/* Size Selector Grid */}
       <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-4">
         <AnimatePresence>
-          {formik.values.sizes?.map((item, index) => (
-            <motion.div
-              key={item.size}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileHover={{ scale: 1.03 }}
-              className={`relative rounded-md border p-3 text-center shadow-sm cursor-pointer transition-all ${
-                activeIndex === index
-                  ? "border-blue-600 bg-blue-50 shadow-md"
-                  : "border-gray-300 bg-white hover:border-blue-300"
-              }`}
-         onClick={() => {
-  formik.setFieldValue("activeSize", index);
-}}
+          {formik.values.sizes?.map((item, index) => {
+              const hasError = sizeHasError(index);
+            return(
+//      <motion.div
+//               key={item.size}
+//               initial={{ opacity: 0, y: 10 }}
+//               animate={{ opacity: 1, y: 0 }}
+//               whileHover={{ scale: 1.03 }}
+//               className={`relative rounded-md border p-3 text-center shadow-sm cursor-pointer transition-all ${
+//                 activeIndex === index
+//                   ? "border-blue-600 bg-blue-50 shadow-md"
+//                   : "border-gray-300 bg-white hover:border-blue-300"
+//               }`}
+//          onClick={() => {
+//   formik.setFieldValue("activeSize", index);
+// }}
 
-            >
-              <h4 className="font-semibold text-gray-800">{item.size}</h4>
-              <p className="text-xs text-gray-500">Stock: {item.stock || 0}</p>
+//             >
+     
+//               <h4 className="font-semibold text-gray-800">{item.size}</h4>
+//               <p className="text-xs text-gray-500">Stock: {item.stock || 0}</p>
 
-              {item.discount > 0 && (
-                <span className="absolute top-0 left-0 text-[8px] bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded">
-                  {item.discount}% OFF
-                </span>
-              )}
+//               {item.discount > 0 && (
+//                 <span className="absolute top-0 left-0 text-[8px] bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded">
+//                   {item.discount}% OFF
+//                 </span>
+//               )}
            
-              <button
+//               <button
+//                 type="button"
+//                 className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-md hover:bg-red-100  place-items-center"
+// onClick={(e) => {
+//   e.stopPropagation();
+
+//   confirmDeleteSize({
+//     size: item.size,
+//     onConfirm: () => {
+//   const updated = [...formik.values.sizes];
+//   updated.splice(index, 1);
+//   formik.setFieldValue("sizes", updated);
+
+//   const current = formik.values.activeSize;
+
+//   if (current === index) {
+//     formik.setFieldValue("activeSize", null);
+//   } else if (current > index) {
+//     formik.setFieldValue("activeSize", current - 1);
+//   }
+
+//   toast.success(`Size ${item.size} removed`);
+// }
+
+//   });
+// }}
+
+
+
+//               >
+//                 ×
+//               </button>
+//             </motion.div>
+                     <motion.div
+      key={item.size}
+      className={`
+        relative rounded-md border p-3 text-center shadow-sm cursor-pointer transition-all
+        ${
+          activeIndex === index
+            ? "border-blue-600 bg-blue-50 shadow-md"
+            : hasError
+            ? "border-red-500 bg-red-50 animate-pulse"
+            : "border-gray-300 bg-white hover:border-blue-300"
+        }
+      `}
+      onClick={() => formik.setFieldValue("activeSize", index)}
+    >
+      <h4 className="font-semibold text-gray-800">{item.size}</h4>
+             {item.discount > 0 && (
+              <span className="absolute top-0 left-0 text-[8px] bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded">
+                 {item.discount}% OFF
+               </span>
+             )}
+      {hasError && (
+        <span className="absolute top-1 right-1 text-xs text-red-600 font-bold">
+          ⚠️
+        </span>
+      )}
+
+      <p className="text-xs text-gray-500">Stock: {item.stock || 0}</p>
+
+                  <button
                 type="button"
                 className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-md hover:bg-red-100  place-items-center"
 onClick={(e) => {
@@ -290,8 +386,10 @@ onClick={(e) => {
               >
                 ×
               </button>
-            </motion.div>
-          ))}
+    </motion.div>
+            )
+       
+})}
         </AnimatePresence>
 
         {/* Add new size */}
@@ -309,6 +407,19 @@ onClick={(e) => {
             </motion.button>
           ))}
       </div>
+      {formik.errors.sizes?.[activeIndex] && (
+  <div className="mb-3 rounded-md border border-red-300 bg-red-50 p-3">
+    <p className="text-sm font-semibold text-red-700 mb-1">
+      Please fix the following issues:
+    </p>
+    <ul className="list-disc list-inside text-xs text-red-600 space-y-1">
+      {getSizeErrors(activeIndex).map((msg, i) => (
+        <li key={i}>{msg}</li>
+      ))}
+    </ul>
+  </div>
+)}
+
 {activeIndex === null && (
   <motion.div
     initial={{ opacity: 0 }}
@@ -352,21 +463,11 @@ onClick={(e) => {
               />
             </div>
 
-            {/* Size readonly */}
-            <div>
-              <label className="text-xs text-gray-500">Size</label>
-              <input
-                type="text"
-                value={activeSize.size}
-                readOnly
-                disabled
-                className="w-full border rounded-md p-2 text-sm bg-gray-100"
-              />
-            </div>
+          
 
             {/* MRP */}
             <div>
-              <label className="text-xs text-gray-500">MRP (₹)</label>
+              <label className="text-xs text-gray-500">MRP (₹)</label> <sup className="text-red-600">*</sup>
               <input
                 type="number"
                 value={activeSize.price || ""}
@@ -411,9 +512,31 @@ onClick={(e) => {
                 className="w-full border rounded-md p-2 text-sm focus:ring-1 focus:ring-green-400 outline-none"
               />
             </div>
+               {/* Stock */}
+            <div>
+              <label className="text-xs text-gray-500">Stock</label> <sup className="text-red-600">*</sup>
+              <input
+                type="number"
+                placeholder="📦 Enter Stock"
+                value={activeSize.stock || ""}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  const updated = [...formik.values.sizes];
+                  updated[activeIndex].stock = val > 0 ? val : 0;
+                  updated[activeIndex].outOfStock = val <= 0;
+                  formik.setFieldValue("sizes", updated);
+                }}
+                className={`w-full border rounded-md p-2 text-sm outline-none ${
+                  getError(activeIndex, "stock")
+                    ? "border-red-400 focus:ring-red-200"
+                    : "focus:ring-yellow-300"
+                }`}
+              />
+            </div>
+
 {/* SKU */}
-<div>
-  <label className="text-xs text-gray-500">SKU</label>
+<div className="col-span-2">
+  <label className="text-xs text-gray-500">SKU</label> <sup className="text-red-600">*</sup>
   <input
     type="text"
     value={activeSize.sku}
@@ -443,28 +566,7 @@ onClick={(e) => {
   />
 </div>
 
-            {/* Stock */}
-            <div>
-              <label className="text-xs text-gray-500">Stock</label>
-              <input
-                type="number"
-                placeholder="📦 Enter Stock"
-                value={activeSize.stock || ""}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  const updated = [...formik.values.sizes];
-                  updated[activeIndex].stock = val > 0 ? val : 0;
-                  updated[activeIndex].outOfStock = val <= 0;
-                  formik.setFieldValue("sizes", updated);
-                }}
-                className={`w-full border rounded-md p-2 text-sm outline-none ${
-                  getError(activeIndex, "stock")
-                    ? "border-red-400 focus:ring-red-200"
-                    : "focus:ring-yellow-300"
-                }`}
-              />
-            </div>
-
+         
             {/* GST */}
             <div>
               <label className="text-xs text-gray-500">GST %</label>
@@ -1036,6 +1138,7 @@ onClick={(e) => {
           </motion.div>
         </motion.div>
       )}
+      
     </div>
   );
 }

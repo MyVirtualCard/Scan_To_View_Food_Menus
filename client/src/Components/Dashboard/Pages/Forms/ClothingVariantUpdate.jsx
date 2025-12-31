@@ -379,7 +379,7 @@ onClick={(e) => {
       {activeSize && (
         <motion.div
           layout
-          className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-4"
+          className="bg-white border border-gray-200 rounded-lg shadow-sm p-1 space-y-4"
         >
           <h4 className="text-gray-700 font-semibold flex items-center gap-2">
             <Tag className="text-blue-600" /> Edit {activeSize.size} Details
@@ -404,7 +404,7 @@ onClick={(e) => {
             </div>
 
             {/* Size readonly */}
-            <div>
+            {/* <div>
               <label className="text-xs text-gray-500">Size</label>
               <input
                 type="text"
@@ -413,7 +413,7 @@ onClick={(e) => {
                 disabled
                 className="w-full border rounded-md p-2 text-sm bg-gray-100"
               />
-            </div>
+            </div> */}
 
             {/* MRP */}
             <div>
@@ -462,8 +462,30 @@ onClick={(e) => {
                 className="w-full border rounded-md p-2 text-sm focus:ring-1 focus:ring-green-400 outline-none"
               />
             </div>
+            
+            {/* Stock */}
+            <div>
+              <label className="text-xs text-gray-500">Stock</label>
+              <input
+                type="number"
+                placeholder="📦 Enter Stock"
+                value={activeSize.stock || ""}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  const updated = [...formik.values.sizes];
+                  updated[activeIndex].stock = val > 0 ? val : 0;
+                  updated[activeIndex].outOfStock = val <= 0;
+                  formik.setFieldValue("sizes", updated);
+                }}
+                className={`w-full border rounded-md p-2 text-sm outline-none ${
+                  getError(activeIndex, "stock")
+                    ? "border-red-400 focus:ring-red-200"
+                    : "focus:ring-yellow-300"
+                }`}
+              />
+            </div>
 {/* SKU */}
-<div>
+<div className="col-span-2">
   <label className="text-xs text-gray-500">SKU</label>
   <input
     type="text"
@@ -494,27 +516,6 @@ onClick={(e) => {
   />
 </div>
 
-            {/* Stock */}
-            <div>
-              <label className="text-xs text-gray-500">Stock</label>
-              <input
-                type="number"
-                placeholder="📦 Enter Stock"
-                value={activeSize.stock || ""}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  const updated = [...formik.values.sizes];
-                  updated[activeIndex].stock = val > 0 ? val : 0;
-                  updated[activeIndex].outOfStock = val <= 0;
-                  formik.setFieldValue("sizes", updated);
-                }}
-                className={`w-full border rounded-md p-2 text-sm outline-none ${
-                  getError(activeIndex, "stock")
-                    ? "border-red-400 focus:ring-red-200"
-                    : "focus:ring-yellow-300"
-                }`}
-              />
-            </div>
 
             {/* GST */}
             <div>

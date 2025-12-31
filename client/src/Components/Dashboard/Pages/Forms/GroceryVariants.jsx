@@ -287,7 +287,7 @@ useEffect(() => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
                   transition={{ duration: 0.3 }}
-                  className="relative bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all duration-300"
+                  className="relative bg-white border border-gray-200 rounded-lg p-0 hover:shadow-md transition-all duration-300"
                 >
                   <motion.div
                     layout
