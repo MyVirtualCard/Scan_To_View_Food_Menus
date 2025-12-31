@@ -20,6 +20,7 @@ import FootwearFields from "./FootWearFields";
 import GroceryVariants from "./GroceryVariants";
 import ClothingVariants from "./ClothingVariants";
 import ElectronicsVariants from "./ElectronicsFields";
+import { Shirt, Smartphone, Apple, Package, Footprints } from "lucide-react";
 const AddItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -1063,7 +1064,43 @@ useEffect(() => {
       <span>{value}</span>
     </div>
   );
-
+const productTypeConfig = {
+  Clothing: {
+    icon: Shirt,
+    title: "Fashion Product Setup",
+    subtitle: "Style it, size it, sell it 👕",
+    gradient: "from-pink-50 to-rose-100",
+    iconBg: "bg-rose-600",
+  },
+  Footwear: {
+    icon: Footprints,
+    title: "Footwear Product Setup",
+    subtitle: "Sizes, colors & comfort that sell 👟",
+    gradient: "from-amber-50 to-orange-100",
+    iconBg: "bg-orange-600",
+  },
+  Electronics: {
+    icon: Smartphone,
+    title: "Electronics Product Setup",
+    subtitle: "Specs, warranty & power packed ⚡",
+    gradient: "from-blue-50 to-indigo-100",
+    iconBg: "bg-indigo-600",
+  },
+  Grocery: {
+    icon: Apple,
+    title: "Grocery Product Setup",
+    subtitle: "Fresh items with smart pricing 🥗",
+    gradient: "from-green-50 to-emerald-100",
+    iconBg: "bg-emerald-600",
+  },
+  default: {
+    icon: Package,
+    title: "Product Configuration",
+    subtitle: "Add the right details to boost sales 🚀",
+    gradient: "from-gray-50 to-slate-100",
+    iconBg: "bg-gray-600",
+  },
+};
   return (
     <>
       {ItemFormToggle && (
@@ -1080,6 +1117,66 @@ useEffect(() => {
               className="p-1 space-y-3 Item_form_container max-w-9xl "
             >
               <h2 className="text-2xl font-semibold text-violet-500">Add New Product</h2>
+
+                    {/* Product Type */}
+              <ProductTypeSelector formik={formik} />
+
+              {formik.values.productType && 
+              <>
+<AnimatePresence mode="wait">
+  <motion.div
+    key={formik.values.productType}
+    initial={{ opacity: 0, y: -24, scale: 0.98 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    exit={{ opacity: 0, y: 24, scale: 0.98 }}
+    transition={{ duration: 0.35, ease: "easeOut" }}
+    className={`
+      mb-1 py-5 rounded-xl border border-gray-200
+      bg-gradient-to-r
+      ${
+        (productTypeConfig[formik.values.productType] ||
+          productTypeConfig.default).gradient
+      }
+      shadow-sm backdrop-blur-md
+    `}
+  >
+    {(() => {
+      const config =
+        productTypeConfig[formik.values.productType] ||
+        productTypeConfig.default;
+
+      const Icon = config.icon;
+
+      return (
+        <div className="flex items-center gap-4">
+          {/* Icon */}
+          <motion.div
+            initial={{ rotate: -10, scale: 0.8 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 12 }}
+            className={`
+              p-3 rounded-full text-white shadow-lg
+              ${config.iconBg}
+            `}
+          >
+            <Icon size={26} />
+          </motion.div>
+
+          {/* Text */}
+          <div className="flex flex-col">
+            <h3 className="text-xl font-bold text-gray-900 leading-tight">
+              {config.title}
+            </h3>
+            <p className="text-sm text-gray-700 mt-0.5">
+              {config.subtitle}
+            </p>
+          </div>
+        </div>
+      );
+    })()}
+  </motion.div>
+</AnimatePresence>
+
 {/* ================= CATEGORY SELECTION ================= */}
 <div className="mt-0 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-1">
 
@@ -1235,8 +1332,7 @@ useEffect(() => {
               {/* Decription */}
               <ProductDescriptionEditor formik={formik} />
 
-              {/* Product Type */}
-              <ProductTypeSelector formik={formik} />
+        
 
               {/* Clothing Product Fields */}
 
@@ -1489,6 +1585,8 @@ useEffect(() => {
                   {uploading ? "Uploading..." : "Save"}
                 </button>
               </div>
+              </>}
+      
             </form>
           </div>
         </>

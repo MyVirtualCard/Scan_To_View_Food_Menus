@@ -266,12 +266,12 @@ const ProductTypeSelector = ({ formik }) => {
               </p>
 
               {/* Active glow */}
-              {isActive && (
+              {/* {isActive && (
                 <motion.div
                   layoutId="activeGlow"
                   className={`absolute inset-0 rounded-lg bg-gradient-to-br ${opt.bg} opacity-10 blur-md`}
                 />
-              )}
+              )} */}
             </motion.button>
           );
         })}
