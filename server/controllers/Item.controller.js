@@ -2057,72 +2057,6 @@ await cloudinary.uploader.destroy(img.public_id);
     });
   }
 };
-// export const deleteGroceryVariantImages = async (req, res) => {
-//   try {
-//     const { id } = req.params;        // Item ID
-//     const { variantId } = req.body;   // Variant ID
-
-//     if (!variantId) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "variantId is required",
-//       });
-//     }
-
-//     const item = await Grocery.findById(id);
-//     if (!item) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Item not found",
-//       });
-//     }
-
-//     const variant = item.variants.id(variantId);
-//     if (!variant) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Variant not found",
-//       });
-//     }
-
-//     // 🛑 Nothing to delete
-//     if (!Array.isArray(variant.images) || variant.images.length === 0) {
-//       return res.status(200).json({
-//         success: true,
-//         message: "No images to delete",
-//       });
-//     }
-
-//     // 🔥 Collect public_ids
-//     const publicIds = variant.images
-//       .map(img => img?.public_id)
-//       .filter(Boolean);
-
-//     // 🔥 Batch delete from Cloudinary (FAST & SAFE)
-//     if (publicIds.length > 0) {
-//       await cloudinary.api.delete_resources(publicIds, {
-//         resource_type: "image",
-//       });
-//     }
-
-//     // 🔥 Clear images from variant
-//     variant.images = [];
-
-//     await item.save();
-
-//     res.status(200).json({
-//       success: true,
-//       message: "All variant images deleted successfully",
-//     });
-
-//   } catch (err) {
-//     console.error("deleteGroceryVariantImages Error:", err);
-//     res.status(500).json({
-//       success: false,
-//       message: "Server error",
-//     });
-//   }
-// };
 
 export const deleteGroceryVariant = async (req, res) => {
   try {
@@ -2179,6 +2113,45 @@ export const deleteGroceryVariant = async (req, res) => {
       success: false,
       message: "Server error",
     });
+  }
+};
+export const deleteClothingSizeVariant = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { sizeId } = req.body;
+
+    const item = await Clothing.findById(id);
+    if (!item) {
+      return res.status(404).json({ success: false, message: "Item not found!" });
+    }
+
+    if (item.sizes.length === 1) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one size is required!",
+      });
+    }
+
+    const sizeVariant = item.sizes.id(sizeId);
+    if (!sizeVariant) {
+      return res.status(404).json({ success: false, message: "Size not found!" });
+    }
+
+    const publicIds = (sizeVariant.images || [])
+      .map(i => i.public_id)
+      .filter(Boolean);
+
+    if (publicIds.length) {
+      await cloudinary.api.delete_resources(publicIds);
+    }
+
+    sizeVariant.deleteOne();
+    await item.save();
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 };
 

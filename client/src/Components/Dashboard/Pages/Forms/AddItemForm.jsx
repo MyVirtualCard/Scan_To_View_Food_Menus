@@ -474,60 +474,7 @@ sizes: Yup.array().when("productType", {
             // { url: "", public_id: "" }
           ],
         },
-        // {
-        //   size: "M",
-        //   brand: "",
-        //   selected: false,
-        //   price: "",
-        //   offerPrice: "",
-        //   discount: 0,
-        //   stock: 0,
-        //   gstType: "exclusive",
-        // },
-        // {
-        //   size: "L",
-        //   brand: "",
-        //   selected: false,
-        //   price: "",
-        //   offerPrice: "",
-        //   discount: 0,
-        //   stock: 0,
-        //   gst: 0,
-        //   gstType: "exclusive",
-        // },
-        // {
-        //   size: "XL",
-        //   brand: "",
-        //   selected: false,
-        //   price: "",
-        //   offerPrice: "",
-        //   discount: 0,
-        //   stock: 0,
-        //   gst: 0,
-        //   gstType: "exclusive",
-        // },
-        // {
-        //   size: "2XL",
-        //   brand: "",
-        //   selected: false,
-        //   price: "",
-        //   offerPrice: "",
-        //   discount: 0,
-        //   stock: 0,
-        //   gst: 0,
-        //   gstType: "exclusive",
-        // },
-        // {
-        //   size: "3XL",
-        //   brand: "",
-        //   selected: false,
-        //   price: "",
-        //   offerPrice: "",
-        //   discount: 0,
-        //   stock: 0,
-        //   gst: 0,
-        //   gstType: "exclusive",
-        // },
+     
       ],
       groceryVariants: [
         {
@@ -898,7 +845,7 @@ footwearVariants: [
         setReload((prev) => !prev);
         setSelectedCategory(res.data?.category);
         setUsage((prev) => prev + 1);
-        setTimeout(() => setItemFormToggle(false), 500);
+        setTimeout(() => setItemFormToggle(false), 300);
         onSuccess && onSuccess();
       } catch (error) {
         toast.dismiss(toastId);

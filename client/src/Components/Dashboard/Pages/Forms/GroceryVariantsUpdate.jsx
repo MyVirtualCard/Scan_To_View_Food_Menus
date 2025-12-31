@@ -209,12 +209,12 @@ const handleRemove = async (index, variantId) => {
     const updated = [...formik.values.variants];
     updated.splice(index, 1);
     formik.setFieldValue("variants", updated);
-toastId.dismiss(toastId)
+toast.dismiss(toastId)
     toast.success("Variant deleted!");
 
   } catch (err) {
     console.error(err);
-    toastId.dismiss(toastId)
+    toast.dismiss(toastId)
     toast.error("Failed to delete variant!");
   }
 };

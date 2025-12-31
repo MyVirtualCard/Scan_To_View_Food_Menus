@@ -14,7 +14,8 @@ import {
 deleteGroceryVariantImage,
 deleteClothingSizeImage,
 deleteFootwearColorImage,
-deleteGroceryVariant
+deleteGroceryVariant,
+deleteClothingSizeVariant
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 //Memory storage (buffer) for Cloudinary
@@ -62,9 +63,15 @@ router.delete("/deleteImage/:id/grocery/variant-image", ValidateToken, deleteGro
 router.delete("/deleteImage/:id/clothing/size-image", ValidateToken, deleteClothingSizeImage);
 // ❌ Delete footwear color image
 router.delete("/deleteImage/:id/footwear/color-image", ValidateToken, deleteFootwearColorImage);
+
+//Delete specific Variant
 router.delete(
   "/grocery/:id/variant",
   deleteGroceryVariant
 );
-
+//Delete Specific Size
+router.delete(
+  "/clothing/:id/size",
+  deleteClothingSizeVariant
+);
 export default router;

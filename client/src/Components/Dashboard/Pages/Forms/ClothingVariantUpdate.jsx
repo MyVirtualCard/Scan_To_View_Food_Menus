@@ -161,7 +161,16 @@ const activeSize =
 const handleAddSize = (size) => {
   if (!size) return;
 
-  const updated = [ createEmptyClothingVariant(size),...formik.values.sizes,];
+  if (formik.values.sizes.some(s => s.size === size)) {
+    toast.error(`Size ${size} already exists`);
+    return;
+  }
+
+  const updated = [
+    ...formik.values.sizes,
+    createEmptyClothingVariant(size),
+  ];
+
   formik.setFieldValue("sizes", updated);
   formik.setFieldValue("activeSize", updated.length - 1);
 };
@@ -235,51 +244,95 @@ const deleteSizeImage = async ({
     );
   }
 };
-const confirmDeleteSize = ({ size, onConfirm }) => {
-  toast.custom(
+const handleRemoveClothingSize = async (index, sizeId) => {
+  const sizesCount = formik.values.sizes.length;
+
+  // 🟢 CASE 1: More than one size → local remove only
+  if (sizesCount > 1) {
+    const updated = [...formik.values.sizes];
+    updated.splice(index, 1);
+    formik.setFieldValue("sizes", updated);
+
+    const current = formik.values.activeSize;
+    if (current === index) {
+      formik.setFieldValue("activeSize", null);
+    } else if (current > index) {
+      formik.setFieldValue("activeSize", current - 1);
+    }
+
+    toast.success("Size removed");
+    return;
+  }
+
+  // 🔴 CASE 2: Last size → must go through backend
+  const toastId = toast.loading("Deleting size...");
+
+  try {
+    await axios.delete(
+      `${backendUrl}/api/item/clothing/${Id}/size`,
+      {
+        data: { sizeId },
+        withCredentials: true,
+      }
+    );
+
+    // Backend succeeded → update UI
+    formik.setFieldValue("sizes", []);
+    formik.setFieldValue("activeSize", null);
+
+    toast.dismiss(toastId);
+    toast.success("Size deleted");
+
+  } catch (err) {
+    console.error(err);
+    toast.dismiss(toastId);
+    toast.error(
+      err?.response?.data?.message || "Failed to delete size"
+    );
+  }
+};
+
+
+const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
+  toast(
     (t) => (
-      <div
-        className={`
-          bg-white rounded-lg shadow-lg 
-          p-4 flex flex-col gap-3 w-[280px] border border-gray-300
-          ${t.visible ? "animate-enter" : "animate-leave"}
-        `}
-      >
-        <p className="text-sm font-semibold text-gray-800">
-          Remove size <span className="text-red-600">{size}</span>?
-        </p>
+      <div className="relative w-full  z-[9999] flex items-center justify-center  px-3 h-screen bg-none">
+        <div className="w-[90vw] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-sm rounded-md bg-white p-4 shadow-xl border border-gray-300">
+          <p className="text-sm font-semibold text-gray-800">
+            Delete size <span className="text-red-600">{sizeLabel}</span> permanently?
+          </p>
 
-        <p className="text-xs text-gray-500">
-          This action cannot be undone.
-        </p>
+          <p className="mt-1 text-xs text-gray-500">
+            All images and data for this size will be permanently deleted.
+            This action cannot be undone.
+          </p>
 
-        <div className="flex justify-end gap-2 mt-2">
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            className="px-3 py-1.5 text-xs rounded-md
-            border border-gray-300 text-gray-700
-            hover:bg-gray-100 transition"
-          >
-            Cancel
-          </button>
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              onClick={() => toast.dismiss(t.id)}
+              className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
+            >
+              Cancel
+            </button>
 
-          <button
-            onClick={() => {
-              toast.dismiss(t.id);
-              onConfirm();
-            }}
-            className="px-3 py-1.5 text-xs rounded-md
-            bg-red-600 text-white
-            hover:bg-red-700 transition"
-          >
-            Delete
-          </button>
+            <button
+              onClick={() => {
+                toast.dismiss(t.id);
+                handleRemoveClothingSize(index, sizeId);
+              }}
+              className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </div>
     ),
     { duration: Infinity }
   );
 };
+
+
   return (
     <div className="form_group mt-3 space-y-4">
       {/* Header */}
@@ -302,7 +355,7 @@ const confirmDeleteSize = ({ size, onConfirm }) => {
         <AnimatePresence>
           {formik.values.sizes?.map((item, index) => (
             <motion.div
-              key={item.size}
+              key={item._id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ scale: 1.03 }}
@@ -325,36 +378,17 @@ onClick={() => {
                 </span>
               )}
            
-              <button
-                type="button"
-                className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-xs hover:bg-red-100"
-onClick={(e) => {
-  e.stopPropagation();
+          <button
+  type="button"
+  className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-xs hover:bg-red-100"
+  onClick={(e) => {
+    e.stopPropagation();
+    confirmDeleteClothingSize(index, item._id, item.size);
+  }}
+>
+  ×
+</button>
 
-  confirmDeleteSize({
-    size: item.size,
-    onConfirm: () => {
-  const updated = [...formik.values.sizes];
-  updated.splice(index, 1);
-  formik.setFieldValue("sizes", updated);
-
-  const current = formik.values.activeSize;
-
-  if (current === index) {
-    formik.setFieldValue("activeSize", null);
-  } else if (current > index) {
-    formik.setFieldValue("activeSize", current - 1);
-  }
-
-  toast.success(`Size ${item.size} removed`);
-}
-
-  });
-}}
-
-              >
-                ×
-              </button>
             </motion.div>
           ))}
         </AnimatePresence>
