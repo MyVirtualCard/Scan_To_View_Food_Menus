@@ -20,7 +20,8 @@ import FootwearFields from "./FootWearFields";
 import GroceryVariants from "./GroceryVariants";
 import ClothingVariants from "./ClothingVariants";
 import ElectronicsVariants from "./ElectronicsFields";
-import { Shirt, Smartphone, Apple, Package, Footprints } from "lucide-react";
+import { Shirt, Smartphone, Apple, Package, Footprints,Sparkles, Sparkle } from "lucide-react";
+
 const AddItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -1101,6 +1102,21 @@ const productTypeConfig = {
     iconBg: "bg-gray-600",
   },
 };
+const PRODUCT_FORM_TITLE = {
+  Clothing: "Create Fashion Product",
+  Electronics: "Create Electronics Product",
+  Grocery: "Create Fresh Grocery Product",
+   Footwear: "Create  Footwear Product 👟",
+  default: "Create New Product",
+};
+const PRODUCT_FORM_SUBTITLE = {
+  Clothing: "Design styles, sizes & materials customers love",
+  Footwear: "Define sizes, comfort & sole details for perfect fit",
+  Electronics: "Add specs, warranty & performance details",
+  Grocery: "Fresh items with smart pricing & stock control",
+  default: "Fill in accurate details to create a high-converting product",
+};
+
   return (
     <>
       {ItemFormToggle && (
@@ -1116,7 +1132,29 @@ const productTypeConfig = {
               onSubmit={handleFormSubmit}
               className="p-1 space-y-3 Item_form_container max-w-9xl "
             >
-              <h2 className="text-2xl font-semibold text-violet-500">Add New Product</h2>
+            <AnimatePresence mode="wait">
+  <motion.div
+    key={formik.values.productType || "default"}
+    initial={{ opacity: 0, y: -10 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: 10 }}
+    transition={{ duration: 0.25 }}
+    className="mb-4"
+  >
+    <h2 className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-violet-500 to-indigo-500 bg-clip-text text-transparent flex items-center gap-2">
+    
+      {PRODUCT_FORM_TITLE[formik.values.productType] ||
+        PRODUCT_FORM_TITLE.default}
+          <Sparkles size={18} className="text-violet-500" />
+    </h2>
+
+    {/* Sub-line (optional but recommended) */}
+    <p className="text-xs md:text-sm text-gray-500 mt-1">
+      {PRODUCT_FORM_SUBTITLE[formik.values.productType] ||
+        PRODUCT_FORM_SUBTITLE.default}
+    </p>
+  </motion.div>
+</AnimatePresence>
 
                     {/* Product Type */}
               <ProductTypeSelector formik={formik} />
