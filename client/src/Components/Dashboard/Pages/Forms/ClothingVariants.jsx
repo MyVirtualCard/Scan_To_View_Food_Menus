@@ -8,6 +8,8 @@ import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { GripVertical, X } from "lucide-react";
 import { CiSquarePlus } from "react-icons/ci";
+
+import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 export default function ClothingVariants({ formik, allSizes }) {
 
 const createEmptyClothingVariant = (size) => ({
@@ -202,13 +204,8 @@ useEffect(() => {
 const confirmDeleteSize = ({ size, onConfirm }) => {
   toast.custom(
     (t) => (
-      <div
-        className={`
-          bg-white rounded-lg shadow-lg 
-          p-4 flex flex-col gap-3 w-[280px] border border-gray-300
-          ${t.visible ? "animate-enter" : "animate-leave"}
-        `}
-      >
+           <div className="relative w-full  z-[9999] flex items-center justify-center  px-3 h-screen bg-none">
+        <div className="w-[90vw] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-sm rounded-md bg-white p-4 shadow-xl border border-gray-300">
         <p className="text-sm font-semibold text-gray-800">
           Remove size <span className="text-red-600">{size}</span>?
         </p>
@@ -240,6 +237,7 @@ const confirmDeleteSize = ({ size, onConfirm }) => {
           </button>
         </div>
       </div>
+      </div>
     ),
     { duration: Infinity }
   );
@@ -264,68 +262,11 @@ const confirmDeleteSize = ({ size, onConfirm }) => {
 
       {/* Size Selector Grid */}
       <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-4">
-        <AnimatePresence>
+        {/* <AnimatePresence>
           {formik.values.sizes?.map((item, index) => {
               const hasError = sizeHasError(index);
             return(
-//      <motion.div
-//               key={item.size}
-//               initial={{ opacity: 0, y: 10 }}
-//               animate={{ opacity: 1, y: 0 }}
-//               whileHover={{ scale: 1.03 }}
-//               className={`relative rounded-md border p-3 text-center shadow-sm cursor-pointer transition-all ${
-//                 activeIndex === index
-//                   ? "border-blue-600 bg-blue-50 shadow-md"
-//                   : "border-gray-300 bg-white hover:border-blue-300"
-//               }`}
-//          onClick={() => {
-//   formik.setFieldValue("activeSize", index);
-// }}
 
-//             >
-     
-//               <h4 className="font-semibold text-gray-800">{item.size}</h4>
-//               <p className="text-xs text-gray-500">Stock: {item.stock || 0}</p>
-
-//               {item.discount > 0 && (
-//                 <span className="absolute top-0 left-0 text-[8px] bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded">
-//                   {item.discount}% OFF
-//                 </span>
-//               )}
-           
-//               <button
-//                 type="button"
-//                 className="absolute -top-2 -right-2 text-red-500 bg-white rounded-full shadow-sm w-5 h-5 flex items-center justify-center text-md hover:bg-red-100  place-items-center"
-// onClick={(e) => {
-//   e.stopPropagation();
-
-//   confirmDeleteSize({
-//     size: item.size,
-//     onConfirm: () => {
-//   const updated = [...formik.values.sizes];
-//   updated.splice(index, 1);
-//   formik.setFieldValue("sizes", updated);
-
-//   const current = formik.values.activeSize;
-
-//   if (current === index) {
-//     formik.setFieldValue("activeSize", null);
-//   } else if (current > index) {
-//     formik.setFieldValue("activeSize", current - 1);
-//   }
-
-//   toast.success(`Size ${item.size} removed`);
-// }
-
-//   });
-// }}
-
-
-
-//               >
-//                 ×
-//               </button>
-//             </motion.div>
                      <motion.div
       key={item.size}
       className={`
@@ -390,8 +331,111 @@ onClick={(e) => {
             )
        
 })}
-        </AnimatePresence>
+        </AnimatePresence> */}
+<AnimatePresence>
+  {formik.values.sizes?.map((item, index) => {
+    const isActive = activeIndex === index;
+    const isOut = item.stock === 0 || item.outOfStock;
 
+    return (
+      <motion.div
+        key={item._id || item.size}
+        layout
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        whileHover={{ scale: isActive ? 1.03 : 1.02 }}
+        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+        onClick={() => formik.setFieldValue("activeSize", index)}
+        className={`
+          relative rounded-lg p-3 text-center cursor-pointer border transition-all
+          ${
+            isActive
+              ? "border-blue-600 bg-blue-50 shadow-md"
+              : isOut
+              ? "border-gray-300 bg-gray-100 grayscale"
+              : "border-gray-300 bg-white hover:border-blue-300"
+          }
+        `}
+      >
+        {/* AVAILABILITY BADGE */}
+        <div className="absolute -top-0 -left-0">
+          <AnimatePresence mode="wait">
+            {isOut ? (
+              <motion.span
+                key="oos"
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.7, opacity: 0 }}
+                className="px-2 py-0.5 text-[10px] font-semibold rounded-md
+                  bg-red-100 text-red-700"
+              >
+                OUT
+              </motion.span>
+            ) : (
+              <motion.span
+                key="instock"
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.7, opacity: 0 }}
+                className="px-2 py-0.5 text-[10px] font-semibold rounded-md flex justify-start place-items-start
+                  bg-green-100 text-green-700"
+              >
+              {item.stock} left
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* DISCOUNT */}
+        {item.discount > 0 && (
+          <span className="absolute top-0 right-1 text-[10px]
+            bg-red-100 text-red-600 font-semibold px-2 py-0.5 rounded-full">
+            {item.discount}% OFF
+          </span>
+        )}
+
+        {/* SIZE */}
+        <h4 className="mt-1 text-md font-semibold text-gray-800">
+          {item.size}
+        </h4>
+
+        {/* DELETE */}
+        <button
+          type="button"
+        onClick={(e) => {
+  e.stopPropagation();
+
+  confirmDeleteSize({
+    size: item.size,
+    onConfirm: () => {
+  const updated = [...formik.values.sizes];
+  updated.splice(index, 1);
+  formik.setFieldValue("sizes", updated);
+
+  const current = formik.values.activeSize;
+
+  if (current === index) {
+    formik.setFieldValue("activeSize", null);
+  } else if (current > index) {
+    formik.setFieldValue("activeSize", current - 1);
+  }
+
+  toast.success(`Size ${item.size} removed`);
+}
+
+  });
+}}
+          className="absolute -top-2 -right-2 w-6 h-6 rounded-full
+            bg-white border border-gray-300 text-red-500
+            flex items-center justify-center text-xs
+            hover:bg-red-50 hover:border-red-400 transition"
+        >
+          ×
+        </button>
+      </motion.div>
+    );
+  })}
+</AnimatePresence>
         {/* Add new size */}
         {allSizes
           .filter((size) => !formik.values.sizes?.some((s) => s.size === size))
@@ -401,14 +445,17 @@ onClick={(e) => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => handleAddSize(size)}
-              className="flex items-center justify-center border border-dashed border-blue-400 text-blue-600 rounded-md py-3 px-2 sm:text-sm text-[0.7rem] hover:bg-blue-50 transition"
+              className="flex items-center justify-center border border-dashed border-blue-400 text-blue-600 rounded-md py-2 px-2 sm:text-sm text-[0.7rem] hover:bg-blue-50 transition"
             >
               <PlusCircle className="w-4 h-4 mr-1" /> Add {size}
             </motion.button>
           ))}
       </div>
       {formik.errors.sizes?.[activeIndex] && (
-  <div className="mb-3 rounded-md border border-red-300 bg-red-50 p-3">
+        <>
+            {getSizeErrors(activeIndex).length>0 && 
+              <div className="mb-3 rounded-md border border-red-300 bg-red-50 p-3">
+
     <p className="text-sm font-semibold text-red-700 mb-1">
       Please fix the following issues:
     </p>
@@ -418,6 +465,10 @@ onClick={(e) => {
       ))}
     </ul>
   </div>
+            }
+
+        </>
+
 )}
 
 {activeIndex === null && (
@@ -1136,6 +1187,88 @@ onClick={(e) => {
               <p>🏷️ Brand: {activeSize.brand || "—"}</p>
             </div>
           </motion.div>
+          {/* SIZE AVAILABILITY */}
+<div className="py-4 bg-white space-y-4 border-t border-gray-200">
+  <div>
+    <h3 className="text-sm font-semibold text-gray-800">
+      Size Availability
+    </h3>
+    <p className="text-xs text-gray-500">
+      Control whether this size can be ordered by customers
+    </p>
+  </div>
+
+  <motion.div
+    whileTap={{ scale: 0.96 }}
+    onClick={() => {
+      const updated = [...formik.values.sizes];
+
+      // AVAILABLE → OUT OF STOCK
+      if (!activeSize.outOfStock) {
+        updated[activeIndex]._lastStock = activeSize.stock;
+        updated[activeIndex].stock = 0;
+        updated[activeIndex].outOfStock = true;
+      } 
+      // OUT OF STOCK → RESTORE
+      else {
+        const restored =
+          activeSize._lastStock && activeSize._lastStock > 0
+            ? activeSize._lastStock
+            : 1;
+
+        updated[activeIndex].stock = restored;
+        updated[activeIndex].outOfStock = false;
+      }
+
+      formik.setFieldValue("sizes", updated);
+    }}
+    className={`cursor-pointer flex items-center justify-between px-4 py-3 rounded-sm border transition
+      ${
+        activeSize.outOfStock
+          ? "bg-red-50 border-red-400 text-red-700"
+          : "bg-green-50 border-green-400 text-green-700"
+      }`}
+  >
+    <div className="flex items-center gap-3">
+      {activeSize.outOfStock ? (
+        <PackageX className="w-5 h-5" />
+      ) : (
+        <PackageCheck className="w-5 h-5" />
+      )}
+
+      <div>
+        <p className="font-semibold text-sm">
+          {activeSize.outOfStock
+            ? `Size ${activeSize.size} – Out of Stock`
+            : `Size ${activeSize.size} – Available`}
+        </p>
+        <p className="text-xs opacity-80">
+          {activeSize.outOfStock
+            ? "Customers cannot order this size"
+            : "Customers can order this size"}
+        </p>
+      </div>
+    </div>
+
+    <motion.div
+      layout
+      className={`w-12 h-6 rounded-full p-1 flex transition-colors
+        ${
+          activeSize.outOfStock
+            ? "bg-red-500 justify-end"
+            : "bg-green-500 justify-end"
+        }`}
+    >
+      <motion.div className="w-4 h-4 bg-white rounded-full shadow" />
+    </motion.div>
+  </motion.div>
+
+  <p className="text-[11px] text-gray-400 leading-snug">
+    Tip: Stock <b>0</b> automatically disables this size.  
+    Turning it back on restores the previous quantity.
+  </p>
+</div>
+
         </motion.div>
       )}
       

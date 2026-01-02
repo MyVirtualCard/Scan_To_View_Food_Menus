@@ -291,13 +291,12 @@ while (
       itemName,
       description,
       productType,
-      showItem,
       price,
       offerPrice,
       gst,
       gstType,
       discount,
-
+showItem,
       sku,
       barcode,
       hsnCode,
@@ -368,6 +367,8 @@ case "Grocery": {
             public_id: img.public_id,
           }))
         : [],
+
+              outOfStock:v.outOfStock,
     };
   });
 // 🔥 Promote temp images → permanent
@@ -461,6 +462,8 @@ case "Clothing": {
             public_id: img.public_id,
           }))
         : [],
+              
+              outOfStock:s.outOfStock,
     };
   });
 
@@ -564,14 +567,9 @@ case "Footwear": {
       ImageAddress: Array.isArray(c.ImageAddress)
         ? c.ImageAddress.filter(Boolean)
         : [],
-
-      // images: Array.isArray(c.images)
-      //   ? c.images.map(img => ({
-      //       url: img.url,
-      //       public_id: img.public_id,
-      //     }))
-      //   : [],
         images: finalizedImages,
+          
+              outOfStock:c.outOfStock,
       });
 
       totalStock += Number(c.stock);
@@ -1505,7 +1503,6 @@ export const UpdateItemById = async (req, res) => {
       shopUsername,
       parentCategory: parentCategoryId || null,
       subCategory: subCategoryId || null,
-      showItem,
       price,
       offerPrice,
       gst,
@@ -1520,6 +1517,7 @@ export const UpdateItemById = async (req, res) => {
       metaKeywords,
       tags,
       slug: finalSlug,
+      showItem,
     };
 
     let updatedItem;
@@ -1578,6 +1576,8 @@ const variants = grocery.variants.map(v => ({
         public_id: img.public_id,
       }))
     : [],
+
+              outOfStock:v.outOfStock,
 }));
 
 
@@ -1671,6 +1671,8 @@ const sizes = clothing.sizes.map((s, index) => {
       s.images?.length
         ? s.images
         : existing?.images || [],
+          showItem:s.showItem,
+              outOfStock:s.outOfStock,
         
   };
 });
@@ -1707,47 +1709,131 @@ await deleteRemovedClothingImages(existingClothing.sizes, finalizedSizes);
   break;
 }
 
-  // ---------------- GROCERY ----------------
-      case "Footwear": {
-        if (!footwear?.variants || footwear.variants.length === 0)
-          return res.status(400).json({
-            success: false,
-            message: "Footer variants are required!",
-          });
+  // ---------------- Footwear ----------------
+   case "Footwear": {
+  if (!footwear?.variants || footwear.variants.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Footwear variants are required!",
+    });
+  }
 
-        const footwearVariants = footwear.variants.map((v) => ({
-          size: v.size,
-          color: v.color,
-          brand: v.brand,
-          price: v.price,
-          offerPrice: v.offerPrice || null,
-          gst: v.gst || 0,
-          gstType: v.gstType || "exclusive",
-          discount:
-            v.price && v.offerPrice
-              ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-              : 0,
-          stock: v.stock || 0,
-          sku: v.sku || null,
-          barcode: v.barcode || null,
-        }));
+  const existingFootwear = await Footwear.findById(id);
+  if (!existingFootwear) {
+    return res.status(404).json({
+      success: false,
+      message: "Footwear item not found",
+    });
+  }
 
-        updatedItem = await Footwear.findByIdAndUpdate(
-          id,
-          {
-            ...basePayload,
-            footwearVariants,
-            brand: footwear.brand || "",
-            organic: footwear.organic || false,
-            expiryDate: footwear.expiryDate || null,
-            manufactureDate: footwear.manufactureDate || null,
-            outOfStock: footwearVariants.every((v) => v.stock <= 0),
-          },
-          { new: true }
-        );
-        break;
-      }
-      // ---------------- ELECTRONICS ----------------
+  // 🔑 Build lookup maps
+  const sizeMap = new Map(
+    existingFootwear.footwearVariants.map(s => [s._id.toString(), s])
+  );
+
+  const oldPublicIds = [];
+  existingFootwear.footwearVariants.forEach(size => {
+    size.colors?.forEach(color => {
+      color.images?.forEach(img => {
+        if (img.public_id) oldPublicIds.push(img.public_id);
+      });
+    });
+  });
+
+  // ✅ Normalize sizes & colors
+  const normalizedVariants = footwear.variants.map(s => {
+    const existingSize = s._id
+      ? sizeMap.get(s._id.toString())
+      : null;
+
+    return {
+      _id: s._id || undefined,
+      size: s.size,
+      colors: Array.isArray(s.colors)
+        ? s.colors.map(c => {
+            const existingColor =
+              existingSize?.colors?.find(ec => ec._id.toString() === c._id);
+
+            return {
+              _id: c._id || undefined,
+              colorName: c.colorName,
+              colorCode: c.colorCode || null,
+
+              price: Number(c.price),
+              offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
+
+              discount:
+                c.price && c.offerPrice
+                  ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
+                  : 0,
+
+              gst: c.gst || 0,
+              gstType: c.gstType || "exclusive",
+
+              stock: Number(c.stock) || 0,
+              sku: c.sku || null,
+                 barcode: c.barcode || null,
+    productLabel: c.productLabel || "none",
+
+    ImageType: c.ImageType || existingColor?.ImageType || "Upload_Image",
+
+    // ✅ MERGE, NOT REPLACE
+    ImageAddress:
+      c.ImageAddress?.length
+        ? c.ImageAddress.filter(Boolean)
+        : existingColor?.ImageAddress || [],
+
+              images:
+                c.images?.length
+                  ? c.images
+                  : existingColor?.images || [],
+            };
+          })
+        : [],
+              outOfStock:c.outOfStock,
+    };
+  });
+
+  // 🔥 Finalize temp images
+  const finalizedVariants = await finalizeFootwearImages(
+    normalizedVariants,
+    existingFootwear.shopId
+  );
+
+  // 🔥 Collect new image public_ids
+  const newPublicIds = [];
+  finalizedVariants.forEach(size => {
+    size.colors?.forEach(color => {
+      color.images?.forEach(img => {
+        if (img.public_id) newPublicIds.push(img.public_id);
+      });
+    });
+  });
+
+  // 🧹 Delete removed images from Cloudinary
+  const removedPublicIds = oldPublicIds.filter(
+    pid => !newPublicIds.includes(pid)
+  );
+
+  if (removedPublicIds.length) {
+    await cloudinary.api.delete_resources(removedPublicIds);
+  }
+
+  updatedItem = await Footwear.findByIdAndUpdate(
+    id,
+    {
+      ...basePayload,
+      footwearVariants: finalizedVariants,
+      outOfStock: finalizedVariants.every(size =>
+        size.colors.every(c => c.stock <= 0)
+      ),
+    },
+    { new: true }
+  );
+
+  break;
+}
+
    // ---------------- ELECTRONICS ----------------
 case "Electronics": {
   if (

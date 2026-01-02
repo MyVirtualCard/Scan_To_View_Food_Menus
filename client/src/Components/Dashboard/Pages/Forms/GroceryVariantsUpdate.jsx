@@ -7,7 +7,7 @@ import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 
 import { GripVertical, X } from "lucide-react";
-
+import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 export default function GroceryVariantsUpdate({ formik, units, Id }) {
   let { backendUrl } = useContext(AppContext);
   const [uploading, setUploading] = useState(false);
@@ -37,7 +37,6 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
 
       images: [],
       ImageAddress: [],
-
       // 🔥 MISSING FIELDS (FIX)
       newImages: [],
       deletedImages: [],
@@ -49,6 +48,7 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
       ...(formik.values.variants || []),
     ]);
   };
+  console.log(formik.values.variants);
 
   /* ---------------- IMAGE UPLOAD (UPDATE MODE) ---------------- */
   const handleVariantFileUpload = async (index, files) => {
@@ -193,73 +193,67 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
     formik.setFieldValue("variants", updatedVariants);
   };
 
+  const handleRemove = async (index, variantId) => {
+    const toastId = toast.loading("Deleting variant...");
 
-const handleRemove = async (index, variantId) => {
-  const toastId = toast.loading("Deleting variant...");
-
-  try {
-    await axios.delete(
-      `${backendUrl}/api/item/grocery/${Id}/variant`,
-      {
+    try {
+      await axios.delete(`${backendUrl}/api/item/grocery/${Id}/variant`, {
         data: { variantId },
         withCredentials: true,
-      }
-    );
+      });
 
-    const updated = [...formik.values.variants];
-    updated.splice(index, 1);
-    formik.setFieldValue("variants", updated);
-toast.dismiss(toastId)
-    toast.success("Variant deleted!");
+      const updated = [...formik.values.variants];
+      updated.splice(index, 1);
+      formik.setFieldValue("variants", updated);
+      toast.dismiss(toastId);
+      toast.success("Variant deleted!");
+    } catch (err) {
+      console.error(err);
+      toast.dismiss(toastId);
+      toast.error("Failed to delete variant!");
+    }
+  };
+  const confirmDeleteVariant = (index, variantId, label) => {
+    toast(
+      (t) => (
+        <div className="relative w-full  z-[9999] flex items-center justify-center  px-3 h-screen bg-none">
+          <div className="w-[90vw] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-sm rounded-md bg-white p-4 shadow-xl border border-gray-300">
+            <p className="text-sm font-semibold text-gray-800">
+              Delete this {label} variant permanently?
+            </p>
 
-  } catch (err) {
-    console.error(err);
-    toast.dismiss(toastId)
-    toast.error("Failed to delete variant!");
-  }
-};
-const confirmDeleteVariant = (index, variantId,label) => {
-  toast(
-    (t) => (
-      <div className="relative w-full  z-[9999] flex items-center justify-center  px-3 h-screen bg-none">
-        <div className="w-[90vw] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-sm rounded-md bg-white p-4 shadow-xl border border-gray-300">
-          <p className="text-sm font-semibold text-gray-800">
-            Delete this {label} variant permanently?
-          </p>
+            <p className="mt-1 text-xs text-gray-500">
+              All images and related data for this variant will be permanently
+              deleted. This action cannot be undone.
+            </p>
 
-          <p className="mt-1 text-xs text-gray-500">
-            All images and related data for this variant will be permanently deleted.
-            This action cannot be undone.
-          </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                onClick={() => toast.dismiss(t.id)}
+                className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
+              >
+                Cancel
+              </button>
 
-          <div className="mt-4 flex justify-end gap-2">
-            <button
-              onClick={() => toast.dismiss(t.id)}
-              className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
-            >
-              Cancel
-            </button>
-
-            <button
-              onClick={() => {
-                toast.dismiss(t.id);
-                handleRemove(index, variantId);
-              }}
-              className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
-            >
-              Delete
-            </button>
+              <button
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  handleRemove(index, variantId);
+                }}
+                className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    ),
-    {
-      duration: Infinity,
-      position: "top-center", // fallback safety
-    }
-  );
-};
-
+      ),
+      {
+        duration: Infinity,
+        position: "top-center", // fallback safety
+      }
+    );
+  };
 
   useEffect(() => {
     if (!formik.values.variants?.length) return;
@@ -280,6 +274,8 @@ const confirmDeleteVariant = (index, variantId,label) => {
       ImageType: v.ImageType ?? "Upload_Image",
       images: v.images ?? [],
       ImageAddress: v.ImageAddress ?? [],
+      showItem:v.showItem,
+      outOfStock:v.outOfStock,
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
@@ -288,7 +284,7 @@ const confirmDeleteVariant = (index, variantId,label) => {
     formik.setFieldValue("variants", normalized, false);
     // eslint-disable-next-line
   }, []);
- const deleteVariantImage = async ({
+  const deleteVariantImage = async ({
     itemId,
     variantId,
     public_id,
@@ -343,6 +339,14 @@ const confirmDeleteVariant = (index, variantId,label) => {
         : !variant.ImageAddress?.length)
     );
   };
+  const syncOutOfStockFromStock = (index, stock) => {
+    const isOut = Number(stock) <= 0;
+
+    formik.setFieldValue(`variants[${index}].outOfStock`, isOut);
+  };
+useEffect(() => {
+  console.log("showItem =", formik.values.showItem);
+}, [formik.values.showItem]);
 
   /* ---------------- UI ---------------- */
   return (
@@ -388,8 +392,6 @@ const confirmDeleteVariant = (index, variantId,label) => {
                   formik.errors.variants?.[index]?.ImageAddress);
               const invalid = isVariantInvalid(variant);
               const isEditing = activeEditIndex === index;
-
-          
 
               return (
                 <motion.div
@@ -541,19 +543,22 @@ const confirmDeleteVariant = (index, variantId,label) => {
 
                       {/* DELETE */}
                       {!isEditing && (
-                   
- <motion.button
-  type="button"
-  whileTap={{ scale: 0.85 }}
-  whileHover={{ scale: 1.1 }}
-  onClick={() => confirmDeleteVariant(index, variant._id,variant.label )}
-  className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
-  title="Delete Variant"
->
-  🗑️
-</motion.button>
-
-
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.85 }}
+                          whileHover={{ scale: 1.1 }}
+                          onClick={() =>
+                            confirmDeleteVariant(
+                              index,
+                              variant._id,
+                              variant.label
+                            )
+                          }
+                          className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
+                          title="Delete Variant"
+                        >
+                          🗑️
+                        </motion.button>
                       )}
                     </div>
                   </motion.div>
@@ -1044,7 +1049,6 @@ const confirmDeleteVariant = (index, variantId,label) => {
                                           </div>
                                         )}
 
-                                  
                                         {/* REMOVE */}
                                         {!uploading && (
                                           <button
@@ -1082,7 +1086,6 @@ const confirmDeleteVariant = (index, variantId,label) => {
                                             <X size={14} />
                                           </button>
                                         )}
-
 
                                         {/* COVER BADGE */}
                                         {i === 0 && (
@@ -1397,6 +1400,99 @@ const confirmDeleteVariant = (index, variantId,label) => {
                           Pick one highlight (optional). Customers will see this
                           badge on the product card.
                         </small>
+                      </div>
+                      <div className=" py-3 bg-white space-y-3">
+                        <div className="flex items-center justify-between">
+                        {/* TITLE */}
+  <div>
+    <h3 className="text-sm font-semibold text-gray-800">
+      Variant Availability
+    </h3>
+    <p className="text-xs text-gray-500">
+      Control whether this specific pack can be ordered by customers
+    </p>
+  </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+
+
+
+                          {/* VARIANT STOCK TOGGLE */}
+                          <motion.div
+                            whileTap={{ scale: 0.96 }}
+                            onClick={() => {
+                              // IN STOCK → OOS
+                              if (!variant.outOfStock) {
+                                formik.setFieldValue(
+                                  `variants[${index}]._lastStock`,
+                                  variant.stock
+                                );
+
+                                formik.setFieldValue(
+                                  `variants[${index}].stock`,
+                                  0
+                                );
+
+                                syncOutOfStockFromStock(index, 0);
+                                return;
+                              }
+
+                              // OOS → RESTORE STOCK
+                              const restoredStock =
+                                variant._lastStock && variant._lastStock > 0
+                                  ? variant._lastStock
+                                  : 1;
+
+                              formik.setFieldValue(
+                                `variants[${index}].stock`,
+                                restoredStock
+                              );
+
+                              syncOutOfStockFromStock(index, restoredStock);
+                            }}
+                            className={`cursor-pointer flex items-center justify-between px-4 py-3 rounded-lg border transition
+                          ${
+                            variant.outOfStock
+                              ? "bg-red-50 border-red-400 text-red-700"
+                              : "bg-green-50 border-green-400 text-green-700"
+                          }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              {variant.outOfStock ? (
+                                <PackageX className="w-5 h-5" />
+                              ) : (
+                                <PackageCheck className="w-5 h-5" />
+                              )}
+
+                              <div>
+                                <p className="font-semibold text-sm">
+                                  {variant.outOfStock
+                                    ? "Out of Stock"
+                                    : "In Stock"}
+                                </p>
+                                <p className="text-xs opacity-70">
+                                  {variant.outOfStock
+                                    ? "Customers cannot order this pack"
+                                    : "Available for purchase"}
+                                </p>
+                              </div>
+                            </div>
+
+                            <motion.div
+                              layout
+                              className={`w-12 h-6 rounded-full p-1 flex ${
+                                variant.outOfStock
+                                  ? "bg-red-500 justify-end"
+                                  : "bg-green-500 justify-end"
+                              }`}
+                            >
+                              <motion.div
+                                layout
+                                className="w-4 h-4 bg-white rounded-full shadow"
+                              />
+                            </motion.div>
+                          </motion.div>
+                        </div>
                       </div>
                     </motion.div>
                   )}

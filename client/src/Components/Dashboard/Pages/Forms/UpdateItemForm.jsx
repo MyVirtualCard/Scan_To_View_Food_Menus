@@ -24,6 +24,7 @@ import ElectronicsVariants from "./ElectronicsFields";
 import { useParams } from "react-router-dom";
 import ClothingVariantUpdate from "./ClothingVariantUpdate";
 import FootwearFieldsUpdate from "./FootWearFielsUpdate";
+import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -47,65 +48,7 @@ const UpdateItemForm = ({
   const [initialValues, setInitialValues] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  // const mapItemToFormValues = (item) => ({
-  //   shopUsername: item.shopUsername || "",
-  //   parentCategory: item.parentCategoryName || "",
-  //   subCategory: item.subCategoryName || "",
-  //   productType: item.productType || "Grocery",
-  //   productLabel: item.productLabel || "",
-  //   itemName: item.itemName || "",
-  //   description: item.description || "",
-  //   showItem: item.showItem ?? true,
-  //   outOfStock: item.outOfStock ?? false,
-
-  //   ImageType: item.ImageType || "Upload_Image",
-  //   ImageAddress: item.ImageAddress || [],
-  //   IconLink: item.IconLink || "",
-  //   image: item.image || { url: "", public_id: "" },
-  //   slug: item.slug || "",
-
-  //   sku: item.sku || "",
-  //   barcode: item.barcode || "",
-  //   hsnCode: item.hsnCode || "",
-
-  //   metaTitle: item.metaTitle || "",
-  //   metaDescription: item.metaDescription || "",
-  //   metaKeywords: item.metaKeywords || "",
-  //   tags: item.tags || "",
-
-  //   sizes: item.sizes?.map(s => ({ ...s, selected: true })) || [],
-
-  //   variants: item.variants?.map(v => ({
-  //     ...v,
-  //     unit: v.unit || "Kg",
-  //     selected: true,
-  //   })) || [],
-
-  //   footwearVariants: item.footwearVariants?.map(v => ({
-  //     ...v,
-  //     selected: true,
-  //   })) || [],
-  //   electronicsVariants: item.electronicsVariants?.map(v => ({
-  //     ...v,
-  //     unit: v.unit || "Kg",
-  //     selected: true,
-  //   })) || [],
-
-  //   furniture: {
-  //     material: item.furniture?.material || "",
-  //     dimensions: item.furniture?.dimensions || "",
-  //     weightCapacity: item.furniture?.weightCapacity || "",
-  //     color: item.furniture?.color || "",
-  //     qty: item.furniture?.qty || 1,
-  //     price: item.furniture?.price || "",
-  //     offerPrice: item.furniture?.offerPrice || "",
-  //     discount: item.furniture?.discount || 0,
-  //     stock: item.furniture?.stock || 0,
-  //   },
-  // });
-
   const mapItemToFormValues = (item) => ({
-
     shopUsername: item.shopUsername ?? "",
     parentCategory: item.parentCategoryName ?? "",
     subCategory: item.subCategoryName ?? "",
@@ -114,9 +57,6 @@ const UpdateItemForm = ({
 
     itemName: item.itemName ?? "",
     description: item.description ?? "",
-
-    showItem: item.showItem ?? true,
-    outOfStock: item.outOfStock ?? false,
 
     ImageType: item.ImageType ?? "Upload_Image",
     ImageAddress: Array.isArray(item.ImageAddress) ? item.ImageAddress : [],
@@ -127,7 +67,7 @@ const UpdateItemForm = ({
     sku: item.sku ?? "",
     barcode: item.barcode ?? "",
     hsnCode: item.hsnCode ?? "",
-
+    showItem: item.showItem,
     metaTitle: item.metaTitle ?? "",
     metaDescription: item.metaDescription ?? "",
     metaKeywords: item.metaKeywords ?? "",
@@ -152,11 +92,12 @@ const UpdateItemForm = ({
       ImageType: s.ImageType ?? "Upload_Image",
       images: Array.isArray(s.images) ? s.images : [],
       ImageAddress: Array.isArray(s.ImageAddress) ? s.ImageAddress : [],
+      outOfStock: s.outOfStock ?? false,
 
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
-      _id:s._id
+      _id: s._id,
     })),
 
     variants: (item.variants ?? []).map((v) => ({
@@ -179,52 +120,55 @@ const UpdateItemForm = ({
       images: Array.isArray(v.images) ? v.images : [],
       ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
 
+      outOfStock: v.outOfStock,
+
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
-        _id:v._id
+      _id: v._id,
     })),
-footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
-  _id: variant._id, // ✅ REQUIRED
+    footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
+      _id: variant._id, // ✅ REQUIRED
 
-  size: variant.size ?? "",
+      size: variant.size ?? "",
 
-  colors: (variant.colors ?? []).map((color) => ({
-    _id: color._id, // ✅ REQUIRED
+      colors: (variant.colors ?? []).map((color) => ({
+        _id: color._id, // ✅ REQUIRED
 
-    colorName: color.colorName ?? "",
-    colorCode: color.colorCode ?? "#000000",
+        colorName: color.colorName ?? "",
+        colorCode: color.colorCode ?? "#000000",
 
-    price: color.price ?? "",
-    offerPrice: color.offerPrice ?? "",
-    discount: color.discount ?? 0,
-    stock: color.stock ?? "",
+        price: color.price ?? "",
+        offerPrice: color.offerPrice ?? "",
+        discount: color.discount ?? 0,
+        stock: color.stock ?? "",
 
-    gst: color.gst ?? 0,
-    gstType: color.gstType ?? "exclusive",
+        gst: color.gst ?? 0,
+        gstType: color.gstType ?? "exclusive",
 
-    sku: color.sku ?? "",
-    barcode: color.barcode ?? "",
-    productLabel: color.productLabel ?? "none",
+        sku: color.sku ?? "",
+        barcode: color.barcode ?? "",
+        productLabel: color.productLabel ?? "none",
 
-    ImageType: color.ImageType ?? "Upload_Image",
+        ImageType: color.ImageType ?? "Upload_Image",
 
-    ImageAddress: Array.isArray(color.ImageAddress)
-      ? color.ImageAddress
-      : [],
+        ImageAddress: Array.isArray(color.ImageAddress)
+          ? color.ImageAddress
+          : [],
 
-    images: Array.isArray(color.images)
-      ? color.images.map((img) => ({
-          _id: img._id,           // ✅ optional but recommended
-          url: img.url,
-          public_id: img.public_id,
-        }))
-      : [],
+        images: Array.isArray(color.images)
+          ? color.images.map((img) => ({
+              _id: img._id, // ✅ optional but recommended
+              url: img.url,
+              public_id: img.public_id,
+            }))
+          : [],
 
-    _tempImageUrl: "",
-  })),
-})),
+        outOfStock: color.outOfStock ?? false,
 
+        _tempImageUrl: "",
+      })),
+    })),
 
     electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
       brand: v.brand ?? "",
@@ -284,7 +228,7 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
         );
 
         setId(item._id);
-      
+
         setInitialValues(mapItemToFormValues(item));
       } catch (err) {
         if (!axios.isCancel(err)) {
@@ -525,115 +469,111 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
     }),
 
     // ✅ Clothing validation
-    sizes: Yup.array().when("productType", {
-      is: "Clothing",
+sizes: Yup.array().when(["productType", "isEdit"], {
+  is: (type, isEdit) => type === "Clothing",
+  then: (schema) =>
+    schema
+      .of(
+        Yup.object().shape({
+          size: Yup.string().required(),
+
+          price: Yup.number()
+            .transform((v, o) => (o === "" ? null : v))
+            .nullable()
+            .when("$validateStrict", {
+              is: true,
+              then: (s) =>
+                s
+                  .typeError("Price must be a number")
+                  .required("Price is required")
+                  .moreThan(0, "Price must be greater than 0"),
+            }),
+
+          offerPrice: Yup.number()
+            .transform((v, o) => (o === "" ? null : v))
+            .nullable(),
+
+          stock: Yup.number()
+            .transform((v, o) => (o === "" ? null : v))
+            .nullable()
+            .typeError("Stock must be a number")
+            .min(0, "Stock cannot be negative"),
+
+          discount: Yup.number().nullable(),
+        })
+      )
+      .test(
+        "at-least-one-size",
+        "Add price for at least one size",
+        function (sizes) {
+          if (!Array.isArray(sizes) || sizes.length === 0) return false;
+
+          // ✅ UPDATE MODE: allow existing sizes
+          if (this.options.context?.isEdit) {
+            return true;
+          }
+
+          // ✅ CREATE MODE: enforce rule
+          return sizes.some(
+            (s) => Number(s?.price) > 0
+          );
+        }
+      ),
+  otherwise: (schema) => schema.notRequired(),
+}),
+
+    footwearVariants: Yup.array().when("productType", {
+      is: "Footwear",
       then: (schema) =>
         schema
           .of(
             Yup.object().shape({
-              size: Yup.string().nullable().notRequired(), // ✅ not required per item; only global test enforces at least one valid
-              selected: Yup.boolean().default(false),
-              price: Yup.number()
-                .transform((val, orig) => (orig === "" ? null : val))
-                .nullable()
-                .when("selected", {
-                  is: true,
-                  then: (s) =>
-                    s
+              size: Yup.string().required("Size is required"),
+
+              colors: Yup.array()
+                .of(
+                  Yup.object().shape({
+                    colorName: Yup.string().required("Color name is required"),
+
+                    colorCode: Yup.string().nullable(),
+
+                    price: Yup.number()
                       .typeError("Price must be a number")
-                      .required("Price required for this size")
-                      .moreThan(0, "Price must be greater than 0"),
-                }),
-              offerPrice: Yup.number()
-                .transform((val, orig) => (orig === "" ? null : val))
-                .nullable(),
-              stock: Yup.number()
-                .transform((val, orig) => (orig === "" ? null : val))
-                .nullable()
-                .when("selected", {
-                  is: true,
-                  then: (s) =>
-                    s
+                      .positive("Price must be greater than 0")
+                      .required("Price is required"),
+
+                    offerPrice: Yup.number()
+                      .nullable()
+                      .max(Yup.ref("price"), "Offer price cannot exceed price"),
+
+                    stock: Yup.number()
                       .typeError("Stock must be a number")
-                      .required("Stock required")
-                      .min(1, "Stock must be at least 1"),
-                }),
-              discount: Yup.number().nullable(),
+                      .min(0, "Stock cannot be negative")
+                      .required("Stock is required"),
+
+                    gst: Yup.number().min(0).max(100),
+
+                    gstType: Yup.string()
+                      .oneOf(["exclusive", "inclusive"])
+                      .required(),
+
+                    sku: Yup.string().required("SKU is required"),
+
+                    images: Yup.array()
+                      .of(
+                        Yup.object().shape({
+                          url: Yup.string().url().required(),
+                          public_id: Yup.string().required(),
+                        })
+                      )
+                      .min(1, "At least one image is required"),
+                  })
+                )
+                .min(1, "At least one color is required"),
             })
           )
-          .test(
-            "at-least-one-size",
-            "At least one size must have Price and Stock",
-            (sizes) => {
-              if (!Array.isArray(sizes) || sizes.length === 0) return false;
-              return sizes.some(
-                (s) => Number(s?.price) > 0 && Number(s?.stock) > 0
-              );
-            }
-          )
-          .required("At least one valid size is required"), // ✅ ensures empty array fails but not partial entries
-      otherwise: (schema) => schema.notRequired(),
+          .min(1, "At least one size variant is required"),
     }),
-     footwearVariants: Yup.array().when("productType", {
-    is: "Footwear",
-    then: (schema) =>
-      schema
-        .of(
-          Yup.object().shape({
-            size: Yup.string()
-              .required("Size is required"),
-  
-            colors: Yup.array()
-              .of(
-                Yup.object().shape({
-                  colorName: Yup.string()
-                    .required("Color name is required"),
-  
-                  colorCode: Yup.string().nullable(),
-  
-                  price: Yup.number()
-                    .typeError("Price must be a number")
-                    .positive("Price must be greater than 0")
-                    .required("Price is required"),
-  
-                  offerPrice: Yup.number()
-                    .nullable()
-                    .max(
-                      Yup.ref("price"),
-                      "Offer price cannot exceed price"
-                    ),
-  
-                  stock: Yup.number()
-                    .typeError("Stock must be a number")
-                    .min(0, "Stock cannot be negative")
-                    .required("Stock is required"),
-  
-                  gst: Yup.number()
-                    .min(0)
-                    .max(100),
-  
-                  gstType: Yup.string()
-                    .oneOf(["exclusive", "inclusive"])
-                    .required(),
-  
-                  sku: Yup.string()
-                    .required("SKU is required"),
-  
-                  images: Yup.array()
-                    .of(
-                      Yup.object().shape({
-                        url: Yup.string().url().required(),
-                        public_id: Yup.string().required(),
-                      })
-                    )
-                    .min(1, "At least one image is required"),
-                })
-              )
-              .min(1, "At least one color is required"),
-          })
-        )
-        .min(1, "At least one size variant is required"),
-  }),
 
     // Electronics
     electronicsVariants: Yup.array().when("productType", {
@@ -671,6 +611,7 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
         // same as your fetch/mapped initialValues
       },
     validationSchema: validationSchema,
+    
     onSubmit: async (values, { resetForm }) => {
       const payload = {
         itemId: Id, // current product ID
@@ -680,9 +621,9 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
         shopUsername: values.shopUsername,
         parentCategory: values.parentCategory,
         subCategory: values.subCategory,
-        showItem: values.showItem,
         slug: values.slug,
         sku: values.sku || undefined,
+        showItem: values.showItem,
         barcode: values.barcode || undefined,
         hsnCode: values.hsnCode || undefined,
         metaTitle: values.metaTitle || "",
@@ -694,7 +635,6 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
           ? values.tags
           : values.tags?.split?.(",").map((t) => t.trim()) || [],
       };
-      console.log(values)
 
       // ----- Product Type Specific -----
       switch (values.productType) {
@@ -728,14 +668,15 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
                   : undefined,
 
                 // ✅ multiple uploaded images
-                
-                  images: Array.isArray(s.images)
-  ? s.images.map((img) => ({
-      url: img.url,
-      public_id: img.public_id,
-    }))
-  : undefined, // 👈 DO NOT FORCE EMPTY ARRAY
 
+                images: Array.isArray(s.images)
+                  ? s.images.map((img) => ({
+                      url: img.url,
+                      public_id: img.public_id,
+                    }))
+                  : undefined, // 👈 DO NOT FORCE EMPTY ARRAY
+
+                outOfStock: s.outOfStock ?? false,
               })),
           };
           break;
@@ -743,7 +684,6 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
         case "Grocery":
           payload.grocery = {
             variants: (values.variants || []).map((v) => ({
-              
               label: v.label || `${v.qty || ""}${v.unit || ""}`,
               qty: Number(v.qty) || 0,
               unit: v.unit || "",
@@ -775,7 +715,10 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
                     public_id: img.public_id,
                   }))
                 : [],
+
+              outOfStock: Boolean(v.outOfStock),
             })),
+
             brand: values.brand || "",
             organic: values.organic || false,
             expiryDate: values.expiryDate || null,
@@ -785,58 +728,57 @@ footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
             ),
           };
           break;
- case "Footwear":
-  payload.footwear = {
-    variants: values.footwearVariants.map((sizeBlock) => ({
-      _id: sizeBlock._id || undefined, // 🔥 REQUIRED
+        case "Footwear":
+          payload.footwear = {
+            variants: values.footwearVariants.map((sizeBlock) => ({
+              _id: sizeBlock._id || undefined, // 🔥 REQUIRED
 
-      size: sizeBlock.size,
-      skuBase: sizeBlock.skuBase || undefined,
+              size: sizeBlock.size,
+              skuBase: sizeBlock.skuBase || undefined,
 
-      colors: sizeBlock.colors.map((c) => ({
-        _id: c._id || undefined, // 🔥 REQUIRED
+              colors: sizeBlock.colors.map((c) => ({
+                _id: c._id || undefined, // 🔥 REQUIRED
 
-        colorName: c.colorName,
-        colorCode: c.colorCode || "",
+                colorName: c.colorName,
+                colorCode: c.colorCode || "",
 
-        price: Number(c.price),
-        offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
+                price: Number(c.price),
+                offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
 
-     discount:
-  c.offerPrice && c.price
-    ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
-    : 0,
+                discount:
+                  c.offerPrice && c.price
+                    ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
+                    : 0,
 
+                stock: Number(c.stock) || 0,
+                gst: Number(c.gst) || 0,
+                gstType: c.gstType || "exclusive",
 
-        stock: Number(c.stock) || 0,
-        gst: Number(c.gst) || 0,
-        gstType: c.gstType || "exclusive",
+                sku: c.sku || null,
+                barcode: c.barcode || null,
+                productLabel: c.productLabel || "none",
 
-        sku: c.sku || null,
-        barcode: c.barcode || null,
-        productLabel: c.productLabel || "none",
+                ImageType: c.ImageType || "Upload_Image",
 
-        ImageType: c.ImageType || "Upload_Image",
+                ImageAddress: Array.isArray(c.ImageAddress)
+                  ? c.ImageAddress.filter(Boolean)
+                  : undefined, // ⚠️ DO NOT FORCE EMPTY ARRAY
 
-        ImageAddress: Array.isArray(c.ImageAddress)
-          ? c.ImageAddress.filter(Boolean)
-          : undefined, // ⚠️ DO NOT FORCE EMPTY ARRAY
-
-
-images: Array.isArray(c.images)
-  ? c.images.map(img => ({
-      url: img.url,
-      public_id: img.public_id,
-    }))
-  : undefined
+                images: Array.isArray(c.images)
+                  ? c.images.map((img) => ({
+                      url: img.url,
+                      public_id: img.public_id,
+                    }))
+                  : undefined,
 
 
-      })),
-    })),
-  };
-  break;
+                outOfStock: c.outOfStock ?? false,
+              })),
+            })),
+          };
+          break;
 
-          case "Electronics":
+        case "Electronics":
           payload.electronics = {
             variants: values.electronicsVariants
               .filter((v) => v.brand && v.model && v.price)
@@ -1176,7 +1118,7 @@ images: Array.isArray(c.images)
             <ClothingVariantUpdate
               formik={formik}
               allSizes={["XS", "S", "M", "L", "XL", "2XL", "3XL"]}
-               Id={Id}
+              Id={Id}
             />
           )}
           {/* Grocery Section */}
@@ -1377,37 +1319,59 @@ images: Array.isArray(c.images)
             </div>
           </div>
 
-          <div className="flex justify-between w-full">
-            <div className="form_group ">
-              <label className="flex gap-1.5">
-                <input
-                  type="checkbox"
-                  name="showItem"
-                  checked={formik.values.showItem}
-                  onChange={() =>
-                    formik.setFieldValue("showItem", !formik.values.showItem)
-                  }
-                />
-                Show Product to Customers
-              </label>
-            </div>
-            <div className="form_group flex align-middle justify-end w-full m-auto">
-              <label className="flex gap-1.5 align-middle justify-end w-full m-auto">
-                <input
-                  type="checkbox"
-                  name="outOfStock"
-                  checked={formik.values.outOfStock}
-                  onChange={() =>
-                    formik.setFieldValue(
-                      "outOfStock",
-                      !formik.values.outOfStock
-                    )
-                  }
-                />
-                Out Of Stock
-              </label>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-800">
+                Product Visibility
+              </h3>
+              <p className="text-xs text-gray-500">
+                Control whether customers can see and buy this product
+              </p>
             </div>
           </div>
+          {/* PRODUCT VISIBILITY TOGGLE */}
+          <motion.div
+            whileTap={{ scale: 0.96 }}
+            onClick={() => {
+              formik.setFieldValue("showItem", !formik.values.showItem);
+            }}
+            className={`relative flex items-center justify-between px-4 py-3 rounded-sm border transition
+    ${
+      formik.values.showItem
+        ? "bg-blue-50 border-blue-200 text-blue-700"
+        : "bg-gray-50 border-gray-300 text-gray-500"
+    } cursor-pointer`}
+          >
+            <div className="flex items-center gap-3">
+              {formik.values.showItem ? (
+                <Eye className="w-5 h-5" />
+              ) : (
+                <EyeOff className="w-5 h-5" />
+              )}
+
+              <div>
+                <p className="font-semibold text-sm">
+                  {formik.values.showItem
+                    ? "Visible to Customers"
+                    : "Hidden from Customers"}
+                </p>
+                <p className="text-xs opacity-70">
+                  Seller controls visibility manually
+                </p>
+              </div>
+            </div>
+
+            <motion.div
+              layout
+              className={`w-12 h-6 rounded-full p-1 flex ${
+                formik.values.showItem
+                  ? "bg-blue-500 justify-end"
+                  : "bg-gray-300"
+              }`}
+            >
+              <motion.div className="w-4 h-4 bg-white rounded-full shadow" />
+            </motion.div>
+          </motion.div>
           <div className="actions flex justify-end gap-4 w-full pb-15">
             {/* Save Button */}
             <button

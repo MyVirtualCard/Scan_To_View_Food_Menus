@@ -5,6 +5,7 @@ import { CiSquarePlus } from "react-icons/ci";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { X, GripVertical } from "lucide-react";
+import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 
 export default function GroceryVariants({ formik, units }) {
   const variantRefs = useRef([]);
@@ -21,38 +22,38 @@ export default function GroceryVariants({ formik, units }) {
     }
   }, [formik.values.groceryVariants.length]);
 
-const generateSku = (itemName, label) =>
-  `${itemName || "PRODUCT"}-${label || "VARIANT"}`
-    .toUpperCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^A-Z0-9-]/g, "");
+  const generateSku = (itemName, label) =>
+    `${itemName || "PRODUCT"}-${label || "VARIANT"}`
+      .toUpperCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^A-Z0-9-]/g, "");
 
-const handleAddVariant = () => {
-  const newVariant = {
-    label: "",
-    qty: "",
-    unit: "",
-    price: "",
-    offerPrice: "",
-    discount: 0,
-    gst: "",
-    skuMode: "auto",
-    sku: generateSku(formik.values.itemName, ""),
-    barcode: "",
-    productLabel: "none",
-    gstType: "exclusive",
-    stock: "",
-    ImageType: "Upload_Image",
-    ImageAddress: [],
-    images: [],
+  const handleAddVariant = () => {
+    const newVariant = {
+      label: "",
+      qty: "",
+      unit: "",
+      price: "",
+      offerPrice: "",
+      discount: 0,
+      gst: "",
+      skuMode: "auto",
+      sku: generateSku(formik.values.itemName, ""),
+      barcode: "",
+      productLabel: "none",
+      gstType: "exclusive",
+      stock: "",
+      ImageType: "Upload_Image",
+      ImageAddress: [],
+      images: [],
+      outOfStock: false,
+    };
+
+    formik.setFieldValue("groceryVariants", [
+      newVariant,
+      ...formik.values.groceryVariants,
+    ]);
   };
-
-  formik.setFieldValue("groceryVariants", [
-    newVariant,
-    ...formik.values.groceryVariants,
-  ]);
-};
-
 
   const handleRemove = (index) => {
     const updated = [...formik.values.groceryVariants];
@@ -158,7 +159,6 @@ const handleAddVariant = () => {
     setUploadProgress(100);
   };
 
-
   const updateVariantLabelAndSku = (index, updates) => {
     const variant = formik.values.groceryVariants[index];
 
@@ -194,28 +194,27 @@ const handleAddVariant = () => {
     formik.setFieldValue("groceryVariants", updated);
   }, [formik.values.itemName]);
 
-useEffect(() => {
-  const itemName = formik.values.itemName || "";
+  useEffect(() => {
+    const itemName = formik.values.itemName || "";
 
-  const updated = formik.values.groceryVariants.map((v) => {
-    if (v.skuMode !== "auto") return v;
+    const updated = formik.values.groceryVariants.map((v) => {
+      if (v.skuMode !== "auto") return v;
 
-    const label = `${v.qty || ""}${v.unit || ""}`;
+      const label = `${v.qty || ""}${v.unit || ""}`;
 
-    return {
-      ...v,
-      label,
-      sku: generateSku(itemName, label),
-    };
-  });
+      return {
+        ...v,
+        label,
+        sku: generateSku(itemName, label),
+      };
+    });
 
-  formik.setFieldValue("groceryVariants", updated);
-}, [
-  formik.values.itemName,
-  formik.values.groceryVariants.map(v => v.qty).join(","),
-  formik.values.groceryVariants.map(v => v.unit).join(","),
-]);
-
+    formik.setFieldValue("groceryVariants", updated);
+  }, [
+    formik.values.itemName,
+    formik.values.groceryVariants.map((v) => v.qty).join(","),
+    formik.values.groceryVariants.map((v) => v.unit).join(","),
+  ]);
 
   const isVariantInvalid = (variant) => {
     return (
@@ -236,6 +235,23 @@ useEffect(() => {
     }
   };
 
+const syncStockFromQty = (index, qty) => {
+  const isOut = Number(qty) <= 0;
+
+  formik.setFieldValue(
+    `groceryVariants[${index}].outOfStock`,
+    isOut
+  );
+};
+const syncOutOfStockFromStock = (index, stock) => {
+  const isOut = Number(stock) <= 0;
+
+  formik.setFieldValue(
+    `groceryVariants[${index}].outOfStock`,
+    isOut
+  );
+};
+console.log(formik.values.groceryVariants)
   return (
     <motion.div
       layout
@@ -458,10 +474,13 @@ useEffect(() => {
                             type="number"
                             name={`groceryVariants[${index}].qty`}
                             value={variant.qty}
-                            onChange={(e) =>
+                            onChange={(e) =>{
                               updateVariantLabelAndSku(index, {
                                 qty: e.target.value,
-                              })
+                              }),
+                              
+                       syncStockFromQty(index, e.target.value)
+                            }
                             }
                             placeholder={`e.g. 1${variant.unit}`}
                             className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
@@ -513,7 +532,40 @@ useEffect(() => {
                             type="number"
                             name={`groceryVariants[${index}].stock`}
                             value={variant.stock}
-                            onChange={formik.handleChange}
+onChange={(e) => {
+  const raw = e.target.value;
+
+  // ✅ allow clearing the input
+  if (raw === "") {
+    formik.setFieldValue(
+      `groceryVariants[${index}].stock`,
+      ""
+    );
+    return;
+  }
+
+  const value = Number(raw);
+
+  // 🚫 block negative numbers
+  if (value < 0) return;
+
+  formik.setFieldValue(
+    `groceryVariants[${index}].stock`,
+    value
+  );
+
+  syncOutOfStockFromStock(index, value);
+}}
+onBlur={() => {
+  if (variant.stock === "") {
+    formik.setFieldValue(
+      `groceryVariants[${index}].stock`,
+      0
+    );
+    syncOutOfStockFromStock(index, 0);
+  }
+}}
+
                             placeholder="Qty"
                             className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
                           />
@@ -672,26 +724,27 @@ useEffect(() => {
                             🔖 SKU <sup className="text-red-500">*</sup>
                           </label>
 
-                         <input
-  type="text"
-  value={variant.sku}
-  onChange={(e) => {
-    const value = e.target.value
-      .toUpperCase()
-      .replace(/\s+/g, "-");
+                          <input
+                            type="text"
+                            value={variant.sku}
+                            onChange={(e) => {
+                              const value = e.target.value
+                                .toUpperCase()
+                                .replace(/\s+/g, "-");
 
-    const updated = [...formik.values.groceryVariants];
-    updated[index] = {
-      ...variant,
-      sku: value,
-      skuMode: "manual",
-    };
+                              const updated = [
+                                ...formik.values.groceryVariants,
+                              ];
+                              updated[index] = {
+                                ...variant,
+                                sku: value,
+                                skuMode: "manual",
+                              };
 
-    formik.setFieldValue("groceryVariants", updated);
-  }}
-  className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
-/>
-
+                              formik.setFieldValue("groceryVariants", updated);
+                            }}
+                            className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
+                          />
 
                           <p className="text-[10px] text-gray-400 mt-1">
                             {variant.skuMode === "manual"
@@ -705,7 +758,6 @@ useEffect(() => {
                               ? "Auto-generated"
                               : "Manual"}
                           </span>
-           
 
                           {formik.touched.groceryVariants?.[index]?.sku &&
                             formik.errors.groceryVariants?.[index]?.sku && (
@@ -1266,6 +1318,102 @@ useEffect(() => {
                           badge on the product card.
                         </small>
                       </div>
+<div className="py-4 bg-white space-y-4 border-t border-gray-200">
+  {/* TITLE */}
+  <div>
+    <h3 className="text-sm font-semibold text-gray-800">
+      Variant Availability
+    </h3>
+    <p className="text-xs text-gray-500">
+      Control whether this specific pack can be ordered by customers
+    </p>
+  </div>
+
+  {/* STOCK TOGGLE */}
+  <motion.div
+    whileTap={{ scale: 0.96 }}
+    onClick={() => {
+      // IN STOCK → OUT OF STOCK
+      if (!variant.outOfStock) {
+        formik.setFieldValue(
+          `groceryVariants[${index}]._lastStock`,
+          variant.stock
+        );
+
+        formik.setFieldValue(
+          `groceryVariants[${index}].stock`,
+          0
+        );
+
+        syncOutOfStockFromStock(index, 0);
+        return;
+      }
+
+      // OUT OF STOCK → RESTORE
+      const restoredStock =
+        variant._lastStock && variant._lastStock > 0
+          ? variant._lastStock
+          : 1;
+
+      formik.setFieldValue(
+        `groceryVariants[${index}].stock`,
+        restoredStock
+      );
+
+      syncOutOfStockFromStock(index, restoredStock);
+    }}
+    className={`cursor-pointer flex items-center justify-between px-4 py-3 rounded-sm border transition
+      ${
+        variant.outOfStock
+          ? "bg-red-50 border-red-400 text-red-700"
+          : "bg-green-50 border-green-400 text-green-700"
+      }`}
+  >
+    {/* LEFT */}
+    <div className="flex items-center gap-3">
+      {variant.outOfStock ? (
+        <PackageX className="w-5 h-5" />
+      ) : (
+        <PackageCheck className="w-5 h-5" />
+      )}
+
+      <div>
+        <p className="font-semibold text-sm">
+          {variant.outOfStock ? "Out of Stock" : "In Stock"}
+        </p>
+        <p className="text-xs opacity-80">
+          {variant.outOfStock
+            ? "Customers cannot place orders for this pack"
+            : "Customers can order this pack"}
+        </p>
+      </div>
+    </div>
+
+    {/* TOGGLE */}
+    <motion.div
+      layout
+      className={`w-12 h-6 rounded-full p-1 flex items-center transition-colors
+        ${
+          variant.outOfStock
+            ? "bg-red-500 justify-end"
+            : "bg-green-500 justify-end"
+        }`}
+    >
+      <motion.div
+        layout
+        className="w-4 h-4 bg-white rounded-full shadow"
+      />
+    </motion.div>
+  </motion.div>
+
+  {/* HELPER NOTE */}
+  <p className="text-[11px] text-gray-400 leading-snug">
+    Tip: Setting stock to <b>0</b> automatically marks this variant as out of
+    stock. Turning it back on restores the last quantity.
+  </p>
+</div>
+
+
                     </motion.div>
                   )}
                 </motion.div>

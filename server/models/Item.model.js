@@ -30,28 +30,9 @@ const ItemBaseSchema = new mongoose.Schema(
       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],
       required: true,
     },
+showItem: { type: Boolean, default: true },
 
-
-    showItem: { type: Boolean, default: true },
-    outOfStock: { type: Boolean, default: false },
-
-    // 🔹 Pricing
-    price: { type: Number },
-    offerPrice: { type: Number },
-    gst: {
-      type: Number,
-    },
-    gstType: {
-      type: String,
-      default: "exclusive",
-    },
-    discount: { type: Number, default: 0 },
-    stock: { type: Number, default: 0 },
-    // 🔹 Ratings
-    ratings: {
-      average: { type: Number, default: 0 },
-      count: { type: Number, default: 0 },
-    },
+  
     // 🔹 Product Codes
     sku: { type: String, unique: true }, // Stock Keeping Unit
     barcode: { type: String }, // EAN/UPC/QR if needed
@@ -205,6 +186,9 @@ const GroceryVariantSchema = new mongoose.Schema({
       public_id: String,
     },
   ],
+  
+
+    outOfStock: { type: Boolean, default: false },
 });
 
 const GrocerySchema = new mongoose.Schema({
@@ -263,6 +247,9 @@ const ClothingVariantSchema = new mongoose.Schema({
       public_id: String,
     },
   ],
+  
+
+    outOfStock: { type: Boolean, default: false },
 });
 // ================= Clothing =================
 const ClothingSchema = new mongoose.Schema({
@@ -346,6 +333,9 @@ const FootwearColorSchema = new mongoose.Schema(
         public_id: { type: String, required: true },
       },
     ],
+    
+    
+    outOfStock: { type: Boolean, default: false },
   },
   { _id: true }
 );
