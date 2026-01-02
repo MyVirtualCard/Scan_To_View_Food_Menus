@@ -300,19 +300,19 @@ const AddItemForm = ({
         schema
           .of(
             Yup.object().shape({
-              size: Yup.string().required("Size is required"),
+              size: Yup.string().required("Size is required!"),
 
               colors: Yup.array()
                 .of(
                   Yup.object().shape({
-                    colorName: Yup.string().required("Color name is required"),
+                    colorName: Yup.string().required("Color name is required!"),
 
                     colorCode: Yup.string().nullable(),
 
                     price: Yup.number()
                       .typeError("Price must be a number")
                       .positive("Price must be greater than 0")
-                      .required("Price is required"),
+                      .required("Price is required!"),
 
                     offerPrice: Yup.number()
                       .nullable()
@@ -321,7 +321,7 @@ const AddItemForm = ({
                     stock: Yup.number()
                       .typeError("Stock must be a number")
                       .min(0, "Stock cannot be negative")
-                      .required("Stock is required"),
+                      .required("Stock is required!"),
 
                     gst: Yup.number().min(0).max(100),
 
@@ -329,7 +329,7 @@ const AddItemForm = ({
                       .oneOf(["exclusive", "inclusive"])
                       .required(),
 
-                    sku: Yup.string().required("SKU is required"),
+                    sku: Yup.string().required("SKU is required!"),
 
                     images: Yup.array()
                       .of(
@@ -338,13 +338,13 @@ const AddItemForm = ({
                           public_id: Yup.string().required(),
                         })
                       )
-                      .min(1, "At least one image is required"),
+                      .min(1, "At least one image is required!"),
                   })
                 )
-                .min(1, "At least one color is required"),
+                .min(1, "At least one color is required!"),
             })
           )
-          .min(1, "At least one size variant is required"),
+          .min(1, "At least one size variant is required!"),
     }),
 
     sizes: Yup.array().when("productType", {
@@ -1184,9 +1184,9 @@ const AddItemForm = ({
                   </AnimatePresence>
 
                   {/* ================= CATEGORY SELECTION ================= */}
-                  <div className="mt-0 bg-white rounded-xl border border-gray-200 shadow-sm p-0 space-y-1">
+                  <div className="mt-0   p-0 space-y-1">
                     {/* Section Header */}
-                    <div className="border-b border-gray-200 pb-1">
+                    <div className=" pb-1">
                       <h3 className="text-md font-semibold text-gray-500">
                         Product Category
                       </h3>

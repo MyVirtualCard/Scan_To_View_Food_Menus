@@ -938,7 +938,7 @@ useEffect(() => {
                                     }
                                   />
 
-                                  {/* Progress Bar Overlay */}
+                            
                                   {/* Upload Progress (Update Mode) */}
                                   {uploading && (
                                     <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
@@ -1104,6 +1104,7 @@ useEffect(() => {
                             )}
 
                             {/* Uploading Skeletons */}
+                            {variant.images?.length <=1 && <>
                             {uploading && (
                               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                                 {[1, 2, 3].map((_, i) => (
@@ -1114,6 +1115,8 @@ useEffect(() => {
                                 ))}
                               </div>
                             )}
+                            </>}
+                            
                           </div>
                         )}
 

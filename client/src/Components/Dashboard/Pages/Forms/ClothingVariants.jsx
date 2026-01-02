@@ -1187,6 +1187,7 @@ onClick={(e) => {
               <p>🏷️ Brand: {activeSize.brand || "—"}</p>
             </div>
           </motion.div>
+          
           {/* SIZE AVAILABILITY */}
 <div className="py-4 bg-white space-y-4 border-t border-gray-200">
   <div>
