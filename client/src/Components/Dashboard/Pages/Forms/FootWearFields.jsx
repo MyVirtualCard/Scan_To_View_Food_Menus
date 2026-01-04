@@ -33,13 +33,40 @@ const colorSectionRef = useRef(null);
   };
 
   /* ---------------- SIZE ---------------- */
+const addSize = () => {
+  const newSizeIndex = variants.length;
 
-  const addSize = () => {
-    update("footwearVariants", [
-      ...variants,
-      { size: "", colors: [{ ...emptyColor }] },
-    ]);
+  // 1️⃣ Add new size
+  const newSize = {
+    size: "",
+    colors: [
+      {
+        colorName: "",
+        colorCode: "#000000",
+        price: "",
+        offerPrice: "",
+        stock: "",
+        images: [],
+        ImageType: "Upload_Image",
+        ImageAddress: [],
+        _tempImageUrl: "",
+      },
+    ],
   };
+
+  formik.setFieldValue("footwearVariants", [
+    ...variants,
+    newSize,
+  ]);
+
+  // 2️⃣ CLOSE ALL OLD COLOR EDITORS
+  setActiveColor({});
+
+  // 3️⃣ OPEN FIRST COLOR OF NEW SIZE
+  setTimeout(() => {
+    setActiveColor({ [newSizeIndex]: 0 });
+  }, 0);
+};
 
   const removeSize = (i) => {
     const copy = [...variants];
@@ -171,12 +198,6 @@ const addColor = (sizeIndex) => {
   const getColorError = (i, j, field) =>
     formik.touched.footwearVariants?.[i]?.colors?.[j]?.[field] &&
     formik.errors.footwearVariants?.[i]?.colors?.[j]?.[field];
-
-    const activeSizeIndex =
-  typeof formik.values.activeFootwearSize === "number"
-    ? formik.values.activeFootwearSize
-    : 0;
-
 useEffect(() => {
   if (!formik.values.footwearVariants?.length) {
     addSize(); // auto-create first size
@@ -200,35 +221,6 @@ const PRESET_COLORS = [
 ];
 
 const [activeColor, setActiveColor] = useState({});
-const getActiveColorIndex = (sizeIndex) =>
-  activeColor[sizeIndex] ?? null;
-const addColorToSize = (sizeIndex, color) => {
-  const variants = [...formik.values.footwearVariants];
-
-  const exists = variants[sizeIndex].colors.some(
-    (c) => c.colorCode.toLowerCase() === color.code.toLowerCase()
-  );
-
-  if (exists) {
-    toast.error("Color already added");
-    return;
-  }
-
-  variants[sizeIndex].colors.push({
-    ...emptyColor,
-    colorName: color.name,
-    colorCode: color.code,
-  });
-
-  formik.setFieldValue("footwearVariants", variants);
-
-  // 🔥 auto-open newly added color
-  setActiveColor((prev) => ({
-    ...prev,
-    [sizeIndex]: variants[sizeIndex].colors.length - 1,
-  }));
-};
-
 //Second UI
 const renderPriceStockSKU = (i, j, c) => (
   <>
@@ -692,10 +684,6 @@ const renderColorEditor = (i, j, c) => (
 
   </div>
 );
-const [editingColor, setEditingColor] = useState({});
-const isEditing = (sizeIndex, colorIndex) =>
-  editingColor?.[sizeIndex] === colorIndex;
-
   const isVariantInvalid = (variant) => {
     return (
       !variant.price ||
@@ -747,17 +735,23 @@ const isEditing = (sizeIndex, colorIndex) =>
         </div>
 
         {/* RIGHT */}
-        {variants.length >0 && <motion.button
-          type="button"
-          onClick={addSize}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="flex items-center gap-2 from-purple-500 to-indigo-500 bg-gradient-to-r hover:bg-gradient-to-l text-white px-4 py-2 rounded-sm text-sm shadow-md"
-        >
-          <Plus size={16} />
-          Add Size
-        </motion.button>}
-        
+        {variants.length > 0 && (
+  <motion.button
+    type="button"
+    onClick={addSize}
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}
+    className="flex items-center gap-2
+      bg-gradient-to-r from-purple-500 to-indigo-500
+      hover:bg-gradient-to-l
+      text-white px-4 py-2 rounded-sm
+      text-sm shadow-md"
+  >
+    <Plus size={16} />
+    Add Size
+  </motion.button>
+)}
+
       </motion.div>
 
       {/* NOTE */}
@@ -799,7 +793,7 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
             className="bg-white rounded-lg border border-gray-300 p-4 space-y-4"
           >
 
-
+{/* Select Size Row */}
 <motion.div
   layout
   initial={{ opacity: 0, y: -6 }}
@@ -812,7 +806,8 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
   {/* LEFT */}
 <div className="flex flex-col gap-4">
   <span className="text-md font-semibold text-gray-700 flex items-center gap-2">
-    👟 Select Size
+    {!sizeBlock.size ? `👟 Select Size` : `👟 Selected Size - ${sizeBlock.size}`}
+    
 
     {/* TOOLTIP */}
     <span className="relative group cursor-pointer text-gray-400">
@@ -976,6 +971,8 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
 
 
 <div ref={colorSectionRef}>
+
+  {/* Size Selection Note */}
   {!sizeBlock.size && (
     <motion.div
       initial={{ opacity: 0, y: -6 }}
@@ -995,7 +992,7 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
 
     return (
 <motion.div
-  className={`rounded-md border transition
+  className={`rounded-md border transition mb-4
     ${isOpen ? "shadow-md" : "border-gray-300"}
   `}
   style={

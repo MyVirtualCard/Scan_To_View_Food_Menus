@@ -28,25 +28,15 @@ import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
-  selectedCategory,
-  ItemFormToggle,
-  setSelectedItem,
-  setSelectedCategory,
-  ItemEditFormToggle,
   setItemEditFormToggle,
-  SingleItemId,
-  setSingleItemId,
   setSingleItemSlug,
   SingleItemSlug,
   fetchItems,
 }) => {
   let { backendUrl, setReload, setItems, shop } = useContext(AppContext);
-  let [data, setData] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState("");
-  const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
   const [initialValues, setInitialValues] = useState(null);
-  const [uploadProgress, setUploadProgress] = useState(0);
+
 
   const mapItemToFormValues = (item) => ({
     shopUsername: item.shopUsername ?? "",
@@ -299,20 +289,9 @@ const UpdateItemForm = ({
   ];
 
   //auto image
-  const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  const [page, setPage] = useState(1);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [tooltipText, setTooltipText] = useState("Search Image");
-  const [hasMore, setHasMore] = useState(true);
   const [categories, setCategories] = useState([]);
-  const [parentCategory, setParentCategory] = useState("");
-  const [subCategories, setSubCategories] = useState([]);
-  const [subCategory, setSubCategory] = useState("");
-
   let [Id, setId] = useState(null);
-  const loaderRef = useRef(null);
   const HandleFetchCategoryNames = async () => {
     const toastId = toast.loading("Fetching...");
     try {
@@ -900,59 +879,102 @@ sizes: Yup.array().when(["productType", "isEdit"], {
     return touched;
   }
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
+  // const handleFormSubmit = async (e) => {
+  //   e.preventDefault();
 
-    try {
-      // 🔹 Step 1: Recursively mark all fields (including nested) as touched
-      const allTouched = markAllTouched(formik.values);
-      await formik.setTouched(allTouched);
+  //   try {
+  //     // 🔹 Step 1: Recursively mark all fields (including nested) as touched
+  //     const allTouched = markAllTouched(formik.values);
+  //     await formik.setTouched(allTouched);
 
-      // 🔹 Step 2: Validate entire form
-      const errors = await formik.validateForm();
+  //     // 🔹 Step 2: Validate entire form
+  //     const errors = await formik.validateForm();
 
-      if (Object.keys(errors).length > 0) {
-        // Find the first invalid field key (even nested)
-        const firstErrorKey = findFirstErrorKey(errors);
+  //     if (Object.keys(errors).length > 0) {
+  //       // Find the first invalid field key (even nested)
+  //       const firstErrorKey = findFirstErrorKey(errors);
 
-        if (firstErrorKey) {
-          const selector = `[name="${firstErrorKey
-            .replace(/\./g, "\\.")
-            .replace(/\[/g, "\\[")
-            .replace(/\]/g, "\\]")}"]`;
+  //       if (firstErrorKey) {
+  //         const selector = `[name="${firstErrorKey
+  //           .replace(/\./g, "\\.")
+  //           .replace(/\[/g, "\\[")
+  //           .replace(/\]/g, "\\]")}"]`;
 
-          const errorElement = document.querySelector(selector);
+  //         const errorElement = document.querySelector(selector);
 
-          if (errorElement) {
-            errorElement.scrollIntoView({
-              behavior: "smooth",
-              block: "center",
-            });
-            errorElement.focus({ preventScroll: true });
+  //         if (errorElement) {
+  //           errorElement.scrollIntoView({
+  //             behavior: "smooth",
+  //             block: "center",
+  //           });
+  //           errorElement.focus({ preventScroll: true });
 
-            // Highlight the field visually
-            errorElement.classList.add("ring-1", "ring-red-400");
-            setTimeout(
-              () => errorElement.classList.remove("ring-1", "ring-red-400"),
-              500
-            );
-          } else {
-            // If field not in DOM (like hidden section), show a toast
-            toast.error("Please fill all required fields!");
-          }
-        }
+  //           // Highlight the field visually
+  //           errorElement.classList.add("ring-1", "ring-red-400");
+  //           setTimeout(
+  //             () => errorElement.classList.remove("ring-1", "ring-red-400"),
+  //             500
+  //           );
+  //         } else {
+  //           // If field not in DOM (like hidden section), show a toast
+  //           toast.error("Please fill all required fields!");
+  //         }
+  //       }
 
-        return; // Stop submission
-      }
+  //       return; // Stop submission
+  //     }
 
-      // 🔹 Step 3: Submit form if valid
-      await formik.submitForm();
-    } catch (err) {
-      console.error("Validation error:", err);
-    }
-  };
+  //     // 🔹 Step 3: Submit form if valid
+  //     await formik.submitForm();
+  //   } catch (err) {
+  //     console.error("Validation error:", err);
+  //   }
+  // };
 
   // 🧩 Helper function to get first nested error key
+ const handleFormSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    // ✅ Validate only active fields
+    const errors = await formik.validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      // Try to scroll only if error field is visible
+      const firstErrorKey = findFirstErrorKey(errors);
+
+      if (firstErrorKey) {
+        const escaped = firstErrorKey
+          .replace(/\./g, "\\.")
+          .replace(/\[/g, "\\[")
+          .replace(/\]/g, "\\]");
+
+        const el = document.querySelector(`[name="${escaped}"]`);
+
+        if (el && el.offsetParent !== null) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus({ preventScroll: true });
+          el.classList.add("ring-1", "ring-red-400");
+          setTimeout(() => {
+            el.classList.remove("ring-1", "ring-red-400");
+          }, 600);
+          return;
+        }
+      }
+
+      // Fallback — generic but accurate
+      toast.error("Please complete required fields in the active section");
+      return;
+    }
+
+    // ✅ Submit if clean
+    await formik.submitForm();
+  } catch (err) {
+    console.error("Submit error:", err);
+    toast.error("Form validation failed");
+  }
+};
+
   function findFirstErrorKey(obj, prefix = "") {
     for (const key in obj) {
       const value = obj[key];

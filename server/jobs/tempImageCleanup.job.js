@@ -1,44 +1,4 @@
-// import cron from "node-cron";
-// import cloudinary from "../config/cloudinary.js";
 
-// const MAX_AGE = 1 * 60 * 1000; // 1 minute
-
-// console.log("🕒 Temp image cleanup cron registered");
-
-// cron.schedule("*/1 * * * *", async () => {
-//   console.log("⏰ Cron tick");
-
-//   try {
-//     const now = Date.now();
-//     let nextCursor = null;
-
-//     do {
-//       const result = await cloudinary.search
-//         .expression("folder:temp/items AND tags=temp")
-//         .sort_by("created_at", "asc")
-//         .max_results(100)
-//         .execute();
-
-//       const expired = result.resources.filter((asset) => {
-//         const uploadedAt = Number(asset.context?.custom?.uploadedAt);
-//         if (!uploadedAt) return false;
-//         return now - uploadedAt > MAX_AGE;
-//       });
-
-//       if (expired.length) {
-//         await cloudinary.api.delete_resources(
-//           expired.map((a) => a.public_id)
-//         );
-//         console.log(`🧹 Deleted ${expired.length} temp images`);
-//       }
-
-//       nextCursor = result.next_cursor;
-//     } while (nextCursor);
-
-//   } catch (err) {
-//     console.error("❌ Temp image cleanup failed:", err);
-//   }
-// });
 
 import cron from "node-cron";
 import cloudinary from "../config/cloudinary.js";
