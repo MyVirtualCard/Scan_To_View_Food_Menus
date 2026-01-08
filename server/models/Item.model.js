@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 import slugify from "slugify";
 
@@ -30,9 +29,11 @@ const ItemBaseSchema = new mongoose.Schema(
       enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Other"],
       required: true,
     },
-showItem: { type: Boolean, default: true },
-
-  
+    showItem: { type: Boolean, default: true },
+   gender: {
+    type: String,
+    enum: ["Men", "Women", "Unisex", "Kids"],
+  },
     // 🔹 Product Codes
     sku: { type: String, unique: true }, // Stock Keeping Unit
     barcode: { type: String }, // EAN/UPC/QR if needed
@@ -140,12 +141,37 @@ const GroceryVariantSchema = new mongoose.Schema({
   unit: {
     type: String,
     enum: [
-      "Piece","Pack","Set","Pair","Combo",
-      "Kg","Gram","mg","Quintal","Tonne",
-      "Litre","ml","Gallon","Pint",
-      "mm","cm","Inch","Foot","Meter","Yard",
-      "Nos","Dozen","Gross","Roll","Sheet",
-      "Box","Carton","Case","Size","Carat","Unit",
+      "Piece",
+      "Pack",
+      "Set",
+      "Pair",
+      "Combo",
+      "Kg",
+      "Gram",
+      "mg",
+      "Quintal",
+      "Tonne",
+      "Litre",
+      "ml",
+      "Gallon",
+      "Pint",
+      "mm",
+      "cm",
+      "Inch",
+      "Foot",
+      "Meter",
+      "Yard",
+      "Nos",
+      "Dozen",
+      "Gross",
+      "Roll",
+      "Sheet",
+      "Box",
+      "Carton",
+      "Case",
+      "Size",
+      "Carat",
+      "Unit",
     ],
     required: true,
   },
@@ -186,15 +212,14 @@ const GroceryVariantSchema = new mongoose.Schema({
       public_id: String,
     },
   ],
-  
 
-    outOfStock: { type: Boolean, default: false },
+  outOfStock: { type: Boolean, default: false },
 });
 
 const GrocerySchema = new mongoose.Schema({
   variants: {
     type: [GroceryVariantSchema],
-    validate: v => Array.isArray(v) && v.length > 0,
+    validate: (v) => Array.isArray(v) && v.length > 0,
   },
 
   // 🔹 Shared fields
@@ -207,6 +232,7 @@ const GrocerySchema = new mongoose.Schema({
 const ClothingVariantSchema = new mongoose.Schema({
   // 🔹 Variant Identity
   size: { type: String, required: true }, // S, M, L, XL, 32, 34 etc
+
   brand: { type: String, default: "" },
 
   // 🔹 Pricing
@@ -247,17 +273,16 @@ const ClothingVariantSchema = new mongoose.Schema({
       public_id: String,
     },
   ],
-  
 
-    outOfStock: { type: Boolean, default: false },
+  outOfStock: { type: Boolean, default: false },
 });
 // ================= Clothing =================
 const ClothingSchema = new mongoose.Schema({
   sizes: {
     type: [ClothingVariantSchema],
-    validate: v => Array.isArray(v) && v.length > 0,
+    validate: (v) => Array.isArray(v) && v.length > 0,
   },
-
+ 
   // 🔹 Shared clothing-level fields
   material: { type: String },
   fit: { type: String }, // Slim, Regular, Oversized
@@ -266,7 +291,6 @@ const ClothingSchema = new mongoose.Schema({
     enum: ["Men", "Women", "Unisex", "Kids"],
   },
 });
-
 
 // ================= Footwear Variant =================
 const FootwearColorSchema = new mongoose.Schema(
@@ -318,14 +342,14 @@ const FootwearColorSchema = new mongoose.Schema(
       ],
       default: "none",
     },
- // 🔹 Image handling (same as grocery)
-  ImageType: {
-    type: String,
-    enum: ["Upload_Image", "Paste_Image_Address"],
-    default: "Upload_Image",
-  },
+    // 🔹 Image handling (same as grocery)
+    ImageType: {
+      type: String,
+      enum: ["Upload_Image", "Paste_Image_Address"],
+      default: "Upload_Image",
+    },
 
-  ImageAddress: [{ type: String, trim: true }],
+    ImageAddress: [{ type: String, trim: true }],
     // 🔹 Images (COLOR-SPECIFIC)
     images: [
       {
@@ -333,8 +357,7 @@ const FootwearColorSchema = new mongoose.Schema(
         public_id: { type: String, required: true },
       },
     ],
-    
-    
+
     outOfStock: { type: Boolean, default: false },
   },
   { _id: true }
@@ -356,7 +379,7 @@ const FootwearSizeSchema = new mongoose.Schema(
 
     colors: {
       type: [FootwearColorSchema],
-      validate: v => Array.isArray(v) && v.length > 0,
+      validate: (v) => Array.isArray(v) && v.length > 0,
     },
   },
   { _id: true }
@@ -365,7 +388,7 @@ const FootwearSchema = new mongoose.Schema(
   {
     footwearVariants: {
       type: [FootwearSizeSchema],
-      validate: v => Array.isArray(v) && v.length > 0,
+      validate: (v) => Array.isArray(v) && v.length > 0,
     },
 
     // 🔹 Derived fields (AUTO)
@@ -374,7 +397,6 @@ const FootwearSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
 
 GrocerySchema.virtual("variantsWithGST").get(function () {
   return this.variants.map((v) => {
@@ -409,13 +431,13 @@ const ElectronicsSchema = new mongoose.Schema({
       model: { type: String, required: true },
       color: { type: String },
       warranty: { type: String },
-     
-features: [
-  {
-    title: { type: String, required: true },
-    description: { type: String, default: "" },
-  },
-],
+
+      features: [
+        {
+          title: { type: String, required: true },
+          description: { type: String, default: "" },
+        },
+      ],
 
       price: { type: Number, required: true },
       offerPrice: { type: Number },
@@ -444,8 +466,6 @@ const FurnitureSchema = new mongoose.Schema({
   colorOptions: [String],
 });
 
-
-
 ClothingSchema.pre("save", function (next) {
   if (!this.sizes || this.sizes.length === 0) {
     return next(new Error("At least one size required"));
@@ -455,8 +475,8 @@ ClothingSchema.pre("save", function (next) {
 FootwearSchema.pre("save", function (next) {
   let stock = 0;
 
-  this.footwearVariants.forEach(size => {
-    size.colors.forEach(color => {
+  this.footwearVariants.forEach((size) => {
+    size.colors.forEach((color) => {
       stock += color.stock || 0;
     });
   });

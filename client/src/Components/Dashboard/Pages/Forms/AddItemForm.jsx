@@ -20,6 +20,11 @@ import FootwearFields from "./FootWearFields";
 import GroceryVariants from "./GroceryVariants";
 import ClothingVariants from "./ClothingVariants";
 import ElectronicsVariants from "./ElectronicsFields";
+import baby from '../../../../assets/ItemForm/baby.jpg'
+import kids from '../../../../assets/ItemForm/kids.jpg'
+import men from '../../../../assets/ItemForm/men.png'
+import women from '../../../../assets/ItemForm/women.jpg'
+import Unisex from '../../../../assets/ItemForm/unisex.png'
 import {
   Shirt,
   Smartphone,
@@ -431,9 +436,13 @@ const AddItemForm = ({
       metaKeywords: "",
       tags: "",
       showItem: true,
+ 
+             gender:'',
+ 
       // Clothing
       sizes: [
         {
+     
           size: "S",
           brand: "",
           selected: false,
@@ -587,6 +596,7 @@ const AddItemForm = ({
       }
       let payload = {
         itemName: values.itemName,
+        gender:values.gender,
         description: values.description,
         productType: values.productType,
         shopUsername: shop[0]?.shopUsername,
@@ -618,6 +628,7 @@ const AddItemForm = ({
             sizes: values.sizes
               .filter((s) => s.price && s.stock > 0)
               .map((s) => ({
+       
                 size: s.size,
                 brand: s.brand || "",
                 price: Number(s.price) || 0,
@@ -653,6 +664,7 @@ const AddItemForm = ({
                 outOfStock: s.outOfStock,
               })),
           };
+          
           break;
         case "Grocery":
           payload.grocery = {
@@ -1079,7 +1091,50 @@ const AddItemForm = ({
     Grocery: "Fresh items with smart pricing & stock control",
     default: "Fill in accurate details to create a high-converting product",
   };
-
+const CLOTHING_GENDERS = [
+  {
+    value: "Kids",
+    label: "Kids",
+    img: baby,
+  },
+  {
+    value: "Men",
+    label: "Men",
+    img: men,
+  },
+  {
+    value: "Women",
+    label: "Women",
+    img: women,
+  },
+   {
+    value: "Unisex",
+    label: "Unisex",
+    img: Unisex,
+  },
+];
+const FOOTWEAR_GENDERS = [
+  {
+    value: "Kids",
+    label: "Kids",
+    img: kids,
+  },
+  {
+    value: "Men",
+    label: "Men",
+    img: men,
+  },
+  {
+    value: "Women",
+    label: "Women",
+    img: women,
+  },
+   {
+    value: "Unisex",
+    label: "Unisex",
+    img: Unisex,
+  },
+];
   return (
     <>
       {ItemFormToggle && (
@@ -1306,6 +1361,240 @@ const AddItemForm = ({
                         )}
                     </div>
                   </div>
+{formik.values.productType === "Clothing" && (
+  <motion.div
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.35, ease: "easeOut" }}
+    className="mt-8"
+  >
+    {/* LABEL */}
+    <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">
+      Clothing Category <span className="text-red-600">*</span>
+    </label>
+
+    {/* NOTE */}
+    <p className="text-xs sm:text-sm text-gray-500 mb-5 leading-snug">
+      Choose who this product is designed for.  
+      This affects size suggestions and product discovery.
+    </p>
+
+    {/* GRID */}
+    <motion.div
+      layout
+      className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+    >
+      {CLOTHING_GENDERS.map((g, i) => {
+        const isActive = formik.values.gender === g.value;
+
+        return (
+          <motion.button
+            key={g.value}
+            layout
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            whileHover={{ scale: 1.03 }}
+            onClick={() => formik.setFieldValue("gender", g.value)}
+            className={`
+              relative overflow-hidden
+              rounded-xl border bg-white
+              px-3 py-4
+              flex flex-col items-center justify-center gap-3
+              transition-all duration-200
+              ${
+                isActive
+                  ? "border-green-600 shadow-lg"
+                  : "border-gray-300 hover:border-indigo-300"
+              }
+            `}
+          >
+            {/* ACTIVE GLOW BORDER */}
+            {isActive && (
+              <motion.div
+                layoutId="activeGenderGlow"
+                className="absolute inset-0 rounded-xl ring-2 ring-green-400"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
+              />
+            )}
+
+            {/* IMAGE */}
+            <img
+              src={g.img}
+              alt={g.label}
+              className="w-16 sm:w-20 h-16 sm:h-20 object-contain z-10"
+              draggable={false}
+            />
+
+            {/* LABEL */}
+            <span
+              className={`z-10 text-sm sm:text-base font-semibold transition-colors
+                ${isActive ? "text-green-700" : "text-gray-800"}
+              `}
+            >
+              {g.label}
+            </span>
+
+            {/* ACTIVE CHECK */}
+            <AnimatePresence>
+              {isActive && (
+                <motion.span
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="absolute top-2 right-2
+                             w-6 h-6 rounded-full
+                             bg-green-600 text-white
+                             flex items-center justify-center
+                             text-xs font-bold z-20"
+                >
+                  ✓
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        );
+      })}
+    </motion.div>
+
+    {/* ERROR */}
+    {formik.touched?.gender && formik.errors?.gender && (
+      <motion.p
+        initial={{ opacity: 0, y: -4 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-red-500 text-sm mt-3"
+      >
+        {formik.errors.gender}
+      </motion.p>
+    )}
+
+    {/* MOBILE TIP */}
+    <div className="mt-4 rounded-md bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-800">
+      👆 Tap once to select. The selected category stays highlighted.
+    </div>
+  </motion.div>
+)}
+{formik.values.productType === "Footwear" && (
+  <motion.div
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.35, ease: "easeOut" }}
+    className="mt-8"
+  >
+    {/* LABEL */}
+ <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">
+  Footwear Audience <span className="text-red-600">*</span>
+</label>
+
+
+    {/* NOTE */}
+ <p className="text-xs sm:text-sm text-gray-500 mb-5 leading-snug">
+  Select the target audience for this footwear.  
+  This determines available size ranges and helps customers filter correctly.
+</p>
+
+
+    {/* GRID */}
+    <motion.div
+      layout
+      className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+    >
+      {FOOTWEAR_GENDERS.map((g, i) => {
+        const isActive = formik.values.gender === g.value;
+
+        return (
+          <motion.button
+            key={g.value}
+            layout
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            whileHover={{ scale: 1.03 }}
+            onClick={() => formik.setFieldValue("gender", g.value)}
+            className={`
+              relative overflow-hidden
+              rounded-xl border bg-white
+              px-3 py-4
+              flex flex-col items-center justify-center gap-3
+              transition-all duration-200
+              ${
+                isActive
+                  ? "border-green-600 shadow-lg"
+                  : "border-gray-300 hover:border-indigo-300"
+              }
+            `}
+          >
+            {/* ACTIVE GLOW BORDER */}
+            {isActive && (
+              <motion.div
+                layoutId="activeGenderGlow"
+                className="absolute inset-0 rounded-xl ring-2 ring-green-400"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
+              />
+            )}
+
+            {/* IMAGE */}
+            <img
+              src={g.img}
+              alt={g.label}
+              className="w-16 sm:w-20 h-16 sm:h-20 object-contain z-10"
+              draggable={false}
+            />
+
+            {/* LABEL */}
+            <span
+              className={`z-10 text-sm sm:text-base font-semibold transition-colors
+                ${isActive ? "text-green-700" : "text-gray-800"}
+              `}
+            >
+              {g.label}
+            </span>
+
+            {/* ACTIVE CHECK */}
+            <AnimatePresence>
+              {isActive && (
+                <motion.span
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="absolute top-2 right-2
+                             w-6 h-6 rounded-full
+                             bg-green-600 text-white
+                             flex items-center justify-center
+                             text-xs font-bold z-20"
+                >
+                  ✓
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        );
+      })}
+    </motion.div>
+
+    {/* ERROR */}
+    {formik.touched?.gender && formik.errors?.gender && (
+      <motion.p
+        initial={{ opacity: 0, y: -4 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-red-500 text-sm mt-3"
+      >
+        {formik.errors.gender}
+      </motion.p>
+    )}
+
+    {/* MOBILE TIP */}
+    <div className="mt-4 rounded-md bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-800">
+  👟 Tap to select the audience. This cannot be mixed per product.
+</div>
+
+  </motion.div>
+)}
+
 
                   {/* productName */}
                   <div className="form_group relative mb-4">
