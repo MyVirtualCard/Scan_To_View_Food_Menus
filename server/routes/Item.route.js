@@ -11,13 +11,13 @@ import {
   getAllProducts,
   DeleteItemById,
   filterProductsByCategories,
-deleteGroceryVariantImage,
-deleteClothingSizeImage,
-deleteFootwearColorImage,
 deleteGroceryVariant,
-deleteClothingSizeVariant
+deleteClothingSizeVariant,
+deleteFootwearSizeVariant,
+deleteFootwearColor
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
+import { deleteFootwearColorImage,deleteGroceryVariantImage,deleteClothingSizeImage } from "../controllers/DeleteProductSingleImage.js";
 //Memory storage (buffer) for Cloudinary
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -73,5 +73,16 @@ router.delete(
 router.delete(
   "/clothing/:id/size",
   deleteClothingSizeVariant
+);
+//Delete Specific Footwear Size Color
+router.delete(
+  "/footwear/:id/size/color",
+  ValidateToken,
+  deleteFootwearColor
+);
+//Delete Specific Footwear Size
+router.delete(
+  "/footwear/:id/size",
+  deleteFootwearSizeVariant
 );
 export default router;

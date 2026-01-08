@@ -1,12 +1,14 @@
 import axios from "axios";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
-import { X, Plus, GripVertical, PlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { X, Plus, GripVertical, PlusIcon, Trash } from "lucide-react";
+import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 const MAX_IMAGES = 5;
 import { useRef } from "react";
-export default function FootwearFieldsUpdate({ formik }) {
+import { AppContext } from "../../../../../Context/Global_Context";
+export default function FootwearFieldsUpdate({ formik ,Id}) {
+  let{backendUrl}=useContext(AppContext)
   const variants = formik.values.footwearVariants || [];
 const colorSectionRef = useRef(null);
   /* ---------------- HELPERS ---------------- */
@@ -32,40 +34,6 @@ const colorSectionRef = useRef(null);
   };
 
   /* ---------------- SIZE ---------------- */
-// const addSize = () => {
-//   const newSizeIndex = variants.length;
-
-//   // 1️⃣ Add new size
-//   const newSize = {
-//     size: "",
-//     colors: [
-//       {
-//         colorName: "",
-//         colorCode: "#000000",
-//         price: "",
-//         offerPrice: "",
-//         stock: "",
-//         images: [],
-//         ImageType: "Upload_Image",
-//         ImageAddress: [],
-//         _tempImageUrl: "",
-//       },
-//     ],
-//   };
-
-//   formik.setFieldValue("footwearVariants", [
-//     ...variants,
-//     newSize,
-//   ]);
-
-//   // 2️⃣ CLOSE ALL OLD COLOR EDITORS
-//   setActiveColor({});
-
-//   // 3️⃣ OPEN FIRST COLOR OF NEW SIZE
-//   setTimeout(() => {
-//     setActiveColor({ [newSizeIndex]: 0 });
-//   }, 0);
-// };
 const addSize = () => {
   const newSizeIndex = variants.length;
 
@@ -218,17 +186,6 @@ useEffect(() => {
   }
 }, []);
 
-// useEffect(() => {
-//   const variants = formik.values.footwearVariants;
-
-//   if (!variants || variants.length === 0) return;
-
-//   // ✅ Open first size & first color ONLY once
-//   setActiveColor((prev) => {
-//     if (Object.keys(prev).length > 0) return prev;
-//     return { 0: 0 };
-//   });
-// }, [formik.values.footwearVariants]);
 const [activeSize, setActiveSize] = useState(null);
 useEffect(() => {
   const variants = formik.values.footwearVariants;
@@ -554,30 +511,23 @@ const renderColorEditor = (i, j, c) => (
 
             {/* REMOVE */}
             {!uploading && (
-              <button
-                type="button"
-                onClick={() => {
-                  const updated = c.images.filter(
-                    (_, idx) => idx !== imgIndex
-                  );
-                  update(
-                    `footwearVariants[${i}].colors[${j}].images`,
-                    updated
-                  );
-                }}
-                className="absolute top-1 right-1 bg-red-500 text-white
-                  p-1 rounded-full opacity-0 group-hover:opacity-100
-                  hover:bg-red-600 transition"
-              >
-                <X size={14} />
-              </button>
+          <button
+  type="button"
+  onClick={() => deleteFootwearImage(i, j, img)}
+  className="absolute top-1 right-1 bg-red-500 text-white
+    p-1 rounded-full opacity-0 group-hover:opacity-100
+    hover:bg-red-600 transition"
+>
+  <X size={14} />
+</button>
+
             )}
 
             {/* COVER */}
             {imgIndex === 0 && (
-              <span className="absolute bottom-1 left-1 bg-green-600
+              <span className="absolute bottom-0 left-0 bg-green-600
                 text-white text-[10px] px-2 py-0.5 rounded">
-                Cover
+                Cover Image
               </span>
             )}
           </Reorder.Item>
@@ -752,6 +702,213 @@ const renderColorEditor = (i, j, c) => (
         : !variant.ImageAddress?.length)
     );
   };
+const deleteFootwearImage = async (sizeIndex, colorIndex, img) => {
+  try {
+    const color =
+      formik.values.footwearVariants?.[sizeIndex]?.colors?.[colorIndex];
+
+    if (!color) {
+      toast.error("Invalid color reference");
+      return;
+    }
+
+    // 🚫 BLOCK LAST IMAGE DELETION
+    if ((color.images?.length || 0) <= 1) {
+      toast.error("At least one image is required!");
+      return;
+    }
+
+    if (!img?.public_id) {
+      toast.error("Invalid image");
+      return;
+    }
+
+    const sizeId = formik.values.footwearVariants[sizeIndex]._id;
+    const colorId = color._id;
+
+    if (!sizeId || !colorId) {
+      toast.error("Missing size or color reference");
+      return;
+    }
+
+    const toastId = toast.loading("Deleting image...");
+
+    await axios.delete(
+      `${backendUrl}/api/item/deleteImage/${Id}/footwear/color-image`,
+      {
+        data: {
+          sizeId,
+          colorId,
+          public_id: img.public_id,
+        },
+        withCredentials: true,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    toast.dismiss(toastId);
+    toast.success("Image deleted");
+
+    // ✅ Update UI AFTER backend success
+    const updated = [...formik.values.footwearVariants];
+    updated[sizeIndex].colors[colorIndex].images =
+      updated[sizeIndex].colors[colorIndex].images.filter(
+        (i) => i.public_id !== img.public_id
+      );
+
+    formik.setFieldValue("footwearVariants", updated);
+  } catch (err) {
+    console.error(err);
+    toast.error(
+      err?.response?.data?.message || "Failed to delete image"
+    );
+  }
+};
+const handleRemoveFootwearSize = async (index, sizeId) => {
+  const variants = formik.values.footwearVariants || [];
+  const sizesCount = variants.length;
+
+  // 🟢 CASE 1: More than one size → local remove
+  if (sizesCount > 1) {
+    const updated = [...variants];
+    updated.splice(index, 1);
+
+    formik.setFieldValue("footwearVariants", updated);
+
+    const current = activeSize;
+
+    if (current === index) {
+      setActiveSize(null);
+      setActiveColor({});
+    } else if (current > index) {
+      setActiveSize(current - 1);
+    }
+
+    toast.success("Size removed...");
+    return;
+  }
+
+  // 🔴 CASE 2: Last size → backend delete required
+  const toastId = toast.loading("Deleting size...");
+
+  try {
+    await axios.delete(
+      `${backendUrl}/api/item/footwear/${Id}/size`,
+      {
+        data: { sizeId },
+        withCredentials: true,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    // ✅ Backend success → clear UI
+    formik.setFieldValue("footwearVariants", []);
+    setActiveSize(null);
+    setActiveColor({});
+
+    toast.dismiss(toastId);
+    toast.success("Size deleted..");
+  } catch (err) {
+    console.error(err);
+    toast.dismiss(toastId);
+    toast.error(
+      err?.response?.data?.message || "Failed to delete size"
+    );
+  }
+};
+const confirmDeleteFootwearSize = (index, sizeId, sizeLabel) => {
+  toast(
+    (t) => (
+      <div className="relative  flex items-center justify-center h-screen bg-transparent w-full">
+        <div className="w-[90vw] max-w-sm rounded-md bg-white p-4 shadow-xl border border-gray-300">
+          <p className="text-sm font-semibold text-gray-800">
+            Delete size <span className="text-red-600">{sizeLabel}</span> permanently?
+          </p>
+
+          <p className="mt-1 text-xs text-gray-500">
+            All colors and images under this size will be permanently deleted.
+            This action cannot be undone.
+          </p>
+
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              onClick={() => toast.dismiss(t.id)}
+              className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={() => {
+                toast.dismiss(t.id);
+                handleRemoveFootwearSize(index, sizeId);
+              }}
+              className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    ),
+    { duration: Infinity }
+  );
+};
+const handleDeleteFootwearColor = async (sizeIndex, colorIndex) => {
+  const variants = formik.values.footwearVariants;
+  const size = variants[sizeIndex];
+  const color = size.colors[colorIndex];
+
+  // 🚫 Block deleting last color
+  if (size.colors.length <= 1) {
+    toast.error("At least one color is required");
+    return;
+  }
+
+  const toastId = toast.loading("Deleting color...");
+
+  try {
+    await axios.delete(
+      `${backendUrl}/api/item/footwear/${Id}/size/color`,
+      {
+        data: {
+          sizeId: size._id,
+          colorId: color._id,
+        },
+        withCredentials: true,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    // ✅ Update UI after backend success
+    const updated = [...variants];
+    updated[sizeIndex].colors.splice(colorIndex, 1);
+
+    formik.setFieldValue("footwearVariants", updated);
+
+    // Reset active editor safely
+    setActiveColor(prev => ({
+      ...prev,
+      [sizeIndex]: null,
+    }));
+
+    toast.dismiss(toastId);
+    toast.success("Color deleted");
+  } catch (err) {
+    console.error(err);
+    toast.dismiss(toastId);
+    toast.error(
+      err?.response?.data?.message || "Failed to delete color"
+    );
+  }
+};
+
   /* ---------------- UI ---------------- */
 
   return (
@@ -858,7 +1015,7 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
   initial={{ opacity: 0, y: -6 }}
   animate={{ opacity: 1, y: 0 }}
   transition={{ duration: 0.25, ease: "easeOut" }}
-  className="flex justify-between items-center gap-4
+  className="flex relative justify-between items-center gap-4
            
            py-2"
 >
@@ -966,49 +1123,21 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
   type="button"
   whileHover={{ scale: 1.1 }}
   whileTap={{ scale: 0.9 }}
-  onClick={() => {
-    toast((t) => (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-gray-800">
-          Delete size {sizeBlock.size}?
-        </p>
-
-        <p className="text-xs text-gray-500">
-          All colors and stock under this size will be removed.
-        </p>
-
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            className="px-3 py-1.5 text-xs rounded-md border
-                       hover:bg-gray-50"
-          >
-            Cancel
-          </button>
-
-          <button
-            onClick={() => {
-              removeSize(i);
-              toast.dismiss(t.id);
-            }}
-            className="px-3 py-1.5 text-xs rounded-md
-                       bg-red-600 text-white hover:bg-red-700"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-    ), {
-      duration: 6000,
-    });
-  }}
-  className="text-red-500 
+  onClick={() =>
+    confirmDeleteFootwearSize(
+      i,                 // index
+      sizeBlock._id,     // sizeId (CRITICAL)
+      sizeBlock.size     // label (UI only)
+    )
+  }
+  className="text-red-500 absolute -right-1 -top-1
              bg-red-100 hover:bg-red-500 hover:text-white
              p-2 rounded-full transition"
   title="Remove size"
 >
   <X size={16} />
 </motion.button>
+
 
 </motion.div>
 
@@ -1053,7 +1182,7 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
   style={
     isOpen
       ? { borderColor: c.colorCode || "#9ca3af" } // gray-400 fallback
-      : { borderColor: c.colorCode || "#9ca3af" }
+      : {}
   }
 >
 
@@ -1079,10 +1208,10 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
           </div>
 
           {/* RIGHT: STATUS + ACTION */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             {/* INVALID BADGE */}
             {invalid && !isOpen && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-700">
+              <span className="text-[10px] px-2 py-0.5 rounded-sm bg-red-100 text-red-700">
                 Incomplete
               </span>
             )}
@@ -1097,16 +1226,17 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
                   [i]: prev?.[i] === j ? null : j,
                 }))
               }
-              className={`px-3 py-1.5 text-xs font-medium rounded-full transition
+              className={`px-3 py-1.5 text-xs font-medium rounded-sm transition
                 ${
                   isOpen
                     ? "bg-green-100 text-green-700"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
+                    : "bg-gray-600 text-white hover:bg-gray-700"
                 }
               `}
             >
               {isOpen ?  `🔽 Editing` : "✏️ Edit"}
             </motion.button>
+                  
           </div>
         </div>
 
@@ -1312,15 +1442,50 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
 </div>
 
               {/* DELETE — ONLY IN EDIT MODE */}
+         
               <motion.button
-                type="button"
-                whileTap={{ scale: 0.95 }}
-                onClick={() => removeColor(i, j)}
-                className="w-100 mx-auto text-sm text-red-600 border border-red-200
-                           py-2 rounded-md hover:bg-red-100 hover:scale-105 my-2 flex justify-center place-item-center"
-              >
-                🗑️ Delete this color
-              </motion.button>
+  type="button"
+  className="text-red-600 text-xs  p-2 mx-auto place-items-center justify-center flex border border-red-300 my-4 w-50 hover:scale-102 transition-all hover:border-red-500 rounded-sm"
+  onClick={() =>
+    toast(
+      (t) => (
+        <div className="bg-white border border-gray-300 rounded-md p-4 shadow-lg max-w-sm">
+          <p className="text-sm font-semibold text-gray-800">
+            Delete this {c.colorName || ''} color permanently?
+          </p>
+
+          <p className="mt-1 text-xs text-gray-500">
+            All images under this color will be permanently deleted.
+            This action cannot be undone.
+          </p>
+
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              onClick={() => toast.dismiss(t.id)}
+              className="px-3 py-1.5 text-xs rounded bg-gray-100"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={() => {
+                toast.dismiss(t.id);
+                handleDeleteFootwearColor(i, j);
+              }}
+              className="px-3 py-1.5 text-xs rounded bg-red-600 text-white"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      ),
+      { duration: Infinity }
+    )
+  }
+>
+      🗑️ Delete this  {c.colorName || ''} color
+</motion.button>
+
             </motion.div>
           )}
         </AnimatePresence>
@@ -1341,6 +1506,7 @@ const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
 </div>
 
           </motion.div>
+
           )
        
 })}

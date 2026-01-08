@@ -2063,209 +2063,6 @@ case "Electronics": {
   }
 };
 
-export const deleteGroceryVariantImage = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { variantId, public_id } = req.body;
-    if (!variantId || !public_id) {
-      return res.status(400).json({
-        success: false,
-        message: "variantId and public_id are required",
-      });
-    }
-
-    const item = await Grocery.findById(id);
-   
-    if (!item) {
-      return res.status(404).json({
-        success: false,
-        message: "Item not found",
-      });
-    }
-
-    const variant = item.variants.id(variantId);
-    if (!variant) {
-      return res.status(404).json({
-        success: false,
-        message: "Variant not found",
-      });
-    }
-
-    // 🔥 Delete from Cloudinary
-    try {
-      await cloudinary.uploader.destroy(public_id);
-    } catch (err) {
-      console.error("Cloudinary delete failed:", public_id);
-    }
-
-    // 🔥 Remove from DB
-    variant.images = variant.images.filter(
-      img => img.public_id !== public_id
-    );
-
-    await item.save();
-
-    res.status(200).json({
-      success: true,
-      message: "Image deleted successfully",
-    });
-  } catch (err) {
-    console.error("deleteGroceryVariantImage Error:", err);
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-};
-export const deleteClothingSizeImage = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { sizeId, public_id } = req.body;
-
-    if (!sizeId || !public_id) {
-      return res.status(400).json({
-        success: false,
-        message: "sizeId and public_id are required",
-      });
-    }
-
-    // 🔎 Find clothing item
-    const item = await Clothing.findById(id);
-    if (!item) {
-      return res.status(404).json({
-        success: false,
-        message: "Clothing item not found",
-      });
-    }
-
-    // 🔎 Find size (subdocument)
-    const size = item.sizes.id(sizeId);
-    if (!size) {
-      return res.status(404).json({
-        success: false,
-        message: "Clothing size not found",
-      });
-    }
-
-    // ☁️ Delete from Cloudinary (safe)
-    try {
-      await cloudinary.uploader.destroy(public_id);
-    } catch (err) {
-      // Don't fail DB op if Cloudinary already deleted it
-      console.warn("⚠️ Cloudinary delete skipped:", public_id);
-    }
-
-    // 🧹 Remove from DB
-    size.images = size.images.filter(
-      img => img.public_id !== public_id
-    );
-
-    await item.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Image deleted successfully",
-    });
-
-  } catch (err) {
-    console.error("deleteClothingSizeImage Error:", err);
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-};
-
-
-export const deleteFootwearColorImage = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { sizeId, colorId, public_id } = req.body;
-console.log(req.body)
-    // 🔒 Validate IDs
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "Invalid item id" });
-    }
-
-    if (!sizeId || !colorId || !public_id) {
-      return res.status(400).json({
-        success: false,
-        message: "sizeId, colorId and public_id are required",
-      });
-    }
-
-    const item = await ItemModel.findById(id);
-    if (!item) {
-      return res.status(404).json({
-        success: false,
-        message: "Item not found",
-      });
-    }
-
-    // 🔐 Ownership check
-    if (!item.userId.equals(req.user.id)) {
-      return res.status(403).json({
-        success: false,
-        message: "Unauthorized",
-      });
-    }
-
-    const size = item.footwearVariants?.id(sizeId);
-    if (!size || !Array.isArray(size.colors)) {
-      return res.status(404).json({
-        success: false,
-        message: "Footwear size not found",
-      });
-    }
-
-    const color = size.colors.id(colorId);
-    if (!color || !Array.isArray(color.images)) {
-      return res.status(404).json({
-        success: false,
-        message: "Footwear color not found",
-      });
-    }
-
-    // 🔎 Verify image exists FIRST
-    const imageExists = color.images.some(
-      img => img.public_id === public_id
-    );
-
-    if (!imageExists) {
-      return res.status(404).json({
-        success: false,
-        message: "Image not found in color",
-      });
-    }
-
-    // ☁️ Delete from Cloudinary (safe)
-    try {
-      await cloudinary.uploader.destroy(public_id);
-    } catch (err) {
-      console.warn("Cloudinary delete skipped:", public_id);
-    }
-
-    // 🗑 Remove from DB
-    color.images = color.images.filter(
-      img => img.public_id !== public_id
-    );
-
-    await item.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Footwear image deleted successfully",
-    });
-
-  } catch (err) {
-    console.error("deleteFootwearColorImage Error:", err);
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-};
-
 export const deleteGroceryVariant = async (req, res) => {
   try {
     const { id } = req.params;      // Item ID
@@ -2360,6 +2157,148 @@ export const deleteClothingSizeVariant = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+export const deleteFootwearColor = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { sizeId, colorId } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid item id" });
+    }
+
+    if (!sizeId || !colorId) {
+      return res.status(400).json({
+        success: false,
+        message: "sizeId and colorId are required",
+      });
+    }
+
+    const item = await Footwear.findById(id);
+
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
+    }
+
+    // 🔐 Ownership check (DO NOT SKIP)
+    if (!item.userId.equals(req.user.id)) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const size = item.footwearVariants.id(sizeId);
+    if (!size) {
+      return res.status(404).json({
+        success: false,
+        message: "Size not found",
+      });
+    }
+
+    // 🚫 At least one color must remain
+    if (size.colors.length <= 1) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one color is required for this size",
+      });
+    }
+
+    const color = size.colors.id(colorId);
+    if (!color) {
+      return res.status(404).json({
+        success: false,
+        message: "Color not found",
+      });
+    }
+
+    // 🔥 COLLECT ALL IMAGE PUBLIC IDs
+    const publicIds = (color.images || [])
+      .map(img => img.public_id)
+      .filter(Boolean);
+
+    // ☁️ DELETE FROM CLOUDINARY
+    if (publicIds.length) {
+      await cloudinary.api.delete_resources(publicIds);
+    }
+
+    // 🗑 REMOVE COLOR
+    color.deleteOne();
+    await item.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Color and images deleted successfully",
+    });
+  } catch (err) {
+    console.error("deleteFootwearColor Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const deleteFootwearSizeVariant = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { sizeId } = req.body;
+
+    const item = await Footwear.findById(id);
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found!",
+      });
+    }
+
+    if (item.footwearVariants.length === 1) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one size is required!",
+      });
+    }
+
+    const sizeVariant = item.footwearVariants.id(sizeId);
+    if (!sizeVariant) {
+      return res.status(404).json({
+        success: false,
+        message: "Size not found!",
+      });
+    }
+
+    // 🔥 COLLECT ALL COLOR IMAGES
+    const publicIds = [];
+
+    sizeVariant.colors.forEach(color => {
+      color.images?.forEach(img => {
+        if (img.public_id) publicIds.push(img.public_id);
+      });
+    });
+
+    // ☁️ DELETE FROM CLOUDINARY
+    if (publicIds.length) {
+      await cloudinary.api.delete_resources(publicIds);
+    }
+
+    // 🗑 DELETE SIZE
+    sizeVariant.deleteOne();
+    await item.save();
+
+    return res.json({
+      success: true,
+      message: "Footwear size deleted successfully!",
+    });
+  } catch (err) {
+    console.error("deleteFootwearSizeVariant Error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
   }
 };
 

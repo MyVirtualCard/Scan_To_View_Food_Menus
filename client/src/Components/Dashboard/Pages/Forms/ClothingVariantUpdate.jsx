@@ -247,6 +247,7 @@ const deleteSizeImage = async ({
     );
   }
 };
+
 const handleRemoveClothingSize = async (index, sizeId) => {
   const sizesCount = formik.values.sizes.length;
 

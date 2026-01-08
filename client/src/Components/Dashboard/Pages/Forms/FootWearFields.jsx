@@ -516,9 +516,9 @@ const renderColorEditor = (i, j, c) => (
 
             {/* COVER */}
             {imgIndex === 0 && (
-              <span className="absolute bottom-1 left-1 bg-green-600
+              <span className="absolute bottom-0 left-0 bg-green-600
                 text-white text-[10px] px-2 py-0.5 rounded">
-                Cover
+                Cover Image
               </span>
             )}
           </Reorder.Item>

@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MdDeleteOutline } from "react-icons/md";
 import { CiEdit } from "react-icons/ci";
 import { MdInventory } from "react-icons/md";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 const ProductTable = ({
   products,
@@ -13,6 +13,8 @@ const ProductTable = ({
   setSingleItemSlug,
 }) => {
   const [loadingProducts, setLoadingProducts] = useState(false);
+
+
 
 const PLACEHOLDER = "https://via.placeholder.com/100";
 
@@ -123,14 +125,46 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                           }}
                         />
                       </td>
+<td className="px-4 py-3 text-left font-medium text-gray-800 space-y-1">
+  {/* Product name */}
+  <p>{data.itemName?.slice(0, 14)}</p>
 
-                      {/* Product Name */}
-                      <td className="px-4 py-3 text-left font-medium text-gray-800  gap-1">
-                        <p>{data.itemName?.slice(0, 10)}</p>
-                        <small className="text-blue-600">
-                          Slug : <span>{data?.slug?.slice(0, 10)}</span>
-                        </small>
-                      </td>
+  {/* Slug */}
+  <small className="text-blue-600 block">
+    Slug: <span>{data?.slug?.slice(0, 14)}</span>
+  </small>
+
+  {/* 👟 Footwear Colors */}
+  {data.productType === "Footwear" &&
+    data.footwearVariants?.length > 0 && (
+      <div className="flex items-center gap-1 mt-1 flex-wrap">
+        {[
+          ...new Map(
+            data.footwearVariants
+              .flatMap(v => v.colors || [])
+              .map(c => [c.colorCode, c])
+          ).values(),
+        ]
+          .slice(0, 6) // ⛔ hard limit
+          .map((color, i) => (
+            <span
+              key={i}
+              title={color.colorName || "Color"}
+              className="w-4 h-4 rounded-full border border-gray-400"
+              style={{ backgroundColor: color.colorCode || "#ccc" }}
+            />
+          ))}
+
+        {/* +N indicator */}
+        {data.footwearVariants.flatMap(v => v.colors || []).length > 6 && (
+          <span className="text-[10px] text-gray-500 ml-1">
+            +{data.footwearVariants.flatMap(v => v.colors || []).length - 6}
+          </span>
+        )}
+      </div>
+    )}
+</td>
+
 
                       {/* 🏷️ MRP (Price) */}
                       <td className="px-2 py-3 text-left font-semibold text-gray-800">
@@ -175,26 +209,26 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                         ) : (
                           ""
                         )}
-                        {data.productType === "Footwear" &&
-                        data.footwearVariants?.length > 0 ? (
-                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-center">
-                            {data.footwearVariants.map((v, i) => (
-                              <div
-                                key={i}
-                                className="bg-white border border-gray-300 shadow-sm rounded-md px-2 py-1 w-full text-xs flex flex-col items-center hover:border-gray-400 transition"
-                              >
-                                <span className="font-medium text-gray-700 text-[0.7rem]">
-                                  Size-{v.size}
-                                </span>
-                                <span className="text-gray-600 text-[0.7rem]">
-                                  ₹{v.price}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          ""
-                        )}
+                    {data.productType === "Footwear" &&
+ data.footwearVariants?.length > 0 && (
+  <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2">
+    {data.footwearVariants.map((v, i) => {
+      const prices = v.colors?.map(c => Number(c.price)).filter(Boolean);
+      const minPrice = prices.length ? Math.min(...prices) : "-";
+
+      return (
+        <div
+          key={i}
+          className="bg-white border border-gray-300 rounded-md px-2 py-1 text-xs text-center"
+        >
+          <span className="font-medium">Size-{v.size}</span>
+          <span className="block text-gray-700">₹{minPrice}</span>
+        </div>
+      );
+    })}
+  </div>
+)}
+
 
                         {data.productType === "Electronics" &&
                         data.electronicsVariants?.length > 0 ? (
@@ -280,40 +314,31 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                         ) : (
                           ""
                         )}
-                        {data.productType === "Footwear" &&
-                        data.footwearVariants?.length > 0 ? (
-                          // 🛒 footwear variants with offer price
-                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
-                            {data.footwearVariants.some((v) => v.offerPrice) ? (
-                              data.footwearVariants
-                                .filter((v) => v.offerPrice)
-                                .map((v, i) => (
-                                  <div
-                                    key={i}
-                                    className="bg-green-50 border border-green-300 rounded-md px-2 py-1 w-full text-[0.7rem] flex flex-col items-center hover:bg-green-100 transition"
-                                  >
-                                    <span className="font-medium text-green-800 truncate">
-                                      Size -{v.size}
-                                    </span>
-                                    <span className="text-green-700">
-                                      ₹{v.offerPrice}
-                                    </span>
-                                  </div>
-                                ))
-                            ) : (
-                              <span className="text-gray-400 font-light col-span-full text-left">
-                                Null
-                              </span>
-                            )}
-                          </div>
-                        ) : data.offerPrice ? (
-                          // 🏷️ Single product with offer price
-                          <span className="text-green-700">
-                            ₹{data.offerPrice}
-                          </span>
-                        ) : (
-                          ""
-                        )}
+                    {data.productType === "Footwear" &&
+ data.footwearVariants?.length > 0 && (
+  <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2">
+    {data.footwearVariants.map((v, i) => {
+      const offers = v.colors
+        ?.map(c => Number(c.offerPrice))
+        .filter(Boolean);
+
+      if (!offers.length) return null;
+
+      return (
+        <div
+          key={i}
+          className="bg-green-50 border border-green-300 rounded-md px-2 py-1 text-xs text-center"
+        >
+          <span className="font-medium">Size-{v.size}</span>
+          <span className="block text-green-700">
+            ₹{Math.min(...offers)}
+          </span>
+        </div>
+      );
+    })}
+  </div>
+)}
+
                         {data.productType === "Electronics" &&
                         data.electronicsVariants?.length > 0 ? (
                           // 🛒 Grocery variants with offer price
@@ -393,28 +418,29 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                             )}
                           </div>
                         )}
-                        {data.productType === "Footwear" && (
-                          <div className="flex flex-wrap justify-start gap-1">
-                            {data.footwearVariants?.length > 0 ? (
-                              data.footwearVariants.map((v, i) => (
-                                <div
-                                  key={i}
-                                  className="flex flex-col items-center text-xs bg-white px-2 py-1 rounded shadow-sm"
-                                >
-                                  <small>Size-{v.size}</small>
-                                  <span className="text-gray-600">
-                                    Stock: {v.stock}
-                                  </span>
-                                </div>
-                              ))
-                            ) : (
-                              <span>
-                                Stock: {data.stock}/{data.qty} | Unit:{" "}
-                                {data.unit || "-"}
-                              </span>
-                            )}
-                          </div>
-                        )}
+                    {data.productType === "Footwear" && (
+  <div className="flex flex-wrap gap-1">
+    {data.footwearVariants?.map((v, i) => {
+      const totalStock = v.colors?.reduce(
+        (sum, c) => sum + Number(c.stock || 0),
+        0
+      );
+
+      return (
+        <div
+          key={i}
+          className="bg-white px-2 py-1 rounded shadow-sm text-xs"
+        >
+          <small>Size-{v.size}</small>
+          <span className="block text-gray-600">
+            Stock: {totalStock}
+          </span>
+        </div>
+      );
+    })}
+  </div>
+)}
+
                         {data.productType === "Electronics" && (
                           <div className="flex flex-wrap justify-start gap-1">
                             {data.electronicsVariants?.length > 0 ? (

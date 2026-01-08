@@ -858,26 +858,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
       }
     },
   });
-  function markAllTouched(values) {
-    const touched = {};
-    Object.keys(values).forEach((key) => {
-      const value = values[key];
-      if (
-        value !== null &&
-        typeof value === "object" &&
-        !Array.isArray(value)
-      ) {
-        touched[key] = markAllTouched(value);
-      } else if (Array.isArray(value)) {
-        touched[key] = value.map((v) =>
-          typeof v === "object" ? markAllTouched(v) : true
-        );
-      } else {
-        touched[key] = true;
-      }
-    });
-    return touched;
-  }
+
 
   // const handleFormSubmit = async (e) => {
   //   e.preventDefault();
