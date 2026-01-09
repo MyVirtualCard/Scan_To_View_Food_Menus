@@ -1,4 +1,5 @@
-import React from "react";
+
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CiSquarePlus } from "react-icons/ci";
 
@@ -11,10 +12,7 @@ export default function ElectronicsVariants({ formik }) {
   warranty: "",
 
   features: [
-    // {
-    //   title: "",
-    //   description: "",
-    // }
+ 
   ],
 
   price: "",
@@ -42,7 +40,23 @@ export default function ElectronicsVariants({ formik }) {
     updated.splice(index, 1);
     formik.setFieldValue("electronicsVariants", updated);
   };
+const PRESET_COLORS = [
+  { name: "Black", code: "#000000" },
+  { name: "White", code: "#FFFFFF" },
+  { name: "Grey", code: "#6B7280" },
+  { name: "Brown", code: "#92400E" },
+  { name: "Tan", code: "#D2B48C" },
+  { name: "Navy Blue", code: "#1E3A8A" },
+  { name: "Blue", code: "#3B82F6" },
+  { name: "Red", code: "#DC2626" },
+  { name: "Green", code: "#16A34A" },
+  { name: "Olive", code: "#556B2F" },
+  { name: "Beige", code: "#F5F5DC" },
+  { name: "Maroon", code: "#7F1D1D" },
+  { name: "Yellow", code: "#FACC15" },
+];
 
+const [activeColor, setActiveColor] = useState({});
   return (
     <motion.div layout className="space-y-6  pt-1">
       {/* HEADER */}
@@ -63,7 +77,7 @@ export default function ElectronicsVariants({ formik }) {
         </motion.button>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-5">
+      <div className="grid lg:grid-cols-1 gap-5">
         {/* FORM */}
         <div className="lg:col-span-2 space-y-4">
           <AnimatePresence initial={false}>
@@ -255,43 +269,6 @@ export default function ElectronicsVariants({ formik }) {
           </AnimatePresence>
         </div>
 
-        {/* PREVIEW */}
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 border border-gray-300 rounded-sm p-3 max-h-[500px] overflow-y-auto">
-          <h4 className="font-semibold mb-2">🧾 Live Preview</h4>
-
-          <div className="grid grid-cols-1 gap-3">
-            {formik.values.electronicsVariants.map((v, i) => {
-              const base = Number(v.offerPrice || v.price || 0);
-              const gst = Number(v.gst || 0);
-              const final =
-                v.gstType === "exclusive"
-                  ? base + (base * gst) / 100
-                  : base;
-
-              const label = `${v.brand} ${v.model}`;
-
-              return (
-                <div
-                  key={i}
-                  className="bg-white border border-blue-200 rounded-md p-3 shadow-sm"
-                >
-                  <p className="font-semibold text-sm">{label}</p>
-                  <p className="text-xs text-gray-600">
-                    ₹{final.toFixed(2)}
-                    {v.discount > 0 && (
-                      <span className="text-red-500 ml-1">
-                        ({v.discount}% OFF)
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    Stock: {v.stock}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       </div>
     </motion.div>
   );

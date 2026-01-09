@@ -30,62 +30,125 @@ let Login = () => {
   const navigate = useNavigate();
 
   // --- Login Form
-  const formik = useFormik({
-    initialValues: { identifier: "", password: "" },
-    validationSchema: Yup.object({
-      identifier: Yup.string()
-        .required("Email or Username is required!")
-        .test("is-valid", "Enter valid email or username", function (value) {
-          if (!value) return false;
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          return value.length >= 3 || emailRegex.test(value);
-        }),
-      password: Yup.string()
-        .min(6, "Min 6 characters")
-        .required("Password is required!"),
-    }),
+//   const formik = useFormik({
+//     initialValues: { identifier: "", password: "" },
+//     validationSchema: Yup.object({
+//       identifier: Yup.string()
+//         .required("Email or Username is required!")
+//         .test("is-valid", "Enter valid email or username", function (value) {
+//           if (!value) return false;
+//           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+//           return value.length >= 3 || emailRegex.test(value);
+//         }),
+//       password: Yup.string()
+//         .min(6, "Min 6 characters")
+//         .required("Password is required!"),
+//     }),
+//   onSubmit: async (values) => {
+//   const toastId = toast.loading("Signing in...");
+//   try {
+//     const response = await axios.post(
+//       `${backendUrl}/api/auth/login`,
+//       {
+//         email: values.identifier,
+//         password: values.password,
+//       },
+//       { headers: { "Content-Type": "application/json" }, withCredentials: true }
+//     );
+
+//     if (response.data.AccessToken) {
+//       localStorage.setItem("token", response.data.AccessToken);
+//       Cookies.set("AccessToken", response.data.AccessToken, { expires: 30 });
+//     }
+
+//     toast.dismiss(toastId);
+//     toast.success(response.data.message);
+
+//     // ⚡ Run checkAuth in background
+//     checkAuth().catch(console.error);
+
+//     // 🚀 Redirect instantly
+//     if (response?.data?.data?.role === "user") {
+//       navigate("/client/My-Shop");
+//     } else {
+//       navigate("/super-admin/dashboard");
+//     }
+
+//   } catch (error) {
+//     toast.dismiss(toastId);
+//     toast.error(error.response?.data?.message || "Login Failed!");
+
+//     if (error.response?.data?.message ===
+//         "Please verify your email before logging in!") {
+//       setTimeout(() => setEmailToggle(true), 2000);
+//     }
+//   }
+// }
+
+//   });
+const formik = useFormik({
+  initialValues: { identifier: "", password: "" },
+  validationSchema: Yup.object({
+    identifier: Yup.string()
+      .required("Email or Username is required!")
+      .test("is-valid", "Enter valid email or username", function (value) {
+        if (!value) return false;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return value.length >= 3 || emailRegex.test(value);
+      }),
+    password: Yup.string()
+      .min(6, "Min 6 characters")
+      .required("Password is required!"),
+  }),
+
   onSubmit: async (values) => {
-  const toastId = toast.loading("Signing in...");
-  try {
-    const response = await axios.post(
-      `${backendUrl}/api/auth/login`,
-      {
-        email: values.identifier,
-        password: values.password,
-      },
-      { headers: { "Content-Type": "application/json" }, withCredentials: true }
-    );
+    const toastId = toast.loading("Signing in...");
+    try {
+      const res = await axios.post(
+        `${backendUrl}/api/auth/login`,
+        {
+          email: values.identifier,
+          password: values.password,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true,
+        }
+      );
 
-    if (response.data.AccessToken) {
-      localStorage.setItem("token", response.data.AccessToken);
-      Cookies.set("AccessToken", response.data.AccessToken, { expires: 30 });
+      const token = res?.data?.AccessToken;
+      if (!token) throw new Error("No token received");
+
+      // ✅ Store token
+      localStorage.setItem("token", token);
+      Cookies.set("AccessToken", token, { expires: 30 });
+
+      // ✅ IMPORTANT: wait for auth state
+      await checkAuth();
+
+      toast.dismiss(toastId);
+      toast.success(res.data.message);
+
+      // ✅ Navigate AFTER auth is ready
+      if (res.data.data.role === "user") {
+        navigate("/client/My-Shop", { replace: true });
+      } else {
+        navigate("/super-admin/dashboard", { replace: true });
+      }
+
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error(error.response?.data?.message || "Login Failed!");
+
+      if (
+        error.response?.data?.message ===
+        "Please verify your email before logging in!"
+      ) {
+        setTimeout(() => setEmailToggle(true), 2000);
+      }
     }
-
-    toast.dismiss(toastId);
-    toast.success(response.data.message);
-
-    // ⚡ Run checkAuth in background
-    checkAuth().catch(console.error);
-
-    // 🚀 Redirect instantly
-    if (response?.data?.data?.role === "user") {
-      navigate("/client/My-Shop");
-    } else {
-      navigate("/super-admin/dashboard");
-    }
-
-  } catch (error) {
-    toast.dismiss(toastId);
-    toast.error(error.response?.data?.message || "Login Failed!");
-
-    if (error.response?.data?.message ===
-        "Please verify your email before logging in!") {
-      setTimeout(() => setEmailToggle(true), 2000);
-    }
-  }
-}
-
-  });
+  },
+});
 
   // --- Resend Email Form
   const ResendEmailformik = useFormik({

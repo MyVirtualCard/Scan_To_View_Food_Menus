@@ -20,7 +20,7 @@ import FootwearFields from "./FootWearFields";
 import GroceryVariants from "./GroceryVariants";
 import GroceryVariantsUpdate from "./GroceryVariantsUpdate";
 import ClothingVariants from "./ClothingVariants";
-import ElectronicsVariants from "./ElectronicsFields";
+import ElectronicsVariants  from "./ElectronicsFields";
 import { useParams } from "react-router-dom";
 import ClothingVariantUpdate from "./ClothingVariantUpdate";
 import FootwearFieldsUpdate from "./FootWearFielsUpdate";

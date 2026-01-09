@@ -32,7 +32,7 @@ const ItemBaseSchema = new mongoose.Schema(
     showItem: { type: Boolean, default: true },
    gender: {
     type: String,
-    enum: ["Men", "Women", "Unisex", "Kids"],
+    // enum: ["Men", "Women", "Unisex", "Kids"],
   },
     // 🔹 Product Codes
     sku: { type: String, unique: true }, // Stock Keeping Unit
