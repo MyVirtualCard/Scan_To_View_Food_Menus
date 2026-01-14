@@ -423,40 +423,104 @@ GrocerySchema.virtual("variantsWithGST").get(function () {
   });
 });
 GrocerySchema.index({ "variants.label": 1, "variants.sku": 1 });
-// ================= Electronics =================
-const ElectronicsSchema = new mongoose.Schema({
-  electronicsVariants: [
-    {
-      brand: { type: String, required: true },
-      model: { type: String, required: true },
-      color: { type: String },
-      warranty: { type: String },
 
-      features: [
-        {
-          title: { type: String, required: true },
-          description: { type: String, default: "" },
-        },
-      ],
+const ElectronicsVariantSchema = new mongoose.Schema(
+  {
+    // 🔹 DOMAIN
+    brand: { type: String, trim: true, required: true },
+    model: { type: String, trim: true, required: true },
 
-      price: { type: Number, required: true },
-      offerPrice: { type: Number },
-      discount: { type: Number, default: 0 },
+    colorName: { type: String, trim: true },
+    colorCode: { type: String, default: "#000000" },
 
-      gst: { type: Number, default: 0 },
-      gstType: {
-        type: String,
-        enum: ["exclusive", "inclusive"],
-        default: "exclusive",
+    warranty: { type: String, trim: true },
+
+    features: [
+      {
+        title: { type: String, required: true },
+        description: { type: String, default: "" },
       },
+    ],
 
-      stock: { type: Number, default: 0 },
+    // 🔹 PRICING
+    price: { type: Number, required: true },
+    offerPrice: { type: Number },
+    discount: { type: Number, default: 0 },
 
-      sku: { type: String },
-      barcode: { type: String },
+    // 🔹 TAX
+    gst: { type: Number, default: 0 },
+    gstType: {
+      type: String,
+      enum: ["inclusive", "exclusive"],
+      default: "exclusive",
     },
-  ],
-});
+
+    // 🔹 INVENTORY
+    stock: { type: Number, default: 0 },
+    outOfStock: { type: Boolean, default: false },
+    _lastStock: { type: Number, default: null },
+
+    // 🔹 IDENTIFIERS
+    skuMode: {
+      type: String,
+      enum: ["auto", "manual"],
+      default: "auto",
+    },
+
+    sku: {
+      type: String,
+      required: true,
+      uppercase: true,
+      index: true,
+    },
+
+    barcode: { type: String },
+
+    // 🔹 UI / BADGES
+    productLabel: {
+      type: String,
+      enum: [
+        "none",
+        "new-arrival",
+        "best-seller",
+        "limited-stock",
+        "limited-time",
+      ],
+      default: "none",
+    },
+
+    // 🔹 MEDIA
+    ImageType: {
+      type: String,
+      enum: ["Upload_Image", "Paste_Image_Address"],
+      default: "Upload_Image",
+    },
+
+    ImageAddress: [{ type: String, trim: true }],
+
+    images: [
+      {
+        url: { type: String, required: true },
+        public_id: { type: String, required: true },
+      },
+    ],
+  },
+  { _id: true }
+);
+const ElectronicsSchema = new mongoose.Schema(
+  {
+    electronicsVariants: {
+      type: [ElectronicsVariantSchema],
+      validate: (v) => Array.isArray(v) && v.length > 0,
+    },
+
+    // 🔹 DERIVED
+    totalStock: { type: Number, default: 0 },
+    outOfStock: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
 
 // ================= Furniture =================
 const FurnitureSchema = new mongoose.Schema({

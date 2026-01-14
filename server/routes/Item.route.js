@@ -17,7 +17,7 @@ deleteFootwearSizeVariant,
 deleteFootwearColor
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
-import { deleteFootwearColorImage,deleteGroceryVariantImage,deleteClothingSizeImage } from "../controllers/DeleteProductSingleImage.js";
+import { deleteFootwearColorImage,deleteGroceryVariantImage,deleteClothingSizeImage, deleteElectronicsVariantImage } from "../controllers/DeleteProductSingleImage.js";
 //Memory storage (buffer) for Cloudinary
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -63,6 +63,8 @@ router.delete("/deleteImage/:id/grocery/variant-image", ValidateToken, deleteGro
 router.delete("/deleteImage/:id/clothing/size-image", ValidateToken, deleteClothingSizeImage);
 // ❌ Delete footwear color image
 router.delete("/deleteImage/:id/footwear/color-image", ValidateToken, deleteFootwearColorImage);
+// ❌ Delete Electrical image
+router.delete("/deleteImage/:id/electronic/variant-image", ValidateToken, deleteElectronicsVariantImage);
 
 //Delete specific Variant
 router.delete(

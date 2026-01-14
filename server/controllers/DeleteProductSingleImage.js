@@ -8,6 +8,7 @@ import {
   Furniture,
   Footwear
 } from "../models/Item.model.js";
+
 export const deleteGroceryVariantImage = async (req, res) => {
   try {
     const { id } = req.params;
@@ -223,6 +224,74 @@ if (color.images.length <= 1) {
     });
   } catch (err) {
     console.error("deleteFootwearColorImage Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const deleteElectronicsVariantImage = async (req, res) => {
+  try {
+    const { id } = req.params; // electronics item id
+    const { variantId, public_id } = req.body;
+
+    // 🛑 HARD VALIDATION
+    if (!variantId || !public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "variantId and public_id are required!",
+      });
+    }
+
+    const item = await Electronics.findById(id);
+
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Electronics item not found!",
+      });
+    }
+
+    // 🔍 Find variant
+    const variant = item.electronicsVariants.id(variantId);
+
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Electronics variant not found!",
+      });
+    }
+
+    // 🔥 Delete from Cloudinary (non-blocking safety)
+    try {
+      await cloudinary.uploader.destroy(public_id);
+    } catch (err) {
+      console.error("Cloudinary delete failed:", public_id);
+    }
+
+    // 🔥 Remove image from DB
+    variant.images = variant.images.filter(
+      img => img.public_id !== public_id
+    );
+
+    // 🛑 SAFETY: Don’t allow zero images
+    if (variant.images.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one image is required per electronics variant!",
+      });
+    }
+
+    await item.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Electronics variant image deleted successfully!",
+    });
+
+  } catch (err) {
+    console.error("deleteElectronicsVariantImage Error:", err);
     return res.status(500).json({
       success: false,
       message: "Server error",

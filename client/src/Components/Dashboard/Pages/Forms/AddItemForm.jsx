@@ -546,8 +546,9 @@ electronicsVariants: [
   {
     brand: "",
     model: "",
-    color: "",
-    warranty: "",
+        colorName: "",
+    colorCode: "#000000",
+    warranty: "No Warranty",
 
     features: [],
 
@@ -569,6 +570,8 @@ electronicsVariants: [
     ImageAddress: [],
     images: [],
     _tempImageUrl: "",
+      // UI
+  productLabel: "none",
   },
 ],
 
@@ -768,7 +771,8 @@ electronicsVariants: [
                 brand: v.brand,
                 model: v.model,
                 warranty: v.warranty || "",
-                color: v.color || "",
+                colorName: v.colorName || "",
+                colorCode:v.colorCode,
 
                 // ✅ CORRECT FEATURES HANDLING
                 features: Array.isArray(v.features)
@@ -793,8 +797,30 @@ electronicsVariants: [
 
                 stock: Number(v.stock) || 0,
 
-                sku: v.sku || undefined,
-                barcode: v.barcode || undefined,
+                
+                
+              // 🔹 Codes
+              sku: v.sku || null,
+              barcode: v.barcode || null,
+              productLabel: v.productLabel || "none",
+
+              // 🔹 Image handling (CRITICAL)
+              ImageType: v.ImageType || "Upload_Image",
+
+              // ✅ multiple pasted image URLs
+              ImageAddress: Array.isArray(v.ImageAddress)
+                ? v.ImageAddress.filter(Boolean)
+                : [],
+
+              // ✅ multiple uploaded images
+              images: Array.isArray(v.images)
+                ? v.images.map((img) => ({
+                    url: img.url,
+                    public_id: img.public_id,
+                  }))
+                : [],
+
+              outOfStock: v.outOfStock,
               })),
           };
           break;
@@ -1243,6 +1269,7 @@ electronicsVariants: [
                   </AnimatePresence>
 
                   {/* ================= CATEGORY SELECTION ================= */}
+                  
                   <div className="mt-0   p-0 space-y-1">
                     {/* Section Header */}
                     <div className=" pb-1">
@@ -1492,7 +1519,7 @@ electronicsVariants: [
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="mt-8"
+                      className="mt-2"
                     >
                       {/* LABEL */}
                       <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">

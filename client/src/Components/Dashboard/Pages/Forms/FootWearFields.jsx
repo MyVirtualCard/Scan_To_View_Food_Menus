@@ -353,6 +353,7 @@ const renderColorEditor = (i, j, c) => (
 
       </div>
     </div>
+    
   {/* 🔥 PRICE / STOCK / SKU */}
     {renderPriceStockSKU(i, j, c)}
 
@@ -582,7 +583,7 @@ const renderColorEditor = (i, j, c) => (
 
       {c.ImageAddress.length === 0 && (
         <p className="text-xs text-red-500 mt-2">
-          At least one image is required
+          At least one image is required!
         </p>
       )}
     </>

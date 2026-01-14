@@ -30,6 +30,7 @@ import kids from '../../../../assets/ItemForm/kids.jpg'
 import men from '../../../../assets/ItemForm/men.png'
 import women from '../../../../assets/ItemForm/women.jpg'
 import Unisex from '../../../../assets/ItemForm/unisex.png'
+import ElectronicsFieldsUpdate from "./ElectronicsFieldsUpdate";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -41,7 +42,11 @@ const UpdateItemForm = ({
   let { backendUrl, setReload, setItems, shop } = useContext(AppContext);
   const [uploading, setUploading] = useState(false);
   const [initialValues, setInitialValues] = useState(null);
-
+const [confirm, setConfirm] = useState({
+  open: false,
+  index: null,
+  variantId: null,
+});
 
   const mapItemToFormValues = (item) => ({
     shopUsername: item.shopUsername ?? "",
@@ -167,6 +172,8 @@ gender:item.gender,
 
     electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
       brand: v.brand ?? "",
+      colorName:v.colorName,
+      colorCode:v.colorCode,
       model: v.model ?? "",
       warranty: v.warranty ?? "",
       price: v.price ?? "",
@@ -178,6 +185,18 @@ gender:item.gender,
       sku: v.sku ?? "",
       barcode: v.barcode ?? "",
       selected: true,
+      features:v.features,
+      productLabel: v.productLabel ?? "none",
+      ImageType: v.ImageType ?? "Upload_Image",
+      images: Array.isArray(v.images) ? v.images : [],
+      ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
+
+      outOfStock: v.outOfStock,
+
+      newImages: [],
+      deletedImages: [],
+      _tempImageUrl: "",
+      _id: v._id,
     })),
 
     furniture: {
@@ -772,7 +791,8 @@ sizes: Yup.array().when(["productType", "isEdit"], {
                 brand: v.brand,
                 model: v.model,
                 warranty: v.warranty || "",
-                color: v.color || "",
+                colorName: v.colorName || "",
+                colorCode:v.colorCode,
 
                 // ✅ CORRECT FEATURES HANDLING
                 features: Array.isArray(v.features)
@@ -799,6 +819,25 @@ sizes: Yup.array().when(["productType", "isEdit"], {
 
                 sku: v.sku || undefined,
                 barcode: v.barcode || undefined,
+                productLabel: v.productLabel || "none",
+
+              // 🔹 Image handling (CRITICAL)
+              ImageType: v.ImageType || "Upload_Image",
+
+              // ✅ multiple pasted image URLs
+              ImageAddress: Array.isArray(v.ImageAddress)
+                ? v.ImageAddress.filter(Boolean)
+                : [],
+
+              // ✅ multiple uploaded images
+              images: Array.isArray(v.images)
+                ? v.images.map((img) => ({
+                    url: img.url,
+                    public_id: img.public_id,
+                  }))
+                : [],
+
+              outOfStock: Boolean(v.outOfStock),
               })),
           };
           break;
@@ -978,9 +1017,116 @@ const FOOTWEAR_GENDERS = [
     img: Unisex,
   },
 ];
+
+  const handleRemoveElectronicsVariant = async (index, variantId) => {
+    // 🛑 UI SAFETY: prevent deleting last variant
+    if (formik.values.electronicsVariants.length <= 1) {
+      toast.error("At least one electronics variant is required");
+      return;
+    }
+
+    const toastId = toast.loading("Deleting variant...");
+
+    try {
+      await axios.delete(`${backendUrl}/api/item/electronics/${Id}/variant`, {
+        data: { variantId },
+        withCredentials: true,
+        headers: { "Content-Type": "application/json" },
+      });
+
+      const updated = [...formik.values.electronicsVariants];
+      updated.splice(index, 1);
+
+      formik.setFieldValue("electronicsVariants", updated);
+
+      toast.dismiss(toastId);
+      toast.success("Variant deleted successfully");
+    } catch (err) {
+      console.error("Delete electronics variant error:", err);
+      toast.dismiss(toastId);
+      toast.error("Failed to delete variant");
+    }
+  };
+const InlineConfirmAlert = ({
+  open,
+  title,
+  message,
+  onCancel,
+  onConfirm,
+}) => {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center h-full">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/20"
+        onClick={onCancel}
+      />
+
+      {/* Alert Box */}
+      <div className="relative z-10 w-[90%] max-w-sm rounded-md bg-white p-5 shadow-xl border border-gray-300">
+        <p className="text-sm font-semibold text-gray-800">
+          {title}
+        </p>
+
+        <p className="mt-2 text-xs text-gray-600 leading-relaxed">
+          {message}
+        </p>
+
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            onClick={onCancel}
+            className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={onConfirm}
+            className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+const variantLabel =
+  confirm.open &&
+  typeof confirm.index === "number" &&
+  formik.values.electronicsVariants?.[confirm.index]
+    ? formik.values.electronicsVariants[confirm.index].colorName || "this"
+    : "this";
+  const variantName =
+  confirm.open &&
+  typeof confirm.index === "number" &&
+  formik.values.electronicsVariants?.[confirm.index]
+    ? formik.values.electronicsVariants[confirm.index].brand || "this"
+    : "this";  
   return (
     <>
       <div className="relative itemform_container z-[1000]">
+                                  
+          
+        {/* INLINE ALERT */}
+<InlineConfirmAlert
+  open={confirm.open}
+  title={`Delete ${variantName}-${variantLabel} variant?`}
+  message="All images, stock, SKU, and pricing data will be permanently deleted."
+  onCancel={() =>
+    setConfirm({ open: false, index: null, variantId: null })
+  }
+  onConfirm={() => {
+    handleRemoveElectronicsVariant(
+      confirm.index,
+      confirm.variantId
+    );
+    setConfirm({ open: false, index: null, variantId: null });
+  }}
+/>
+
         <div
           className="close_form z-[1000]"
           onClick={() => {
@@ -1365,7 +1511,7 @@ const FOOTWEAR_GENDERS = [
 
           {/* Electronics */}
           {formik.values.productType === "Electronics" && (
-            <ElectronicsVariants formik={formik} />
+            <ElectronicsFieldsUpdate formik={formik}  Id={Id} confirm={confirm} setConfirm={setConfirm} />
           )}
 
           {/* ===== Product Codes & SEO Details ===== */}

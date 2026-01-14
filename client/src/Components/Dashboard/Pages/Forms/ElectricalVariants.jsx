@@ -1,1296 +1,151 @@
+import {motion, AnimatePresence } from "framer-motion";
+export default function ElectronicsFields({ formik }) {
+  const models = formik.values.electronicsVariants || [];
 
-import axios from "axios";
-import { motion, AnimatePresence, Reorder } from "framer-motion";
-import { X, Plus, GripVertical, PlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
-import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
-const MAX_IMAGES = 5;
-import { useRef } from "react";
-export default function ElectricalVariants({ formik }) {
-  const variants = formik.values.electronicsVariants || [];
-const colorSectionRef = useRef(null);
-  /* ---------------- HELPERS ---------------- */
-
-  const update = (path, value) => formik.setFieldValue(path, value);
-
-  const emptyColor = {
-    colorName: "",
-    colorCode: "#000000",
-    price: "",
-    offerPrice: "",
-    discount: 0,
-    stock: "",
-    gst: 0,
-    gstType: "exclusive",
-    sku: "",
-    barcode: "",
-    productLabel: "none",
-    ImageType: "Upload_Image",
-    ImageAddress: [],
-    images: [],
-    _tempImageUrl: "",
-  };
-
-  /* ---------------- SIZE ---------------- */
-const addSize = () => {
-  const newSizeIndex = variants.length;
-
-  // 1️⃣ Add new size
-  const newSize = {
-    size: "",
-    colors: [
+  const addModel = () => {
+    formik.setFieldValue("electronicsVariants", [
+      ...models,
       {
-        colorName: "",
-        colorCode: "#000000",
-        price: "",
-        offerPrice: "",
-        stock: "",
-        images: [],
-        ImageType: "Upload_Image",
-        ImageAddress: [],
-        _tempImageUrl: "",
-      },
-    ],
-  };
-
-  formik.setFieldValue("electronicsVariants", [
-    ...variants,
-    newSize,
-  ]);
-
-  // 2️⃣ CLOSE ALL OLD COLOR EDITORS
-  setActiveColor({});
-
-  // 3️⃣ OPEN FIRST COLOR OF NEW SIZE
-  setTimeout(() => {
-    setActiveColor({ [newSizeIndex]: 0 });
-  }, 0);
-};
-
-  const removeSize = (i) => {
-    const copy = [...variants];
-    copy.splice(i, 1);
-    update("electronicsVariants", copy);
-  };
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const handleFootwearImageUpload = async (sizeIndex, colorIndex, files) => {
-    if (!files?.length) return;
-
-    const variants = [...formik.values.electronicsVariants];
-    const color = variants[sizeIndex].colors[colorIndex];
-
-    const existing = color.images || [];
-
-    if (existing.length >= MAX_IMAGES) {
-      toast.error(`Maximum ${MAX_IMAGES} images allowed`);
-      return;
-    }
-
-    const remaining = MAX_IMAGES - existing.length;
-    const toUpload = Array.from(files).slice(0, remaining);
-
-    setUploading(true);
-    setUploadProgress(0);
-
-    const MAX_SIZE = 2 * 1024 * 1024; // 2MB
-    const progressMap = new Map();
-
-    const totalBytes = toUpload.reduce((s, f) => s + f.size, 0);
-
-    const uploads = toUpload
-      .map((file) => {
-        if (file.size > MAX_SIZE) {
-          toast.error(`${file.name} exceeds 2MB`);
-          return null;
-        }
-
-        const formData = new FormData();
-        const uploadedAt = Date.now();
-
-        formData.append("file", file);
-        formData.append("upload_preset", "zap_dine");
-
-        // 🔥 TEMP footwear folder (important)
-        formData.append("folder", "temp/items/footwear");
-        formData.append("context", `temp=true|uploadedAt=${uploadedAt}`);
-        formData.append("tags", "temp");
-
-        return axios.post(
-          "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-          formData,
+        brand: "",
+        model: "",
+        warranty: "",
+        features: [],
+        variants: [
           {
-            onUploadProgress: (e) => {
-              progressMap.set(file.name, e.loaded);
-              const loaded = [...progressMap.values()].reduce(
-                (a, b) => a + b,
-                0
-              );
-              setUploadProgress(Math.round((loaded / totalBytes) * 100));
-            },
-          }
-        );
-      })
-      .filter(Boolean);
-
-    const results = await Promise.allSettled(uploads);
-
-    const uploaded = results
-      .filter((r) => r.status === "fulfilled")
-      .map((r) => ({
-        url: r.value.data.secure_url,
-        public_id: r.value.data.public_id,
-      }));
-
-    if (uploaded.length) {
-      variants[sizeIndex].colors[colorIndex].images = [
-        ...existing,
-        ...uploaded,
-      ];
-
-      formik.setFieldValue("electronicsVariants", variants);
-      toast.success("Images uploaded");
-    }
-
-    setUploading(false);
-    setUploadProgress(100);
+            color: "",
+            ram: "",
+            storage: "",
+            voltage: "",
+            price: "",
+            offerPrice: "",
+            stock: "",
+            sku: "",
+            ImageType: "Upload_Image",
+            ImageAddress: [],
+            images: [],
+          },
+        ],
+      },
+    ]);
   };
-
-  /* ---------------- COLOR ---------------- */
-const addColor = (sizeIndex) => {
-  const copy = [...variants];
-  const colors = copy[sizeIndex].colors;
-  const last = colors.at(-1);
-
-  if (last && !last.colorName) {
-    toast.error("Finish current color first");
-    return;
-  }
-
-  colors.push({ ...emptyColor });
-
-  update("electronicsVariants", copy);
-
-  setActiveColor((prev) => ({
-    ...prev,
-    [sizeIndex]: colors.length - 1,
-  }));
-};
-
-
-
-  const removeColor = (i, j) => {
-    const copy = [...variants];
-    copy[i].colors.splice(j, 1);
-    update("electronicsVariants", copy);
-  };
-
-  /* ---------------- IMAGE REMOVE ---------------- */
-  const isProbablyUrl = (value) => {
-    try {
-      new URL(value);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const getColorError = (i, j, field) =>
-    formik.touched.electronicsVariants?.[i]?.colors?.[j]?.[field] &&
-    formik.errors.electronicsVariants?.[i]?.colors?.[j]?.[field];
-useEffect(() => {
-  if (!formik.values.electronicsVariants?.length) {
-    addSize(); // auto-create first size
-    formik.setFieldValue("activeFootwearSize", 0);
-  }
-}, []);
-const PRESET_COLORS = [
-  { name: "Black", code: "#000000" },
-  { name: "White", code: "#FFFFFF" },
-  { name: "Grey", code: "#6B7280" },
-  { name: "Brown", code: "#92400E" },
-  { name: "Tan", code: "#D2B48C" },
-  { name: "Navy Blue", code: "#1E3A8A" },
-  { name: "Blue", code: "#3B82F6" },
-  { name: "Red", code: "#DC2626" },
-  { name: "Green", code: "#16A34A" },
-  { name: "Olive", code: "#556B2F" },
-  { name: "Beige", code: "#F5F5DC" },
-  { name: "Maroon", code: "#7F1D1D" },
-  { name: "Yellow", code: "#FACC15" },
-];
-
-const [activeColor, setActiveColor] = useState({});
-//Second UI
-const renderPriceStockSKU = (i, j, c) => (
-  <>
-    {/* PRICE / STOCK */}
-    <div className="grid grid-cols-3 gap-4">
-      {[
-        { key: "price", label: "Price (₹)", icon: "💰" },
-        { key: "offerPrice", label: "Offer Price (₹)", icon: "🏷️" },
-        { key: "stock", label: "Stock", icon: "📦" },
-      ].map(({ key, label, icon }) => (
-        <div key={key}>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
-            {icon} {label}
-          </label>
-
-          <input
-            type="number"
-            value={c[key]}
-            onChange={(e) =>
-              update(
-                `electronicsVariants[${i}].colors[${j}].${key}`,
-                e.target.value
-              )
-            }
-            className={`w-full border rounded-md px-3 py-2 text-sm outline-none
-              ${
-                getColorError(i, j, key)
-                  ? "border-red-400 focus:ring-red-200"
-                  : "border-gray-300 focus:ring-blue-200"
-              }`}
-          />
-
-          {getColorError(i, j, key) && (
-            <p className="text-xs text-red-500 mt-1">
-              {formik.errors.electronicsVariants[i].colors[j][key]}
-            </p>
-          )}
-        </div>
-      ))}
-    </div>
-
-    {/* SKU */}
-    <div className="mt-3">
-      <label className="block text-xs font-medium text-gray-700 mb-1">
-        🔖 SKU
-      </label>
-      <input
-        value={c.sku}
-        onChange={(e) =>
-          update(
-            `electronicsVariants[${i}].colors[${j}].sku`,
-            e.target.value.toUpperCase()
-          )
-        }
-        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:ring-blue-200"
-      />
-    </div>
-  </>
-);
-const [showColorPicker, setShowColorPicker] = useState(null);
-
-//First UI
-const renderColorEditor = (i, j, c) => (
-  <div className="border border-gray-200 rounded-md bg-gray-50 p-4 space-y-4">
-
-    {/* COLOR NAME */}
-    <div>
-      <label className="text-xs font-semibold text-gray-600 mb-1 block">
-        Color name
-      </label>
-      <input
-        value={c.colorName}
-        onChange={(e) =>
-          update(
-            `electronicsVariants[${i}].colors[${j}].colorName`,
-            e.target.value
-          )
-        }
-        placeholder="e.g. Navy Blue"
-        className={`w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none
-              ${
-                getColorError(i, j)
-                  ? "border-red-400 focus:ring-red-200"
-                  : "border-gray-300 focus:ring-blue-200"
-              }`}
-      />
-    </div>
-
-    {/* COLOR PICKER */}
-    <div>
-      <label className="text-xs font-semibold text-gray-600 mb-1 block">
-        Pick color
-      </label>
-
-      <div className="flex flex-wrap gap-2">
-        {PRESET_COLORS.map((color) => (
-          <button
-            key={color.code}
-            type="button"
-            title={color.name}
-            onClick={() => {
-              update(
-                `electronicsVariants[${i}].colors[${j}].colorName`,
-                color.name
-              );
-              update(
-                `electronicsVariants[${i}].colors[${j}].colorCode`,
-                color.code
-              );
-            }}
-            className="w-7 h-7 rounded-full border shadow-sm"
-            style={{ backgroundColor: color.code }}
-          />
-        ))}
-
-        {/* CUSTOM COLOR (UPDATE, NOT ADD) */}
-        <motion.button
-  type="button"
-  whileTap={{ scale: 0.9 }}
-  onClick={() =>
-    setShowColorPicker({ sizeIndex: i, colorIndex: j })
-  }
-  className="w-7 h-7 rounded-full border-2 border-dashed
-             border-gray-400 flex items-center justify-center
-             text-sm font-bold hover:bg-gray-100"
-  title="Custom color"
->
-  +
-</motion.button>
-
-      </div>
-    </div>
-  {/* 🔥 PRICE / STOCK / SKU */}
-    {renderPriceStockSKU(i, j, c)}
-
-{/* 🖼️ COLOR IMAGES */}
-<div>
-  <label className="block text-sm font-semibold text-gray-800 mb-2">
-    🖼️ Images for {c.colorName || "This Color"}
-  </label>
-
-  {/* Image Type */}
-  <select
-    value={c.ImageType}
-    onChange={(e) =>
-      update(
-        `electronicsVariants[${i}].colors[${j}].ImageType`,
-        e.target.value
-      )
-    }
-    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm mb-4 outline-none"
-  >
-    <option value="Upload_Image">Upload Images</option>
-    <option value="Paste_Image_Address">Paste Image Links</option>
-  </select>
-
-  
-  {/* ---------- UPLOAD MODE ---------- */}
-{c.ImageType === "Upload_Image" && (
-  <div className="space-y-4">
-    {/* Upload Zone */}
-    {c.images?.length < MAX_IMAGES && (
-      <>
-        <label
-          className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5
-          flex flex-col items-center justify-center transition
-          ${
-            uploading
-              ? "border-green-400 bg-green-50 cursor-not-allowed"
-              : "border-gray-400 hover:border-green-400 hover:bg-green-50"
-          }`}
-        >
-          <span className="text-3xl mb-1">
-            {uploading ? "⏳" : "📤"}
-          </span>
-
-          <span className="text-sm font-semibold text-gray-700">
-            {uploading
-              ? "Uploading images..."
-              : "Click to upload images"}
-          </span>
-
-          <span className="text-xs text-gray-500">
-            {uploading
-              ? `${uploadProgress}% completed`
-              : `Max ${MAX_IMAGES} images`}
-          </span>
-
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={uploading}
-            className="hidden"
-            onChange={(e) =>
-              handleFootwearImageUpload(i, j, e.target.files)
-            }
-          />
-
-          {/* Upload Progress */}
-          {uploading && (
-            <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
-              <div className="flex justify-between text-[11px] text-gray-600 mb-1">
-                <span className="font-medium">Uploading…</span>
-                <span className="font-semibold tabular-nums">
-                  {uploadProgress}%
-                </span>
-              </div>
-
-              <div className="relative h-2 w-full rounded-full bg-gray-200 overflow-hidden">
-                <div
-                  className="absolute left-0 top-0 h-full rounded-full
-                  bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-600
-                  transition-[width] duration-300 ease-out animate-pulse"
-                  style={{ width: `${uploadProgress}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </label>
-
-        <span className="text-[11px] text-gray-500">
-          Max file size: 2MB • JPG / PNG / WEBP
-        </span>
-      </>
-    )}
-
-    {/* Preview Grid */}
-    {c.images?.length > 0 && (
-      <Reorder.Group
-        axis="x"
-        values={c.images}
-        onReorder={(newOrder) =>
-          update(
-            `electronicsVariants[${i}].colors[${j}].images`,
-            newOrder
-          )
-        }
-        className="grid grid-cols-3 sm:grid-cols-7 gap-3 my-4"
-      >
-        {c.images.map((img, imgIndex) => (
-          <Reorder.Item
-            key={img.public_id || img.url}
-            value={img}
-            whileHover={{ scale: 1.02 }}
-            className="group relative rounded-md overflow-hidden
-              border border-gray-300 bg-white shadow-sm
-              hover:border-green-800"
-          >
-            {/* IMAGE */}
-            <img
-              src={img.url}
-              className="w-auto h-24 object-cover mx-auto"
-            />
-
-            {/* INDEX */}
-            <span className="absolute top-0 left-0 bg-white/80
-              text-[10px] px-1.5 py-0.5 font-bold">
-              #{imgIndex + 1}
-            </span>
-
-            {/* DRAG */}
-            {!uploading && (
-              <div className="absolute inset-0 flex items-center justify-center
-                bg-black/0 group-hover:bg-black/10
-                opacity-0 group-hover:opacity-100 transition cursor-grab">
-                <div className="bg-blue-500 text-white p-1 rounded-sm">
-                  <GripVertical size={16} />
-                </div>
-              </div>
-            )}
-
-            {/* REMOVE */}
-            {!uploading && (
-              <button
-                type="button"
-                onClick={() => {
-                  const updated = c.images.filter(
-                    (_, idx) => idx !== imgIndex
-                  );
-                  update(
-                    `electronicsVariants[${i}].colors[${j}].images`,
-                    updated
-                  );
-                }}
-                className="absolute top-1 right-1 bg-red-500 text-white
-                  p-1 rounded-full opacity-0 group-hover:opacity-100
-                  hover:bg-red-600 transition"
-              >
-                <X size={14} />
-              </button>
-            )}
-
-            {/* COVER */}
-            {imgIndex === 0 && (
-              <span className="absolute bottom-0 left-0 bg-green-600
-                text-white text-[10px] px-2 py-0.5 rounded">
-                Cover Image
-              </span>
-            )}
-          </Reorder.Item>
-        ))}
-      </Reorder.Group>
-    )}
-
-    {/* Skeletons */}
-    {uploading && c.images?.length <= 1 && (
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-        {[1, 2, 3].map((_, i) => (
-          <div
-            key={i}
-            className="h-24 rounded-lg bg-gray-200 animate-pulse"
-          />
-        ))}
-      </div>
-    )}
-  </div>
-)}
-
-
-  {/* ---------- PASTE MODE ---------- */}
-  {c.ImageType === "Paste_Image_Address" && (
-    <>
-      <div className="flex gap-2">
-        <input
-          value={c._tempImageUrl}
-          onChange={(e) =>
-            update(
-              `electronicsVariants[${i}].colors[${j}]._tempImageUrl`,
-              e.target.value
-            )
-          }
-          placeholder="https://example.com/image.jpg"
-          className="flex-1 border rounded-md px-3 py-2 text-sm outline-none"
-        />
-        <button
-          type="button"
-          onClick={() => {
-            const url = c._tempImageUrl?.trim();
-            if (!isProbablyUrl(url)) {
-              toast.error("Invalid image URL");
-              return;
-            }
-
-            update(
-              `electronicsVariants[${i}].colors[${j}].ImageAddress`,
-              [...c.ImageAddress, url]
-            );
-            update(
-              `electronicsVariants[${i}].colors[${j}]._tempImageUrl`,
-              ""
-            );
-          }}
-          className="px-4 py-2 bg-green-600 text-white rounded-md text-sm"
-        >
-          Add
-        </button>
-      </div>
-
-      {c.ImageAddress.length === 0 && (
-        <p className="text-xs text-red-500 mt-2">
-          At least one image is required
-        </p>
-      )}
-    </>
-  )}
-</div>
-
-          {/* PRODUCT HIGHLIGHT */}
-<div className="mt-6">
-  <label className="block text-gray-700 font-medium mb-2 text-sm">
-    Product Highlight
-  </label>
-
-  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-    {[
-      {
-        value: "none",
-        label: "None",
-        icon: "🚫",
-        tooltip: "Remove any highlight badge",
-        active: "border-gray-400 bg-gray-100",
-        text: "text-gray-700",
-      },
-      {
-        value: "limited-time",
-        label: "Limited Time",
-        icon: "⏳",
-        tooltip: "Available only for a short period",
-        active: "border-blue-500 bg-blue-50",
-        text: "text-blue-700",
-      },
-      {
-        value: "limited-stock",
-        label: "Limited Stock",
-        icon: "📦",
-        tooltip: "Hurry! Only a few left",
-        active: "border-red-500 bg-red-50",
-        text: "text-red-700",
-      },
-      {
-        value: "new-arrival",
-        label: "New Arrival",
-        icon: "🆕",
-        tooltip: "Recently added product",
-        active: "border-green-500 bg-green-50",
-        text: "text-green-700",
-      },
-      {
-        value: "best-seller",
-        label: "Best Seller",
-        icon: "🔥",
-        tooltip: "Top selling product",
-        active: "border-orange-500 bg-orange-50",
-        text: "text-orange-700",
-      },
-    ].map((item) => {
-      const isSelected = c.productLabel === item.value;
-
-      return (
-        <button
-          key={item.value}
-          type="button"
-          title={item.tooltip}
-          onClick={() =>
-            update(
-              `electronicsVariants[${i}].colors[${j}].productLabel`,
-              item.value
-            )
-          }
-          className={`
-            relative flex items-center justify-center gap-1
-            rounded-md px-3 py-2 min-w-[90px]
-            border transition-all duration-200
-            ${
-              isSelected
-                ? `${item.active} shadow-sm`
-                : "border-gray-300 bg-white hover:border-gray-400"
-            }
-            hover:scale-[1.03]
-          `}
-        >
-          <span className="text-sm">{item.icon}</span>
-          <span className={`font-semibold text-xs ${item.text}`}>
-            {item.label}
-          </span>
-
-          {isSelected && (
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-current animate-pulse" />
-          )}
-        </button>
-      );
-    })}
-  </div>
-
-  <p className="mt-2 text-xs text-gray-500 italic">
-    Only one highlight can be active per color.
-  </p>
-</div>
-
-
-  </div>
-);
-  const isVariantInvalid = (variant) => {
-    return (
-      !variant.price ||
-      !variant.stock ||
-      (variant.ImageType === "Upload_Image"
-        ? !variant.images?.length
-        : !variant.ImageAddress?.length)
-    );
-  };
-  /* ---------------- UI ---------------- */
 
   return (
     <div className="mt-6 space-y-6">
       {/* HEADER */}
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="
-    flex flex-col sm:flex-row sm:items-center sm:justify-between
-    gap-4
-    bg-gradient-to-r from-slate-50 to-white
-    border border-gray-200
-    rounded-xl
-    px-0 py-0
-  "
-      >
-        {/* LEFT */}
-        <div className="flex items-start gap-3">
-          <div
-            className="
-        w-10 h-10 rounded-lg
-        bg-blue-100 text-blue-600
-        flex items-center justify-center
-        text-lg
-      "
-          >
-            👟
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">
-              Footwear Variants
-            </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Manage sizes, colors, pricing, stock and images
-            </p>
-          </div>
+      <div className="flex justify-between items-center border p-4 rounded-lg bg-slate-50">
+        <div>
+          <h3 className="text-lg font-semibold">Electronics Variants</h3>
+          <p className="text-xs text-gray-500">
+            Model → Variant → Inventory
+          </p>
         </div>
 
-        {/* RIGHT */}
-        {variants.length > 0 && (
-  <motion.button
-    type="button"
-    onClick={addSize}
-    whileHover={{ scale: 1.05 }}
-    whileTap={{ scale: 0.95 }}
-    className="flex items-center gap-2
-      bg-gradient-to-r from-purple-500 to-indigo-500
-      hover:bg-gradient-to-l
-      text-white px-4 py-2 rounded-sm
-      text-sm shadow-md"
-  >
-    <Plus size={16} />
-    Add Size
-  </motion.button>
-)}
-
-      </motion.div>
-
-      {/* NOTE */}
-      <div className="text-xs text-gray-600 bg-blue-50 border border-blue-200 rounded-sm p-3">
-        <b>Note:</b> Footwear works as <b>Size → Color</b>. Each color has its
-        own stock, images, SKU and highlight badge.
+        <button
+          type="button"
+          onClick={addModel}
+          className="px-4 py-2 bg-indigo-600 text-white rounded-sm text-sm"
+        >
+          ➕ Add Model
+        </button>
       </div>
-{variants.length === 0 && (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    className="border border-dashed border-gray-300 rounded-lg p-6 text-center"
-  >
-    <p className="text-sm text-orange-400 mb-3">
-      No sizes added yet!
-    </p>
-    <button
-      type="button"
-      onClick={addSize}
-      className="flex items-center gap-2 from-purple-500 to-indigo-500 bg-gradient-to-r hover:bg-gradient-to-l text-white px-4 py-2 rounded-sm text-sm shadow-md mx-auto"
-    >
-    <PlusIcon/> Add First Size
-    </button>
-  </motion.div>
-)}
 
       <AnimatePresence>
-        {variants.map((sizeBlock, i) => {
-          const usedSizes = variants
-  .map((v, idx) => (idx !== i ? v.size : null))
-  .filter(Boolean);
-const ALL_SIZES = [5, 6, 7, 8, 9, 10, 11];
-          return(
-   <motion.div
+        {models.map((model, i) => (
+          <ElectronicsModelBlock
             key={i}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="bg-white rounded-lg border border-gray-300 p-4 space-y-4"
-          >
+            index={i}
+            model={model}
+            formik={formik}
+          />
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
+function ElectronicsModelBlock({ model, index, formik }) {
+  const variants = model.variants || [];
 
-{/* Select Size Row */}
-<motion.div
-  layout
-  initial={{ opacity: 0, y: -6 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.25, ease: "easeOut" }}
-  className="flex justify-between items-center gap-4
-           
-           py-2"
->
-  {/* LEFT */}
-<div className="flex flex-col gap-4">
-  <span className="text-md font-semibold text-gray-700 flex items-center gap-2">
-    {!sizeBlock.size ? `👟 Select Size` : `👟 Selected Size - ${sizeBlock.size}`}
-    
-
-    {/* TOOLTIP */}
-    <span className="relative group cursor-pointer text-gray-400">
-      ⓘ
-      <span
-        className="absolute z-20 hidden group-hover:block
-                   w-44 text-[11px] leading-tight
-                   bg-black text-white p-2 rounded
-                   -top-2 left-5"
-      >
-        UK sizing standard. Check size chart if unsure.
-      </span>
-    </span>
-  </span>
-
-  <div className="grid grid-cols-4 sm:grid-cols-10 gap-5">
-    {ALL_SIZES.map((s) => {
-      const isUsed = usedSizes.includes(s) && sizeBlock.size !== s;
-      const isActive = sizeBlock.size === s;
-
-      const badge =
-        s === 8 ? "🔥 Popular" : s === 9 ? "⚡ Fast" : null;
-
-      return (
-        <motion.button
-          key={s}
-          type="button"
-          disabled={isUsed}
-          whileTap={{ scale: 0.9 }}
-          whileHover={!isUsed ? { scale: 1.05 } : {}}
-          animate={
-            isActive
-              ? { scale: [1, 1.08, 1] }
-              : { scale: 1 }
-          }
-          transition={{ duration: 0.25 }}
-    onClick={() => {
-  // 1️⃣ Set size
-  update(`electronicsVariants[${i}].size`, s);
-
-  // 2️⃣ Open FIRST color editor for this size
-  setActiveColor((prev) => ({
-    ...prev,
-    [i]: 0,
-  }));
-
-  // 3️⃣ Smooth scroll to color section
-  setTimeout(() => {
-    colorSectionRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
+  const addVariant = () => {
+    const updated = [...formik.values.electronicsVariants];
+    updated[index].variants.push({
+      color: "",
+      ram: "",
+      storage: "",
+      voltage: "",
+      price: "",
+      stock: "",
+      sku: "",
+      ImageType: "Upload_Image",
+      images: [],
     });
-  }, 150);
-}}
+    formik.setFieldValue("electronicsVariants", updated);
+  };
 
-          className={`
-            h-16 w-16 rounded-md flex flex-col items-center justify-center
-            text-xs font-semibold transition relative
-            ${
-              isActive
-                ? "bg-blue-600 text-white shadow-md"
-                : isUsed
-                ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                : "bg-white border border-gray-300 hover:border-blue-500"
-            }
-          `}
-        >
-          <span className="text-sm leading-none">{s}</span>
-          <span className="text-[10px] opacity-80">UK</span>
-
-          {badge && !isUsed && (
-            <span
-              className={`
-                absolute -top-1 -right-1
-                text-[9px] px-1.5 py-[1px] rounded
-                ${
-                  isActive
-                    ? "bg-white text-blue-600"
-                    : "bg-blue-600 text-white"
-                }
-              `}
-            >
-              {badge}
-            </span>
-          )}
-        </motion.button>
-      );
-    })}
-  </div>
-
-  {getColorError(i) && (
-    <p className="text-xs text-red-500 mt-1">
-      Please select a size
-    </p>
-  )}
-</div>
-
-
-{/* Right */}
-<motion.button
-  type="button"
-  whileHover={{ scale: 1.1 }}
-  whileTap={{ scale: 0.9 }}
-  onClick={() => {
-    toast((t) => (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-gray-800">
-          Delete size {sizeBlock.size}?
-        </p>
-
-        <p className="text-xs text-gray-500">
-          All colors and stock under this size will be removed.
-        </p>
-
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            className="px-3 py-1.5 text-xs rounded-md border
-                       hover:bg-gray-50"
-          >
-            Cancel
-          </button>
-
-          <button
-            onClick={() => {
-              removeSize(i);
-              toast.dismiss(t.id);
-            }}
-            className="px-3 py-1.5 text-xs rounded-md
-                       bg-red-600 text-white hover:bg-red-700"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-    ), {
-      duration: 6000,
-    });
-  }}
-  className="text-red-500 
-             bg-red-100 hover:bg-red-500 hover:text-white
-             p-2 rounded-full transition"
-  title="Remove size"
->
-  <X size={16} />
-</motion.button>
-
-</motion.div>
-
-
-            {/* ERROR TEXT */}
-            {getColorError(i) && (
-              <motion.p
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-red-500 mt-1 ml-1"
-              >
-                Size is required!
-              </motion.p>
-            )}
-
-
-<div ref={colorSectionRef}>
-
-  {/* Size Selection Note */}
-  {!sizeBlock.size && (
+  return (
     <motion.div
-      initial={{ opacity: 0, y: -6 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mb-3 p-3 rounded-md bg-yellow-50 border border-yellow-200
-                 text-xs text-yellow-800"
+      className="border rounded-lg p-4 bg-white"
     >
-      ⚠️ Please select a size to unlock color options
-    </motion.div>
-  )}
-
-
-  <div className={sizeBlock.size ? "" : "opacity-40 pointer-events-none"}>
-  {sizeBlock.colors.map((c, j) => {
-    const isOpen = activeColor?.[i] === j;
-    const invalid = isVariantInvalid(c);
-
-    return (
-<motion.div
-  className={`rounded-md border transition mb-4
-    ${isOpen ? "shadow-md" : "border-gray-300"}
-  `}
-  style={
-    isOpen
-      ? { borderColor: c.colorCode || "#9ca3af" } // gray-400 fallback
-      : {}
-  }
->
-
-        {/* ================= HEADER ================= */}
-        <div className="flex items-center justify-between p-3 ">
-          {/* LEFT: COLOR */}
-          <div className="flex items-center gap-3">
-            <span
-              className="w-7 h-7 rounded-full border border-gray-300"
-              style={{ backgroundColor: c.colorCode }}
-            />
-          </div>
-
-          {/* CENTER: CONTEXT */}
-          <div className="flex-1 px-3">
-            <p className="text-sm font-semibold text-gray-800">
-              {formik.values.itemName || "Product"} — Size {sizeBlock.size}
-            </p>
-            <p className="text-xs text-gray-500">
-              {c.colorName || "Unnamed Color"} • Stock {c.stock || 0} • ₹
-              {c.price || 0}
-            </p>
-          </div>
-
-          {/* RIGHT: STATUS + ACTION */}
-          <div className="flex items-center gap-2">
-            {/* INVALID BADGE */}
-            {invalid && !isOpen && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-                Incomplete
-              </span>
-            )}
-
-            {/* EDIT / DONE */}
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              onClick={() =>
-                setActiveColor((prev) => ({
-                  ...prev,
-                  [i]: prev?.[i] === j ? null : j,
-                }))
-              }
-              className={`px-3 py-1.5 text-xs font-medium rounded-full transition
-                ${
-                  isOpen
-                    ? "bg-green-100 text-green-700"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
-                }
-              `}
-            >
-              {isOpen ?  `🔽 Editing` : "✏️ Edit"}
-            </motion.button>
-          </div>
-        </div>
-
-        {/* ================= EDIT PANEL ================= */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-              className="relative p-0 space-y-4 border-t border-gray-300"
-            >
-<AnimatePresence>
-  {showColorPicker && (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center
-                 bg-black/20"
-      onClick={() => setShowColorPicker(null)}
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-lg p-5 w-72 space-y-4"
-      >
-        <h3 className="text-sm font-semibold text-gray-800">
-          Choose Color
-        </h3>
-
-        {/* ACTUAL COLOR PICKER */}
+      {/* MODEL INFO */}
+      <div className="grid grid-cols-3 gap-3">
         <input
-          type="color"
-          value={
-            formik.values.electronicsVariants[
-              showColorPicker.sizeIndex
-            ].colors[showColorPicker.colorIndex].colorCode
-          }
-          onChange={(e) => {
-            const { sizeIndex, colorIndex } = showColorPicker;
-
-            update(
-              `electronicsVariants[${sizeIndex}].colors[${colorIndex}].colorCode`,
+          placeholder="Brand"
+          value={model.brand}
+          onChange={(e) =>
+            formik.setFieldValue(
+              `electronicsVariants[${index}].brand`,
               e.target.value
-            );
-
-            const colorNamePath =
-              `electronicsVariants[${sizeIndex}].colors[${colorIndex}].colorName`;
-
-            const currentName =
-              formik.values.electronicsVariants[sizeIndex].colors[colorIndex]
-                .colorName;
-
-            if (!currentName) {
-              update(colorNamePath, "Custom Color");
-            }
-          }}
-          className="w-full h-12 cursor-pointer rounded-lg"
+            )
+          }
+          className="border px-3 py-2 text-sm"
         />
 
-        {/* ACTIONS */}
-        <div className="flex justify-end gap-5 pt-2">
-          <button
-          type="button"
-            onClick={() => setShowColorPicker(null)}
-            className="px-3 py-1.5 text-xs rounded-md border
-                       hover:bg-gray-50 border-gray-300"
-          >
-            Cancel
-          </button>
-
-          <button
-          type="button"
-            onClick={() => setShowColorPicker(null)}
-            className="px-3 py-1.5 text-xs rounded-md
-                       bg-blue-600 text-white hover:bg-blue-700"
-          >
-            Done
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
-  )}
-</AnimatePresence>
-
-              {/* COLOR EDITOR */}
-              {renderColorEditor(i, j, c)}
-
-                  {/* FOOTWEAR SIZE AVAILABILITY */}
-<div className=" p-4 bg-white space-y-3 border-t border-gray-200">
-  <div>
-    <h3 className="text-sm font-semibold text-gray-800">
-      Size Availability
-    </h3>
-    <p className="text-xs text-gray-500">
-      This size is available if at least one color has stock
-    </p>
-  </div>
-
-  {(() => {
-    const colors = sizeBlock.colors ?? [];
-
-    // normalize stock once
-    const normalizedColors = colors.map((c) => ({
-      ...c,
-      stock: Number(c.stock) || 0,
-    }));
-
-    const allOutOfStock =
-      normalizedColors.length === 0 ||
-      normalizedColors.every((c) => c.stock <= 0);
-
-    const toggleAvailability = () => {
-      const updated = [...formik.values.electronicsVariants];
-
-      updated[i].colors = normalizedColors.map((c) => {
-        // TURN OFF → store last valid stock
-        if (!allOutOfStock) {
-          return {
-            ...c,
-            _lastStock: c.stock > 0 ? c.stock : c._lastStock ?? 1,
-            stock: 0,
-          };
-        }
-
-        // TURN ON → restore safely
-        return {
-          ...c,
-          stock:
-            typeof c._lastStock === "number" && c._lastStock > 0
-              ? c._lastStock
-              : 1,
-        };
-      });
-
-      formik.setFieldValue("electronicsVariants", updated);
-    };
-
-    return (
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.97 }}
-        onClick={toggleAvailability}
-        className={`
-          w-full flex items-center justify-between
-          px-4 py-3 rounded-sm border transition
-          ${
-            allOutOfStock
-              ? "bg-red-50 border-red-400 text-red-700"
-              : "bg-green-50 border-green-400 text-green-700"
+        <input
+          placeholder="Model"
+          value={model.model}
+          onChange={(e) =>
+            formik.setFieldValue(
+              `electronicsVariants[${index}].model`,
+              e.target.value
+            )
           }
-        `}
-      >
-        <div className="flex items-center gap-3">
-          {allOutOfStock ? (
-            <PackageX className="w-5 h-5" />
-          ) : (
-            <PackageCheck className="w-5 h-5" />
-          )}
+          className="border px-3 py-2 text-sm"
+        />
 
-          <div className="text-left">
-            <p className="font-semibold text-sm">
-              Size {sizeBlock.size} –{" "}
-              {allOutOfStock ? "Unavailable" : "Available"}
-            </p>
-            <p className="text-xs opacity-80">
-              {allOutOfStock
-                ? "All colors are out of stock"
-                : "At least one color is in stock"}
-            </p>
-          </div>
-        </div>
+        <input
+          placeholder="Warranty"
+          value={model.warranty}
+          onChange={(e) =>
+            formik.setFieldValue(
+              `electronicsVariants[${index}].warranty`,
+              e.target.value
+            )
+          }
+          className="border px-3 py-2 text-sm"
+        />
+      </div>
 
-        {/* TOGGLE */}
-        <div
-          className={`
-            w-12 h-6 rounded-full p-1 flex
-            transition-colors
-            ${allOutOfStock ? "bg-red-500" : "bg-green-500"}
-          `}
-        >
-          <div
-            className={`
-              w-4 h-4 bg-white rounded-full shadow
-              transition-all
-              ${allOutOfStock ? "ml-auto" : ""}
-            `}
+      {/* VARIANTS */}
+      <div className="mt-4 space-y-3">
+        {variants.map((v, j) => (
+          <ElectronicsVariantBlock
+            key={j}
+            modelIndex={index}
+            variantIndex={j}
+            variant={v}
+            formik={formik}
           />
-        </div>
-      </motion.button>
-    );
-  })()}
+        ))}
+      </div>
 
-  <p className="text-[11px] text-gray-400 leading-snug">
-    Tip: Size availability is derived from color stock.
-    Turning it off sets all color stock to 0.
-  </p>
-</div>
-
-              {/* DELETE — ONLY IN EDIT MODE */}
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.95 }}
-                onClick={() => removeColor(i, j)}
-                className="w-100 mx-auto text-sm text-red-600 border border-red-200
-                           py-2 rounded-md hover:bg-red-100 hover:scale-105 my-2 flex justify-center place-item-center"
-              >
-                🗑️ Delete this color
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    );
-  })}
-
-  {/* ADD COLOR */}
-  <button
-    type="button"
-    onClick={() => addColor(i)}
-    className="text-sm text-blue-600 hover:underline mt-4"
-  >
-    ➕ Add another color
-  </button>
-</div>
-
-</div>
-
-          </motion.div>
-          )
-       
-})}
-      </AnimatePresence>
-      
-    </div>
+      <button
+        type="button"
+        onClick={addVariant}
+        className="mt-3 text-sm text-blue-600"
+      >
+        ➕ Add Variant
+      </button>
+    </motion.div>
   );
 }

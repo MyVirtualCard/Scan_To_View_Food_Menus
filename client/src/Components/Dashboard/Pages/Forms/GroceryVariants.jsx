@@ -251,7 +251,7 @@ const syncOutOfStockFromStock = (index, stock) => {
     isOut
   );
 };
-console.log(formik.values.groceryVariants)
+
   return (
     <motion.div
       layout
@@ -1318,6 +1318,7 @@ onBlur={() => {
                           badge on the product card.
                         </small>
                       </div>
+
 <div className="py-4 bg-white space-y-4 border-t border-gray-200">
   {/* TITLE */}
   <div>

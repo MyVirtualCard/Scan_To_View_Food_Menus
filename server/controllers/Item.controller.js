@@ -144,6 +144,69 @@ export const finalizeFootwearImages = async (variants, shopId) => {
   return variants;
 };
 
+export const finalizeElectricalImages = async (variants, shopId) => {
+  const finalizedVariants = [];
+
+  for (const v of variants) {
+    let finalizedImages = [];
+
+    // ================= UPLOAD MODE =================
+    if (v.ImageType === "Upload_Image") {
+      for (const img of v.images || []) {
+        // already permanent
+        if (!img.public_id?.startsWith("temp/")) {
+          finalizedImages.push(img);
+          continue;
+        }
+
+        // promote temp → permanent
+        const newPublicId = img.public_id.replace(
+          "temp/items/electronics",
+          `items/electronics/${shopId}`
+        );
+
+        const result = await cloudinary.uploader.rename(
+          img.public_id,
+          newPublicId
+        );
+
+        finalizedImages.push({
+          url: result.secure_url,
+          public_id: result.public_id,
+        });
+      }
+    }
+
+    // ================= PASTE MODE =================
+    if (v.ImageType === "Paste_Image_Address") {
+      for (const url of v.ImageAddress || []) {
+        if (!url) continue;
+
+        // normalize pasted URL into image object
+        finalizedImages.push({
+          url,
+          public_id: `external/${shopId}/${Buffer.from(url).toString("base64")}`,
+        });
+      }
+    }
+
+    // 🛑 HARD SAFETY
+    if (finalizedImages.length === 0) {
+      throw new Error(
+        `Electronics SKU ${v.sku}: image finalization resulted in 0 images`
+      );
+    }
+
+    finalizedVariants.push({
+      ...v,
+      images: finalizedImages,
+    });
+  }
+
+  return finalizedVariants;
+};
+
+
 const normalizeSize = (raw, context = "size") => {
   if (raw === null || raw === undefined) return null;
 
@@ -618,7 +681,6 @@ for (let i = 0; i < footwear.variants.length; i++) {
   break;
 }
 
-
 // ---------------- ELECTRONICS ----------------
 case "Electronics": {
   if (
@@ -628,55 +690,106 @@ case "Electronics": {
   ) {
     return res.status(400).json({
       success: false,
-      message: "At least one electronics variant is required",
+      message: "At least one electronics variant is required!",
     });
   }
 
-  const electronicsVariants = electronics.variants
-    .filter(v => v.brand && v.model && v.price)
-    .map(v => ({
-      brand: v.brand,
-      model: v.model,
+  // 🔥 FINALIZE IMAGES ONCE
+  const finalizedVariants = await finalizeElectricalImages(
+    electronics.variants,
+    shop._id
+  );
+
+  let totalStock = 0;
+  const variants = [];
+
+  for (let i = 0; i < finalizedVariants.length; i++) {
+    const v = finalizedVariants[i];
+
+    // 🛑 HARD VALIDATION (POST-FINALIZATION)
+    if (!v.brand || !v.model) {
+      throw new Error(
+        `Electronics variant ${i}: brand and model are required!`
+      );
+    }
+
+    if (!v.price) {
+      throw new Error(
+        `Electronics ${v.brand} ${v.model}: price is required!`
+      );
+    }
+
+    if (!v.sku) {
+      throw new Error(
+        `Electronics ${v.brand} ${v.model}: SKU is required!`
+      );
+    }
+
+    if (!Array.isArray(v.images) || v.images.length === 0) {
+      throw new Error(
+        `Electronics SKU ${v.sku}: at least one image is required!`
+      );
+    }
+
+    const price = Number(v.price);
+    const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
+    const stock = Number(v.stock) || 0;
+
+    variants.push({
+      // 🔹 DOMAIN
+      brand: v.brand.trim(),
+      model: v.model.trim(),
+      colorName: v.colorName || "",
+      colorCode: v.colorCode || "#000000",
       warranty: v.warranty || "",
-      color: v.color || "",
-      features: v.features || "",
 
-      price: Number(v.price),
-      offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+      features: Array.isArray(v.features) ? v.features : [],
 
+      // 🔹 PRICING
+      price,
+      offerPrice,
       discount:
-        v.price && v.offerPrice && v.offerPrice < v.price
-          ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+        price && offerPrice && offerPrice < price
+          ? Math.round(((price - offerPrice) / price) * 100)
           : 0,
 
-      gst: v.gst ? Number(v.gst) : 0,
+      // 🔹 TAX
+      gst: Number(v.gst) || 0,
       gstType: v.gstType || "exclusive",
 
-      stock: v.stock ? Number(v.stock) : 0,
+      // 🔹 INVENTORY
+      stock,
+      outOfStock: stock <= 0,
+      _lastStock: stock > 0 ? stock : null,
 
-      sku: v.sku || null,
+      // 🔹 IDENTIFIERS
+      skuMode: v.skuMode || "auto",
+      sku: v.sku.toUpperCase(),
       barcode: v.barcode || null,
-    }));
 
-  if (electronicsVariants.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid electronics variants",
+      // 🔹 UI
+      productLabel: v.productLabel || "none",
+
+      // 🔹 IMAGES (CORRECT)
+      ImageType: v.ImageType || "Upload_Image",
+      ImageAddress: Array.isArray(v.ImageAddress)
+        ? v.ImageAddress.filter(Boolean)
+        : [],
+      images: v.images,
     });
-  }
 
-  const outOfStock = electronicsVariants.every(v => v.stock === 0);
+    totalStock += stock;
+  }
 
   item = await Electronics.create({
     ...basePayload,
-    electronicsVariants,
-    outOfStock,
+    electronicsVariants: variants,
+    totalStock,
+    outOfStock: totalStock === 0,
   });
 
   break;
 }
-
-    
 
       // ---------------- FURNITURE ----------------
       case "Furniture": {
@@ -1325,9 +1438,7 @@ case "Footwear": {
 
   break;
 }
-
-
-   // ---------------- ELECTRONICS ----------------
+// ---------------- ELECTRONICS ----------------
 case "Electronics": {
   if (
     !electronics?.variants ||
@@ -1336,50 +1447,105 @@ case "Electronics": {
   ) {
     return res.status(400).json({
       success: false,
-      message: "At least one electronics variant is required",
+      message: "At least one electronics variant is required!",
     });
   }
 
-  const electronicsVariants = electronics.variants
-    .filter(v => v.brand && v.model && v.price)
-    .map(v => ({
-      brand: v.brand,
-      model: v.model,
+  // 🔥 FINALIZE IMAGES ONCE (same as CREATE)
+  const finalizedVariants = await finalizeElectricalImages(
+    electronics.variants,
+    shop._id
+  );
+
+  let totalStock = 0;
+  const variants = [];
+
+  for (let i = 0; i < finalizedVariants.length; i++) {
+    const v = finalizedVariants[i];
+
+    // 🛑 HARD VALIDATION (SAME AS CREATE)
+    if (!v.brand || !v.model) {
+      throw new Error(
+        `Electronics variant ${i}: brand and model are required`
+      );
+    }
+
+    if (!v.price) {
+      throw new Error(
+        `Electronics ${v.brand} ${v.model}: price is required`
+      );
+    }
+
+    if (!v.sku) {
+      throw new Error(
+        `Electronics ${v.brand} ${v.model}: SKU is required`
+      );
+    }
+
+    if (!Array.isArray(v.images) || v.images.length === 0) {
+      throw new Error(
+        `Electronics SKU ${v.sku}: at least one image is required`
+      );
+    }
+
+    const price = Number(v.price);
+    const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
+    const stock = Number(v.stock) || 0;
+
+    variants.push({
+      // 🔹 DOMAIN
+      brand: v.brand.trim(),
+      model: v.model.trim(),
+      colorName: v.colorName || "",
+      colorCode: v.colorCode || "#000000",
       warranty: v.warranty || "",
-      color: v.color || "",
-      features: v.features || "",
 
-      price: Number(v.price),
-      offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+      features: Array.isArray(v.features) ? v.features : [],
 
+      // 🔹 PRICING
+      price,
+      offerPrice,
       discount:
-        v.price && v.offerPrice && v.offerPrice < v.price
-          ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+        price && offerPrice && offerPrice < price
+          ? Math.round(((price - offerPrice) / price) * 100)
           : 0,
 
-      gst: v.gst ? Number(v.gst) : 0,
+      // 🔹 TAX
+      gst: Number(v.gst) || 0,
       gstType: v.gstType || "exclusive",
 
-      stock: v.stock ? Number(v.stock) : 0,
+      // 🔹 INVENTORY
+      stock,
+      outOfStock: stock <= 0,
+      _lastStock: stock > 0 ? stock : null,
 
-      sku: v.sku || null,
+      // 🔹 IDENTIFIERS
+      skuMode: v.skuMode || "auto",
+      sku: v.sku.toUpperCase(),
       barcode: v.barcode || null,
-    }));
 
-  if (electronicsVariants.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid electronics variants",
+      // 🔹 UI
+      productLabel: v.productLabel || "none",
+
+      // 🔹 IMAGES
+      ImageType: v.ImageType || "Upload_Image",
+      ImageAddress: Array.isArray(v.ImageAddress)
+        ? v.ImageAddress.filter(Boolean)
+        : [],
+      images: v.images,
     });
+
+    totalStock += stock;
   }
 
-  const outOfStock = electronicsVariants.every(v => v.stock <= 0);
+  const outOfStock = totalStock === 0;
 
   updatedItem = await Electronics.findByIdAndUpdate(
     id,
     {
       ...basePayload,
-      electronicsVariants,
+      electronicsVariants: variants,
+      totalStock,
       outOfStock,
     },
     { new: true }
