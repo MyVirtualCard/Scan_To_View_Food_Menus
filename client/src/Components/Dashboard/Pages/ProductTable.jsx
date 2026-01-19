@@ -98,7 +98,7 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                   return (
                     <motion.tr
                       key={data._id}
-                      className="text-sm text-gray-700  hover:bg-[#d6d6d686]"
+                      className="text-sm text-gray-700  hover:bg-[#bdffbbdc]"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
@@ -230,23 +230,56 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
 )}
 
 
-                        {data.productType === "Electronics" &&
-                        data.electronicsVariants?.length > 0 ? (
-                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
-                            {data.electronicsVariants.map((v, i) => (
-                              <div
-                                key={i}
-                                className="bg-white  shadow-sm rounded-md px-2 py-1 w-full text-xs flex flex-col items-start hover:border-gray-400 transition gap-1"
-                              >
-                                <span className="text-gray-600 text-[1rem]">
-                                  ₹{v.price}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          ""
-                        )}
+                {data.productType === "Electronics" &&
+data.electronicsVariants?.length > 0 ? (
+  <div className="max-h-28 overflow-y-auto grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-2">
+    {data.electronicsVariants.map((v, i) => {
+      const hasOffer =
+        Number(v.offerPrice) > 0 &&
+        Number(v.offerPrice) < Number(v.price);
+
+      const sellingPrice = hasOffer ? v.offerPrice : v.price;
+
+      return (
+        <div
+          key={i}
+          className="w-full rounded-sm border border-gray-300 bg-white px-2 py-1.5
+                     text-xs flex flex-col gap-0.5 hover:border-gray-400 transition"
+        >
+          {/* Variant Label */}
+          <span className="text-[11px] text-gray-500 truncate">
+            {v.colorName || "Variant"}
+          </span>
+
+          {/* PRICE */}
+          <div className="flex items-start flex-col gap-1">
+            <span className="font-semibold text-gray-900 text-sm">
+              ₹{v.price}
+            </span>
+{/* 
+            {hasOffer && (
+              <span className="line-through text-[11px] text-gray-400">
+                ₹{v.price}
+              </span>
+            )} */}
+          </div>
+
+          {/* STOCK */}
+          <span
+            className={`text-[10px] font-medium ${
+              v.stock > 0
+                ? "text-green-600"
+                : "text-red-500"
+            }`}
+          >
+            {v.stock > 0 ? `Stock: ${v.stock}` : "Out of stock"}
+          </span>
+        </div>
+      );
+    })}
+  </div>
+) : null}
+
                       </td>
 
                       {/* 💚 Offer Price */}
@@ -338,40 +371,71 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
     })}
   </div>
 )}
+{data.productType === "Electronics" &&
+data.electronicsVariants?.length > 0 ? (
+  <div
+    className="
+      max-h-30 overflow-y-auto
+      grid grid-cols-2
+      sm:grid-cols-2
+      md:grid-cols-2
+      gap-2
+    "
+  >
+    {data.electronicsVariants
+      .filter(
+        (v) =>
+          Number(v.offerPrice) > 0 &&
+          Number(v.offerPrice) < Number(v.price)
+      )
+      .map((v, i) => (
+        <div
+          key={i}
+          className="
+            rounded-sm border border-green-200
+            bg-gradient-to-br from-green-50 to-white
+            px-1 py-1
+            flex flex-col gap-1
+            hover:shadow-sm hover:border-green-400
+            transition
+          "
+        >
+          {/* VARIANT LABEL */}
+          <span className="text-[11px] text-gray-600 truncate">
+            {v.colorName || v.model || "Variant"}
+          </span>
 
-                        {data.productType === "Electronics" &&
-                        data.electronicsVariants?.length > 0 ? (
-                          // 🛒 Grocery variants with offer price
-                          <div className="max-h-24 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 justify-items-start">
-                            {data.electronicsVariants.some(
-                              (v) => v.offerPrice
-                            ) ? (
-                              data.electronicsVariants
-                                .filter((v) => v.offerPrice)
-                                .map((v, i) => (
-                                  <div
-                                    key={i}
-                                    className="bg-green-50  px-2 py-1 w-full text-[1rem] flex flex-col items-center hover:bg-green-100 transition"
-                                  >
-                                    <span className="text-green-700">
-                                      ₹{v.offerPrice}
-                                    </span>
-                                  </div>
-                                ))
-                            ) : (
-                              <span className="text-gray-400 font-light col-span-full text-left">
-                                Null
-                              </span>
-                            )}
-                          </div>
-                        ) : data.offerPrice ? (
-                          // 🏷️ Single product with offer price
-                          <span className="text-green-700">
-                            ₹{data.offerPrice}
-                          </span>
-                        ) : (
-                          ""
-                        )}
+          {/* PRICE ROW */}
+          <div className="flex items-start flex-col gap-1">
+            <span className="text-green-700 font-semibold text-[0.7rem] sm:text-sm">
+              ₹{v.offerPrice}
+            </span>
+      
+          </div>
+
+          {/* DISCOUNT (OPTIONAL BUT POWERFUL) */}
+          <span className="text-[10px] text-green-600 font-medium">
+            Save ₹{Number(v.price) - Number(v.offerPrice)}
+          </span>
+        </div>
+      ))}
+
+    {/* NO OFFERS FALLBACK */}
+    {data.electronicsVariants.every(
+      (v) =>
+        !v.offerPrice || Number(v.offerPrice) >= Number(v.price)
+    ) && (
+      <span className="col-span-full text-xs text-gray-400 italic">
+        No active offers on variants
+      </span>
+    )}
+  </div>
+) : data.offerPrice ? (
+  <span className="text-green-700 font-semibold text-base">
+    ₹{data.offerPrice}
+  </span>
+) : null}
+
                       </td>
 
                       {/* Dynamic Info */}
@@ -441,28 +505,59 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
   </div>
 )}
 
-                        {data.productType === "Electronics" && (
-                          <div className="flex flex-wrap justify-start gap-1">
-                            {data.electronicsVariants?.length > 0 ? (
-                              data.electronicsVariants.map((v, i) => (
-                                <div
-                                  key={i}
-                                  className="flex flex-col items-start gap-1 text-xs bg-white px-2 py-1 rounded shadow-sm"
-                                >
-                                  <small>Warranty : {v.warranty}</small>
-                                  <span className="text-gray-600">
-                                    Stock: {v.stock} | GST: {v.gst}%
-                                  </span>
-                                </div>
-                              ))
-                            ) : (
-                              <span>
-                                Stock: {data.stock}/{data.qty} | Unit:{" "}
-                                {data.unit || "-"}
-                              </span>
-                            )}
-                          </div>
-                        )}
+                      {data.productType === "Electronics" && (
+  <div className="flex flex-wrap gap-2">
+    {data.electronicsVariants?.length > 0 ? (
+      data.electronicsVariants.map((v, i) => {
+        const lowStock = Number(v.stock) <= 5;
+
+        return (
+          <div
+            key={i}
+            className="
+              w-auto
+              rounded-sm border border-gray-300
+              bg-white px-2 py-2
+              text-xs
+              shadow-sm
+              hover:shadow-md
+              transition gap-2">
+            {/* WARRANTY */}
+            <div className="flex items-center justify-between mb-1 gap-3">
+              <span className="text-gray-500">Warranty</span>
+                  <span>:</span>
+              <span className="font-semibold text-gray-800">
+                {v.warranty || "—"}
+              </span>
+            </div>
+
+
+            {/* GST */}
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-gray-500">GST </span>
+              <span>:</span>
+              <span className="font-semibold text-gray-700">
+                {v.gst}%
+              </span>
+            </div>
+
+            {/* LOW STOCK BADGE */}
+            {lowStock && (
+              <span className="mt-2 inline-block text-[10px] px-2 py-0.5 rounded bg-red-100 text-red-700">
+                Low stock
+              </span>
+            )}
+          </div>
+        );
+      })
+    ) : (
+      <div className="text-xs text-gray-500">
+        Stock: {data.stock}/{data.qty} • Unit: {data.unit || "-"}
+      </div>
+    )}
+  </div>
+)}
+
                       </td>
 
                       {/* Actions */}
@@ -534,6 +629,7 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                     </div>
                   </motion.div>
                 ))
+
               ) : products?.length > 0 ? (
                 products.map((data, index) => (
                   <motion.div

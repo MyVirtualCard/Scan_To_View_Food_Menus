@@ -14,7 +14,8 @@ import {
 deleteGroceryVariant,
 deleteClothingSizeVariant,
 deleteFootwearSizeVariant,
-deleteFootwearColor
+deleteFootwearColor,
+deleteElectronicsVariant
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 import { deleteFootwearColorImage,deleteGroceryVariantImage,deleteClothingSizeImage, deleteElectronicsVariantImage } from "../controllers/DeleteProductSingleImage.js";
@@ -86,5 +87,10 @@ router.delete(
 router.delete(
   "/footwear/:id/size",
   deleteFootwearSizeVariant
+);
+//Delete specific Electrical Variant
+router.delete(
+  "/electronics/:id/variant",
+  deleteElectronicsVariant
 );
 export default router;

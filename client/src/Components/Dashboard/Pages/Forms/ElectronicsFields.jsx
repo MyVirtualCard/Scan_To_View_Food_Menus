@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 import { X, GripVertical } from "lucide-react";
+import FeaturesEditor from "./FeatureEditor";
 export default function ElectronicsVariants({ formik }) {
 
     const [uploading, setUploading] = useState(false);
@@ -623,6 +624,7 @@ const hasValidImages = (variant) => {
     )
   }
 />
+
 <div className="mt-4">
   <label className="block text-[11px] uppercase tracking-wide text-gray-600 mb-2">
     Warranty
@@ -1370,171 +1372,171 @@ const Select = ({ label, options, icon: Icon, ...props }) => (
 
 
 
-const FeaturesEditor = ({ value = [], onChange }) => {
-  // 🔒 Ensure at least one feature
-  const safeValue =
-    value.length === 0 ? [{ title: "", description: "" }] : value;
+// const FeaturesEditor = ({ value = [], onChange }) => {
+//   // 🔒 Ensure at least one feature
+//   const safeValue =
+//     value.length === 0 ? [{ title: "", description: "" }] : value;
 
-  const [activeIndex, setActiveIndex] = useState(0);
+//   const [activeIndex, setActiveIndex] = useState(0);
 
-  const addFeature = () => {
-    const updated = [...safeValue, { title: "", description: "" }];
-    onChange(updated);
-    setActiveIndex(updated.length - 1);
-  };
+//   const addFeature = () => {
+//     const updated = [...safeValue, { title: "", description: "" }];
+//     onChange(updated);
+//     setActiveIndex(updated.length - 1);
+//   };
 
-  const update = (i, key, val) => {
-    const copy = [...safeValue];
-    copy[i][key] = val;
-    onChange(copy);
-  };
+//   const update = (i, key, val) => {
+//     const copy = [...safeValue];
+//     copy[i][key] = val;
+//     onChange(copy);
+//   };
 
-  const remove = (i) => {
-    if (safeValue.length === 1) return;
+//   const remove = (i) => {
+//     if (safeValue.length === 1) return;
 
-    const copy = [...safeValue];
-    copy.splice(i, 1);
-    onChange(copy);
+//     const copy = [...safeValue];
+//     copy.splice(i, 1);
+//     onChange(copy);
 
-    if (activeIndex === i) {
-      setActiveIndex(0);
-    }
-  };
+//     if (activeIndex === i) {
+//       setActiveIndex(0);
+//     }
+//   };
 
-  return (
-    <div className="mt-2 bg-gray-50 rounded-xl p-3 border border-gray-200">
-      {/* HEADER */}
-      <div className="flex justify-between items-center mb-4">
-        <span className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-          ⚙️ Key Features
-        </span>
+//   return (
+//     <div className="mt-2 bg-gray-50 rounded-xl p-3 border border-gray-200">
+//       {/* HEADER */}
+//       <div className="flex justify-between items-center mb-4">
+//         <span className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+//           ⚙️ Key Features
+//         </span>
 
-        <button
-          type="button"
-          onClick={addFeature}
-          className="text-xs px-3 py-1.5 rounded-md
-                     border border-indigo-400
-                     bg-indigo-50 text-indigo-700
-                     hover:bg-indigo-100 transition"
-        >
-          + Add Feature
-        </button>
-      </div>
+//         <button
+//           type="button"
+//           onClick={addFeature}
+//           className="text-xs px-3 py-1.5 rounded-md
+//                      border border-indigo-400
+//                      bg-indigo-50 text-indigo-700
+//                      hover:bg-indigo-100 transition"
+//         >
+//           + Add Feature
+//         </button>
+//       </div>
 
-      {/* FEATURES */}
-      <div className="space-y-2">
-        {safeValue.map((f, i) => {
-          const isActive = i === activeIndex;
+//       {/* FEATURES */}
+//       <div className="space-y-2">
+//         {safeValue.map((f, i) => {
+//           const isActive = i === activeIndex;
 
-          return (
-            <div
-              key={i}
-              className={`rounded-lg border transition
-                ${isActive ? "border-indigo-400 bg-white" : "border-gray-300 bg-white"}
-              `}
-            >
-              {/* HEADER ROW */}
-              <button
-                type="button"
-                onClick={() => setActiveIndex(i)}
-                className="w-full flex items-center justify-between px-4 py-3 text-left"
-              >
-                <div className="flex items-center gap-4 justify-start w-[90%]">
-                  <span
-                    className={`text-xs font-semibold px-2 flex-1 py-0.5 rounded-full
-                      ${
-                        i === 0
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                  >
-                    {i === 0 ? "Primary" : `Feature ${i + 1}`}
-                  </span>
+//           return (
+//             <div
+//               key={i}
+//               className={`rounded-lg border transition
+//                 ${isActive ? "border-indigo-400 bg-white" : "border-gray-300 bg-white"}
+//               `}
+//             >
+//               {/* HEADER ROW */}
+//               <button
+//                 type="button"
+//                 onClick={() => setActiveIndex(i)}
+//                 className="w-full flex items-center justify-between px-4 py-3 text-left"
+//               >
+//                 <div className="flex items-center gap-4 justify-start w-[90%]">
+//                   <span
+//                     className={`text-xs font-semibold px-2 flex-1 py-0.5 rounded-full
+//                       ${
+//                         i === 0
+//                           ? "bg-green-100 text-green-700"
+//                           : "bg-gray-100 text-gray-600"
+//                       }`}
+//                   >
+//                     {i === 0 ? "Primary" : `Feature ${i + 1}`}
+//                   </span>
 
-                  <span className="text-sm font-medium flex-11 text-gray-800 truncate">
-                    {f.title || "Untitled feature"}
-                  </span>
-                </div>
+//                   <span className="text-sm font-medium flex-11 text-gray-800 truncate">
+//                     {f.title || "Untitled feature"}
+//                   </span>
+//                 </div>
 
-                <span className="text-xs text-white font-semibold 
-                border border-gray-300 py-1 px-2 rounded-sm bg-gray-600 hover:bg-gray-400">
-                  {isActive ? "Editing" : "✏️ Edit"}
-                </span>
-              </button>
+//                 <span className="text-xs text-white font-semibold 
+//                 border border-gray-300 py-1 px-2 rounded-sm bg-gray-600 hover:bg-gray-400">
+//                   {isActive ? "Editing" : "✏️ Edit"}
+//                 </span>
+//               </button>
 
-              {/* EDIT PANEL */}
-              <AnimatePresence initial={false}>
-                {isActive && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="px-4 pb-4 space-y-3"
-                  >
-                    {/* TITLE */}
-                    <input
-                      placeholder="Feature title (e.g. Bluetooth 5.3)"
-                      value={f.title}
-                      onChange={(e) =>
-                        update(i, "title", e.target.value)
-                      }
-                      className="w-full text-sm font-medium
-                                 border border-gray-300 rounded-md
-                                 px-3 py-2
-                                 focus:ring-2 focus:ring-indigo-400
-                                 outline-none"
-                    />
+//               {/* EDIT PANEL */}
+//               <AnimatePresence initial={false}>
+//                 {isActive && (
+//                   <motion.div
+//                     initial={{ opacity: 0, height: 0 }}
+//                     animate={{ opacity: 1, height: "auto" }}
+//                     exit={{ opacity: 0, height: 0 }}
+//                     transition={{ duration: 0.2 }}
+//                     className="px-4 pb-4 space-y-3"
+//                   >
+//                     {/* TITLE */}
+//                     <input
+//                       placeholder="Feature title (e.g. Bluetooth 5.3)"
+//                       value={f.title}
+//                       onChange={(e) =>
+//                         update(i, "title", e.target.value)
+//                       }
+//                       className="w-full text-sm font-medium
+//                                  border border-gray-300 rounded-md
+//                                  px-3 py-2
+//                                  focus:ring-2 focus:ring-indigo-400
+//                                  outline-none"
+//                     />
 
-                    {/* DESCRIPTION */}
-                    <textarea
-                      placeholder="Explain the benefit in one short sentence"
-                      value={f.description}
-                      onChange={(e) =>
-                        update(i, "description", e.target.value)
-                      }
-                      rows={3}
-                      className="w-full text-sm text-gray-700
-                                 border border-gray-300 rounded-md
-                                 px-3 py-2 resize-none
-                                 focus:ring-2 focus:ring-indigo-400
-                                 outline-none"
-                    />
+//                     {/* DESCRIPTION */}
+//                     <textarea
+//                       placeholder="Explain the benefit in one short sentence"
+//                       value={f.description}
+//                       onChange={(e) =>
+//                         update(i, "description", e.target.value)
+//                       }
+//                       rows={3}
+//                       className="w-full text-sm text-gray-700
+//                                  border border-gray-300 rounded-md
+//                                  px-3 py-2 resize-none
+//                                  focus:ring-2 focus:ring-indigo-400
+//                                  outline-none"
+//                     />
 
-                    {/* ACTIONS */}
-                    <div className={`flex  items-center ${safeValue.length > 1 ? 'justify-between':"justify-end"}`}>
-                      {safeValue.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => remove(i)}
-                          className="text-xs text-red-600 hover:underline"
-                        >
-                          Remove
-                        </button>
-                      )}
+//                     {/* ACTIONS */}
+//                     <div className={`flex  items-center ${safeValue.length > 1 ? 'justify-between':"justify-end"}`}>
+//                       {safeValue.length > 1 && (
+//                         <button
+//                           type="button"
+//                           onClick={() => remove(i)}
+//                           className="text-xs text-red-600 hover:underline"
+//                         >
+//                           Remove
+//                         </button>
+//                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => setActiveIndex(null)}
-                        className="text-xs px-3 py-1.5 rounded-sm
-                                   bg-green-600 text-white
-                                   hover:bg-green-700 transition"
-                      >
-                        Done
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </div>
+//                       <button
+//                         type="button"
+//                         onClick={() => setActiveIndex(null)}
+//                         className="text-xs px-3 py-1.5 rounded-sm
+//                                    bg-green-600 text-white
+//                                    hover:bg-green-700 transition"
+//                       >
+//                         Done
+//                       </button>
+//                     </div>
+//                   </motion.div>
+//                 )}
+//               </AnimatePresence>
+//             </div>
+//           );
+//         })}
+//       </div>
 
-      {/* HELPER */}
-      <p className="mt-3 text-[11px] text-gray-500">
-        Tip: Only one feature is edited at a time. The first feature is highlighted on the product page.
-      </p>
-    </div>
-  );
-};
+//       {/* HELPER */}
+//       <p className="mt-3 text-[11px] text-gray-500">
+//         Tip: Only one feature is edited at a time. The first feature is highlighted on the product page.
+//       </p>
+//     </div>
+//   );
+// };

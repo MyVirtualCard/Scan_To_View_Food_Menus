@@ -1488,6 +1488,7 @@ const variantLabel =
               </small>
             </div>
           </div>
+          
           {/* Decription */}
           <ProductDescriptionEditor formik={formik} />
 

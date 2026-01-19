@@ -1845,6 +1845,71 @@ export const deleteFootwearSizeVariant = async (req, res) => {
   }
 };
 
+export const deleteElectronicsVariant = async (req, res) => {
+  try {
+    const { id } = req.params;        // Item ID
+    const { variantId } = req.body;   // Electronics Variant ID
+
+    if (!variantId) {
+      return res.status(400).json({
+        success: false,
+        message: "variantId is required",
+      });
+    }
+
+    const item = await Electronics.findById(id);
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found",
+      });
+    }
+
+    const variant = item.electronicsVariants.id(variantId);
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Variant not found",
+      });
+    }
+
+    /* 🔥 DELETE ALL VARIANT IMAGES FROM CLOUDINARY */
+    const publicIds = (variant.images || [])
+      .map(img => img?.public_id)
+      .filter(Boolean);
+
+    if (publicIds.length > 0) {
+      await cloudinary.api.delete_resources(publicIds, {
+        resource_type: "image",
+      });
+    }
+
+    /* 🔥 REMOVE VARIANT FROM DOCUMENT */
+    variant.deleteOne();
+
+    /* 🔄 RECALCULATE TOTAL STOCK */
+    item.totalStock = item.electronicsVariants.reduce(
+      (sum, v) => sum + (Number(v.stock) || 0),
+      0
+    );
+
+    item.outOfStock = item.totalStock <= 0;
+
+    await item.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Electronics variant and images deleted successfully",
+    });
+
+  } catch (err) {
+    console.error("deleteElectronicsVariant Error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
 
 const getModelByType = (type) => {
   switch (type) {
@@ -1969,16 +2034,11 @@ export const filterProductsByCategories = async (req, res) => {
   }
 };
 
-
-
-// DELETE ITEM by ID (delete all variant images from Cloudinary)
-
 // export const DeleteItemById = async (req, res) => {
 //   try {
 //     const { id } = req.params;
 
 //     const item = await ItemModel.findById(id);
-    
 //     if (!item) {
 //       return res.status(404).json({
 //         success: false,
@@ -1988,9 +2048,8 @@ export const filterProductsByCategories = async (req, res) => {
 
 //     const deletions = [];
 
-//     const collectImages = (images) => {
+//     const collectImages = (images = []) => {
 //       if (!Array.isArray(images)) return;
-
 //       for (const img of images) {
 //         if (img?.public_id) {
 //           deletions.push(
@@ -2000,16 +2059,36 @@ export const filterProductsByCategories = async (req, res) => {
 //       }
 //     };
 
-//     // 🔹 Variants
-//     for (const variant of item.variants || []) {
-//       collectImages(variant.images);
-//     }
-//     // 🔹 Sizes
-//     for (const size of item.sizes || []) {
-//       collectImages(size.images);
+//     /* ---------------- GROCERY ---------------- */
+//     if (Array.isArray(item.variants)) {
+//       for (const v of item.variants) {
+//         collectImages(v.images);
+//       }
 //     }
 
-//     if (deletions.length) {
+//     /* ---------------- CLOTHING ---------------- */
+//     if (Array.isArray(item.sizes)) {
+//       for (const s of item.sizes) {
+//         collectImages(s.images);
+//       }
+//     }
+
+//     /* ---------------- FOOTWEAR (CRITICAL) ---------------- */
+//     if (Array.isArray(item.footwearVariants)) {
+//       for (const size of item.footwearVariants) {
+//         if (!Array.isArray(size.colors)) continue;
+
+//         for (const color of size.colors) {
+//           collectImages(color.images);
+//         }
+//       }
+//     }
+
+//     /* ---------------- OPTIONAL FUTURE TYPES ---------------- */
+//     // Electronics / Furniture images can be added here later
+
+//     /* ---------------- CLOUDINARY DELETE ---------------- */
+//     if (deletions.length > 0) {
 //       const results = await Promise.allSettled(deletions);
 
 //       results.forEach((r) => {
@@ -2023,9 +2102,8 @@ export const filterProductsByCategories = async (req, res) => {
 
 //     return res.status(200).json({
 //       success: true,
-//       message: "Item and all uploaded images deleted successfully",
+//       message: "Item and all related images deleted successfully",
 //     });
-
 //   } catch (err) {
 //     console.error("Delete Item Error:", err);
 //     return res.status(500).json({
@@ -2034,7 +2112,6 @@ export const filterProductsByCategories = async (req, res) => {
 //     });
 //   }
 // };
-
 export const DeleteItemById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -2051,6 +2128,7 @@ export const DeleteItemById = async (req, res) => {
 
     const collectImages = (images = []) => {
       if (!Array.isArray(images)) return;
+
       for (const img of images) {
         if (img?.public_id) {
           deletions.push(
@@ -2074,7 +2152,7 @@ export const DeleteItemById = async (req, res) => {
       }
     }
 
-    /* ---------------- FOOTWEAR (CRITICAL) ---------------- */
+    /* ---------------- FOOTWEAR ---------------- */
     if (Array.isArray(item.footwearVariants)) {
       for (const size of item.footwearVariants) {
         if (!Array.isArray(size.colors)) continue;
@@ -2085,8 +2163,12 @@ export const DeleteItemById = async (req, res) => {
       }
     }
 
-    /* ---------------- OPTIONAL FUTURE TYPES ---------------- */
-    // Electronics / Furniture images can be added here later
+    /* ---------------- ELECTRONICS (🔥 REQUIRED) ---------------- */
+    if (Array.isArray(item.electronicsVariants)) {
+      for (const v of item.electronicsVariants) {
+        collectImages(v.images);
+      }
+    }
 
     /* ---------------- CLOUDINARY DELETE ---------------- */
     if (deletions.length > 0) {
