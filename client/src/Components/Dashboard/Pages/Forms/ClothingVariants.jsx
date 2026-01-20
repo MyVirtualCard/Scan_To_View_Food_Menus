@@ -187,6 +187,7 @@ useEffect(() => {
     }, 250);
   }
 }, [formik.values.sizes.length, activeIndex]);
+console.log(formik.errors)
 useEffect(() => {
   if (!activeSize) return;
   if (activeSize.skuMode !== "auto") return;

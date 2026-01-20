@@ -562,14 +562,43 @@ sizes: Yup.array().when(["productType", "isEdit"], {
 
                     sku: Yup.string().required("SKU is required"),
 
-                    images: Yup.array()
-                      .of(
-                        Yup.object().shape({
-                          url: Yup.string().url().required(),
-                          public_id: Yup.string().required(),
-                        })
-                      )
-                      .min(1, "At least one image is required"),
+                      // 🔥 IMAGE VALIDATION (PER VARIANT)
+                             ImageType: Yup.string()
+                               .oneOf(["Upload_Image", "Paste_Image_Address"])
+                               .required("Please select an image type!"),
+               
+                             images: Yup.array().when("ImageType", {
+                               is: "Upload_Image",
+                               then: (schema) =>
+                                 schema
+                                   .of(
+                                     Yup.object().shape({
+                                       url: Yup.string().url("Invalid image URL").required(),
+                                       public_id: Yup.string().nullable(),
+                                     })
+                                   )
+                                   .min(1, "At least one image is required!"),
+                               otherwise: (schema) => schema.notRequired(),
+                             }),
+                             // 🔥 PASTE IMAGE MODE
+                             ImageAddress: Yup.array().when("ImageType", {
+                               is: "Paste_Image_Address",
+                               then: (schema) =>
+                                 schema
+                                   .of(
+                                     Yup.string().test(
+                                       "image-url-or-base64",
+                                       "Invalid image format",
+                                       (value) =>
+                                         typeof value === "string" &&
+                                         (value.startsWith("http://") ||
+                                           value.startsWith("https://") ||
+                                           value.startsWith("data:image/"))
+                                     )
+                                   )
+                                   .min(1, "At least one image is required!"),
+                               otherwise: (schema) => schema.strip(),
+                             }),
                   })
                 )
                 .min(1, "At least one color is required"),
@@ -948,6 +977,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
     toast.error("Form validation failed");
   }
 };
+
 
   function findFirstErrorKey(obj, prefix = "") {
     for (const key in obj) {

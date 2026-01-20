@@ -98,7 +98,7 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                   return (
                     <motion.tr
                       key={data._id}
-                      className="text-sm text-gray-700  hover:bg-[#bdffbbdc]"
+                      className="text-sm text-gray-700  hover:bg-[#e2ffe1f8]"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}

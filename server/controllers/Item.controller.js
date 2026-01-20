@@ -619,13 +619,30 @@ for (let i = 0; i < footwear.variants.length; i++) {
       );
     }
 
-    if (!Array.isArray(c.images) || c.images.length === 0) {
-      throw new Error(
-        `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`
-      );
-    }
+    // if (!Array.isArray(c.images) || c.images.length === 0) {
+    //   throw new Error(
+    //     `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`
+    //   );
+    // }
+    const hasUploadImages =
+  Array.isArray(c.images) && c.images.length > 0;
 
-    const finalizedImages = await finalizeFootwearImages(c.images, shop._id);
+const hasPasteImages =
+  Array.isArray(c.ImageAddress) && c.ImageAddress.length > 0;
+
+if (!hasUploadImages && !hasPasteImages) {
+  throw new Error(
+    `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`
+  );
+}
+
+
+    // const finalizedImages = await finalizeFootwearImages(c.images, shop._id);
+let finalizedImages = [];
+
+if (Array.isArray(c.images) && c.images.length > 0) {
+  finalizedImages = await finalizeFootwearImages(c.images, shop._id);
+}
 
     const price = Number(c.price);
     const offerPrice = c.offerPrice ? Number(c.offerPrice) : null;
@@ -653,6 +670,8 @@ for (let i = 0; i < footwear.variants.length; i++) {
       ImageAddress: Array.isArray(c.ImageAddress)
         ? c.ImageAddress.filter(Boolean)
         : [],
+
+
       images: finalizedImages,
 
       outOfStock: Boolean(c.outOfStock),
@@ -1347,7 +1366,19 @@ case "Footwear": {
         throw new Error(
           `Footwear size ${normalizedSize}, color ${colorIndex}: invalid data`
         );
-      }
+      };
+      const hasUploadedImages =
+  Array.isArray(c.images) && c.images.length > 0;
+
+const hasPasteImages =
+  Array.isArray(c.ImageAddress) && c.ImageAddress.length > 0;
+
+if (!hasUploadedImages && !hasPasteImages) {
+  throw new Error(
+    `Footwear size ${normalizedSize}, color ${c.colorName || colorIndex}: at least one image is required`
+  );
+}
+
 
       return {
         _id: c._id || undefined,
@@ -1378,12 +1409,14 @@ case "Footwear": {
           ? c.ImageAddress.filter(Boolean)
           : [],
 
-        images: Array.isArray(c.images)
-          ? c.images.map(img => ({
-              url: img.url,
-              public_id: img.public_id,
-            }))
-          : [],
+   
+          images: Array.isArray(c.images) && c.images.length > 0
+  ? c.images.map(img => ({
+      url: img.url,
+      public_id: img.public_id,
+    }))
+  : [],
+
       };
     });
 

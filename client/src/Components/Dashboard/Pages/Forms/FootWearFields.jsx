@@ -5,6 +5,7 @@ import { X, Plus, GripVertical, PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
+import { CiSquarePlus } from "react-icons/ci";
 const MAX_IMAGES = 5;
 import { useRef } from "react";
 export default function FootwearFields({ formik }) {
@@ -542,52 +543,175 @@ const renderColorEditor = (i, j, c) => (
 )}
 
 
-  {/* ---------- PASTE MODE ---------- */}
-  {c.ImageType === "Paste_Image_Address" && (
-    <>
-      <div className="flex gap-2">
-        <input
-          value={c._tempImageUrl}
-          onChange={(e) =>
-            update(
-              `footwearVariants[${i}].colors[${j}]._tempImageUrl`,
-              e.target.value
-            )
-          }
-          placeholder="https://example.com/image.jpg"
-          className="flex-1 border rounded-md px-3 py-2 text-sm outline-none"
-        />
-        <button
-          type="button"
-          onClick={() => {
-            const url = c._tempImageUrl?.trim();
-            if (!isProbablyUrl(url)) {
-              toast.error("Invalid image URL");
-              return;
-            }
 
+ {/* ================= PASTE MODE ================= */}
+{c.ImageType === "Paste_Image_Address" && (
+  <div className="space-y-4">
+    {/* INPUT + ADD */}
+    <div className="flex gap-2">
+      <input
+        type="text"
+        placeholder="Paste image URL (https://...)"
+        value={c._tempImageUrl || ""}
+        onChange={(e) =>
+          update(
+            `footwearVariants[${i}].colors[${j}]._tempImageUrl`,
+            e.target.value
+          )
+        }
+        disabled={c.ImageAddress?.length >= MAX_IMAGES}
+        className="flex-1 border border-gray-400 rounded-md px-3 py-2 text-sm
+                   focus:ring-green-500 outline-none
+                   disabled:bg-gray-100 disabled:cursor-not-allowed"
+      />
+
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.9 }}
+        disabled={
+          !c._tempImageUrl?.trim() ||
+          c.ImageAddress?.length >= MAX_IMAGES
+        }
+        onClick={() => {
+          const url = c._tempImageUrl?.trim();
+          if (!url) return;
+
+          if (!isProbablyUrl(url)) {
+            toast.error("Invalid image URL");
+            return;
+          }
+
+          const existing = c.ImageAddress || [];
+
+          if (existing.includes(url)) {
+            toast.error("Image already added");
+            return;
+          }
+
+          if (existing.length >= MAX_IMAGES) {
+            toast.error(`Maximum ${MAX_IMAGES} images allowed`);
+            return;
+          }
+
+          update(
+            `footwearVariants[${i}].colors[${j}].ImageAddress`,
+            [...existing, url]
+          );
+
+          update(
+            `footwearVariants[${i}].colors[${j}]._tempImageUrl`,
+            ""
+          );
+        }}
+        className="px-4 py-2 rounded-md font-semibold text-sm
+                   bg-green-600 text-white flex items-center gap-2
+                   hover:bg-green-700 transition
+                   disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <CiSquarePlus className="text-lg" />
+        Add
+      </motion.button>
+    </div>
+
+    <p className="text-xs text-gray-500">
+      Max {MAX_IMAGES} images. First image is used as product cover.
+    </p>
+
+    {/* IMAGE PREVIEW + DRAG */}
+    <AnimatePresence>
+      {c.ImageAddress?.length > 0 && (
+        <Reorder.Group
+          axis="x"
+          values={c.ImageAddress}
+          onReorder={(newOrder) =>
             update(
               `footwearVariants[${i}].colors[${j}].ImageAddress`,
-              [...c.ImageAddress, url]
-            );
-            update(
-              `footwearVariants[${i}].colors[${j}]._tempImageUrl`,
-              ""
-            );
-          }}
-          className="px-4 py-2 bg-green-600 text-white rounded-md text-sm"
+              newOrder
+            )
+          }
+          className="grid grid-cols-3 sm:grid-cols-7 gap-4"
         >
-          Add
-        </button>
-      </div>
+          {c.ImageAddress.map((url, imgIndex) => (
+            <Reorder.Item
+              key={url}
+              value={url}
+              whileHover={{ scale: 1.03 }}
+              className="relative group rounded-md overflow-hidden
+                         border border-gray-300 bg-white shadow-sm
+                         hover:border-green-500"
+            >
+              {/* IMAGE */}
+              <img
+                src={url}
+                onError={(e) =>
+                  (e.currentTarget.src = "/placeholder.png")
+                }
+                className="w-auto h-24 object-cover mx-auto"
+              />
 
-      {c.ImageAddress.length === 0 && (
-        <p className="text-xs text-red-500 mt-2">
-          At least one image is required!
-        </p>
+              {/* COUNT */}
+              <div className="absolute -top-1 left-0">
+                <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                  #{imgIndex + 1}
+                </small>
+              </div>
+
+              {/* DRAG HANDLE */}
+              <div
+                className="absolute inset-0 flex items-center justify-center
+                           bg-black/0 group-hover:bg-black/10
+                           opacity-0 group-hover:opacity-100
+                           transition cursor-grab"
+              >
+                <div className="bg-blue-500 text-white p-1 rounded-sm">
+                  <GripVertical size={16} />
+                </div>
+              </div>
+
+              {/* REMOVE */}
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = c.ImageAddress.filter(
+                    (_, idx) => idx !== imgIndex
+                  );
+                  update(
+                    `footwearVariants[${i}].colors[${j}].ImageAddress`,
+                    updated
+                  );
+                }}
+                className="absolute top-1 right-1 bg-red-500 text-white
+                           p-1 rounded-full opacity-0
+                           group-hover:opacity-100
+                           hover:bg-red-600 transition"
+              >
+                <X size={14} />
+              </button>
+
+              {/* COVER BADGE */}
+              {imgIndex === 0 && (
+                <span className="absolute bottom-0 left-0
+                                 bg-green-600 text-white
+                                 text-[10px] px-2 py-0.5 rounded-sm">
+                  Cover Image
+                </span>
+              )}
+            </Reorder.Item>
+          ))}
+        </Reorder.Group>
       )}
-    </>
-  )}
+    </AnimatePresence>
+
+    {/* REQUIRED WARNING */}
+    {c.ImageAddress?.length === 0 && (
+      <p className="text-xs text-red-500 font-semibold">
+        ⚠ At least one image is required
+      </p>
+    )}
+  </div>
+)}
+
 </div>
 
           {/* PRODUCT HIGHLIGHT */}
