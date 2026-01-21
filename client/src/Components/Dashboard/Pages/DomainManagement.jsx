@@ -322,12 +322,25 @@ export default function CustomDomainMappingSettings() {
 const StatusBadge = ({ status }) => {
   const safe = typeof status === "string" ? status : "unknown";
 
+  const colorMap = {
+    active: "bg-emerald-100 text-emerald-700",
+    pending: "bg-amber-100 text-amber-700",
+    pending_verification: "bg-amber-100 text-amber-700",
+    failed: "bg-red-100 text-red-700",
+    unknown: "bg-gray-100 text-gray-600",
+  };
+
   return (
-    <span className="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600">
+    <span
+      className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${
+        colorMap[safe] || colorMap.unknown
+      }`}
+    >
       {safe.replace(/_/g, " ")}
     </span>
   );
 };
+
 
   return (
     <>
@@ -675,8 +688,8 @@ const StatusBadge = ({ status }) => {
             </div>
           )}
         </div> */}
-<div className="mt-2 bg-white rounded-xl shadow-sm border border-gray-200">
-  <div className="px-6 py-4 border-b">
+<div className=" bg-white w-[95%] mx-auto shadow-sm border border-gray-200">
+  <div className="px-6 py-4 border-b border-gray-400">
     <h3 className="text-lg font-semibold text-gray-800">Custom Domains</h3>
     <p className="text-sm text-gray-500">
       Manage domain verification and SSL status
@@ -701,9 +714,15 @@ const StatusBadge = ({ status }) => {
         </thead>
 
         <tbody className="divide-y">
-          {domains.map((d) => {
+          {Array.isArray(domains) && domains.map((d) => {
             const id = d._id || d.shopId;
 
+  const statusColor =
+    d.sslStatus === "active"
+      ? "emerald"
+      : d.sslRetry?.inProgress
+      ? "amber"
+      : "red";
             return (
               <tr
                 key={id}
@@ -723,14 +742,16 @@ const StatusBadge = ({ status }) => {
                 </td>
 
                 {/* DOMAIN STATUS */}
-                <td className="px-6 py-4">
-                  <StatusBadge status={d.status} />
-                </td>
+             <td className="px-6 py-4">
+  <StatusBadge status={d.status} />
+</td>
+
 
                 {/* SSL */}
-                <td className="px-6 py-4">
-                  <StatusBadge status={d.sslStatus} />
-                </td>
+      <td className="px-6 py-4">
+  <StatusBadge status={d.sslStatus} />
+</td>
+
 
                 {/* ACTIONS */}
                 <td className="px-6 py-4">
@@ -779,13 +800,13 @@ const StatusBadge = ({ status }) => {
 </div>
 
       </div>
-      {domains.length > 0 ? (
+      {/* {domains.length > 0 ? (
         <>
           <DomainSSLStatus domains={domains} />
         </>
       ) : (
         ""
-      )}
+      )} */}
     </>
   );
 }
