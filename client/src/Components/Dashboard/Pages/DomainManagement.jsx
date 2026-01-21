@@ -206,7 +206,7 @@ export default function CustomDomainMappingSettings() {
   //.......................................................................................................
   // inside your component
   const planName = plan?.subscription.planName || "Welcome Plan"; // fallback if not provided
-  console.log(planName);
+
   // ✅ Validation functions
   const validateDomain = (value) => {
     const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/; // example.com
@@ -318,21 +318,13 @@ export default function CustomDomainMappingSettings() {
       setLoading((p) => ({ ...p, add: false }));
     }
   };
+
 const StatusBadge = ({ status }) => {
-  const map = {
-    active: "bg-emerald-100 text-emerald-700",
-    pending: "bg-amber-100 text-amber-700",
-    pending_verification: "bg-amber-100 text-amber-700",
-    failed: "bg-red-100 text-red-700",
-  };
+  const safe = typeof status === "string" ? status : "unknown";
 
   return (
-    <span
-      className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-        map[status] || "bg-gray-100 text-gray-600"
-      }`}
-    >
-      {status.replace(/_/g, " ")}
+    <span className="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600">
+      {safe.replace(/_/g, " ")}
     </span>
   );
 };
