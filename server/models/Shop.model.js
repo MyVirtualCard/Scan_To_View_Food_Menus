@@ -40,10 +40,8 @@ type: Number,
     // Social
     instagram: { type: String },
     facebook: { type: String },
-    linkedin: { type: String },
+    whatsapp: { type: Number },
     youtube: { type: String },
-    zomato: { type: String },
-    swiggy: { type: String },
     shopUsername: {
       type: String,
       required: true,

@@ -22,6 +22,7 @@ import {
   FaInfoCircle,
   FaArrowRight,
   FaSpinner,
+  FaWhatsapp,
 } from "react-icons/fa";
 import { ImCancelCircle } from "react-icons/im";
 
@@ -352,7 +353,6 @@ const handleLogoUpload = async (e) => {
       description: "",
       currency: "INR (₹)",
       gst: "",
-      upiId: "",
       deliveryType: "free", // <-- initially "Add Delivery Type"
       deliveryPrice: 0,
       freeDeliveryLimit: 0,
@@ -369,10 +369,8 @@ const handleLogoUpload = async (e) => {
       // Step 3
       instagram: "",
       facebook: "",
-      linkedin: "",
+      whatsapp: "",
       youtube: "",
-      zomato: "",
-      swiggy: "",
 
       // Step 4
       shopUsername: "",
@@ -412,13 +410,7 @@ const handleLogoUpload = async (e) => {
         .max(30, "Shop username must be under 30 characters.")
         .required("Shop UserName is required!"),
 
-      upiId: Yup.string()
-        .nullable()
-        .notRequired()
-        .matches(
-          /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
-          "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)!"
-        ),
+      
       // 🟢 Custom Delivery Validation
       deliveryType: Yup.string().oneOf(["free", "custom"]).required(),
       deliveryPrice: Yup.number().when("deliveryType", {
@@ -573,7 +565,7 @@ const handleLogoUpload = async (e) => {
       deliveryType: data?.deliveryType || "",
       deliveryPrice: data?.deliveryPrice || 0,
       freeDeliveryLimit: data?.freeDeliveryLimit || 0,
-      upiId: data?.upiId || "",
+ 
 
       // Step 2
       addressLine1: data?.addressLine1 || "",
@@ -587,10 +579,9 @@ const handleLogoUpload = async (e) => {
       // Step 3
       instagram: data?.instagram || "",
       facebook: data?.facebook || "",
-      linkedin: data?.linkedin || "",
+      whatsapp: data?.whatsapp || "",
       youtube: data?.youtube || "",
-      zomato: data?.zomato || "",
-      swiggy: data?.swiggy || "",
+
 
       // Step 4
       shopUsername: data?.shopUsername || "",
@@ -669,6 +660,11 @@ const handleLogoUpload = async (e) => {
   });
 
   const socialInputs = [
+        {
+      name: "whatsapp",
+      icon: <FaWhatsapp className="text-green-700 text-2xl" />,
+      placeholder: "WhatsApp Number",
+    },
     {
       name: "instagram",
       icon: <FaInstagram className="text-pink-500 text-2xl" />,
@@ -679,26 +675,13 @@ const handleLogoUpload = async (e) => {
       icon: <FaFacebook className="text-blue-600 text-2xl" />,
       placeholder: "Facebook Page Link",
     },
-    {
-      name: "linkedin",
-      icon: <FaLinkedin className="text-blue-700 text-2xl" />,
-      placeholder: "LinkedIn Profile Link",
-    },
+
     {
       name: "youtube",
       icon: <FaYoutube className="text-red-600 text-2xl" />,
       placeholder: "YouTube Channel Link",
     },
-    {
-      name: "zomato",
-      icon: <SiZomato className="text-red-500 text-2xl" />,
-      placeholder: "Zomato Page Link",
-    },
-    {
-      name: "swiggy",
-      icon: <SiSwiggy className="text-orange-500 text-2xl" />,
-      placeholder: "Swiggy Page Link",
-    },
+
   ];
 
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
@@ -800,8 +783,8 @@ const handleLogoUpload = async (e) => {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setOpenForm(false)}
                 className="fixed sm:top-25 top-23 right-3 md:right-10 flex items-center gap-2 px-3 py-1
-                            rounded-sm bg-white shadow-md border border-gray-200
-                            text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
+                            rounded-sm bg-red-400 shadow-md border border-gray-200
+                            text-white font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
                             hover:text-white hover:shadow-lg transition-all duration-300 z-[999]"
               >
                 <span>Back</span>
@@ -1389,43 +1372,7 @@ const handleLogoUpload = async (e) => {
                     </div>
                   )}
                 </div>
-                {/* 🆕 UPI ID Input */}
-                <div className="relative mb-6">
-                  <input
-                    type="text"
-                    name="upiId"
-                    placeholder=""
-                    value={formik.values.upiId}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
-        ${
-          formik.touched.upiId && formik.errors.upiId
-            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-        }`}
-                  />
-                  <span className="absolute left-3 top-6 -translate-y-1/2 text-gray-400">
-                    💳
-                  </span>
-                  <label
-                    htmlFor="upiId"
-                    className="absolute left-10 top-0 text-gray-400 text-sm transition-all
-        peer-placeholder-shown:top-2 peer-placeholder-shown:translate-y-0
-        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-0 peer-focus:text-sm peer-focus:text-purple-600"
-                  >
-                    UPI ID
-                  </label>
-                  {formik.touched.upiId && formik.errors.upiId && (
-                    <p className="text-red-500 text-sm mt-1 absolute right-2 bottom-0">
-                      {formik.errors.upiId}
-                    </p>
-                  )}
-                  <p className="text-xs text-gray-500 mt-1">
-                    Example: <span className="font-mono">shopowner@upi</span>
-                  </p>
-                </div>
+              
 
                 {/* Delivery Charges */}
                 <DeliveryOptions formik={formik} />
@@ -1433,7 +1380,7 @@ const handleLogoUpload = async (e) => {
                 {/* ===============================
      🖼️ Banner + Logo Upload Section
    =============================== */}
-                <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_3fr] gap-3">
                   {/* Banner Upload (Left on large screens, Top on mobile) */}
 
                   {/* Logo Upload (Right on large screens, Bottom on mobile) */}
@@ -1444,7 +1391,7 @@ const handleLogoUpload = async (e) => {
                       </label>
 
                       {/* ✅ Responsive wrapper */}
-                      <div className=" h-[160px] grid grid-cols-[1.5fr_3fr] rounded-sm  w-full gap-2 border border-gray-300 p-4">
+                      <div className=" h-[200px] grid grid-cols-[2fr_3fr] rounded-none  w-full gap-2 border border-gray-300 p-4 relative my-auto place-items-center">
                         {/* Upload Box */}
                         <div
                           className="
@@ -1473,7 +1420,7 @@ const handleLogoUpload = async (e) => {
                           />
                           <label
                             htmlFor="logoUpload"
-                            className="flex h-28  flex-col items-center justify-center"
+                            className="flex h-28  flex-col items-center justify-center gap-1"
                           >
                                       <ImagePlus className="w-7 h-7 mb-1 text-gray-400 group-hover:text-indigo-500" />
                             <span className="text-xs font-medium">Upload Logo</span>
@@ -1484,7 +1431,7 @@ const handleLogoUpload = async (e) => {
                         <div
                           className="
             flex-1 border border-gray-100 rounded-sm p-3 sm:p-2 
-            flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
+            flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px] relative
           "
                         >
                           <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
@@ -1531,15 +1478,17 @@ const handleLogoUpload = async (e) => {
                                 </button>
                               </div>
                             ) : (
-                              <span className="text-orange-400 text-sm sm:text-sm text-center justify-center flex place-items-center w-full">
-                                Logo Not Found!
+                              <span className="text-gray-400 text-sm sm:text-sm text-center justify-center flex place-items-center w-full">
+                               No Logo uploaded yet!
                               </span>
                             )}
                           </div>
+
                         </div>
-                        <p className="text-xs text-gray-500 mt-1 block grid-cols-2 col-span-2">
-                          Note : Logo must be under 2MB!.
-                        </p>
+                                                                        <p className="text-xs text-red-600 flex items-center gap-1 w-full absolute bottom-2 left-2">
+  <span className="font-semibold">Note:</span> Logo images must be under 2 MB
+</p>
+
                       </div>
 
                       {/* Error Message */}

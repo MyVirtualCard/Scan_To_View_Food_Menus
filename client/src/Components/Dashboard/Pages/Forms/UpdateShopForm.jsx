@@ -13,7 +13,7 @@ import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
 import UploadBanners from "./UploadBanners";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube } from "react-icons/fa";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaWhatsapp } from "react-icons/fa";
 import { SiZomato, SiSwiggy } from "react-icons/si";
 import { useNavigate } from "react-router-dom";
 import debounce from "lodash.debounce";
@@ -52,6 +52,7 @@ import {
   Scissors,
   Wrench,
   Cross,
+  ImagePlus,
 } from "lucide-react";
 import UpdateBanner from "./UpdateBanner";
 import CreatableSelect from "react-select/creatable";
@@ -269,51 +270,109 @@ const UpdateShopForm = ({
   );
   const [progress, setProgress] = useState(0);
 
-  const handleLogoUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  // const handleLogoUpload = async (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Logo must be under 2MB");
-      return;
+  //   if (file.size > 2 * 1024 * 1024) {
+  //     toast.error("Logo must be under 2MB");
+  //     return;
+  //   }
+
+  //   setUploading(true);
+  //   setProgress(0);
+
+  //   const formData = new FormData();
+  //   formData.append("file", file);
+  //   formData.append("upload_preset", "zap_dine");
+  //   formData.append("folder", "logos");
+
+  //   try {
+  //     const res = await fetch(
+  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+  //       { method: "POST", body: formData }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (data.secure_url && data.public_id) {
+  //       formik.setFieldValue("logo", {
+  //         url: data.secure_url,
+  //         public_id: data.public_id,
+  //         size: file.size,
+  //       });
+  //       toast.success("Logo uploaded successfully!");
+  //     } else {
+  //       throw new Error(
+  //         data.error?.message || "Cloudinary returned invalid response"
+  //       );
+  //     }
+  //   } catch (err) {
+  //     toast.error(`Upload failed: ${err.message}`);
+  //     console.error("Logo upload error:", err);
+  //   } finally {
+  //     setUploading(false);
+  //     setProgress(0);
+  //   }
+  // };
+  
+
+const handleLogoUpload = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Logo must be under 2MB");
+    return;
+  }
+
+  const shopTempId = formik.values?._id || "draft";
+
+  setUploading(true);
+  setProgress(0);
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine");
+  formData.append("folder", `temp/logos/${shopTempId}`);
+  formData.append("tags", "temp");
+
+  try {
+    const res = await axios.post(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      formData,
+      {
+        onUploadProgress: (e) => {
+          const percent = Math.round((e.loaded * 100) / e.total);
+          setProgress(percent);
+        },
+      }
+    );
+
+    if (!res.data?.secure_url || !res.data?.public_id) {
+      throw new Error("Invalid Cloudinary response");
     }
 
-    setUploading(true);
-    setProgress(0);
+    const newLogo = {
+      url: res.data.secure_url,
+      public_id: res.data.public_id, // temp/...
+      _temp: true,
+    };
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine");
-    formData.append("folder", "logos");
+    formik.setFieldValue("logo", newLogo, false);
 
-    try {
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        { method: "POST", body: formData }
-      );
-
-      const data = await res.json();
-
-      if (data.secure_url && data.public_id) {
-        formik.setFieldValue("logo", {
-          url: data.secure_url,
-          public_id: data.public_id,
-          size: file.size,
-        });
-        toast.success("Logo uploaded successfully!");
-      } else {
-        throw new Error(
-          data.error?.message || "Cloudinary returned invalid response"
-        );
-      }
-    } catch (err) {
-      toast.error(`Upload failed: ${err.message}`);
-      console.error("Logo upload error:", err);
-    } finally {
+    toast.success("Logo uploaded");
+  } catch (err) {
+    console.error("Logo upload failed:", err);
+    toast.error("Logo upload failed");
+  } finally {
+    setTimeout(() => {
       setUploading(false);
       setProgress(0);
-    }
-  };
+    }, 400);
+  }
+};
+
   const formik = useFormik({
     initialValues: {
       userId: data?.userId || "",
@@ -326,7 +385,6 @@ const UpdateShopForm = ({
       deliveryType: data?.deliveryType || "",
       deliveryPrice: data?.deliveryPrice || 0,
       freeDeliveryLimit: data?.freeDeliveryLimit || 0,
-      upiId: data?.upiId || "",
 
       // Step 2
       addressLine1: data?.addressLine1 || "",
@@ -340,10 +398,8 @@ const UpdateShopForm = ({
       // Step 3
       instagram: data?.instagram || "",
       facebook: data?.facebook || "",
-      linkedin: data?.linkedin || "",
+      whatsapp: data?.whatsapp || "",
       youtube: data?.youtube || "",
-      zomato: data?.zomato || "",
-      swiggy: data?.swiggy || "",
 
       // Step 4
       shopUsername: data?.shopUsername || "",
@@ -385,14 +441,6 @@ const UpdateShopForm = ({
         .min(3, "Shop username must be at least 3 characters")
         .max(30, "Shop username must be under 30 characters")
         .required("Shop UserName is required!"),
-
-      upiId: Yup.string()
-        .nullable()
-        .notRequired()
-        .matches(
-          /^([6-9]\d{9}@upi|[\w.\-_]{2,256}@[a-zA-Z]{2,64})$/,
-          "Enter a valid UPI ID (e.g., 9876543210@upi or name@bank)"
-        ),
                   // 🟢 Custom Delivery Validation
           deliveryType: Yup.string().oneOf(["free", "custom"]).required(),
           deliveryPrice: Yup.number()
@@ -451,6 +499,11 @@ const UpdateShopForm = ({
   });
 
   const socialInputs = [
+        {
+      name: "whatsapp",
+      icon: <FaWhatsapp className="text-green-700 text-2xl" />,
+      placeholder: "WhatsApp Number",
+    },
     {
       name: "instagram",
       icon: <FaInstagram className="text-pink-500 text-2xl" />,
@@ -461,26 +514,13 @@ const UpdateShopForm = ({
       icon: <FaFacebook className="text-blue-600 text-2xl" />,
       placeholder: "Facebook Page Link",
     },
-    {
-      name: "linkedin",
-      icon: <FaLinkedin className="text-blue-700 text-2xl" />,
-      placeholder: "LinkedIn Profile Link",
-    },
+
     {
       name: "youtube",
       icon: <FaYoutube className="text-red-600 text-2xl" />,
       placeholder: "YouTube Channel Link",
     },
-    {
-      name: "zomato",
-      icon: <SiZomato className="text-red-500 text-2xl" />,
-      placeholder: "Zomato Page Link",
-    },
-    {
-      name: "swiggy",
-      icon: <SiSwiggy className="text-orange-500 text-2xl" />,
-      placeholder: "Swiggy Page Link",
-    },
+
   ];
 
 const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
@@ -1156,43 +1196,6 @@ const checkUsername = async () => {
 </div>
 
 
-              {/* 🆕 UPI ID Input */}
-              <div className="relative mb-6">
-                <input
-                  type="text"
-                  name="upiId"
-                  placeholder=""
-                  value={formik.values.upiId}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  className={`peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border outline-none transition
-        ${
-          formik.touched.upiId && formik.errors.upiId
-            ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-        }`}
-                />
-                <span className="absolute left-3 top-6 -translate-y-1/2 text-gray-400">
-                  💳
-                </span>
-                <label
-                  htmlFor="upiId"
-                  className="absolute left-10 top-0 text-gray-400 text-sm transition-all
-        peer-placeholder-shown:top-2 peer-placeholder-shown:translate-y-0
-        peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-0 peer-focus:text-sm peer-focus:text-purple-600"
-                >
-                  UPI ID
-                </label>
-                {formik.touched.upiId && formik.errors.upiId && (
-                  <p className="text-red-500 text-sm mt-1 absolute right-2 bottom-0">
-                    {formik.errors.upiId}
-                  </p>
-                )}
-                <p className="text-xs text-gray-500 mt-1">
-                  Example: <span className="font-mono">shopowner@upi</span>
-                </p>
-              </div>
               {/* Delivery Charges */}
           
               <DeliveryOptions formik={formik}/>
@@ -1200,116 +1203,109 @@ const checkUsername = async () => {
   {/* Banner Upload (Left on large screens, Top on mobile) */}
 
 
-  {/* Logo Upload (Right on large screens, Bottom on mobile) */}
-  <div className="">
-    <div className="sm:my-6">
-      <label className="block text-sm font-medium text-gray-700 mb-2">
-        Shop Logo
-      </label>
 
-      {/* ✅ Responsive wrapper */}
-      <div className=" h-[120px] grid grid-cols-2 w-full gap-2 sm:px-0 px-1">
-        {/* Upload Box */}
-        <div
-          className="
-            flex flex-col items-center justify-center 
-            border-2 border-dashed border-gray-300 
-            rounded-lg p-4 sm:p-6 text-gray-500 
-            cursor-pointer hover:border-purple-500 transition
-            w-35 sm:w-32 max-h-[120px]
+ 
+         {/* Logo Upload (Right on large screens, Bottom on mobile) */}
+                    <div className="">
+                      <div className="sm:my-6">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Shop Logo
+                        </label>
+  
+                        {/* ✅ Responsive wrapper */}
+                        <div className=" h-[200px] grid grid-cols-[3fr_3fr] rounded-none  w-full gap-2 border border-gray-300 p-4 relative my-auto place-items-center">
+                          {/* Upload Box */}
+                          <div
+                            className="
+                    flex flex-col items-center justify-center
+              h-24 rounded-md border-2 border-dashed
+              border-gray-300 text-gray-500 cursor-pointer
+              hover:border-indigo-400 hover:bg-indigo-50
+              transition group w-full
+            "
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              if (e.dataTransfer.files.length > 0) {
+                                handleLogoUpload({
+                                  target: { files: [e.dataTransfer.files[0]] },
+                                });
+                              }
+                            }}
+                          >
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleLogoUpload}
+                              className="hidden"
+                              id="logoUpload"
+                            />
+                            <label
+                              htmlFor="logoUpload"
+                              className="flex h-28  flex-col items-center justify-center gap-1"
+                            >
+                                        <ImagePlus className="w-7 h-7 mb-1 text-gray-400 group-hover:text-indigo-500" />
+                              <span className="text-xs font-medium">Update Logo</span>
+                            </label>
+                          </div>
+  
+                          {/* Preview Box */}
+                          <div
+                            className="
+              flex-1 border border-gray-100 rounded-sm p-3 sm:p-2 
+              flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px] relative
+            "
+                          >
+                            <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
+                              {/* Upload progress bar */}
+                              {uploading && (
+                                <div className="absolute bottom-2 left-2 right-2 px-2">
+                                  <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div
+                                      className="
+            bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-600 
+            h-2 rounded-full 
+            transition-[width] duration-500 ease-in-out
+            animate-gradient-x
           "
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (e.dataTransfer.files.length > 0) {
-              handleLogoUpload({ target: { files: [e.dataTransfer.files[0]] } });
-            }
-          }}
-        >
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleLogoUpload}
-            className="hidden"
-            id="logoUpload"
-          />
-          <label
-            htmlFor="logoUpload"
-            className="flex flex-col items-center justify-center"
-          >
-            <span className="text-3xl sm:text-4xl">📂</span>
-            <span className="mt-1 text-xs sm:text-sm text-center">
-              Tap or Drop Logo
-            </span>
-          </label>
-    
-        </div>
-
-        {/* Preview Box */}
-        <div
-          className="
-            flex-1 border border-gray-300 rounded-lg p-3 sm:p-2 
-            flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
-          "
-        >
-          <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
-            {/* Upload progress bar */}
-           {uploading && (
-  <div className="absolute bottom-2 left-2 right-2 px-2">
-    <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-      <div
-        className="
-          bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-600 
-          h-2 rounded-full 
-          transition-[width] duration-500 ease-in-out
-          animate-gradient-x
-        "
-        style={{ width: `${progress}%` }}
-      />
-    </div>
-  </div>
-)}
-
-
-            {/* Show logo preview */}
-            {formik.values.logo?.url ? (
-              <div className="relative w-[100%] h-[100%] sm:w-full sm:h-full   overflow-hidden max-h-[120px] mx-auto justify-center flex">
-                <img
-                  src={formik.values.logo.url}
-                  alt="logo"
-                  className="w-auto object-contain rounded-md"
-                />
-                <button
-               type="button"
-  className="
-    absolute top-0 right-0 bg-red-500 
-    text-white rounded-sm px-1 text-xs sm:text-sm
-    hover:bg-red-600 transition
-  "
-  onClick={deleteLogo}
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <span className="text-gray-400 text-sm sm:text-base text-center justify-center flex place-items-center w-full">
-               Logo Not Found!
-              </span>
-            )}
-          </div>
-          
-        </div>
-               <p className="text-xs text-gray-400 mt-1 block grid-cols-2 col-span-2 text-start">
-        Note : Logo must be under 2MB!.
-      </p>
-      </div>
-
-      {/* Error Message */}
-      {formik.touched.logo && formik.errors.logo?.url && (
-        <p className="text-red-500 text-sm mt-8">{formik.errors.logo.url}</p>
-      )}
-    </div>
-  </div>
+                                      style={{ width: `${progress}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              )}
+  
+                              {/* Show logo preview */}
+                              {formik.values.logo?.url ? (
+                                <div className="relative w-auto h-[100%] sm:w-full sm:h-full   overflow-hidden max-h-[120px] mx-auto justify-center flex border border-gray-300">
+                                  <img
+                                    src={formik.values.logo.url}
+                                    alt="logo"
+                                    className="w-auto object-contain rounded-md"
+                                  />
+                     
+                                </div>
+                              ) : (
+                                <span className="text-gray-400 text-sm sm:text-sm text-center justify-center flex place-items-center w-full">
+                                 No Logo uploaded yet!
+                                </span>
+                              )}
+                            </div>
+  
+                          </div>
+                                                                          <p className="text-xs text-orange-500 flex items-center gap-1 w-full absolute bottom-2 left-2">
+    <span className="font-semibold">Note:</span> Logo images must be under 2 MB
+  </p>
+  
+                        </div>
+  
+                        {/* Error Message */}
+                        {formik.touched.logo && formik.errors.logo?.url && (
+                          <p className="text-red-500 text-sm sm:mt-8">
+                            {formik.errors.logo.url}
+                          </p>
+                        )}
+                      </div>
+                    </div>
     <div>
     <UpdateBanner
       formik={formik}

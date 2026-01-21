@@ -48,148 +48,6 @@ export const finalizeShopBanners = async (banners = [], shopId) => {
 
   return finalized;
 };
-// export const finalizeShopLogo = async (logo, shopId) => {
-//   if (!logo?.public_id || !logo.public_id.startsWith("temp/")) {
-//     return logo || null;
-//   }
-
-//   const newPublicId = logo.public_id.replace(
-//     /^temp\/logos\/[^/]+/,
-//     `shops/${shopId}/logo`
-//   );
-
-//   const result = await cloudinary.uploader.rename(
-//     logo.public_id,
-//     newPublicId
-//   );
-
-//   return {
-//     url: result.secure_url,
-//     public_id: result.public_id,
-//     size: logo.size || null,
-//   };
-// };
-
-
-//Create New Shop
-// export const createShop = async (req, res) => {
-//   try {
-//     const userId = req.user?.id || req.body.userId;
-
-//     if (!userId) {
-//       return res
-//         .status(400)
-//         .json({ message: "User ID missing or unauthorized" });
-//     }
-//     const {
-//       shopName,
-//       type,
-//       themeColor,
-//       description,
-//       currency,
-//       gst,
-//       deliveryType,
-//       deliveryPrice,
-//       freeDeliveryLimit,
-//       upiId,
-//       addressLine1,
-//       addressLine2,
-//       city,
-//       state,
-//       pincode,
-//       country,
-//       phone,
-//       locationUrl,
-//       instagram,
-//       facebook,
-//       linkedin,
-//       youtube,
-//       zomato,
-//       swiggy,
-//       shopUsername,
-//       acceptHomeDelivery,
-//       acceptTakeaway,
-//       deliveryFee,
-//       takeawayFee,
-//       logo,
-//       banner,
-//     } = req.body;
-
-//     // Optional: Check if username already exists
-//     const existingShop = await ShopModel.findOne({ shopUsername });
-//     if (existingShop) {
-//       return res
-//         .status(400)
-//         .json({ success: false, message: "Shop username already taken" });
-//     }
-
-//     const newShop = new ShopModel({
-//       userId: req.user?._id || req.body.userId,
-//       shopName,
-//       type,
-//       themeColor,
-//       description,
-//       currency,
-//       gst,
-//         deliveryType,
-//       deliveryPrice,
-//       freeDeliveryLimit,
-//       upiId,
-//       addressLine1,
-//       addressLine2,
-//       city,
-//       state,
-//       pincode,
-//       country,
-//       phone,
-//       locationUrl,
-//       instagram,
-//       facebook,
-//       linkedin,
-//       youtube,
-//       zomato,
-//       swiggy,
-//       shopUsername: shopUsername.toLowerCase().trim(),
-//       acceptHomeDelivery,
-//       acceptTakeaway,
-//       deliveryFee,
-//       takeawayFee,
-//       logo,
-//       banner,
-//     });
-//     await newShop.save();
-//     res.status(201).json({
-//       success: true,
-//       message: "Shop created successfully",
-//       shop: newShop,
-//     });
-//   } catch (error) {
-//     console.error("Shop creation error:", error);
-//     res.status(500).json({
-//       success: false,
-//       message: "Something went wrong while creating shop",
-//     });
-//   }
-// };
-
-// export const finalizeShopLogo = async (logo, shopId) => {
-//   if (!logo?.public_id?.startsWith("temp/")) return logo;
-
-//   const newPublicId = logo.public_id.replace(
-//     /^temp\/logos\/[^/]+/,
-//     `shops/${shopId}/logo`
-//   );
-
-//   const result = await cloudinary.uploader.rename(
-//     logo.public_id,
-//     newPublicId
-//   );
-
-//   return {
-//     url: result.secure_url,
-//     public_id: result.public_id,
-//   };
-// };
 export const finalizeShopLogo = async (logo, shopId) => {
   if (!logo?.public_id?.startsWith("temp/")) return logo;
 
@@ -334,7 +192,6 @@ export const createShop = async (req, res) => {
       deliveryType,
       deliveryPrice,
       freeDeliveryLimit,
-      upiId,
       addressLine1,
       addressLine2,
       city,
@@ -345,10 +202,9 @@ export const createShop = async (req, res) => {
       locationUrl,
       instagram,
       facebook,
-      linkedin,
+      whatsapp,
       youtube,
-      zomato,
-      swiggy,
+     
       shopUsername,
       acceptHomeDelivery,
       acceptTakeaway,
@@ -387,7 +243,6 @@ export const createShop = async (req, res) => {
       deliveryType,
       deliveryPrice,
       freeDeliveryLimit,
-      upiId,
       addressLine1,
       addressLine2,
       city,
@@ -398,10 +253,8 @@ export const createShop = async (req, res) => {
       locationUrl,
       instagram,
       facebook,
-      linkedin,
+      whatsapp,
       youtube,
-      zomato,
-      swiggy,
       shopUsername: shopUsername.toLowerCase().trim(),
       acceptHomeDelivery,
       acceptTakeaway,
@@ -502,7 +355,6 @@ export const UpdateSpecificShopById = async (req, res) => {
       deliveryType,
       deliveryPrice,
       freeDeliveryLimit,
-      upiId,
       addressLine1,
       addressLine2,
       city,
@@ -513,10 +365,8 @@ export const UpdateSpecificShopById = async (req, res) => {
       locationUrl,
       instagram,
       facebook,
-      linkedin,
+      whatsapp,
       youtube,
-      zomato,
-      swiggy,
       shopUsername,
       acceptHomeDelivery,
       acceptTakeaway,
@@ -605,7 +455,7 @@ export const UpdateSpecificShopById = async (req, res) => {
         deliveryType,
         deliveryPrice,
         freeDeliveryLimit,
-        upiId,
+      
         addressLine1,
         addressLine2,
         city,
@@ -616,10 +466,8 @@ export const UpdateSpecificShopById = async (req, res) => {
         locationUrl,
         instagram,
         facebook,
-        linkedin,
+        whatsapp,
         youtube,
-        zomato,
-        swiggy,
         shopUsername: newUsername,
         acceptHomeDelivery,
         acceptTakeaway,

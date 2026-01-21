@@ -245,7 +245,7 @@ const UploadingBanner = ({ progress = 0 }) => (
     </span>
   </label>
 
-  <div className="bg-gray-50 border border-gray-300 rounded-md p-4">
+  <div className="bg-gray-50 border border-gray-300 rounded-none p-4 relative h-[200px] place-items-start my-auto flex flex-col justify-center">
 
       <Reorder.Group
   axis="x"
@@ -254,7 +254,7 @@ const UploadingBanner = ({ progress = 0 }) => (
     uploadingFiles.length === 0 &&
     formik.setFieldValue("banner", newOrder, false)
   }
-  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"
+  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 relative w-full"
 >
 
 
@@ -313,9 +313,7 @@ const UploadingBanner = ({ progress = 0 }) => (
           key={img.public_id}
           value={img}
           className="
-            relative group bg-white border border-gray-300
-            rounded-md overflow-hidden shadow-sm
-            focus:outline-none
+         relative group bg-white border h-24 border-gray-300 rounded-sm overflow-hidden
           "
         >
           {/* IMAGE */}
@@ -380,15 +378,22 @@ const UploadingBanner = ({ progress = 0 }) => (
       {/* ───────── EMPTY STATE ───────── */}
       {!bannerList.length && !uploadingFiles.length && (
         <div className="col-span-full text-center text-sm text-gray-400 py-6">
-          No banners uploaded yet
+          No banners uploaded yet!
         </div>
       )}
     </Reorder.Group>
 
     {/* HELPER TEXT */}
-    <p className="mt-3 text-xs text-gray-500">
-      Drag banners to reorder. The first banner is shown as the cover.
-    </p>
+
+    
+{bannerList.length >1 &&      <p className=" mt-2 text-xs text-gray-500">
+          Drag to reorder. First banner is used as cover.
+        </p>}
+   
+        
+<p className="mt-3 text-xs text-orange-500 flex items-center gap-1 absolute bottom-2 left-4">
+  <span className="font-semibold">Note:</span> Banner images must be under 5 MB each
+</p>
   </div>
 </div>
 

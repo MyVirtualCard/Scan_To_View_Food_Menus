@@ -1,7 +1,7 @@
 import cron from "node-cron";
 import cloudinary from "../config/cloudinary.js";
 
-const MAX_AGE = 1 * 60 * 1000; // 10 minutes
+const MAX_AGE = 10 * 60 * 1000; // 10 minutes
 
 const cleanupTempAssets = async (label, prefix) => {
   try {
@@ -47,7 +47,7 @@ const cleanupTempAssets = async (label, prefix) => {
 };
 
 
-cron.schedule("*/1 * * * *", async () => {
+cron.schedule("*/10 * * * *", async () => {
   console.log("⏱ Temp image cleanup started");
 
   await Promise.all([

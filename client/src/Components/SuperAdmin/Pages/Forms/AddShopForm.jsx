@@ -181,10 +181,9 @@ const AddShopForm = ({
       // Step 3
       instagram: "",
       facebook: "",
-      linkedin: "",
+      whatsapp: "",
       youtube: "",
-      zomato: "",
-      swiggy: "",
+
 
       // Step 4
       shopUsername: "",
@@ -353,10 +352,9 @@ const AddShopForm = ({
       // Step 3
       instagram: data?.instagram || "",
       facebook: data?.facebook || "",
-      linkedin: data?.linkedin || "",
+      whatsapp: data?.whatsapp || "",
       youtube: data?.youtube || "",
-      zomato: data?.zomato || "",
-      swiggy: data?.swiggy || "",
+
 
       // Step 4
       shopUsername: data?.shopUsername || "",
@@ -836,16 +834,16 @@ const AddShopForm = ({
                     className="w-full border rounded p-2.5 border-gray-400 outline-0"
                   />
                   <label
-                    htmlFor="linkedin"
+                    htmlFor="whatsapp"
                     className="text-gray-500 text-0.55xl font-medium"
                   >
-                    LinkedIn Link (Optional)
+                    WhatsApp Number (Optional)
                   </label>
                   <input
                     type="text"
-                    name="linkedin"
+                    name="whatsapp"
                     placeholder=""
-                    value={formik.values.linkedin}
+                    value={formik.values.whatsapp}
                     onChange={formik.handleChange}
                     className="w-full border rounded p-2.5 border-gray-400 outline-0"
                   />
@@ -863,34 +861,7 @@ const AddShopForm = ({
                     onChange={formik.handleChange}
                     className="w-full border rounded p-2.5 border-gray-400 outline-0"
                   />
-                  <label
-                    htmlFor="zomato"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    Zomato Page Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="zomato"
-                    placeholder=""
-                    value={formik.values.zomato}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
-                  <label
-                    htmlFor="swiggy"
-                    className="text-gray-500 text-0.55xl font-medium"
-                  >
-                    Swiggy Page Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="swiggy"
-                    placeholder=""
-                    value={formik.values.swiggy}
-                    onChange={formik.handleChange}
-                    className="w-full border rounded p-2.5 border-gray-400 outline-0"
-                  />
+        
                 </div>
               )}
               {step === 4 && (
@@ -1501,16 +1472,16 @@ const AddShopForm = ({
                     className="w-full border rounded p-2.5 border-gray-400 outline-0"
                   />
                   <label
-                    htmlFor="linkedin"
+                    htmlFor="whatsapp"
                     className="text-gray-500 text-0.55xl font-medium"
                   >
                     LinkedIn Link (Optional)
                   </label>
                   <input
                     type="text"
-                    name="linkedin"
+                    name="whatsapp"
                     placeholder=""
-                    value={updateFormik.values.linkedin}
+                    value={updateFormik.values.whatsapp}
                     onChange={updateFormik.handleChange}
                     className="w-full border rounded p-2.5 border-gray-400 outline-0"
                   />
