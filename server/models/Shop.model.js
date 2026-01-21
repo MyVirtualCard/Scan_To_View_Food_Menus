@@ -55,16 +55,24 @@ type: Number,
     acceptTakeaway: { type: Boolean, default: false },
     deliveryFee: { type: String },
     takeawayFee: { type: String },
+    // logo: {
+    //   url: {
+    //     type: String,
+    //     required: true,
+    //   },
+    //   public_id: {
+    //     type: String,
+    //     required: true,
+    //   },
+    // },
     logo: {
-      url: {
-        type: String,
-        required: true,
-      },
-      public_id: {
-        type: String,
-        required: true,
-      },
-    },
+  type: {
+    url: String,
+    public_id: String,
+  },
+  default: null,
+},
+
     banner: [
       {
         url: {

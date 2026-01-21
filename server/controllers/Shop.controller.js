@@ -8,16 +8,322 @@ import EnquiryModel from "../models/Enquiry.model.js";
 import CustomDomainModel from "../models/CustomDomain.model.js";
 import mongoose from "mongoose";
 import { BannerSettingModel } from "../models/Dynamic_Template_Models/Banner.model.js";
+
+export const finalizeShopBanners = async (banners = [], shopId) => {
+  if (!Array.isArray(banners) || !shopId) return [];
+
+  const finalized = [];
+
+  for (const banner of banners) {
+    // already finalized
+    if (!banner?.public_id?.startsWith("temp/")) {
+      finalized.push(banner);
+      continue;
+    }
+
+    try {
+      const newPublicId = banner.public_id.replace(
+        /^temp\/banners\/[^/]+/,
+        `shops/${shopId}/banners`
+      );
+
+      const result = await cloudinary.uploader.rename(
+        banner.public_id,
+        newPublicId
+      );
+
+      finalized.push({
+        url: result.secure_url,
+        public_id: result.public_id,
+        size: banner.size || null,
+      });
+    } catch (err) {
+      console.error(
+        "❌ Failed to finalize banner:",
+        banner.public_id,
+        err.message
+      );
+    }
+  }
+
+  return finalized;
+};
+// export const finalizeShopLogo = async (logo, shopId) => {
+//   if (!logo?.public_id || !logo.public_id.startsWith("temp/")) {
+//     return logo || null;
+//   }
+
+//   const newPublicId = logo.public_id.replace(
+//     /^temp\/logos\/[^/]+/,
+//     `shops/${shopId}/logo`
+//   );
+
+//   const result = await cloudinary.uploader.rename(
+//     logo.public_id,
+//     newPublicId
+//   );
+
+//   return {
+//     url: result.secure_url,
+//     public_id: result.public_id,
+//     size: logo.size || null,
+//   };
+// };
+
+
 //Create New Shop
+// export const createShop = async (req, res) => {
+//   try {
+//     const userId = req.user?.id || req.body.userId;
+
+//     if (!userId) {
+//       return res
+//         .status(400)
+//         .json({ message: "User ID missing or unauthorized" });
+//     }
+//     const {
+//       shopName,
+//       type,
+//       themeColor,
+//       description,
+//       currency,
+//       gst,
+//       deliveryType,
+//       deliveryPrice,
+//       freeDeliveryLimit,
+//       upiId,
+//       addressLine1,
+//       addressLine2,
+//       city,
+//       state,
+//       pincode,
+//       country,
+//       phone,
+//       locationUrl,
+//       instagram,
+//       facebook,
+//       linkedin,
+//       youtube,
+//       zomato,
+//       swiggy,
+//       shopUsername,
+//       acceptHomeDelivery,
+//       acceptTakeaway,
+//       deliveryFee,
+//       takeawayFee,
+//       logo,
+//       banner,
+//     } = req.body;
+
+//     // Optional: Check if username already exists
+//     const existingShop = await ShopModel.findOne({ shopUsername });
+//     if (existingShop) {
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Shop username already taken" });
+//     }
+
+//     const newShop = new ShopModel({
+//       userId: req.user?._id || req.body.userId,
+//       shopName,
+//       type,
+//       themeColor,
+//       description,
+//       currency,
+//       gst,
+//         deliveryType,
+//       deliveryPrice,
+//       freeDeliveryLimit,
+//       upiId,
+//       addressLine1,
+//       addressLine2,
+//       city,
+//       state,
+//       pincode,
+//       country,
+//       phone,
+//       locationUrl,
+//       instagram,
+//       facebook,
+//       linkedin,
+//       youtube,
+//       zomato,
+//       swiggy,
+//       shopUsername: shopUsername.toLowerCase().trim(),
+//       acceptHomeDelivery,
+//       acceptTakeaway,
+//       deliveryFee,
+//       takeawayFee,
+//       logo,
+//       banner,
+//     });
+//     await newShop.save();
+//     res.status(201).json({
+//       success: true,
+//       message: "Shop created successfully",
+//       shop: newShop,
+//     });
+//   } catch (error) {
+//     console.error("Shop creation error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Something went wrong while creating shop",
+//     });
+//   }
+// };
+
+// export const finalizeShopLogo = async (logo, shopId) => {
+//   if (!logo?.public_id?.startsWith("temp/")) return logo;
+
+//   const newPublicId = logo.public_id.replace(
+//     /^temp\/logos\/[^/]+/,
+//     `shops/${shopId}/logo`
+//   );
+
+//   const result = await cloudinary.uploader.rename(
+//     logo.public_id,
+//     newPublicId
+//   );
+
+//   return {
+//     url: result.secure_url,
+//     public_id: result.public_id,
+//   };
+// };
+export const finalizeShopLogo = async (logo, shopId) => {
+  if (!logo?.public_id?.startsWith("temp/")) return logo;
+
+  const newPublicId = logo.public_id.replace(
+    /^temp\/logos\/[^/]+/,
+    `shops/${shopId}/logo`
+  );
+
+  const result = await cloudinary.uploader.rename(
+    logo.public_id,
+    newPublicId
+  );
+
+  return {
+    url: result.secure_url,
+    public_id: result.public_id,
+  };
+};
+
+// export const createShop = async (req, res) => {
+//   try {
+//     const userId = req.user?.id || req.body.userId;
+//     if (!userId) {
+//       return res.status(400).json({ message: "Unauthorized" });
+//     }
+
+//     const {
+//       shopName,
+//       type,
+//       themeColor,
+//       description,
+//       currency,
+//       gst,
+//       deliveryType,
+//       deliveryPrice,
+//       freeDeliveryLimit,
+//       upiId,
+//       addressLine1,
+//       addressLine2,
+//       city,
+//       state,
+//       pincode,
+//       country,
+//       phone,
+//       locationUrl,
+//       instagram,
+//       facebook,
+//       linkedin,
+//       youtube,
+//       zomato,
+//       swiggy,
+//       shopUsername,
+//       acceptHomeDelivery,
+//       acceptTakeaway,
+//       deliveryFee,
+//       takeawayFee,
+//       logo,
+//       banner,
+//     } = req.body;
+
+//     const exists = await ShopModel.findOne({ shopUsername });
+//     if (exists) {
+//       return res.status(409).json({
+//         success: false,
+//         message: "Shop username already taken",
+//       });
+//     }
+
+//     // 1️⃣ Create shop FIRST (no logo/banner yet)
+//     const shop = await ShopModel.create({
+//       userId,
+//       shopName,
+//       type,
+//       themeColor,
+//       description,
+//       currency,
+//       gst,
+//       deliveryType,
+//       deliveryPrice,
+//       freeDeliveryLimit,
+//       upiId,
+//       addressLine1,
+//       addressLine2,
+//       city,
+//       state,
+//       pincode,
+//       country,
+//       phone,
+//       locationUrl,
+//       instagram,
+//       facebook,
+//       linkedin,
+//       youtube,
+//       zomato,
+//       swiggy,
+//       shopUsername: shopUsername.toLowerCase().trim(),
+//       acceptHomeDelivery,
+//       acceptTakeaway,
+//       deliveryFee,
+//       takeawayFee,
+//       banner: [],
+//       logo: null,
+//     });
+
+//     // 2️⃣ Finalize assets
+//     const finalizedBanners = await finalizeShopBanners(banner, shop._id);
+//     const finalizedLogo = await finalizeShopLogo(logo, shop._id);
+
+//     // 3️⃣ Update shop with finalized assets
+//     shop.banner = finalizedBanners;
+//     shop.logo = finalizedLogo;
+
+//     await shop.save();
+
+//     return res.status(201).json({
+//       success: true,
+//       message: "Shop created successfully",
+//       shop,
+//     });
+//   } catch (err) {
+//     console.error("Create shop error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       message: err.message || "Internal server error",
+//     });
+//   }
+// };
 export const createShop = async (req, res) => {
   try {
     const userId = req.user?.id || req.body.userId;
-
     if (!userId) {
-      return res
-        .status(400)
-        .json({ message: "User ID missing or unauthorized" });
+      return res.status(400).json({ message: "Unauthorized" });
     }
+
     const {
       shopName,
       type,
@@ -49,26 +355,36 @@ export const createShop = async (req, res) => {
       deliveryFee,
       takeawayFee,
       logo,
-      banner,
+      banner = [],
     } = req.body;
 
-    // Optional: Check if username already exists
-    const existingShop = await ShopModel.findOne({ shopUsername });
-    if (existingShop) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Shop username already taken" });
+    // username check
+    const exists = await ShopModel.findOne({ shopUsername });
+    if (exists) {
+      return res.status(409).json({
+        success: false,
+        message: "Shop username already taken",
+      });
     }
 
-    const newShop = new ShopModel({
-      userId: req.user?._id || req.body.userId,
+    // logo required
+    if (!logo?.public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Logo is required",
+      });
+    }
+
+    // 1️⃣ Create shop first (NO assets yet)
+    const shop = await ShopModel.create({
+      userId,
       shopName,
       type,
       themeColor,
       description,
       currency,
       gst,
-        deliveryType,
+      deliveryType,
       deliveryPrice,
       freeDeliveryLimit,
       upiId,
@@ -91,23 +407,34 @@ export const createShop = async (req, res) => {
       acceptTakeaway,
       deliveryFee,
       takeawayFee,
-      logo,
-      banner,
+      banner: [],
+      logo: null,
     });
-    await newShop.save();
-    res.status(201).json({
+
+    // 2️⃣ Finalize assets
+    const finalizedLogo = await finalizeShopLogo(logo, shop._id);
+    const finalizedBanners = await finalizeShopBanners(banner, shop._id);
+
+    // 3️⃣ Update shop with assets
+    shop.logo = finalizedLogo;
+    shop.banner = finalizedBanners;
+    await shop.save();
+
+    return res.status(201).json({
       success: true,
       message: "Shop created successfully",
-      shop: newShop,
+      shop,
     });
-  } catch (error) {
-    console.error("Shop creation error:", error);
-    res.status(500).json({
+
+  } catch (err) {
+    console.error("Create shop error:", err);
+    return res.status(500).json({
       success: false,
-      message: "Something went wrong while creating shop",
+      message: err.message || "Internal server error",
     });
   }
 };
+
 
 //Get Shop Details
 
@@ -148,235 +475,6 @@ export const getSpecificShopData = async (req, res) => {
   }
 };
 
-
-// export const UpdateSpecificShopById = async (req, res) => {
-//   const { id } = req.params;
-//   const userId = req.user?.id || req.body.userId;
-
-//   if (!userId) {
-//     return res.status(400).json({ message: "User ID missing or unauthorized" });
-//   }
-
-//   const {
-//     shopName,
-//     type,
-//     themeColor,
-//     description,
-//     currency,
-//     gst,
-//       deliveryType,
-//       deliveryPrice,
-//       freeDeliveryLimit,
-//     upiId,
-//     addressLine1,
-//     addressLine2,
-//     city,
-//     state,
-//     pincode,
-//     country,
-//     phone,
-//     locationUrl,
-//     instagram,
-//     facebook,
-//     linkedin,
-//     youtube,
-//     zomato,
-//     swiggy,
-//     shopUsername,
-//     acceptHomeDelivery,
-//     acceptTakeaway,
-//     deliveryFee,
-//     takeawayFee,
-//     banner,
-//     logo,
-//   } = req.body;
-
-//   try {
-//     const ExistShop = await ShopModel.findById(id);
-
-//     if (!ExistShop) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Shop not found!" });
-//     }
-
-//     const oldUsername = ExistShop.shopUsername;
-//     const newUsername = shopUsername?.toLowerCase().trim();
-
-//     // 🛑 Check if new shopUsername already exists
-//     if (newUsername !== oldUsername) {
-//       const usernameExists = await ShopModel.findOne({
-//         shopUsername: newUsername,
-//         _id: { $ne: id },
-//       });
-
-//       if (usernameExists) {
-//         return res.status(409).json({
-//           success: false,
-//           message:
-//             "Shop Username already exists. Please choose a different one.",
-//         });
-//       }
-//     }
-
-//     // 🧹 Remove old logo if replaced
-//     if (
-//       logo?.public_id &&
-//       ExistShop?.logo?.public_id &&
-//       logo.public_id !== ExistShop.logo.public_id
-//     ) {
-//       await cloudinary.uploader.destroy(ExistShop.logo.public_id);
-//     }
-
-//     // 🧹 Remove old banners if replaced
-//     if (Array.isArray(banner) && Array.isArray(ExistShop.banner)) {
-//       // Collect all new public_ids
-//       const newPublicIds = banner.map((b) => b.public_id);
-
-//       // Find which old banners are no longer present
-//       const bannersToDelete = ExistShop.banner.filter(
-//         (oldB) => oldB?.public_id && !newPublicIds.includes(oldB.public_id)
-//       );
-
-//       // Delete them from Cloudinary
-//       for (const b of bannersToDelete) {
-//         await cloudinary.uploader.destroy(b.public_id);
-//       }
-//     }
-
-//     // 🛠 Update Shop
-//     const updatedShop = await ShopModel.findByIdAndUpdate(
-//       id,
-//       {
-//         shopName,
-//         type,
-//         themeColor,
-//         description,
-//         currency,
-//         gst,
-//           deliveryType,
-//       deliveryPrice,
-//       freeDeliveryLimit,
-//         upiId,
-//         addressLine1,
-//         addressLine2,
-//         city,
-//         state,
-//         pincode,
-//         country,
-//         phone,
-//         locationUrl,
-//         instagram,
-//         facebook,
-//         linkedin,
-//         youtube,
-//         zomato,
-//         swiggy,
-//         shopUsername: newUsername,
-//         acceptHomeDelivery,
-//         acceptTakeaway,
-//         deliveryFee,
-//         takeawayFee,
-//         banner,
-//         logo,
-//       },
-//       { new: true }
-//     );
-
-//     if (!updatedShop) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Shop update failed!" });
-//     }
-
-//     // 🔁 Cascade updates if username changed
-//     if (oldUsername !== newUsername) {
-//       await Promise.all([
-//         CategoryModel.updateMany(
-//           { shopUsername: oldUsername },
-//           { $set: { shopUsername: newUsername } }
-//         ),
-//         ItemModel.updateMany(
-//           { shopUsername: oldUsername },
-//           { $set: { shopUsername: newUsername } }
-//         ),
-//         Template_Model.updateOne(
-//           { shopUsername: oldUsername },
-//           { $set: { shopUsername: newUsername } }
-//         ),
-//         OrdersModel.updateMany(
-//           { shopUsername: oldUsername },
-//           { $set: { shopUsername: newUsername } }
-//         ),
-//         CustomDomainModel.updateOne(
-//           // ✅ NEW
-//           { shopUsername: oldUsername },
-//           { $set: { shopUsername: newUsername } }
-//         ),
-//       ]);
-//     }
-
-//     return res.status(200).json({
-//       success: true,
-//       data: updatedShop,
-//       message: "Shop updated successfully!",
-//     });
-//   } catch (err) {
-//     console.error("Update Shop Error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       message: err?.message || "Internal Server Error",
-//       error: err,
-//     });
-//   }
-// };
-//Delete Specific Shop Data
-// export const deleteSpecificShopData = async (req, res) => {
-//   try {
-//     const id = req.params.id;
-
-//     // ✅ Check if shop has categories
-//     const ExistCategory = await CategoryModel.findOne({ shopId: id });
-//     if (ExistCategory) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Please delete all categories before deleting this shop!",
-//       });
-//     }
-
-//     // ✅ Find and delete shop
-//     const shop = await ShopModel.findByIdAndDelete(id);
-//     if (!shop) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Shop not yet created!" });
-//     }
-
-//     // ✅ Delete multiple banner images in parallel
-//     if (Array.isArray(shop.banner) && shop.banner.length > 0) {
-//       await Promise.all(
-//         shop.banner
-//           .filter((b) => b?.public_id) // only valid ones
-//           .map((b) => cloudinary.uploader.destroy(b.public_id))
-//       );
-//     }
-
-//     // ✅ Delete logo if exists
-//     if (shop.logo?.public_id) {
-//       await cloudinary.uploader.destroy(shop.logo.public_id);
-//     }
-
-//     return res
-//       .status(200)
-//       .json({ success: true, message: "Shop Removed Successfully!" });
-//   } catch (error) {
-//     console.error("Error deleting shop:", error);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Failed to delete shop." });
-//   }
-// };
-
 export const UpdateSpecificShopById = async (req, res) => {
   const { id } = req.params;
   const userId = req.user?.id || req.body.userId;
@@ -385,54 +483,54 @@ export const UpdateSpecificShopById = async (req, res) => {
     return res.status(400).json({ message: "User ID missing or unauthorized" });
   }
 
-  const {
-    shopName,
-    type,
-    themeColor,
-    description,
-    currency,
-    gst,
-    deliveryType,
-    deliveryPrice,
-    freeDeliveryLimit,
-    upiId,
-    addressLine1,
-    addressLine2,
-    city,
-    state,
-    pincode,
-    country,
-    phone,
-    locationUrl,
-    instagram,
-    facebook,
-    linkedin,
-    youtube,
-    zomato,
-    swiggy,
-    shopUsername,
-    acceptHomeDelivery,
-    acceptTakeaway,
-    deliveryFee,
-    takeawayFee,
-    banner,
-    logo,
-  } = req.body;
-
   try {
     const ExistShop = await ShopModel.findById(id);
-
     if (!ExistShop) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop not found!" });
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found!",
+      });
     }
+
+    const {
+      shopName,
+      type,
+      themeColor,
+      description,
+      currency,
+      gst,
+      deliveryType,
+      deliveryPrice,
+      freeDeliveryLimit,
+      upiId,
+      addressLine1,
+      addressLine2,
+      city,
+      state,
+      pincode,
+      country,
+      phone,
+      locationUrl,
+      instagram,
+      facebook,
+      linkedin,
+      youtube,
+      zomato,
+      swiggy,
+      shopUsername,
+      acceptHomeDelivery,
+      acceptTakeaway,
+      deliveryFee,
+      takeawayFee,
+      banner, // optional
+      logo,
+    } = req.body;
 
     const oldUsername = ExistShop.shopUsername;
     const newUsername = shopUsername?.toLowerCase().trim();
 
-    // 🛑 Check if new shopUsername already exists
-    if (newUsername !== oldUsername) {
+    /* ---------------- USERNAME CHECK ---------------- */
+    if (newUsername && newUsername !== oldUsername) {
       const usernameExists = await ShopModel.findOne({
         shopUsername: newUsername,
         _id: { $ne: id },
@@ -441,49 +539,60 @@ export const UpdateSpecificShopById = async (req, res) => {
       if (usernameExists) {
         return res.status(409).json({
           success: false,
-          message:
-            "Shop Username already exists. Please choose a different one.",
+          message: "Shop Username already exists",
         });
       }
     }
 
-    // 🧹 Remove old logo if replaced
+    /* ---------------- LOGO CLEANUP ---------------- */
     if (
       logo?.public_id &&
-      ExistShop?.logo?.public_id &&
+      ExistShop.logo?.public_id &&
       logo.public_id !== ExistShop.logo.public_id
     ) {
       await cloudinary.uploader.destroy(ExistShop.logo.public_id);
     }
 
-    // 🧹 Remove old banners if replaced
-    if (Array.isArray(banner) && Array.isArray(ExistShop.banner)) {
-      // Collect all new public_ids
-      const newPublicIds = banner.map((b) => b.public_id);
+    /* ---------------- BANNER FINALIZATION ---------------- */
+    let finalizedBanners = ExistShop.banner;
 
-      // Find which old banners are no longer present
-      const bannersToDelete = ExistShop.banner.filter(
-        (oldB) => oldB?.public_id && !newPublicIds.includes(oldB.public_id)
+    if (Array.isArray(banner)) {
+      // 1️⃣ Finalize temp → permanent
+      finalizedBanners = await finalizeShopBanners(
+        banner,
+        ExistShop._id
       );
 
-      // 🧾 Collect deleted banner IDs for dynamic banner cleanup
-      const deletedBannerIds = bannersToDelete.map((b) => b._id?.toString());
+      // 2️⃣ Cleanup removed banners
+      const newPublicIds = finalizedBanners.map(b => b.public_id);
 
-      // Delete from Cloudinary
+      const bannersToDelete = (ExistShop.banner || []).filter(
+        oldB =>
+          oldB?.public_id &&
+          !newPublicIds.includes(oldB.public_id)
+      );
+
       for (const b of bannersToDelete) {
         await cloudinary.uploader.destroy(b.public_id);
       }
 
-      // 🧹 Also remove these banners from dynamic BannerSettingModel
-      if (deletedBannerIds.length > 0) {
+      if (bannersToDelete.length) {
         await BannerSettingModel.updateMany(
           { shopId: id },
-          { $pull: { banners: { "banner._id": { $in: deletedBannerIds } } } }
+          {
+            $pull: {
+              banners: {
+                "banner.public_id": {
+                  $in: bannersToDelete.map(b => b.public_id),
+                },
+              },
+            },
+          }
         );
       }
     }
 
-    // 🛠 Update Shop data
+    /* ---------------- UPDATE SHOP ---------------- */
     const updatedShop = await ShopModel.findByIdAndUpdate(
       id,
       {
@@ -516,20 +625,14 @@ export const UpdateSpecificShopById = async (req, res) => {
         acceptTakeaway,
         deliveryFee,
         takeawayFee,
-        banner,
+        banner: finalizedBanners,
         logo,
       },
       { new: true }
     );
 
-    if (!updatedShop) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop update failed!" });
-    }
-
-    // 🔁 Cascade updates if username changed
-    if (oldUsername !== newUsername) {
+    /* ---------------- CASCADE USERNAME ---------------- */
+    if (newUsername && oldUsername !== newUsername) {
       await Promise.all([
         CategoryModel.updateMany(
           { shopUsername: oldUsername },
@@ -561,17 +664,17 @@ export const UpdateSpecificShopById = async (req, res) => {
     return res.status(200).json({
       success: true,
       data: updatedShop,
-      message: "Shop updated successfully with synced banners!",
+      message: "Shop updated successfully",
     });
   } catch (err) {
     console.error("Update Shop Error:", err);
     return res.status(500).json({
       success: false,
-      message: err?.message || "Internal Server Error",
-      error: err,
+      message: err.message || "Internal Server Error",
     });
   }
 };
+
 export const deleteSpecificShopData = async (req, res) => {
   try {
     const id = req.params.id;
@@ -637,3 +740,101 @@ export const deleteSpecificShopData = async (req, res) => {
       .json({ success: false, message: "Failed to delete shop.", error: error.message });
   }
 };
+
+
+export const deleteShopBanner = async (req, res) => {
+  try {
+    const { shopId } = req.params;
+    const { public_id } = req.body;
+
+    if (!public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "public_id is required",
+      });
+    }
+
+    const shop = await ShopModel.findById(shopId);
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    if (!Array.isArray(shop.banner) || shop.banner.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No banner image to delete",
+      });
+    }
+
+    const bannerIndex = shop.banner.findIndex(
+      (b) => b.public_id === public_id
+    );
+
+    if (bannerIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        message: "Banner image not found",
+      });
+    }
+
+    // 🔥 DELETE FROM CLOUDINARY
+    await cloudinary.uploader.destroy(public_id);
+
+    // 🔥 REMOVE ONLY THAT BANNER
+    shop.banner.splice(bannerIndex, 1);
+    await shop.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Banner deleted successfully",
+    });
+  } catch (err) {
+    console.error("Delete banner error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const deleteShopLogo = async (req, res) => {
+  try {
+    const { shopId } = req.params;
+
+    const shop = await ShopModel.findById(shopId);
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    if (!shop.logo?.public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "No logo to delete",
+      });
+    }
+
+    await cloudinary.uploader.destroy(shop.logo.public_id);
+
+    shop.logo = null;
+    await shop.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Logo deleted successfully",
+    });
+  } catch (err) {
+    console.error("Delete logo error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+

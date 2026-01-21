@@ -64,6 +64,7 @@ import {
   Truck,
   Scissors,
   Wrench,
+  ImagePlus,
 } from "lucide-react";
 import UpdateShopForm from "./UpdateShopForm";
 import AIGenerateButton from "./GenerateDescription";
@@ -283,64 +284,63 @@ const AddShopForm = ({
   const [uploading, setUploading] = useState(false);
     const [uploadingFiles, setUploadingFiles] = useState([]);
   const [progress, setProgress] = useState(0);
-console.log(uploadingFiles)
-  const handleLogoUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Logo must be under 2MB");
-      return;
-    }
 
-    setUploading(true);
-    setProgress(0);
+const handleLogoUpload = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "zap_dine");
-    formData.append("folder", "logos");
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Logo must be under 2MB");
+    return;
+  }
 
-    try {
-      // ✅ Use Axios to track upload progress
-      const res = await axios.post(
-        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-        formData,
-        {
-          onUploadProgress: (progressEvent) => {
-            const percent = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setProgress(percent);
-          },
-        }
-      );
+  const shopTempId = formik.values?._id || "draft";
 
-      const data = res.data;
+  setUploading(true);
+  setProgress(0);
 
-      if (data.secure_url && data.public_id) {
-        const newLogo = {
-          url: data.secure_url,
-          public_id: data.public_id,
-          size: file.size,
-        };
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine");
+  formData.append("folder", `temp/logos/${shopTempId}`);
+  formData.append("tags", "temp");
 
-        formik.setFieldValue("logo", newLogo);
-        toast.success(formik.values.logo ? "Logo updated!" : "Logo uploaded!");
-      } else {
-        toast.error("Logo upload failed");
+  try {
+    const res = await axios.post(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      formData,
+      {
+        onUploadProgress: (e) => {
+          const percent = Math.round((e.loaded * 100) / e.total);
+          setProgress(percent);
+        },
       }
-    } catch (err) {
-      console.error("Cloudinary upload error:", err);
-      toast.error("Upload failed");
-    } finally {
-      // Wait a moment so the user sees the completed bar
-      setTimeout(() => {
-        setUploading(false);
-        setProgress(0);
-      }, 600);
+    );
+
+    if (!res.data?.secure_url || !res.data?.public_id) {
+      throw new Error("Invalid Cloudinary response");
     }
-  };
+
+    const newLogo = {
+      url: res.data.secure_url,
+      public_id: res.data.public_id, // temp/...
+      _temp: true,
+    };
+
+    formik.setFieldValue("logo", newLogo, false);
+
+    toast.success("Logo uploaded");
+  } catch (err) {
+    console.error("Logo upload failed:", err);
+    toast.error("Logo upload failed");
+  } finally {
+    setTimeout(() => {
+      setUploading(false);
+      setProgress(0);
+    }, 400);
+  }
+};
 
   const formik = useFormik({
     initialValues: {
@@ -438,9 +438,7 @@ console.log(uploadingFiles)
       logo: Yup.object({
         url: Yup.string().url().required("Logo is required!"),
         public_id: Yup.string().required("Logo public_id is required!"),
-        size: Yup.number()
-          .max(2 * 1024 * 1024, "Logo must be less than 2MB..!")
-          .required("Logo file size is required!"),
+      
       }),
       banner: Yup.array()
         .min(1, "Atleast 1 banner is required!")
@@ -786,6 +784,7 @@ console.log(uploadingFiles)
 
     fetchPincodes();
   }, [formik.values.city]);
+  console.log(formik.errors)
   return (
     <>
       {OpenForm && (
@@ -1434,7 +1433,7 @@ console.log(uploadingFiles)
                 {/* ===============================
      🖼️ Banner + Logo Upload Section
    =============================== */}
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-3">
                   {/* Banner Upload (Left on large screens, Top on mobile) */}
 
                   {/* Logo Upload (Right on large screens, Bottom on mobile) */}
@@ -1445,15 +1444,15 @@ console.log(uploadingFiles)
                       </label>
 
                       {/* ✅ Responsive wrapper */}
-                      <div className=" h-[120px] grid grid-cols-2 w-full gap-2">
+                      <div className=" h-[160px] grid grid-cols-[1.5fr_3fr] rounded-sm  w-full gap-2 border border-gray-300 p-4">
                         {/* Upload Box */}
                         <div
                           className="
-            flex flex-col items-center justify-center 
-            border-2 border-dashed border-gray-300 
-            rounded-sm p-4 sm:p-6 text-gray-500 
-            cursor-pointer hover:border-purple-500 transition
-            w-35 sm:w-32 max-h-[120px]
+                  flex flex-col items-center justify-center
+            h-24 rounded-md border-2 border-dashed
+            border-gray-300 text-gray-500 cursor-pointer
+            hover:border-indigo-400 hover:bg-indigo-50
+            transition group w-full
           "
                           onDragOver={(e) => e.preventDefault()}
                           onDrop={(e) => {
@@ -1474,19 +1473,17 @@ console.log(uploadingFiles)
                           />
                           <label
                             htmlFor="logoUpload"
-                            className="flex flex-col items-center justify-center"
+                            className="flex h-28  flex-col items-center justify-center"
                           >
-                            <span className="text-3xl sm:text-4xl">📂</span>
-                            <span className="mt-1 text-xs sm:text-sm text-center">
-                              Tap or Drop Logo
-                            </span>
+                                      <ImagePlus className="w-7 h-7 mb-1 text-gray-400 group-hover:text-indigo-500" />
+                            <span className="text-xs font-medium">Upload Logo</span>
                           </label>
                         </div>
 
                         {/* Preview Box */}
                         <div
                           className="
-            flex-1 border border-gray-300 rounded-sm p-3 sm:p-2 
+            flex-1 border border-gray-100 rounded-sm p-3 sm:p-2 
             flex items-center justify-center sm:justify-start bg-gray-50 max-h-[120px]
           "
                         >
@@ -1534,7 +1531,7 @@ console.log(uploadingFiles)
                                 </button>
                               </div>
                             ) : (
-                              <span className="text-gray-400 text-sm sm:text-base text-center justify-center flex place-items-center w-full">
+                              <span className="text-orange-400 text-sm sm:text-sm text-center justify-center flex place-items-center w-full">
                                 Logo Not Found!
                               </span>
                             )}

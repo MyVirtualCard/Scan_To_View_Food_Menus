@@ -353,6 +353,7 @@ const UpdateShopForm = ({
       logo: data?.logo || { url: "", public_id: "" },
       deliveryFee: data?.deliveryFee || "",
       takeawayFee: data?.takeawayFee || "",
+      _id:data._id
     },
     enableReinitialize: true,
 
@@ -448,7 +449,7 @@ const UpdateShopForm = ({
       }
     },
   });
-console.log(formik.errors)
+
   const socialInputs = [
     {
       name: "instagram",
@@ -570,6 +571,31 @@ const checkUsername = async () => {
 
     fetchPincodes();
   }, [formik.values.city]);
+
+
+  const deleteLogo = async () => {
+  if (!formik.values.logo?.public_id) return;
+
+  const toastId = toast.loading("Deleting logo...");
+
+  try {
+    await axios.delete(
+      `${backendUrl}/api/shop/${formik.values._id}/logo`,
+      {   data: { public_id: formik.values?.logo?.public_id }, withCredentials: true }
+    );
+
+    // ✅ Clear formik only after backend success
+    formik.setFieldValue("logo", null, false);
+
+    toast.success("Logo deleted successfully!");
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to delete logo");
+  } finally {
+    toast.dismiss(toastId);
+  }
+};
+
   return (
     <>
   <motion.div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
@@ -1254,18 +1280,13 @@ const checkUsername = async () => {
                   className="w-auto object-contain rounded-md"
                 />
                 <button
-                  type="button"
-                  className="
-                    absolute top-0 right-0 bg-red-500 
-                    text-white rounded-sm px-1 text-xs sm:text-sm
-                  "
-                  onClick={() =>
-                    formik.setFieldValue("logo", {
-                      url: "",
-                      public_id: "",
-                      size: 0,
-                    })
-                  }
+               type="button"
+  className="
+    absolute top-0 right-0 bg-red-500 
+    text-white rounded-sm px-1 text-xs sm:text-sm
+    hover:bg-red-600 transition
+  "
+  onClick={deleteLogo}
                 >
                   ✕
                 </button>
