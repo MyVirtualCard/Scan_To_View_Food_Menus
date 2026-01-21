@@ -318,6 +318,24 @@ export default function CustomDomainMappingSettings() {
       setLoading((p) => ({ ...p, add: false }));
     }
   };
+const StatusBadge = ({ status }) => {
+  const map = {
+    active: "bg-emerald-100 text-emerald-700",
+    pending: "bg-amber-100 text-amber-700",
+    pending_verification: "bg-amber-100 text-amber-700",
+    failed: "bg-red-100 text-red-700",
+  };
+
+  return (
+    <span
+      className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+        map[status] || "bg-gray-100 text-gray-600"
+      }`}
+    >
+      {status.replace(/_/g, " ")}
+    </span>
+  );
+};
 
   return (
     <>
@@ -390,7 +408,7 @@ export default function CustomDomainMappingSettings() {
         {plan?.subscription?.planName === "Business Plan" ||
           plan?.subscription?.planName == "Premium Plan" ||  plan?.subscription?.planName == "Free Plan"  ? (
             <>
-              <div className="bg-white shadow rounded-xl p-6 space-y-4">
+            {domains.length<=0 &&       <div className="bg-white shadow rounded-xl p-6 space-y-4">
                 <h1 className="text-2xl font-bold text-gray-800">
                   Read Before Sending Custom Domain Request
                 </h1>
@@ -459,7 +477,8 @@ export default function CustomDomainMappingSettings() {
                   Once you’ve added these nameservers, send a request below.
                   We’ll verify and approve it.
                 </p>
-              </div>
+              </div>}
+        
             </>
           ):''}
 
@@ -536,7 +555,7 @@ export default function CustomDomainMappingSettings() {
         )}
 
         {/* Domain Table */}
-        <div className="mt-1 bg-white shadow rounded-xl p-6">
+        {/* <div className="mt-1 bg-white shadow rounded-xl p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Your Domain
           </h3>
@@ -663,7 +682,110 @@ export default function CustomDomainMappingSettings() {
               </p>
             </div>
           )}
-        </div>
+        </div> */}
+<div className="mt-2 bg-white rounded-xl shadow-sm border border-gray-200">
+  <div className="px-6 py-4 border-b">
+    <h3 className="text-lg font-semibold text-gray-800">Custom Domains</h3>
+    <p className="text-sm text-gray-500">
+      Manage domain verification and SSL status
+    </p>
+  </div>
+
+  {loading.fetch ? (
+    <div className="p-6 flex items-center gap-2 text-gray-500">
+      <FiRefreshCw className="animate-spin" />
+      Fetching domains…
+    </div>
+  ) : domains.length > 0 ? (
+    <div className="overflow-x-auto">
+      <table className="min-w-full text-sm">
+        <thead className="bg-gray-50 text-gray-500">
+          <tr>
+            <th className="px-6 py-3 text-left">Domain</th>
+            <th className="px-6 py-3 text-left">Verification</th>
+            <th className="px-6 py-3 text-left">SSL</th>
+            <th className="px-6 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody className="divide-y">
+          {domains.map((d) => {
+            const id = d._id || d.shopId;
+
+            return (
+              <tr
+                key={id}
+                className="hover:bg-gray-50 transition"
+              >
+                {/* DOMAIN */}
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => openDomainLink(d.customDomain)}
+                      className="font-medium text-gray-900 hover:text-blue-600 flex items-center gap-1"
+                    >
+                      {d.customDomain}
+                      <FiExternalLink className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+
+                {/* DOMAIN STATUS */}
+                <td className="px-6 py-4">
+                  <StatusBadge status={d.status} />
+                </td>
+
+                {/* SSL */}
+                <td className="px-6 py-4">
+                  <StatusBadge status={d.sslStatus} />
+                </td>
+
+                {/* ACTIONS */}
+                <td className="px-6 py-4">
+                  <div className="flex justify-end gap-3">
+                    {d.status === "pending_verification" && (
+                      <button
+                        onClick={() => approveCustomDomain(id)}
+                        disabled={loading.approve === id}
+                        className="p-2 rounded-md border hover:bg-blue-50 text-blue-600 disabled:opacity-60"
+                        title="Verify domain"
+                      >
+                        {loading.approve === id ? (
+                          <FiRefreshCw className="animate-spin" />
+                        ) : (
+                          <FiCheckCircle />
+                        )}
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => openDeleteModal(id)}
+                      disabled={loading.delete === id}
+                      className="p-2 rounded-md border hover:bg-red-50 text-red-600 disabled:opacity-60"
+                      title="Remove domain"
+                    >
+                      {loading.delete === id ? (
+                        <FiRefreshCw className="animate-spin" />
+                      ) : (
+                        <FiTrash2 />
+                      )}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <div className="p-8 text-center text-gray-500">
+      <p className="font-medium">No custom domains yet</p>
+      <p className="text-sm">Add one to start using your own domain.</p>
+    </div>
+  )}
+</div>
+
       </div>
       {domains.length > 0 ? (
         <>
