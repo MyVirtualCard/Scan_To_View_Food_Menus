@@ -320,8 +320,10 @@ export default function CustomDomainMappingSettings() {
   };
 
 const StatusBadge = ({ status }) => {
-  const safe = typeof status === "string" ? status : "unknown";
-
+ const safe =
+    typeof status === "string" && status.trim() !== ""
+      ? status
+      : "pending";
   const colorMap = {
     active: "bg-emerald-100 text-emerald-700",
     pending: "bg-amber-100 text-amber-700",
@@ -341,7 +343,11 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-
+const normalizedDomains = domains.map(d => ({
+  ...d,
+  status: d.status || "pending",
+  sslStatus: d.sslStatus || "pending",
+}));
   return (
     <>
       <div className="max-w-[100%] mx-auto p-0">
@@ -688,9 +694,9 @@ const StatusBadge = ({ status }) => {
             </div>
           )}
         </div> */}
-<div className=" bg-white w-[95%] mx-auto shadow-sm border border-gray-200">
-  <div className="px-6 py-4 border-b border-gray-400">
-    <h3 className="text-lg font-semibold text-gray-800">Custom Domains</h3>
+<div className=" bg-white w-[99%] mx-auto shadow-sm border border-gray-200 my-4">
+  <div className="px-6 py-4 border-b border-gray-300">
+    <h3 className="text-lg font-semibold text-gray-800">Your Custom Domain</h3>
     <p className="text-sm text-gray-500">
       Manage domain verification and SSL status
     </p>
@@ -714,7 +720,7 @@ const StatusBadge = ({ status }) => {
         </thead>
 
         <tbody className="divide-y">
-          {Array.isArray(domains) && domains.map((d) => {
+          {Array.isArray(domains) && domains.map((d,i) => {
             const id = d._id || d.shopId;
 
   const statusColor =
@@ -725,7 +731,7 @@ const StatusBadge = ({ status }) => {
       : "red";
             return (
               <tr
-                key={id}
+               key={d._id || i}
                 className="hover:bg-gray-50 transition"
               >
                 {/* DOMAIN */}
@@ -742,15 +748,21 @@ const StatusBadge = ({ status }) => {
                 </td>
 
                 {/* DOMAIN STATUS */}
-             <td className="px-6 py-4">
+<td>
+{normalizedDomains.map(d => (
   <StatusBadge status={d.status} />
+))}
+
 </td>
 
 
                 {/* SSL */}
-      <td className="px-6 py-4">
+   <td>
+{normalizedDomains.map(d => (
   <StatusBadge status={d.sslStatus} />
-</td>
+))}
+   </td>
+
 
 
                 {/* ACTIONS */}
