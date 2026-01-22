@@ -286,6 +286,7 @@ const AddShopForm = ({
     const [uploadingFiles, setUploadingFiles] = useState([]);
   const [progress, setProgress] = useState(0);
 
+const [activeSocial, setActiveSocial] = useState(null);
 
 const handleLogoUpload = async (e) => {
   const file = e.target.files?.[0];
@@ -400,6 +401,12 @@ const handleLogoUpload = async (e) => {
       phone: Yup.string()
         .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits.")
         .required("Mobile Number is required!"),
+whatsapp: Yup.string()
+  .matches(/^[0-9]{10}$/, {
+    message: "WhatsApp number must be exactly 10 digits",
+    excludeEmptyString: true,
+  })
+  .notRequired(),
 
       shopUsername: Yup.string()
         .matches(
@@ -621,6 +628,12 @@ const handleLogoUpload = async (e) => {
       phone: Yup.string()
         .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits!")
         .required("Mobile Number is required!"),
+whatsapp: Yup.string()
+  .matches(/^[0-9]{10}$/, {
+    message: "WhatsApp number must be exactly 10 digits",
+    excludeEmptyString: true,
+  })
+  .notRequired(),
 
       shopUsername: Yup.string().required("Shop UserName is required!"),
       logo: Yup.object({
@@ -658,31 +671,42 @@ const handleLogoUpload = async (e) => {
       }
     },
   });
+  
+const socialInputs = [
+  {
+    name: "whatsapp",
+    label: "WhatsApp Number",
+    icon: <FaWhatsapp className="text-green-600 text-xl" />,
+    placeholder: "10-digit WhatsApp number",
+    type: "tel",
+    helper: "Customers can chat with you directly on WhatsApp",
+  },
+  {
+    name: "instagram",
+    label: "Instagram",
+    icon: <FaInstagram className="text-pink-500 text-xl" />,
+    placeholder: "https://instagram.com/yourpage",
+    type: "url",
+    helper: "Your Instagram business profile",
+  },
+  {
+    name: "facebook",
+    label: "Facebook Page",
+    icon: <FaFacebook className="text-blue-600 text-xl" />,
+    placeholder: "https://facebook.com/yourpage",
+    type: "url",
+    helper: "Your Facebook business page",
+  },
+  {
+    name: "youtube",
+    label: "YouTube Channel",
+    icon: <FaYoutube className="text-red-600 text-xl" />,
+    placeholder: "https://youtube.com/@yourchannel",
+    type: "url",
+    helper: "Optional: product or shop videos",
+  },
+];
 
-  const socialInputs = [
-        {
-      name: "whatsapp",
-      icon: <FaWhatsapp className="text-green-700 text-2xl" />,
-      placeholder: "WhatsApp Number",
-    },
-    {
-      name: "instagram",
-      icon: <FaInstagram className="text-pink-500 text-2xl" />,
-      placeholder: "Instagram Profile Link",
-    },
-    {
-      name: "facebook",
-      icon: <FaFacebook className="text-blue-600 text-2xl" />,
-      placeholder: "Facebook Page Link",
-    },
-
-    {
-      name: "youtube",
-      icon: <FaYoutube className="text-red-600 text-2xl" />,
-      placeholder: "YouTube Channel Link",
-    },
-
-  ];
 
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
   const [existingShopUrl, setExistingShopUrl] = useState("");
@@ -907,16 +931,7 @@ const handleLogoUpload = async (e) => {
             : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
         }`}
                   />
-                  {/* Absolute Generate button inside textarea */}
-                  {/* <div className="absolute top-2 right-4">
                  
-                    <AIGenerateButton
-                      backendUrl={backendUrl} 
-                      formik={formik} 
-                      fieldName="type" 
-                      apiEndpoint="generate-shop-description" 
-                    />
-                  </div> */}
                   <label
                     htmlFor="description"
                     className="absolute left-10 top-0 text-gray-400 text-sm transition-all
@@ -1225,34 +1240,126 @@ const handleLogoUpload = async (e) => {
                 </div>
               </div>
 
-              {/* Section: Social Links */}
-              <div>
-                <h3 className="font-semibold text-xl mb-5 text-gray-700">
-                  🌐 Social Link{" "}
-                  <span className="text-gray-400 font-normal text-sm">
-                    (Optional)
-                  </span>
-                </h3>
-                <div className="grid md:grid-cols-2 gap-6">
-                  {socialInputs.map((field) => (
-                    <div key={field.name} className="relative">
-                      <div className="icon absolute top-3 left-2">
-                        {field.icon}
-                      </div>
+             
+{/* -------------------- Social Links -------------------- */}
+<div>
+  <h3 className="font-semibold text-lg mb-2 text-gray-800">
+    🌐 Social Links
+    <span className="text-gray-400 font-normal text-sm ml-1">
+      (Optional)
+    </span>
+  </h3>
 
-                      <input
-                        type="text"
-                        name={field.name}
-                        placeholder={field.placeholder}
-                        value={formik.values[field.name]}
-                        onChange={formik.handleChange}
-                        className="peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-sm border border-gray-300 
-                  outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition"
-                      />
-                    </div>
-                  ))}
-                </div>
+  <p className="text-sm text-gray-500 mb-4">
+    Add social links so customers can connect with your shop.
+  </p>
+
+  {/* ICON ROW */}
+  <div className="flex gap-4 mb-6">
+    {socialInputs.map((field) => {
+      const isActive = activeSocial === field.name;
+      const hasValue = !!formik.values[field.name];
+
+      return (
+        <button
+          key={field.name}
+          type="button"
+          onClick={() =>
+            setActiveSocial(isActive ? null : field.name)
+          }
+          className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition
+            ${
+              isActive || hasValue
+                ? "border-purple-500 bg-purple-50"
+                : "border-gray-300 hover:bg-gray-50"
+            }`}
+        >
+          <span className="text-2xl">{field.icon}</span>
+          <span className="text-xs text-gray-600 capitalize">
+            {field.name}
+          </span>
+        </button>
+      );
+    })}
+  </div>
+
+  {/* ACTIVE INPUT */}
+  <AnimatePresence mode="wait">
+    {activeSocial && (
+      <motion.div
+        key={activeSocial}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.2 }}
+        className="relative max-w-lg"
+      >
+        {(() => {
+          const field = socialInputs.find(
+            (f) => f.name === activeSocial
+          );
+
+          return (
+            <>
+              {/* LABEL */}
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {field.label}
+              </label>
+
+              {/* INPUT */}
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2">
+                  {field.icon}
+                </span>
+
+              <input
+  type={field.name === "whatsapp" ? "tel" : "url"}
+  inputMode={field.name === "whatsapp" ? "numeric" : undefined}
+  name={field.name}
+  placeholder={field.placeholder}
+  value={formik.values[field.name]}
+  onChange={(e) => {
+    if (field.name === "whatsapp") {
+      // allow only digits, max 10
+      const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+      formik.setFieldValue("whatsapp", value);
+    } else {
+      formik.handleChange(e);
+    }
+  }}
+  onBlur={formik.handleBlur}
+  className={`w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
+    ${
+      field.name === "whatsapp" &&
+      formik.touched.whatsapp &&
+      formik.errors.whatsapp
+        ? "border-red-500 focus:ring-red-200"
+        : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+    }`}
+/>
+
               </div>
+
+              {/* HELPER */}
+              <p className="text-xs text-gray-500 mt-1">
+                {field.helper}
+              </p>
+
+              {/* WHATSAPP ERROR ONLY */}
+              {field.name === "whatsapp" &&
+                formik.touched.whatsapp &&
+                formik.errors.whatsapp && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {formik.errors.whatsapp}
+                  </p>
+                )}
+            </>
+          );
+        })()}
+      </motion.div>
+    )}
+  </AnimatePresence>
+</div>
 
               {/* Section: Branding */}
               <div>
@@ -1270,6 +1377,9 @@ const handleLogoUpload = async (e) => {
                     Shop URL <span className="text-red-500">*</span>
                   </label>
 
+  <p className="text-xs text-gray-500 mb-2">
+    This will be your public shop link that customers use to place orders.
+  </p>
                   {/* Input Wrapper */}
                   <div className="relative">
                     {/* Left Icon */}
@@ -1311,7 +1421,7 @@ const handleLogoUpload = async (e) => {
                     )}
 
                     {usernameStatus === "✅ Shop URL is available!" && (
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600 text-sm font-medium flex items-center gap-1">
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600 text-[14px]  flex items-center gap-1">
                         {usernameStatus}
                       </div>
                     )}
@@ -1336,25 +1446,22 @@ const handleLogoUpload = async (e) => {
                         </p>
                       )}
                   </div>
-
-                  {/* Live URL Preview */}
-                  <div className="mt-2 text-sm text-gray-600">
-                    Live Shop URL:{" "}
-                    <a
-                      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${
-                        formik.values.shopUsername
-                      }`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline"
-                    >
-                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
-                      {formik.values.shopUsername || "---"}
-                    </a>
-                  </div>
+  {/* Live URL Preview */}
+  <div className="mt-2 text-sm text-gray-600">
+    Your Shop Link:{" "}
+    <a
+      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-blue-600 font-medium hover:underline break-all"
+    >
+      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+      {formik.values.shopUsername || "your-shop"}
+    </a>
+  </div>
 
                   {/* Owned Shop Info Box */}
-                  {usernameStatus === "🔒 You already own this shop URL!" && (
+                  {/* {usernameStatus === "🔒 You already own this shop URL!" && (
                     <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-sm">
                       <span className="font-medium">
                         You already own this shop —{" "}
@@ -1370,7 +1477,7 @@ const handleLogoUpload = async (e) => {
                         View your shop
                       </a>
                     </div>
-                  )}
+                  )} */}
                 </div>
               
 
@@ -1485,7 +1592,7 @@ const handleLogoUpload = async (e) => {
                           </div>
 
                         </div>
-                                                                        <p className="text-xs text-red-600 flex items-center gap-1 w-full absolute bottom-2 left-2">
+                                                                        <p className="text-xs text-orange-500 flex items-center gap-1 w-full absolute bottom-2 left-2">
   <span className="font-semibold">Note:</span> Logo images must be under 2 MB
 </p>
 

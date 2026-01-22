@@ -304,20 +304,21 @@ export default function DeliveryOptions({ formik }) {
   const limit = formik.values.freeDeliveryLimit || '';
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full space-y-4 ">
       {/* LABEL */}
-      <div className="flex items-center gap-2 text-gray-800 font-semibold">
-        <FaTruck className="text-emerald-600" />
-        Delivery
-      </div>
+    <div className="flex items-center gap-2 text-gray-800 font-semibold text-[17px]">
+  <FaTruck className="text-emerald-600" />
+Delivery Charges
+</div>
+
 
       {/* MAIN ROW */}
       <div className="   grid
     grid-cols-2
     gap-3
-    w-full
+    
 
-    md:grid-cols-[15%_15%_35%_35%]
+    md:grid-cols-[15%_15%_33.5%_33.5%]
     md:items-end  ">
         {/* FREE */}
      
@@ -420,6 +421,7 @@ export default function DeliveryOptions({ formik }) {
       </div>
 
       {/* REAL-TIME SELLER PREVIEW */}
+      {isFree || price > 0 ?       
       <AnimatePresence mode="wait">
         <motion.div
           key={`${isFree}-${price}-${limit}`}
@@ -429,6 +431,7 @@ export default function DeliveryOptions({ formik }) {
           transition={{ duration: 0.25 }}
           className={`flex items-start gap-2 text-sm ${isFree && 'bg-gray-50  border border-gray-300'} ${price > 0 && 'bg-gray-50  border border-gray-300'} rounded-md p-3`}
         >
+       
           <FaInfoCircle className="text-blue-500 mt-0.5" />
           <p className="text-gray-700">
             {isFree && "Delivery is always free for customers."}
@@ -446,7 +449,8 @@ export default function DeliveryOptions({ formik }) {
             )}
           </p>
         </motion.div>
-      </AnimatePresence>
+      </AnimatePresence>:''}
+
     </div>
   );
 }

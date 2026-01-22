@@ -207,7 +207,7 @@ const UploadBanners = ({ formik }) => {
           ))}
 
           {!bannerList.length && !uploadingFiles.length && (
-            <div className="col-span-full text-center absolute left-1/2 top-1/2 -translate-1/2 text-sm text-orange-400 py-6">
+            <div className="col-span-full text-center absolute left-1/2 top-1/2 -translate-1/2 text-sm text-gray-400 py-6">
               No banners uploaded yet!
             </div>
           )}
@@ -219,7 +219,7 @@ const UploadBanners = ({ formik }) => {
         </p>}
    
         
-<p className="mt-3 text-xs text-red-600 flex items-center gap-1 absolute bottom-2 left-4">
+<p className="mt-3 text-xs text-orange-500 flex items-center gap-1 absolute bottom-2 left-4">
   <span className="font-semibold">Note:</span> Banner images must be under 5 MB each
 </p>
       </div>

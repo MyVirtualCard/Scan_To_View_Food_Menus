@@ -13,7 +13,7 @@ import { AppContext } from "../../../../../Context/Global_Context";
 import { GiFinishLine } from "react-icons/gi";
 import UploadBanners from "./UploadBanners";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaWhatsapp } from "react-icons/fa";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaWhatsapp, FaSpinner } from "react-icons/fa";
 import { SiZomato, SiSwiggy } from "react-icons/si";
 import { useNavigate } from "react-router-dom";
 import debounce from "lodash.debounce";
@@ -268,56 +268,11 @@ const UpdateShopForm = ({
   const [updatedBannerImages, setUpdatedBannerImages] = useState(
     data?.banner || []
   );
+   const [uploadingFiles, setUploadingFiles] = useState([]);
   const [progress, setProgress] = useState(0);
-
-  // const handleLogoUpload = async (e) => {
-  //   const file = e.target.files[0];
-  //   if (!file) return;
-
-  //   if (file.size > 2 * 1024 * 1024) {
-  //     toast.error("Logo must be under 2MB");
-  //     return;
-  //   }
-
-  //   setUploading(true);
-  //   setProgress(0);
-
-  //   const formData = new FormData();
-  //   formData.append("file", file);
-  //   formData.append("upload_preset", "zap_dine");
-  //   formData.append("folder", "logos");
-
-  //   try {
-  //     const res = await fetch(
-  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-  //       { method: "POST", body: formData }
-  //     );
-
-  //     const data = await res.json();
-
-  //     if (data.secure_url && data.public_id) {
-  //       formik.setFieldValue("logo", {
-  //         url: data.secure_url,
-  //         public_id: data.public_id,
-  //         size: file.size,
-  //       });
-  //       toast.success("Logo uploaded successfully!");
-  //     } else {
-  //       throw new Error(
-  //         data.error?.message || "Cloudinary returned invalid response"
-  //       );
-  //     }
-  //   } catch (err) {
-  //     toast.error(`Upload failed: ${err.message}`);
-  //     console.error("Logo upload error:", err);
-  //   } finally {
-  //     setUploading(false);
-  //     setProgress(0);
-  //   }
-  // };
-  
-
+const [activeSocial, setActiveSocial] = useState(null);
 const handleLogoUpload = async (e) => {
+  let toastId=toast.loading('Logo Uploading');
   const file = e.target.files?.[0];
   if (!file) return;
 
@@ -360,13 +315,16 @@ const handleLogoUpload = async (e) => {
     };
 
     formik.setFieldValue("logo", newLogo, false);
-
-    toast.success("Logo uploaded");
+    toast.dismiss(toastId)
+    toast.success("Logo Uploaded");
   } catch (err) {
+       toast.dismiss(toastId)
     console.error("Logo upload failed:", err);
     toast.error("Logo upload failed");
   } finally {
+       toast.dismiss(toastId)
     setTimeout(() => {
+      
       setUploading(false);
       setProgress(0);
     }, 400);
@@ -470,58 +428,92 @@ const handleLogoUpload = async (e) => {
         .max(5, `You can upload up to 5 banners!`),
     }),
 
-    onSubmit: async (values) => {
-      const toastId = toast.loading("Updating...");
-      try {
-        const response = await axios.put(
-          `${backendUrl}/api/shop/update/${data._id}`,
-          values, // ✅ now values.banner is already correct
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-            withCredentials: true,
-          }
-        );
-        toast.dismiss(toastId);
-        toast.success(response.data.message);
-        setReload((prev) => !prev);
-        setTimeout(() => {
-          setOpenForm(false);
-          setShopEditFormToggle(false);
-        }, 1000); // ✅ fixed delay
-      } catch (error) {
-        toast.dismiss(toastId);
-        toast.error(error.response.data.message);
+onSubmit: async (values) => {
+  const toastId = toast.loading("Updating shop…");
+
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.dismiss(toastId);
+      toast.error("Session expired. Please log in again.");
+      return;
+    }
+
+    const response = await axios.put(
+      `${backendUrl}/api/shop/update/${data._id}`,
+      values,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        // remove this if not using cookies
+        // withCredentials: true,
       }
-    },
+    );
+
+    toast.dismiss(toastId);
+    toast.success(response.data?.message || "Shop updated successfully");
+
+    setReload((prev) => !prev);
+
+    setTimeout(() => {
+      setOpenForm(false);
+      setShopEditFormToggle(false);
+    }, 800);
+  } catch (error) {
+    toast.dismiss(toastId);
+
+    const message =
+      error?.response?.data?.message ||
+      error?.message ||
+      "Something went wrong. Please try again.";
+
+    toast.error(message);
+
+    // optional: auto logout on 401
+    if (error?.response?.status === 401) {
+      localStorage.removeItem("token");
+    }
+  }
+}
+
   });
-
-  const socialInputs = [
-        {
-      name: "whatsapp",
-      icon: <FaWhatsapp className="text-green-700 text-2xl" />,
-      placeholder: "WhatsApp Number",
-    },
-    {
-      name: "instagram",
-      icon: <FaInstagram className="text-pink-500 text-2xl" />,
-      placeholder: "Instagram Profile Link",
-    },
-    {
-      name: "facebook",
-      icon: <FaFacebook className="text-blue-600 text-2xl" />,
-      placeholder: "Facebook Page Link",
-    },
-
-    {
-      name: "youtube",
-      icon: <FaYoutube className="text-red-600 text-2xl" />,
-      placeholder: "YouTube Channel Link",
-    },
-
-  ];
+  
+const socialInputs = [
+  {
+    name: "whatsapp",
+    label: "WhatsApp Number",
+    icon: <FaWhatsapp className="text-green-600 text-xl" />,
+    placeholder: "10-digit WhatsApp number",
+    type: "tel",
+    helper: "Customers can chat with you directly on WhatsApp",
+  },
+  {
+    name: "instagram",
+    label: "Instagram",
+    icon: <FaInstagram className="text-pink-500 text-xl" />,
+    placeholder: "https://instagram.com/yourpage",
+    type: "url",
+    helper: "Your Instagram business profile",
+  },
+  {
+    name: "facebook",
+    label: "Facebook Page",
+    icon: <FaFacebook className="text-blue-600 text-xl" />,
+    placeholder: "https://facebook.com/yourpage",
+    type: "url",
+    helper: "Your Facebook business page",
+  },
+  {
+    name: "youtube",
+    label: "YouTube Channel",
+    icon: <FaYoutube className="text-red-600 text-xl" />,
+    placeholder: "https://youtube.com/@yourchannel",
+    type: "url",
+    helper: "Optional: product or shop videos",
+  },
+];
 
 const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
 const [existingShopUrl, setExistingShopUrl] = useState("");
@@ -636,6 +628,7 @@ const checkUsername = async () => {
   }
 };
 
+
   return (
     <>
   <motion.div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
@@ -650,8 +643,8 @@ const checkUsername = async () => {
       whileTap={{ scale: 0.97 }}
        onClick={() => setShopEditFormToggle(false)}
       className="fixed sm:top-25 top-23 right-3 md:right-10 flex items-center gap-2 px-3 py-1
-                 rounded-sm bg-white shadow-md border border-gray-200
-                 text-gray-700 font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
+                 rounded-sm bg-red-400 shadow-md border border-gray-200
+                 text-white font-medium hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 
                  hover:text-white hover:shadow-lg transition-all duration-300 z-[999]"
     >
       
@@ -1062,29 +1055,124 @@ const checkUsername = async () => {
 
             {/* Section: Social Links */}
             <div>
-              <h3 className="font-semibold text-xl mb-5 text-gray-700">
+              <h3 className="font-semibold text-lg mb-0 text-gray-800">
                 🌐 Social Links
+                <span className="text-gray-400 font-normal text-sm ml-1">
+                  (Optional)
+                </span>
               </h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                {socialInputs.map((field) => (
-                  <div key={field.name} className="relative">
-                    <div className="icon absolute top-3 left-2">
-                      {field.icon}
-                    </div>
-
-                    <input
-                      type="text"
-                      name={field.name}
-                      placeholder={field.placeholder}
-                      value={formik.values[field.name]}
-                      onChange={formik.handleChange}
-                      className="peer text-gray-700 w-full pl-10 pr-3 py-3 rounded-lg border border-gray-300 
-                  outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition"
-                    />
-                  </div>
-                ))}
+            
+              <p className="text-sm text-gray-500 mb-4">
+                Add social links so customers can connect with your shop.
+              </p>
+            
+              {/* ICON ROW */}
+              <div className="flex gap-4 mb-6">
+                {socialInputs.map((field) => {
+                  const isActive = activeSocial === field.name;
+                  const hasValue = !!formik.values[field.name];
+            
+                  return (
+                    <button
+                      key={field.name}
+                      type="button"
+                      onClick={() =>
+                        setActiveSocial(isActive ? null : field.name)
+                      }
+                      className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition
+                        ${
+                          isActive 
+                            ? "border-purple-500 bg-purple-50"
+                            : "border-gray-300 hover:bg-gray-50"
+                        }`}
+                    >
+                      <span className="text-2xl">{field.icon}</span>
+                      <span className="text-xs text-gray-600 capitalize">
+                        {field.name}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+            
+              {/* ACTIVE INPUT */}
+              <AnimatePresence mode="wait">
+                {activeSocial && (
+                  <motion.div
+                    key={activeSocial}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="relative max-w-lg"
+                  >
+                    {(() => {
+                      const field = socialInputs.find(
+                        (f) => f.name === activeSocial
+                      );
+            
+                      return (
+                        <>
+                          {/* LABEL */}
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            {field.label}
+                          </label>
+            
+                          {/* INPUT */}
+                          <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2">
+                              {field.icon}
+                            </span>
+            
+                          <input
+              type={field.name === "whatsapp" ? "tel" : "url"}
+              inputMode={field.name === "whatsapp" ? "numeric" : undefined}
+              name={field.name}
+              placeholder={field.placeholder}
+              value={formik.values[field.name]}
+              onChange={(e) => {
+                if (field.name === "whatsapp") {
+                  // allow only digits, max 10
+                  const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  formik.setFieldValue("whatsapp", value);
+                } else {
+                  formik.handleChange(e);
+                }
+              }}
+              onBlur={formik.handleBlur}
+              className={`w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
+                ${
+                  field.name === "whatsapp" &&
+                  formik.touched.whatsapp &&
+                  formik.errors.whatsapp
+                    ? "border-red-500 focus:ring-red-200"
+                    : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+                }`}
+            />
+            
+                          </div>
+            
+                          {/* HELPER */}
+                          <p className="text-xs text-gray-500 mt-1">
+                            {field.helper}
+                          </p>
+            
+                          {/* WHATSAPP ERROR ONLY */}
+                          {field.name === "whatsapp" &&
+                            formik.touched.whatsapp &&
+                            formik.errors.whatsapp && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {formik.errors.whatsapp}
+                              </p>
+                            )}
+                        </>
+                      );
+                    })()}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
+            
 
             {/* Section: Branding */}
             <div>
@@ -1101,6 +1189,9 @@ const checkUsername = async () => {
     Shop URL <span className="text-red-500">*</span>
   </label>
 
+  <p className="text-xs text-gray-500 mb-2">
+    This will be your public shop link that customers use to place orders.
+  </p>
   {/* Input Wrapper */}
   <div className="relative">
     {/* Left Icon */}
@@ -1167,20 +1258,20 @@ const checkUsername = async () => {
 
   {/* Live URL Preview */}
   <div className="mt-2 text-sm text-gray-600">
-    Shop URL:{" "}
+    Your Shop Link:{" "}
     <a
       href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-blue-600 hover:underline"
+      className="text-blue-600 font-medium hover:underline break-all"
     >
       {import.meta.env.VITE_APP_FRONTEND_API_URL}/
-      {formik.values.shopUsername || "---"}
+      {formik.values.shopUsername || "your-shop"}
     </a>
   </div>
 
   {/* Owned Shop Info Box */}
-  {usernameStatus === "🔒 You already own this shop URL!" && (
+  {/* {usernameStatus === "🔒 You already own this shop URL!" && (
     <div className="mt-3 text-sm text-blue-700 bg-blue-50 border border-blue-200 px-4 py-2 rounded-lg">
       <span className="font-medium">You already own this URL — </span>
       <a
@@ -1192,8 +1283,9 @@ const checkUsername = async () => {
         Visit your shop
       </a>
     </div>
-  )}
+  )} */}
 </div>
+
 
 
               {/* Delivery Charges */}
@@ -1259,7 +1351,7 @@ const checkUsername = async () => {
                             <div className="relative flex items-center justify-center sm:justify-start w-full h-full">
                               {/* Upload progress bar */}
                               {uploading && (
-                                <div className="absolute bottom-2 left-2 right-2 px-2">
+                                <div className="absolute bottom-2 left-1/2  px-2">
                                   <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
                                     <div
                                       className="
@@ -1313,6 +1405,7 @@ const checkUsername = async () => {
                 updatedBannerImages={updatedBannerImages}
                 setUpdatedBannerImages={setUpdatedBannerImages}
                 existingBanners={data?.banner?.length > 0 ? data?.banner : []} // from DB data
+                uploadingFiles={uploadingFiles}setUploadingFiles={setUploadingFiles}
     />
   </div>
 </div>
@@ -1345,10 +1438,26 @@ const checkUsername = async () => {
                 Cancel <MdCancelPresentation className="text-2xl text-white" />
               </button>
               <button
+               disabled={uploading || uploadingFiles.length>0}
                 type="submit"
-                className=" flex justify-center place-items-center gap-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-4 sm:px-8 py-2 rounded-sm shadow-lg hover:from-purple-700 hover:to-indigo-800 transition"
+            className={`flex justify-center items-center gap-3 px-8 py-2 rounded-sm shadow-lg text-white transition 
+        ${
+          uploading || uploadingFiles.length>0
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
+        }`}
               >
-                Update <RxUpdate />
+                       {uploading || uploadingFiles.length>0 ? (
+                                    <>
+                                      <FaSpinner className="animate-spin text-white" />
+                                      Uploading...
+                                    </>
+                                  ) : (
+                                    <>
+                                        Update <RxUpdate />
+                                    </>
+                                  )}
+              
               </button>
             </div>
           </form>

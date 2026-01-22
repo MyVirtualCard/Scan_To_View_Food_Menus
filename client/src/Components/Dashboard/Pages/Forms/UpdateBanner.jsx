@@ -9,9 +9,9 @@ import { GripVertical, Trash2, ImagePlus } from "lucide-react";
 
 const MAX_BANNERS = 5;
 
-export default function UpdateBanner({ formik }) {
+export default function UpdateBanner({ formik,uploadingFiles,setUploadingFiles }) {
   let{backendUrl}=useContext(AppContext)
-  const [uploadingFiles, setUploadingFiles] = useState([]);
+
   const [progressMap, setProgressMap] = useState({});
   const [deletingIndex, setDeletingIndex] = useState(null);
   const bannerList = formik.values.banner || [];
