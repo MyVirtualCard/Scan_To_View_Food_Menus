@@ -316,55 +316,7 @@ const handleFormSubmit = async (e) => {
 
 
 
-  //Upload Image
-  // const handleFileChange = async (e) => {
-  //   const file = e.target.files[0];
-  //   if (!file) return;
-
-  //   const maxSize = 2 * 1024 * 1024;
-  //   if (file.size > maxSize) {
-  //     toast.error("Image size should be under 2MB");
-  //     return;
-  //   }
-
-  //   setUploading(true);
-
-  //   const formData = new FormData();
-  //   formData.append("file", file);
-  //   formData.append("upload_preset", "zap_dine");
-  //   formData.append("folder", "categories"); // for category images
-
-  //   try {
-  //     const res = await axios.post(
-  //       "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-  //       formData,
-  //       {
-  //         headers: { "Content-Type": "multipart/form-data" },
-  //         onUploadProgress: (progressEvent) => {
-  //           const percent = Math.round(
-  //             (progressEvent.loaded * 100) / progressEvent.total
-  //           );
-  //           setUploadProgress(percent);
-  //         },
-  //       }
-  //     );
-
-  //     if (res.data.secure_url && res.data.public_id) {
-  //       formik.setFieldValue("image", {
-  //         url: res.data.secure_url,
-  //         public_id: res.data.public_id,
-  //       });
-  //       setUploadedUrl(res.data.secure_url);
-  //     } else {
-  //       toast.error("Image upload failed");
-  //     }
-  //   } catch (err) {
-  //     toast.error("Upload failed");
-  //     console.error("Cloudinary error", err);
-  //   } finally {
-  //     setUploading(false);
-  //   }
-  // };
+  
 const handleFileChange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -511,7 +463,12 @@ const handleFileChange = async (e) => {
       formik.setFieldValue("metaKeywords", uniqueWords.join(", "));
     }
   }, [formik.values.categoryName, formik.values.description]);
-
+  const availableParentCategories = categories?.filter(
+  (cat) =>
+    cat &&
+    cat.trim().toLowerCase() !==
+      formik.values.categoryName?.trim().toLowerCase()
+);
   return (
     <>
       {CategoryFormToggle && (
@@ -557,67 +514,107 @@ const handleFileChange = async (e) => {
       Categories help customers find products faster. Use clear and simple names.
     </p>
   </div>
-
-  {/* Name + Parent */}
+{/* ===============================
+ 🧱 CATEGORY STRUCTURE
+ =============================== */}
+<div className="bg-white space-y-2">
   <div
     className={`grid ${
-      categories?.length > 0
+      availableParentCategories?.length > 0
         ? "grid-cols-1 sm:grid-cols-2 gap-4"
         : "grid-cols-1"
     }`}
   >
-    {/* Category Name */}
-    <div className="form_group relative">
+
+    {/* CATEGORY NAME */}
+    <div className="form_group space-y-1 relative">
       <label className="font-medium text-sm text-gray-700">
         Category Name <span className="text-red-500">*</span>
       </label>
+
       <input
         type="text"
         name="categoryName"
         placeholder="e.g. Electronics, Groceries, Footwear"
-        className={`w-full mt-1 border border-gray-400 rounded-sm p-2  focus:border-indigo-500 ${
+        className={`w-full border rounded-md p-2 focus:border-indigo-500 ${
           formik.touched.categoryName && formik.errors.categoryName
             ? "border-red-500"
             : "border-gray-300"
         }`}
         {...formik.getFieldProps("categoryName")}
       />
-      <p className="text-xs text-gray-500 mt-1">
-        This will be shown to customers.
+{/* {formik.values.parentCategory && (
+  <div className="mt-1 inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full border border-indigo-200">
+    Subcategory of <strong>{formik.values.parentCategory}</strong>
+  </div>
+)} */}
+
+      <p className="text-xs text-gray-500">
+        This name will be visible to customers.
       </p>
+
       {formik.touched.categoryName && formik.errors.categoryName && (
-        <p className="text-xs text-red-500 mt-1 absolute bottom-1 right-2">
+        <p className="text-xs text-red-500">
           {formik.errors.categoryName}
         </p>
       )}
     </div>
 
-    {/* Parent Category */}
-    {categories?.length > 0 && (
-      <div className="form_group relative">
+    {/* PARENT CATEGORY */}
+    {availableParentCategories?.length > 0 && (
+      <div className="form_group space-y-1">
         <label className="font-medium text-sm text-gray-700">
-          Parent Category
+          Category Placement
         </label>
+
         <select
           name="parentCategory"
           value={formik.values.parentCategory}
           onChange={formik.handleChange}
-          className="w-full mt-1 border border-gray-300 text-gray-600 rounded-sm p-2 outline-none focus:border-indigo-500"
+          disabled={!formik.values.categoryName}
+          className={`w-full border rounded-md outline-none p-2 transition ${
+            !formik.values.categoryName
+              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+              : "border-gray-300 text-gray-700 focus:border-indigo-500"
+          }`}
         >
-          <option value="" className="text-gray-600">None (Top Level Category)</option>
-          {categories.map((cat) => (
+          <option value="">
+            Top Level Category
+          </option>
+
+          {availableParentCategories.map((cat) => (
             <option key={cat} value={cat}>
-              {cat}
+              Under - {cat}
             </option>
           ))}
         </select>
-        <p className="text-xs text-gray-500 mt-1">
-          Choose only if this category belongs under another.
-        </p>
+
+        {!formik.values.categoryName ? (
+          <p className="text-xs text-gray-400">
+            Enter category name to choose placement.
+          </p>
+        ) : (
+          <p className="text-xs text-gray-500">
+            Choose a parent only if this is a subcategory.
+          </p>
+        )}
       </div>
     )}
   </div>
 
+  {/* HIERARCHY PREVIEW */}
+  {formik.values.parentCategory && (
+    <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200  px-3 py-2">
+      <span className="font-medium">
+        Preview:
+      </span>
+      <span>
+        {formik.values.parentCategory} →{" "}
+        <strong>{formik.values.categoryName || "New Category"}</strong>
+      </span>
+    </div>
+  )}
+</div>
   {/* Slug */}
   <div className="form_group relative">
     <label className="font-medium text-sm text-gray-700">
