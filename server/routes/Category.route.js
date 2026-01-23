@@ -8,6 +8,7 @@ import {
   GetSpecificCategoryById,
   deleteSpecificCategoryData,
   UpdateSpecificCategoryById,
+  deleteCategoryBanner,
 
 } from "../controllers/Category.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
@@ -21,5 +22,7 @@ router.put("/update-singleCategory/:id",ValidateToken, UpdateSpecificCategoryByI
 router.get("/:shopUsername",ValidateToken, GetCategoriesByShop);
 router.get("/allcategories/:shopUsername",ValidateToken, GetAllTypeCategories);
 router.delete("/:id",ValidateToken, deleteSpecificCategoryData);
+
+router.delete('/:categoryId/banner', ValidateToken,deleteCategoryBanner);
 
 export default router;

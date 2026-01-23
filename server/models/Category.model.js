@@ -56,8 +56,6 @@ const CategorySchema = new mongoose.Schema(
     BannerImageType: {
       type: String,
     },
-
-    IconLink: { type: String },
     ImageAddress: { type: String },
     BannerImageAddress: { type: String },
 
@@ -66,10 +64,10 @@ const CategorySchema = new mongoose.Schema(
       public_id: { type: String },
     },
 
-    banner: {
+    banner: [{
       url: { type: String },
       public_id: { type: String },
-    },
+    }],
 
     // ✅ SEO fields
     metaTitle: {

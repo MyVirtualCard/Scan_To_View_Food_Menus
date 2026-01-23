@@ -44,127 +44,140 @@ const CategoryList = ({
 
               <tbody className="bg-gray-100 divide-y divide-gray-200 ">
                 <AnimatePresence>
-                  {category.map((data, index) => (
-                    <motion.tr
-                      key={data._id}
-                      className="text-sm text-gray-700  hover:bg-[#d6d6d686]"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                    >
-                      <td className="px-2 py-3 text-center">{index + 1}</td>
+                  {category.map((data, index) => {
+                    console.log(data.ImageType);
+                    return (
+                      <motion.tr
+                        key={data._id}
+                        className="text-sm text-gray-700  hover:bg-[#d6d6d686]"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3, delay: index * 0.05 }}
+                      >
+                        <td className="px-2 py-3 text-center">{index + 1}</td>
 
-                      {/* Image */}
-                      <td className="px-2 py-3 text-center">
-                        <img
-                          src={
-                            data.ImageType === "Upload_Image" &&
-                            data?.image?.url
-                              ? data.image.url
-                              : data.ImageType === "Paste_Image_Address" &&
-                                data?.ImageAddress
-                              ? data.ImageAddress
-                              : data.ImageType === "Icon_Link" && data?.IconLink
-                              ? data.IconLink
-                              : "https://via.placeholder.com/100"
-                          }
-                          alt="Category"
-                          className="w-auto h-15 object-cover rounded-md mx-auto  hover:scale-102 cursor-pointer"
-                          onClick={() => {
-                            setSeletedCategory(data);
-                            setCategoryEditFormToggle(true);
-                            setSingleCategoryId(data._id);
-                          }}
-                        />
-                      </td>
+                        {/* Image */}
+                        <td className="px-2 py-3 text-center">
+                          {data.ImageType === "Upload_Image" && (
+                            <img
+                              src={
+                                data?.image?.url ||
+                                "https://via.placeholder.com/100"
+                              }
+                              alt="Category"
+                              className="w-auto h-20 object-cover rounded-md mx-auto  hover:scale-102 cursor-pointer"
+                              onClick={() => {
+                                setSeletedCategory(data);
+                                setCategoryEditFormToggle(true);
+                                setSingleCategoryId(data._id);
+                              }}
+                            />
+                          )}
+                          {data.ImageType === "Paste_Image_Address" && (
+                            <img
+                              src={
+                                data?.ImageAddress ||
+                                "https://via.placeholder.com/100"
+                              }
+                              alt="Category"
+                              className="w-auto h-20 object-cover rounded-md mx-auto  hover:scale-102 cursor-pointer"
+                              onClick={() => {
+                                setSeletedCategory(data);
+                                setCategoryEditFormToggle(true);
+                                setSingleCategoryId(data._id);
+                              }}
+                            />
+                          )}
+                        </td>
 
-                      <td className="px-4 py-3">{data.categoryName}</td>
-                      <td className="px-4 py-3 text-gray-600">
-                        {data?.description?.length > 90
-                          ? data.description.slice(0, 90) + "..."
-                          : data?.description || "No description"}
-                      </td>
-                      <td className="px-4 py-3 text-blue-600">
-                        {data?.slug?.length > 50
-                          ? data.slug.slice(0, 50) + "..."
-                          : data?.slug || "No Slug"}
-                      </td>
+                        <td className="px-4 py-3">{data.categoryName}</td>
+                        <td className="px-4 py-3 text-gray-600">
+                          {data?.description?.length > 90
+                            ? data.description.slice(0, 90) + "..."
+                            : data?.description || "No description"}
+                        </td>
+                        <td className="px-4 py-3 text-blue-600">
+                          {data?.slug?.length > 50
+                            ? data.slug.slice(0, 50) + "..."
+                            : data?.slug || "No Slug"}
+                        </td>
 
-                      {isHotelType && (
-                        <>
-                          <td className="px-4 py-3 text-center">
-                            <div className="flex flex-wrap justify-center gap-1">
-                              {data?.availableDays?.length > 0
-                                ? data.availableDays.map((day, i) => (
-                                    <span
-                                      key={i}
-                                      className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full"
-                                    >
-                                      {day}
-                                    </span>
-                                  ))
-                                : "-"}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-center text-xs text-gray-600">
-                            Start: {data?.startTime || "--"} <br /> End:{" "}
-                            {data?.endTime || "--"}
-                          </td>
-                        </>
-                      )}
-
-                      {/* Actions */}
-                      <td className="px-2 py-3 text-center">
-                        <div className="flex justify-center items-center gap-4">
-                          <button
-                            className="text-red-600 hover:text-red-800 flex items-center gap-1"
-                            onClick={() => {
-                              setSeletedCategory(data);
-                              setDeleteCategoryId(data._id);
-                            }}
-                          >
-                            <MdDeleteOutline /> Delete
-                          </button>
-                          <button
-                            className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
-                            onClick={() => {
-                              setSeletedCategory(data);
-                              setCategoryEditFormToggle(true);
-                              setSingleCategoryId(data._id);
-                            }}
-                          >
-                            <CiEdit /> Edit
-                          </button>
-                        </div>
-                        {/* Delete Confirmation */}
-                        {DeleteCategoryId === data._id && (
-                          <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded absolute right-10">
-                            <p className="text-xs text-gray-700 mb-2">
-                              Are you sure you want to delete this category?
-                            </p>
-                            <div className="flex gap-2 justify-center">
-                              <button
-                                className="px-3 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
-                                onClick={() => setDeleteCategoryId(null)}
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
-                                onClick={() => {
-                                  HandleCategoryDelete(data._id);
-                                  setDeleteCategoryId(null);
-                                }}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </div>
+                        {isHotelType && (
+                          <>
+                            <td className="px-4 py-3 text-center">
+                              <div className="flex flex-wrap justify-center gap-1">
+                                {data?.availableDays?.length > 0
+                                  ? data.availableDays.map((day, i) => (
+                                      <span
+                                        key={i}
+                                        className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full"
+                                      >
+                                        {day}
+                                      </span>
+                                    ))
+                                  : "-"}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-center text-xs text-gray-600">
+                              Start: {data?.startTime || "--"} <br /> End:{" "}
+                              {data?.endTime || "--"}
+                            </td>
+                          </>
                         )}
-                      </td>
-                    </motion.tr>
-                  ))}
+
+                        {/* Actions */}
+                        <td className="px-2 py-3 text-center">
+                          <div className="flex justify-center items-center gap-4">
+                            <button
+                              className="text-red-600 hover:text-red-800 flex items-center gap-1"
+                              onClick={() => {
+                                setSeletedCategory(data);
+                                setDeleteCategoryId(data._id);
+                              }}
+                            >
+                              <MdDeleteOutline /> Delete
+                            </button>
+                            <button
+                              className="text-indigo-600 hover:text-indigo-900 flex items-center gap-1"
+                              onClick={() => {
+                                setSeletedCategory(data);
+                                setCategoryEditFormToggle(true);
+                                setSingleCategoryId(data._id);
+                              }}
+                            >
+                              <CiEdit /> Edit
+                            </button>
+                          </div>
+                          {/* Delete Confirmation */}
+                          {DeleteCategoryId === data._id && (
+                            <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded absolute right-10">
+                              <p className="text-xs text-gray-700 mb-2">
+                                Are you sure you want to delete this category?
+                              </p>
+                              <div className="flex gap-2 justify-center">
+                                <button
+                                  className="px-3 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300"
+                                  onClick={() => setDeleteCategoryId(null)}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
+                                  onClick={() => {
+                                    HandleCategoryDelete(data._id);
+                                    setDeleteCategoryId(null);
+                                  }}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </td>
+                      </motion.tr>
+                    );
+                  })}
                 </AnimatePresence>
               </tbody>
             </table>
@@ -195,11 +208,11 @@ const CategoryList = ({
                           data.ImageType === "Upload_Image" && data?.image?.url
                             ? data.image.url
                             : data.ImageType === "Paste_Image_Address" &&
-                              data?.ImageAddress
-                            ? data.ImageAddress
-                            : data.ImageType === "Icon_Link" && data?.IconLink
-                            ? data.IconLink
-                            : "https://via.placeholder.com/120"
+                                data?.ImageAddress
+                              ? data.ImageAddress
+                              : data.ImageType === "Icon_Link" && data?.IconLink
+                                ? data.IconLink
+                                : "https://via.placeholder.com/120"
                         }
                         alt={data.categoryName}
                         className="w-20 h-auto rounded-lg object-cover border border-gray-300 hover:scale-102 cursor-pointer"
@@ -219,7 +232,7 @@ const CategoryList = ({
                         <small className="text-gray-700">Slug : </small>{" "}
                         {data.slug}
                       </p>
-                        <p className="text-xs text-gray-600 mt-1 break-all">
+                      <p className="text-xs text-gray-600 mt-1 break-all">
                         <small className="text-green-800">KeyWords : </small>{" "}
                         {data.metaKeywords}
                       </p>

@@ -13,7 +13,10 @@ import toast from "react-hot-toast";
 import AIGenerateButton from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
 import { motion } from "framer-motion";
-import { Minus, Plus, RotateCcw } from "lucide-react"; // reset icon
+import { ImagePlus, Minus, Plus, RotateCcw } from "lucide-react"; // reset icon
+import UpdateCategoryBanners from "./UpdateCategoryBanners";
+import { RxUpdate } from "react-icons/rx";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaWhatsapp, FaSpinner } from "react-icons/fa";
 const UpdateCategoryForm = ({
   onSuccess,
   setCategoryFormToggle,
@@ -37,54 +40,6 @@ const UpdateCategoryForm = ({
   const [selectedParent, setSelectedParent] = useState(null);
   let [data, setData] = useState();
       const [uploadProgress, setUploadProgress] = useState(0);
-  // // Fetch Specific Category data
-  // let HandleFetchCategory = async () => {
-  //   const toastId = toast.loading("Fetching...");
-  //   try {
-  //     await axios
-  //       .get(
-  //         `${backendUrl}/api/category/singleCategory/${SeletedCategory?.shopUsername}/${SingleCategoryId}`,
-  //         { withCredentials: true }
-  //       )
-  //       .then((res) => {
-  //         toast.dismiss(toastId); // ✅ remove loading
-  //         console.log(res?.data?.data?.parentCategoryName);
-  //         setData(res?.data?.data);
-
-  //         // Pre-select parent category in dropdown
-  //         setSelectedParent(res.data.data.parentCategoryName || "");
-  //       })
-  //       .catch((error) => {
-  //         toast.dismiss(toastId);
-  //         console.error(error.message);
-  //       });
-  //   } catch (error) {
-  //     toast.dismiss(toastId);
-  //     toast.error(error.message);
-  //   }
-  // };
-  // let HandleFetchCategoryNames = async () => {
-  //   const toastId = toast.loading("Fetching...");
-  //   try {
-  //     const res = await axios.get(
-  //       `${backendUrl}/api/category/AllCategoryNames/${shop[0]?.shopUsername}`,
-  //       { withCredentials: true }
-  //     );
-  //     toast.dismiss(toastId);
-  //     if (res.data?.success) {
-  //       setCategories(res.data?.allCategories); // ✅ array of categories
-  //     } else {
-  //       setCategories([]);
-  //     }
-  //   } catch (error) {
-  //     toast.dismiss(toastId);
-  //     console.error(error.message);
-  //   }
-  // };
-  // useEffect(() => {
-  //   HandleFetchCategory();
-  //   HandleFetchCategoryNames();
-  // }, []);
 
   const fetchSingleCategory = async (shopUsername, categoryId, signal) => {
   const res = await axios.get(
@@ -204,6 +159,49 @@ const handleUpdateFileChange = async (e) => {
     setUploadProgress(0); // reset progress
   }
 };
+const handleFileChange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Image must be under 2MB");
+    return;
+  }
+
+  setUploading(true);
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "zap_dine");
+  formData.append("folder", `temp/categories`); // ✅ TEMP
+ formData.append("tags", "temp");
+  try {
+    const res = await axios.post(
+      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (e) =>
+          setUploadProgress(Math.round((e.loaded * 100) / e.total)),
+      }
+    );
+
+    if (res.data.secure_url && res.data.public_id) {
+      formik.setFieldValue("image", {
+        url: res.data.secure_url,
+        public_id: res.data.public_id,
+        isTemp: true, // 🔑 important
+      });
+    } else {
+      toast.error("Image upload failed");
+    }
+  } catch (err) {
+    toast.error("Upload failed");
+    console.error(err);
+  } finally {
+    setUploading(false);
+  }
+};
 
   const handleBannerUpdateFileChange = async (e) => {
     const file = e.target.files[0];
@@ -254,10 +252,9 @@ const handleUpdateFileChange = async (e) => {
       BannerImageType: data?.BannerImageType || "Upload_Image",
       BannerImageAddress: data?.BannerImageAddress || "",
       ImageAddress: data?.ImageAddress || "",
-      IconLink: data?.IconLink || "",
       description: data?.description || "",
       image: data?.image || { url: "", public_id: "" },
-      banner: data?.banner || { url: "", public_id: "" },
+      banner: data?.banner || [{ url: "", public_id: "" }],
       slug: data?.slug || "",
       sortOrder: data?.sortOrder || 0,
       status: data?.status || "active",
@@ -265,6 +262,7 @@ const handleUpdateFileChange = async (e) => {
       metaDescription: data?.metaDescription || "",
       metaKeywords: data?.metaKeywords || "",
       parentCategory: selectedParent || "",
+      _id:data?._id
     },
 
    validationSchema: Yup.object({
@@ -326,12 +324,6 @@ const handleUpdateFileChange = async (e) => {
         otherwise: (schema) => schema.notRequired(),
       }),
 
-      IconLink: Yup.string().when("ImageType", {
-        is: "Icon_Link",
-        then: (schema) =>
-          schema.required("Icon link is required!").url("Must be a valid URL!"),
-        otherwise: (schema) => schema.notRequired(),
-      }),
     }),
 
     onSubmit: async (values, { resetForm, setErrors, setSubmitting }) => {
@@ -385,7 +377,7 @@ const handleUpdateFileChange = async (e) => {
 
         // refresh & reset
         FetchCategory();
-        HandleFetchCategory && HandleFetchCategory();
+        // HandleFetchCategory && HandleFetchCategory();
         setCategoryCount((prev) => prev + 1);
         setReload((prev) => !prev);
         resetForm();
@@ -676,79 +668,96 @@ const handleFormSubmit = async (e) => {
 
           {/* Upload Section */}
              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-4">
-                {/* ==============================
-      🖼️ CATEGORY IMAGE SECTION
+
+         {/* 🖼️ CATEGORY IMAGE SECTION
   =============================== */}
-  <div className="w-full">
-    <label htmlFor="image" className="text-gray-700 font-medium mb-2 block">
-      Category Image
-    </label>
+                <div className="w-full">
+                  <label
+                    htmlFor="image"
+                    className="text-gray-700 font-medium mb-2 block"
+                  >
+                    Category Image
+                  </label>
 
-    <div className="mb-4">
-      <label htmlFor="ImageType" className="text-sm text-gray-600">
-        Image Type
-      </label>
-      <select
-        name="ImageType"
-        onBlur={formik.handleBlur}
-        onChange={formik.handleChange}
-        value={formik.values.ImageType}
-        className="w-full mt-1 border border-gray-300 rounded-md p-2 outline-none text-gray-500"
-      >
-        <option value="Upload_Image">Upload_Image</option>
-        <option value="Paste_Image_Address">Paste_Image_Address</option>
-        <option value="Icon_Link">Icon_Link</option>
-      </select>
-    </div>
+                  <div className="mb-4">
+                    <label
+                      htmlFor="ImageType"
+                      className="text-sm text-gray-600"
+                    >
+                      Image Type
+                    </label>
+                    <select
+                      name="ImageType"
+                      onBlur={formik.handleBlur}
+                      onChange={formik.handleChange}
+                      value={formik.values.ImageType}
+                      className="w-full mt-1 border border-gray-300 rounded-md p-2 outline-none text-gray-500"
+                    >
+                      <option value="Upload_Image">Upload_Image</option>
+                      <option value="Paste_Image_Address">
+                        Paste_Image_Address
+                      </option>
+                    </select>
+                  </div>
 
-      {/* Upload Image */}
+                  {/* Upload Image */}
                   {formik.values.ImageType === "Upload_Image" && (
-                    <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-1 sm:p-4 rounded-md bg-gray-50 relative sm:max-h-[150px]">
-                      <div className="relative flex flex-row sm:flex-row w-full items-center justify-between gap-4">
+                    <div className="my-4 flex flex-col items-center justify-center border-1 border-dashed border-gray-400 p-1 sm:p-1 sm:px-4 rounded-none bg-gray-50 relative sm:max-h-[150px] h-[150px]">
+                      <div className="relative flex flex-row sm:flex-row w-full h-full items-center justify-between gap-4">
                         {/* Upload Button */}
-                        <label className={`cursor-pointer text-center sm:w-60 w-full text-gray-500 hover:text-gray-700 flex flex-col items-center justify-center border-1 border-gray-200 p-4 rounded-md bg-white transition hover:shadow-sm ${
-                              formik.errors.image && formik.touched.image
-                                ? "border-red-400"
-                                : "border-gray-200"
-                            }`}>
-                          <div className="text-4xl mb-2">📷</div>
-                          <span className="block text-sm font-medium">
-                            Click to Upload Category Image
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUpdateFileChange}
-                            className="hidden"
-                          />
-                            {/* ⚠️ Error */}
-                          {formik.touched.image?.url &&
-                            formik.errors.image?.url && (
-                              <p className="text-red-500 text-xs text-center mt-1">
-                                {formik.errors.image.url}
-                              </p>
-                            )}
-                        </label>
+                 
+                               {/* UPLOAD TILE */}
+                       
+                                    <label
+                                      htmlFor="image"
+                                      className="flex flex-col gap-3 items-center justify-center h-24 w-[40%]  border-2 border-gray-300 border-dashed rounded-md cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
+                                    >
+                                      <ImagePlus className="w-7 h-7 text-gray-400" />
+                                      <span className="text-xs text-gray-500">Update Image</span>
+                                      <input
+                                        id="image"
+                                        type="file"
+                                        accept="image/*"
+                                        hidden
+                                        onChange={handleFileChange}
+                                      />
+                                                                  {/* ⚠️ Error */}
+                       
+{formik.touched.image && formik.errors.image?.url && (
+  <p className="text-red-500 text-xs text-center mt-1">
+    {typeof formik.errors.image.url === "string"
+      ? formik.errors.image.url
+      : formik.errors.image.url.message || "Invalid image"}
+  </p>
+)}
+                                    </label>
+                            
 
                         {/* Preview */}
-                        <div className="flex flex-col justify-center items-center gap-2 sm:w-48 w-full relative">
-                          <img
+                        <div className="flex flex-col justify-center items-center gap-2 sm:w-[60%] h-[100%] w-full relative ">
+                          {formik.values?.image?.url &&    <img
                             src={
-                              formik.values?.image?.url ||
-                              "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
+                              formik.values?.image?.url
+                          
                             }
                             alt="item preview"
-                            className={`w-28 h-28 object-cover ${
+                            className={`w-auto h-28 object-cover ${
                               uploading ? "filter blur-sm brightness-90" : ""
                             }`}
-                          />
+                          />}
+                       
+                           {!formik.values?.image?.url && (
+            <div className="col-span-full text-center absolute left-1/2 top-1/2 -translate-1/2 text-sm text-gray-400 py-6 w-full">
+              No Category Image uploaded yet!
+            </div>
+          )}
                           {uploading && (
                             <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
                               <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
                             </div>
                           )}
-                          <p className="text-xs text-gray-500 text-center">
-                            <sup className="text-red-500">*</sup>Only files up
+                          <p className="text-xs text-orange-500 text-center absolute bottom-0 right-4">
+                            <strong>Note : </strong>Only files up
                             to <strong>2MB</strong> are allowed.
                           </p>
 
@@ -758,113 +767,120 @@ const handleFormSubmit = async (e) => {
                     </div>
                   )}
 
-    {/* Paste Image Address */}
-    {formik.values.ImageType === "Paste_Image_Address" && (
-      <div className="flex flex-col gap-4 w-full relative ">
-        <div className="flex flex-col sm:flex-col gap-4 w-full ">
-          <div className=" w-full flex flex-col sm:flex-row justify-center place-items-center sm:justify-start gap-4">
-            <img
-              src={
-                formik.values.ImageAddress?.length > 0
-                  ? formik.values.ImageAddress
-                  : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
-              }
-              alt="Preview"
-              className="sm:w-45 sm:h-35 w-50 max-h-100 object-cover shadow rounded-sm"
-            />
+                  {/* Paste Image Address */}
+                  {formik.values.ImageType === "Paste_Image_Address" && (
+                    <div className="flex flex-col gap-4 w-full relative ">
+                      <div className="flex flex-col sm:flex-col gap-4 w-full ">
+                        <div className=" w-full flex flex-col sm:flex-row justify-center place-items-center sm:justify-start gap-4">
+                          <img
+                            src={
+                              formik.values.ImageAddress?.length > 0
+                                ? formik.values.ImageAddress
+                                : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
+                            }
+                            alt="Preview"
+                            className="w-40 h-auto object-cover shadow rounded-sm"
+                          />
 
-            
-            {/* Search Input */}
-            <div className="flex-1 relative sm:flex-1/2  flex flex-col gap-2">
-              <label
-                htmlFor="categoryImageName"
-                className="text-sm font-medium text-gray-700"
-              >
-                Enter Image Name to Search
-              </label>
-              <input
-                type="text"
-                name="categoryImageName"
-                id="categoryImageName"
-                placeholder="e.g., Apple image png"
-                onBlur={formik.handleBlur}
-                onChange={formik.handleChange}
-                value={formik.values.categoryImageName}
-                className={`border rounded-md p-2 py-3 w-full sm:w-90 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
-                  formik.errors.categoryImageName &&
-                  formik.touched.categoryImageName
-                    ? "border-red-400 focus:ring-red-400"
-                    : "border-gray-400 focus:ring-indigo-400"
-                }`}
-              />
-              <p className="text-xs text-gray-500">
-                🔍 Try searching for{" "}
-                <span className="font-medium">“Banana png”</span>,{" "}
-                <span className="font-medium">“Apple transparent”</span>, or{" "}
-                <span className="font-medium">“Vegetable icon”</span>.
-              </p>
+                          {/* Search Input */}
+                          <div className="flex-1 relative sm:flex-1/2  flex flex-col gap-2">
+                            <label
+                              htmlFor="categoryImageName"
+                              className="text-sm font-medium text-gray-700"
+                            >
+                              Enter Image Name to Search
+                            </label>
+                            <input
+                              type="text"
+                              name="categoryImageName"
+                              id="categoryImageName"
+                              placeholder="e.g., Apple image png"
+                              onBlur={formik.handleBlur}
+                              onChange={formik.handleChange}
+                              value={formik.values.categoryImageName}
+                              className={`border rounded-md p-2 py-3 w-full sm:w-90 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
+                                formik.errors.categoryImageName &&
+                                formik.touched.categoryImageName
+                                  ? "border-red-400 focus:ring-red-400"
+                                  : "border-gray-400 focus:ring-indigo-400"
+                              }`}
+                            />
+                            <p className="text-xs text-gray-500">
+                              🔍 Try searching for{" "}
+                              <span className="font-medium">“Banana png”</span>,{" "}
+                              <span className="font-medium">
+                                “Apple transparent”
+                              </span>
+                              , or{" "}
+                              <span className="font-medium">
+                                “Vegetable icon”
+                              </span>
+                              .
+                            </p>
 
-              {/* Auto Search Result Tooltip / Component */}
-              <div className="absolute sm:right-[5%] right-[5%] top-8 sm:top-8 z-10">
-                <AutoImage
-                  backendUrl={backendUrl}
-                  formik={formik}
-                  images={images}
-                  setImages={setImages}
-                  loading={loading}
-                  setLoading={setLoading}
-                  page={page}
-                  setPage={setPage}
-                  showTooltip={showTooltip}
-                  setShowTooltip={setShowTooltip}
-                  tooltipText={tooltipText}
-                  setTooltipText={setTooltipText}
-                  hasMore={hasMore}
-                  setHasMore={setHasMore}
-                  loaderRef={loaderRef}
-                />
-              </div>
-            </div>
-          </div>
-    {/* Image Gallery */}
-          {images.length > 0 && (
-            <div className="w-full">
-              <h4 className="text-gray-800 font-semibold text-sm mb-2">
-                Select Your Perfect Image
-              </h4>
+                            {/* Auto Search Result Tooltip / Component */}
+                            <div className="absolute sm:right-[5%] right-[5%] top-8 sm:top-8 z-10">
+                              <AutoImage
+                                backendUrl={backendUrl}
+                                formik={formik}
+                                images={images}
+                                setImages={setImages}
+                                loading={loading}
+                                setLoading={setLoading}
+                                page={page}
+                                setPage={setPage}
+                                showTooltip={showTooltip}
+                                setShowTooltip={setShowTooltip}
+                                tooltipText={tooltipText}
+                                setTooltipText={setTooltipText}
+                                hasMore={hasMore}
+                                setHasMore={setHasMore}
+                                loaderRef={loaderRef}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        {/* Image Gallery */}
+                        {images.length > 0 && (
+                          <div className="w-full">
+                            <h4 className="text-gray-800 font-semibold text-sm mb-2">
+                              Select Your Perfect Image
+                            </h4>
 
-              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
-                {images.map((url, idx) => (
-                  <img
-                    key={idx}
-                    src={url}
-                    alt={`option-${idx}`}
-                    className="w-full h-full object-contain border border-gray-300 rounded-md cursor-pointer hover:ring-1 hover:ring-gray-400 transition-all"
-                    onClick={() => {
-                      formik.setFieldValue("ImageAddress", url);
-                      toast.success("Image selected ✅");
-                    }}
-                  />
-                ))}
+                            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
+                              {images.map((url, idx) => (
+                                <img
+                                  key={idx}
+                                  src={url}
+                                  alt={`option-${idx}`}
+                                  className="w-full h-full object-contain border border-gray-300 rounded-md cursor-pointer hover:ring-1 hover:ring-gray-400 transition-all"
+                                  onClick={() => {
+                                    formik.setFieldValue("ImageAddress", url);
+                                    toast.success("Image selected ✅");
+                                  }}
+                                />
+                              ))}
 
-                <div
-                  ref={loaderRef}
-                  className="col-span-full flex justify-center py-0"
-                >
-                  {loading && (
-                    <span className="text-gray-500 text-xs">Loading...</span>
-                  )}
-                  {!hasMore && !loading && (
-                    <span className="text-gray-400 text-xs">
-                      No more results!
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
+                              <div
+                                ref={loaderRef}
+                                className="col-span-full flex justify-center py-0"
+                              >
+                                {loading && (
+                                  <span className="text-gray-500 text-xs">
+                                    Loading...
+                                  </span>
+                                )}
+                                {!hasMore && !loading && (
+                                  <span className="text-gray-400 text-xs">
+                                    No more results!
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
 
-                        <div className="flex flex-col gap-2">
+                   <div className="flex flex-col gap-2">
   <label className="text-sm font-medium text-gray-700">
     Paste Image Address
   </label>
@@ -876,7 +892,7 @@ const handleFormSubmit = async (e) => {
     onBlur={formik.handleBlur}
     onChange={formik.handleChange}
     value={formik.values.ImageAddress}
-    className={`mt-1 border rounded-md p-2 text-sm focus:outline-none focus:ring-1 ${
+    className={`mt-1 border rounded-md p-2 text-sm focus:outline-none focus:ring-2 ${
       formik.errors.ImageAddress && formik.touched.ImageAddress
         ? "border-red-400 focus:ring-red-400"
         : "border-gray-400 focus:ring-indigo-400"
@@ -887,48 +903,13 @@ const handleFormSubmit = async (e) => {
     <p className="text-red-500 text-xs mt-0">{formik.errors.ImageAddress}</p>
   )}
 </div>
-        </div>
-      </div>
-    )}
+                      </div>
+                    </div>
+                  )}
 
-    {/* Icon Link */}
-    {formik.values.ImageType === "Icon_Link" && (
-      <div className="form_group serviceImage mt-4">
-        <label htmlFor="Image" className="block text-sm text-gray-600 mb-1">
-          Icon Preview
-        </label>
-        <img
-          src={
-            formik.values.IconLink?.length > 0
-              ? formik.values.IconLink
-              : "https://img.icons8.com/?size=100&id=OZzk5umGngVd&format=png&color=000000"
-          }
-          alt="icon preview"
-          className="sm:w-16 sm:h-16 object-contain border border-gray-300 rounded-md mb-2"
-        />
-        <label htmlFor="IconLink" className="text-sm font-medium text-gray-700">
-          Paste Icon Link
-        </label>
-        <input
-          type="text"
-          placeholder="https://img.icons8.com/..."
-          name="IconLink"
-          id="IconLink"
-          onBlur={formik.handleBlur}
-          onChange={formik.handleChange}
-          value={formik.values.IconLink}
-          className={`mt-1 border rounded-md p-2 w-full ${
-            formik.errors.IconLink && formik.touched.IconLink
-              ? "border-red-400"
-              : "border-gray-300"
-          }`}
-        />
-        {formik.errors.IconLink && formik.touched.IconLink && (
-          <p className="text-red-500 text-xs mt-1">{formik.errors.IconLink}</p>
-        )}
-      </div>
-    )}
-  </div>
+
+                </div>
+  
   {/* ==============================
       🏞️ CATEGORY BANNER SECTION
   =============================== */}
@@ -955,43 +936,7 @@ const handleFormSubmit = async (e) => {
 
     {/* Banner Upload */}
     {formik.values.BannerImageType === "Upload_Image" && (
-      <div className="my-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 p-4 rounded-md sm:max-h-[150px]">
-          <div className="flex w-full items-center justify-between">
-            <label className="cursor-pointer text-center w-50 text-gray-500 hover:text-gray-700 border-r-green-600 justify-center flex-col">
-              <div className="text-4xl mb-2">📷</div>
-              <span className="block text-sm font-medium">
-                Click to Upload Category Banner
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleBannerUpdateFileChange}
-                className="hidden"
-              />
-            </label>
-
-            <div className="flex relative flex-col justify-center items-center gap-1">
-              <img
-                src={
-                  formik.values?.banner?.url ||
-                  "https://t4.ftcdn.net/jpg/14/45/81/09/240_F_1445810973_qx0Fcca4Q5IiqMPTlpnSohhN37JJYEiu.jpg"
-                }
-                alt="banner"
-                className={`${formik.values?.banner?.url ? 'w-auto h-24': 'w-28 h-28'} object-cover shadow rounded-sm`}
-              />
-                {bannerUploading && (
-              <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
-                <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
-              </div>
-            )}
-              <p className="text-xs text-gray-500 text-center">
-                <sup className="text-red-500">*</sup>Only files up to{" "}
-                <strong>5MB</strong> are allowed.
-              </p>
-            </div>
-          </div>
-      
-      </div>
+      <UpdateCategoryBanners formik={formik}/>
     )}
 
     {/* Banner URL */}
@@ -1211,10 +1156,10 @@ const handleFormSubmit = async (e) => {
           </div>
 
           {/* Actions */}
-          <div className="actions flex justify-end gap-4 w-full pb-15">
+          <div className="actions flex place-items-center justify-end gap-4 w-full pb-15">
             <button
               type="button"
-              className={`mt-4 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
+              className={`h-10 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
                 uploading
                   ? "opacity-50 cursor-not-allowed"
                   : "hover:bg-gray-700"
@@ -1224,15 +1169,25 @@ const handleFormSubmit = async (e) => {
               Cancel
             </button>
             <button
-              type="submit"
-              disabled={uploading}
-              className={`mt-4 px-6 py-2  justify-end rounded bg-green-600 text-white ${
-                uploading
-                  ? "opacity-50 cursor-not-allowed"
-                  : "hover:bg-green-700"
-              }`}
+                        disabled={uploading}
+                type="submit"
+            className={`flex justify-center items-center gap-3 px-4 py-1 h-10 rounded-sm shadow-lg text-white transition 
+        ${
+          uploading
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
+        }`}
             >
-              {uploading ? "Uploading..." : "Save"}
+                   {uploading ? (
+                                                  <>
+                                                    <FaSpinner className="animate-spin text-white" />
+                                                    Uploading...
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                      Update <RxUpdate />
+                                                  </>
+                                                )}
             </button>
           </div>
         </form>

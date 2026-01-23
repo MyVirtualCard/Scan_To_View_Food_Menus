@@ -230,6 +230,26 @@ export const createShop = async (req, res) => {
         message: "Logo is required",
       });
     }
+// normalize whatsapp
+let whatsappData = null;
+
+if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
+  const { countryCode, number } = req.body.whatsapp;
+
+  if (countryCode && number) {
+    whatsappData = {
+      countryCode: String(countryCode).trim(),
+      number: String(number).trim(),
+    };
+  }
+}
+if (whatsappData?.number && !/^[0-9]{6,14}$/.test(whatsappData.number)) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid WhatsApp number",
+  });
+}
+
 
     // 1️⃣ Create shop first (NO assets yet)
     const shop = await ShopModel.create({
@@ -253,7 +273,7 @@ export const createShop = async (req, res) => {
       locationUrl,
       instagram,
       facebook,
-      whatsapp,
+    whatsapp: whatsappData,
       youtube,
       shopUsername: shopUsername.toLowerCase().trim(),
       acceptHomeDelivery,
@@ -344,6 +364,31 @@ export const UpdateSpecificShopById = async (req, res) => {
         message: "Shop not found!",
       });
     }
+/* ---------------- WHATSAPP NORMALIZATION ---------------- */
+let whatsappData = ExistShop.whatsapp || null;
+
+if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
+  const { countryCode, number } = req.body.whatsapp;
+
+  if (countryCode && number) {
+    const cleanNumber = String(number).replace(/\D/g, "");
+
+    if (!/^[0-9]{6,14}$/.test(cleanNumber)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid WhatsApp number",
+      });
+    }
+
+    whatsappData = {
+      countryCode: String(countryCode).trim(),
+      number: cleanNumber,
+    };
+  } else {
+    // explicitly clear whatsapp if empty object sent
+    whatsappData = null;
+  }
+}
 
     const {
       shopName,
@@ -466,7 +511,7 @@ export const UpdateSpecificShopById = async (req, res) => {
         locationUrl,
         instagram,
         facebook,
-        whatsapp,
+ whatsapp: whatsappData,
         youtube,
         shopUsername: newUsername,
         acceptHomeDelivery,

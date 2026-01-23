@@ -25,8 +25,8 @@ const cleanupTempAssets = async (label, prefix) => {
           await cloudinary.uploader.destroy(asset.public_id);
           console.log(
             `🧹 Deleted [${label}] ${asset.public_id} | age=${Math.floor(
-              ageMs / 1000
-            )}s`
+              ageMs / 1000,
+            )}s`,
           );
           deleted++;
         } else {
@@ -46,7 +46,6 @@ const cleanupTempAssets = async (label, prefix) => {
   }
 };
 
-
 cron.schedule("*/10 * * * *", async () => {
   console.log("⏱ Temp image cleanup started");
 
@@ -57,8 +56,9 @@ cron.schedule("*/10 * * * *", async () => {
     cleanupTempAssets("electronics", "temp/items/electronics"),
     cleanupTempAssets("banners", "temp/banners"),
     cleanupTempAssets("logos", "temp/logos"),
+    cleanupTempAssets("categories", "temp/categories"),
+    cleanupTempAssets("category-banners", "temp/category-banners"),
   ]);
 
   console.log("🏁 Temp image cleanup finished");
 });
-

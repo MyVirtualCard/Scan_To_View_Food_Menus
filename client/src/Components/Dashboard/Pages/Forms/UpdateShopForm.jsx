@@ -356,7 +356,11 @@ const handleLogoUpload = async (e) => {
       // Step 3
       instagram: data?.instagram || "",
       facebook: data?.facebook || "",
-      whatsapp: data?.whatsapp || "",
+      // whatsapp: data?.whatsapp || "",
+    whatsapp: {
+    countryCode: data?.whatsapp?.countryCode || "+91",
+    number: data?.whatsapp?.number,
+  },
       youtube: data?.youtube || "",
 
       // Step 4
@@ -390,6 +394,22 @@ const handleLogoUpload = async (e) => {
       phone: Yup.string()
         .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits")
         .required("Mobile Number is required!"),
+whatsapp: Yup.object({
+  countryCode: Yup.string().matches(/^\+\d+$/, "Invalid country code"),
+  number: Yup.string().matches(/^[0-9]{6,14}$/, "Enter a valid WhatsApp number"),
+})
+.test(
+  "whatsapp-complete",
+  "Please enter both country code and WhatsApp number",
+  (value) => {
+    if (!value) return true;
+    const { countryCode, number } = value;
+    return !(countryCode && !number) && !(!countryCode && number);
+  }
+)
+.nullable()
+.notRequired(),
+
 
       shopUsername: Yup.string()
         .matches(
@@ -514,6 +534,13 @@ const socialInputs = [
     helper: "Optional: product or shop videos",
   },
 ];
+const countryCodes = [
+  { code: "+91", label: "India", flag: "🇮🇳" },
+  { code: "+1", label: "USA", flag: "🇺🇸" },
+  { code: "+44", label: "UK", flag: "🇬🇧" },
+  { code: "+971", label: "UAE", flag: "🇦🇪" },
+];
+const [selectedCountry, setSelectedCountry] = useState(countryCodes[0]);
 
 const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
 const [existingShopUrl, setExistingShopUrl] = useState("");
@@ -1079,10 +1106,10 @@ const checkUsername = async () => {
                       onClick={() =>
                         setActiveSocial(isActive ? null : field.name)
                       }
-                      className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition
+                      className={`flex flex-col items-center gap-1 p-3 rounded-sm border transition
                         ${
                           isActive 
-                            ? "border-purple-500 bg-purple-50"
+                            ? "border-green-500 bg-purple-50"
                             : "border-gray-300 hover:bg-gray-50"
                         }`}
                     >
@@ -1112,60 +1139,115 @@ const checkUsername = async () => {
                       );
             
                       return (
-                        <>
-                          {/* LABEL */}
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            {field.label}
-                          </label>
-            
-                          {/* INPUT */}
-                          <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2">
-                              {field.icon}
-                            </span>
-            
-                          <input
-              type={field.name === "whatsapp" ? "tel" : "url"}
-              inputMode={field.name === "whatsapp" ? "numeric" : undefined}
-              name={field.name}
-              placeholder={field.placeholder}
-              value={formik.values[field.name]}
-              onChange={(e) => {
-                if (field.name === "whatsapp") {
-                  // allow only digits, max 10
-                  const value = e.target.value.replace(/\D/g, "").slice(0, 10);
-                  formik.setFieldValue("whatsapp", value);
-                } else {
-                  formik.handleChange(e);
-                }
-              }}
-              onBlur={formik.handleBlur}
-              className={`w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
-                ${
-                  field.name === "whatsapp" &&
-                  formik.touched.whatsapp &&
-                  formik.errors.whatsapp
-                    ? "border-red-500 focus:ring-red-200"
-                    : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
-                }`}
-            />
-            
-                          </div>
-            
-                          {/* HELPER */}
-                          <p className="text-xs text-gray-500 mt-1">
-                            {field.helper}
-                          </p>
-            
-                          {/* WHATSAPP ERROR ONLY */}
-                          {field.name === "whatsapp" &&
-                            formik.touched.whatsapp &&
-                            formik.errors.whatsapp && (
-                              <p className="text-red-500 text-xs mt-1">
-                                {formik.errors.whatsapp}
-                              </p>
-                            )}
-                        </>
+                    <>
+
+  {/* LABEL */}
+  <label className="block text-sm font-medium text-gray-700 mb-1">
+    {field.label}
+  </label>
+
+  {/* INPUT */}
+  <div className="relative">
+    {/* <span className="absolute left-2 top-1/2 -translate-y-1/2">
+      {field.icon}
+    </span> */}
+
+    {/* WHATSAPP (country + number) */}
+    {field.name === "whatsapp" ? (
+<div className="pl-0">
+  <div
+    className={`flex items-center gap-2 rounded-sm border px-3 py-2 transition
+      ${
+        formik.touched.whatsapp?.number &&
+        formik.errors.whatsapp?.number
+          ? "border-red-500 focus-within:ring-1 focus-within:ring-red-200"
+          : "border-gray-300  focus-within:border-green-300"
+      }`}
+  >
+    {/* COUNTRY SELECT */}
+    <select
+      value={formik.values.whatsapp.countryCode}
+      onChange={(e) =>
+        formik.setFieldValue(
+          "whatsapp.countryCode",
+          e.target.value
+        )
+      }
+      className="bg-transparent text-sm outline-none cursor-pointer pr-1"
+    >
+      {countryCodes.map((c) => (
+        <option key={c.code} value={c.code}>
+          {c.flag} {c.code}
+        </option>
+      ))}
+    </select>
+
+    <span className="text-gray-300">|</span>
+
+    {/* NUMBER INPUT */}
+    <input
+      type="tel"
+      inputMode="numeric"
+      placeholder="WhatsApp number"
+      value={formik.values.whatsapp.number}
+      onChange={(e) => {
+        const number = e.target.value
+          .replace(/\D/g, "")
+          .slice(0, 14);
+        formik.setFieldValue(
+          "whatsapp.number",
+          number
+        );
+      }}
+      onBlur={formik.handleBlur}
+      className="flex-1 bg-transparent outline-none text-sm placeholder-gray-400"
+    />
+  </div>
+
+  {/* HELPER */}
+  {/* <p className="text-xs text-gray-500 mt-1">
+    Customers can message you directly on WhatsApp
+  </p> */}
+
+  {/* ERROR */}
+  {formik.touched.whatsapp?.number &&
+    formik.errors.whatsapp?.number && (
+      <p className="text-xs text-red-500 mt-1">
+        {formik.errors.whatsapp.number}
+      </p>
+    )}
+</div>
+
+    ) : (
+      /* OTHER SOCIAL LINKS (URL) */
+      <input
+        type="url"
+        name={field.name}
+        placeholder={field.placeholder}
+        value={formik.values[field.name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        className="w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
+          border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+      />
+    )}
+  </div>
+
+  {/* HELPER */}
+  <p className="text-xs text-gray-500 mt-1">
+    {field.helper}
+  </p>
+
+  {/* WHATSAPP ERROR ONLY */}
+  {field.name === "whatsapp" &&
+    formik.touched.whatsapp &&
+    formik.errors.whatsapp && (
+      <p className="text-red-500 text-xs mt-1">
+        {formik.errors.whatsapp}
+      </p>
+    )}
+</>
+
                       );
                     })()}
                   </motion.div>

@@ -40,7 +40,17 @@ type: Number,
     // Social
     instagram: { type: String },
     facebook: { type: String },
-    whatsapp: { type: Number },
+whatsapp: {
+  countryCode: {
+    type: String,
+    required: false, // optional social field
+    default: "+91",
+  },
+  number: {
+    type: String,
+    required: false,
+  },
+},
     youtube: { type: String },
     shopUsername: {
       type: String,
