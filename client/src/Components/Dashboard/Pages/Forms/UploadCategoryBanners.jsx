@@ -144,7 +144,7 @@ const handleFiles = async (event) => {
 
   /* ================= UI ================= */
   return (
-    <div className="my-1">
+    <div className="my-3">
       <div className="bg-gray-50 border border-dashed border-gray-400 rounded-none p-4 relative min-h-[150px] place-items-start my-auto flex flex-col justify-center">
         <Reorder.Group
           axis="x"
