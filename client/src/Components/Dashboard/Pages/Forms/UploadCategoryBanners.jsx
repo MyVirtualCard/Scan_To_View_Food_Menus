@@ -145,7 +145,7 @@ const handleFiles = async (event) => {
   /* ================= UI ================= */
   return (
     <div className="my-3">
-      <div className="bg-gray-50 border border-dashed border-gray-400 rounded-none p-4 relative min-h-[150px] place-items-start my-auto flex flex-col justify-center">
+      <div className="bg-gray-50 border-2 border-dashed border-gray-400 rounded-none p-4 relative min-h-[150px] place-items-start my-auto flex flex-col justify-center">
         <Reorder.Group
           axis="x"
           values={bannerList}
@@ -159,7 +159,7 @@ const handleFiles = async (event) => {
           {bannerList.length < MAX_BANNERS && (
             <label
               htmlFor="banner-upload"
-              className="flex flex-col gap-3 items-center justify-center h-24  border-2 border-gray-300 border-dashed rounded-md cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
+              className="flex flex-col gap-3 items-center justify-center h-24  border-1 border-gray-400 border-dashed rounded-md cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
             >
               <ImagePlus className="w-7 h-7 text-gray-400" />
               <span className="text-xs text-gray-500">Upload banner</span>

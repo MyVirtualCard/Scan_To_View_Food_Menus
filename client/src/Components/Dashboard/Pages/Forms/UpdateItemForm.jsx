@@ -20,17 +20,20 @@ import FootwearFields from "./FootWearFields";
 import GroceryVariants from "./GroceryVariants";
 import GroceryVariantsUpdate from "./GroceryVariantsUpdate";
 import ClothingVariants from "./ClothingVariants";
-import ElectronicsVariants  from "./ElectronicsFields";
+import ElectronicsVariants from "./ElectronicsFields";
 import { useParams } from "react-router-dom";
 import ClothingVariantUpdate from "./ClothingVariantUpdate";
 import FootwearFieldsUpdate from "./FootWearFielsUpdate";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
-import baby from '../../../../assets/ItemForm/baby.jpg'
-import kids from '../../../../assets/ItemForm/kids.jpg'
-import men from '../../../../assets/ItemForm/men.png'
-import women from '../../../../assets/ItemForm/women.jpg'
-import Unisex from '../../../../assets/ItemForm/unisex.png'
+import baby from "../../../../assets/ItemForm/baby.jpg";
+import kids from "../../../../assets/ItemForm/kids.jpg";
+import men from "../../../../assets/ItemForm/men.png";
+import women from "../../../../assets/ItemForm/women.jpg";
+import Unisex from "../../../../assets/ItemForm/unisex.png";
 import ElectronicsFieldsUpdate from "./ElectronicsFieldsUpdate";
+import { FaProductHunt, FaSpinner } from "react-icons/fa";
+import { RxUpdate } from "react-icons/rx";
+      import { ShoppingBasket, Cpu, Shirt, Package,FootprintsIcon } from "lucide-react";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -42,11 +45,11 @@ const UpdateItemForm = ({
   let { backendUrl, setReload, setItems, shop } = useContext(AppContext);
   const [uploading, setUploading] = useState(false);
   const [initialValues, setInitialValues] = useState(null);
-const [confirm, setConfirm] = useState({
-  open: false,
-  index: null,
-  variantId: null,
-});
+  const [confirm, setConfirm] = useState({
+    open: false,
+    index: null,
+    variantId: null,
+  });
 
   const mapItemToFormValues = (item) => ({
     shopUsername: item.shopUsername ?? "",
@@ -63,7 +66,7 @@ const [confirm, setConfirm] = useState({
     IconLink: item.IconLink ?? "",
     image: item.image ?? { url: "", public_id: "" },
     slug: item.slug ?? "",
-gender:item.gender,
+    gender: item.gender,
     sku: item.sku ?? "",
     barcode: item.barcode ?? "",
     hsnCode: item.hsnCode ?? "",
@@ -172,8 +175,8 @@ gender:item.gender,
 
     electronicsVariants: (item.electronicsVariants ?? []).map((v) => ({
       brand: v.brand ?? "",
-      colorName:v.colorName,
-      colorCode:v.colorCode,
+      colorName: v.colorName,
+      colorCode: v.colorCode,
       model: v.model ?? "",
       warranty: v.warranty ?? "",
       price: v.price ?? "",
@@ -185,7 +188,7 @@ gender:item.gender,
       sku: v.sku ?? "",
       barcode: v.barcode ?? "",
       selected: true,
-      features:v.features,
+      features: v.features,
       productLabel: v.productLabel ?? "none",
       ImageType: v.ImageType ?? "Upload_Image",
       images: Array.isArray(v.images) ? v.images : [],
@@ -215,7 +218,7 @@ gender:item.gender,
   const fetchItem = async (shopId, slug, signal) => {
     const res = await axios.get(
       `${backendUrl}/api/item/slug/${slug}/${shopId}`,
-      { withCredentials: true, signal }
+      { withCredentials: true, signal },
     );
     return res.data.item;
   };
@@ -238,7 +241,7 @@ gender:item.gender,
         const item = await fetchItem(
           shop[0]._id,
           SingleItemSlug,
-          controller.signal
+          controller.signal,
         );
 
         setId(item._id);
@@ -321,7 +324,7 @@ gender:item.gender,
     try {
       const res = await axios.get(
         `${backendUrl}/api/category/AllCategoryNames/${shop[0]?.shopUsername}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       toast.dismiss(toastId);
@@ -349,7 +352,7 @@ gender:item.gender,
       try {
         const { data } = await axios.get(
           `${backendUrl}/api/category/AllCategoryNames/${shop[0]?.shopUsername}`,
-          { withCredentials: true }
+          { withCredentials: true },
         );
         if (data.success) {
           setCategories(data.categoryTree);
@@ -395,7 +398,7 @@ gender:item.gender,
               offerPrice: Yup.number()
                 .nullable()
                 .transform((value, originalValue) =>
-                  String(originalValue).trim() === "" ? null : value
+                  String(originalValue).trim() === "" ? null : value,
                 )
                 .min(0, "Offer price cannot be negative")
                 .max(Yup.ref("price"), "Offer price cannot exceed price"),
@@ -415,7 +418,7 @@ gender:item.gender,
                           .required("Image URL missing")
                           .url("Invalid image URL"),
                         public_id: Yup.string().nullable(),
-                      })
+                      }),
                     )
                     .min(1, "At least one image is required!")
                     .required(),
@@ -438,8 +441,8 @@ gender:item.gender,
                           typeof value === "string" &&
                           (value.startsWith("http://") ||
                             value.startsWith("https://") ||
-                            value.startsWith("data:image/"))
-                      )
+                            value.startsWith("data:image/")),
+                      ),
                     )
                     .min(1, "At least one image is required!"),
                 otherwise: (schema) => schema.strip(),
@@ -448,7 +451,7 @@ gender:item.gender,
               discount: Yup.number()
                 .nullable()
                 .transform((value, originalValue) =>
-                  String(originalValue).trim() === "" ? null : value
+                  String(originalValue).trim() === "" ? null : value,
                 )
                 .min(0, "Discount cannot be negative"),
 
@@ -466,64 +469,62 @@ gender:item.gender,
                 .typeError("Stock must be a number")
                 .min(0, "Stock cannot be negative")
                 .required("Stock is required!"),
-            })
+            }),
           )
           .min(1, "At least one grocery variant is required!"),
     }),
 
     // ✅ Clothing validation
-sizes: Yup.array().when(["productType", "isEdit"], {
-  is: (type, isEdit) => type === "Clothing",
-  then: (schema) =>
-    schema
-      .of(
-        Yup.object().shape({
-          size: Yup.string().required(),
+    sizes: Yup.array().when(["productType", "isEdit"], {
+      is: (type, isEdit) => type === "Clothing",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.object().shape({
+              size: Yup.string().required(),
 
-          price: Yup.number()
-            .transform((v, o) => (o === "" ? null : v))
-            .nullable()
-            .when("$validateStrict", {
-              is: true,
-              then: (s) =>
-                s
-                  .typeError("Price must be a number")
-                  .required("Price is required")
-                  .moreThan(0, "Price must be greater than 0"),
+              price: Yup.number()
+                .transform((v, o) => (o === "" ? null : v))
+                .nullable()
+                .when("$validateStrict", {
+                  is: true,
+                  then: (s) =>
+                    s
+                      .typeError("Price must be a number")
+                      .required("Price is required")
+                      .moreThan(0, "Price must be greater than 0"),
+                }),
+
+              offerPrice: Yup.number()
+                .transform((v, o) => (o === "" ? null : v))
+                .nullable(),
+
+              stock: Yup.number()
+                .transform((v, o) => (o === "" ? null : v))
+                .nullable()
+                .typeError("Stock must be a number")
+                .min(0, "Stock cannot be negative"),
+
+              discount: Yup.number().nullable(),
             }),
+          )
+          .test(
+            "at-least-one-size",
+            "Add price for at least one size",
+            function (sizes) {
+              if (!Array.isArray(sizes) || sizes.length === 0) return false;
 
-          offerPrice: Yup.number()
-            .transform((v, o) => (o === "" ? null : v))
-            .nullable(),
+              // ✅ UPDATE MODE: allow existing sizes
+              if (this.options.context?.isEdit) {
+                return true;
+              }
 
-          stock: Yup.number()
-            .transform((v, o) => (o === "" ? null : v))
-            .nullable()
-            .typeError("Stock must be a number")
-            .min(0, "Stock cannot be negative"),
-
-          discount: Yup.number().nullable(),
-        })
-      )
-      .test(
-        "at-least-one-size",
-        "Add price for at least one size",
-        function (sizes) {
-          if (!Array.isArray(sizes) || sizes.length === 0) return false;
-
-          // ✅ UPDATE MODE: allow existing sizes
-          if (this.options.context?.isEdit) {
-            return true;
-          }
-
-          // ✅ CREATE MODE: enforce rule
-          return sizes.some(
-            (s) => Number(s?.price) > 0
-          );
-        }
-      ),
-  otherwise: (schema) => schema.notRequired(),
-}),
+              // ✅ CREATE MODE: enforce rule
+              return sizes.some((s) => Number(s?.price) > 0);
+            },
+          ),
+      otherwise: (schema) => schema.notRequired(),
+    }),
 
     footwearVariants: Yup.array().when("productType", {
       is: "Footwear",
@@ -562,47 +563,49 @@ sizes: Yup.array().when(["productType", "isEdit"], {
 
                     sku: Yup.string().required("SKU is required"),
 
-                      // 🔥 IMAGE VALIDATION (PER VARIANT)
-                             ImageType: Yup.string()
-                               .oneOf(["Upload_Image", "Paste_Image_Address"])
-                               .required("Please select an image type!"),
-               
-                             images: Yup.array().when("ImageType", {
-                               is: "Upload_Image",
-                               then: (schema) =>
-                                 schema
-                                   .of(
-                                     Yup.object().shape({
-                                       url: Yup.string().url("Invalid image URL").required(),
-                                       public_id: Yup.string().nullable(),
-                                     })
-                                   )
-                                   .min(1, "At least one image is required!"),
-                               otherwise: (schema) => schema.notRequired(),
-                             }),
-                             // 🔥 PASTE IMAGE MODE
-                             ImageAddress: Yup.array().when("ImageType", {
-                               is: "Paste_Image_Address",
-                               then: (schema) =>
-                                 schema
-                                   .of(
-                                     Yup.string().test(
-                                       "image-url-or-base64",
-                                       "Invalid image format",
-                                       (value) =>
-                                         typeof value === "string" &&
-                                         (value.startsWith("http://") ||
-                                           value.startsWith("https://") ||
-                                           value.startsWith("data:image/"))
-                                     )
-                                   )
-                                   .min(1, "At least one image is required!"),
-                               otherwise: (schema) => schema.strip(),
-                             }),
-                  })
+                    // 🔥 IMAGE VALIDATION (PER VARIANT)
+                    ImageType: Yup.string()
+                      .oneOf(["Upload_Image", "Paste_Image_Address"])
+                      .required("Please select an image type!"),
+
+                    images: Yup.array().when("ImageType", {
+                      is: "Upload_Image",
+                      then: (schema) =>
+                        schema
+                          .of(
+                            Yup.object().shape({
+                              url: Yup.string()
+                                .url("Invalid image URL")
+                                .required(),
+                              public_id: Yup.string().nullable(),
+                            }),
+                          )
+                          .min(1, "At least one image is required!"),
+                      otherwise: (schema) => schema.notRequired(),
+                    }),
+                    // 🔥 PASTE IMAGE MODE
+                    ImageAddress: Yup.array().when("ImageType", {
+                      is: "Paste_Image_Address",
+                      then: (schema) =>
+                        schema
+                          .of(
+                            Yup.string().test(
+                              "image-url-or-base64",
+                              "Invalid image format",
+                              (value) =>
+                                typeof value === "string" &&
+                                (value.startsWith("http://") ||
+                                  value.startsWith("https://") ||
+                                  value.startsWith("data:image/")),
+                            ),
+                          )
+                          .min(1, "At least one image is required!"),
+                      otherwise: (schema) => schema.strip(),
+                    }),
+                  }),
                 )
                 .min(1, "At least one color is required"),
-            })
+            }),
           )
           .min(1, "At least one size variant is required"),
     }),
@@ -629,7 +632,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
                 then: (schema) => schema.required("Warranty info is required"),
                 otherwise: (schema) => schema.notRequired(),
               }),
-            })
+            }),
           )
           .min(1, "At least one Electrical variant is required!"),
     }),
@@ -643,7 +646,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
         // same as your fetch/mapped initialValues
       },
     validationSchema: validationSchema,
-    
+
     onSubmit: async (values, { resetForm }) => {
       const payload = {
         itemId: Id, // current product ID
@@ -653,7 +656,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
         shopUsername: values.shopUsername,
         parentCategory: values.parentCategory,
         subCategory: values.subCategory,
-        gender:values.gender,
+        gender: values.gender,
         slug: values.slug,
         sku: values.sku || undefined,
         showItem: values.showItem,
@@ -678,7 +681,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
               .map((s) => ({
                 size: s.size,
                 brand: s.brand,
-        
+
                 price: Number(s.price),
                 offerPrice: s.offerPrice ? Number(s.offerPrice) : null,
                 discount: s.discount ? Number(s.discount) : 0,
@@ -758,7 +761,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
             expiryDate: values.expiryDate || null,
             manufactureDate: values.manufactureDate || null,
             outOfStock: (values.variants || []).every(
-              (v) => Number(v.stock) <= 0
+              (v) => Number(v.stock) <= 0,
             ),
           };
           break;
@@ -805,7 +808,6 @@ sizes: Yup.array().when(["productType", "isEdit"], {
                     }))
                   : undefined,
 
-
                 outOfStock: c.outOfStock ?? false,
               })),
             })),
@@ -821,7 +823,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
                 model: v.model,
                 warranty: v.warranty || "",
                 colorName: v.colorName || "",
-                colorCode:v.colorCode,
+                colorCode: v.colorCode,
 
                 // ✅ CORRECT FEATURES HANDLING
                 features: Array.isArray(v.features)
@@ -850,23 +852,23 @@ sizes: Yup.array().when(["productType", "isEdit"], {
                 barcode: v.barcode || undefined,
                 productLabel: v.productLabel || "none",
 
-              // 🔹 Image handling (CRITICAL)
-              ImageType: v.ImageType || "Upload_Image",
+                // 🔹 Image handling (CRITICAL)
+                ImageType: v.ImageType || "Upload_Image",
 
-              // ✅ multiple pasted image URLs
-              ImageAddress: Array.isArray(v.ImageAddress)
-                ? v.ImageAddress.filter(Boolean)
-                : [],
+                // ✅ multiple pasted image URLs
+                ImageAddress: Array.isArray(v.ImageAddress)
+                  ? v.ImageAddress.filter(Boolean)
+                  : [],
 
-              // ✅ multiple uploaded images
-              images: Array.isArray(v.images)
-                ? v.images.map((img) => ({
-                    url: img.url,
-                    public_id: img.public_id,
-                  }))
-                : [],
+                // ✅ multiple uploaded images
+                images: Array.isArray(v.images)
+                  ? v.images.map((img) => ({
+                      url: img.url,
+                      public_id: img.public_id,
+                    }))
+                  : [],
 
-              outOfStock: Boolean(v.outOfStock),
+                outOfStock: Boolean(v.outOfStock),
               })),
           };
           break;
@@ -916,7 +918,7 @@ sizes: Yup.array().when(["productType", "isEdit"], {
               "Content-Type": "application/json",
             },
             withCredentials: true,
-          }
+          },
         );
 
         toast.dismiss(toastId);
@@ -935,49 +937,48 @@ sizes: Yup.array().when(["productType", "isEdit"], {
   });
 
   // 🧩 Helper function to get first nested error key
- const handleFormSubmit = async (e) => {
-  e.preventDefault();
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    // ✅ Validate only active fields
-    const errors = await formik.validateForm();
+    try {
+      // ✅ Validate only active fields
+      const errors = await formik.validateForm();
 
-    if (Object.keys(errors).length > 0) {
-      // Try to scroll only if error field is visible
-      const firstErrorKey = findFirstErrorKey(errors);
+      if (Object.keys(errors).length > 0) {
+        // Try to scroll only if error field is visible
+        const firstErrorKey = findFirstErrorKey(errors);
 
-      if (firstErrorKey) {
-        const escaped = firstErrorKey
-          .replace(/\./g, "\\.")
-          .replace(/\[/g, "\\[")
-          .replace(/\]/g, "\\]");
+        if (firstErrorKey) {
+          const escaped = firstErrorKey
+            .replace(/\./g, "\\.")
+            .replace(/\[/g, "\\[")
+            .replace(/\]/g, "\\]");
 
-        const el = document.querySelector(`[name="${escaped}"]`);
+          const el = document.querySelector(`[name="${escaped}"]`);
 
-        if (el && el.offsetParent !== null) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.focus({ preventScroll: true });
-          el.classList.add("ring-1", "ring-red-400");
-          setTimeout(() => {
-            el.classList.remove("ring-1", "ring-red-400");
-          }, 600);
-          return;
+          if (el && el.offsetParent !== null) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.focus({ preventScroll: true });
+            el.classList.add("ring-1", "ring-red-400");
+            setTimeout(() => {
+              el.classList.remove("ring-1", "ring-red-400");
+            }, 600);
+            return;
+          }
         }
+
+        // Fallback — generic but accurate
+        toast.error("Please complete required fields in the active section");
+        return;
       }
 
-      // Fallback — generic but accurate
-      toast.error("Please complete required fields in the active section");
-      return;
+      // ✅ Submit if clean
+      await formik.submitForm();
+    } catch (err) {
+      console.error("Submit error:", err);
+      toast.error("Form validation failed");
     }
-
-    // ✅ Submit if clean
-    await formik.submitForm();
-  } catch (err) {
-    console.error("Submit error:", err);
-    toast.error("Form validation failed");
-  }
-};
-
+  };
 
   function findFirstErrorKey(obj, prefix = "") {
     for (const key in obj) {
@@ -1003,50 +1004,50 @@ sizes: Yup.array().when(["productType", "isEdit"], {
       .replace(/[^a-z0-9\-\/]+/g, "") // remove invalid chars (keep / for hierarchy)
       .replace(/\-+/g, "-"); // collapse multiple dashes
   };
-const CLOTHING_GENDERS = [
-  {
-    value: "Kids",
-    label: "Kids",
-    img: baby,
-  },
-  {
-    value: "Men",
-    label: "Men",
-    img: men,
-  },
-  {
-    value: "Women",
-    label: "Women",
-    img: women,
-  },
-   {
-    value: "Unisex",
-    label: "Unisex",
-    img: Unisex,
-  },
-];
-const FOOTWEAR_GENDERS = [
-  {
-    value: "Kids",
-    label: "Kids",
-    img: kids,
-  },
-  {
-    value: "Men",
-    label: "Men",
-    img: men,
-  },
-  {
-    value: "Women",
-    label: "Women",
-    img: women,
-  },
-   {
-    value: "Unisex",
-    label: "Unisex",
-    img: Unisex,
-  },
-];
+  const CLOTHING_GENDERS = [
+    {
+      value: "Kids",
+      label: "Kids",
+      img: baby,
+    },
+    {
+      value: "Men",
+      label: "Men",
+      img: men,
+    },
+    {
+      value: "Women",
+      label: "Women",
+      img: women,
+    },
+    {
+      value: "Unisex",
+      label: "Unisex",
+      img: Unisex,
+    },
+  ];
+  const FOOTWEAR_GENDERS = [
+    {
+      value: "Kids",
+      label: "Kids",
+      img: kids,
+    },
+    {
+      value: "Men",
+      label: "Men",
+      img: men,
+    },
+    {
+      value: "Women",
+      label: "Women",
+      img: women,
+    },
+    {
+      value: "Unisex",
+      label: "Unisex",
+      img: Unisex,
+    },
+  ];
 
   const handleRemoveElectronicsVariant = async (index, variantId) => {
     // 🛑 UI SAFETY: prevent deleting last variant
@@ -1077,90 +1078,122 @@ const FOOTWEAR_GENDERS = [
       toast.error("Failed to delete variant");
     }
   };
-const InlineConfirmAlert = ({
-  open,
-  title,
-  message,
-  onCancel,
-  onConfirm,
-}) => {
-  if (!open) return null;
+  const InlineConfirmAlert = ({
+    open,
+    title,
+    message,
+    onCancel,
+    onConfirm,
+  }) => {
+    if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center h-full">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/20"
-        onClick={onCancel}
-      />
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center h-full">
+        {/* Backdrop */}
+        <div className="absolute inset-0 bg-black/20" onClick={onCancel} />
 
-      {/* Alert Box */}
-      <div className="relative z-10 w-[90%] max-w-sm rounded-md bg-white p-5 shadow-xl border border-gray-300">
-        <p className="text-sm font-semibold text-gray-800">
-          {title}
-        </p>
+        {/* Alert Box */}
+        <div className="relative z-10 w-[90%] max-w-sm rounded-md bg-white p-5 shadow-xl border border-gray-300">
+          <p className="text-sm font-semibold text-gray-800">{title}</p>
 
-        <p className="mt-2 text-xs text-gray-600 leading-relaxed">
-          {message}
-        </p>
+          <p className="mt-2 text-xs text-gray-600 leading-relaxed">
+            {message}
+          </p>
 
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
-          >
-            Cancel
-          </button>
+          <div className="mt-5 flex justify-end gap-2">
+            <button
+              onClick={onCancel}
+              className="px-3 py-1.5 text-sm rounded-sm bg-gray-100 hover:bg-gray-200"
+            >
+              Cancel
+            </button>
 
-          <button
-            onClick={onConfirm}
-            className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
-          >
-            Delete
-          </button>
+            <button
+              onClick={onConfirm}
+              className="px-3 py-1.5 text-sm rounded-sm bg-red-600 text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
-const variantLabel =
-  confirm.open &&
-  typeof confirm.index === "number" &&
-  formik.values.electronicsVariants?.[confirm.index]
-    ? formik.values.electronicsVariants[confirm.index].colorName || "this"
-    : "this";
+    );
+  };
+  const variantLabel =
+    confirm.open &&
+    typeof confirm.index === "number" &&
+    formik.values.electronicsVariants?.[confirm.index]
+      ? formik.values.electronicsVariants[confirm.index].colorName || "this"
+      : "this";
   const variantName =
-  confirm.open &&
-  typeof confirm.index === "number" &&
-  formik.values.electronicsVariants?.[confirm.index]
-    ? formik.values.electronicsVariants[confirm.index].brand || "this"
-    : "this";  
+    confirm.open &&
+    typeof confirm.index === "number" &&
+    formik.values.electronicsVariants?.[confirm.index]
+      ? formik.values.electronicsVariants[confirm.index].brand || "this"
+      : "this";
+
+
+const PRODUCT_TYPE_META = {
+  Grocery: {
+    icon: ShoppingBasket,
+    label: "Grocery",
+    className: "bg-green-100 text-green-700 border-green-200",
+    hint: "Quantity, expiry, and stock based",
+  },
+  Electronics: {
+    icon: Cpu,
+    label: "Electronics",
+    className: "bg-purple-100 text-purple-700 border-purple-200",
+    hint: "Brand, model, warranty based",
+  },
+  Clothing: {
+    icon: Shirt,
+    label: "Clothing",
+    className: "bg-pink-100 text-pink-700 border-pink-200",
+    hint: "Size and color variants",
+  },
+    Footwear: {
+    icon: FootprintsIcon,
+    label: "FootWear",
+    className: "bg-violet-100 text-violet-700 border-violet-200",
+    hint: "Size and color variants",
+  },
+};
+
+
+const type = initialValues?.productType;
+console.log(PRODUCT_TYPE_META)
+const meta = PRODUCT_TYPE_META[type] || {
+  icon: Package,
+  label: type || "Product",
+  className: "bg-gray-100 text-gray-700 border-gray-200",
+  hint: "Product configuration depends on this type",
+};
+
+const Icon = meta.icon;
+
+
   return (
     <>
       <div className="relative itemform_container z-[1000]">
-                                  
-          
         {/* INLINE ALERT */}
-<InlineConfirmAlert
-  open={confirm.open}
-  title={`Delete ${variantName}-${variantLabel} variant?`}
-  message="All images, stock, SKU, and pricing data will be permanently deleted."
-  onCancel={() =>
-    setConfirm({ open: false, index: null, variantId: null })
-  }
-  onConfirm={() => {
-    handleRemoveElectronicsVariant(
-      confirm.index,
-      confirm.variantId
-    );
-    setConfirm({ open: false, index: null, variantId: null });
-  }}
-/>
+        <InlineConfirmAlert
+          open={confirm.open}
+          title={`Delete ${variantName}-${variantLabel} variant?`}
+          message="All images, stock, SKU, and pricing data will be permanently deleted."
+          onCancel={() =>
+            setConfirm({ open: false, index: null, variantId: null })
+          }
+          onConfirm={() => {
+            handleRemoveElectronicsVariant(confirm.index, confirm.variantId);
+            setConfirm({ open: false, index: null, variantId: null });
+          }}
+        />
 
         <div
           className="close_form z-[1000]"
           onClick={() => {
-            setItemEditFormToggle(false), setItemFormToggle(false);
+            (setItemEditFormToggle(false), setItemFormToggle(false));
           }}
         >
           <IoMdClose />
@@ -1169,7 +1202,42 @@ const variantLabel =
           onSubmit={handleFormSubmit}
           className="p-1 space-y-3 Item_form_container max-w-9xl "
         >
-          <h2 className="text-lg font-semibold">Update Product</h2>
+          {/* Title */}
+     <div className="flex items-start gap-3 mb-6">
+  <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
+    <RxUpdate className="text-indigo-600" size={22} />
+  </div>
+
+  <div>
+    <h2 className="text-xl font-semibold text-gray-900">
+      Update Your <span className="text-green-700 border-b border-dashed">
+        {initialValues?.itemName?.charAt(0).toUpperCase()+initialValues?.itemName?.slice(1,50)}  
+        </span> Product
+    </h2>
+<p className="text-sm text-gray-500">
+  Modify product data, variants, and availability. Review changes before saving to avoid mistakes.
+</p>
+
+
+  </div>
+</div>
+<div className="mt-3 flex flex-wrap items-center gap-3">
+  {/* PRODUCT TYPE BADGE */}
+  <span
+    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full 
+    text-xs font-semibold border shadow-sm ${meta.className}`}
+    title="Product type cannot be changed"
+  >
+    <Icon size={14} className="opacity-80" />
+    {meta.label}
+  </span>
+
+  {/* EXPLANATION */}
+  <div className="flex items-center gap-1 text-xs text-gray-500">
+    <span className="w-1 h-1 rounded-full bg-gray-400" />
+    <span>{meta.hint}</span>
+  </div>
+</div>
 
           {/* category */}
           <div className="category flex time_group justify-between w-full mx:flex-col">
@@ -1210,7 +1278,7 @@ const variantLabel =
             {/* Sub-Category */}
             {formik.values.parentCategory &&
               categories?.find(
-                (cat) => cat.parentCategory === formik.values.parentCategory
+                (cat) => cat.parentCategory === formik.values.parentCategory,
               )?.children?.length > 0 && (
                 <div className="form_group">
                   <label
@@ -1236,7 +1304,7 @@ const variantLabel =
                     {categories
                       ?.find(
                         (cat) =>
-                          cat.parentCategory === formik.values.parentCategory
+                          cat.parentCategory === formik.values.parentCategory,
                       )
                       ?.children?.map((sub, index) => (
                         <option key={index} value={sub}>
@@ -1253,41 +1321,41 @@ const variantLabel =
                 </div>
               )}
           </div>
-{formik.values.productType === "Clothing" && (
-  <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.35, ease: "easeOut" }}
-    className="mt-8"
-  >
-    {/* LABEL */}
-    <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">
-      Clothing Category <span className="text-red-600">*</span>
-    </label>
+          {formik.values.productType === "Clothing" && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="mt-8"
+            >
+              {/* LABEL */}
+              <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">
+                Clothing Category <span className="text-red-600">*</span>
+              </label>
 
-    {/* NOTE */}
-    <p className="text-xs sm:text-sm text-gray-500 mb-5 leading-snug">
-      Choose who this product is designed for.  
-      This affects size suggestions and product discovery.
-    </p>
+              {/* NOTE */}
+              <p className="text-xs sm:text-sm text-gray-500 mb-5 leading-snug">
+                Choose who this product is designed for. This affects size
+                suggestions and product discovery.
+              </p>
 
-    {/* GRID */}
-    <motion.div
-      layout
-      className="grid grid-cols-2 sm:grid-cols-4 gap-4"
-    >
-      {CLOTHING_GENDERS.map((g, i) => {
-        const isActive = formik.values.gender === g.value;
+              {/* GRID */}
+              <motion.div
+                layout
+                className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+              >
+                {CLOTHING_GENDERS.map((g, i) => {
+                  const isActive = formik.values.gender === g.value;
 
-        return (
-          <motion.button
-            key={g.value}
-            layout
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.03 }}
-            onClick={() => formik.setFieldValue("gender", g.value)}
-            className={`
+                  return (
+                    <motion.button
+                      key={g.value}
+                      layout
+                      type="button"
+                      whileTap={{ scale: 0.96 }}
+                      whileHover={{ scale: 1.03 }}
+                      onClick={() => formik.setFieldValue("gender", g.value)}
+                      className={`
               relative overflow-hidden
               rounded-xl border bg-white
               px-3 py-4
@@ -1299,112 +1367,110 @@ const variantLabel =
                   : "border-gray-300 hover:border-indigo-300"
               }
             `}
-          >
-            {/* ACTIVE GLOW BORDER */}
-            {isActive && (
-              <motion.div
-                layoutId="activeGenderGlow"
-                className="absolute inset-0 rounded-xl ring-2 ring-green-400"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.25 }}
-              />
-            )}
+                    >
+                      {/* ACTIVE GLOW BORDER */}
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeGenderGlow"
+                          className="absolute inset-0 rounded-xl ring-2 ring-green-400"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.25 }}
+                        />
+                      )}
 
-            {/* IMAGE */}
-            <img
-              src={g.img}
-              alt={g.label}
-              className="w-16 sm:w-20 h-16 sm:h-20 object-contain z-10"
-              draggable={false}
-            />
+                      {/* IMAGE */}
+                      <img
+                        src={g.img}
+                        alt={g.label}
+                        className="w-16 sm:w-20 h-16 sm:h-20 object-contain z-10"
+                        draggable={false}
+                      />
 
-            {/* LABEL */}
-            <span
-              className={`z-10 text-sm sm:text-base font-semibold transition-colors
+                      {/* LABEL */}
+                      <span
+                        className={`z-10 text-sm sm:text-base font-semibold transition-colors
                 ${isActive ? "text-green-700" : "text-gray-800"}
               `}
-            >
-              {g.label}
-            </span>
+                      >
+                        {g.label}
+                      </span>
 
-            {/* ACTIVE CHECK */}
-            <AnimatePresence>
-              {isActive && (
-                <motion.span
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="absolute top-2 right-2
+                      {/* ACTIVE CHECK */}
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.span
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            className="absolute top-2 right-2
                              w-6 h-6 rounded-full
                              bg-green-600 text-white
                              flex items-center justify-center
                              text-xs font-bold z-20"
+                          >
+                            ✓
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
+
+              {/* ERROR */}
+              {formik.touched?.gender && formik.errors?.gender && (
+                <motion.p
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-red-500 text-sm mt-3"
                 >
-                  ✓
-                </motion.span>
+                  {formik.errors.gender}
+                </motion.p>
               )}
-            </AnimatePresence>
-          </motion.button>
-        );
-      })}
-    </motion.div>
 
-    {/* ERROR */}
-    {formik.touched?.gender && formik.errors?.gender && (
-      <motion.p
-        initial={{ opacity: 0, y: -4 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-red-500 text-sm mt-3"
-      >
-        {formik.errors.gender}
-      </motion.p>
-    )}
+              {/* MOBILE TIP */}
+              <div className="mt-4 rounded-md bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-800">
+                👆 Tap once to select. The selected category stays highlighted.
+              </div>
+            </motion.div>
+          )}
+          {formik.values.productType === "Footwear" && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="mt-8"
+            >
+              {/* LABEL */}
+              <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">
+                Footwear Audience <span className="text-red-600">*</span>
+              </label>
 
-    {/* MOBILE TIP */}
-    <div className="mt-4 rounded-md bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-800">
-      👆 Tap once to select. The selected category stays highlighted.
-    </div>
-  </motion.div>
-)}
-{formik.values.productType === "Footwear" && (
-  <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.35, ease: "easeOut" }}
-    className="mt-8"
-  >
-    {/* LABEL */}
- <label className="block text-gray-800 font-semibold mb-2 text-sm sm:text-base">
-  Footwear Audience <span className="text-red-600">*</span>
-</label>
+              {/* NOTE */}
+              <p className="text-xs sm:text-sm text-gray-500 mb-5 leading-snug">
+                Select the target audience for this footwear. This determines
+                available size ranges and helps customers filter correctly.
+              </p>
 
+              {/* GRID */}
+              <motion.div
+                layout
+                className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+              >
+                {FOOTWEAR_GENDERS.map((g, i) => {
+                  const isActive = formik.values.gender === g.value;
 
-    {/* NOTE */}
- <p className="text-xs sm:text-sm text-gray-500 mb-5 leading-snug">
-  Select the target audience for this footwear.  
-  This determines available size ranges and helps customers filter correctly.
-</p>
-
-
-    {/* GRID */}
-    <motion.div
-      layout
-      className="grid grid-cols-2 sm:grid-cols-4 gap-4"
-    >
-      {FOOTWEAR_GENDERS.map((g, i) => {
-        const isActive = formik.values.gender === g.value;
-
-        return (
-          <motion.button
-            key={g.value}
-            layout
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.03 }}
-            onClick={() => formik.setFieldValue("gender", g.value)}
-            className={`
+                  return (
+                    <motion.button
+                      key={g.value}
+                      layout
+                      type="button"
+                      whileTap={{ scale: 0.96 }}
+                      whileHover={{ scale: 1.03 }}
+                      onClick={() => formik.setFieldValue("gender", g.value)}
+                      className={`
               relative overflow-hidden
               rounded-xl border bg-white
               px-3 py-4
@@ -1416,76 +1482,75 @@ const variantLabel =
                   : "border-gray-300 hover:border-indigo-300"
               }
             `}
-          >
-            {/* ACTIVE GLOW BORDER */}
-            {isActive && (
-              <motion.div
-                layoutId="activeGenderGlow"
-                className="absolute inset-0 rounded-xl ring-2 ring-green-400"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.25 }}
-              />
-            )}
+                    >
+                      {/* ACTIVE GLOW BORDER */}
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeGenderGlow"
+                          className="absolute inset-0 rounded-xl ring-2 ring-green-400"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.25 }}
+                        />
+                      )}
 
-            {/* IMAGE */}
-            <img
-              src={g.img}
-              alt={g.label}
-              className="w-16 sm:w-20 h-16 sm:h-20 object-contain z-10"
-              draggable={false}
-            />
+                      {/* IMAGE */}
+                      <img
+                        src={g.img}
+                        alt={g.label}
+                        className="w-16 sm:w-20 h-16 sm:h-20 object-contain z-10"
+                        draggable={false}
+                      />
 
-            {/* LABEL */}
-            <span
-              className={`z-10 text-sm sm:text-base font-semibold transition-colors
+                      {/* LABEL */}
+                      <span
+                        className={`z-10 text-sm sm:text-base font-semibold transition-colors
                 ${isActive ? "text-green-700" : "text-gray-800"}
               `}
-            >
-              {g.label}
-            </span>
+                      >
+                        {g.label}
+                      </span>
 
-            {/* ACTIVE CHECK */}
-            <AnimatePresence>
-              {isActive && (
-                <motion.span
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="absolute top-2 right-2
+                      {/* ACTIVE CHECK */}
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.span
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            className="absolute top-2 right-2
                              w-6 h-6 rounded-full
                              bg-green-600 text-white
                              flex items-center justify-center
                              text-xs font-bold z-20"
+                          >
+                            ✓
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
+
+              {/* ERROR */}
+              {formik.touched?.gender && formik.errors?.gender && (
+                <motion.p
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-red-500 text-sm mt-3"
                 >
-                  ✓
-                </motion.span>
+                  {formik.errors.gender}
+                </motion.p>
               )}
-            </AnimatePresence>
-          </motion.button>
-        );
-      })}
-    </motion.div>
 
-    {/* ERROR */}
-    {formik.touched?.gender && formik.errors?.gender && (
-      <motion.p
-        initial={{ opacity: 0, y: -4 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-red-500 text-sm mt-3"
-      >
-        {formik.errors.gender}
-      </motion.p>
-    )}
-
-    {/* MOBILE TIP */}
-    <div className="mt-4 rounded-md bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-800">
-  👟 Tap to select the audience. This cannot be mixed per product.
-</div>
-
-  </motion.div>
-)}
+              {/* MOBILE TIP */}
+              <div className="mt-4 rounded-md bg-green-50 border border-green-200 p-3 text-xs sm:text-sm text-green-800">
+                👟 Tap to select the audience. This cannot be mixed per product.
+              </div>
+            </motion.div>
+          )}
           {/* productName */}
           <div className="form_group relative mb-4">
             <label className="text-gray-500 text-1xl font-medium">
@@ -1513,12 +1578,12 @@ const variantLabel =
                     formik.values.itemName,
                   ]
                     .filter(Boolean) // remove empty/null values
-                    .join("/")
+                    .join("/"),
                 )}
               </small>
             </div>
           </div>
-          
+
           {/* Decription */}
           <ProductDescriptionEditor formik={formik} />
 
@@ -1542,7 +1607,12 @@ const variantLabel =
 
           {/* Electronics */}
           {formik.values.productType === "Electronics" && (
-            <ElectronicsFieldsUpdate formik={formik}  Id={Id} confirm={confirm} setConfirm={setConfirm} />
+            <ElectronicsFieldsUpdate
+              formik={formik}
+              Id={Id}
+              confirm={confirm}
+              setConfirm={setConfirm}
+            />
           )}
 
           {/* ===== Product Codes & SEO Details ===== */}
@@ -1782,11 +1852,11 @@ const variantLabel =
               <motion.div className="w-4 h-4 bg-white rounded-full shadow" />
             </motion.div>
           </motion.div>
-          <div className="actions flex justify-end gap-4 w-full pb-15">
+          <div className="actions flex justify-end place-items-center gap-4 w-full pb-15">
             {/* Save Button */}
             <button
               type="button"
-              className={`mt-4 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
+              className={`mt-0 px-6 py-2  justify-end rounded bg-gray-600 text-white ${
                 uploading
                   ? "opacity-50 cursor-not-allowed"
                   : "hover:bg-gray-700"
@@ -1795,16 +1865,27 @@ const variantLabel =
             >
               Cancel
             </button>
+            
             <button
-              type="submit"
               disabled={uploading}
-              className={`mt-4 px-6 py-2  justify-end rounded bg-green-600 text-white ${
-                uploading
-                  ? "opacity-50 cursor-not-allowed"
-                  : "hover:bg-green-700"
-              }`}
+              type="submit"
+              className={`flex justify-center items-center gap-3 px-4 py-1 h-10 rounded-sm shadow-lg text-white transition 
+                    ${
+                      uploading
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
+                    }`}
             >
-              Update
+              {uploading ? (
+                <>
+                  <FaSpinner className="animate-spin text-white" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  Update <RxUpdate />
+                </>
+              )}
             </button>
           </div>
         </form>

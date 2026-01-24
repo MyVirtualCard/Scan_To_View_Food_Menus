@@ -4,7 +4,7 @@ import { useRef, useEffect } from "react";
 import { CiSquarePlus } from "react-icons/ci";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { X, GripVertical } from "lucide-react";
+import { X, GripVertical, Info, UploadCloud, Link2 } from "lucide-react";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 
 export default function GroceryVariants({ formik, units }) {
@@ -794,52 +794,122 @@ onBlur={() => {
                           <sup className="text-red-500">*</sup>
                         </h4>
 
-                        {/* Image Type Switch */}
-                        <div className="mb-4">
-                          <select
-                            value={variant.ImageType}
-                            onChange={(e) => {
-                              const type = e.target.value;
-                              formik.setFieldValue(
-                                `groceryVariants[${index}].ImageType`,
-                                type
-                              );
 
-                              if (type === "Upload_Image") {
-                                formik.setFieldValue(
-                                  `groceryVariants[${index}].ImageAddress`,
-                                  []
-                                );
-                              } else {
-                                formik.setFieldValue(
-                                  `groceryVariants[${index}].images`,
-                                  []
-                                );
-                              }
-                            }}
-                            className="border rounded-md p-2 text-sm w-full bg-white"
-                          >
-                            <option value="Upload_Image">Upload Images</option>
-                            <option value="Paste_Image_Address">
-                              Paste Image Links
-                            </option>
-                          </select>
-                        </div>
+{/* ===============================
+ 🖼️ VARIANT IMAGE SOURCE
+ =============================== */}
+<div className="space-y-2 mb-4">
+
+  <label className="text-sm font-medium text-gray-700">
+    Image Source
+  </label>
+
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+{/* UPLOAD IMAGE */}
+<motion.button
+  type="button"
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.96 }}
+  onClick={() => {
+    formik.setFieldValue(
+      `groceryVariants[${index}].ImageType`,
+      "Upload_Image"
+    );
+  }}
+  className={`border rounded-sm p-4 text-left transition-all ${
+    variant.ImageType === "Upload_Image"
+      ? "border-indigo-500 bg-indigo-50 shadow-sm"
+      : "border-gray-300 bg-white hover:bg-gray-50"
+  }`}
+>
+
+      <div className="flex items-start gap-3">
+        <UploadCloud
+          size={22}
+          className={
+            variant.ImageType === "Upload_Image"
+              ? "text-indigo-600"
+              : "text-gray-400"
+          }
+        />
+
+        <div>
+          <p className="text-sm font-semibold text-gray-800">
+            Upload Images
+          </p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Recommended. Upload from your device.
+          </p>
+        </div>
+      </div>
+    </motion.button>
+
+{/* PASTE IMAGE LINKS */}
+<motion.button
+  type="button"
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.96 }}
+  onClick={() => {
+    formik.setFieldValue(
+      `groceryVariants[${index}].ImageType`,
+      "Paste_Image_Address"
+    );
+  }}
+  className={`border rounded-sm p-4 text-left transition-all ${
+    variant.ImageType === "Paste_Image_Address"
+      ? "border-indigo-500 bg-indigo-50 shadow-sm"
+      : "border-gray-300 bg-white hover:bg-gray-50"
+  }`}
+>
+
+      <div className="flex items-start gap-3">
+        <Link2
+          size={22}
+          className={
+            variant.ImageType === "Paste_Image_Address"
+              ? "text-indigo-600"
+              : "text-gray-400"
+          }
+        />
+
+        <div>
+          <p className="text-sm font-semibold text-gray-800">
+            Paste Image Links
+          </p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Use only if images are hosted online.
+          </p>
+        </div>
+      </div>
+    </motion.button>
+
+  </div>
+
+  {/* Helper Note */}
+  <div className="flex items-start gap-2 text-xs text-gray-500">
+    <Info size={14} className="mt-0.5" />
+    <p>
+      Uploaded images are more reliable. External links may stop working
+      if the source is removed.
+    </p>
+  </div>
+</div>
 
                         {/* ================= UPLOAD MODE ================= */}
                         {variant.ImageType === "Upload_Image" && (
                           <div className="space-y-4">
+                            
                             {/* Upload Zone */}
                             {variant.images?.length < 5 && (
                               <>
                                 <label
-                                  className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center transition
+                                  className={`relative cursor-pointer border-2 border-dashed rounded-sm p-5 flex flex-col items-center justify-center transition group
     ${
       imageError
         ? "border-red-500 bg-red-50"
         : uploading
-        ? "border-green-400 bg-green-50 cursor-not-allowed"
-        : "border-gray-400 hover:border-green-400 hover:bg-green-50"
+        ? "border-violet-400 bg-green-50 cursor-not-allowed"
+        : "border-gray-400 hover:border-violet-400 hover:bg-green-50"
     }`}
                                 >
                                   {/* ❌ Image Validation Error */}
@@ -855,22 +925,24 @@ onBlur={() => {
                                             .ImageAddress}
                                       </p>
                                     )}
-                                  <span className="text-3xl mb-1">
-                                    {uploading ? "⏳" : "📤"}
-                                  </span>
+                               
+      {/* Icon */}
+      <div className="mb-2">
+        {uploading ? (
+          <span className="text-2xl animate-pulse">⏳</span>
+        ) : (
+          <span className="text-3xl">📸</span>
+        )}
+      </div>
 
-                                  <span className="text-sm font-semibold text-gray-700">
-                                    {uploading
-                                      ? "Uploading images..."
-                                      : "Click to upload images"}
-                                  </span>
+      {/* Text */}
+      <p className="text-sm font-semibold text-gray-600 group-hover:text-gray-700">
+        {uploading ? "Uploading images…" : "Click to upload product images"}
+      </p>
 
-                                  <span className="text-xs text-gray-500">
-                                    {uploading
-                                      ? `${uploadProgress}% completed`
-                                      : "You can upload multiple times"}
-                                  </span>
-
+      <p className="text-xs text-gray-500 mt-1 group-hover:text-green-600">
+        JPG, PNG, WEBP • Max 2MB per image
+      </p>
                                   <input
                                     type="file"
                                     accept="image/*"
@@ -885,45 +957,24 @@ onBlur={() => {
                                     }
                                   />
 
-                                  {/* Progress Bar Overlay */}
-                                  {/* Upload Progress */}
-                                  {uploading && (
-                                    <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
-                                      {/* Label */}
-                                      <div className="flex justify-between text-[11px] text-gray-600 mb-1">
-                                        <span className="font-medium">
-                                          Uploading images…
-                                        </span>
-                                        <span className="tabular-nums">
-                                          {uploadProgress}%
-                                        </span>
-                                      </div>
-
-                                      {/* Progress Track */}
-                                      <div className="relative h-2 w-full rounded-full bg-gray-200 overflow-hidden">
-                                        {/* Animated Bar */}
-                                        <div
-                                          className="absolute left-0 top-0 h-full rounded-full
-                   bg-gradient-to-r from-green-400 via-emerald-500 to-green-600
-                   transition-[width] duration-300 ease-out
-                   animate-pulse"
-                                          style={{
-                                            width: `${uploadProgress}%`,
-                                          }}
-                                        />
-
-                                        {/* Shine effect */}
-                                        <div
-                                          className="absolute inset-0 bg-white/30
-                   animate-[shimmer_1.5s_infinite]"
-                                          style={{
-                                            maskImage:
-                                              "linear-gradient(120deg, transparent 30%, white 50%, transparent 70%)",
-                                          }}
-                                        />
-                                      </div>
-                                    </div>
-                                  )}
+                             
+                           
+                                       {/* Progress Bar */}
+      {uploading && (
+        <div className="absolute -bottom-2 left-0 w-full px-4 pb-3 ">
+          <div className="flex justify-between text-[11px] text-gray-600 mb-1">
+            <span>Uploading…</span>
+            <span>{uploadProgress}%</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600
+              transition-all duration-300"
+              style={{ width: `${uploadProgress}%` }}
+            />
+          </div>
+        </div>
+      )}
                                   {!uploading && uploadProgress === 100 && (
                                     <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
                                       <div className="flex items-center gap-2 text-xs text-green-700">
@@ -935,11 +986,14 @@ onBlur={() => {
                                     </div>
                                   )}
                                 </label>
-
-                                <span className="text-[11px] text-gray-500">
-                                  Max file size: 2MB per image • JPG / PNG /
-                                  WEBP
-                                </span>
+  {/* Instructions */}
+  <div className="flex items-start gap-2 text-xs text-gray-600">
+    <Info size={14} className="mt-0.5" />
+    <p>
+      Upload up to <strong>5 images</strong>. First image becomes the
+      <strong> cover photo</strong>.
+    </p>
+  </div>
                               </>
                             )}
 
@@ -958,6 +1012,7 @@ onBlur={() => {
                                   }
                                   className="grid grid-cols-3 sm:grid-cols-7 gap-3"
                                 >
+                                  
                                   {variant.images.map((img, i) => (
                                     <Reorder.Item
                                       key={img.public_id || img.url}
@@ -1024,9 +1079,12 @@ onBlur={() => {
                                 </Reorder.Group>
                               )}
                             </div>
+    <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
 
                             {/* Uploading Skeletons */}
-                            {uploading && (
+                            {uploading && variant.images?.length ===0 && (
                               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                                 {[1, 2, 3].map((_, i) => (
                                   <div
@@ -1038,6 +1096,7 @@ onBlur={() => {
                             )}
                           </div>
                         )}
+
 
                         {/* ================= PASTE MODE ================= */}
                         {variant.ImageType === "Paste_Image_Address" && (

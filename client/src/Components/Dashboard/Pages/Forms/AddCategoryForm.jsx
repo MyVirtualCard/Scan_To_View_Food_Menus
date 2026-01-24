@@ -640,26 +640,7 @@ const handleFileChange = async (e) => {
       </p>
     )}
   </div>
-      {/* <div className="form_group relative">
-                <label htmlFor="slug">Slug / URL Handle</label>
-                <input
-                  type="text"
-                  name="slug"
-                  id="slug"
-                  placeholder="e.g. electronics"
-                  className="w-full border p-2"
-                  {...formik.getFieldProps("slug")}
-                />
-                {formik.touched.slug && formik.errors.slug && (
-                  <div className="text-red-500 text-sm absolute bottom-0 right-0">
-                    {formik.errors.slug}
-                  </div>
-                )}
 
-                <p className="text-xs text-gray-500">
-                  Auto-generated from name, but editable
-                </p>
-              </div> */}
   {/* Description */}
   <div className="form_group relative">
     <label className="font-medium text-sm text-gray-700">
@@ -792,7 +773,7 @@ const handleFileChange = async (e) => {
 </div>
                   {/* Upload Image */}
                   {formik.values.ImageType === "Upload_Image" && (
-                    <div className="my-4 flex flex-col items-center justify-center border-1 border-dashed border-gray-400 p-1 sm:p-1 sm:px-4 rounded-none bg-gray-50 relative sm:max-h-[150px] h-[150px]">
+                    <div className="my-4 flex flex-col items-center justify-center border-2 border-dashed border-gray-400 p-1 sm:p-1 sm:px-4 rounded-none bg-gray-50 relative sm:max-h-[150px] h-[150px]">
                       <div className="relative flex flex-row sm:flex-row w-full h-full items-center justify-between gap-4">
                         {/* Upload Button */}
                  
@@ -800,7 +781,7 @@ const handleFileChange = async (e) => {
                        
                                     <label
                                       htmlFor="image"
-                                      className="flex flex-col gap-3 items-center justify-center h-24 w-[40%]  border-2 border-gray-300 border-dashed rounded-sm cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
+                                      className="flex flex-col gap-3 items-center justify-center h-24 w-[40%]  border-1 border-gray-400 border-dashed rounded-sm cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
                                     >
                                       <ImagePlus className="w-7 h-7 text-gray-400" />
                                       <span className="text-xs text-gray-500">Upload Image</span>
