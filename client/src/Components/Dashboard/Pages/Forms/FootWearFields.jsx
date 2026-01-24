@@ -1,7 +1,7 @@
 
 import axios from "axios";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
-import { X, Plus, GripVertical, PlusIcon } from "lucide-react";
+import { X, Plus, GripVertical, PlusIcon, Link2, Info, UploadCloud } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
@@ -363,21 +363,122 @@ const renderColorEditor = (i, j, c) => (
   <label className="block text-sm font-semibold text-gray-800 mb-2">
     🖼️ Images for {c.colorName || "This Color"}
   </label>
+{/* ===============================
+ 🖼️ VARIANT IMAGE SOURCE
+ =============================== */}
+<div className="space-y-3 mb-4">
 
-  {/* Image Type */}
-  <select
-    value={c.ImageType}
-    onChange={(e) =>
-      update(
-        `footwearVariants[${i}].colors[${j}].ImageType`,
-        e.target.value
-      )
-    }
-    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm mb-4 outline-none"
-  >
-    <option value="Upload_Image">Upload Images</option>
-    <option value="Paste_Image_Address">Paste Image Links</option>
-  </select>
+  <label className="text-sm font-medium text-gray-700">
+    Image Source
+  </label>
+
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+
+
+ {/* UPLOAD IMAGE */}
+<motion.button
+  type="button"
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.96 }}
+  onClick={() => {
+    const updated = formik.values.footwearVariants.map((fv, fi) =>
+      fi === i
+        ? {
+            ...fv,
+            colors: fv.colors.map((c, ci) =>
+              ci === j ? { ...c, ImageType: "Upload_Image" } : c
+            ),
+          }
+        : fv
+    );
+
+    formik.setFieldValue("footwearVariants", updated);
+  }}
+  className={`border rounded-md p-4 text-left transition-all ${
+    c.ImageType === "Upload_Image"
+      ? "border-indigo-500 bg-indigo-50 shadow-sm"
+      : "border-gray-300 bg-white hover:bg-gray-50"
+  }`}
+>
+  <div className="flex items-start gap-3">
+    <UploadCloud
+      size={22}
+      className={
+        c.ImageType === "Upload_Image"
+          ? "text-indigo-600"
+          : "text-gray-400"
+      }
+    />
+    <div>
+      <p className="text-sm font-semibold text-gray-800">
+        Upload Images
+      </p>
+      <p className="text-xs text-gray-500 mt-0.5">
+        Recommended. Upload directly from your device.
+      </p>
+    </div>
+  </div>
+</motion.button>
+
+
+{/* PASTE IMAGE LINKS */}
+<motion.button
+  type="button"
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.96 }}
+  onClick={() => {
+    const updated = formik.values.footwearVariants.map((fv, fi) =>
+      fi === i
+        ? {
+            ...fv,
+            colors: fv.colors.map((c, ci) =>
+              ci === j
+                ? { ...c, ImageType: "Paste_Image_Address" }
+                : c
+            ),
+          }
+        : fv
+    );
+
+    formik.setFieldValue("footwearVariants", updated);
+  }}
+  className={`border rounded-md p-4 text-left transition-all ${
+    c.ImageType === "Paste_Image_Address"
+      ? "border-indigo-500 bg-indigo-50 shadow-sm"
+      : "border-gray-300 bg-white hover:bg-gray-50"
+  }`}
+>
+  <div className="flex items-start gap-3">
+    <Link2
+      size={22}
+      className={
+        c.ImageType === "Paste_Image_Address"
+          ? "text-indigo-600"
+          : "text-gray-400"
+      }
+    />
+    <div>
+      <p className="text-sm font-semibold text-gray-800">
+        Paste Image Links
+      </p>
+      <p className="text-xs text-gray-500 mt-0.5">
+        Use only if images are hosted online.
+      </p>
+    </div>
+  </div>
+</motion.button>
+
+  </div>
+
+  {/* Helper Note */}
+  <div className="flex items-start gap-2 text-xs text-gray-500">
+    <Info size={14} className="mt-0.5 text-gray-400" />
+    <p>
+      Uploaded images are more reliable. External links may break if the
+      source is removed.
+    </p>
+  </div>
+</div>
 
   
   {/* ---------- UPLOAD MODE ---------- */}
@@ -387,29 +488,32 @@ const renderColorEditor = (i, j, c) => (
     {c.images?.length < MAX_IMAGES && (
       <>
         <label
-          className={`relative cursor-pointer border-2 border-dashed rounded-lg p-5
-          flex flex-col items-center justify-center transition
-          ${
-            uploading
-              ? "border-green-400 bg-green-50 cursor-not-allowed"
-              : "border-gray-400 hover:border-green-400 hover:bg-green-50"
-          }`}
+         
+                                           className={`relative cursor-pointer border-2 border-dashed rounded-sm p-5 flex flex-col items-center justify-center transition group
+    ${
+       uploading
+        ? "border-violet-400 bg-green-50 cursor-not-allowed"
+        : "border-gray-400 hover:border-violet-400 hover:bg-green-50"
+    }`}
         >
-          <span className="text-3xl mb-1">
-            {uploading ? "⏳" : "📤"}
-          </span>
+                {/* Icon */}
+      <div className="mb-2">
+        {uploading ? (
+          <span className="text-2xl animate-pulse">⏳</span>
+        ) : (
+          <span className="text-3xl">📸</span>
+        )}
+      </div>
 
-          <span className="text-sm font-semibold text-gray-700">
-            {uploading
-              ? "Uploading images..."
-              : "Click to upload images"}
-          </span>
+      {/* Text */}
+      <p className="text-sm font-semibold text-gray-600 group-hover:text-gray-700">
+        {uploading ? "Uploading images…" : "Click to upload product images"}
+      </p>
 
-          <span className="text-xs text-gray-500">
-            {uploading
-              ? `${uploadProgress}% completed`
-              : `Max ${MAX_IMAGES} images`}
-          </span>
+      <p className="text-xs text-gray-500 mt-1 group-hover:text-green-600">
+        JPG, PNG, WEBP • Max 2MB per image
+      </p>
+
 
           <input
             type="file"
@@ -422,36 +526,48 @@ const renderColorEditor = (i, j, c) => (
             }
           />
 
-          {/* Upload Progress */}
-          {uploading && (
-            <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
-              <div className="flex justify-between text-[11px] text-gray-600 mb-1">
-                <span className="font-medium">Uploading…</span>
-                <span className="font-semibold tabular-nums">
-                  {uploadProgress}%
-                </span>
-              </div>
-
-              <div className="relative h-2 w-full rounded-full bg-gray-200 overflow-hidden">
-                <div
-                  className="absolute left-0 top-0 h-full rounded-full
-                  bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-600
-                  transition-[width] duration-300 ease-out animate-pulse"
-                  style={{ width: `${uploadProgress}%` }}
-                />
-              </div>
-            </div>
-          )}
+    
+                                       {/* Progress Bar */}
+      {uploading && (
+        <div className="absolute -bottom-2 left-0 w-full px-4 pb-3 ">
+          <div className="flex justify-between text-[11px] text-gray-600 mb-1">
+            <span>Uploading…</span>
+            <span>{uploadProgress}%</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600
+              transition-all duration-300"
+              style={{ width: `${uploadProgress}%` }}
+            />
+          </div>
+        </div>
+      )}
+            {!uploading && uploadProgress === 100 && (
+                                    <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
+                                      <div className="flex items-center gap-2 text-xs text-green-700">
+                                        <span className="animate-bounce">
+                                          ✅
+                                        </span>
+                                        <span>Upload complete</span>
+                                      </div>
+                                    </div>
+                                  )}
         </label>
-
-        <span className="text-[11px] text-gray-500">
-          Max file size: 2MB • JPG / PNG / WEBP
-        </span>
+    {/* Instructions */}
+          <div className="flex items-start gap-2 text-xs text-gray-600">
+            <Info size={14} className="mt-0.5" />
+            <p>
+              Upload up to <strong>5 images</strong>. First image becomes the
+              <strong> cover photo</strong>.
+            </p>
+          </div>
       </>
     )}
 
     {/* Preview Grid */}
     {c.images?.length > 0 && (
+      <>
       <Reorder.Group
         axis="x"
         values={c.images}
@@ -526,15 +642,19 @@ const renderColorEditor = (i, j, c) => (
           </Reorder.Item>
         ))}
       </Reorder.Group>
+               <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+    </>
     )}
 
     {/* Skeletons */}
-    {uploading && c.images?.length <= 1 && (
+    {uploading && c.images?.length ===0 && (
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
         {[1, 2, 3].map((_, i) => (
           <div
             key={i}
-            className="h-24 rounded-lg bg-gray-200 animate-pulse"
+            className="h-20 rounded-sm bg-gray-300 animate-pulse"
           />
         ))}
       </div>

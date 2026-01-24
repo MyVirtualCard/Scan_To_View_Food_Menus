@@ -1001,6 +1001,7 @@ onBlur={() => {
 
                             <div>
                               {variant.images?.length > 0 && (
+                                <>
                                 <Reorder.Group
                                   axis="x"
                                   values={variant.images}
@@ -1077,11 +1078,13 @@ onBlur={() => {
                                     </Reorder.Item>
                                   ))}
                                 </Reorder.Group>
-                              )}
-                            </div>
-    <p className="text-xs text-gray-600">
+                                 <p className="text-xs text-gray-600">
       Drag images to reorder. First image is used as cover.
     </p>
+    </>
+                              )}
+                            </div>
+   
 
                             {/* Uploading Skeletons */}
                             {uploading && variant.images?.length ===0 && (
@@ -1179,6 +1182,7 @@ onBlur={() => {
                             {/* IMAGE PREVIEW + DRAG */}
                             <AnimatePresence>
                               {variant.ImageAddress?.length > 0 && (
+                                <>
                                 <Reorder.Group
                                   axis="x"
                                   values={variant.ImageAddress}
@@ -1252,6 +1256,10 @@ onBlur={() => {
                                     </Reorder.Item>
                                   ))}
                                 </Reorder.Group>
+                                 <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+    </>
                               )}
                             </AnimatePresence>
                           </div>

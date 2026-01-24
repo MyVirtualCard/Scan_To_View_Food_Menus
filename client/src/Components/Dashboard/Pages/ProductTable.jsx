@@ -18,16 +18,86 @@ const ProductTable = ({
 
 const PLACEHOLDER = "https://via.placeholder.com/100";
 
- const getProductCoverImage = (product) => {
+//  const getProductCoverImage = (product) => {
+//   if (!product) return PLACEHOLDER;
+
+//   switch (product.productType) {
+
+//     // ---------------- GROCERY ----------------
+//     case "Grocery": {
+//       for (const v of product.variants || []) {
+//         if (v.images?.length) return v.images[0].url;
+//         if (v.ImageAddress?.length) return v.ImageAddress[0];
+//       }
+//       return PLACEHOLDER;
+//     }
+
+//     // ---------------- CLOTHING ----------------
+//     case "Clothing": {
+//       for (const size of product.sizes || []) {
+
+//         if (size.images?.length) return size.images[0].url;
+//         if (size.ImageAddress?.length) return size.ImageAddress[0];
+//       }
+//       return PLACEHOLDER;
+//     }
+
+//     // ---------------- FOOTWEAR ----------------
+//     case "Footwear": {
+//       for (const size of product.footwearVariants || []) {
+//         for (const color of size.colors || []) {
+//           if (color.images?.length) return color.images[0].url;
+//           if (color.ImageAddress?.length) return color.ImageAddress[0];
+//         }
+//       }
+//       return PLACEHOLDER;
+//     }
+
+//     // ---------------- ELECTRONICS ----------------
+//     case "Electronics": {
+//       for (const v of product.electronicsVariants || []) {
+//         if (v.images?.length) return v.images[0].url;
+//       }
+//       return PLACEHOLDER;
+//     }
+
+//     // ---------------- FURNITURE / OTHER ----------------
+//     default: {
+//       return product.image?.url || PLACEHOLDER;
+//     }
+//   }
+// };
+
+const getProductCoverImage = (product) => {
   if (!product) return PLACEHOLDER;
 
-  switch (product.productType) {
+  const pickImage = (item) => {
+    if (!item) return null;
 
+    if (item.ImageType === "Upload_Image" && item.images?.length) {
+      return item.images[0].url;
+    }
+
+    if (
+      item.ImageType === "Paste_Image_Address" &&
+      item.ImageAddress?.length
+    ) {
+      return item.ImageAddress[0];
+    }
+
+    // fallback (optional, safe)
+    if (item.images?.length) return item.images[0].url;
+    if (item.ImageAddress?.length) return item.ImageAddress[0];
+
+    return null;
+  };
+
+  switch (product.productType) {
     // ---------------- GROCERY ----------------
     case "Grocery": {
       for (const v of product.variants || []) {
-        if (v.images?.length) return v.images[0].url;
-        if (v.ImageAddress?.length) return v.ImageAddress[0];
+        const img = pickImage(v);
+        if (img) return img;
       }
       return PLACEHOLDER;
     }
@@ -35,8 +105,8 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
     // ---------------- CLOTHING ----------------
     case "Clothing": {
       for (const size of product.sizes || []) {
-        if (size.images?.length) return size.images[0].url;
-        if (size.ImageAddress?.length) return size.ImageAddress[0];
+        const img = pickImage(size);
+        if (img) return img;
       }
       return PLACEHOLDER;
     }
@@ -45,8 +115,8 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
     case "Footwear": {
       for (const size of product.footwearVariants || []) {
         for (const color of size.colors || []) {
-          if (color.images?.length) return color.images[0].url;
-          if (color.ImageAddress?.length) return color.ImageAddress[0];
+          const img = pickImage(color);
+          if (img) return img;
         }
       }
       return PLACEHOLDER;
@@ -55,7 +125,8 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
     // ---------------- ELECTRONICS ----------------
     case "Electronics": {
       for (const v of product.electronicsVariants || []) {
-        if (v.images?.length) return v.images[0].url;
+        const img = pickImage(v);
+        if (img) return img;
       }
       return PLACEHOLDER;
     }
@@ -66,7 +137,86 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
     }
   }
 };
+const getProductImagesByType = (product) => {
+  if (!product) return [];
 
+  const collectImages = (item) => {
+    if (!item) return [];
+
+    if (item.ImageType === "Upload_Image") {
+      return item.images?.map((i) => i.url) || [];
+    }
+
+    if (item.ImageType === "Paste_Image_Address") {
+      return item.ImageAddress || [];
+    }
+
+    // fallback
+    return [
+      ...(item.images?.map((i) => i.url) || []),
+      ...(item.ImageAddress || []),
+    ];
+  };
+
+  switch (product.productType) {
+    case "Grocery":
+      return product.variants?.flatMap(collectImages) || [];
+
+    case "Clothing":
+      return product.sizes?.flatMap(collectImages) || [];
+
+    case "Footwear":
+      return product.footwearVariants?.flatMap((s) =>
+        s.colors?.flatMap(collectImages) || []
+      );
+
+    case "Electronics":
+      return product.electronicsVariants?.flatMap(collectImages) || [];
+
+    default:
+      return product.image?.url ? [product.image.url] : [];
+  }
+};
+
+const HoverImageCarousel = ({ images, alt }) => {
+  const safeImages = images.length ? images : [PLACEHOLDER];
+  const [index, setIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (!hovered || safeImages.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % safeImages.length);
+    }, 1000); // 1s per image
+
+    return () => clearInterval(interval);
+  }, [hovered, safeImages.length]);
+
+  return (
+    <div
+      className="relative w-30 h-20 mx-auto cursor-pointer"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setIndex(0);
+      }}
+    >
+      {safeImages.map((img, i) => (
+        <img
+          key={i}
+          src={img}
+          alt={alt}
+          className={`absolute inset-0 w-full h-full object-contain rounded-md
+          transition-opacity duration-1000 ${
+            i === index ? "opacity-100" : "opacity-0"
+          }`}
+          onError={(e) => (e.currentTarget.src = PLACEHOLDER)}
+        />
+      ))}
+    </div>
+  );
+};
 
 
   return (
@@ -108,23 +258,14 @@ const PLACEHOLDER = "https://via.placeholder.com/100";
                       <td className="px-2 py-3 text-center">{index + 1}</td>
 
                       {/* Product Image */}
-                      <td className="px-2 py-3 text-center">
-                        <img
-                          src={getProductCoverImage(data)}
-                          alt={data.itemName}
-                          className="w-auto max-w-30 h-20 object-contain rounded-md mx-auto
-    cursor-pointer transition hover:scale-105"
-                          onClick={() => {
-                            setItemEditFormToggle(true);
-                            setSingleItemId(data._id);
-                            setSingleItemSlug(data.slug);
-                          }}
-                          onError={(e) => {
-                            e.currentTarget.src =
-                              "https://via.placeholder.com/100";
-                          }}
-                        />
-                      </td>
+<td className="px-2 py-3 text-center hover:scale-110 transition-all">
+  <HoverImageCarousel
+    images={getProductImagesByType(data).slice(0, 5)}
+    alt={data.itemName}
+  />
+</td>
+
+
 <td className="px-4 py-3 text-left font-medium text-gray-800 space-y-1">
   {/* Product name */}
   <p>{data.itemName?.slice(0, 14)}</p>

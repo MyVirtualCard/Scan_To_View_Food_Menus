@@ -1,7 +1,7 @@
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { CiSquarePlus } from "react-icons/ci";
-import { Upload, Image as ImageIcon, Trash2, Info, Link2, UploadCloud } from "lucide-react";
+import { Upload, Image as ImageIcon, Trash2, Info, Link2, UploadCloud, Plus } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
@@ -1182,16 +1182,17 @@ useEffect(() => {
                                     ))}
                                   </Reorder.Group>
                                 )}
+                                  <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
                               </div>
                             )}
 
                             </div>
-    <p className="text-xs text-gray-600">
-      Drag images to reorder. First image is used as cover.
-    </p>
+  
 
                             {/* Uploading Skeletons */}
-                            {uploading && (
+                            {uploading && variant?.images?.length === 0 && (
                               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                                 {[1, 2, 3].map((_, i) => (
                                   <div
@@ -1263,12 +1264,12 @@ useEffect(() => {
                                     ""
                                   );
                                 }}
-                                className="px-4 py-2 text-sm rounded-md font-semibold
-        bg-green-600 text-white flex items-center gap-2
+                                className="px-4 py-2 text-sm rounded-sm font-semibold
+        bg-green-600 text-white flex items-center gap-1
         hover:bg-green-700 transition
         disabled:opacity-40 disabled:cursor-not-allowed"
                               >
-                                Add
+                           <Plus/> Add
                               </motion.button>
                             </div>
 
@@ -1287,6 +1288,8 @@ useEffect(() => {
 
                             {/* PREVIEW + DRAG */}
                             {variant.ImageAddress?.length > 0 && (
+                              <>
+                          
                               <Reorder.Group
                                 axis="x"
                                 values={variant.ImageAddress}
@@ -1364,6 +1367,10 @@ useEffect(() => {
                                   </Reorder.Item>
                                 ))}
                               </Reorder.Group>
+                                <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+    </>
                             )}
                           </div>
                         )}

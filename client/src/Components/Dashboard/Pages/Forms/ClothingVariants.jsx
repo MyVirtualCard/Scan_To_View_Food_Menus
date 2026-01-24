@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import { motion, AnimatePresence,Reorder } from "framer-motion";
-import { PlusCircle, Shirt, Tag, Layers, UploadCloud, Link2, Info } from "lucide-react";
+import { PlusCircle, Shirt, Tag, Layers, UploadCloud, Link2, Info, Plus } from "lucide-react";
 import { useState } from "react";
 import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
@@ -851,6 +851,7 @@ onClick={(e) => {
 
     {/* Preview Grid */}
     {activeSize.images?.length > 0 && (
+      <>
       <Reorder.Group
         axis="x"
         values={activeSize.images}
@@ -927,6 +928,10 @@ onClick={(e) => {
           </Reorder.Item>
         ))}
       </Reorder.Group>
+           <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+      </>
     )}
 
     {/* Uploading Skeletons */}
@@ -1003,7 +1008,7 @@ onClick={(e) => {
           hover:bg-green-700 transition
           disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          Add
+        <Plus/>  Add
         </motion.button>
       </div>
   
@@ -1013,6 +1018,7 @@ onClick={(e) => {
   
       {/* PREVIEW + DRAG */}
       {activeSize.ImageAddress?.length > 0 && (
+        <>
         <Reorder.Group
           axis="x"
           values={activeSize.ImageAddress}
@@ -1086,6 +1092,10 @@ onClick={(e) => {
             </Reorder.Item>
           ))}
         </Reorder.Group>
+                <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+    </>
       )}
     </div>
   )}

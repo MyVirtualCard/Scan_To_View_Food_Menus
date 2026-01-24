@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import { motion, AnimatePresence,Reorder } from "framer-motion";
-import { PlusCircle, Shirt, Tag, Layers, Info, Link2, UploadCloud } from "lucide-react";
+import { PlusCircle, Shirt, Tag, Layers, Info, Link2, UploadCloud, Plus } from "lucide-react";
 import { useState } from "react";
 import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
@@ -934,6 +934,7 @@ const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
     {/* Preview Grid */}
  
        {activeSize?.images?.length > 0 && (
+        <>
       <Reorder.Group
         axis="x"
         values={activeSize.images}
@@ -1012,9 +1013,12 @@ const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
           </Reorder.Item>
         ))}
       </Reorder.Group>
+           <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+    </>
     )}
 
- 
 
     {/* Uploading Skeletons */}
     {uploading && activeSize.images.length === 0 && (
@@ -1085,12 +1089,12 @@ const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
           updated[activeIndex]._tempImageUrl = "";
           formik.setFieldValue("sizes", updated);
         }}
-        className="px-4 py-2 text-sm rounded-md font-semibold
-        bg-green-600 text-white flex items-center gap-2
+        className="px-4 py-2 text-sm rounded-sm font-semibold
+        bg-green-600 text-white flex items-center gap-1
         hover:bg-green-700 transition
         disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        Add
+        <Plus/> Add
       </motion.button>
     </div>
 
@@ -1101,7 +1105,8 @@ const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
     {/* PREVIEW + DRAG */}
  
      {activeSize?.ImageAddress?.length > 0 && (
-      <Reorder.Group
+      <>
+            <Reorder.Group
         axis="x"
         values={activeSize.ImageAddress}
         onReorder={(newOrder) => {
@@ -1174,8 +1179,13 @@ const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
           </Reorder.Item>
         ))}
       </Reorder.Group>
-    )}
+        <p className="text-xs text-gray-600">
+      Drag images to reorder. First image is used as cover.
+    </p>
+      </>
 
+    )}
+  
    
   </div>
 )}
