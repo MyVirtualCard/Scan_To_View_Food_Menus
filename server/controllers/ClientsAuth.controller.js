@@ -9,13 +9,22 @@ import { v4 as uuidv4 } from "uuid";
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
 
-
+ const transporter = nodemailer.createTransport({
+  host: "smtp.hostinger.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASSWORD,
+  },
+});
 
 export const registerClient = async (req, res) => {
   try {
     let { shopUsername } = req.params;
     const { fullName, phone, email, password } = req.body;
 
+  
     // 1. Find shop
     const shop = await ShopModel.findOne({ shopUsername });
     if (!shop) {
@@ -75,15 +84,77 @@ export const registerClient = async (req, res) => {
       to: client.email,
       subject: `🔐 Verify your email - ${shop.shopName}`,
       html: `
-        <div style="font-family: Arial, sans-serif; max-width:600px; margin:auto; padding:20px; background:#f9f9f9; border-radius:8px;">
-          <h2 style="color:#2563EB;">Hello ${client.name},</h2>
-          <p>Thank you for registering at <b>${shop.shopName}</b> 🛍</p>
-          <p>Please verify your email using the OTP below:</p>
-          <h1 style="text-align:center; color:#111827; letter-spacing:5px;">${otp}</h1>
-          <p style="text-align:center; color:#6B7280;">This OTP will expire in 10 minutes.</p>
-          <br/>
-          <p>If you did not request this, please ignore this email.</p>
-        </div>
+       <div style="
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+">
+
+  <!-- Header -->
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h2 style="color: #2563EB; margin: 0;">
+      ${shop.shopName}
+    </h2>
+    <p style="margin: 4px 0 0; color: #6B7280; font-size: 14px;">
+      Secure Account Verification
+    </p>
+  </div>
+
+  <!-- Body -->
+  <p style="font-size: 15px; color: #111827;">
+    Hello <strong>${client.fullName}</strong>,
+  </p>
+
+  <p style="font-size: 15px; color: #111827;">
+    Thank you for creating an account with <strong>${shop.shopName}</strong>.
+    To complete your registration, please verify your email address using the one-time password (OTP) below.
+  </p>
+
+  <!-- OTP Box -->
+  <div style="
+    margin: 32px 0;
+    padding: 16px;
+    text-align: center;
+    background-color: #F3F4F6;
+    border-radius: 6px;
+  ">
+    <span style="
+      display: block;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #111827;
+    ">
+      ${otp}
+    </span>
+  </div>
+
+  <p style="text-align: center; color: #6B7280; font-size: 14px;">
+    This OTP is valid for <strong>90 seconds</strong>.
+  </p>
+
+  <!-- Security Notice -->
+  <p style="font-size: 14px; color: #374151; margin-top: 24px;">
+    For your security, please do not share this OTP with anyone.
+    Our team will never ask you for this code.
+  </p>
+
+  <p style="font-size: 14px; color: #374151;">
+    If you did not initiate this request, you can safely ignore this email.
+  </p>
+
+  <!-- Footer -->
+  <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 24px 0;" />
+
+  <p style="font-size: 12px; color: #9CA3AF; text-align: center;">
+    © ${new Date().getFullYear()} ${shop.shopName}. All rights reserved.
+  </p>
+</div>
+
       `,
     });
 
@@ -104,61 +175,95 @@ export const registerClient = async (req, res) => {
 // 1️⃣ Request OTP for Reset Password
 export const resetPasswordRequest = async (req, res) => {
   try {
-    let { shopUsername } = req.params;
+    const { shopUsername } = req.params;
     const { email } = req.body;
 
+    if (!email) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Email is required" });
+    }
+
     const shop = await ShopModel.findOne({ shopUsername });
-    if (!shop)
+    if (!shop) {
       return res
         .status(404)
-        .json({ success: false, message: "Shop not found!" });
+        .json({ success: false, message: "Shop not found" });
+    }
 
-    const client = await ClientsAuthModel.findOne({ email, shopId: shop._id });
-    if (!client)
-      return res
-        .status(404)
-        .json({ success: false, message: "Client not found!" });
-
-    // Generate OTP and expiry
-    const otp = generateOTP();
-    client.otp = otp;
-    client.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    await client.save();
-
-    // Send OTP via email
-    const transporter = nodemailer.createTransport({
-      host: "smtp.hostinger.com",
-      port: 465,
-      secure: true,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
+    const client = await ClientsAuthModel.findOne({
+      email: email.toLowerCase(),
+      shopId: shop._id,
     });
 
+    if (!client) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
+    }
+
+    const otp = generateOTP();
+    client.otp = otp;
+    client.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
+    await client.save();
+
     await transporter.sendMail({
-      from: "noreply@aristostechindia.com",
+      from: `"${shop.shopName}" <noreply@aristostechindia.com>`,
       to: client.email,
-      subject: `🔑 Reset your password - ${shop.shopName}`,
+      subject: `Reset your password – ${shop.shopName}`,
       html: `
-        <div style="font-family: Arial; max-width:600px; margin:auto; padding:20px; background:#f9f9f9; border-radius:8px;">
-          <h2 style="color:#2563EB;">Hello ${client.name},</h2>
-          <p>Use the OTP below to reset your password for <b>${shop.shopName}</b>:</p>
-          <h1 style="text-align:center; letter-spacing:5px;">${otp}</h1>
-          <p style="text-align:center; color:#6B7280;">OTP expires in 10 minutes</p>
+        <div style="
+          font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+          max-width:600px;margin:0 auto;padding:24px;
+          background:#ffffff;border-radius:8px;border:1px solid #e5e7eb;
+        ">
+          <h2 style="color:#2563EB;margin-top:0;">
+            Reset your password
+          </h2>
+
+          <p>Hello <strong>${client.fullName}</strong>,</p>
+
+          <p>
+            Use the one-time password (OTP) below to reset your password for
+            <strong>${shop.shopName}</strong>.
+          </p>
+
+          <div style="margin:28px 0;padding:16px;text-align:center;
+                      background:#f3f4f6;border-radius:6px;">
+            <span style="font-size:28px;font-weight:700;letter-spacing:6px;">
+              ${otp}
+            </span>
+          </div>
+
+          <p style="text-align:center;color:#6B7280;">
+            This code expires in <strong>10 minutes</strong>.
+          </p>
+
+          <p style="font-size:14px;color:#374151;">
+            If you didn’t request this, you can safely ignore this email.
+          </p>
+
+          <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;" />
+          <p style="font-size:12px;color:#9CA3AF;text-align:center;">
+            This is an automated message. Please do not reply.
+          </p>
         </div>
       `,
     });
 
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "OTP sent to your email",
-        clientId: client._id,
-      });
+    return res.status(200).json({
+      success: true,
+      message: "OTP sent to your email",
+      clientId: client._id,
+    });
   } catch (err) {
-    console.error("Reset Password Request Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    console.error("❌ Reset Password Request Error:", err);
+    return res
+      .status(500)
+      .json({ success: false, message: "Server error" });
   }
 };
+
 
 // 2️⃣ Create New Password
 export const createNewPassword = async (req, res) => {
@@ -204,84 +309,190 @@ export const createNewPassword = async (req, res) => {
 };
 
 // ✅ Verify OTP
+// export const verifyClientOtp = async (req, res) => {
+//   try {
+//     const { clientId, otp } = req.body;
+//     const client = await ClientsAuthModel.findById(clientId);
+//     if (!client)
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Client not found!" });
+
+//     if (client.isVerified)
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Already verified!" });
+
+//     if (client.otp !== otp || client.otpExpiry < new Date()) {
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Invalid or expired OTP!" });
+//     }
+
+//     // ✅ Mark verified
+//     client.isVerified = true;
+//     client.otp = null;
+//     client.otpExpiry = null;
+//     await client.save();
+
+//     // ✅ Generate JWT token after verification
+//     const token = jwt.sign(
+//       {
+//         clientId: client._id,
+//         shopId: client.shopId,
+//         shopUsername: client.shopUsername,
+//       },
+//       process.env.JWT_ACCESS_TOKEN_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     res.cookie("clientToken", token, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       maxAge: 30 * 24 * 60 * 60 * 1000,
+//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//     });
+
+//     res.json({ success: true, message: "Email verified & logged in!", client });
+//   } catch (error) {
+//     console.error("Verify OTP Error:", error);
+//     res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
 export const verifyClientOtp = async (req, res) => {
   try {
     const { clientId, otp } = req.body;
 
-    const client = await ClientsAuthModel.findById(clientId);
-    if (!client)
-      return res
-        .status(404)
-        .json({ success: false, message: "Client not found!" });
-
-    if (client.isVerified)
+    if (!clientId || !otp) {
       return res
         .status(400)
-        .json({ success: false, message: "Already verified!" });
-
-    if (client.otp !== otp || client.otpExpiry < new Date()) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid or expired OTP!" });
+        .json({ success: false, message: "ClientId and OTP required" });
     }
-
-    // ✅ Mark verified
-    client.isVerified = true;
-    client.otp = null;
-    client.otpExpiry = null;
-    await client.save();
-
-    // ✅ Generate JWT token after verification
-    const token = jwt.sign(
-      {
-        clientId: client._id,
-        shopId: client.shopId,
-        shopUsername: client.shopUsername,
-      },
-      process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.cookie("clientToken", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
-    });
-
-    res.json({ success: true, message: "Email verified & logged in!", client });
-  } catch (error) {
-    console.error("Verify OTP Error:", error);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
-// ✅ Resend OTP
-export const resendClientOtp = async (req, res) => {
-  try {
-    const { clientId } = req.body;
 
     const client = await ClientsAuthModel.findById(clientId);
     if (!client) {
       return res
         .status(404)
-        .json({ success: false, message: "Client not found!" });
+        .json({ success: false, message: "Client not found" });
+    }
+
+    if (!client.otp || !client.otpExpiry) {
+      return res
+        .status(400)
+        .json({ success: false, message: "No active OTP found" });
+    }
+
+    if (client.otpExpiry < new Date()) {
+      return res
+        .status(400)
+        .json({ success: false, message: "OTP expired" });
+    }
+
+    if (String(client.otp) !== String(otp)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid OTP" });
+    }
+
+    // ✅ Handle OTP purpose
+    if (client.otpPurpose === "verify_account") {
+      client.isVerified = true;
+    }
+
+    // ✅ Clear OTP
+    client.otp = null;
+    client.otpExpiry = null;
+    client.otpPurpose = null;
+    await client.save();
+
+    // ✅ Only login if verifying account
+    if (client.isVerified) {
+      const token = jwt.sign(
+        {
+          clientId: client._id,
+          shopId: client.shopId,
+          shopUsername: client.shopUsername,
+        },
+        process.env.JWT_ACCESS_TOKEN_SECRET,
+        { expiresIn: "7d" }
+      );
+
+      res.cookie("clientToken", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      return res.json({
+        success: true,
+        message: "Email verified & logged in",
+        client,
+        purpose: "verify_account",
+      });
+    }
+
+    // ✅ For password reset → just verify OTP
+    return res.json({
+      success: true,
+      message: "OTP verified",
+      purpose: "reset_password",
+      clientId: client._id,
+      client: {
+        _id: client._id,
+        name: client.name,
+        email: client.email,
+        phone: client.phone,
+      },
+    });
+  } catch (error) {
+    console.error("Verify OTP Error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Server error" });
+  }
+};
+
+// ✅ Resend OTP
+export const resendClientOtp = async (req, res) => {
+  try {
+    const { clientId, email } = req.body;
+
+    if (!clientId && !email) {
+      return res.status(400).json({
+        success: false,
+        message: "Client ID or email is required",
+      });
+    }
+
+    // 🔍 Find client (priority: clientId > email)
+    const client = clientId
+      ? await ClientsAuthModel.findById(clientId)
+      : await ClientsAuthModel.findOne({ email });
+
+    if (!client) {
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
     }
 
     if (client.isVerified) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Client already verified!" });
+      return res.status(400).json({
+        success: false,
+        message: "Client already verified",
+      });
     }
 
-    // Generate new OTP
+    // 🔐 Generate OTP (90 seconds)
     const otp = Math.floor(100000 + Math.random() * 900000);
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    const otpExpiry = new Date(Date.now() + 90 * 1000);
 
     client.otp = otp;
     client.otpExpiry = otpExpiry;
     await client.save();
 
-    // Send OTP via email
+    // ✉️ Send email (use shared transporter in real prod)
     const transporter = nodemailer.createTransport({
       host: "smtp.hostinger.com",
       port: 465,
@@ -293,25 +504,62 @@ export const resendClientOtp = async (req, res) => {
     });
 
     await transporter.sendMail({
-      from: "noreply@aristostechindia.com",
+      from: `"${process.env.APP_NAME}" <noreply@aristostechindia.com>`,
       to: client.email,
-      subject: `🔄 Resend OTP - Verify your email`,
+      subject: "Verify your email – OTP",
       html: `
-        <div style="font-family: Arial, sans-serif; max-width:600px; margin:auto; padding:20px; background:#f9f9f9; border-radius:8px;">
-          <h2 style="color:#2563EB;">Hello ${client.name},</h2>
-          <p>You requested a new OTP for verification.</p>
-          <h1 style="text-align:center; color:#111827; letter-spacing:5px;">${otp}</h1>
-          <p style="text-align:center; color:#6B7280;">This OTP will expire in 10 minutes.</p>
+        <div style="
+          font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+          max-width:600px;margin:0 auto;padding:24px;background:#ffffff;
+          border-radius:8px;border:1px solid #e5e7eb;
+        ">
+          <h2 style="color:#2563EB;margin-top:0;">Verify your email address</h2>
+
+          <p style="font-size:15px;color:#111827;">
+            Hello <strong>${client.fullName}</strong>,
+          </p>
+
+          <p style="font-size:15px;color:#111827;">
+            We received a request to resend your verification code.
+          </p>
+
+          <div style="margin:28px 0;padding:16px;text-align:center;
+                      background:#f3f4f6;border-radius:6px;">
+            <span style="font-size:28px;font-weight:700;letter-spacing:6px;">
+              ${otp}
+            </span>
+          </div>
+
+          <p style="text-align:center;color:#6B7280;font-size:14px;">
+            This code will expire in <strong>90 seconds</strong>.
+          </p>
+
+          <p style="font-size:14px;color:#374151;margin-top:24px;">
+            Do not share this code with anyone. Our team will never ask for it.
+          </p>
+
+          <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;" />
+          <p style="font-size:12px;color:#9CA3AF;text-align:center;">
+            This is an automated message. Please do not reply.
+          </p>
         </div>
       `,
     });
 
-    res.json({ success: true, message: "New OTP sent successfully!" });
+    return res.json({
+      success: true,
+      message: "OTP resent successfully",
+      clientId: client._id, // useful for frontend
+    });
   } catch (error) {
-    console.error("Resend OTP Error:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+    console.error("❌ Resend OTP Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
   }
 };
+
 
 // ✅ Get specific client (after login)
 export const getClientDetails = async (req, res) => {

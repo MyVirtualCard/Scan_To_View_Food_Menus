@@ -191,6 +191,7 @@ useEffect(() => {
   }, []);
   const [minLoadDone, setMinLoadDone] = useState(false);
   const [showLoader, setShowLoader] = useState(true);
+  
     // --- Minimum loader (1.2s) ---
   useEffect(() => {
     const timer = setTimeout(() => setMinLoadDone(true), 1200);
@@ -203,6 +204,7 @@ useEffect(() => {
       return () => clearTimeout(t);
     }
   }, [minLoadDone, templateLoading]);
+
     useEffect(() => {
     if (showBillModal) {
       document.body.style.overflow = "hidden";

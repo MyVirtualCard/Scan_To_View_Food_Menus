@@ -52,6 +52,7 @@ export default function UserDetail({ client, Shop }) {
     };
     fetchProducts();
   }, [wishlist, backendUrl]);
+  
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
     try {

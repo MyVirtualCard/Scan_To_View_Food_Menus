@@ -133,7 +133,7 @@ const ProductImageGallery = ({
 };
 
 const GroceryVariantSelector = ({ variants, selected, onChange }) => (
-  <div className="flex gap-2 flex-wrap">
+  <div className="flex gap-4 flex-wrap">
     {variants.map((v) => (
       <button
         key={v._id}
@@ -141,7 +141,7 @@ const GroceryVariantSelector = ({ variants, selected, onChange }) => (
         onClick={() => onChange(v)}
         className={`
           px-2 py-1 text-xs border rounded
-          ${selected?._id === v._id ? "bg-black text-white" : "border-gray-300"}
+          ${selected?._id === v._id ? "bg-blue-600 text-white font-semibold" : "border-gray-300"}
           ${v.stock === 0 ? "opacity-40 line-through" : ""}
         `}
       >
@@ -151,15 +151,15 @@ const GroceryVariantSelector = ({ variants, selected, onChange }) => (
   </div>
 );
 const ElectronicsVariantSelector = ({ variants, selected, onChange }) => (
-  <div className="flex gap-2 overflow-x-auto no-scrollbar">
+  <div className="flex gap-4 overflow-x-auto no-scrollbar">
     {variants.map((v) => (
       <button
         key={v._id}
         disabled={v.stock === 0}
         onClick={() => onChange(v)}
         className={`
-          px-3 py-1 text-xs rounded-full border whitespace-nowrap
-          ${selected?._id === v._id ? "bg-black text-white" : "border-gray-300"}
+          px-3 py-1 text-xs rounded-sm border whitespace-nowrap
+          ${selected?._id === v._id ? "bg-blue-600 text-white font-semibold" : "border-gray-300"}
           ${v.stock === 0 ? "opacity-40" : ""}
         `}
       >
@@ -170,16 +170,16 @@ const ElectronicsVariantSelector = ({ variants, selected, onChange }) => (
 );
 
 const SizeSelector = ({ sizes, selected, onChange }) => (
-  <div className="flex gap-2 flex-wrap">
+  <div className="flex gap-4 flex-wrap">
     {sizes.map((s) => (
       <button
         key={s.size}
         disabled={s.stock === 0}
         onClick={() => onChange(s)}
-        className={`px-2 py-1 text-xs border rounded
+        className={`px-3 py-1 text-xs border rounded
           ${
             selected?.size === s.size
-              ? "bg-black text-white"
+              ? "bg-blue-600 text-white font-semibold"
               : "border-gray-300"
           }
           ${s.stock === 0 && "opacity-40 line-through"}
@@ -192,14 +192,14 @@ const SizeSelector = ({ sizes, selected, onChange }) => (
 );
 
 const FootwearSelector = ({ variants, selected, onChange }) => (
-  <div className="flex gap-2 overflow-x-auto no-scrollbar">
+  <div className="flex gap-4 overflow-x-auto no-scrollbar">
     {variants.map((v) => (
       <button
         key={v._id}
         onClick={() => onChange(v)}
         disabled={v.stock === 0}
-        className={`px-3 py-1 text-xs rounded-full border
-          ${selected?._id === v._id ? "bg-black text-white" : "border-gray-300"}
+        className={`px-3 py-1 w-7 h-7 text-xs rounded-full border flex place-items-center justify-center
+          ${selected?._id === v._id ? "bg-blue-600 text-white font-semibold" : "border-gray-300"}
           ${v.stock === 0 && "opacity-40"}
         `}
       >
@@ -357,8 +357,8 @@ transition-all duration-200
       </div>
 
       {/* PRICE (NO REMOUNTING) */}
-  <div className="min-h-[32px] flex items-end gap-2">
-  <span className="text-lg font-bold text-emerald-600">
+  <div className="min-h-[32px] flex items-center gap-3 place-items-center">
+  <span className="text-lg font-bold text-green-700">
     ₹{priceData.price}
   </span>
 

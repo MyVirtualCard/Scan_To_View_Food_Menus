@@ -1,14 +1,23 @@
 import React, { useEffect, useState, useRef } from "react";
 import Lottie from "lottie-react";
-import loaderAnime from "../../../../assets/Lottie_Animation/Shopping cart.json";
+import loaderAnime from "../../../../assets/Lottie_Animation/Shopping Cart Loader.json";
 import { motion, AnimatePresence } from "framer-motion";
 import "./TemplateLoader.scss";
 
 const messages = [
-  "Preparing your shop",
-  "Fetching the best deals",
-  "Almost ready for you!",
-  "Get ready for shopping 🛒",
+  "Loading products",
+  "Syncing prices & offers",
+  "Checking delivery availability",
+  "Securing payment options",
+  "Finalizing your storefront",
+];
+
+const statusSteps = [
+  { label: "Products", doneAt: 20 },
+  { label: "Pricing", doneAt: 40 },
+  { label: "Delivery", doneAt: 60 },
+  { label: "Payments", doneAt: 80 },
+  { label: "Ready", doneAt: 100 },
 ];
 
 const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
@@ -18,18 +27,20 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
   const timerRef = useRef(null);
   const progressRef = useRef(0);
 
-  // Rotate messages every 2.2 seconds
+  /* ---------------- Message rotation ---------------- */
   useEffect(() => {
     const msgInterval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % messages.length);
     }, 2200);
+
     return () => clearInterval(msgInterval);
   }, []);
 
-  // Ultra-smooth progress mechanism
+  /* ---------------- Progress logic ---------------- */
   useEffect(() => {
+    clearInterval(timerRef.current);
+
     if (!templateLoading) {
-      // When loading ends → smooth finish to 100
       timerRef.current = setInterval(() => {
         progressRef.current += 1.2;
         if (progressRef.current >= 100) {
@@ -38,15 +49,13 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
         }
         setProgress(progressRef.current);
       }, 25);
+
       return () => clearInterval(timerRef.current);
     }
 
-    // Smooth controlled increment
     timerRef.current = setInterval(() => {
-      const target = Math.max(externalProgress, 90); // Never stuck < 90
+      const target = Math.max(externalProgress, 90);
       const diff = target - progressRef.current;
-
-      // Smooth 0.6% - 1.2% increment
       const inc = Math.min(diff, Math.random() * 0.6 + 0.6);
 
       progressRef.current = Math.min(progressRef.current + inc, target);
@@ -56,53 +65,93 @@ const TemplateLoader = ({ templateLoading, externalProgress = 0 }) => {
     return () => clearInterval(timerRef.current);
   }, [templateLoading, externalProgress]);
 
+  /* ---------------- Render ---------------- */
   return (
     <AnimatePresence>
-      {progress < 100 && (
+      {progress <= 100 && (
         <motion.div
-          className="template_loader fixed inset-0 z-50 flex items-center justify-center bg-white"
+          className="fixed inset-0 z-50 flex items-center justify-center
+                     bg-gradient-to-br from-gray-50 via-white to-gray-100"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          {/* Card */}
+          {/* CARD */}
           <motion.div
-            className="loader_card flex flex-col items-center w-4/5 max-w-md p-6"
-            initial={{ scale: 0.95 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.3 }}
+            className="flex flex-col items-center w-[90%] max-w-lg
+                       p-6 sm:p-8 rounded-2xl bg-white "
+            initial={{ scale: 0.96, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.35 }}
           >
-            {/* Lottie */}
-            <div>
-              <Lottie animationData={loaderAnime} loop autoplay className="w-[100%] h-[70%] sm:w-100 sm:h-100" />
-            </div>
+            {/* LOTTIE */}
+            <Lottie
+              animationData={loaderAnime}
+              loop
+              autoplay
+              className="w-56 sm:w-64"
+            />
 
-            {/* Message */}
+            {/* MESSAGE */}
             <AnimatePresence mode="wait">
-              <motion.small
+              <motion.p
                 key={messageIndex}
-                className="loader-text text-gray-700 font-medium mt-0 sm:text-lg text-sm"
-                initial={{ opacity: 0, y: 6 }}
+                className="mt-2 text-gray-800 font-semibold text-sm sm:text-base"
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.35 }}
+                exit={{ opacity: 0, y: -8 }}
               >
-                {messages[messageIndex]} <span className="dots">...</span>
-              </motion.small>
+                {messages[messageIndex]}
+              </motion.p>
             </AnimatePresence>
 
-            {/* Progress Bar */}
-            <div className="progress-container w-[70%] mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-              <motion.div
-                className="progress-bar h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600"
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-              />
+            {/* STATUS CHIPS */}
+            <div className="flex flex-wrap justify-center gap-2 mt-4">
+              {statusSteps.map((step) => {
+                const active = progress >= step.doneAt;
+                return (
+                  <span
+                    key={step.label}
+                    className={`px-3 py-1 text-xs rounded-full font-medium
+                      ${
+                        active
+                          ? "bg-green-100 text-green-700"
+                          : "bg-gray-100 text-gray-400"
+                      }`}
+                  >
+                    {step.label}
+                  </span>
+                );
+              })}
             </div>
 
-            <small className="mt-3 text-sm text-gray-500 font-medium">
-              {Math.floor(progress)}%
+            {/* PROGRESS BAR */}
+<div className="flex gap-2 mt-5 w-full">
+  {statusSteps.map((step) => {
+    const active = progress >= step.doneAt;
+    return (
+      <motion.div
+        key={step.label}
+        className={`flex-1 h-2 rounded-full
+          ${active ? "bg-indigo-600" : "bg-gray-200"}`}
+        initial={false}
+        animate={{ opacity: active ? 1 : 0.4 }}
+        transition={{ duration: 0.3 }}
+      />
+    );
+  })}
+</div>
+
+
+            {/* PERCENT */}
+            <small className="mt-3 text-xs text-gray-500 font-medium">
+              Preparing store · {Math.floor(progress)}%
             </small>
+
+            {/* TRUST */}
+            <p className="mt-4 text-[11px] text-gray-400 text-center">
+              Secure payments • Verified sellers • Fast delivery
+            </p>
           </motion.div>
         </motion.div>
       )}
