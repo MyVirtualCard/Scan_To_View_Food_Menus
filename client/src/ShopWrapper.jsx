@@ -5,10 +5,10 @@ import PageLoader from "./PageLoad/PageLoader.jsx";
 
 // ✅ Map template IDs to lazy-loaded components
 const templateMap = {
-  // 1: React.lazy(() =>
-  //   import("./Components/Dashboard/Menu_Templates/Design4/HomePage/HomePage.jsx")
-  // ),
-  1: React.lazy(() => import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx")),
+  1: React.lazy(() =>
+    import("./Components/Dashboard/Menu_Templates/Design4/HomePage/HomePage.jsx")
+  ),
+  // 1: React.lazy(() => import("./Components/Dashboard/Menu_Templates/Design1/Design1.jsx")),
   // 3: React.lazy(() => import("./Components/Dashboard/Menu_Templates/Design3/Design3.jsx")),
 };
 

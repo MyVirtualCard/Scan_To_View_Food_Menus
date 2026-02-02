@@ -24,6 +24,7 @@ import useNetworkToast from "./NetworkStatusPopup.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 import Static_Design from "./Components/Dashboard/Menu_Templates/Static_Design/Static_Design.jsx";
 import HomePage from "./Components/Dashboard/Menu_Templates/Design3/HomePage/HomePage.jsx";
+import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/HomePage/New_Template1.jsx";
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(() =>
@@ -225,7 +226,7 @@ const App = () => {
             }
           />
           <Route path='/design1' element={<HomePage/>}/>
-
+  <Route path='/new_design1' element={<New_Template1/>}/>
           {/* Super Admin */}
           <Route
             path="/super-admin/*"
