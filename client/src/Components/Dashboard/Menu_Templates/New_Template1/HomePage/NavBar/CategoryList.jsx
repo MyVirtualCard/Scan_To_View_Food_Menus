@@ -220,54 +220,60 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
         ))}
       </div>
     </nav>:     
-<nav className="w-full border-b border-gray-200 bg-white hidden lg:block">
-  <div className="max-w-9xl mx-auto px-10 h-[7vh] flex items-center gap-10 relative">
+<nav className="sticky top-[10vh] z-[100] w-full bg-white border-b border-gray-200">
+  <div className="max-w-9xl mx-auto px-6 h-[10%] flex items-center gap-10">
 
-    {/* ALL MENU */}
-   <div
-  className="relative h-full flex items-center"
+  
+  {/* ALL MENU */}
+<div
+  className="relative flex-shrink-0 "
   onMouseEnter={() => setShowAllMenu(true)}
+  // onMouseLeave={() => setShowAllMenu(false)}
 >
-  <button className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-    <Menu size={18} />
+  <button className="flex items-center gap-2 px-3 py-2
+                     text-[1rem] font-normal text-gray-800
+                     hover:bg-gray-100 rounded-md">
+    <Menu size={25} fontWeight={700} />
     All
   </button>
 
-<div
-  className={`
-    absolute -left-10 top-full
-    w-[300px] max-w-[1400px]
-    bg-white border border-gray-300
-    shadow-2xl z-50 overflow-hidden
-    transition-all duration-300 ease-out
-    ${
-      showAllMenu
-        ? "opacity-100 translate-y-0 pointer-events-auto"
-        : "opacity-0 -translate-y-3 pointer-events-none"
-    }
-  `}
+  {/* ALL CATEGORIES DROPDOWN */}
+  <div
+    className={`
+      absolute left-0 top-full mt-2
+      w-[320px]
+      bg-white border border-gray-300
+      shadow-2xl
+      transition duration-200 ease-out
+      ${
+        showAllMenu
+          ? "opacity-100 translate-y-0 pointer-events-auto"
+          : "opacity-0 -translate-y-2 pointer-events-none"
+      }
+    `}
+      onMouseEnter={() => setShowAllMenu(true)}
   onMouseLeave={() => setShowAllMenu(false)}
->
-  {/* HEADER */}
-  <div className="px-5 py-2 font-semibold border-b border-gray-200 bg-gray-50">
-    All Categories
+  >
+    <div className="px-4 py-2 font-semibold border-b border-gray-300 bg-gray-50">
+      All Categories
+    </div>
+
+    <div className="max-h-[70vh] overflow-y-auto">
+      <AllCategoriesMegaMenu
+        Categories={Categories}
+        Shop={Shop}
+        closeMenu={() => setShowAllMenu(false)}
+      />
+    </div>
   </div>
-
-  {/* CONTENT */}
-  <AllCategoriesMegaMenu
-    Categories={Categories}
-    Shop={Shop}
-    closeMenu={() => setShowAllMenu(false)}
-  />
 </div>
 
-</div>
 
 
 
 {/* REAL CATEGORIES */}
 {Categories
-  .slice()
+  .slice(0,7)
   .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
   .map((cat) => {
     const hasChildren = cat.subCategories?.length > 0;
@@ -275,17 +281,18 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
     return (
       <div
         key={cat._id}
-        className="relative h-full flex items-center"
-        onMouseEnter={() => setActiveCategory(cat)}
+        className="relative h-full flex items-center justify-center  "
+        onMouseEnter={() => {setActiveCategory(cat),setShowAllMenu(false)}}
         onMouseLeave={() => setActiveCategory(null)}
+
       >
         {/* TOP CATEGORY */}
         <button
           onClick={() =>
             navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
           }
-          className="flex items-center gap-1 text-sm font-semibold
-                     text-gray-800 hover:text-black py-4"
+          className="flex items-center gap-1 text-[1rem] font-[400]
+                     text-gray-800 hover:text-black py-4 hover:font-semibold"
         >
           {cat.categoryName}
           {hasChildren && <span className="text-xs">▾</span>}
@@ -327,7 +334,7 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
                         )
                       }
                       className="group flex items-center gap-3
-                                 p-3 rounded-md
+                                 p-3 
                                  hover:bg-gray-200 transition group"
                     >
                       {/* IMAGE */}

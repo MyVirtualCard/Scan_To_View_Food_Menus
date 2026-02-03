@@ -196,7 +196,7 @@ const New_Template1 = () => {
   const [expandedCategory, setExpandedCategory] = useState(null);
   return (
     <>
-      <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative overflow-hidden">
+      <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative">
         <Helmet>
           {/* Basic Meta */}
           <title>
