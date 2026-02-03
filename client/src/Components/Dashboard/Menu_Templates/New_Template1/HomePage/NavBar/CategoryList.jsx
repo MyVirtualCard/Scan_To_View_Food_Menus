@@ -69,8 +69,13 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
 
   return (
     <div
-      className="w-full max-h-[70vh] overflow-y-auto
-                 grid grid-cols-1 gap-y-2 px-2 py-2"
+     className="
+  w-full max-h-[50vh] overflow-y-auto
+  grid grid-cols-1 gap-y-2 px-2 py-2
+  scrollbar-thin scrollbar-thumb-gray-400
+  scrollbar-track-transparent
+"
+
     >
       {Categories
         .slice()
@@ -254,9 +259,33 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
       onMouseEnter={() => setShowAllMenu(true)}
   onMouseLeave={() => setShowAllMenu(false)}
   >
-    <div className="px-4 py-2 font-semibold border-b border-gray-300 bg-gray-50">
+<div className="flex items-center justify-between
+                px-4 py-3
+                border-b border-gray-300
+                bg-gray-50">
+
+  {/* LEFT: TITLE + COUNT */}
+  <div className="flex items-center gap-2">
+    <span className="text-sm font-semibold text-gray-900">
       All Categories
-    </div>
+    </span>
+
+    <span className="text-xs font-medium
+                     px-2 py-[2px]
+                     rounded-full
+                     bg-gray-200 text-gray-700">
+      {Categories.length}
+    </span>
+  </div>
+
+  {/* RIGHT: OPTIONAL ACTIONS */}
+  <div className="flex items-center gap-3">
+    {/* Future search hook */}
+    <span className="text-xs text-gray-500">
+      Browse
+    </span>
+  </div>
+</div>
 
     <div className="max-h-[70vh] overflow-y-auto">
       <AllCategoriesMegaMenu
@@ -292,7 +321,7 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
             navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
           }
           className="flex items-center gap-1 text-[1rem] font-[400]
-                     text-gray-800 hover:text-black py-4 hover:font-semibold"
+                     text-gray-800 hover:text-black py-4 hover:font-semibold transition"
         >
           {cat.categoryName}
           {hasChildren && <span className="text-xs">▾</span>}
@@ -300,68 +329,95 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
 
         {/* MEGA MENU */}
  
-        <AnimatePresence>
+<AnimatePresence>
   {activeCategory?._id === cat._id && hasChildren && (
     <motion.div
-      initial={{ opacity: 0, y: -8 }}
+      initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
-      className="absolute left-0 top-full w-[300px]
-                 bg-white border shadow-2xl z-50 border-gray-300"
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="absolute left-0 top-full w-[320px]
+                 bg-white border border-gray-300
+                 shadow-2xl z-50"
     >
-     <div className="px-2 py-3">
+      {/* HEADER */}
+      <div className="px-4 py-3 border-b border-gray-300 bg-gray-50">
+        <div className="flex items-center justify-between">
+          <h4 className="text-sm font-semibold text-gray-900">
+            {cat.categoryName}
+          </h4>
 
-              {/* Parent heading */}
-              <h4 className="text-sm font-semibold text-green-900 mb-4">
-                {cat.categoryName}
-              </h4>
+          <span className="text-xs text-gray-500">
+            {cat.subCategories.length} items
+          </span>
+        </div>
+      </div>
 
-              {/* Sub categories grid */}
-              <div className="grid grid-cols-1 gap-2">
-                {cat.subCategories
-                  .slice()
-                  .sort(
-                    (a, b) =>
-                      (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
-                  )
-                  .map((sub) => (
-                    <button
-                      key={sub._id}
-                      onClick={() =>
-                        navigate(
-                          `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`
-                        )
-                      }
-                      className="group flex items-center gap-3
-                                 p-3 
-                                 hover:bg-gray-200 transition group"
-                    >
-                      {/* IMAGE */}
-                      <img
-                        src={
-                          sub.ImageType === "Upload_Image"
-                            ? sub?.image?.url
-                            : sub.ImageType === "Paste_Image_Address"
-                            ? sub?.ImageAddress
-                            : ""
-                        }
-                        alt={sub.categoryName}
-                        className="w-12 h-12 object-cover rounded border border-gray-300 group-hover:scale-105"
-                      />
+      {/* BODY */}
+      <div className="max-h-[60vh] overflow-y-auto px-2 py-2 space-y-1">
+        {cat.subCategories
+          .slice()
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+          .map((sub) => (
+            <button
+              key={sub._id}
+              onClick={() =>
+                navigate(
+                  `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`
+                )
+              }
+              className="group w-full flex items-center gap-3
+                         px-3 py-2 rounded-md
+                         text-left
+                         hover:bg-gray-100
+                         transition"
+            >
+              {/* IMAGE */}
+              <img
+                src={
+                  sub.ImageType === "Upload_Image"
+                    ? sub?.image?.url
+                    : sub.ImageType === "Paste_Image_Address"
+                    ? sub?.ImageAddress
+                    : ""
+                }
+                alt={sub.categoryName}
+                className="w-10 h-10 object-cover rounded
+                           border border-gray-300
+                           group-hover:scale-105 transition"
+              />
 
-                      {/* NAME */}
-                      <span className="text-sm font-medium text-gray-700
-                                       group-hover:text-black">
-                        {sub.categoryName}
-                      </span>
-                    </button>
-                  ))}
+              {/* TEXT */}
+              <div className="flex-1">
+                <span className="text-sm font-medium text-gray-700
+                                 group-hover:text-black">
+                  {sub.categoryName}
+                </span>
               </div>
-            </div>
+
+              {/* ARROW */}
+              <span className="text-gray-300 group-hover:text-gray-600 transition">
+                →
+              </span>
+            </button>
+          ))}
+      </div>
+
+      {/* FOOTER CTA */}
+      <div className="border-t px-4 py-2 bg-white">
+        <button
+          onClick={() =>
+            navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+          }
+          className="text-xs font-medium text-green-700 hover:underline"
+        >
+          View all {cat.categoryName}
+        </button>
+      </div>
     </motion.div>
   )}
 </AnimatePresence>
+
       </div>
     );
   })}
