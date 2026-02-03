@@ -537,7 +537,7 @@ const New_Template1 = () => {
               {/* Banner */}
               <Banner Shop={Shop} />
               {/* Categories */}
-              <CategoriesRow />
+              <CategoriesRow Categories={Categories}/>
               {/* LatestProduct */}
               <Static_LatestProducts />
               {/* Offers */}

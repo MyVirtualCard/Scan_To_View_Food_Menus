@@ -257,6 +257,17 @@ export const GetShopData = async (req, res) => {
           IconLink: 1,
           sortOrder: 1,
           showCategory: 1,
+      BannerImageType:1,
+      BannerImageAddress: 1,
+      description: 1,
+          banner: 1,
+      slug: 1,
+      sortOrder: 1,
+      status: 1,
+      metaTitle: 1,
+      metaDescription: 1,
+      metaKeywords: 1,
+      parentCategory: 1,
         }
       ).lean(),
 
