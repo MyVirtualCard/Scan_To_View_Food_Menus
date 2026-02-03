@@ -73,9 +73,10 @@ const banners = [
   },
 ];
 
-const Banner = () => {
+const Banner = ({Shop}) => {
   return (
     <section className="w-full">
+      {!Shop ?  
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}
         autoplay={{
@@ -95,6 +96,35 @@ const Banner = () => {
               <img
                 src={banner.image}
                 alt={banner.title}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+
+              {/* Overlay */}
+              <div className="absolute inset-0 bg-black/10" />
+            </div>
+          </SwiperSlide>
+        ))}
+      </Swiper> :  
+      <Swiper
+        modules={[Autoplay, Navigation, Pagination]}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true, // 🔥 hover stops sliding
+        }}
+        navigation
+        pagination={{ clickable: true }}
+        loop
+        speed={700}
+        className="w-full"
+      >
+        {Shop?.banner?.map((banner) => (
+          <SwiperSlide key={banner._id}>
+            <div className="relative h-[200px] min-h-[200px]  sm:min-h-[400px]  lg:min-h-[83vh]">
+              <img
+                src={banner.url}
+                alt={'banner'}
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
@@ -125,7 +155,8 @@ const Banner = () => {
             </div>
           </SwiperSlide>
         ))}
-      </Swiper>
+      </Swiper>}
+     
     </section>
   );
 };

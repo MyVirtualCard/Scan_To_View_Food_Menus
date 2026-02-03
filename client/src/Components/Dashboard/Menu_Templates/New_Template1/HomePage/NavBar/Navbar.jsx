@@ -9,11 +9,12 @@ import {
   Phone,
   LogIn,
   LogOut,
+  Menu,
 } from "lucide-react";
 import { BsCart } from "react-icons/bs";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 
-const Navbar = ({Shop,open, setOpen}) => {
+const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}) => {
     let { totalItems, backendUrl, client, setClient, count } =
       useContext(AppContext);
   
@@ -24,19 +25,24 @@ const Navbar = ({Shop,open, setOpen}) => {
     {Shop != null ?     
       <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm overflow-hidden">
       <div className="max-w-9xl mx-auto px-3 sm:px-6">
+       
         <div className="flex items-center justify-between h-[10vh] gap-3 overflow-hidden">
 
           {/* LOGO */}
-          <div className="flex items-center">
+          <div className="flex items-center gap-1  justify-between sm:justify-start flex-6 sm:flex-4 ">
+            {Categories.length > 0 &&        <div className="menu flex sm:hidden">
+              <Menu onClick={()=>setSideMenuToggle(!sideMenuToggle)} className="cursor-pointer"/>
+            </div>}
+     
             <img
               src={Shop?.logo?.url}
               alt="logo"
-              className="w-36 h-full sm:w-40 object-contain"
+              className="w-30 h-full sm:w-40 object-contain"
             />
           </div>
 
           {/* SEARCH */}
-          <div className="hidden md:flex relative flex-1 max-w-xl">
+          <div className="hidden md:flex md:flex-6 relative justify-center  flex-1 max-w-xl">
             <Search className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
             <input
               type="text"
@@ -46,7 +52,7 @@ const Navbar = ({Shop,open, setOpen}) => {
           </div>
 
           {/* RIGHT ACTIONS */}
-          <div className="flex items-center gap-6 relative">
+          <div className="flex items-center justify-end flex-4 gap-6 relative">
 
             {!isLoggedIn && (
               <button className="flex items-center gap-1 text-sm font-medium text-orange-600 hover:text-orange-700">
@@ -91,7 +97,7 @@ const Navbar = ({Shop,open, setOpen}) => {
   ) : (
     // ✅ LOGGED IN
     <button
-      onMouseEnter={() => setOpen(!open)}
+      onClick={() => setOpen(!open)}
       className="flex items-center gap-1 text-gray-700 hover:text-violet-600"
     >
       <img

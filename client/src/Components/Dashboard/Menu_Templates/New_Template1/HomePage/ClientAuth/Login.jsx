@@ -288,8 +288,8 @@ const handleVerifyAccountRequest = async () => {
 
   return (
     <>
-      <div className="flex items-start place-items-start justify-center h-full">
-       <div className="w-full max-w-md mx-auto bg-white  py-6 px-2 sm:px-2 sm:py-6">
+      <div className="flex items-start place-items-start justify-center h-full z-999">
+       <div className="w-full sm:max-w-md mx-auto bg-white  py-3 px-1 sm:px-2 sm:py-6">
 
   {/* HEADER */}
   <h2 className="text-2xl font-bold text-gray-900">
@@ -336,7 +336,7 @@ const handleVerifyAccountRequest = async () => {
             placeholder={forgotMode ? "you@example.com" : "Phone or email"}
             value={formData.identifier}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2.5 rounded-sm border border-gray-200
+            className="w-full pl-10 pr-3 py-2.5 rounded-sm border border-gray-300
                        focus:ring-1 focus:ring-[#80AB5E] focus:border-transparent
                        transition text-sm outline-none"
             required

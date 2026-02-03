@@ -298,6 +298,7 @@ export const GetCategoryNamesByShop = async (req, res) => {
     // 5️⃣ Return everything
     res.status(200).json({
       success: true,
+      categories:categories,
       allCategories: categories.map((c) => c.categoryName),
       parentCategories: parentCategories.map((p) => p.categoryName),
       childCategories: childCategories.map((c) => c.categoryName),
@@ -311,6 +312,31 @@ export const GetCategoryNamesByShop = async (req, res) => {
     });
   }
 };
+export const GetCategoriesForRelation = async (req, res) => {
+  try {
+    const { shopUsername } = req.params;
+    const userId = req.user.id;
+
+    const shop = await ShopModel.findOne({ shopUsername, userId });
+    if (!shop) {
+      return res.status(404).json({ success: false });
+    }
+
+    const categories = await CategoryModel.find(
+      { shopId: shop._id },
+      { _id: 1, categoryName: 1 }
+    ).sort({ categoryName: 1 });
+
+    res.status(200).json({
+      success: true,
+      categories,
+    });
+  } catch (err) {
+    console.error("GetCategoriesForRelation Error:", err);
+    res.status(500).json({ success: false });
+  }
+};
+
 export const GetCategoriesByShop = async (req, res) => {
   try {
     const { shopUsername } = req.params;

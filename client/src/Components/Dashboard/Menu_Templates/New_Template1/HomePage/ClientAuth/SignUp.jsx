@@ -233,10 +233,11 @@ useEffect(() => {
 
   return (
     <>
-    {!isLogin ? <>
+    {!isLogin ? 
+    <>
     {!otpModal && <div className="flex items-center justify-start w-full">
 
-  <div className="w-full max-w-md  p-1 sm:p-1">
+  <div className="w-full sm:max-w-md  p-1 sm:p-1 z-999">
 
     {/* Header */}
     <h2 className="text-2xl font-bold text-gray-900">

@@ -60,6 +60,7 @@ const AddCategoryForm = ({
       toast.error(error.message);
     }
   };
+
   let HandleFetchCategoryNames = async () => {
     const toastId = toast.loading("Fetching...");
     try {
@@ -72,7 +73,10 @@ const AddCategoryForm = ({
           toast.dismiss(toastId); // ✅ remove loading
 
           if (res.data?.success) {
-            setCategories(res.data?.allCategories);
+            console.log(res.data)
+            // setCategories(res.data?.allCategories);
+            setCategories(res.data.categories); // {_id, categoryName}
+
           } else {
             setCategories([]);
           }
@@ -86,6 +90,7 @@ const AddCategoryForm = ({
       toast.error(error.message);
     }
   };
+  
   useEffect(() => {
     HandleFetchCategoryNames();
   }, []);
@@ -463,12 +468,18 @@ const handleFileChange = async (e) => {
       formik.setFieldValue("metaKeywords", uniqueWords.join(", "));
     }
   }, [formik.values.categoryName, formik.values.description]);
-  const availableParentCategories = categories?.filter(
+
+  console.log(categories)
+const availableParentCategories = categories?.filter(
   (cat) =>
     cat &&
-    cat.trim().toLowerCase() !==
+    cat.categoryName?.toLowerCase() !==
       formik.values.categoryName?.trim().toLowerCase()
 );
+const selectedParentCategory = categories?.find(
+  (cat) => cat._id === formik.values.parentCategory
+);
+
   return (
     <>
       {CategoryFormToggle && (
@@ -561,49 +572,49 @@ const handleFileChange = async (e) => {
     </div>
 
     {/* PARENT CATEGORY */}
-    {availableParentCategories?.length > 0 && (
-      <div className="form_group space-y-1">
-        <label className="font-medium text-sm text-gray-700">
-          Category Placement
-        </label>
+  {availableParentCategories?.length > 0 && (
+  <div className="form_group space-y-1">
+    <label className="font-medium text-sm text-gray-700">
+      Category Placement
+    </label>
 
-        <select
-          name="parentCategory"
-          value={formik.values.parentCategory}
-          onChange={formik.handleChange}
-          disabled={!formik.values.categoryName}
-          className={`w-full border rounded-md outline-none p-2 transition ${
-            !formik.values.categoryName
-              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-              : "border-gray-300 text-gray-700 focus:border-indigo-500"
-          }`}
-        >
-          <option value="">
-            Top Level Category
-          </option>
+    <select
+      name="parentCategory"
+      value={formik.values.parentCategory}
+      onChange={formik.handleChange}
+      disabled={!formik.values.categoryName}
+      className={`w-full border rounded-md outline-none p-2 transition ${
+        !formik.values.categoryName
+          ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+          : "border-gray-300 text-gray-700 focus:border-indigo-500"
+      }`}
+    >
+      <option value="">Top Level Category</option>
 
-          {availableParentCategories.map((cat) => (
-            <option key={cat} value={cat}>
-              Under - {cat}
-            </option>
-          ))}
-        </select>
+{categories.map(cat => (
+  <option key={cat._id} value={cat._id}>
+    {cat.categoryName}
+  </option>
+))}
+    </select>
 
-        {!formik.values.categoryName ? (
-          <p className="text-xs text-gray-400">
-            Enter category name to choose placement.
-          </p>
-        ) : (
-          <p className="text-xs text-gray-500">
-            Choose a parent only if this is a subcategory.
-          </p>
-        )}
-      </div>
+    {!formik.values.categoryName ? (
+      <p className="text-xs text-gray-400">
+        Enter category name to choose placement.
+      </p>
+    ) : (
+      <p className="text-xs text-gray-500">
+        Choose a parent only if this is a subcategory.
+      </p>
     )}
+  </div>
+)}
+
+
   </div>
 
   {/* HIERARCHY PREVIEW */}
-  {formik.values.parentCategory && (
+  {/* {formik.values.parentCategory && (
     <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200  px-3 py-2">
       <span className="font-medium">
         Preview:
@@ -613,7 +624,19 @@ const handleFileChange = async (e) => {
         <strong>{formik.values.categoryName || "New Category"}</strong>
       </span>
     </div>
-  )}
+  )} */}
+  {/* HIERARCHY PREVIEW */}
+{formik.values.parentCategory && (
+  <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-2">
+    <span className="font-medium">Preview:</span>
+
+    <span>
+      {selectedParentCategory?.categoryName || "Parent"} →{" "}
+      <strong>{formik.values.categoryName || "New Category"}</strong>
+    </span>
+  </div>
+)}
+
 </div>
   {/* Slug */}
   <div className="form_group relative">

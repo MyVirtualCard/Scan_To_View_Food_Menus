@@ -11,11 +11,11 @@ import NewsletterSection from "./NewsletterSection/NewsletterSection";
 import Static_Footer from "./Footer/Static_Footer";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
-import {motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import TemplateLoader from "../../Loader/TemplateLoader";
 import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
-import signinImage from '../../../../../assets/undraw/signin.svg'
+import signinImage from "../../../../../assets/undraw/signin.svg";
 import {
   Search,
   UserRound,
@@ -30,17 +30,17 @@ import {
   Lock,
   Hand,
   HandHeart,
-  Handshake
+  Handshake,
 } from "lucide-react";
 import { IoCloseOutline } from "react-icons/io5";
 import { Eye, EyeOff } from "lucide-react";
 import ClientSignup from "./ClientAuth/SignUp";
 import toast from "react-hot-toast";
-
+import { MdClose } from "react-icons/md";
 
 const New_Template1 = () => {
-  const { backendUrl, setClient, cart,client } = useContext(AppContext);
-  let navigate=useNavigate();
+  const { backendUrl, setClient, cart, client } = useContext(AppContext);
+  let navigate = useNavigate();
   // Detect domain & shop identifier
   const pathParts = window.location.pathname.split("/").filter(Boolean);
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
@@ -55,7 +55,8 @@ const New_Template1 = () => {
   const [Items, setItems] = useState([]);
   const [Categories, setCategories] = useState([]);
   const [templateLoading, setTemplateLoading] = useState(true);
-  let[signUpToggle,setSignUpToggle]=useState(false)
+  let [signUpToggle, setSignUpToggle] = useState(false);
+  
   // Fetch Shop Data
   const fetchStoreData = async () => {
     try {
@@ -63,12 +64,10 @@ const New_Template1 = () => {
         ? `${backendUrl}/api/alldata/customShop/${hostname}`
         : `${backendUrl}/api/alldata/${shopIdentifier}`;
       const res = await axios.get(apiUrl);
-      console.log(res);
       setItems(res.data.allItems || []);
       setShop(res.data.shop || null);
       setCategories(res.data.categories || []);
-
-      console.log(res);
+      console.log(res.data)
     } catch (err) {
       console.error("❌ Fetch error:", err);
     } finally {
@@ -123,7 +122,7 @@ const New_Template1 = () => {
       return () => clearTimeout(t);
     }
   }, [minLoadDone, templateLoading]);
- 
+
   const handleLogout = async () => {
     const toastId = toast.loading("Logging Out...");
     try {
@@ -148,57 +147,56 @@ const New_Template1 = () => {
     }
   };
   //Navbar States
-    const [open, setOpen] = useState(false);
-    const DropdownItem = ({ icon, text }) => (
-<div
-  className="flex items-center gap-3 px-2 py-2 text-sm text-gray-700
+  const [open, setOpen] = useState(false);
+  const DropdownItem = ({ icon, text }) => (
+    <div
+      className="flex items-center gap-3 px-2 py-2 text-sm text-gray-700
              hover:bg-orange-50 cursor-pointer hover:border-l border-blue-500"
-  onClick={text === "Logout" ? handleLogout : undefined}
->
-  {icon}
+      onClick={text === "Logout" ? handleLogout : undefined}
+    >
+      {icon}
 
-  <p className={text === "Logout" ? "text-red-600 font-medium" : ""}>
-    {text}
-  </p>
-</div>
-
-);
-const dropdownRef = useRef(null);
-const closeTimerRef = useRef(null);
-const handleMouseEnter = () => {
-  if (closeTimerRef.current) {
-    clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = null;
-  }
-};
-
-const handleMouseLeave = () => {
-  closeTimerRef.current = setTimeout(() => {
-    setOpen(false);
-  }, 2000); // 2 seconds
-};
-useEffect(() => {
-  const handleClickOutside = (e) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(e.target)
-    ) {
-      setOpen(false);
+      <p className={text === "Logout" ? "text-red-600 font-medium" : ""}>
+        {text}
+      </p>
+    </div>
+  );
+  const dropdownRef = useRef(null);
+  const closeTimerRef = useRef(null);
+  const handleMouseEnter = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
     }
   };
 
-  if (open) {
-    document.addEventListener("mousedown", handleClickOutside);
-  }
-
-  return () => {
-    document.removeEventListener("mousedown", handleClickOutside);
+  const handleMouseLeave = () => {
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(false);
+    }, 2000); // 2 seconds
   };
-}, [open]);
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
 
- return (
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open]);
+
+  // Side Menu State
+  let [sideMenuToggle, setSideMenuToggle] = useState(false);
+  const [expandedCategory, setExpandedCategory] = useState(null);
+  return (
     <>
-      <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative">
+      <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative overflow-hidden">
         <Helmet>
           {/* Basic Meta */}
           <title>
@@ -289,95 +287,228 @@ useEffect(() => {
           />
         </Helmet>
 
-      {/* Account box */}
-    {open && (
-       <div
-    ref={dropdownRef}
-    onMouseEnter={handleMouseEnter}
-    onMouseLeave={handleMouseLeave}
-    className="fixed w-[250px] top-16 right-1 mt-3 bg-white
+        {/* Account box */}
+        {open && (
+          <div
+            ref={dropdownRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            className="fixed w-[250px] top-16 right-1 mt-3 bg-white
                border border-gray-200 shadow-xl z-[999]"
-  >
-        {!client  ? <>
-          <div className="title p-2 font-semibold">
-          <h4>Welcome</h4>
-          <small>To access account and Manage Orders</small>
-        </div>
-        <div className="actions w-full flex place-items-center justify-center">
-          <Link onClick={()=>{setSignUpToggle(true),setOpen(false)}} className="p-2 bg-violet-600 w-[90%] flex place-items-center justify-center text-white rounded-sm hover:bg-violet-700">
-          Login In / SignUp
-          </Link>
-        </div>
-        </>:<>
-          <div className="title px-2 pt-1 font-semibold">
-          <h4 className="flex place-items-center gap-1">Hi ,{client?.fullName}👋 </h4>
+          >
+            {!client ? (
+              <>
+                <div className="title p-2 font-semibold">
+                  <h4>Welcome</h4>
+                  <small>To access account and Manage Orders</small>
+                </div>
+                <div className="actions w-full flex place-items-center justify-center">
+                  <Link
+                    onClick={() => {
+                      (setSignUpToggle(true), setOpen(false));
+                    }}
+                    className="p-2 bg-violet-600 w-[90%] flex place-items-center justify-center text-white rounded-sm hover:bg-violet-700"
+                  >
+                    Login In / SignUp
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="title px-2 pt-1 font-semibold">
+                  <h4 className="flex place-items-center gap-1">
+                    Hi ,{client?.fullName}👋{" "}
+                  </h4>
+                </div>
+                <div className="actions w-full flex place-items-center justify-start px-2">
+                  <small className="text-gray-600 text-sm">
+                    {client?.email}
+                  </small>
+                </div>
+              </>
+            )}
 
-        </div>
-        <div className="actions w-full flex place-items-center justify-start px-2">
-         <small className="text-gray-600 text-sm">{client?.email}</small>
-        </div>
-        </> }
-      
-        <DropdownItem icon={<UserRound />} text="My Profile" />
-        <DropdownItem icon={<ShoppingBag />} text="My Orders" />
-        <DropdownItem icon={<MapPin />} text="Addresses" />
-        <DropdownItem icon={<Heart />} text="Wishlist" />
+            <DropdownItem icon={<UserRound />} text="My Profile" />
+            <DropdownItem icon={<ShoppingBag />} text="My Orders" />
+            <DropdownItem icon={<MapPin />} text="Addresses" />
+            <DropdownItem icon={<Heart />} text="Wishlist" />
 
-        <div className="border-t border-gray-300">
-          <DropdownItem icon={<Phone />} text="Support" />
-          {client &&        <DropdownItem icon={<LogOut />} text="Logout" danger className='text-red-600' />}
-   
-        </div>
+            <div className="border-t border-gray-300">
+              <DropdownItem icon={<Phone />} text="Support" />
+              {client && (
+                <DropdownItem
+                  icon={<LogOut />}
+                  text="Logout"
+                  danger
+                  className="text-red-600"
+                />
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Signup  popup */}
+        {signUpToggle && (
+          <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50">
+            <div className="relative bg-white w-[100%] sm:max-w-6xl h-full sm:h-[550px] rounded-none shadow-md flex overflow-hidden">
+              {/* CLOSE */}
+              <button
+                onClick={() => setSignUpToggle(false)}
+                className="absolute top-0 right-0 text-white  px-2 py-1 hover:text-white hover:bg-red-600 text-2xl z-10 bg-red-500"
+              >
+                <IoCloseOutline />
+              </button>
+
+              {/* RIGHT : VISUAL / TRUST */}
+              <div className="hidden md:flex w-1/2 bg-gradient-to-br from-violet-400 to-orange-400 text-white p-2 sm:p-10 flex-col justify-start place-items-start">
+                <h3 className="text-3xl font-semibold mb-4">
+                  Why Join Us {Shop?.shopName || ""} ?
+                </h3>
+
+                <ul className="space-y-3 text-sm">
+                  <li>✔ Faster Checkout</li>
+                  <li>✔ Order Tracking</li>
+                  <li>✔ Exclusive Deals</li>
+                  <li>✔ Wishlist & Saved Address</li>
+                </ul>
+
+                <img
+                  src={signinImage}
+                  alt="Signup"
+                  className="mt-2 w-[75%] mx-auto"
+                />
+              </div>
+
+              {/* LEFT : SIGNUP FORM */}
+              <div className="w-full md:w-1/2 px-3 sm:px-10 py-2 flex flex-col justify-start sm:justify-center">
+                <ClientSignup
+                  signUpToggle={signUpToggle}
+                  setSignUpToggle={setSignUpToggle}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+
+
+{/* SIDE MENU */}
+{sideMenuToggle && Categories.length > 0 && (
+  <>
+    {/* Overlay */}
+    <div
+      onClick={() => setSideMenuToggle(false)}
+      className="fixed inset-0 bg-black/50 z-40"
+    />
+
+    {/* Drawer */}
+    <div
+      className="fixed top-0 left-0 w-[85%] max-w-sm h-full
+                 bg-white shadow-2xl z-999 flex flex-col p-2"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300">
+        <h3 className="text-lg font-semibold">Categories</h3>
+        <button onClick={() => setSideMenuToggle(false)}>
+          <MdClose className="text-2xl" />
+        </button>
       </div>
-    )}
 
-    {/* Signup  popup */}
-{signUpToggle && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    
-    <div className="relative bg-white w-[95%] max-w-6xl h-[550px] rounded-none shadow-md flex overflow-hidden">
-      
-      {/* CLOSE */}
-      <button
-        onClick={() => setSignUpToggle(false)}
-        className="absolute top-0 right-0 text-white  px-2 py-1 hover:text-white hover:bg-red-600 text-2xl z-10 bg-red-500"
-      >
-        <IoCloseOutline />
-      </button>
+      {/* Category List */}
+      <div className="flex-1 overflow-y-auto">
 
+        {Categories
+          .slice()
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+          .map((cat) => {
+            const isOpen = expandedCategory === cat._id;
+            const hasSubs = cat.subCategories?.length > 0;
 
-      {/* RIGHT : VISUAL / TRUST */}
-      <div className="hidden md:flex w-1/2 bg-gradient-to-br from-violet-400 to-orange-400 text-white p-10 flex-col justify-start place-items-start">
-        
-        <h3 className="text-3xl font-semibold mb-4">
-          Why Join Us {Shop?.shopName || ''} ?
-        </h3>
+            return (
+              <div key={cat._id} className="">
 
-        <ul className="space-y-3 text-sm">
-          <li>✔ Faster Checkout</li>
-          <li>✔ Order Tracking</li>
-          <li>✔ Exclusive Deals</li>
-          <li>✔ Wishlist & Saved Address</li>
-        </ul>
+                {/* Parent */}
+                <button
+                  onClick={() =>
+                    hasSubs
+                      ? setExpandedCategory(isOpen ? null : cat._id)
+                      : navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
+                  }
+                  className="w-full flex items-center gap-3 px-4 py-3
+                             text-left text-sm font-medium
+                             hover:bg-violet-200 bg-violet-100 group transition-all"
+                >
+                  <img
+                    src={
+                      cat.ImageType === "Upload_Image"
+                        ? cat?.image?.url
+                        : cat.ImageType === "Paste_Image_Address"
+                        ? cat?.ImageAddress
+                        : cat?.IconLink || ""
+                    }
+                    alt={cat.categoryName}
+                    className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-110"
+                  />
 
-        <img
-          src={signinImage}
-          alt="Signup"
-          className="mt-2 w-[75%] mx-auto"
-        />
+             
+                  <span className="flex-1">{cat.categoryName}</span>
+
+                  {hasSubs && (
+                    <span
+                      className={`transition-transform ${
+                        isOpen ? "rotate-90" : ""
+                      }`}
+                    >
+                      ▸
+                    </span>
+                  )}
+                </button>
+
+                {/* Subcategories */}
+                {hasSubs && isOpen && (
+                  <div className="bg-gray-50">
+                    {cat.subCategories
+                      .slice()
+                      .sort(
+                        (a, b) =>
+                          (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+                      )
+                      .map((sub) => (
+                        <button
+                          key={sub._id}
+                          onClick={() => {
+                            navigate(
+                              `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`
+                            );
+                            setSideMenuToggle(false);
+                          }}
+                              className="w-full flex items-center gap-3 px-4 py-3 ml-4
+                             text-left text-sm font-medium
+                             hover:bg-violet-200 bg-violet-100 group transition-all"
+                        >
+                             <img
+                    src={
+                      sub.ImageType === "Upload_Image"
+                        ? sub?.image?.url
+                        : sub.ImageType === "Paste_Image_Address"
+                        ? sub?.ImageAddress
+                        : sub?.IconLink || ""
+                    }
+                    alt={sub.categoryName}
+                    className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-105"
+                  />
+                          {sub.categoryName}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
       </div>
-      
-      {/* LEFT : SIGNUP FORM */}
-      <div className="w-full md:w-1/2 px-10 py-2 flex flex-col justify-center">
-
-        <ClientSignup signUpToggle={signUpToggle} setSignUpToggle={setSignUpToggle}/>
-
-      </div>
-
     </div>
-  </div>
+  </>
 )}
-
 
         <AnimatePresence mode="wait">
           {showLoader ? (
@@ -393,11 +524,18 @@ useEffect(() => {
           ) : (
             <>
               {/* TopNav */}
-              <Navbar Shop={Shop} open={open} setOpen={setOpen}/>
+              <Navbar
+                Shop={Shop}
+                open={open}
+                setOpen={setOpen}
+                sideMenuToggle={sideMenuToggle}
+                setSideMenuToggle={setSideMenuToggle}
+                Categories={Categories}
+              />
               {/* CategoryList */}
-              <CategoryList />
+              <CategoryList Categories={Categories} Shop={Shop}/>
               {/* Banner */}
-              <Banner Shop={Shop}/>
+              <Banner Shop={Shop} />
               {/* Categories */}
               <CategoriesRow />
               {/* LatestProduct */}
