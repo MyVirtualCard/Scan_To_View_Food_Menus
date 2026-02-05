@@ -1,73 +1,112 @@
-import React from "react";
 import { motion } from "framer-motion";
-import { Mail } from "lucide-react";
-import FeatureSection from "../FeatureSection/FeatureSection";
+import { Mail, CheckCircle } from "lucide-react";
 
-export default function NewsletterSection() {
+const DUMMY_NEWSLETTER_CONFIG = {
+  enabled: true,
+  title: "Get Deals & Updates",
+  subtitle: "Subscribe to receive special offers, price drops, and new arrivals.",
+  perks: [
+    "Exclusive subscriber discounts",
+    "Early access to sales",
+    "New product alerts",
+  ],
+  ctaText: "Subscribe",
+};
+
+export default function NewsletterSection({ config }) {
+  // 🔑 Decide final config
+  const finalConfig =
+    config === undefined || config === null
+      ? DUMMY_NEWSLETTER_CONFIG
+      : config;
+
+  // ❌ Explicitly disabled by admin
+  if (finalConfig?.enabled === false) return null;
+
   return (
-    <section className="w-full bg-white py-5 px-4">
-      <FeatureSection/>
-      <div className="max-w-4xl mx-auto text-center py-10">
+    <div className="w-full bg-gray-50 pb-16 sm:py-16 sm:px-4">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        viewport={{ once: true }}
+        className="
+          w-full sm:max-w-9xl mx-auto
+          bg-white
+          border border-gray-200
+          rounded-none
+          shadow-sm
+          p-4 md:p-12
+          grid grid-cols-1 md:grid-cols-2 gap-10
+        "
+      >
+        {/* LEFT – VALUE */}
+        <div>
+          <h3 className="text-2xl md:text-3xl font-bold text-gray-900">
+            {finalConfig.title}
+          </h3>
 
-        {/* Heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="text-4xl font-extrabold text-gray-900 tracking-tight"
-        >
-          Join Our Newsletter
-          <div className="h-1.5 w-40 bg-gradient-to-r from-yellow-300 to-orange-400 mx-auto mt-3 rounded-full"></div>
-        </motion.h2>
+          <p className="text-gray-600 mt-3 max-w-md">
+            {finalConfig.subtitle}
+          </p>
 
-        {/* Subtext */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          viewport={{ once: true }}
-          className="text-gray-600 mt-6 text-lg leading-relaxed"
-        >
-          Subscribe and be the first to know about  
-          <span className="font-semibold text-gray-800"> exclusive deals</span>,  
-          new arrivals, and limited-time offers.
-        </motion.p>
+          <ul className="mt-5 space-y-2">
+            {finalConfig.perks.map((perk, i) => (
+              <li
+                key={i}
+                className="flex items-center gap-2 text-sm text-gray-700"
+              >
+                <CheckCircle size={16} className="text-emerald-600" />
+                {perk}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        {/* Email Box */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.25 }}
-          viewport={{ once: true }}
-          className="flex mt-10 shadow-lg rounded-lg overflow-hidden max-w-2xl mx-auto bg-white"
-        >
-          <div className="px-4 bg-gray-100 flex items-center">
-            <Mail size={22} className="text-gray-500" />
-          </div>
+        {/* RIGHT – ACTION */}
+        <div className="flex flex-col justify-center">
+          <form
+            className="
+              flex flex-col sm:flex-row
+              gap-3
+              bg-gray-100
+              p-2
+              rounded-xl
+            "
+          >
+            <div className="flex items-center gap-2 sm:px-3 bg-white rounded-lg flex-1 relative">
+              <Mail size={18} className="text-gray-400 absolute left-2 sm:left-5" />
+              <input
+                type="email"
+                required
+                placeholder="Enter your email"
+                className="w-full py-3 px-8 text-sm text-gray-700 focus:outline-none border border-gray-300"
+              />
+            </div>
 
-          <input
-            type="email"
-            placeholder="Enter your email address"
-            className="flex-1 px-5 py-4 text-gray-700 focus:outline-none"
-          />
+          <p className="text-xs text-gray-500 sm:mt-3 pl-1 sm:pl-5 block sm:hidden">
+            No spam. Unsubscribe anytime.
+          </p>
+            <button
+              type="submit"
+              className="
+                px-6 py-3
+                rounded-sm
+                bg-gray-900 text-white
+                text-sm font-semibold
+                hover:bg-black
+                transition
+              "
+            >
+              {finalConfig.ctaText} Now
+            </button>
+          </form>
 
-          <button className="px-10 py-4 bg-black text-white font-semibold tracking-wider hover:bg-gray-800 transition-all duration-300">
-            SUBSCRIBE
-          </button>
-        </motion.div>
-
-        {/* Bottom Benefit Text */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
-          viewport={{ once: true }}
-          className="text-gray-500 mt-6 text-sm"
-        >
-          Join 100+ shoppers already getting amazing discounts.
-        </motion.p>
-      </div>
-    </section>
+          <p className="text-xs text-gray-500 sm:mt-3 pl-3 sm:pl-5 hidden sm:block">
+            No spam. Unsubscribe anytime.
+          </p>
+        </div>
+      </motion.div>
+    </div>
   );
 }

@@ -1,64 +1,127 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Truck, RotateCcw, Lock, Headphones, PackageSearch } from "lucide-react";
+import {
+  Truck,
+  RotateCcw,
+  Lock,
+  Headphones,
+  PackageSearch,
+} from "lucide-react";
 
 const features = [
-      {
-    icon: <Lock size={60} strokeWidth={1.5} />,
+  {
+    icon: Lock,
     title: "Secure Payments",
-    underlineColor: "bg-blue-200",
+    desc: "All transactions are protected with industry-grade encryption.",
+    color: "text-blue-600 bg-blue-50",
   },
   {
-    icon: <Headphones size={60} strokeWidth={1.5} />,
-    title: "Customer Support",
-    underlineColor: "bg-yellow-200",
+    icon: Truck,
+    title: "Free & Fast Delivery",
+    desc: "Enjoy free shipping on eligible orders with quick doorstep delivery.",
+    color: "text-emerald-600 bg-emerald-50",
   },
   {
-    icon: <Truck size={60} strokeWidth={1.5} />,
-    title: "Free Shipping",
-    underlineColor: "bg-yellow-400",
+    icon: RotateCcw,
+    title: "Easy Returns",
+    desc: "Not satisfied? Return or replace products with no hassle.",
+    color: "text-orange-600 bg-orange-50",
   },
- {
-  icon: <PackageSearch size={60} strokeWidth={1.5} />,
-  title: "Track Your Order Easily",
-  underlineColor: "bg-red-300",
-},
-
-
+  {
+    icon: PackageSearch,
+    title: "Order Tracking",
+    desc: "Track your order status in real-time from dispatch to delivery.",
+    color: "text-purple-600 bg-purple-50",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 Support",
+    desc: "Our support team is available anytime to help you.",
+    color: "text-pink-600 bg-pink-50",
+  },
 ];
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: "easeOut" },
+  },
+};
 
 export default function FeatureSection() {
   return (
-    <div className="w-full py-6 bg-white">
+    <div className="w-full py-4 bg-white mx-auto flex flex-col place-items-center justify-center">
+      <div className="text-center mb-10 sm:px-4 px-2">
+  <h3 className="text-2xl font-bold text-gray-900">
+    Why Shop With Us
+  </h3>
+  <p className="mt-2 text-sm text-gray-500 w-full sm:max-w-xl mx-auto">
+    Trusted services designed to give you a safe, fast, and hassle-free shopping experience.
+  </p>
+</div>
+
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="max-w-6xl mx-auto flex flex-wrap justify-between gap-10"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+        className="
+         w-full sm:max-w-9xl mx-auto place-content-center
+          grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-5 gap-3
+          sm:gap-6 sm:px-4
+        "
       >
-        {features.map((item, index) => (
-          <motion.div
-            key={index}
-            className="flex flex-col items-center text-center w-[220px] cursor-pointer"
-            whileHover={{ scale: 1.08 }}
-            transition={{ type: "spring", stiffness: 200, damping: 10 }}
-          >
+        {features.map((item, index) => {
+          const Icon = item.icon;
+
+          return (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              transition={{ delay: index * 0.2, duration: 0.6 }}
+              key={index}
+              variants={itemVariants}
+              className="
+                bg-white
+                border border-gray-300
+                sm:rounded-xl
+                p-2
+                sm:p-5
+                text-center
+                shadow-sm
+                hover:shadow-md
+                transition-shadow
+              "
             >
-              {item.icon}
+              <div
+                className={`
+                  mx-auto w-14 h-14
+                  rounded-full
+                  flex items-center justify-center
+                  ${item.color}
+                `}
+              >
+                <Icon size={28} strokeWidth={1.8} />
+              </div>
+
+              <h4 className="mt-4 text-sm font-semibold text-gray-900">
+                {item.title}
+              </h4>
+
+              <p className="mt-2 text-xs text-gray-500 leading-relaxed">
+                {item.desc}
+              </p>
             </motion.div>
-
-            <div className="text-lg font-semibold mt-3">{item.title}</div>
-
-            <div
-              className={`h-[3px] w-20 mt-1 rounded-full ${item.underlineColor}`}
-            ></div>
-          </motion.div>
-        ))}
+          );
+        })}
       </motion.div>
     </div>
   );

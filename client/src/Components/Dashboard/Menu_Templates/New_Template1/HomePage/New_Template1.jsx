@@ -40,6 +40,9 @@ import Dynamic_LatestProducts from "./LatestProduct/Dynamic_LatestProducts";
 import CategoryBanner from "./CategoryBanners/CategoryBanner";
 import Static_Offers_Products from "./Offers/Static_Offers_Products";
 import Dynamic_Offers_Products from "./Offers/Dynamic_Offers_Products";
+import FeatureSection from "./FeatureSection/FeatureSection";
+import Dynamic_Footer from "./Footer/Dynamic_Footer";
+import ScrollToTopButton from "./ScrollToTopButton";
 
 const New_Template1 = () => {
   const { backendUrl, setClient, cart, client } = useContext(AppContext);
@@ -196,7 +199,7 @@ const New_Template1 = () => {
   // Side Menu State
   let [sideMenuToggle, setSideMenuToggle] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
-  console.log(Items);
+
   return (
     <>
       <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative">
@@ -509,6 +512,8 @@ const New_Template1 = () => {
             </div>
           </>
         )}
+        {/* Scroll To Top */}
+        <ScrollToTopButton />
 
         <AnimatePresence mode="wait">
           {showLoader ? (
@@ -557,11 +562,16 @@ const New_Template1 = () => {
               ) : (
                 <Dynamic_Offers_Products Items={Items} />
               )}
-
+              {/* Features */}
+              <FeatureSection />
               {/* Newsletter */}
               <NewsletterSection />
               {/* Footer */}
-              <Static_Footer />
+              {Shop.length === 0 ? (
+                <Static_Footer />
+              ) : (
+                <Dynamic_Footer Shop={Shop} />
+              )}
             </>
           )}
         </AnimatePresence>

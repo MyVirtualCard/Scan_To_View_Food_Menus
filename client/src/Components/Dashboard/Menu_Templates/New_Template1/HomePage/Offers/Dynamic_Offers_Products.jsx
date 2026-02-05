@@ -654,10 +654,11 @@ const ProductCard = ({ item, navbarStyling }) => {
     border border-gray-300
     shadow-sm hover:shadow-lg
     transition-all duration-300
-    h-[450px]
+    h-[380px]
+    sm:h-[450px]
     flex flex-col
     overflow-hidden
-    pb-3
+    sm:pb-3
     gap-5
   "
     >
@@ -673,9 +674,9 @@ const ProductCard = ({ item, navbarStyling }) => {
           <motion.div
             className={`
         relative overflow-hidden
-        flex items-center gap-1
-        px-2.5 py-1
-        text-[11px] font-bold tracking-wide
+        flex items-center gap-1 px-2
+        sm:px-2.5 py-1 text-[9px]
+        sm:text-[11px] font-bold tracking-wide
         text-white
         bg-gradient-to-r from-red-500 via-rose-400 to-orange-500
         shadow-md
@@ -717,10 +718,10 @@ const ProductCard = ({ item, navbarStyling }) => {
           e.stopPropagation();
           toggleWishlist(item._id);
         }}
-        className="absolute top-3 right-3 z-10 bg-white p-1.5 shadow"
+        className="absolute top-2 right-2 z-10 bg-white  shadow rounded-full w-8 h-8 flex place-items-center justify-center"
       >
         <Heart
-          size={16}
+          size={18}
           className={
             isInWishlist(item._id)
               ? "text-red-500 fill-red-500"
@@ -731,7 +732,7 @@ const ProductCard = ({ item, navbarStyling }) => {
 
       {/* IMAGE */}
       <div
-        className="relative h-[60%] overflow-hidden cursor-pointer group"
+        className="relative h-[40%] sm:h-[60%] overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
         onClick={() =>
@@ -765,8 +766,8 @@ const ProductCard = ({ item, navbarStyling }) => {
         {!isOutOfStock && (
           <div
             className="
-        absolute bottom-0 left-0 right-0
-        px-3 py-2
+        absolute bottom-0 left-0 right-0 px-1
+        sm:px-3 py-2
         flex items-center justify-between gap-2
         bg-gradient-to-t from-black/70 via-black/40 to-transparent
         translate-y-full opacity-0
@@ -776,23 +777,7 @@ const ProductCard = ({ item, navbarStyling }) => {
       "
             onClick={(e) => e.stopPropagation()}
           >
-     
-            {/* VIEW PRODUCT CTA (RIGHT) */}
-            <button
-              onClick={() =>
-                navigate(
-                  `/${item.shopUsername}/product/${item.slug || item._id}`,
-                )
-              }
-              className="
-          flex items-center gap-1
-          text-xs font-semibold
-          text-white
-          hover:underline
-        "
-            >
-              View Product →
-            </button>
+    
                    {/* VARIANTS (LEFT) */}
             {variantType && variantList.length > 1 && (
               <div className="flex gap-1 flex-wrap max-w-[75%]">
@@ -828,7 +813,23 @@ const ProductCard = ({ item, navbarStyling }) => {
                 })}
               </div>
             )}
-
+ 
+            {/* VIEW PRODUCT CTA (RIGHT) */}
+            <button
+              onClick={() =>
+                navigate(
+                  `/${item.shopUsername}/product/${item.slug || item._id}`,
+                )
+              }
+              className="
+          flex items-center gap-1
+          text-xs font-semibold
+          text-white
+          hover:underline
+        "
+            >
+              View Product →
+            </button>
           </div>
         )}
 
@@ -849,20 +850,21 @@ const ProductCard = ({ item, navbarStyling }) => {
 
       {/* SLIDING CONTENT */}
       <div
-        className="h-[40%]
+        className="h-[60%] sm:h-[40%]
     flex flex-col
     gap-2
-    transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
-  group-hover:-translate-y-[40px]  pb-2 
+    sm:transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
+    translate-y-0
+  sm:group-hover:-translate-y-[40px] sm:pb-2 
   "
       >
         {/* INFO */}
-        <div className="px-4 group-hover:pt-7 pb-0 flex flex-col gap-2">
-          <p className="text-[11px] uppercase tracking-wide text-gray-500 block group-hover:hidden">
+        <div className="px-2 sm:px-4 sm:group-hover:pt-7 pb-0 flex flex-col gap-2">
+          <p className="text-[9px] font-semibold sm:text-[11px] uppercase tracking-wide text-gray-500 block sm:group-hover:hidden">
             {(hasSizes && selectedSize?.brand) || "Product"}
           </p>
 
-          <h3 className="text-sm font-medium text-gray-800 line-clamp-2 min-h-[36px]">
+          <h3 className="text-[0.7rem] sm:text-sm font-medium text-gray-800 line-clamp-2 min-h-[36px]">
             {item.itemName}
           </h3>
 
@@ -877,7 +879,7 @@ const ProductCard = ({ item, navbarStyling }) => {
 
           {/* PRICE – MODERN STYLE */}
           <div className="flex items-baseline gap-3 mt-1">
-            <span className="text-xl font-bold text-gray-900">
+            <span className="text-lg sm:text-xl font-bold text-gray-900">
               ₹{displayPrice}
             </span>
             {originalPrice > displayPrice && (
@@ -898,8 +900,9 @@ const ProductCard = ({ item, navbarStyling }) => {
         {/* CTA AREA (REVEALED ON HOVER) */}
         <div
           className="h-auto
-    px-4 pb-4 flex flex-col gap-2
-    opacity-0 
+    sm:px-4 sm:pb-4 flex flex-col gap-2 px-2
+    opacity-100
+    sm:opacity-0 
     pointer-events-none
     transition-all duration-400 delay-75
     ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -929,8 +932,8 @@ const ProductCard = ({ item, navbarStyling }) => {
 
     ${isOutOfStock ? "bg-gray-300 text-gray-600" : ""}
     
-    opacity-0 translate-y-3
-    group-hover:opacity-100 group-hover:translate-y-0
+    sm:opacity-0 sm:translate-y-3
+    group-hover:opacity-100 sm:group-hover:translate-y-0
   `}
             whileTap={{ scale: 0.96 }}
           >
@@ -1068,7 +1071,7 @@ const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
   return (
     <div
       className="
-  px-4 py-10
+  sm:px-4 sm:py-10 px-1
 
 
 "
@@ -1086,12 +1089,12 @@ const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
         </div>
 
         {/* RIGHT SIDE */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
           {/* COUNTDOWN */}
           <div
             className="
   flex items-center gap-2
-  px-3 py-1.5
+  sm:px-3 py-1.5
   rounded-full
   bg-red-50
   text-red-700
@@ -1141,8 +1144,8 @@ const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
             delay: 7000,
             disableOnInteraction: false,
           }}
-          spaceBetween={20}
-          slidesPerView={1.2}
+          spaceBetween={window.innerWidth > 767 ? 20 : 4}
+          slidesPerView={2}
           breakpoints={{
             640: { slidesPerView: 2 },
             768: { slidesPerView: 3 },
@@ -1174,13 +1177,13 @@ const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
     -translate-y-1/2
     w-10 h-10
     rounded-full
-    flex items-center justify-center
+    hidden items-center justify-center
     backdrop-blur-md
     bg-white/70
     shadow-lg
     transition-all duration-300
     hover:scale-110 hover:shadow-xl
-    active:scale-95
+    active:scale-95 sm:flex
   "
           style={{
             backgroundColor: navbarStyling?.backgroundColor + "cc",
@@ -1197,13 +1200,13 @@ const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
     -translate-y-1/2
     w-10 h-10
     rounded-full
-    flex items-center justify-center
+    hidden items-center justify-center
     backdrop-blur-md
     bg-white/70
     shadow-lg
     transition-all duration-300
     hover:scale-110 hover:shadow-xl
-    active:scale-95
+    active:scale-95 sm:flex
   "
           style={{
             backgroundColor: navbarStyling?.backgroundColor + "cc",

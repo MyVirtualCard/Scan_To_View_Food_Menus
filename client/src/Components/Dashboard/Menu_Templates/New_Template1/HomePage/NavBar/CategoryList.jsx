@@ -330,8 +330,8 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
           onClick={() =>
             navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
           }
-          className="flex items-center gap-1 text-[1rem] font-[400]
-                     text-gray-800 hover:text-black py-4 hover:font-semibold transition"
+          className="flex items-center gap-1 text-[1rem] font-normal
+                     text-gray-900 hover:text-black py-4 hover:font-semibold transition"
         >
           {cat.categoryName}
           {hasChildren && <span className="text-xs">▾</span>}
