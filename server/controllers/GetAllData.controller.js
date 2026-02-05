@@ -118,41 +118,29 @@ const getShopUsername = async (req) => {
 //     res.status(500).json({ success: false, message: "Internal server error" });
 //   }
 // };
+
 // export const GetShopData = async (req, res) => {
 //   try {
 //     const shopUsername = await getShopUsername(req);
 //     if (!shopUsername) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Shop not found" });
+//       return res.status(404).json({ success: false, message: "Shop not found" });
 //     }
 
 //     const shop = await ShopModel.findOne({ shopUsername }).lean();
 //     if (!shop) {
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Shop not found" });
+//       return res.status(404).json({ success: false, message: "Shop not found" });
 //     }
 
-//     /* ───────────── SETTINGS ───────────── */
+//     /* ───────── SETTINGS ───────── */
 //     const [topNavbar, banner] = await Promise.all([
 //       TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
 //       BannerSettingModel.findOne({ shopId: shop._id }).lean(),
 //     ]);
 
-//     const DynamicStyleArray = {
-//       topNavbar: topNavbar || null,
-//       banner: banner || null,
-//     };
-
-//     /* ───────────── DATA FETCH ───────────── */
+//     /* ───────── FETCH DATA ───────── */
 //     const [categories, items] = await Promise.all([
 //       CategoryModel.find(
-//         {
-//           shopId: shop._id,
-//           status: "active",
-//           showCategory: true,
-//         },
+//         { shopId: shop._id, status: "active" }, // ⚠️ DO NOT filter showCategory here
 //         {
 //           categoryName: 1,
 //           slug: 1,
@@ -162,20 +150,27 @@ const getShopUsername = async (req) => {
 //           ImageAddress: 1,
 //           IconLink: 1,
 //           sortOrder: 1,
+//           showCategory: 1,
+//       BannerImageType:1,
+//       BannerImageAddress: 1,
+//       description: 1,
+//           banner: 1,
+//       slug: 1,
+//       sortOrder: 1,
+//       status: 1,
+//       metaTitle: 1,
+//       metaDescription: 1,
+//       metaKeywords: 1,
+//       parentCategory: 1,
 //         }
-//       )
-//         .sort({ sortOrder: 1 })
-//         .lean(),
+//       ).lean(),
 
-//       ItemModel.find({
-//         shopId: shop._id,
-//         status: "active",
-//       }).lean(),
+//       ItemModel.find({ shopId: shop._id, status: "active" }).lean(),
 //     ]);
 
-//     /* ───────────── CATEGORY MAP ───────────── */
+//     /* ───────── BUILD MAP ───────── */
 //     const categoryMap = {};
-//     categories.forEach((cat) => {
+//     categories.forEach(cat => {
 //       categoryMap[String(cat._id)] = {
 //         ...cat,
 //         subCategories: [],
@@ -183,10 +178,10 @@ const getShopUsername = async (req) => {
 //       };
 //     });
 
-//     /* ───────────── BUILD TREE (UNLIMITED DEPTH) ───────────── */
+//     /* ───────── BUILD TREE ───────── */
 //     const categoryTree = [];
 
-//     categories.forEach((cat) => {
+//     categories.forEach(cat => {
 //       if (cat.parentCategory) {
 //         const parentId = String(cat.parentCategory);
 //         if (categoryMap[parentId]) {
@@ -199,32 +194,36 @@ const getShopUsername = async (req) => {
 //       }
 //     });
 
-//     /* ───────────── ATTACH ITEMS ───────────── */
-//     items.forEach((item) => {
+//     /* ───────── ATTACH ITEMS ───────── */
+//     items.forEach(item => {
 //       if (item.subCategory && categoryMap[String(item.subCategory)]) {
 //         categoryMap[String(item.subCategory)].items.push(item);
-//       } else if (
-//         item.parentCategory &&
-//         categoryMap[String(item.parentCategory)]
-//       ) {
+//       } else if (item.parentCategory && categoryMap[String(item.parentCategory)]) {
 //         categoryMap[String(item.parentCategory)].items.push(item);
 //       }
 //     });
 
-//     /* ───────────── RESPONSE ───────────── */
+//     /* ───────── FILTER VISIBILITY AT THE END ───────── */
+//     const visibleTree = categoryTree
+//       .filter(cat => cat.showCategory)
+//       .map(cat => ({
+//         ...cat,
+//         subCategories: cat.subCategories.filter(sub => sub.showCategory),
+//       }));
+
 //     return res.status(200).json({
 //       success: true,
 //       shop,
-//       DynamicStyleArray,
-//       categories: categoryTree,
+//       DynamicStyleArray: { topNavbar, banner },
+//       categories: visibleTree,
 //     });
+
 //   } catch (err) {
 //     console.error("GetShopData Error:", err);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Internal server error" });
+//     return res.status(500).json({ success: false, message: "Internal server error" });
 //   }
 // };
+
 export const GetShopData = async (req, res) => {
   try {
     const shopUsername = await getShopUsername(req);
@@ -246,7 +245,7 @@ export const GetShopData = async (req, res) => {
     /* ───────── FETCH DATA ───────── */
     const [categories, items] = await Promise.all([
       CategoryModel.find(
-        { shopId: shop._id, status: "active" }, // ⚠️ DO NOT filter showCategory here
+        { shopId: shop._id, status: "active" },
         {
           categoryName: 1,
           slug: 1,
@@ -255,26 +254,24 @@ export const GetShopData = async (req, res) => {
           image: 1,
           ImageAddress: 1,
           IconLink: 1,
+          BannerImageType: 1,
+          BannerImageAddress: 1,
+          description: 1,
+          banner: 1,
           sortOrder: 1,
           showCategory: 1,
-      BannerImageType:1,
-      BannerImageAddress: 1,
-      description: 1,
-          banner: 1,
-      slug: 1,
-      sortOrder: 1,
-      status: 1,
-      metaTitle: 1,
-      metaDescription: 1,
-      metaKeywords: 1,
-      parentCategory: 1,
+          metaTitle: 1,
+          metaDescription: 1,
+          metaKeywords: 1,
         }
       ).lean(),
 
-      ItemModel.find({ shopId: shop._id, status: "active" }).lean(),
+      ItemModel.find(
+        { shopId: shop._id, status: "active" }
+      ).lean(),
     ]);
 
-    /* ───────── BUILD MAP ───────── */
+    /* ───────── CATEGORY MAP ───────── */
     const categoryMap = {};
     categories.forEach(cat => {
       categoryMap[String(cat._id)] = {
@@ -290,11 +287,9 @@ export const GetShopData = async (req, res) => {
     categories.forEach(cat => {
       if (cat.parentCategory) {
         const parentId = String(cat.parentCategory);
-        if (categoryMap[parentId]) {
-          categoryMap[parentId].subCategories.push(
-            categoryMap[String(cat._id)]
-          );
-        }
+        categoryMap[parentId]?.subCategories.push(
+          categoryMap[String(cat._id)]
+        );
       } else {
         categoryTree.push(categoryMap[String(cat._id)]);
       }
@@ -309,27 +304,106 @@ export const GetShopData = async (req, res) => {
       }
     });
 
-    /* ───────── FILTER VISIBILITY AT THE END ───────── */
-    const visibleTree = categoryTree
+    /* ───────── VISIBILITY FILTER (IMPORTANT) ───────── */
+    const visibleCategories = categoryTree
       .filter(cat => cat.showCategory)
       .map(cat => ({
         ...cat,
-        subCategories: cat.subCategories.filter(sub => sub.showCategory),
+        subCategories: cat.subCategories
+          .filter(sub => sub.showCategory),
       }));
 
+    /* ───────── FILTER ITEMS SAFELY ───────── */
+    const visibleCategoryIds = new Set();
+
+    const collectIds = (cats) => {
+      cats.forEach(c => {
+        visibleCategoryIds.add(String(c._id));
+        if (c.subCategories?.length) {
+          collectIds(c.subCategories);
+        }
+      });
+    };
+
+    collectIds(visibleCategories);
+        // 📌 Fetch categories & items
+    const parentCategories = await CategoryModel.find({
+      shopId: shop._id,
+      parentCategory: null,
+    }).lean();
+
+    const subCategories = await CategoryModel.find({
+      shopId: shop._id,
+      parentCategory: { $ne: null },
+    }).lean();
+
+    const allItems = await ItemModel.find({ shopId: shop._id }).lean();
+
+    // Map categoryId → name
+    [...parentCategories, ...subCategories].forEach((cat) => {
+      categoryMap[String(cat._id)] = cat.categoryName;
+    });
+
+    // Enrich items
+    const enrichedItems = allItems.map((item) => ({
+      ...item,
+      parentCategoryName: item.parentCategory
+        ? categoryMap[String(item.parentCategory)] || "Unknown"
+        : null,
+      subCategoryName: item.subCategory
+        ? categoryMap[String(item.subCategory)] || "Unknown"
+        : null,
+    }));
+
+    // Build Parent → Child → Items structure
+    const categorizedData = parentCategories.map((parent) => {
+      const children = subCategories.filter(
+        (sub) => String(sub.parentCategory) === String(parent._id)
+      );
+
+      return {
+        ...parent,
+        subCategories: children
+          .map((sub) => {
+            const items = enrichedItems.filter(
+              (item) => String(item.subCategory) === String(sub._id)
+            );
+            if (!items.length) return null;
+            return { ...sub, items };
+          })
+          .filter(Boolean),
+        items: enrichedItems.filter(
+          (item) =>
+            String(item.parentCategory) === String(parent._id) &&
+            !item.subCategory
+        ),
+      };
+    });
+    const visibleItems = items.filter(item =>
+      (item.parentCategory && visibleCategoryIds.has(String(item.parentCategory))) ||
+      (item.subCategory && visibleCategoryIds.has(String(item.subCategory)))
+    );
+
+    /* ───────── RESPONSE ───────── */
     return res.status(200).json({
       success: true,
       shop,
-      DynamicStyleArray: { topNavbar, banner },
-      categories: visibleTree,
+      DynamicStyleArray: {
+        topNavbar,
+        banner,
+      },
+      categories: visibleCategories, // for nav / menus
+      allItems: enrichedItems,         // for listing / search / cart
     });
 
   } catch (err) {
     console.error("GetShopData Error:", err);
-    return res.status(500).json({ success: false, message: "Internal server error" });
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
   }
 };
-
 
 // 2️⃣ Get products by parent category
 export const GetProductsByCategory = async (req, res) => {

@@ -130,15 +130,15 @@ export default function CategoriesRow({ Categories }) {
         </section>
       ) : (
 
-<section className="w-full bg-[#f5f6f8] py-10 px-4">
+<section className="w-full bg-[#f5f6f8] py-5 sm:py-10 px-1 sm:px-4">
   <div className="max-w-9xl mx-auto">
 
     {/* TITLE */}
-    <div className="text-center mb-10">
+    <div className="text-start px-2 sm:text-center mb-3 sm:mb-10">
   <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
     Discover What You Love
   </h2>
-  <p className="mt-2 text-sm text-gray-500">
+  <p className="mt-1 text-sm text-gray-500">
     Browse curated categories picked just for you
   </p>
 </div>
@@ -146,7 +146,7 @@ export default function CategoriesRow({ Categories }) {
 
     <Swiper
       modules={[Navigation, Pagination, Autoplay]}
-      spaceBetween={24}
+      spaceBetween={window.innerWidth > 640 ? 20 : 4}
       slidesPerView={2}
       autoplay={{
         delay: 2500,
@@ -162,7 +162,7 @@ export default function CategoriesRow({ Categories }) {
         1024: { slidesPerView: 4 },
         1280: { slidesPerView: 5 },
       }}
-  className="pb-16"
+  className="pb-1 sm:pb-16"
     >
       {sorted.map((cat, index) => (
         <SwiperSlide key={cat._id || index}>
@@ -179,8 +179,10 @@ export default function CategoriesRow({ Categories }) {
     h-full
     flex flex-col items-center
     justify-center
-    p-6
-    mb-10
+    p-2
+    sm:p-6
+    mb-5
+    sm:mb-10
     transition-all duration-300 ease-out
     hover:-translate-y-1.5
     border border-transparent
@@ -217,7 +219,7 @@ export default function CategoriesRow({ Categories }) {
       <span
         className="
           px-4 py-2
-          bg-green-600 text-white
+          bg-violet-600 text-white
           text-xs font-semibold
           rounded-none
           shadow-lg

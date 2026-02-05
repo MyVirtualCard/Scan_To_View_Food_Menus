@@ -304,6 +304,18 @@ export const GetCategoryNamesByShop = async (req, res) => {
       childCategories: childCategories.map((c) => c.categoryName),
       categoryTree,
     });
+    
+//     res.status(200).json({
+//   success: true,
+//   allCategories: categories.map((c) => c.categoryName),
+//   categories: categories.map((c) => ({
+//     _id: c._id,
+//     categoryName: c.categoryName,
+//     parentCategory: c.parentCategory || null,
+//     slug: c.slug,
+//   })),
+// });
+
   } catch (err) {
     console.error("GetCategoryNamesByShop Error:", err);
     res.status(500).json({
@@ -312,6 +324,59 @@ export const GetCategoryNamesByShop = async (req, res) => {
     });
   }
 };
+//Update Catwgory form base build this
+export const GetCategoriesForEdit = async (req, res) => {
+  try {
+    const { shopUsername } = req.params;
+    const userId = req.user?.id;
+
+    if (!shopUsername) {
+      return res.status(400).json({
+        success: false,
+        message: "shopUsername is required!",
+      });
+    }
+
+    // 1️⃣ Find shop
+    const shop = await ShopModel.findOne({ shopUsername, userId }).lean();
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found!",
+      });
+    }
+
+    // 2️⃣ Fetch categories (KEEP IDS)
+    const categories = await CategoryModel.find(
+      { shopId: shop._id },
+      {
+        categoryName: 1,
+        parentCategory: 1,
+        slug: 1,
+      }
+    ).lean();
+
+    // 3️⃣ Normalize response for frontend
+    const normalized = categories.map((c) => ({
+      _id: c._id,
+      categoryName: c.categoryName,
+      parentCategory: c.parentCategory || null,
+      slug: c.slug,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      categories: normalized,
+    });
+  } catch (err) {
+    console.error("GetCategoriesForEdit Error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error fetching categories",
+    });
+  }
+};
+
 export const GetCategoriesForRelation = async (req, res) => {
   try {
     const { shopUsername } = req.params;
@@ -474,36 +539,88 @@ export const GetAllTypeCategories= async (req, res) => {
     });
   }
 };
+
+// export const GetSpecificCategoryById = async (req, res) => {
+//   const { shopUsername, id } = req.params;
+
+//   try {
+//     // 1️⃣ Find the shop
+//     const shop = await ShopModel.findOne({ shopUsername });
+//     if (!shop) {
+//       return res.status(404).json({ success: false, message: "Shop not found!" });
+//     }
+
+//     // 2️⃣ Find the category and populate parentCategory
+//     const category = await CategoryModel.findById(id)
+//       .populate({ path: "parentCategory", select: "categoryName -_id" }) // only return categoryName
+//       .lean(); // plain JS object
+
+//     if (!category) {
+//       return res.status(404).json({ success: false, message: "Category not found!" });
+//     }
+
+//     // 3️⃣ Replace parentCategory object with just name for frontend
+//     category.parentCategoryName = category.parentCategory ? category.parentCategory.categoryName : null;
+//     delete category.parentCategory; // remove the ID/object
+
+//     res.status(200).json({ success: true, data: category });
+//   } catch (err) {
+//     console.error("Get Category ById Error:", err.message);
+//     res.status(500).json({ success: false, message: "Internal Server Error" });
+//   }
+// };
+// Utility function to recursively update child slugs
 export const GetSpecificCategoryById = async (req, res) => {
   const { shopUsername, id } = req.params;
 
   try {
-    // 1️⃣ Find the shop
-    const shop = await ShopModel.findOne({ shopUsername });
+    // 1️⃣ Find shop
+    const shop = await ShopModel.findOne({ shopUsername }).lean();
     if (!shop) {
-      return res.status(404).json({ success: false, message: "Shop not found!" });
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found!",
+      });
     }
 
-    // 2️⃣ Find the category and populate parentCategory
-    const category = await CategoryModel.findById(id)
-      .populate({ path: "parentCategory", select: "categoryName -_id" }) // only return categoryName
-      .lean(); // plain JS object
+    // 2️⃣ Find category (KEEP parentCategory ID)
+    const category = await CategoryModel.findOne({
+      _id: id,
+      shopId: shop._id,
+    })
+      .populate({
+        path: "parentCategory",
+        select: "categoryName", // keep _id by default
+      })
+      .lean();
 
     if (!category) {
-      return res.status(404).json({ success: false, message: "Category not found!" });
+      return res.status(404).json({
+        success: false,
+        message: "Category not found!",
+      });
     }
 
-    // 3️⃣ Replace parentCategory object with just name for frontend
-    category.parentCategoryName = category.parentCategory ? category.parentCategory.categoryName : null;
-    delete category.parentCategory; // remove the ID/object
+    // 3️⃣ Normalize response (SAFE)
+    res.status(200).json({
+      success: true,
+      data: {
+        ...category,
 
-    res.status(200).json({ success: true, data: category });
+        // explicit fields for frontend clarity
+        parentCategoryId: category.parentCategory?._id || "",
+        parentCategoryName: category.parentCategory?.categoryName || "",
+      },
+    });
   } catch (err) {
-    console.error("Get Category ById Error:", err.message);
-    res.status(500).json({ success: false, message: "Internal Server Error" });
+    console.error("Get Category ById Error:", err);
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
   }
 };
-// Utility function to recursively update child slugs
+
 const updateChildSlugs = async (parentId, parentSlug) => {
   const children = await CategoryModel.find({ parentCategory: parentId });
 
@@ -661,7 +778,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     console.error("Update Category Error:", err);
     return res.status(500).json({
       success: false,
-      message: "Server Error while updating category",
+      message: err.message,
     });
   }
 };

@@ -13,13 +13,24 @@ import {
 } from "lucide-react";
 import { BsCart } from "react-icons/bs";
 import { AppContext } from "../../../../../../../Context/Global_Context";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}) => {
     let { totalItems, backendUrl, client, setClient, count } =
       useContext(AppContext);
+      let navigate=useNavigate()
   
   const isLoggedIn = true; // 🔥 replace with real auth state
 
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+
+  // Compute paths safely
+  const homePath =
+    hostname === "localhost" || hostname === "onlineshop4u.in"
+      ? Shop?.shopUsername
+        ? `/${Shop.shopUsername}`
+        : "/"
+      : "/";
   return (
     <>
     {Shop != null ?     
@@ -37,7 +48,8 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
             <img
               src={Shop?.logo?.url}
               alt="logo"
-              className="w-30 h-full sm:w-40 object-contain"
+              className="w-30 h-full sm:w-40 object-contain cursor-pointer"
+                onClick={() => navigate(homePath)}
             />
           </div>
 

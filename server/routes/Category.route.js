@@ -10,6 +10,7 @@ import {
   UpdateSpecificCategoryById,
   deleteCategoryBanner,
   GetCategoriesForRelation,
+  GetCategoriesForEdit
 
 } from "../controllers/Category.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
@@ -18,6 +19,7 @@ let router = express.Router();
 
 router.post("/", ValidateToken, CreateCategory);
 router.get("/AllCategoryNames/:shopUsername", ValidateToken, GetCategoryNamesByShop);
+
 router.get(
   "/category-relations/:shopUsername",
   ValidateToken,

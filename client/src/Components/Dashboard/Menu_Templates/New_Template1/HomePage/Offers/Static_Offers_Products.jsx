@@ -380,7 +380,7 @@ transition-all duration-200
   );
 };
 
-const Static_Offers = ({ items }) => {
+const Static_Offers_Products = ({ items }) => {
   const settings = {
     slidesToShow: 5,
     speed: 500,
@@ -550,4 +550,4 @@ const Static_Offers = ({ items }) => {
   );
 };
 
-export default Static_Offers;
+export default Static_Offers_Products;

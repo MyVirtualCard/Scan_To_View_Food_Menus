@@ -59,6 +59,7 @@ const fetchCategoryNames = async (shopUsername, signal) => {
   );
   return res.data?.success ? res.data.allCategories : [];
 };
+
 useEffect(() => {
   if (!shop?.[0]?.shopUsername || !SingleCategoryId) return;
 
@@ -78,8 +79,10 @@ useEffect(() => {
       ]);
 
       if (category) {
+        
         setData(category);
-        setSelectedParent(category.parentCategoryName || "");
+setSelectedParent(category.parentCategoryId || "");
+
       }
 
       setCategories(allCategories);
@@ -178,14 +181,14 @@ const handleFileChange = async (e) => {
       metaTitle: data?.metaTitle || "",
       metaDescription: data?.metaDescription || "",
       metaKeywords: data?.metaKeywords || "",
-      parentCategory: selectedParent || "",
+     parentCategory: data?.parentCategoryId || "",
       _id:data?._id
     },
 
    validationSchema: Yup.object({
       categoryName: Yup.string().required("Category Name is required!"),
       description: Yup.string()
-        .max(1000, "Description cannot exceed 500 characters")
+        .max(1000, "Description cannot exceed 1000 characters")
         .required("Description is required!"),
       // slug rules: lowercase letters, numbers, -, and / (for nested)
       slug: Yup.string()
@@ -465,12 +468,14 @@ const handleFormSubmit = async (e) => {
       formik.setFieldValue("metaKeywords", uniqueWords.join(", "));
     }
   }, [formik.values.categoryName, formik.values.description]);
-  const availableParentCategories = categories?.filter(
+
+const availableParentCategories = categories?.filter(
   (cat) =>
     cat &&
-    cat.trim().toLowerCase() !==
-      formik.values.categoryName?.trim().toLowerCase()
+    cat._id !== formik.values._id &&
+    cat.parentCategory !== formik.values._id
 );
+
 
   return (
     <>
@@ -587,9 +592,13 @@ const handleFormSubmit = async (e) => {
           </option>
 
           {availableParentCategories.map((cat) => (
-            <option key={cat} value={cat}>
-              Under - {cat}
-            </option>
+<option key={cat._id} value={cat._id}>
+  Under - {cat.categoryName}
+</option>
+
+
+
+
           ))}
         </select>
 
@@ -613,7 +622,7 @@ const handleFormSubmit = async (e) => {
         Preview:
       </span>
       <span>
-        {formik.values.parentCategory} →{" "}
+        {data.parentCategoryName} →{" "}
         <strong>{formik.values.categoryName || "New Category"}</strong>
       </span>
     </div>
@@ -1142,60 +1151,6 @@ const handleFormSubmit = async (e) => {
               </div>
 
 
-
-
-          {/* SEO Section */}
-          {/* <div className="form_group">
-            <h3 className="text-md font-semibold text-gray-700">
-              SEO Settings
-            </h3>
-
-            <label htmlFor="metaTitle">Meta Title</label>
-            <input
-              type="text"
-              name="metaTitle"
-              id="metaTitle"
-              className="w-full border p-2"
-              {...formik.getFieldProps("metaTitle")}
-            />
-            {formik.errors.metaTitle && formik.touched.metaTitle && (
-              <div className="error text-red-500 text-sm mt-1">
-                {formik.errors.metaTitle}
-              </div>
-            )}
-
-            <label htmlFor="metaDescription">Meta Description</label>
-            <textarea
-              name="metaDescription"
-              id="metaDescription"
-              rows="3"
-              className="w-full border p-2"
-              {...formik.getFieldProps("metaDescription")}
-            ></textarea>
-            {formik.errors.metaDescription &&
-              formik.touched.metaDescription && (
-                <div className="error text-red-500 text-sm mt-1">
-                  {formik.errors.metaDescription}
-                </div>
-              )}
-
-            <label htmlFor="metaKeywords">Meta Keywords</label>
-            <input
-              type="text"
-              name="metaKeywords"
-              id="metaKeywords"
-              className="w-full border p-2"
-              {...formik.getFieldProps("metaKeywords")}
-            />
-            {formik.errors.metaKeywords && formik.touched.metaKeywords && (
-              <div className="error text-red-500 text-sm mt-1">
-                {formik.errors.metaKeywords}
-              </div>
-            )}
-            <p className="text-xs text-gray-500">
-              Suggested automatically. You can still edit manually.
-            </p>
-          </div> */}
 
 
 {/* ===============================

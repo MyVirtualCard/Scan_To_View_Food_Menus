@@ -469,7 +469,7 @@ const handleFileChange = async (e) => {
     }
   }, [formik.values.categoryName, formik.values.description]);
 
-  console.log(categories)
+
 const availableParentCategories = categories?.filter(
   (cat) =>
     cat &&
@@ -613,18 +613,6 @@ const selectedParentCategory = categories?.find(
 
   </div>
 
-  {/* HIERARCHY PREVIEW */}
-  {/* {formik.values.parentCategory && (
-    <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200  px-3 py-2">
-      <span className="font-medium">
-        Preview:
-      </span>
-      <span>
-        {formik.values.parentCategory} →{" "}
-        <strong>{formik.values.categoryName || "New Category"}</strong>
-      </span>
-    </div>
-  )} */}
   {/* HIERARCHY PREVIEW */}
 {formik.values.parentCategory && (
   <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-2">

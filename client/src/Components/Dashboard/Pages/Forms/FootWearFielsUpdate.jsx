@@ -50,11 +50,6 @@ const addSize = () => {
   setActiveColor({ [newSizeIndex]: 0 });
 };
 
-  const removeSize = (i) => {
-    const copy = [...variants];
-    copy.splice(i, 1);
-    update("footwearVariants", copy);
-  };
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const handleFootwearImageUpload = async (sizeIndex, colorIndex, files) => {
@@ -160,13 +155,6 @@ const addColor = (sizeIndex) => {
   }));
 };
 
-
-
-  const removeColor = (i, j) => {
-    const copy = [...variants];
-    copy[i].colors.splice(j, 1);
-    update("footwearVariants", copy);
-  };
 
   /* ---------------- IMAGE REMOVE ---------------- */
   const isProbablyUrl = (value) => {

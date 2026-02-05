@@ -225,68 +225,78 @@ const AllCategoriesMegaMenu = ({ Categories, Shop, closeMenu }) => {
         ))}
       </div>
     </nav>:     
-<nav className="sticky top-[10vh] z-[100] w-full bg-white border-b border-gray-200">
+<nav className="relative w-full bg-white border-b border-gray-200 hidden sm:block">
   <div className="max-w-9xl mx-auto px-6 h-[10%] flex items-center gap-10">
 
   
   {/* ALL MENU */}
+{/* ALL MENU WRAPPER */}
 <div
-  className="relative flex-shrink-0 "
+  className="relative flex-shrink-0"
   onMouseEnter={() => setShowAllMenu(true)}
-  // onMouseLeave={() => setShowAllMenu(false)}
+  onMouseLeave={() => setShowAllMenu(false)}
 >
-  <button className="flex items-center gap-2 px-3 py-2
-                     text-[1rem] font-normal text-gray-800
-                     hover:bg-gray-100 rounded-md">
-    <Menu size={25} fontWeight={700} />
+  {/* BUTTON */}
+  <button
+    type="button"
+    className="
+      flex items-center gap-2 px-3 py-2
+      text-[0.8rem] md:text-[1rem]
+      font-medium text-gray-800
+      hover:bg-gray-100 rounded-md
+    "
+  >
+    <Menu size={22} />
     All
   </button>
 
-  {/* ALL CATEGORIES DROPDOWN */}
+  {/* DROPDOWN */}
   <div
     className={`
       absolute left-0 top-full mt-2
       w-[320px]
       bg-white border border-gray-300
-      shadow-2xl
-      transition duration-200 ease-out
+      shadow-2xl z-50
+      transition-all duration-200 ease-out
       ${
         showAllMenu
           ? "opacity-100 translate-y-0 pointer-events-auto"
           : "opacity-0 -translate-y-2 pointer-events-none"
       }
     `}
-      onMouseEnter={() => setShowAllMenu(true)}
-  onMouseLeave={() => setShowAllMenu(false)}
   >
-<div className="flex items-center justify-between
-                px-4 py-3
-                border-b border-gray-300
-                bg-gray-50">
+    {/* HEADER */}
+    <div
+      className="
+        flex items-center justify-between
+        px-4 py-3
+        border-b border-gray-300
+        bg-gray-50
+      "
+    >
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-gray-900">
+          All Categories
+        </span>
 
-  {/* LEFT: TITLE + COUNT */}
-  <div className="flex items-center gap-2">
-    <span className="text-sm font-semibold text-gray-900">
-      All Categories
-    </span>
+        <span
+          className="
+            text-xs font-medium
+            px-2 py-[2px]
+            rounded-full
+            bg-gray-200 text-gray-700
+          "
+        >
+          {Categories.length}
+        </span>
+      </div>
 
-    <span className="text-xs font-medium
-                     px-2 py-[2px]
-                     rounded-full
-                     bg-gray-200 text-gray-700">
-      {Categories.length}
-    </span>
-  </div>
+      <span className="text-xs text-gray-500">
+        Browse
+      </span>
+    </div>
 
-  {/* RIGHT: OPTIONAL ACTIONS */}
-  <div className="flex items-center gap-3">
-    {/* Future search hook */}
-    <span className="text-xs text-gray-500">
-      Browse
-    </span>
-  </div>
-</div>
-
+    {/* BODY */}
     <div className="max-h-[70vh] overflow-y-auto">
       <AllCategoriesMegaMenu
         Categories={Categories}

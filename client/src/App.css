@@ -213,3 +213,16 @@ img {
   width: 16px;
   border-radius: 999px;
 }
+
+
+
+@keyframes gradientSlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradientSlow {
+  background-size: 200% 200%;
+  animation: gradientSlow 18s ease infinite;
+}

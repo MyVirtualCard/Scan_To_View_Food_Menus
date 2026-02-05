@@ -5,8 +5,7 @@ import CategoryList from "./NavBar/CategoryList";
 import Banner from "./Banner/Banner";
 import CategoriesRow from "./Category/CategoryList";
 import Static_LatestProducts from "./LatestProduct/Static_LatestProducts";
-import Static_Offers from "./Offers/Static_Offers";
-import DealOfWeek from "./Offers/Static_Offers";
+
 import NewsletterSection from "./NewsletterSection/NewsletterSection";
 import Static_Footer from "./Footer/Static_Footer";
 import { AppContext } from "../../../../../../Context/Global_Context";
@@ -37,6 +36,10 @@ import { Eye, EyeOff } from "lucide-react";
 import ClientSignup from "./ClientAuth/SignUp";
 import toast from "react-hot-toast";
 import { MdClose } from "react-icons/md";
+import Dynamic_LatestProducts from "./LatestProduct/Dynamic_LatestProducts";
+import CategoryBanner from "./CategoryBanners/CategoryBanner";
+import Static_Offers_Products from "./Offers/Static_Offers_Products";
+import Dynamic_Offers_Products from "./Offers/Dynamic_Offers_Products";
 
 const New_Template1 = () => {
   const { backendUrl, setClient, cart, client } = useContext(AppContext);
@@ -56,7 +59,7 @@ const New_Template1 = () => {
   const [Categories, setCategories] = useState([]);
   const [templateLoading, setTemplateLoading] = useState(true);
   let [signUpToggle, setSignUpToggle] = useState(false);
-  
+
   // Fetch Shop Data
   const fetchStoreData = async () => {
     try {
@@ -64,10 +67,9 @@ const New_Template1 = () => {
         ? `${backendUrl}/api/alldata/customShop/${hostname}`
         : `${backendUrl}/api/alldata/${shopIdentifier}`;
       const res = await axios.get(apiUrl);
-      setItems(res.data.allItems || []);
+      setItems(res.data?.allItems);
       setShop(res.data.shop || null);
       setCategories(res.data.categories || []);
-      console.log(res.data)
     } catch (err) {
       console.error("❌ Fetch error:", err);
     } finally {
@@ -194,6 +196,7 @@ const New_Template1 = () => {
   // Side Menu State
   let [sideMenuToggle, setSideMenuToggle] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
+  console.log(Items);
   return (
     <>
       <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative">
@@ -390,125 +393,122 @@ const New_Template1 = () => {
           </div>
         )}
 
+        {/* SIDE MENU */}
+        {sideMenuToggle && Categories.length > 0 && (
+          <>
+            {/* Overlay */}
+            <div
+              onClick={() => setSideMenuToggle(false)}
+              className="fixed inset-0 bg-black/50 z-40"
+            />
 
-
-{/* SIDE MENU */}
-{sideMenuToggle && Categories.length > 0 && (
-  <>
-    {/* Overlay */}
-    <div
-      onClick={() => setSideMenuToggle(false)}
-      className="fixed inset-0 bg-black/50 z-40"
-    />
-
-    {/* Drawer */}
-    <div
-      className="fixed top-0 left-0 w-[85%] max-w-sm h-full
+            {/* Drawer */}
+            <div
+              className="fixed top-0 left-0 w-[85%] max-w-sm h-full
                  bg-white shadow-2xl z-999 flex flex-col p-2"
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300">
-        <h3 className="text-lg font-semibold">Categories</h3>
-        <button onClick={() => setSideMenuToggle(false)}>
-          <MdClose className="text-2xl" />
-        </button>
-      </div>
-
-      {/* Category List */}
-      <div className="flex-1 overflow-y-auto">
-
-        {Categories
-          .slice()
-          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-          .map((cat) => {
-            const isOpen = expandedCategory === cat._id;
-            const hasSubs = cat.subCategories?.length > 0;
-
-            return (
-              <div key={cat._id} className="">
-
-                {/* Parent */}
-                <button
-                  onClick={() =>
-                    hasSubs
-                      ? setExpandedCategory(isOpen ? null : cat._id)
-                      : navigate(`/${Shop.shopUsername}/category/${cat.slug}`)
-                  }
-                  className="w-full flex items-center gap-3 px-4 py-3
-                             text-left text-sm font-medium
-                             hover:bg-violet-200 bg-violet-100 group transition-all"
-                >
-                  <img
-                    src={
-                      cat.ImageType === "Upload_Image"
-                        ? cat?.image?.url
-                        : cat.ImageType === "Paste_Image_Address"
-                        ? cat?.ImageAddress
-                        : cat?.IconLink || ""
-                    }
-                    alt={cat.categoryName}
-                    className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-110"
-                  />
-
-             
-                  <span className="flex-1">{cat.categoryName}</span>
-
-                  {hasSubs && (
-                    <span
-                      className={`transition-transform ${
-                        isOpen ? "rotate-90" : ""
-                      }`}
-                    >
-                      ▸
-                    </span>
-                  )}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300">
+                <h3 className="text-lg font-semibold">Categories</h3>
+                <button onClick={() => setSideMenuToggle(false)}>
+                  <MdClose className="text-2xl" />
                 </button>
+              </div>
 
-                {/* Subcategories */}
-                {hasSubs && isOpen && (
-                  <div className="bg-gray-50">
-                    {cat.subCategories
-                      .slice()
-                      .sort(
-                        (a, b) =>
-                          (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
-                      )
-                      .map((sub) => (
+              {/* Category List */}
+              <div className="flex-1 overflow-y-auto">
+                {Categories.slice()
+                  .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+                  .map((cat) => {
+                    const isOpen = expandedCategory === cat._id;
+                    const hasSubs = cat.subCategories?.length > 0;
+
+                    return (
+                      <div key={cat._id} className="">
+                        {/* Parent */}
                         <button
-                          key={sub._id}
-                          onClick={() => {
-                            navigate(
-                              `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`
-                            );
-                            setSideMenuToggle(false);
-                          }}
-                              className="w-full flex items-center gap-3 px-4 py-3 ml-4
+                          onClick={() =>
+                            hasSubs
+                              ? setExpandedCategory(isOpen ? null : cat._id)
+                              : navigate(
+                                  `/${Shop.shopUsername}/category/${cat.slug}`,
+                                )
+                          }
+                          className="w-full flex items-center gap-3 px-4 py-3
                              text-left text-sm font-medium
                              hover:bg-violet-200 bg-violet-100 group transition-all"
                         >
-                             <img
-                    src={
-                      sub.ImageType === "Upload_Image"
-                        ? sub?.image?.url
-                        : sub.ImageType === "Paste_Image_Address"
-                        ? sub?.ImageAddress
-                        : sub?.IconLink || ""
-                    }
-                    alt={sub.categoryName}
-                    className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-105"
-                  />
-                          {sub.categoryName}
+                          <img
+                            src={
+                              cat.ImageType === "Upload_Image"
+                                ? cat?.image?.url
+                                : cat.ImageType === "Paste_Image_Address"
+                                  ? cat?.ImageAddress
+                                  : cat?.IconLink || ""
+                            }
+                            alt={cat.categoryName}
+                            className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-110"
+                          />
+
+                          <span className="flex-1">{cat.categoryName}</span>
+
+                          {hasSubs && (
+                            <span
+                              className={`transition-transform ${
+                                isOpen ? "rotate-90" : ""
+                              }`}
+                            >
+                              ▸
+                            </span>
+                          )}
                         </button>
-                      ))}
-                  </div>
-                )}
+
+                        {/* Subcategories */}
+                        {hasSubs && isOpen && (
+                          <div className="bg-gray-50">
+                            {cat.subCategories
+                              .slice()
+                              .sort(
+                                (a, b) =>
+                                  (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+                              )
+                              .map((sub) => (
+                                <button
+                                  key={sub._id}
+                                  onClick={() => {
+                                    navigate(
+                                      `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`,
+                                    );
+                                    setSideMenuToggle(false);
+                                  }}
+                                  className="w-full flex items-center gap-3 px-4 py-3 ml-4
+                             text-left text-sm font-medium
+                             hover:bg-violet-200 bg-violet-100 group transition-all"
+                                >
+                                  <img
+                                    src={
+                                      sub.ImageType === "Upload_Image"
+                                        ? sub?.image?.url
+                                        : sub.ImageType ===
+                                            "Paste_Image_Address"
+                                          ? sub?.ImageAddress
+                                          : sub?.IconLink || ""
+                                    }
+                                    alt={sub.categoryName}
+                                    className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-105"
+                                  />
+                                  {sub.categoryName}
+                                </button>
+                              ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
               </div>
-            );
-          })}
-      </div>
-    </div>
-  </>
-)}
+            </div>
+          </>
+        )}
 
         <AnimatePresence mode="wait">
           {showLoader ? (
@@ -533,15 +533,31 @@ const New_Template1 = () => {
                 Categories={Categories}
               />
               {/* CategoryList */}
-              <CategoryList Categories={Categories} Shop={Shop}/>
+              <CategoryList Categories={Categories} Shop={Shop} />
               {/* Banner */}
               <Banner Shop={Shop} />
               {/* Categories */}
-              <CategoriesRow Categories={Categories}/>
+              <CategoriesRow Categories={Categories} />
               {/* LatestProduct */}
-              <Static_LatestProducts />
+              {Items.length === 0 ? (
+                <Static_LatestProducts />
+              ) : (
+                <Dynamic_LatestProducts Items={Items} />
+              )}
+
+              {/* CategoryBanner */}
+              {/* {Categories.length > 0 && <CategoryBanner Categories={Categories}/>} */}
+              {Categories?.some((cat) => cat.banner?.length > 0) && (
+                <CategoryBanner Categories={Categories} />
+              )}
+
               {/* Offers */}
-              <DealOfWeek />
+              {Items.length === 0 ? (
+                <Static_Offers_Products />
+              ) : (
+                <Dynamic_Offers_Products Items={Items} />
+              )}
+
               {/* Newsletter */}
               <NewsletterSection />
               {/* Footer */}
