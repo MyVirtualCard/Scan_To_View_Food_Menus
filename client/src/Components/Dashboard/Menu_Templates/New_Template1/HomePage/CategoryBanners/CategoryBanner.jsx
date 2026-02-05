@@ -237,19 +237,19 @@ const Description = ({ text }) => {
 // </div>
 // </div>
 
-<div className="w-full mb-10 bg-gradient-to-br from-[#e7d9ff] via-[#fbffff] to-[#d6c1ff] py-8 md:py-0 px-3 md:px-0 my-5">
+<div className="w-full mb-10 bg-gradient-to-br from-[#fff09b] via-[#ffffff] to-[#fff09b] py-8 md:py-0 px-3 md:px-0 my-5">
   <div
     className="relative max-w-8xl mx-auto
       grid grid-cols-1 md:grid-cols-[40%_60%]
       h-[360px] md:h-[420px]
       overflow-hidden
-      rounded-none shadow-xl group border border-gray-300"
+      rounded-none shadow-none group border border-gray-200"
     onMouseEnter={() => setHovered(true)}
     onMouseLeave={() => setHovered(false)}
   >
 
     {/* LEFT – SMALL CONTENT PANEL */}
-    <div className="relative z-20 flex flex-col justify-start px-5 md:px-8 py-4 bg-white/85 backdrop-blur-sm">
+    <div className="relative z-20 flex flex-col justify-center px-5 md:px-8 py-4  backdrop-blur-sm">
       <span className="uppercase tracking-widest text-[13px] text-violet-600 font-semibold mb-2">
         Explore Category
       </span>
@@ -314,23 +314,23 @@ const Description = ({ text }) => {
     </div>
 
     {/* RIGHT – DOMINANT IMAGE */}
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-hidden p-4">
       <img
         src={current.url}
         alt={current.categoryName}
         className={`w-full h-full object-cover
           transition-transform duration-[900ms] ease-out
-          ${hovered ? "scale-105" : "scale-100"}`}
+          ${hovered ? "scale-90" : "scale-95"}`}
         style={{ filter: "contrast(1.1) saturate(1.15)" }}
       />
 
       {/* SOFT GRADIENT BLEND (LEFT EDGE) */}
-      <div className="absolute inset-0 bg-gradient-to-l from-black/50 via-black/20 to-transparent" />
+      {/* <div className="absolute inset-0 bg-gradient-to-l from-black/50 via-black/20 to-transparent" /> */}
 
       {/* NAVIGATION */}
       <button
         onClick={() => manualChange("left")}
-        className="absolute left-4 top-1/2 -translate-y-1/2
+        className="absolute left-10 top-1/2 -translate-y-1/2
           w-10 h-10 rounded-full bg-white/80
           hover:bg-violet-500 hover:text-white
           transition-all z-30"
@@ -340,7 +340,7 @@ const Description = ({ text }) => {
 
       <button
         onClick={() => manualChange("right")}
-        className="absolute right-4 top-1/2 -translate-y-1/2
+        className="absolute right-10 top-1/2 -translate-y-1/2
           w-10 h-10 rounded-full bg-white/80
           hover:bg-violet-500 hover:text-white
           transition-all z-30"
