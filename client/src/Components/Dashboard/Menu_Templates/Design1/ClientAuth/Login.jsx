@@ -283,53 +283,7 @@ const [formData, setFormData] = useState({ identifier: "" });
               </div>
             )}
 
-            {/* Password (normal login only) */}
-            {/* {!forgotMode && (
-              <div>
-                <label className="block text-sm mb-1 font-medium text-gray-600">
-                  Password
-                </label>
-                <div className="flex relative items-center border border-gray-300 rounded-sm overflow-hidden">
-                  <span className="px-3 bg-gray-100 text-gray-500">
-                    <FaLock />
-                  </span>
-                  <input
-                    type={showPass ? "text" : "password"}
-                    name="password"
-                    placeholder="Enter password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 outline-none"
-                    required
-                  />
-                  <div className="pass absolute right-4 top-3">
-                    {showPass ? (
-                      <FaEye
-                        className="text-green-900 cursor-pointer"
-                        onClick={() => setShowPass(false)}
-                      />
-                    ) : (
-                      <FaEyeSlash
-                        className="text-gray-500 cursor-pointer"
-                        onClick={() => setShowPass(true)}
-                      />
-                    )}
-                  </div>
-                </div>
-                <div className="text-right mt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setForgotMode(true);
-                      setFormData({ identifier: "", password: "" });
-                    }}
-                    className="text-blue-600 text-sm hover:underline"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-              </div>
-            )} */}
+
 
             {/* New Password Form */}
             {forgotMode === "setPassword" && (
