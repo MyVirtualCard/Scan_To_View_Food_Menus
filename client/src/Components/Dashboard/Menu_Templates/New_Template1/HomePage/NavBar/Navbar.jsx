@@ -35,12 +35,12 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
     <>
     {Shop != null ?     
       <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm overflow-hidden">
-      <div className="max-w-9xl mx-auto px-3 sm:px-6">
+      <div className="max-w-9xl mx-auto px-1 sm:px-6">
        
-        <div className="flex items-center justify-between h-[10vh] gap-3 overflow-hidden">
+        <div className="flex items-center justify-between place-items-center h-[10vh] gap-1 sm:gap-3 overflow-hidden">
 
           {/* LOGO */}
-          <div className="flex items-center gap-1  justify-between sm:justify-start flex-6 sm:flex-4 ">
+          <div className="flex items-center gap-1  justify-between sm:justify-start flex-7 sm:flex-4">
             {Categories.length > 0 &&        <div className="menu flex sm:hidden">
               <Menu onClick={()=>setSideMenuToggle(!sideMenuToggle)} className="cursor-pointer"/>
             </div>}
@@ -48,7 +48,7 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
             <img
               src={Shop?.logo?.url}
               alt="logo"
-              className="w-30 h-full sm:w-40 object-contain cursor-pointer"
+              className="w-40 h-full sm:w-40 object-contain cursor-pointer"
                 onClick={() => navigate(homePath)}
             />
           </div>
@@ -64,7 +64,7 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
           </div>
 
           {/* RIGHT ACTIONS */}
-          <div className="flex items-center justify-end flex-4 gap-6 relative">
+          <div className="flex items-center justify-end h-full  my-auto place-items-center flex-4 gap-6 relative ">
 
             {!isLoggedIn && (
               <button className="flex items-center gap-1 text-sm font-medium text-orange-600 hover:text-orange-700">
@@ -103,7 +103,7 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
       onClick={() => setOpen(!open)}
       className="flex items-center gap-1 text-gray-700 hover:text-orange-600"
     >
-      <UserRound className="w-5 h-5" />
+      <UserRound className="w-5 h-5 border border-gray-300" />
       <span className="hidden sm:block text-sm">Account</span>
     </button>
   ) : (

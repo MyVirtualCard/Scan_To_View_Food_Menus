@@ -312,7 +312,7 @@ useEffect(() => {
 
 {/* IMAGE + VARIANT HOVER */}
 <div
-  className="relative w-full h-30 sm:h-70 bg-white overflow-hidden group "
+  className="relative w-full h-50 sm:h-70 bg-white overflow-hidden group "
   onMouseEnter={startHover}
   onMouseLeave={stopHover}
   onClick={() =>
@@ -464,7 +464,7 @@ useEffect(() => {
         <div className="flex justify-between place-items-center">
           {/* Title */}
           <h4
-            className=" text-[0.7rem] sm:text-sm  text-gray-800 line-clamp-2  h-[38px] sm:h-[38px]"
+            className=" text-[0.9rem] sm:text-sm  text-gray-800 line-clamp-1  h-[20px] sm:h-[20px]"
             onClick={() =>
               navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
             }
@@ -503,9 +503,9 @@ useEffect(() => {
 
 
   {/* Review Count */}
-  <span className="text-gray-600">
+  {/* <span className="text-gray-600">
     ({ratingCount})
-  </span>
+  </span> */}
 </div>
 
      {/* 💰 Price */}

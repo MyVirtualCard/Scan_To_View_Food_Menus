@@ -329,7 +329,7 @@ const images = useMemo(() => {
     border border-gray-300
     shadow-sm hover:shadow-lg
     transition-all duration-300
-    h-[400px]
+    h-[370px]
     sm:h-[450px]
     flex flex-col
     overflow-hidden
@@ -547,12 +547,12 @@ onClick={() => {
   "
       >
         {/* INFO */}
-        <div className="px-2 sm:px-4 sm:group-hover:pt-7 pb-0 flex flex-col gap-2">
+        <div className="px-2 sm:px-4 sm:group-hover:pt-7 pb-0 flex flex-col gap-1 sm:gap-2">
           <p className="text-[9px] font-semibold sm:text-[11px] uppercase tracking-wide text-gray-500 block sm:group-hover:hidden">
             {(hasSizes && selectedSize?.brand) || "Product"}
           </p>
 
-          <h3 className="text-[0.7rem] sm:text-sm font-medium text-gray-800 line-clamp-2 min-h-[36px]">
+          <h3 className="text-[0.7rem] sm:text-sm font-medium text-gray-800 line-clamp-1 sm:line-clamp-2 sm:min-h-[36px]">
             {item.itemName}
           </h3>
 
@@ -566,7 +566,7 @@ onClick={() => {
           </div>
 
           {/* PRICE – MODERN STYLE */}
-          <div className="flex items-baseline gap-3 mt-1">
+          <div className="flex items-baseline gap-3 sm:mt-1">
             <span className="text-lg sm:text-xl font-bold text-gray-900">
               ₹{displayPrice}
             </span>
@@ -605,7 +605,7 @@ onClick={() => {
             onClick={handleAddWithAnimation}
             disabled={isOutOfStock}
             className={`
-    mt-2 w-full py-2.5 px-4
+    mt-2 w-full sm:py-2.5 sm:px-4 px-2 py-2
     rounded-sm
     text-sm font-semibold
     flex items-center justify-center
@@ -781,7 +781,7 @@ const getBestDiscount = (item) => {
   return (
     <div
       className="
-  sm:px-4 sm:py-10 px-1
+  sm:px-4 sm:py-10 px-0
 
 
 "
@@ -854,7 +854,7 @@ const getBestDiscount = (item) => {
             delay: 7000,
             disableOnInteraction: false,
           }}
-          spaceBetween={window.innerWidth > 767 ? 20 : 4}
+          spaceBetween={window.innerWidth > 767 ? 20 : 2}
           slidesPerView={2}
           breakpoints={{
             640: { slidesPerView: 2 },

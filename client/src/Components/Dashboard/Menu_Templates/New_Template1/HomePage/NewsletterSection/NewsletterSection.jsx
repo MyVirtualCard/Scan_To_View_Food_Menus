@@ -37,7 +37,7 @@ export default function NewsletterSection({ config }) {
           rounded-none
           shadow-sm
           p-4 md:p-12
-          grid grid-cols-1 md:grid-cols-2 gap-10
+          grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-10
         "
       >
         {/* LEFT – VALUE */}
