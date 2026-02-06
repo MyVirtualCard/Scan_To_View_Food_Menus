@@ -606,7 +606,7 @@ onClick={() => {
             disabled={isOutOfStock}
             className={`
     mt-2 w-full sm:py-2.5 sm:px-4 px-2 py-2
-    rounded-sm
+    sm:rounded-sm
     text-sm font-semibold
     flex items-center justify-center
     transition-all duration-300

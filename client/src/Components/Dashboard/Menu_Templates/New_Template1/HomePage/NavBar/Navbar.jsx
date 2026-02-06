@@ -35,7 +35,7 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
     <>
     {Shop != null ?     
       <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm overflow-hidden">
-      <div className="max-w-9xl mx-auto px-1 sm:px-6">
+      <div className="max-w-9xl mx-auto px-2 sm:px-6">
        
         <div className="flex items-center justify-between place-items-center h-[10vh] gap-1 sm:gap-3 overflow-hidden">
 
@@ -103,7 +103,7 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
       onClick={() => setOpen(!open)}
       className="flex items-center gap-1 text-gray-700 hover:text-orange-600"
     >
-      <UserRound className="w-5 h-5 border border-gray-300" />
+      <UserRound className="w-6 h-6 " />
       <span className="hidden sm:block text-sm">Account</span>
     </button>
   ) : (
