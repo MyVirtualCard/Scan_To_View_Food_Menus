@@ -670,6 +670,18 @@ import "swiper/css/pagination";
 
 const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
   const swiperRef = useRef(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+useEffect(() => {
+  const checkScreen = () => {
+    setIsMobile(window.innerWidth < 640);
+  };
+
+  checkScreen();
+  window.addEventListener("resize", checkScreen);
+  return () => window.removeEventListener("resize", checkScreen);
+}, []);
+
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
@@ -838,7 +850,28 @@ const getBestDiscount = (item) => {
         </div>
       </div>
 
+
+<div className="custom-swiper-wrapper relative px-2">
+
+  {/* MOBILE VIEW → 3 ROW GRID */}
+  {isMobile ? (
+    <div className="grid grid-cols-2 gap-3 gap-y-6">
+      {offerProducts.slice(0, 10).map((item, index) => (
+        <motion.div
+          key={item._id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.05 }}
+        >
+          <ProductCard item={item} navbarStyling={navbarStyling} />
+        </motion.div>
+      ))}
+    </div>
+  ) : (
+    <>
+ 
       {/* SWIPER */}
+
       <div className="custom-swiper-wrapper">
         <Swiper
           modules={[Navigation, Pagination, Autoplay]}
@@ -926,6 +959,10 @@ const getBestDiscount = (item) => {
           <ChevronRight size={18} />
         </button>
       </div>
+    </>
+  )}
+</div>
+
     </div>
   );
 };
