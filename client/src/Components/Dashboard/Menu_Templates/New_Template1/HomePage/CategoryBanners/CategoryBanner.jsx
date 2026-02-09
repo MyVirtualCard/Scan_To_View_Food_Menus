@@ -131,6 +131,8 @@ const Description = ({ text }) => {
   className="
     relative max-w-8xl mx-auto
     grid grid-cols-1 md:grid-cols-[40%_60%]
+    h-[450px]
+    max-h-[500px]
     md:h-[420px]
     overflow-hidden
     rounded-none border border-gray-200
@@ -149,7 +151,7 @@ const Description = ({ text }) => {
         {current.categoryName}
       </h2>
 
-      <p className="text-md text-gray-600 mb-5 line-clamp-8">
+      <p className="text-md text-gray-600 mb-5 line-clamp-6 sm:line-clamp-8">
         {/* {current.description} */}
         <Description text={current.description}/>
       </p>

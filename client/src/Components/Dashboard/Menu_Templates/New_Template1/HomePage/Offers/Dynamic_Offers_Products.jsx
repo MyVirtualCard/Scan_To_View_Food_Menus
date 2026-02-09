@@ -334,14 +334,14 @@ const images = useMemo(() => {
     flex flex-col
     overflow-hidden
     sm:pb-3
-    gap-5
+    gap-3
   "
     >
       {/* HOT OFFER BADGE */}
 
       {discount > 0 && (
         <motion.div
-          className="absolute top-1 left-0 z-10"
+          className="absolute top-0 sm:top-1 left-1 sm:left-0 z-10"
           initial={{ opacity: 0, scale: 0.85, y: -9 }}
           animate={{ opacity: 1, scale: 0.9, y: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 18 }}
@@ -407,7 +407,7 @@ const images = useMemo(() => {
 
       {/* IMAGE */}
       <div
-        className="relative h-[50%] sm:h-[60%] overflow-hidden cursor-pointer group"
+        className="relative h-[50%] sm:h-[60%]  overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
         onClick={() =>
@@ -439,68 +439,90 @@ const images = useMemo(() => {
 
         {/* BOTTOM HOVER BAR */}
         {!isOutOfStock && (
-          <div
-            className="
-        absolute bottom-0 left-0 right-0 px-1
-        sm:px-3 py-2
-        flex items-end justify-between gap-2
-        bg-gradient-to-t from-black/70 via-black/40 to-transparent
-        translate-y-full opacity-0
-        group-hover:translate-y-0 group-hover:opacity-100
-        transition-all duration-400
-        ease-[cubic-bezier(0.22,1,0.36,1)] w-full
-      "
-            onClick={(e) => e.stopPropagation()}
-          >
+<div
+  className="
+    absolute bottom-0 left-0 right-0
+    px-2 py-2 sm:px-3
+    flex items-end justify-between gap-2
+ 
+    border-t border-gray-200
+     bg-gradient-to-t from-black/20 via-black/20
+    sm:border-none
+    sm:bg-gradient-to-t sm:from-black/50 sm:via-black/30 sm:to-transparent
+    translate-y-0 opacity-100
+    sm:translate-y-full sm:opacity-0
+    sm:group-hover:translate-y-0 sm:group-hover:opacity-100
+    transition-all duration-400
+    ease-[cubic-bezier(0.22,1,0.36,1)]
+    w-full
+  "
+  onClick={(e) => e.stopPropagation()}
+>
+
+
     
-                   {/* VARIANTS (LEFT) */}
-            {variantType && variantList.length > 1 && (
-              <div className="sm:flex flex flex-col gap-2 sm:flex-wrap max-w-[50%]">
-                {variantList.slice(0, 5).map((v) => {
-               const isSelected =
-  (variantType === "size" && selectedSize?.size === v.size) ||
-  (variantType === "footwear" && selectedFootwearSize?._id === v._id) ||
-  (variantType === "variant" && selectedVariant?._id === v._id);
+     {/* VARIANTS */}
+{variantType && variantList.length > 0 && (
+  <div
+    className="
+      flex gap-2
+      overflow-x-auto no-scrollbar
+      sm:flex-wrap sm:overflow-visible
+      max-w-[60%]
+    "
+  >
+    {variantList.slice(0, 6).map((v) => {
+      const isSelected =
+        (variantType === "size" && selectedSize?.size === v.size) ||
+        (variantType === "footwear" && selectedFootwearSize?._id === v._id) ||
+        (variantType === "variant" && selectedVariant?._id === v._id);
 
+      return (
+        <button
+          key={v._id || v.size}
+          onClick={() => {
+            if (variantType === "size") {
+              setSelectedSize(v);
+            }
 
-                  return (
-                    <button
-                      key={v._id || v.size}
-onClick={() => {
-  if (variantType === "size") {
-    setSelectedSize(v);
-  }
+            if (variantType === "footwear") {
+              setSelectedFootwearSize(v);
 
-  if (variantType === "footwear") {
-    setSelectedFootwearSize(v);
+              const nextColor =
+                v.colors?.find((c) => c.stock > 0) ||
+                v.colors?.[0] ||
+                null;
 
-    const nextColor =
-      v.colors?.find(c => c.stock > 0) || v.colors?.[0] || null;
+              setSelectedFootwearColor(nextColor);
+            }
 
-    setSelectedFootwearColor(nextColor);
-  }
+            if (variantType === "variant") {
+              setSelectedVariant(v);
+            }
+          }}
+          className={`
+            sm:min-w-[36px]
+            py-0.5
+            px-2 sm:px-2 sm:py-1
+            text-[0.6rem]
+            sm:text-xs font-semibold
+            rounded-none
+            border
+            transition-all duration-200
+            ${
+              isSelected
+                ? "bg-gray-700 text-white border border-gray-700"
+                : "bg-white text-gray-800 border-gray-300 hover:bg-gray-100"
+            }
+          `}
+        >
+          {v.label || v.size}
+        </button>
+      );
+    })}
+  </div>
+)}
 
-  if (variantType === "variant") {
-    setSelectedVariant(v);
-  }
-}}
-
-
-                      className={`
-                 px-2 py-1 sm:px-3 sm:py-[3px] text-[12px] border border-gray-300 font-semibold cursor-pointer hover:text-white hover:bg-gray-500 hover:border-none
-                  ${
-                    isSelected
-                      ? "bg-gray-800 text-white border-gray-700"
-                      : "bg-white text-black "
-                  }
-                `}
-                    >
-                      {v.label || v.size}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
  
             {/* VIEW PRODUCT CTA (RIGHT) */}
             <button
@@ -510,10 +532,11 @@ onClick={() => {
                 )
               }
               className="
-          flex item-end sm:items-center gap-1
+           item-end sm:items-center gap-1
           text-xs font-semibold
           text-white
           hover:underline
+          hidden sm:flex
         "
             >
               View Product →
@@ -523,7 +546,7 @@ onClick={() => {
 
         {/* IMAGE DOTS */}
         {images.length > 1 && (
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+          <div className="absolute  bottom-2 sm:bottom-2 left-1/2 -translate-x-1/2 hidden sm:flex gap-1">
             {images.map((_, i) => (
               <span
                 key={i}
