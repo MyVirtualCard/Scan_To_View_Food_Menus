@@ -1,20 +1,20 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import "./New_Template.scss";
-import Navbar from "./NavBar/Navbar";
-import CategoryList from "./NavBar/CategoryList";
-import Banner from "./Banner/Banner";
-import CategoriesRow from "./Category/CategoryList";
-import Static_LatestProducts from "./LatestProduct/Static_LatestProducts";
+import Navbar from "../New_Template1/HomePage/NavBar/Navbar";
+import CategoryList from "./HomePage/NavBar/CategoryList";
+import Banner from "./HomePage/Banner/Banner";
+import CategoriesRow from "./HomePage/Category/CategoryList";
+import Static_LatestProducts from "./HomePage/LatestProduct/Static_LatestProducts";
 
-import NewsletterSection from "./NewsletterSection/NewsletterSection";
-import Static_Footer from "./Footer/Static_Footer";
-import { AppContext } from "../../../../../../Context/Global_Context";
+import NewsletterSection from "./HomePage/NewsletterSection/NewsletterSection";
+import Static_Footer from "./HomePage/Footer/Static_Footer";
+import { AppContext } from "../../../../../Context/Global_Context";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
-import TemplateLoader from "../../Loader/TemplateLoader";
+import TemplateLoader from "./Loader/TemplateLoader";
 import { Helmet } from "react-helmet-async";
-import { Link, useNavigate } from "react-router-dom";
-import signinImage from "../../../../../assets/undraw/signin.svg";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import signinImage from "../../../../assets/undraw/signin.svg";
 import {
   Search,
   UserRound,
@@ -33,53 +33,29 @@ import {
 } from "lucide-react";
 import { IoCloseOutline } from "react-icons/io5";
 import { Eye, EyeOff } from "lucide-react";
-import ClientSignup from "./ClientAuth/SignUp";
+import ClientSignup from "./HomePage/ClientAuth/SignUp";
 import toast from "react-hot-toast";
 import { MdClose } from "react-icons/md";
-import Dynamic_LatestProducts from "./LatestProduct/Dynamic_LatestProducts";
-import CategoryBanner from "./CategoryBanners/CategoryBanner";
-import Static_Offers_Products from "./Offers/Static_Offers_Products";
-import Dynamic_Offers_Products from "./Offers/Dynamic_Offers_Products";
-import FeatureSection from "./FeatureSection/FeatureSection";
-import Dynamic_Footer from "./Footer/Dynamic_Footer";
+import Dynamic_LatestProducts from "./HomePage/LatestProduct/Dynamic_LatestProducts";
+import CategoryBanner from "./HomePage/CategoryBanners/CategoryBanner";
+import Static_Offers_Products from "./HomePage/Offers/Static_Offers_Products";
+import Dynamic_Offers_Products from "./HomePage/Offers/Dynamic_Offers_Products";
+import FeatureSection from "./HomePage/FeatureSection/FeatureSection";
+import Dynamic_Footer from "./HomePage/Footer/Dynamic_Footer";
 import ScrollToTopButton from "./ScrollToTopButton";
 
-const New_Template1 = () => {
+const New_Template1 = ({
+  Shop,
+  Items,
+  Categories,
+  children,
+  templateLoading,
+  showLoader,
+  isShopBasePage,
+}) => {
   const { backendUrl, setClient, cart, client } = useContext(AppContext);
   let navigate = useNavigate();
-  // Detect domain & shop identifier
-  const pathParts = window.location.pathname.split("/").filter(Boolean);
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-  const isCustomDomain =
-    hostname !== "localhost" && hostname !== "onlineshop4u.in";
-  const shopIdentifier = isCustomDomain ? hostname : pathParts[0];
-  const isShopHome =
-    (isCustomDomain && pathParts.length === 0) ||
-    (!isCustomDomain && pathParts.length === 1);
-
-  const [Shop, setShop] = useState([]);
-  const [Items, setItems] = useState([]);
-  const [Categories, setCategories] = useState([]);
-  const [templateLoading, setTemplateLoading] = useState(true);
   let [signUpToggle, setSignUpToggle] = useState(false);
-
-  // Fetch Shop Data
-  const fetchStoreData = async () => {
-    try {
-      const apiUrl = isCustomDomain
-        ? `${backendUrl}/api/alldata/customShop/${hostname}`
-        : `${backendUrl}/api/alldata/${shopIdentifier}`;
-      const res = await axios.get(apiUrl);
-      setItems(res.data?.allItems);
-      setShop(res.data.shop || null);
-      setCategories(res.data.categories || []);
-    } catch (err) {
-      console.error("❌ Fetch error:", err);
-    } finally {
-      setTemplateLoading(false);
-    }
-  };
-
   // Auth check
   useEffect(() => {
     const checkClientLogin = async () => {
@@ -104,30 +80,6 @@ const New_Template1 = () => {
     };
     checkClientLogin();
   }, [backendUrl, setClient]);
-
-  // Fetch shop data & orders
-  useEffect(() => {
-    fetchStoreData();
-    // setRecentOrder(JSON.parse(localStorage.getItem("recentOrder") || "[]"));
-    // setOrderHistory(JSON.parse(localStorage.getItem("orderHistory") || "[]"));
-  }, [shopIdentifier]);
-
-  const [minLoadDone, setMinLoadDone] = useState(false);
-  const [showLoader, setShowLoader] = useState(true);
-
-  // --- Minimum loader (1.2s) ---
-  useEffect(() => {
-    const timer = setTimeout(() => setMinLoadDone(true), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-  // --- Hide loader when both done ---
-  useEffect(() => {
-    if (minLoadDone && !templateLoading) {
-      const t = setTimeout(() => setShowLoader(false), 200);
-      return () => clearTimeout(t);
-    }
-  }, [minLoadDone, templateLoading]);
-
   const handleLogout = async () => {
     const toastId = toast.loading("Logging Out...");
     try {
@@ -141,11 +93,7 @@ const New_Template1 = () => {
       const hostname = window.location.hostname
         .replace(/^www\./, "")
         .toLowerCase();
-      if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-        navigate(`/${Shop?.shopUsername}`);
-      } else {
-        navigate(`/`);
-      }
+      navigate("/");
     } catch (error) {
       toast.dismiss(toastId);
       toast.error(error.response?.data?.message || "Logout failed");
@@ -202,7 +150,7 @@ const New_Template1 = () => {
 
   return (
     <>
-      <div className="new_template1_container w-full h-full max-w-9xl mx-auto relative">
+      <div className="new_template1_container w-full min-h-screen  h-full max-w-9xl mx-auto relative overflow-hidden">
         <Helmet>
           {/* Basic Meta */}
           <title>
@@ -248,10 +196,7 @@ const New_Template1 = () => {
                 : "https://onlineshop4u.in/og-image.png"
             }
           />
-          <meta
-            property="og:url"
-            content={`https://onlineshop4u.in/${Shop?.shopUsername || ""}`}
-          />
+          <meta property="og:url" content={window.location.href} />
           <meta property="og:type" content="website" />
 
           {/* Twitter Meta */}
@@ -433,9 +378,7 @@ const New_Template1 = () => {
                           onClick={() =>
                             hasSubs
                               ? setExpandedCategory(isOpen ? null : cat._id)
-                              : navigate(
-                                  `/${Shop.shopUsername}/category/${cat.slug}`,
-                                )
+                              : navigate(`category/${cat?.slug}`)
                           }
                           className="w-full flex items-center gap-3 px-4 py-3
                              text-left text-sm font-medium
@@ -480,8 +423,9 @@ const New_Template1 = () => {
                                   key={sub._id}
                                   onClick={() => {
                                     navigate(
-                                      `/${Shop.shopUsername}/category/${cat.slug}/${sub.slug}`,
+                                      `category/${cat.slug}/${sub.slug}`,
                                     );
+
                                     setSideMenuToggle(false);
                                   }}
                                   className="w-full flex items-center gap-3 px-4 py-3 ml-4
@@ -514,67 +458,45 @@ const New_Template1 = () => {
         )}
         {/* Scroll To Top */}
         <ScrollToTopButton />
+          <Navbar
+            Shop={Shop}
+            open={open}
+            setOpen={setOpen}
+            sideMenuToggle={sideMenuToggle}
+            setSideMenuToggle={setSideMenuToggle}
+            Categories={Categories}
+          />
 
-        <AnimatePresence mode="wait">
-          {showLoader ? (
-            <motion.div
-              key="loader"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <TemplateLoader templateLoading={templateLoading} />
-            </motion.div>
-          ) : (
+          {isShopBasePage && (
             <>
-              {/* TopNav */}
-              <Navbar
-                Shop={Shop}
-                open={open}
-                setOpen={setOpen}
-                sideMenuToggle={sideMenuToggle}
-                setSideMenuToggle={setSideMenuToggle}
-                Categories={Categories}
-              />
-              {/* CategoryList */}
               <CategoryList Categories={Categories} Shop={Shop} />
-              {/* Banner */}
               <Banner Shop={Shop} />
-              {/* Categories */}
               <CategoriesRow Categories={Categories} />
-              {/* LatestProduct */}
+
               {Items.length === 0 ? (
                 <Static_LatestProducts />
               ) : (
                 <Dynamic_LatestProducts Items={Items} />
               )}
 
-              {/* CategoryBanner */}
-              {/* {Categories.length > 0 && <CategoryBanner Categories={Categories}/>} */}
               {Categories?.some((cat) => cat.banner?.length > 0) && (
                 <CategoryBanner Categories={Categories} />
               )}
 
-              {/* Offers */}
               {Items.length === 0 ? (
                 <Static_Offers_Products />
               ) : (
                 <Dynamic_Offers_Products Items={Items} />
               )}
-              {/* Features */}
+
               <FeatureSection />
-              {/* Newsletter */}
               <NewsletterSection />
-              {/* Footer */}
-              {Shop.length === 0 ? (
-                <Static_Footer />
-              ) : (
-                <Dynamic_Footer Shop={Shop} />
-              )}
             </>
           )}
-        </AnimatePresence>
+          {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
+          <main className="flex-1">{children}</main>
+          <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
+   
       </div>
     </>
   );

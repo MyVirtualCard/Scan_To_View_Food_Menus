@@ -7,7 +7,7 @@ import ShopCategories from "./Categories/ShopCategories";
 import BestSeller from "./BestSeller/BestSeller";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import axios from "axios";
-import TemplateLoader from "../../Loader/TemplateLoader";
+import TemplateLoader from "../../New_Template1/Loader/TemplateLoader";
 import { motion } from "framer-motion";
 import Offernavbar from "./Navbar/OfferNavbar";
 import CategoryList from "./Category/CategoryList";

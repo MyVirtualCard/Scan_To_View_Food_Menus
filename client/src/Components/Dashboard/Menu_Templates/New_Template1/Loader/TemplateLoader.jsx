@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import Lottie from "lottie-react";
-import loaderAnime from "../../../../assets/Lottie_Animation/Shopping Cart Loader.json";
+import loaderAnime from "../../../../../assets/Lottie_Animation/Shopping Cart Loader.json";
 import { motion, AnimatePresence } from "framer-motion";
 import "./TemplateLoader.scss";
 

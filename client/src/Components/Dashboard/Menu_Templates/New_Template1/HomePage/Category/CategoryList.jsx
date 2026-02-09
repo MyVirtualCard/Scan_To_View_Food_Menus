@@ -258,7 +258,7 @@ export default function CategoriesRow({ Categories }) {
     </Swiper>
 <div className="flex justify-center mt-6">
   <Link
-    to="/categories"
+    to="all-category"
     className="text-sm font-medium text-green-700 hover:underline"
   >
     View all categories →

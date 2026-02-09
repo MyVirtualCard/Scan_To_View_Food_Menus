@@ -19,7 +19,7 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
     let { totalItems, backendUrl, client, setClient, count } =
       useContext(AppContext);
       let navigate=useNavigate()
-  
+  console.log(Shop)
   const isLoggedIn = true; // 🔥 replace with real auth state
 
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
@@ -149,7 +149,8 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
           </div>
         </div>
       </div>
-    </header> :     <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm">
+    </header> :     
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm">
       <div className="max-w-9xl mx-auto px-3 sm:px-6">
         <div className="flex items-center justify-between h-[10vh] gap-3">
 
