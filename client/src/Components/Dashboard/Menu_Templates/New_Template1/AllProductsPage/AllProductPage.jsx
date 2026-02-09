@@ -225,7 +225,7 @@ const filteredProducts = useMemo(() => {
   </div>
 
 {/* MOBILE FILTER / SORT BAR */}
-<div className="lg:hidden sticky top-0 z-40 bg-white border-b border-gray-200">
+<div className="lg:hidden sticky top-18 z-40 bg-white border-b border-gray-200 py-2 px-2">
 
   <div className="flex items-center justify-between px-0 py-1">
 
@@ -267,7 +267,7 @@ const filteredProducts = useMemo(() => {
     {/* RIGHT SIDE CONTROLS */}
     <div className="flex sm:hidden flex-wrap items-center gap-4">
       {/* VIEW TOGGLE */}
-      <div className="flex border border-gray-300 rounded-sm overflow-hidden">
+      <div className="flex border border-gray-300 rounded-none overflow-hidden">
 
         <button
           onClick={() => setViewType("grid")}
@@ -381,7 +381,7 @@ const filteredProducts = useMemo(() => {
 )}
 
   {/* PRODUCTS */}
-  <div className="flex-1">
+  <div className="flex-1 p-2 sm:p-0">
     <AllProducts items={filteredProducts} filters={filters} viewType={viewType} setViewType={setViewType}/>
   </div>
 

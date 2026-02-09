@@ -466,6 +466,7 @@ const New_Template1 = ({
             sideMenuToggle={sideMenuToggle}
             setSideMenuToggle={setSideMenuToggle}
             Categories={Categories}
+            isShopBasePage={isShopBasePage}
           />
 
           {isShopBasePage && (
@@ -495,7 +496,7 @@ const New_Template1 = ({
             </>
           )}
           {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
-          <main className="flex-1 p-2">{children}</main>
+          <main className="flex-1 sm:p-2">{children}</main>
           <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
    
       </div>

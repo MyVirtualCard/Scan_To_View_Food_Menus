@@ -689,7 +689,7 @@ const AllProducts = ({ items = [], Shop, isMainDomain,filters,viewType,setViewTy
   if (!sortedProducts.length) return null;
 
   return (
-    <section className="px-0 sm:px-1 py-2 max-w-9xl mx-auto">
+    <section className="px-0 sm:px-1 sm:py-2 max-w-9xl mx-auto">
       
       {/* HEADER */}
   <div className="border-b border-gray-200 pb-0 mb-3">

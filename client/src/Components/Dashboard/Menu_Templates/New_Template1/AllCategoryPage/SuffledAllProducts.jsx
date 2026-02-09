@@ -337,6 +337,7 @@ const images = useMemo(() => {
     overflow-hidden
     sm:pb-3
     gap-3
+    relative
   "
     >
 
@@ -518,7 +519,7 @@ const images = useMemo(() => {
     gap-2
     sm:transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
     translate-y-0
-  sm:group-hover:-translate-y-[40px] sm:pb-2 
+  sm:group-hover:-translate-y-[40px] sm:pb-2 relative
   "
       >
         {/* INFO */}
@@ -593,6 +594,7 @@ const images = useMemo(() => {
     flex items-center justify-center
     transition-all duration-300
     shadow-sm
+    absolute bottom-2 sm:relative sm:bottom-0
 
     ${
       added
@@ -687,10 +689,10 @@ const randomProducts = useMemo(() => {
 if (!randomProducts.length) return null;
 
   return (
-    <section className="px-3 sm:px-6 py-10">
+    <section className="px-0 sm:px-6 py-10">
       
    {/* HEADER */}
-<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+<div className="flex w-full flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
 
   <div>
     <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
@@ -701,7 +703,7 @@ if (!randomProducts.length) return null;
     </p>
   </div>
 
-  <div className="flex items-center gap-4">
+  <div className="flex flex-1  justify-end w-full items-end gap-4">
 
   
   <Link
