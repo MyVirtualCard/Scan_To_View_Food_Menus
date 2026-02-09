@@ -331,12 +331,15 @@ const images = useMemo(() => {
     border border-gray-300
     shadow-sm hover:shadow-lg
     transition-all duration-300
-    h-[370px]
+    h-[360px]
     sm:h-[450px]
     flex flex-col
     overflow-hidden
     sm:pb-3
     gap-3
+    relative
+
+
   "
     >
 
@@ -553,7 +556,7 @@ const images = useMemo(() => {
             
   {/* DISCOUNT BADGE */}
   {discount > 0 && (
-    <span className="text-[0.7rem] sm:text-xs font-semibold text-green-700">
+    <span className="hidden sm:block text-[0.7rem] sm:text-xs font-semibold text-green-700">
       {discount}% off
     </span>
   )}
@@ -647,10 +650,11 @@ const images = useMemo(() => {
 
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
+import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 
-const AllProducts = ({ items = [], Shop, isMainDomain }) => {
+const AllProducts = ({ items = [], Shop, isMainDomain,filters,viewType,setViewType }) => {
   const [sortType, setSortType] = useState("latest");
-  const [viewType, setViewType] = useState("grid"); // grid | compact
+
 
   const productsPath = isMainDomain
     ? `/${Shop?.shopUsername}/products`
@@ -679,54 +683,102 @@ const AllProducts = ({ items = [], Shop, isMainDomain }) => {
     return copy;
   }, [items, sortType]);
 
+
+
+
   if (!sortedProducts.length) return null;
 
   return (
-    <section className="px-2 sm:px-2 py-2 max-w-9xl mx-auto">
+    <section className="px-0 sm:px-1 py-2 max-w-9xl mx-auto">
       
       {/* HEADER */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-10">
+  <div className="border-b border-gray-200 pb-0 mb-3">
 
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">
-            All Products
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {sortedProducts.length} products available
-          </p>
-        </div>
+  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
 
-        {/* CONTROLS */}
-        <div className="flex flex-wrap items-center gap-4">
+{/* LEFT SIDE */}
+<div className="flex flex-col gap-1">
 
-          {/* SORT */}
-          <select
-            value={sortType}
-            onChange={(e) => setSortType(e.target.value)}
-            className="border px-3 py-2 text-sm rounded-md"
-          >
-            <option value="latest">Latest</option>
-            <option value="priceLow">Price: Low to High</option>
-            <option value="priceHigh">Price: High to Low</option>
-          </select>
+  {/* TITLE ROW */}
+  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
 
-          {/* VIEW TOGGLE */}
-          <button
-            onClick={() =>
-              setViewType(viewType === "grid" ? "compact" : "grid")
+    <div>
+      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">
+        {filters.categoryName
+          ? filters.categoryName
+          : filters.productType
+          ? filters.productType
+          : "All Products"}
+      </h1>
+
+      {/* Subtitle */}
+      <p className="text-sm text-gray-500 mt-1">
+        {sortedProducts.length} products available
+        {filters.productType && ` • ${filters.productType} collection`}
+        {filters.categoryName && ` • Curated selection`}
+      </p>
+    </div>
+  </div>
+
+  {/* Informational Note */}
+  <div className="text-xs text-gray-400">
+    Showing the best matches based on your selected filters and sorting preferences.
+  </div>
+
+</div>
+
+
+
+    {/* RIGHT SIDE CONTROLS */}
+    <div className="hidden sm:flex flex-wrap items-center gap-4">
+      {/* VIEW TOGGLE */}
+      <div className="flex border border-gray-300 rounded-sm overflow-hidden">
+
+        <button
+          onClick={() => setViewType("grid")}
+          className={`
+            px-3 py-2
+            flex items-center justify-center
+            transition
+            ${
+              viewType === "grid"
+                ? "bg-violet-600 text-white"
+                : "bg-white text-gray-600 hover:bg-gray-100"
             }
-            className="text-sm font-semibold border px-3 py-2 rounded-md"
-          >
-            {viewType === "grid" ? "Compact View" : "Grid View"}
-          </button>
+          `}
+        >
+          <LayoutGrid size={16} />
+        </button>
 
-        </div>
+        <button
+          onClick={() => setViewType("compact")}
+          className={`
+            px-3 py-2
+            flex items-center justify-center
+            transition
+            ${
+              viewType === "compact"
+                ? "bg-violet-600 text-white"
+                : "bg-white text-gray-600 hover:bg-gray-100"
+            }
+          `}
+        >
+          <List size={16} />
+        </button>
+
       </div>
+
+    </div>
+
+  </div>
+
+</div>
+
 
       {/* PRODUCT GRID */}
       <div
         className={`
-          grid gap-6
+          grid sm:gap-6 gap-x-3 gap-y-6  
           ${
             viewType === "grid"
               ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4"

@@ -324,21 +324,21 @@ const productTypes = useMemo(() => {
       className="
     bg-white
     border border-gray-200
-    rounded-xl
+    rounded-sm
     shadow-sm
     sticky top-20
     h-[calc(100vh-6rem)]
     overflow-y-auto
-    p-4
+    sm:p-2 p-1
     filter-scroll
   "
     >
-      <h3 className="text-lg font-semibold mb-4">Filters</h3>
+      <h3 className="sm:flex hidden text-lg font-semibold mb-4">Filters</h3>
 
       {/* PRODUCT TYPE */}
-      <div className="mb-8">
+      <div className="sm:mb-8 mb-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+         <h4 className="font-semibold text-[0.6rem] sm:text-sm uppercase tracking-wide text-gray-700">
             Product Type
           </h4>
 
@@ -370,7 +370,7 @@ const productTypes = useMemo(() => {
           group
           flex items-center gap-2
           px-3 py-2
-          rounded-md
+          rounded-sm
           border
           transition-all duration-200
           ${
@@ -405,7 +405,7 @@ const productTypes = useMemo(() => {
       {/* CATEGORY */}
       <div className="mb-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="font-semibold text-sm uppercase tracking-wide text-gray-700">
+          <h4 className="font-semibold text-[0.6rem] sm:text-sm uppercase tracking-wide text-gray-700">
             Categories
           </h4>
 
@@ -491,8 +491,8 @@ const productTypes = useMemo(() => {
       </div>
 
       {/* PRICE FILTER */}
-      <div className="mb-8">
-        <h4 className="font-semibold text-sm uppercase tracking-wide text-gray-700 mb-4">
+      <div className="mb-4 sm:mb-8">
+        <h4 className="font-semibold text-[0.6rem] sm:text-sm uppercase tracking-wide text-gray-700 mb-4">
           Price Range
         </h4>
 
@@ -534,7 +534,7 @@ const productTypes = useMemo(() => {
 
         {/* Quick Presets */}
         <div className="mt-2">
-          <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+          <h4 className="text-[0.6rem]  sm:text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
             Quick Filters
           </h4>
 
@@ -598,15 +598,15 @@ const productTypes = useMemo(() => {
               max: prices[1],
             })
           }
-          className="mt-4 text-xs text-red-500 hover:underline"
+          className="mt-4 w-full flex px-3 justify-end text-xs text-red-500 hover:underline"
         >
           Reset Price
         </button>
       </div>
 
       {/* DISCOUNT FILTER */}
-      <div className="mb-8">
-        <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-700 mb-4">
+      <div className=" mb-4 sm:mb-8">
+        <h4 className="text-[0.6rem] sm:text-sm font-semibold uppercase tracking-wide text-gray-700 mb-4">
           Discount
         </h4>
 
@@ -651,7 +651,7 @@ const productTypes = useMemo(() => {
         onClick={resetFilters}
         className="
     group w-full
-    flex items-center justify-center gap-2
+   hidden sm:flex items-center justify-center gap-2
     py-2.5
     text-sm font-semibold
     rounded-md

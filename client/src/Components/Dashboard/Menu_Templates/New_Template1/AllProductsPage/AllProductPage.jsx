@@ -2,9 +2,14 @@ import React, { useMemo, useState } from "react";
 import AllProducts from "./AllProducts";
 import { useOutletContext } from "react-router-dom";
 import { ProductFilterSidebar } from "./ProductFilterSidebar";
-
+import { Delete, Layout, List } from "lucide-react";
+import { RotateCcw, Check } from "lucide-react";
+import { motion } from "framer-motion";
+import { SlidersHorizontal, ArrowUpDown } from "lucide-react";
 const AllProductPage = () => {
   const { Shop, Items, Categories } = useOutletContext();
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [viewType, setViewType] = useState("grid"); // grid | compact
 const [filters, setFilters] = useState({
   category: "",
   minPrice: "",
@@ -206,8 +211,8 @@ const filteredProducts = useMemo(() => {
 
 
   return (
-    <div className="w-full max-w-9xl  h-full">
- <div className="flex gap-6">
+    <div className="w-full max-w-9xl  h-full relative">
+ <div className="flex sm:flex-row flex-col gap-6">
 
   {/* LEFT SIDENAV */}
   <div className="hidden lg:block w-70 min-h-screen">
@@ -219,9 +224,165 @@ const filteredProducts = useMemo(() => {
     />
   </div>
 
+{/* MOBILE FILTER / SORT BAR */}
+<div className="lg:hidden sticky top-0 z-40 bg-white border-b border-gray-200">
+
+  <div className="flex items-center justify-between px-0 py-1">
+
+    {/* LEFT SIDE */}
+    <motion.button
+      whileTap={{ scale: 0.96 }}
+      onClick={() => setMobileFilterOpen(true)}
+      className="
+        flex items-center gap-2
+        text-sm font-semibold
+        py-1
+        border border-gray-300
+        bg-white
+        shadow-sm
+        transition-all duration-200
+        hover:bg-gray-50
+        px-2
+
+      "
+    >
+      <SlidersHorizontal size={16} />
+      Filters
+
+      {Object.values(filters).some(Boolean) && (
+        <span className="
+          ml-1
+          bg-violet-600 text-white
+          text-[10px]
+          px-1.5 py-0.5
+          rounded-full
+        ">
+          {Object.values(filters).filter(Boolean).length}
+        </span>
+      )}
+    </motion.button>
+
+    
+   
+    {/* RIGHT SIDE CONTROLS */}
+    <div className="flex sm:hidden flex-wrap items-center gap-4">
+      {/* VIEW TOGGLE */}
+      <div className="flex border border-gray-300 rounded-sm overflow-hidden">
+
+        <button
+          onClick={() => setViewType("grid")}
+          className={`
+            px-3 py-1
+            flex items-center justify-center
+            transition
+            ${
+              viewType === "grid"
+                ? "bg-violet-600 text-white"
+                : "bg-white text-gray-600 hover:bg-gray-100"
+            }
+          `}
+        >
+          <Layout size={16} />
+        </button>
+
+        <button
+          onClick={() => setViewType("compact")}
+          className={`
+            px-3 py-1
+            flex items-center justify-center
+            transition
+            ${
+              viewType === "compact"
+                ? "bg-violet-600 text-white"
+                : "bg-white text-gray-600 hover:bg-gray-100"
+            }
+          `}
+        >
+          <List size={16} />
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{/* MOBILE FILTER DRAWER */}
+{mobileFilterOpen && (
+  <>
+    {/* Overlay */}
+    <div
+      className="fixed inset-0 bg-black/40 z-40"
+      onClick={() => setMobileFilterOpen(false)}
+    />
+
+    {/* Drawer */}
+    <div className="
+      fixed top-0 left-0
+      h-full w-[70%] max-w-sm
+      bg-white z-50
+      shadow-xl
+      overflow-y-auto
+      transition-transform duration-300
+    ">
+      
+      {/* Header */}
+      <div className="flex items-center justify-between px-2 py-3 border-b border-gray-300">
+        <h2 className="font-semibold text-md">
+          Filters
+        </h2>
+
+        <button
+          onClick={() => setMobileFilterOpen(false)}
+          className="text-sm text-red-500 cursor-pointer hover:text-red-600"
+        >
+          <Delete/>
+        </button>
+      </div>
+
+      {/* Filter Content */}
+      <div className="p-1">
+        <ProductFilterSidebar
+          categories={Categories}
+          Items={Items}
+          filters={filters}
+          setFilters={setFilters}
+        />
+      </div>
+
+      {/* Footer Actions */}
+      <div className="sticky bottom-0 bg-gray-300 border-t border-gray-300 p-2 flex gap-3 z-10">
+        <button
+          onClick={() => {setFilters({
+            category: "",
+            minPrice: "",
+            maxPrice: "",
+            rating: "",
+            discount: "",
+            productType: null,
+          }),setMobileFilterOpen(false)}}
+          className="flex-1 py-2 flex place-items-center justify-center gap-2 rounded-none text-sm bg-orange-600 text-white hover:bg-orange-500"
+        >
+               <RotateCcw size={16} />
+          Reset
+        </button>
+
+        <button
+          onClick={() => setMobileFilterOpen(false)}
+          className="flex-1 py-2 flex place-items-center justify-center gap-2  bg-green-700 hover:bg-green-800 text-white rounded-none text-sm"
+        >
+          <Check size={16} />
+          Apply Filters
+        </button>
+      </div>
+
+    </div>
+  </>
+)}
+
   {/* PRODUCTS */}
   <div className="flex-1">
-    <AllProducts items={filteredProducts} />
+    <AllProducts items={filteredProducts} filters={filters} viewType={viewType} setViewType={setViewType}/>
   </div>
 
 </div>
