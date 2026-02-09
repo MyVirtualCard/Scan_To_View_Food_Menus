@@ -11,7 +11,7 @@ const shuffleArray = (arr) => {
   return copy;
 };
 
-const CategoryBanner = ({ Categories = [] }) => {
+const CategoryBanner = ({ Categories = [],Shop }) => {
   console.log(Categories)
 
 const allBanners = useMemo(() => {
@@ -153,7 +153,7 @@ const Description = ({ text }) => {
 
      <button
   onClick={() =>
-    (window.location.href = `/category/${current.slug}?view=collection`)
+    (window.location.href = `${Shop?.shopUsername}/category/${current.slug}?view=collection`)
   }
   className="
     group relative inline-flex items-center justify-center

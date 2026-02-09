@@ -13,7 +13,7 @@ const AllCategory = () => {
   Shop={Shop}
 /> */}
 
- <AllCategories Categories={Categories}/>
+ <AllCategories Categories={Categories} Shop={Shop}/>
 
  <SuffledAllProducts Items={Items} Shop={Shop}/>
  </div>

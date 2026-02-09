@@ -473,7 +473,7 @@ const New_Template1 = ({
             <>
               <CategoryList Categories={Categories} Shop={Shop} />
               <Banner Shop={Shop} />
-              <CategoriesRow Categories={Categories} />
+              <CategoriesRow Categories={Categories} Shop={Shop} />
 
               {Items.length === 0 ? (
                 <Static_LatestProducts />
@@ -482,7 +482,7 @@ const New_Template1 = ({
               )}
 
               {Categories?.some((cat) => cat.banner?.length > 0) && (
-                <CategoryBanner Categories={Categories} />
+                <CategoryBanner Categories={Categories} Shop={Shop}/>
               )}
 
               {Items.length === 0 ? (

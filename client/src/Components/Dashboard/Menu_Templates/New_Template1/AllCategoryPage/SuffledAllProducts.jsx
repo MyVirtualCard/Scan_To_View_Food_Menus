@@ -693,13 +693,13 @@ const randomProducts = useMemo(() => {
 
   const shuffled = shuffleProducts(Items);
 
-  return shuffled.slice(0, 15); // limit grid size
+  return shuffled.slice(0, 10); // limit grid size
 }, [Items]);
 
 if (!randomProducts.length) return null;
 
   return (
-    <section className="px-0 sm:px-6 py-10">
+    <section className="px-0 sm:px-2 py-10">
       
    {/* HEADER */}
 <div className="flex w-full flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">

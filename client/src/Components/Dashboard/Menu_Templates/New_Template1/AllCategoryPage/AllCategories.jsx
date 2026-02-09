@@ -15,7 +15,7 @@ const getMeta = (meta = "") => {
   return `${a.trim()} | ${b.trim()}`;
 };
 
-export default function AllCategories({ Categories = [] }) {
+export default function AllCategories({ Categories = [],Shop }) {
 
   const sorted = useMemo(() => {
     return [...Categories].sort(
@@ -26,7 +26,7 @@ export default function AllCategories({ Categories = [] }) {
   if (!sorted.length) return null;
 
   return (
-    <section className="w-full bg-[#f8f9fb] py-1 sm:py-2 px-0 sm:px-4">
+    <section className="w-full bg-[#f8f9fb] py-1 sm:py-2 px-0 sm:px-2">
       <div className="max-w-9xl mx-auto">
 
         {/* TITLE */}
@@ -55,7 +55,8 @@ export default function AllCategories({ Categories = [] }) {
           {sorted.map((cat) => (
             <Link
               key={cat._id}
-              to={`category/${cat.slug}`}
+              
+                to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
               className="group"
             >
        <div

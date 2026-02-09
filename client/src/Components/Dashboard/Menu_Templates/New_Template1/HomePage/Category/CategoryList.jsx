@@ -56,7 +56,7 @@ const getMeta = (meta = "") => {
   return `${a.trim()} | ${b.trim()}`;
 };
 
-export default function CategoriesRow({ Categories }) {
+export default function CategoriesRow({ Categories,Shop }) {
   const data = Categories.length ? Categories : DUMMY_CATEGORIES;
 
   const sorted = useMemo(() => {
@@ -167,7 +167,7 @@ export default function CategoriesRow({ Categories }) {
       {sorted.map((cat, index) => (
         <SwiperSlide key={cat._id || index}>
           <Link
-            to={`/${cat.slug}`}
+            to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
             className="group block h-full"
           >
      <div
