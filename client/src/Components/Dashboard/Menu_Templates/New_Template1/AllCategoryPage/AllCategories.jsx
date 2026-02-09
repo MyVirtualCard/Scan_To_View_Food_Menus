@@ -67,14 +67,14 @@ export default function AllCategories({ Categories = [] }) {
     flex flex-col
     justify-between
     h-full
-    min-h-[300px]
+    min-h-[200px]
     transition-all duration-300 ease-out
     hover:shadow-lg
     hover:-translate-y-1
   "
 >
   {/* IMAGE AREA */}
-  <div className="relative w-full h-[200px] bg-gray-50 rounded-t-xl overflow-hidden flex items-center justify-center">
+  <div className="relative w-full h-[150px] bg-gray-50 rounded-t-xl overflow-hidden flex items-center justify-center">
 
     {/* Product Count Badge */}
     {cat.productCount && (
@@ -90,7 +90,7 @@ export default function AllCategories({ Categories = [] }) {
         max-h-[100%]
         object-contain
         transition-transform duration-500
-        group-hover:scale-105
+        sm:group-hover:scale-102
       "
       loading="lazy"
     />
@@ -105,7 +105,7 @@ export default function AllCategories({ Categories = [] }) {
   </div>
 
   {/* CONTENT AREA */}
-  <div className="flex flex-col flex-grow justify-between p-4 text-center">
+  <div className="flex flex-col flex-grow justify-between p-2 sm:p-4 text-center">
 
     <div>
       <h4 className="text-md font-semibold text-gray-900 line-clamp-1">
@@ -125,8 +125,8 @@ export default function AllCategories({ Categories = [] }) {
         mt-4
         text-xs
         font-medium
-        text-violet-600
-        opacity-0
+        text-green-700
+        sm:opacity-0 opacity-100
         group-hover:opacity-100
         transition duration-300
       "

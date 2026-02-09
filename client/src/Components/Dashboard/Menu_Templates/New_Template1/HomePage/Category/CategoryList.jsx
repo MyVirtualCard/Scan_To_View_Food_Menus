@@ -191,7 +191,7 @@ export default function CategoriesRow({ Categories }) {
   "
 >
   {/* IMAGE WRAPPER */}
-  <div className="relative h-[200px] w-full flex items-center justify-center mb-4 overflow-hidden">
+  <div className="relative h-[120px] w-full flex items-center justify-center mb-4 overflow-hidden">
 
     {/* IMAGE */}
     <img
