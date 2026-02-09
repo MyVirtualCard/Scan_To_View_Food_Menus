@@ -445,7 +445,6 @@ const images = useMemo(() => {
     px-2 py-2 sm:px-3
     flex items-end justify-between gap-2
  
-    border-t border-gray-200
      bg-gradient-to-t from-black/20 via-black/20
     sm:border-none
     sm:bg-gradient-to-t sm:from-black/50 sm:via-black/30 sm:to-transparent
