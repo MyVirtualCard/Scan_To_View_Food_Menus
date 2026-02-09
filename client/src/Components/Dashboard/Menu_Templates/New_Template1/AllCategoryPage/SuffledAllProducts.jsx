@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 //Product Card
 
-const ProductCard = ({ item, navbarStyling }) => {
+const ProductCard = ({ item, navbarStyling}) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -647,63 +647,23 @@ const images = useMemo(() => {
 
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
-const STORAGE_KEY = "GLOBAL_OFFER_END_TIME";
 
-/* ---------- Utility: Shuffle ---------- */
-const shuffleProducts = (products) => {
-  const arr = [...products];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-};
-
-/* ---------- Countdown Hook ---------- */
-function useOfferCountdown(durationMs) {
-  const endTimeRef = useRef(null);
-  const [timeLeft, setTimeLeft] = useState(0);
-
-  useEffect(() => {
-    const storedEnd = localStorage.getItem(STORAGE_KEY);
-
-    if (storedEnd && Number(storedEnd) > Date.now()) {
-      endTimeRef.current = Number(storedEnd);
-    } else {
-      const newEnd = Date.now() + durationMs;
-      endTimeRef.current = newEnd;
-      localStorage.setItem(STORAGE_KEY, newEnd);
-    }
-
-    const interval = setInterval(() => {
-      const diff = endTimeRef.current - Date.now();
-
-      if (diff <= 0) {
-        const nextEnd = Date.now() + durationMs;
-        endTimeRef.current = nextEnd;
-        localStorage.setItem(STORAGE_KEY, nextEnd);
-        setTimeLeft(nextEnd - Date.now());
-      } else {
-        setTimeLeft(diff);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [durationMs]);
-
-  const hours = Math.floor(timeLeft / (1000 * 60 * 60));
-  const minutes = Math.floor((timeLeft / (1000 * 60)) % 60);
-  const seconds = Math.floor((timeLeft / 1000) % 60);
-
-  return { hours, minutes, seconds };
-}
 
 /* ---------- Main Component ---------- */
 
-const SuffledAllProducts = ({ Items = [], DynamicStyling }) => {
+const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop}) => {
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
+const hostname = window.location.hostname
+  .replace(/^www\./, "")
+  .toLowerCase();
+
+const isMainDomain = hostname === "onlineshop4u.in" || hostname === "localhost";
+
+const productsPath = isMainDomain
+  ? `/${Shop?.shopUsername}/products`
+  : `/products`;
 
 
 const shuffleProducts = (arr) => {
@@ -743,18 +703,14 @@ if (!randomProducts.length) return null;
 
   <div className="flex items-center gap-4">
 
-    {/* Optional Freshness Tag Instead of Countdown */}
-    {/* <div className="bg-violet-50 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full">
-      Updated Regularly
-    </div> */}
-
-    <Link
-      to="/all-products"
-      className="flex items-center gap-1 text-sm font-semibold text-violet-600 hover:underline"
-    >
-      View All
-      <IoIosArrowForward />
-    </Link>
+  
+  <Link
+  to={productsPath}
+  className="flex items-center gap-1 text-sm font-semibold text-violet-600 hover:underline"
+>
+  View All
+  <IoIosArrowForward />
+</Link>
 
   </div>
 </div>

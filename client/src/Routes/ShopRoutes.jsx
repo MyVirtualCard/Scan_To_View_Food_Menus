@@ -212,18 +212,25 @@ import ShopWrapper from "../ShopWrapper.jsx";
 const AllCategoryPage = React.lazy(() =>
   import("../Components/Dashboard/Menu_Templates/New_Template1/AllCategoryPage/AllCategoryPage.jsx")
 );
+const AllProductsPage = React.lazy(() =>
+  import("../Components/Dashboard/Menu_Templates/New_Template1/AllProductsPage/AllProductPage.jsx")
+);
 const ShopRoutes = () => {
   return (
     <Routes>
 
       {/* MAIN DOMAIN: /:shopUsername/* */}
       <Route path=":shopUsername/*" element={<ShopWrapper />}>
-        <Route path="all-category" element={<AllCategoryPage />} />
+   <Route path="categories" element={<AllCategoryPage />} />
+  <Route path="products" element={<AllProductsPage />} />
       </Route>
 
       {/* SUBDOMAIN + CUSTOM DOMAIN: /* */}
       <Route path="/*" element={<ShopWrapper />}>
-        <Route path="all-category" element={<AllCategoryPage />} />
+ <Route path="categories" element={<AllCategoryPage />} />
+  <Route path="products" element={<AllProductsPage />} />
+  {/* <Route path="category/:slug" element={<CategoryPage />} />
+  <Route path="product/:slug" element={<ProductPage />} /> */}
       </Route>
 
     </Routes>

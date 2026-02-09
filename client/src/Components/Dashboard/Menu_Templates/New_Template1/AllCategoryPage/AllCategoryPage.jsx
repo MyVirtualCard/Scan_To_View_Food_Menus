@@ -10,7 +10,7 @@ const AllCategory = () => {
  <div className='w-full max-w-9xl  h-full'>
  <AllCategories Categories={Categories}/>
 
- <SuffledAllProducts Items={Items}/>
+ <SuffledAllProducts Items={Items} Shop={Shop}/>
  </div>
   )
 }
