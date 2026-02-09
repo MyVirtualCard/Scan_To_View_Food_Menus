@@ -210,7 +210,7 @@ import { Routes, Route } from "react-router-dom";
 import ShopWrapper from "../ShopWrapper.jsx";
 // Lazy pages
 const AllCategoryPage = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/New_Template1/AllCategoryPage/AllCategory.jsx")
+  import("../Components/Dashboard/Menu_Templates/New_Template1/AllCategoryPage/AllCategoryPage.jsx")
 );
 const ShopRoutes = () => {
   return (

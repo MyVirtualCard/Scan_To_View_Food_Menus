@@ -150,7 +150,7 @@ const New_Template1 = ({
 
   return (
     <>
-      <div className="new_template1_container w-full min-h-screen  h-full max-w-9xl mx-auto relative overflow-hidden">
+      <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
         <Helmet>
           {/* Basic Meta */}
           <title>
@@ -458,6 +458,7 @@ const New_Template1 = ({
         )}
         {/* Scroll To Top */}
         <ScrollToTopButton />
+
           <Navbar
             Shop={Shop}
             open={open}
@@ -494,7 +495,7 @@ const New_Template1 = ({
             </>
           )}
           {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 p-2">{children}</main>
           <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
    
       </div>

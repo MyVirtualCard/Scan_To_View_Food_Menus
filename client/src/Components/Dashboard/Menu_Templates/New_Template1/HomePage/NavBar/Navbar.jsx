@@ -19,7 +19,6 @@ const Navbar = ({Shop,open, setOpen,sideMenuToggle,setSideMenuToggle,Categories}
     let { totalItems, backendUrl, client, setClient, count } =
       useContext(AppContext);
       let navigate=useNavigate()
-  console.log(Shop)
   const isLoggedIn = true; // 🔥 replace with real auth state
 
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();

@@ -25,6 +25,7 @@ import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 import Static_Design from "./Components/Dashboard/Menu_Templates/Static_Design/Static_Design.jsx";
 import HomePage from "./Components/Dashboard/Menu_Templates/Design3/HomePage/HomePage.jsx";
 import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx";
+import ScrollToTop from "./ScrollToTop.jsx";
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(() =>
@@ -189,6 +190,7 @@ const App = () => {
 />
 
       <Suspense fallback={<PageLoader />}>
+      <ScrollToTop/>
         <Routes>
           {/* Landing page only on main domain */}
           {isMainDomain && <Route path="/" element={<LandingPage />} />}

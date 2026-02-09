@@ -12,33 +12,19 @@ const shuffleArray = (arr) => {
 };
 
 const CategoryBanner = ({ Categories = [] }) => {
+  console.log(Categories)
+
 const allBanners = useMemo(() => {
   return Categories
-    .filter(c => c?.showCategory)
-    .flatMap(c => {
-      // UPLOAD IMAGE TYPE
-      if (c.BannerImageType === "Upload_Image") {
-        return (c.banner || []).map(b => ({
-          url: b.url,
-          categoryName: c.categoryName,
-          slug: c.slug,
-          description: c.description,
-        }));
-      }
-
-      
-// PASTE IMAGE TYPE (single URL)
-if (c.BannerImageType === "Paste_Image_Address" && c.BannerImageAddress) {
-  return [{
-    url: c.BannerImageAddress,
-    categoryName: c.categoryName,
-    slug: c.slug,
-    description: c.description,
-  }];
-}
-
-      return [];
-    });
+    .filter(c => c?.showCategory && Array.isArray(c.banner) && c.banner.length > 0)
+    .flatMap(c =>
+      c.banner.map(b => ({
+        url: b.url,
+        categoryName: c.categoryName,
+        slug: c.slug,
+        description: c.description,
+      }))
+    );
 }, [Categories]);
 
 

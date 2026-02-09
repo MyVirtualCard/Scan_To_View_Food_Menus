@@ -136,7 +136,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
 //         © {new Date().getFullYear()} {Shop?.shopName}. All rights reserved.
 //       </div>
 //     </footer>
-<footer className={`bg-gray-950 text-gray-300 ${isShopBasePage? 'pt-14 sm:pt-20' : 'pt-10'} absolute bottom-0 left-0 w-full max-w-9xl`}>
+<footer className={`bg-gray-950 text-gray-300 ${isShopBasePage? 'pt-14 sm:pt-20' : 'pt-10'}  w-full max-w-9xl`}>
   <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-10">
 
 {/* BRAND */}

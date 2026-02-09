@@ -180,7 +180,7 @@ export default function CategoriesRow({ Categories }) {
     flex flex-col items-center
     justify-center
     p-2
-    sm:p-6
+    sm:p-2
     mb-5
     sm:mb-10
     transition-all duration-300 ease-out
@@ -191,17 +191,17 @@ export default function CategoriesRow({ Categories }) {
   "
 >
   {/* IMAGE WRAPPER */}
-  <div className="relative h-[120px] w-full flex items-center justify-center mb-4 overflow-hidden">
+  <div className="relative h-[200px] w-full flex items-center justify-center mb-4 overflow-hidden">
 
     {/* IMAGE */}
     <img
       src={getImage(cat)}
       alt={cat.categoryName}
       className="
-      w-full
+      w-[95%]
         max-h-full object-contain
         transition-all duration-500
-        group-hover:scale-110
+        group-hover:scale-105
         group-hover:opacity-80
       "
     />
@@ -256,7 +256,7 @@ export default function CategoriesRow({ Categories }) {
         
       ))}
     </Swiper>
-<div className="flex justify-center mt-6">
+<div className="flex justify-center">
   <Link
     to="all-category"
     className="text-sm font-medium text-green-700 hover:underline"
