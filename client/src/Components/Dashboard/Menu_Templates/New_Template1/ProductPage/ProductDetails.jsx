@@ -293,7 +293,7 @@ const handleCartClick = async () => {
 
           {/* PRODUCT LABEL BADGE */}
           {activeItem?.productLabel && activeItem.productLabel !== "none" && (
-            <span className="absolute top-1 left-1 sm:top-3 sm:left-3 z-10 px-3 py-1 text-[0.6rem] sm:text-xs font-mono sm:font-semibold text-white bg-black">
+            <span className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 px-3 py-1 text-[0.6rem] sm:text-xs font-mono sm:font-semibold text-white bg-black">
               {activeItem.productLabel.replace("-", " ").toUpperCase()}
             </span>
           )}
