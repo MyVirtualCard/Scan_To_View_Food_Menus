@@ -1,0 +1,189 @@
+import React, { useMemo } from "react";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import ProductDetails from "./ProductDetails";
+import CategoryAllProducts from "./CategoryAllProducts";
+import { ArrowRightIcon, MoveRight } from "lucide-react";
+
+const ProductPage = () => {
+  let navigate=useNavigate()
+  const { Shop, Items, Categories } = useOutletContext();
+
+  const { categorySlug, productSlug } = useParams();
+
+  // 🔥 Find product instantly
+  const product = useMemo(() => {
+    return Items?.find((item) => item.slug === productSlug);
+  }, [Items, productSlug]);
+
+const relatedProducts = useMemo(() => {
+  if (!product) return [];
+
+  let related = [];
+
+  // 1️⃣ Match by productType first
+  if (product.productType) {
+    related = Items.filter(
+      (item) =>
+        item.productType === product.productType &&
+        item.slug !== product.slug
+    );
+  }
+
+  // 2️⃣ If less than 6 → fallback to parentCategory
+  if (related.length < 6) {
+    const parentMatches = Items.filter(
+      (item) =>
+        item.parentCategory?.toString() ===
+          product.parentCategory?.toString() &&
+        item.slug !== product.slug
+    );
+
+    related = [...new Map(
+      [...related, ...parentMatches].map(item => [item._id, item])
+    ).values()];
+  }
+
+  return related.slice(0, 20);
+
+}, [Items, product]);
+
+const categoryProducts = Items.filter(
+  (item) =>
+    item.parentCategory?.toString() ===
+    product.parentCategory?.toString()
+);
+
+const currentIndex = categoryProducts.findIndex(
+  (item) => item._id === product._id
+);
+
+const totalProducts = categoryProducts.length;
+
+const prevProduct =
+  currentIndex > 0 ? categoryProducts[currentIndex - 1] : null;
+
+const nextProduct =
+  currentIndex < totalProducts - 1
+    ? categoryProducts[currentIndex + 1]
+    : null;
+
+   const hostname = window.location.hostname
+  .replace(/^www\./, "")
+  .toLowerCase();
+ 
+const isMainDomain = hostname === "onlineshop4u.in" || hostname === "localhost";
+const productsPath = isMainDomain
+  ? `/${Shop?.shopUsername}`
+  : `/`;
+  if (!product) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <h2 className="text-xl font-semibold">Product Not Found</h2>
+      </div>
+    );
+  }
+
+  return (
+  <>
+{/* ================= PRODUCT TOP NAVIGATION ================= */}
+<div className="w-full mb-4 sm:mb-6 border-b border-gray-200 sm:pb-4 px-2 py-2 sm:h-[5vh]">
+
+  <div className="flex flex-col place-items-center sm:flex-row sm:items-center sm:justify-between sm:gap-4 gap-2">
+
+    {/* ================= BREADCRUMB ================= */}
+    <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1">
+
+      <button
+        onClick={() => navigate(productsPath)}
+        className="hover:text-blue-700 transition"
+      >
+        Home
+      </button>
+
+      <span><ArrowRightIcon/></span>
+
+      <button
+        onClick={() =>
+          navigate(
+            isMainDomain
+              ? `/${Shop?.shopUsername}/category/${categorySlug}`
+              : `/category/${categorySlug}`
+          )
+        }
+        className="hover:text-blue-700 transition capitalize"
+      >
+        {categorySlug}
+      </button>
+
+      <span><ArrowRightIcon/></span>
+
+      <span className="text-gray-900 font-medium truncate max-w-[180px] sm:max-w-none line-clamp-1">
+        {product.itemName}
+      </span>
+
+    </nav>
+
+    {/* ================= PREV / NEXT ================= */}
+    <div className="flex items-center gap-6 text-sm">
+
+      {/* PREVIOUS */}
+      {prevProduct ? (
+        <button
+          onClick={() =>
+            navigate(
+              isMainDomain
+                ? `/${Shop?.shopUsername}/collections/${categorySlug}/products/${prevProduct.slug}`
+                : `/collections/${categorySlug}/products/${prevProduct.slug}`
+            )
+          }
+          className="flex items-center gap-1 text-gray-600 hover:text-black transition"
+        >
+          <span className="text-lg">←</span>
+          <span className="hidden sm:inline">Previous</span>
+        </button>
+      ) : (
+        <span className="flex items-center gap-1 text-gray-300 cursor-not-allowed">
+          <span className="text-lg">←</span>
+          <span className="hidden sm:inline">Previous</span>
+        </span>
+      )}
+
+      {/* POSITION */}
+      <span className="text-gray-400 text-xs sm:text-sm">
+        {currentIndex + 1} of {totalProducts}
+      </span>
+
+      {/* NEXT */}
+      {nextProduct ? (
+        <button
+          onClick={() =>
+            navigate(
+              isMainDomain
+                ? `/${Shop?.shopUsername}/collections/${categorySlug}/products/${nextProduct.slug}`
+                : `/collections/${categorySlug}/products/${nextProduct.slug}`
+            )
+          }
+          className="flex items-center gap-1 text-gray-600 hover:text-black transition"
+        >
+          <span className="hidden sm:inline">Next</span>
+          <span className="text-lg">→</span>
+        </button>
+      ) : (
+        <span className="flex items-center gap-1 text-gray-300 cursor-not-allowed">
+          <span className="hidden sm:inline">Next</span>
+          <span className="text-lg">→</span>
+        </span>
+      )}
+
+    </div>
+  </div>
+</div>
+
+
+  <ProductDetails product={product} Shop={Shop}/>
+  <CategoryAllProducts Items={relatedProducts} Shop={Shop} Categories={Categories} categorySlug={categorySlug}/>
+  </>
+  );
+};
+
+export default ProductPage;

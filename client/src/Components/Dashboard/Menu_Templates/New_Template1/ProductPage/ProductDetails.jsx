@@ -1,0 +1,647 @@
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import {
+  FaFacebookF,
+  FaTwitter,
+  FaPinterestP,
+  FaInstagram,
+  FaWhatsapp,
+  FaYoutube,
+  FaHeart,
+  FaRegHeart,
+  FaCheck,
+  FaShoppingCart,
+} from "react-icons/fa";
+
+import { FaLink } from "react-icons/fa";
+import { AppContext } from "../../../../../../Context/Global_Context";
+
+const ProductDetails = ({ product, Shop }) => {
+  const { toggleWishlist, isInWishlist,addToCart,    getItemQuantity,
+    updateQuantity,
+    removeFromCart, } = useContext(AppContext);
+  const [qty, setQty] = useState(1);
+
+  const isFootwear = product.footwearVariants?.length > 0;
+
+  /* ========================================
+     NORMAL PRODUCT (sizes / variants)
+  ======================================== */
+  const flatVariants = useMemo(() => {
+    if (isFootwear) return [];
+    if (product.sizes?.length) return product.sizes;
+    if (product.variants?.length) return product.variants;
+    return [];
+  }, [product, isFootwear]);
+
+  /* ========================================
+     STATE
+  ======================================== */
+  const [selectedVariant, setSelectedVariant] = useState(null);
+  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
+
+  /* ========================================
+     DEFAULT SELECTION
+  ======================================== */
+  useEffect(() => {
+    if (isFootwear) {
+      const firstSize = product.footwearVariants[0];
+      setSelectedSize(firstSize);
+      setSelectedColor(firstSize?.colors?.[0]);
+    } else if (flatVariants.length > 0) {
+      setSelectedVariant(flatVariants[0]);
+    }
+  }, [product]);
+
+  /* ========================================
+     ACTIVE ITEM (PRICE SOURCE)
+  ======================================== */
+  const activeItem = isFootwear ? selectedColor : selectedVariant;
+
+  /* ========================================
+     IMAGES
+  ======================================== */
+  const images = useMemo(() => {
+    if (!activeItem) return [];
+
+    if (activeItem.ImageType === "Paste_Image_Address") {
+      return activeItem.ImageAddress || [];
+    }
+
+    return activeItem.images || [];
+  }, [activeItem]);
+
+  const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    setActiveImage(0);
+  }, [activeItem]);
+
+  /* ========================================
+     PRICE
+  ======================================== */
+  const price = activeItem?.offerPrice || activeItem?.price;
+  const originalPrice = activeItem?.offerPrice ? activeItem.price : null;
+  const discount = activeItem?.discount || 0;
+
+  const [viewCount] = useState(() => Math.floor(Math.random() * 80) + 120);
+
+  const [soldCount] = useState(() => Math.floor(Math.random() * 50) + 30);
+
+  //Social Media
+
+  const currentUrl = window.location.href;
+  const shareText = encodeURIComponent(product?.itemName || "");
+  const encodedUrl = encodeURIComponent(currentUrl);
+
+  const socialLinks = [];
+
+  // FACEBOOK SHARE
+  if (Shop?.facebook) {
+    socialLinks.push({
+      icon: <FaFacebookF />,
+      url: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+    });
+  }
+
+  // TWITTER SHARE
+  if (Shop?.twitter) {
+    socialLinks.push({
+      icon: <FaTwitter />,
+      url: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${shareText}`,
+    });
+  }
+
+  // INSTAGRAM (cannot direct share, open profile)
+  if (Shop?.instagram) {
+    socialLinks.push({
+      icon: <FaInstagram />,
+      url: Shop.instagram,
+    });
+  }
+
+  // WHATSAPP SHARE
+  if (Shop?.whatsapp?.number) {
+    socialLinks.push({
+      icon: <FaWhatsapp />,
+      url: `https://wa.me/${Shop?.whatsapp?.countryCode}${Shop.whatsapp.number}?text=${encodedUrl}`,
+    });
+  }
+
+  // YOUTUBE (open channel)
+  if (Shop?.youtube) {
+    socialLinks.push({
+      icon: <FaYoutube />,
+      url: Shop.youtube,
+    });
+  }
+  const [shareOpen, setShareOpen] = useState(false);
+  useEffect(() => {
+    const handleClickOutside = () => setShareOpen(false);
+    if (shareOpen) {
+      document.addEventListener("click", handleClickOutside);
+    }
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, [shareOpen]);
+const handleAddToCart = () => {
+  let selectedOption = null;
+
+  // FOOTWEAR (size + color)
+  if (isFootwear) {
+    if (!selectedSize) return;
+    if (!selectedColor) return;
+
+    selectedOption = selectedColor;
+  }
+
+  // NORMAL PRODUCT (sizes / variants)
+  else if (flatVariants.length > 0) {
+    if (!selectedVariant) return;
+    selectedOption = selectedVariant;
+  }
+
+  // SIMPLE PRODUCT (no variants)
+  else {
+    selectedOption = product;
+  }
+
+  // Stock validation
+  if (!selectedOption || selectedOption.stock <= 0) {
+    return;
+  }
+
+  // Quantity validation
+  if (qty > selectedOption.stock) {
+    return;
+  }
+
+  addToCart(product, selectedOption, qty);
+};
+const [adding, setAdding] = useState(false);
+const [added, setAdded] = useState(false);
+const handleCartClick = async () => {
+  if (!activeItem || activeItem.stock <= 0) return;
+
+  setAdding(true);
+
+  setTimeout(() => {
+    handleAddToCart();   // your original function
+    setAdding(false);
+    setAdded(true);
+
+    setTimeout(() => setAdded(false), 1500);
+  }, 400);
+};
+
+
+  if (!product) return null;
+  /* ========================================
+     UI
+  ======================================== */
+  return (
+    <div className="max-w-9xl mx-auto p-2 sm:p-4 md:p-8 grid grid-cols-1 lg:grid-cols-2 sm:gap-6 gap-6">
+      {/* ================= IMAGES ================= */}
+      <div className="flex-col-reverse md:flex-row flex gap-5">
+        {/* Thumbnails */}
+        <div className="md:flex md:flex-col grid grid-cols-5 gap-2 sm:gap-4">
+          {images.map((img, index) => (
+            <img
+              key={index}
+              src={img}
+              alt="thumb"
+              onMouseEnter={() => setActiveImage(index)}
+              onClick={() => setActiveImage(index)}
+              className={`h-15 w-15 sm:w-20 sm:h-20 my-auto sm:my-0 object-cover cursor-pointer rounded-none border border-gray-300 transition-all duration-200
+        ${
+          activeImage === index
+            ? "border-black scale-105 shadow-md"
+            : "border-gray-200 hover:border-gray-400"
+        }`}
+            />
+          ))}
+        </div>
+
+        {/* Main Image Wrapper */}
+        <div className="relative flex-1 bg-white overflow-hidden border border-gray-300 group max-h-[600px] p-2 sm:p-0">
+          {/* ================= SHARE BUTTON ================= */}
+          <div
+            className="absolute top-3 right-3 z-30"
+            onMouseEnter={() => window.innerWidth > 1024 && setShareOpen(true)}
+            // onMouseLeave={() => window.innerWidth > 1024 && setShareOpen(false)}
+          >
+            {/* Main Share Icon */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (window.innerWidth <= 1024) {
+                  setShareOpen(!shareOpen);
+                }
+              }}
+              className="w-10 h-10 flex items-center justify-center bg-white border border-gray-300 rounded-full shadow hover:scale-105 transition"
+            >
+              🔗
+            </button>
+
+            {/* SHARE ICONS PANEL */}
+            <div
+              className={`absolute top-0 right-12 flex items-center gap-3 transition-all duration-300
+      ${shareOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-3 pointer-events-none"}
+    `}
+            >
+              {/* Facebook */}
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition"
+              >
+                <FaFacebookF size={14} />
+              </a>
+
+              {/* Twitter */}
+              <a
+                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition"
+              >
+                <FaTwitter size={14} />
+              </a>
+
+              {/* WhatsApp */}
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(product?.itemName + " " + window.location.href)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition"
+              >
+                <FaWhatsapp size={14} />
+              </a>
+
+              {/* Copy Link */}
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  setShareOpen(false);
+                }}
+                className="w-9 h-9 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition"
+              >
+                <FaLink size={14} />
+              </button>
+            </div>
+          </div>
+
+          {/* PRODUCT LABEL BADGE */}
+          {activeItem?.productLabel && activeItem.productLabel !== "none" && (
+            <span className="absolute top-3 left-3 z-10 px-3 py-1 text-xs font-semibold text-white bg-black">
+              {activeItem.productLabel.replace("-", " ").toUpperCase()}
+            </span>
+          )}
+
+          {/* MAIN IMAGE */}
+          {images[activeImage] ? (
+            <img
+              key={activeImage}
+              src={images[activeImage]}
+              alt="product"
+              className="w-[80%] mx-auto sm:w-full h-[200px] sm:h-[500px] object-contain transition-all duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="h-[500px] flex items-center justify-center text-gray-400">
+              No Image
+            </div>
+          )}
+        </div>
+      </div>
+      {/* ================= DETAILS ================= */}
+      <div className="flex flex-col gap-4 bg-[#E3DAD6] sm:p-8 p-2">
+        {/* TITLE */}
+        <h1 className="text-lg md:text-3xl font-[500] sm:font-semibold leading-tight">
+          {product.itemName}
+        </h1>
+        {/* PRICE */}
+        {activeItem && (
+          <div className="flex items-end gap-4">
+            <span className="text-2xl md:text-4xl font-semibold sm:font-bold">
+              ₹{price}
+            </span>
+
+            {originalPrice && (
+              <>
+                <span className="line-through text-gray-400 text-lg">
+                  ₹{originalPrice}
+                </span>
+                <span className="bg-green-100 text-green-700 text-sm px-2 py-1 rounded">
+                  {discount}% OFF
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ================= VARIANTS ================= */}
+
+        {isFootwear && (
+          <>
+            <div>
+              <h3 className="font-medium mb-3">Size</h3>
+              <div className="flex flex-wrap gap-3">
+                {product.footwearVariants.map((sizeObj) => (
+                  <button
+                    key={sizeObj._id}
+                    onClick={() => {
+                      setSelectedSize(sizeObj);
+                      setSelectedColor(sizeObj.colors[0]);
+                    }}
+                    className={`px-5 py-1 sm:px-7 sm:py-2 border text-lg sm:font-semibold transition
+              ${
+                selectedSize?._id === sizeObj._id
+                  ? "bg-black text-white"
+                  : "hover:border-black"
+              }`}
+                  >
+                    {sizeObj.size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {selectedSize && (
+              <div>
+                <h3 className="font-medium mb-3">Color</h3>
+                <div className="flex gap-3">
+                  {selectedSize.colors.map((color) => (
+                    <button
+                      key={color._id}
+                      onClick={() => setSelectedColor(color)}
+                      className={`w-10 h-10 rounded-full hover:border hover:border-gray-300  transition
+                ${
+                  selectedColor?._id === color._id
+                    ? "border-black scale-110"
+                    : "border-gray-300"
+                }`}
+                      style={{ backgroundColor: color.colorCode }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {!isFootwear && flatVariants.length > 0 && (
+          <div>
+            <h3 className="font-medium mb-3">Select Option</h3>
+            <div className="flex flex-wrap gap-3">
+              {flatVariants.map((variant) => (
+                <button
+                  key={variant._id}
+                  onClick={() => setSelectedVariant(variant)}
+                  disabled={variant.stock <= 0}
+                  className={`px-4 py-2 border text-sm transition
+            ${
+              selectedVariant?._id === variant._id
+                ? "bg-black text-white"
+                : "hover:border-black"
+            }
+            ${variant.stock <= 0 ? "opacity-40 cursor-not-allowed" : ""}
+            `}
+                >
+                  {variant.size || variant.label || "Option"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* STOCK */}
+        {activeItem && (
+          <div className="">
+            {activeItem.stock > 0 ? (
+              <>
+                <h3 className="font-medium mb-3">Availability</h3>
+                <span className="text-gray-800 font-semibold border border-gray-400 p-2 ">
+                  {activeItem.stock} In Stock!
+                </span>
+              </>
+            ) : (
+              <span className="text-red-500 font-medium">Out of Stock</span>
+            )}
+          </div>
+        )}
+
+        {/* ================= SHIPPING INFO ================= */}
+        {Shop?.freeDeliveryLimit && (
+          <div className="mt-2 text-sm">
+            {price >= Shop.freeDeliveryLimit ? (
+              <div className="flex items-center gap-2 text-green-600 font-medium">
+                <span>
+                  You qualify for <strong>Free Shipping</strong> 🎉
+                </span>
+                <span>🚚</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-gray-600">
+                <span>
+                  Add <strong>₹{Shop.freeDeliveryLimit - price}</strong> more to
+                  get
+                  <strong> Free Shipping</strong>
+                </span>
+                <span>🚚</span>
+              </div>
+            )}
+
+            <p className="text-xs text-gray-500 mt-1">
+              Estimated delivery in 3–5 business days
+            </p>
+          </div>
+        )}
+
+        {/* QUANTITY */}
+        <div>
+          <h3 className="font-medium mb-2">Quantity</h3>
+          <div className="flex items-center border border-gray-300 w-max">
+            <button
+              className="px-4 py-2 hover:bg-gray-100"
+             onClick={() =>
+                    getItemQuantity(product._id) > 1
+                      ? updateQuantity(product._id, getItemQuantity(product._id) - 1)
+                      : removeFromCart(product._id)
+                  }
+            >
+              -
+            </button>
+            <span className="px-6">{getItemQuantity(product._id)}</span>
+            <button
+              className="px-4 py-2 hover:bg-gray-100"
+                     onClick={() => updateQuantity(product._id, getItemQuantity(product._id) + 1)}
+            >
+              +
+            </button>
+          </div>
+        </div>
+        
+        {/* ================= ACTION SECTION ================= */}
+        <div className="mt-6 flex flex-col gap-4">
+          {/* ROW 1: CART + WISHLIST */}
+          <div className="grid grid-cols-2 gap-4">
+            {/* <button
+                  onClick={handleAddToCart}
+              disabled={!activeItem || activeItem.stock <= 0}
+              className="py-3 bg-black text-white font-semibold tracking-wide hover:bg-gray-800 transition disabled:bg-gray-400"
+            >
+              ADD TO CART
+            </button> */}
+            <button
+  onClick={handleCartClick}
+  disabled={!activeItem || activeItem.stock <= 0 || adding}
+  className={`flex items-center justify-center gap-3 py-3 rounded-none font-semibold tracking-wide transition-all duration-300
+    ${
+      added
+        ? "bg-green-600 text-white"
+        : "bg-black text-white hover:bg-gray-800 active:scale-95"
+    }
+    ${
+      !activeItem || activeItem.stock <= 0
+        ? "bg-gray-400 cursor-not-allowed"
+        : ""
+    }
+  `}
+>
+  {adding ? (
+    <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
+  ) : added ? (
+    <>
+      <FaCheck />
+      Added
+    </>
+  ) : (
+    <>
+      <FaShoppingCart />
+      Add to Cart
+    </>
+  )}
+</button>
+
+<button
+  onClick={(e) => {
+    e.stopPropagation();
+    toggleWishlist(product._id);
+  }}
+  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-none border font-medium text-sm transition-all duration-200
+    ${
+      isInWishlist(product._id)
+        ? "bg-red-50 border-orange-500 text-orange-600"
+        : "bg-white border-gray-300 text-gray-800 hover:border-orange-400 hover:text-orange-500"
+    }
+  `}
+>
+  {isInWishlist(product._id) ? (
+    <>
+      <FaHeart className="text-orange-500 transition-transform duration-200 scale-110" />
+      Saved
+    </>
+  ) : (
+    <>
+      <FaRegHeart className="transition-transform duration-200" />
+      Add to Wishlist
+    </>
+  )}
+</button>
+
+          </div>
+
+          {/* ROW 2: BUY NOW */}
+          <button
+            disabled={!activeItem || activeItem.stock <= 0}
+            className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition disabled:bg-gray-400"
+          >
+            BUY IT NOW
+          </button>
+        </div>
+
+        {/* ================= SHARE SECTION ================= */}
+        <div className="mt-4 sm:mt-6">
+          {socialLinks.length > 0 && (
+            <div className="flex place-items-center justify-start gap-2">
+              <h3 className="font-medium">Share with us:</h3>
+
+              <div className="flex items-center gap-4">
+                {socialLinks.map((social, index) => (
+                  <a
+                    key={index}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-black text-white hover:scale-110 hover:bg-gray-800 transition"
+                  >
+                    {social.icon}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ================= SOCIAL PROOF ================= */}
+        <div className="mt-2 flex flex-col gap-3 text-sm">
+          <div className="flex items-center gap-2 text-gray-700">
+            <span>👁</span>
+            <span>
+              <strong>{viewCount}</strong> People are viewing this right now
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-gray-700">
+            <span>🛒</span>
+            <span>
+              Sold <strong>{soldCount}</strong> Products in last{" "}
+              <strong>9 Hours</strong>
+            </span>
+          </div>
+        </div>
+        {/* ================= TRUST BADGES ================= */}
+        <div className="mt-2 sm:mt-8 border-t border-gray-200 sm:pt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-lg">
+                🔒
+              </div>
+              <div>
+                <p className="font-semibold text-gray-800">Secure Payment</p>
+                <p className="text-xs text-gray-500">
+                  100% protected & encrypted checkout
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-lg">
+                💬
+              </div>
+              <div>
+                <p className="font-semibold text-gray-800">
+                  24/7 Customer Support
+                </p>
+                <p className="text-xs text-gray-500">
+                  We're here to help anytime
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* DESCRIPTION */}
+        <div className="mt-6">
+          <h3 className="font-semibold mb-2">Description</h3>
+          <div
+            className="text-gray-600 bg-transparent text-sm leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: product.description }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetails;

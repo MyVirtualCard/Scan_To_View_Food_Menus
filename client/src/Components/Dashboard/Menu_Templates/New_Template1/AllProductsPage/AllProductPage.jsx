@@ -382,7 +382,7 @@ const filteredProducts = useMemo(() => {
 
   {/* PRODUCTS */}
   <div className="flex-1 p-2 sm:p-0">
-    <AllProducts items={filteredProducts} filters={filters} viewType={viewType} setViewType={setViewType}/>
+    <AllProducts items={filteredProducts} filters={filters} viewType={viewType} setViewType={setViewType} Categories={Categories}/>
   </div>
 
 </div>

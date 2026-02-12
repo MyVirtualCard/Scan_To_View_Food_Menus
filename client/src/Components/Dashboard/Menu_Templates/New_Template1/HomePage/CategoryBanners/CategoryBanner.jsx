@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Layers } from "lucide-react";
 import { ChevronRight, ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const shuffleArray = (arr) => {
   const copy = [...arr];
@@ -12,7 +13,7 @@ const shuffleArray = (arr) => {
 };
 
 const CategoryBanner = ({ Categories = [],Shop }) => {
-  console.log(Categories)
+let navigate=useNavigate();
 
 const allBanners = useMemo(() => {
   return Categories
@@ -143,17 +144,8 @@ const Description = ({ text }) => {
       </p>
 
       <div className="flex flex-row justify-center md:justify-start gap-5 w-full">
-        {/* <button
-          onClick={() => (window.location.href = `/category/${current.slug}`)}
-          className="px-8 py-2.5 bg-violet-600 text-white text-sm font-semibold
-            hover:bg-green-600 hover:text-white  transition-all duration-300"
-        >
-          Shop Now
-        </button> */}
-
      <button
-  onClick={() =>
-    (window.location.href = `${Shop?.shopUsername}/category/${current.slug}?view=collection`)
+  onClick={() =>navigate(`/${Shop?.shopUsername}/category/${current.slug}?view=collection`)
   }
   className="
     group relative inline-flex items-center justify-center

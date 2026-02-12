@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { ShoppingCart, Heart, Star, Eye } from "lucide-react";
 import { MdAddShoppingCart } from "react-icons/md";
 
-const ProductCard = ({ item, navbarStyling }) => {
+const ProductCard = ({ item, navbarStyling, Categories }) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -43,33 +43,32 @@ const ProductCard = ({ item, navbarStyling }) => {
       : null,
   );
   const [selectedFootwearSize, setSelectedFootwearSize] = useState(null);
-const [selectedFootwearColor, setSelectedFootwearColor] = useState(null);
-useEffect(() => {
-  if (!item?.footwearVariants?.length) return;
+  const [selectedFootwearColor, setSelectedFootwearColor] = useState(null);
+  useEffect(() => {
+    if (!item?.footwearVariants?.length) return;
 
-  // find first size that has at least one in-stock color
-  const sizeWithStock = item.footwearVariants.find((size) =>
-    size.colors?.some((c) => c.stock > 0)
-  );
+    // find first size that has at least one in-stock color
+    const sizeWithStock = item.footwearVariants.find((size) =>
+      size.colors?.some((c) => c.stock > 0),
+    );
 
-  if (!sizeWithStock) {
-    setSelectedFootwearSize(item.footwearVariants[0]);
-    setSelectedFootwearColor(item.footwearVariants[0]?.colors?.[0] || null);
-    return;
-  }
+    if (!sizeWithStock) {
+      setSelectedFootwearSize(item.footwearVariants[0]);
+      setSelectedFootwearColor(item.footwearVariants[0]?.colors?.[0] || null);
+      return;
+    }
 
-  const colorWithStock =
-    sizeWithStock.colors.find((c) => c.stock > 0) ||
-    sizeWithStock.colors[0];
+    const colorWithStock =
+      sizeWithStock.colors.find((c) => c.stock > 0) || sizeWithStock.colors[0];
 
-  setSelectedFootwearSize(sizeWithStock);
-  setSelectedFootwearColor(colorWithStock);
-}, [item]);
-const activeSource =
-  (hasSizes && selectedSize) ||
-  (hasFootwearVariants && selectedFootwearColor) ||
-  (hasVariants && selectedVariant) ||
-  item;
+    setSelectedFootwearSize(sizeWithStock);
+    setSelectedFootwearColor(colorWithStock);
+  }, [item]);
+  const activeSource =
+    (hasSizes && selectedSize) ||
+    (hasFootwearVariants && selectedFootwearColor) ||
+    (hasVariants && selectedVariant) ||
+    item;
 
   const [selectedFootWearVariant, setSelectedFootWearVariant] = useState(
     hasFootwearVariants
@@ -79,25 +78,25 @@ const activeSource =
   );
 
   // 💰 Dynamic pricing
-const displayPrice =
-  activeSource?.offerPrice ?? activeSource?.price ?? item.price;
+  const displayPrice =
+    activeSource?.offerPrice ?? activeSource?.price ?? item.price;
 
-const originalPrice =
-  activeSource?.price ?? item.price;
+  const originalPrice = activeSource?.price ?? item.price;
 
-const discount =
-  activeSource?.discount ??
-  (activeSource?.price && activeSource?.offerPrice
-    ? Math.round(
-        ((activeSource.price - activeSource.offerPrice) /
-          activeSource.price) * 100
-      )
-    : 0);
+  const discount =
+    activeSource?.discount ??
+    (activeSource?.price && activeSource?.offerPrice
+      ? Math.round(
+          ((activeSource.price - activeSource.offerPrice) /
+            activeSource.price) *
+            100,
+        )
+      : 0);
 
-const isOutOfStock =
-  typeof activeSource?.stock === "number"
-    ? activeSource.stock === 0
-    : item.stock === 0;
+  const isOutOfStock =
+    typeof activeSource?.stock === "number"
+      ? activeSource.stock === 0
+      : item.stock === 0;
 
   // ❤️ Wishlist Handling (localStorage)
   // likes states
@@ -190,27 +189,27 @@ const isOutOfStock =
       addToCart(item, null, "default");
     }
   };
-  
-const images = useMemo(() => {
-  if (!activeSource) return [];
 
-  if (activeSource.ImageType === "Paste_Image_Address") {
-    if (Array.isArray(activeSource.ImageAddress))
-      return activeSource.ImageAddress;
-    if (typeof activeSource.ImageAddress === "string")
-      return [activeSource.ImageAddress];
-  }
+  const images = useMemo(() => {
+    if (!activeSource) return [];
 
-  if (Array.isArray(activeSource.images) && activeSource.images.length) {
-    return activeSource.images.map(img => img.url || img);
-  }
+    if (activeSource.ImageType === "Paste_Image_Address") {
+      if (Array.isArray(activeSource.ImageAddress))
+        return activeSource.ImageAddress;
+      if (typeof activeSource.ImageAddress === "string")
+        return [activeSource.ImageAddress];
+    }
 
-  if (activeSource.image?.url) {
-    return [activeSource.image.url];
-  }
+    if (Array.isArray(activeSource.images) && activeSource.images.length) {
+      return activeSource.images.map((img) => img.url || img);
+    }
 
-  return [];
-}, [activeSource]);
+    if (activeSource.image?.url) {
+      return [activeSource.image.url];
+    }
+
+    return [];
+  }, [activeSource]);
 
   const startHover = () => {
     if (images.length <= 1 || intervalRef.current) return;
@@ -228,55 +227,58 @@ const images = useMemo(() => {
     setActiveIndex(0);
   };
   useEffect(() => {
-  setActiveIndex(0);
-}, [selectedSize, selectedVariant, selectedFootWearVariant]);
+    setActiveIndex(0);
+  }, [selectedSize, selectedVariant, selectedFootWearVariant]);
 
-const variantType = hasSizes
-  ? "size"
-  : hasFootwearVariants
-  ? "footwear"
-  : hasVariants
-  ? "variant"
-  : null;
+  const variantType = hasSizes
+    ? "size"
+    : hasFootwearVariants
+      ? "footwear"
+      : hasVariants
+        ? "variant"
+        : null;
 
-const variantList = useMemo(() => {
-  if (!variantType) return [];
-  if (variantType === "size") return item.sizes || [];
-  if (variantType === "footwear") return item.footwearVariants || [];
-  if (variantType === "variant") return item.variants || [];
-  return [];
-}, [variantType, item]);
+  const variantList = useMemo(() => {
+    if (!variantType) return [];
+    if (variantType === "size") return item.sizes || [];
+    if (variantType === "footwear") return item.footwearVariants || [];
+    if (variantType === "variant") return item.variants || [];
+    return [];
+  }, [variantType, item]);
 
-useEffect(() => {
-  if (!variantType) return;
-  if (variantList.length !== 1) return;
+  useEffect(() => {
+    if (!variantType) return;
+    if (variantList.length !== 1) return;
 
-  const onlyVariant = variantList[0];
+    const onlyVariant = variantList[0];
 
-  if (variantType === "size") {
-    if (!selectedSize || selectedSize.size !== onlyVariant.size) {
-      setSelectedSize(onlyVariant);
+    if (variantType === "size") {
+      if (!selectedSize || selectedSize.size !== onlyVariant.size) {
+        setSelectedSize(onlyVariant);
+      }
     }
-  }
 
-  if (variantType === "footwear") {
-    if (!selectedFootWearVariant || selectedFootWearVariant._id !== onlyVariant._id) {
-      setSelectedFootWearVariant(onlyVariant);
+    if (variantType === "footwear") {
+      if (
+        !selectedFootWearVariant ||
+        selectedFootWearVariant._id !== onlyVariant._id
+      ) {
+        setSelectedFootWearVariant(onlyVariant);
+      }
     }
-  }
 
-  if (variantType === "variant") {
-    if (!selectedVariant || selectedVariant._id !== onlyVariant._id) {
-      setSelectedVariant(onlyVariant);
+    if (variantType === "variant") {
+      if (!selectedVariant || selectedVariant._id !== onlyVariant._id) {
+        setSelectedVariant(onlyVariant);
+      }
     }
-  }
-}, [
-  variantType,
-  variantList,
-  selectedSize,
-  selectedVariant,
-  selectedFootWearVariant,
-]);
+  }, [
+    variantType,
+    variantList,
+    selectedSize,
+    selectedVariant,
+    selectedFootWearVariant,
+  ]);
 
   return (
     <motion.div
@@ -310,51 +312,60 @@ useEffect(() => {
         />
       </button>
 
-{/* IMAGE + VARIANT HOVER */}
-<div
-  className="relative w-full h-50 sm:h-70 bg-white overflow-hidden group "
-  onMouseEnter={startHover}
-  onMouseLeave={stopHover}
-  onClick={() =>
-    navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-  }
->
-  {/* IMAGE FALLBACK */}
-  {images.length === 0 && (
-    <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">
-      No Image
-    </div>
-  )}
+      {/* IMAGE + VARIANT HOVER */}
+      <div
+        className="relative w-full h-50 sm:h-70 bg-white overflow-hidden group "
+        onMouseEnter={startHover}
+        onMouseLeave={stopHover}
+        onClick={() => {
+          const category = Categories.find(
+            (cat) => cat._id === item.parentCategory,
+          );
 
-  {/* IMAGE SLIDES */}
-  {images.map((img, index) => (
-    <img
-      key={index}
-      src={img}
-      alt={item.itemName}
-      loading="lazy"
-      className={`
+          console.log(category)
+          if (!category) return;
+
+          navigate(
+            `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`,
+          );
+        }}
+      >
+        {/* IMAGE FALLBACK */}
+        {images.length === 0 && (
+          <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">
+            No Image
+          </div>
+        )}
+
+        {/* IMAGE SLIDES */}
+        {images.map((img, index) => (
+          <img
+            key={index}
+            src={img}
+            alt={item.itemName}
+            loading="lazy"
+            className={`
         absolute inset-0 w-full h-[90%] my-auto object-contain
         transition-all duration-500 ease-out
         ${index === activeIndex ? "opacity-100 scale-100" : "opacity-0 scale-105"}
         ${isOutOfStock ? "opacity-40" : ""}
       `}
-    />
-  ))}
+          />
+        ))}
 
-  {/* OUT OF STOCK OVERLAY */}
-  {isOutOfStock && (
-    <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-      <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-full">
-        Out of Stock
-      </span>
-    </div>
-  )}
+        {/* OUT OF STOCK OVERLAY */}
+        {isOutOfStock && (
+          <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+            <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-full">
+              Out of Stock
+            </span>
+          </div>
+        )}
 
-  {/* HOVER OVERLAY */}
-  {!isOutOfStock && images.length > 0 && (
-      <div
-      className="
+        {/* HOVER OVERLAY */}
+        {!isOutOfStock && images.length > 0 && (
+          <div
+            className="
         absolute bottom-0 left-0 right-0
         px-3 py-2
         flex items-center justify-between gap-2
@@ -364,44 +375,46 @@ useEffect(() => {
         transition-all duration-400
         ease-[cubic-bezier(0.22,1,0.36,1)]
       "
-      onClick={(e) => e.stopPropagation()}
-    >
-
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* VARIANTS (LEFT) */}
- {/* VARIANTS (LEFT) */}
-{variantType && variantList.length > 1 && (
-  <div className="flex gap-1 flex-wrap max-w-[75%]">
-    {variantList.slice(0, 5).map((v) => {
-      const isSelected =
-        (variantType === "size" && selectedSize?.size === v.size) ||
-        (variantType === "variant" && selectedVariant?._id === v._id) ||
-        (variantType === "footwear" &&
-          selectedFootwearSize?._id === v._id);
+            {/* VARIANTS (LEFT) */}
+            {variantType && variantList.length > 1 && (
+              <div className="flex gap-1 flex-wrap max-w-[75%]">
+                {variantList.slice(0, 5).map((v) => {
+                  const isSelected =
+                    (variantType === "size" && selectedSize?.size === v.size) ||
+                    (variantType === "variant" &&
+                      selectedVariant?._id === v._id) ||
+                    (variantType === "footwear" &&
+                      selectedFootwearSize?._id === v._id);
 
-      return (
-        <button
-          key={v._id || v.size}
-          onClick={() => {
-            if (variantType === "size") {
-              setSelectedSize(v);
-            }
+                  return (
+                    <button
+                      key={v._id || v.size}
+                      onClick={() => {
+                        if (variantType === "size") {
+                          setSelectedSize(v);
+                        }
 
-            if (variantType === "variant") {
-              setSelectedVariant(v);
-            }
+                        if (variantType === "variant") {
+                          setSelectedVariant(v);
+                        }
 
-            if (variantType === "footwear") {
-              // 1️⃣ change size
-              setSelectedFootwearSize(v);
+                        if (variantType === "footwear") {
+                          // 1️⃣ change size
+                          setSelectedFootwearSize(v);
 
-              // 2️⃣ auto-select a valid color
-              const colorWithStock =
-                v.colors?.find((c) => c.stock > 0) || v.colors?.[0] || null;
+                          // 2️⃣ auto-select a valid color
+                          const colorWithStock =
+                            v.colors?.find((c) => c.stock > 0) ||
+                            v.colors?.[0] ||
+                            null;
 
-              setSelectedFootwearColor(colorWithStock);
-            }
-          }}
-          className={`
+                          setSelectedFootwearColor(colorWithStock);
+                        }
+                      }}
+                      className={`
             px-2 py-[2px] text-[10px] border transition-all
             ${
               isSelected
@@ -409,46 +422,47 @@ useEffect(() => {
                 : "bg-black/40 text-white border-white/30 hover:bg-black/60"
             }
           `}
-        >
-          {v.label || v.size}
-        </button>
-      );
-    })}
-  </div>
-)}
+                    >
+                      {v.label || v.size}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-
-      {/* VIEW PRODUCT CTA (RIGHT) */}
-      <button
-        onClick={() =>
-          navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-        }
-        className="
+            {/* VIEW PRODUCT CTA (RIGHT) */}
+            <button
+              onClick={() =>
+                navigate(
+                  `/${item.shopUsername}/product/${item.slug || item._id}`,
+                )
+              }
+              className="
           flex items-center gap-1
           text-xs font-semibold
           text-white
           hover:underline
         "
-      >
-        View Product →
-      </button>
-    </div>
-  )}
+            >
+              View Product →
+            </button>
+          </div>
+        )}
 
-  {/* IMAGE DOTS */}
-  {images.length > 1 && (
-    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-      {images.map((_, i) => (
-        <span
-          key={i}
-          className={`h-1.5 w-1.5 rounded-full ${
-            i === activeIndex ? "bg-gray-800" : "bg-gray-300"
-          }`}
-        />
-      ))}
-    </div>
-  )}
-</div>
+        {/* IMAGE DOTS */}
+        {images.length > 1 && (
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+            {images.map((_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 w-1.5 rounded-full ${
+                  i === activeIndex ? "bg-gray-800" : "bg-gray-300"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* OUT OF STOCK */}
       {isOutOfStock && (
@@ -469,69 +483,65 @@ useEffect(() => {
               navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
             }
           >
-            {item.itemName.slice(0,55)}{item.itemName.length >=55 ? "..." : ''}
+            {item.itemName.slice(0, 55)}
+            {item.itemName.length >= 55 ? "..." : ""}
           </h4>
         </div>
 
-        
-   {/* ⭐ Rating */}
-<div className="flex items-center gap-2 text-xs">
+        {/* ⭐ Rating */}
+        <div className="flex items-center gap-2 text-xs">
+          {/* RATING */}
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center gap-1 bg-emerald-600 text-white px-2 py-[1px]">
+              {avgRating.toFixed(1)}
+              <Star size={11} className="fill-white" />
+            </div>
+            <span>({ratingCount})</span>
+          </div>
+          {/* Stars */}
+          {window.innerWidth > 766 && (
+            <div className="flex items-center gap-1">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  size={12}
+                  className={
+                    i < Math.round(avgRating)
+                      ? "text-emerald-600 fill-emerald-600"
+                      : "text-gray-300"
+                  }
+                />
+              ))}
+            </div>
+          )}
 
-    {/* RATING */}
-      <div className="flex items-center gap-2 text-xs text-gray-500">
-        <div className="flex items-center gap-1 bg-emerald-600 text-white px-2 py-[1px]">
-          {avgRating.toFixed(1)}
-          <Star size={11} className="fill-white" />
-        </div>
-        <span>({ratingCount})</span>
-      </div>
-  {/* Stars */}
-{window.innerWidth >766 &&   <div className="flex items-center gap-1">
-    {[...Array(5)].map((_, i) => (
-      <Star
-        key={i}
-        size={12}
-        className={
-          i < Math.round(avgRating)
-            ? "text-emerald-600 fill-emerald-600"
-            : "text-gray-300"
-        }
-      />
-    ))}
-  </div>}
-
-
-
-  {/* Review Count */}
-  {/* <span className="text-gray-600">
+          {/* Review Count */}
+          {/* <span className="text-gray-600">
     ({ratingCount})
   </span> */}
-</div>
+        </div>
 
-     {/* 💰 Price */}
-<div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+        {/* 💰 Price */}
+        <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+          {/* OFFER PRICE */}
+          <span className="text-md sm:text-lg font-semibold text-[#252525]">
+            ₹{displayPrice}
+          </span>
 
-  {/* OFFER PRICE */}
-  <span className="text-md sm:text-lg font-semibold text-[#252525]">
-    ₹{displayPrice}
-  </span>
+          {/* ORIGINAL PRICE */}
+          {originalPrice && originalPrice > displayPrice && (
+            <span className="text-sm sm:text-md text-gray-400 line-through">
+              ₹{originalPrice}
+            </span>
+          )}
 
-  {/* ORIGINAL PRICE */}
-  {originalPrice && originalPrice > displayPrice && (
-    <span className="text-sm sm:text-md text-gray-400 line-through">
-      ₹{originalPrice}
-    </span>
-  )}
-
-  {/* DISCOUNT BADGE */}
-  {discount > 0 && (
-    <span className="text-[0.7rem] sm:text-xs font-semibold text-green-700">
-      {discount}% off
-    </span>
-  )}
-</div>
-
-
+          {/* DISCOUNT BADGE */}
+          {discount > 0 && (
+            <span className="text-[0.7rem] sm:text-xs font-semibold text-green-700">
+              {discount}% off
+            </span>
+          )}
+        </div>
       </motion.div>
     </motion.div>
   );
@@ -540,7 +550,7 @@ useEffect(() => {
 import Slider from "react-slick";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 
-const Dynamic_LatestProducts = ({ Items, DynamicStyling }) => {
+const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
   // Get latest 10
@@ -587,46 +597,45 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling }) => {
     );
   };
 
-const latestSliderSettings = {
-  dots: true,
-  infinite: true,
-  speed: 500,
-  slidesToShow: 4,
-  slidesToScroll: 2,
-  arrows: true,
-  autoplay: true,
-  autoplaySpeed: 5000,
-  cssEase: "ease-in-out",
-  pauseOnHover: true,
-  responsive: [
-    {
-      breakpoint: 1280,
-      settings: {
-        slidesToShow: 4,
-        
+  const latestSliderSettings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 4,
+    slidesToScroll: 2,
+    arrows: true,
+    autoplay: true,
+    autoplaySpeed: 5000,
+    cssEase: "ease-in-out",
+    pauseOnHover: true,
+    responsive: [
+      {
+        breakpoint: 1280,
+        settings: {
+          slidesToShow: 4,
+        },
       },
-    },
-    {
-      breakpoint: 1024,
-      settings: {
-        slidesToShow: 3,
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 3,
+        },
       },
-    },
-    {
-      breakpoint: 768,
-      settings: {
-        slidesToShow: 2,
+      {
+        breakpoint: 768,
+        settings: {
+          slidesToShow: 2,
+        },
       },
-    },
-    {
-      breakpoint: 480,
-      settings: {
-        slidesToShow: 2,
-        arrows: false,
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 2,
+          arrows: false,
+        },
       },
-    },
-  ],
-};
+    ],
+  };
 
   return (
     <div className="w-full px-1 sm:px-4 py-6 min-h-[400px] bg-[#f7f7f7] relative place-content-center overflow-hidden">
@@ -637,28 +646,23 @@ const latestSliderSettings = {
         </p>
       </div>
 
-<div className="w-full px-0 sm:px-2 md:px-2">
-  <Slider {...latestSliderSettings} className="latest-slider">
-    {latest10.map((item) => (
-      <div key={item._id} className="px-0 sm:px-2 py-1 sm:py-4">
-        <div
-          className="
+      <div className="w-full px-0 sm:px-2 md:px-2">
+        <Slider {...latestSliderSettings} className="latest-slider">
+          {latest10.map((item) => (
+            <div key={item._id} className="px-0 sm:px-2 py-1 sm:py-4">
+              <div
+                className="
             h-full
             transition-all duration-300
             sm:hover:-translate-y-1 sm:hover:shadow-md
           "
-        >
-          <ProductCard
-            item={item}
-            navbarStyling={navbarStyling}
-          />
-        </div>
+              >
+                <ProductCard item={item} navbarStyling={navbarStyling} Categories={Categories}/>
+              </div>
+            </div>
+          ))}
+        </Slider>
       </div>
-    ))}
-  </Slider>
-</div>
-
-
     </div>
   );
 };

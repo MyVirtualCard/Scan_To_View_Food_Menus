@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 //Product Card
 
-const ProductCard = ({ item, navbarStyling}) => {
+const ProductCard = ({ item, navbarStyling,Categories}) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -364,9 +364,18 @@ const images = useMemo(() => {
         className="relative h-[50%] sm:h-[60%]  overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
-        onClick={() =>
-          navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-        }
+              onClick={() => {
+          const category = Categories.find(
+            (cat) => cat._id === item.parentCategory,
+          );
+
+          console.log(category)
+          if (!category) return;
+
+          navigate(
+            `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`,
+          );
+        }}
       >
         {/* PRODUCT IMAGES */}
         {images.map((img, i) => (
@@ -663,7 +672,7 @@ import { IoIosArrowForward } from "react-icons/io";
 
 /* ---------- Main Component ---------- */
 
-const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop}) => {
+const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop,Categories}) => {
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
@@ -742,6 +751,7 @@ if (!randomProducts.length) return null;
             key={item._id}
             item={item}
             navbarStyling={navbarStyling}
+            Categories={Categories}
           />
         ))}
       </div>

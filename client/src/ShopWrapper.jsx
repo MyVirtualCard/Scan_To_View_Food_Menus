@@ -173,48 +173,6 @@ const ShopWrapper = ({ SelectedTemplate }) => {
     return { shopIdentifier, isCustomDomain };
   }, [location.pathname]);
 
-  // 🔥 FETCH STORE DATA
-  // useEffect(() => {
-  //   if (!shopIdentifier) {
-  //     setLoading(false);
-  //     return;
-  //   }
-
-  //   let mounted = true;
-  //   setLoading(true);
-  //   setShopNotFound(false);
-
-  //   const fetchStore = async () => {
-  //     try {
-  //       const apiUrl = isCustomDomain
-  //         ? `${backendUrl}/api/alldata/customShop/${shopIdentifier}`
-  //         : `${backendUrl}/api/alldata/${shopIdentifier}`;
-
-  //       const res = await axios.get(apiUrl);
-
-  //       if (!mounted) return;
-
-  //       if (!res.data?.shop) {
-  //         setShopNotFound(true);
-  //         return;
-  //       }
-
-  //       setShop(res.data.shop);
-  //       setItems(res.data?.allItems || []);
-  //       setCategories(res.data?.categories || []);
-  //     } catch (err) {
-  //       if (mounted) setShopNotFound(true);
-  //     } finally {
-  //       if (mounted) setLoading(false);
-  //     }
-  //   };
-
-  //   fetchStore();
-
-  //   return () => {
-  //     mounted = false;
-  //   };
-  // }, [shopIdentifier, isCustomDomain, backendUrl]);
 useEffect(() => {
   if (!shopIdentifier) {
     setLoading(false);
@@ -242,8 +200,6 @@ useEffect(() => {
         setShopNotFound(true);
         return;
       }
-      
-
       setShop(res.data.shop);
       setItems(res.data.allItems || []);
       setCategories(res.data.categories || []);

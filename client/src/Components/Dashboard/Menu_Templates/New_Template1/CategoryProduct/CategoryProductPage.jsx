@@ -281,8 +281,9 @@ const CategoryProductPage = () => {
               title={title}
               subtitle={subtitle}
               selectedCategory={selectedCategory}
+              Categories={Categories}
             />
-                      <SuffledAllProducts Items={Items} Shop={Shop} />
+                      <SuffledAllProducts Items={Items} Shop={Shop} Categories={Categories} />
           </div>
 
         </div>

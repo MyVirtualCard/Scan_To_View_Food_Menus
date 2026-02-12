@@ -9,7 +9,7 @@ import { FaRegEye } from "react-icons/fa";
 import { Eye } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ProductCard = ({ item, navbarStyling }) => {
+const ProductCard = ({ item, navbarStyling,Categories }) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -410,9 +410,18 @@ const images = useMemo(() => {
         className="relative h-[50%] sm:h-[60%]  overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
-        onClick={() =>
-          navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-        }
+           onClick={() => {
+          const category = Categories.find(
+            (cat) => cat._id === item.parentCategory,
+          );
+
+          console.log(category)
+          if (!category) return;
+
+          navigate(
+            `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`,
+          );
+        }}
       >
         {/* PRODUCT IMAGES */}
         {images.map((img, i) => (
@@ -690,7 +699,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-const Dynamic_Offers_Products = ({ Items = [], DynamicStyling }) => {
+const Dynamic_Offers_Products = ({ Items = [], DynamicStyling,Categories }) => {
   const swiperRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -928,7 +937,7 @@ const getBestDiscount = (item) => {
                 onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
                 onMouseLeave={() => swiperRef.current?.autoplay?.start()}
               >
-                <ProductCard item={item} navbarStyling={navbarStyling} />
+                <ProductCard item={item} navbarStyling={navbarStyling} Categories={Categories} />
               </motion.div>
             </SwiperSlide>
           ))}

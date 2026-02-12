@@ -478,7 +478,7 @@ const New_Template1 = ({
               {Items.length === 0 ? (
                 <Static_LatestProducts />
               ) : (
-                <Dynamic_LatestProducts Items={Items} />
+                <Dynamic_LatestProducts Items={Items} Categories={Categories}/>
               )}
 
               {Categories?.some((cat) => cat.banner?.length > 0) && (
@@ -488,7 +488,7 @@ const New_Template1 = ({
               {Items.length === 0 ? (
                 <Static_Offers_Products />
               ) : (
-                <Dynamic_Offers_Products Items={Items} />
+                <Dynamic_Offers_Products Items={Items} Categories={Categories}/>
               )}
 
               <FeatureSection />
