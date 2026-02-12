@@ -2,7 +2,8 @@ import React, { useMemo } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import ProductDetails from "./ProductDetails";
 import CategoryAllProducts from "./CategoryAllProducts";
-import { ArrowRightIcon, MoveRight } from "lucide-react";
+import { ArrowRightIcon, Home, MoveRight } from "lucide-react";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 
 const ProductPage = () => {
   let navigate=useNavigate()
@@ -84,24 +85,24 @@ const productsPath = isMainDomain
   }
 
   return (
-  <>
+  <div className="relative">
 {/* ================= PRODUCT TOP NAVIGATION ================= */}
-<div className="w-full mb-4 sm:mb-6 border-b border-gray-200 sm:pb-4 px-2 py-2 sm:h-[5vh]">
+<div className="w-full mb-0 sm:mb-6 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2 h-[9vh] sm:h-[7vh] fixed top-[10vh] z-999 py-3 bg-white px-2">
 
-  <div className="flex flex-col place-items-center sm:flex-row sm:items-center sm:justify-between sm:gap-4 gap-2">
+  <div className="flex flex-col place-items-start sm:flex-row sm:items-center sm:justify-between sm:gap-4 gap-2 ">
 
     {/* ================= BREADCRUMB ================= */}
-    <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1">
+    <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full">
 
       <button
         onClick={() => navigate(productsPath)}
-        className="hover:text-blue-700 transition"
+        className="text-blue-800 hover:text-blue-700 transition flex place-items-center justify-start gap-1"
       >
+        <Home size={window.innerWidth>776 ? 15: 12}/>
         Home
       </button>
 
-      <span><ArrowRightIcon/></span>
-
+      <span className="text-blue-400"><FaArrowRight/></span>
       <button
         onClick={() =>
           navigate(
@@ -110,21 +111,21 @@ const productsPath = isMainDomain
               : `/category/${categorySlug}`
           )
         }
-        className="hover:text-blue-700 transition capitalize"
+        className="text-blue-800 hover:text-blue-700 transition capitalize"
       >
         {categorySlug}
       </button>
 
-      <span><ArrowRightIcon/></span>
+      <span className="text-blue-400"><FaArrowRight/></span>
 
-      <span className="text-gray-900 font-medium truncate max-w-[180px] sm:max-w-none line-clamp-1">
+      <span className="text-green-900 font-medium truncate max-w-[180px] sm:max-w-none line-clamp-1">
         {product.itemName}
       </span>
 
     </nav>
 
     {/* ================= PREV / NEXT ================= */}
-    <div className="flex items-center gap-6 text-sm">
+    <div className="flex sm:items-center justify-end w-full place-items-center gap-6 text-sm pr-2">
 
       {/* PREVIOUS */}
       {prevProduct ? (
@@ -182,7 +183,7 @@ const productsPath = isMainDomain
 
   <ProductDetails product={product} Shop={Shop}/>
   <CategoryAllProducts Items={relatedProducts} Shop={Shop} Categories={Categories} categorySlug={categorySlug}/>
-  </>
+  </div>
   );
 };
 

@@ -199,7 +199,7 @@ const handleCartClick = async () => {
      UI
   ======================================== */
   return (
-    <div className="max-w-9xl mx-auto p-2 sm:p-4 md:p-8 grid grid-cols-1 lg:grid-cols-2 sm:gap-6 gap-6">
+    <div className="max-w-9xl mx-auto p-2 sm:p-4 md:p-8 grid grid-cols-1 lg:grid-cols-2 sm:gap-6 gap-6 mt-15 sm:mt-10">
       {/* ================= IMAGES ================= */}
       <div className="flex-col-reverse md:flex-row flex gap-5">
         {/* Thumbnails */}
@@ -293,7 +293,7 @@ const handleCartClick = async () => {
 
           {/* PRODUCT LABEL BADGE */}
           {activeItem?.productLabel && activeItem.productLabel !== "none" && (
-            <span className="absolute top-3 left-3 z-10 px-3 py-1 text-xs font-semibold text-white bg-black">
+            <span className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 px-3 py-1 text-[0.6rem] sm:text-xs font-mono sm:font-semibold text-white bg-black">
               {activeItem.productLabel.replace("-", " ").toUpperCase()}
             </span>
           )}
@@ -314,7 +314,7 @@ const handleCartClick = async () => {
         </div>
       </div>
       {/* ================= DETAILS ================= */}
-      <div className="flex flex-col gap-4 bg-[#E3DAD6] sm:p-8 p-2">
+      <div className="flex flex-col gap-4 bg-[#f0e3df] sm:p-8 p-2 pb-5">
         {/* TITLE */}
         <h1 className="text-lg md:text-3xl font-[500] sm:font-semibold leading-tight">
           {product.itemName}
@@ -484,7 +484,7 @@ const handleCartClick = async () => {
         {/* ================= ACTION SECTION ================= */}
         <div className="mt-6 flex flex-col gap-4">
           {/* ROW 1: CART + WISHLIST */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4">
             {/* <button
                   onClick={handleAddToCart}
               disabled={!activeItem || activeItem.stock <= 0}
@@ -495,7 +495,7 @@ const handleCartClick = async () => {
             <button
   onClick={handleCartClick}
   disabled={!activeItem || activeItem.stock <= 0 || adding}
-  className={`flex items-center justify-center gap-3 py-3 rounded-none font-semibold tracking-wide transition-all duration-300
+  className={`flex items-center justify-center gap-3 py-3 text-[0.7rem] sm:text-sm sm:py-3 rounded-none sm:font-semibold tracking-wide transition-all duration-300
     ${
       added
         ? "bg-green-600 text-white"
@@ -528,7 +528,7 @@ const handleCartClick = async () => {
     e.stopPropagation();
     toggleWishlist(product._id);
   }}
-  className={`flex items-center justify-center gap-2 px-6 py-3 rounded-none border font-medium text-sm transition-all duration-200
+  className={`flex items-center justify-center gap-3 py-3 text-[0.7rem] sm:text-sm sm:py-3 rounded-none sm:font-semibold tracking-wide transition-all duration-300
     ${
       isInWishlist(product._id)
         ? "bg-red-50 border-orange-500 text-orange-600"

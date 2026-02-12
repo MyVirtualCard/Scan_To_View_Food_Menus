@@ -9,7 +9,7 @@ import { FaRegEye } from "react-icons/fa";
 import { Eye } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ProductCard = ({ item, navbarStyling,Categories }) => {
+const ProductCard = ({ item,Categories}) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -320,6 +320,7 @@ const images = useMemo(() => {
   const badgeLabel =
     discount >= 60 ? "MEGA DEAL" : discount >= 40 ? "HOT DEAL" : "SALE";
 
+
   return (
     
     <motion.div
@@ -410,12 +411,13 @@ const images = useMemo(() => {
         className="relative h-[50%] sm:h-[60%]  overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
-           onClick={() => {
+     onClick={() => {
+      console.log(Categories)
           const category = Categories.find(
             (cat) => cat._id === item.parentCategory,
           );
 
-          console.log(category)
+
           if (!category) return;
 
           navigate(
@@ -699,7 +701,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-const Dynamic_Offers_Products = ({ Items = [], DynamicStyling,Categories }) => {
+const Dynamic_Offers_Products = ({ Items = [],DynamicStyling,Categories }) => {
   const swiperRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -894,7 +896,7 @@ const getBestDiscount = (item) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.05 }}
         >
-          <ProductCard item={item} navbarStyling={navbarStyling} />
+          <ProductCard item={item} Categories={Categories} />
         </motion.div>
       ))}
     </div>
@@ -937,7 +939,7 @@ const getBestDiscount = (item) => {
                 onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
                 onMouseLeave={() => swiperRef.current?.autoplay?.start()}
               >
-                <ProductCard item={item} navbarStyling={navbarStyling} Categories={Categories} />
+                <ProductCard item={item}  Categories={Categories} />
               </motion.div>
             </SwiperSlide>
           ))}

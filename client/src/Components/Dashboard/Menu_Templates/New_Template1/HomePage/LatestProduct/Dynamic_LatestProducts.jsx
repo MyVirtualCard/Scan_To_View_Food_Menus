@@ -322,7 +322,6 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
             (cat) => cat._id === item.parentCategory,
           );
 
-          console.log(category)
           if (!category) return;
 
           navigate(

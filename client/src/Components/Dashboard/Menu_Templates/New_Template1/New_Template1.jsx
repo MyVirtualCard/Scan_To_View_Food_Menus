@@ -488,7 +488,7 @@ const New_Template1 = ({
               {Items.length === 0 ? (
                 <Static_Offers_Products />
               ) : (
-                <Dynamic_Offers_Products Items={Items} Categories={Categories}/>
+                <Dynamic_Offers_Products Items={Items} Categories={Categories} Shop={Shop}/>
               )}
 
               <FeatureSection />
