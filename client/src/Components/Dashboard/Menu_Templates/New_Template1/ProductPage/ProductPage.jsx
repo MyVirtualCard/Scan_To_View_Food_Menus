@@ -87,9 +87,9 @@ const productsPath = isMainDomain
   return (
   <div className="relative">
 {/* ================= PRODUCT TOP NAVIGATION ================= */}
-<div className="w-full mb-0 sm:mb-6 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2 h-[9vh] sm:h-[7vh] fixed top-[10vh] z-999 py-3 bg-white px-2">
+<div className="w-full mb-0 sm:mb-6 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2  sm:h-[7vh] fixed top-[10vh] z-999 py-3 bg-white px-2">
 
-  <div className="flex flex-col place-items-start sm:flex-row sm:items-center sm:justify-between sm:gap-4 gap-2 ">
+  <div className="flex flex-col place-items-start sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:gap-2 ">
 
     {/* ================= BREADCRUMB ================= */}
     <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full">
@@ -119,7 +119,7 @@ const productsPath = isMainDomain
       <span className="text-blue-400"><FaArrowRight/></span>
 
       <span className="text-green-900 font-medium truncate max-w-[180px] sm:max-w-none line-clamp-1">
-        {product.itemName}
+        {product?.itemName?.length>30 ? product?.itemName?.slice(0,30)+'...' :product?.itemName }
       </span>
 
     </nav>

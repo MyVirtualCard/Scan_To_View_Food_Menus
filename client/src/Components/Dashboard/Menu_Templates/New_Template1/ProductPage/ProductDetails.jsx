@@ -203,7 +203,7 @@ const handleCartClick = async () => {
       {/* ================= IMAGES ================= */}
       <div className="flex-col-reverse md:flex-row flex gap-5">
         {/* Thumbnails */}
-        <div className="md:flex md:flex-col grid grid-cols-5 gap-2 sm:gap-4">
+        <div className="md:flex  md:flex-col grid grid-cols-5 gap-2 sm:gap-4">
           {images.map((img, index) => (
             <img
               key={index}
@@ -214,7 +214,7 @@ const handleCartClick = async () => {
               className={`h-15 w-15 sm:w-20 sm:h-20 my-auto sm:my-0 object-cover cursor-pointer rounded-none border border-gray-300 transition-all duration-200
         ${
           activeImage === index
-            ? "border-black scale-105 shadow-md"
+            ? "border-green-600 scale-105 shadow-md"
             : "border-gray-200 hover:border-gray-400"
         }`}
             />
@@ -293,7 +293,7 @@ const handleCartClick = async () => {
 
           {/* PRODUCT LABEL BADGE */}
           {activeItem?.productLabel && activeItem.productLabel !== "none" && (
-            <span className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 px-3 py-1 text-[0.6rem] sm:text-xs font-mono sm:font-semibold text-white bg-black">
+            <span className="absolute top-1 left-1 sm:top-3 sm:left-3 z-10 px-3 py-1 text-[0.6rem] sm:text-xs font-mono sm:font-semibold text-white bg-black">
               {activeItem.productLabel.replace("-", " ").toUpperCase()}
             </span>
           )}
@@ -304,7 +304,7 @@ const handleCartClick = async () => {
               key={activeImage}
               src={images[activeImage]}
               alt="product"
-              className="w-[80%] mx-auto sm:w-full h-[200px] sm:h-[500px] object-contain transition-all duration-300 group-hover:scale-105"
+              className="w-[80%] mx-auto sm:w-full h-[250px] sm:h-[500px] object-contain transition-all duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="h-[500px] flex items-center justify-center text-gray-400">
