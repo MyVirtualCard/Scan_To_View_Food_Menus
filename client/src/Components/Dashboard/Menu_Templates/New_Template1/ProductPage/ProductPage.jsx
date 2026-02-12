@@ -113,7 +113,8 @@ const productsPath = isMainDomain
         }
         className="text-blue-800 hover:text-blue-700 transition capitalize"
       >
-        {categorySlug}
+        
+               {categorySlug?.length>15 ? categorySlug?.slice(0,15):categorySlug }
       </button>
 
       <span className="text-blue-400"><FaArrowRight/></span>

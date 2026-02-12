@@ -304,7 +304,7 @@ const handleCartClick = async () => {
               key={activeImage}
               src={images[activeImage]}
               alt="product"
-              className="w-[80%] mx-auto sm:w-full h-[250px] sm:h-[500px] object-contain transition-all duration-300 group-hover:scale-105"
+              className="w-[100%] mx-auto sm:w-full h-[250px] sm:h-[500px] object-contain transition-all duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="h-[500px] flex items-center justify-center text-gray-400">
