@@ -52,7 +52,7 @@ const SingleProduct = () => {
     const fetchData = async () => {
       try {
         const pathname = window.location.pathname.split("/")[1];
-        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+        const res = await axios.get(`${backendUrl}/api/allData/${pathname}`);
         setItems(res.data.allItems);
         setShop(res.data.shop);
         setCategories(res.data?.categories);
@@ -150,7 +150,7 @@ const SingleProduct = () => {
     const fetchData = async () => {
       try {
         const pathname = window.location.pathname.split("/")[1];
-        const res = await axios.get(`${backendUrl}/api/alldata/${pathname}`);
+        const res = await axios.get(`${backendUrl}/api/allData/${pathname}`);
         setItems(res.data.allItems);
         setShop(res.data.shop);
         setCategories(res.data?.categories);

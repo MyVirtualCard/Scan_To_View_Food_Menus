@@ -43,10 +43,10 @@ const WishlistPage = () => {
     try {
       const apiUrl =
         hostname === "localhost" || hostname === "onlineshop4u.in"
-          ? `${backendUrl}/api/alldata/${
+          ? `${backendUrl}/api/allData/${
               window.location.pathname.split("/").filter(Boolean)[0]
             }`
-          : `${backendUrl}/api/alldata/customShop/${hostname}`;
+          : `${backendUrl}/api/allData/customShop/${hostname}`;
 
       const res = await axios.get(apiUrl);
       setShop(res.data.shop || null);

@@ -56,8 +56,8 @@ const isProductsPage =
   const fetchStoreData = async () => {
     try {
       const apiUrl = isCustomDomain
-        ? `${backendUrl}/api/alldata/customShop/${hostname}`
-        : `${backendUrl}/api/alldata/${shopIdentifier}`;
+        ? `${backendUrl}/api/allData/customShop/${hostname}`
+        : `${backendUrl}/api/allData/${shopIdentifier}`;
       const res = await axios.get(apiUrl);
     
       setItems(res.data?.allItems || []);

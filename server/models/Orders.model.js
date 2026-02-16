@@ -127,6 +127,11 @@ const orderSchema = new mongoose.Schema(
         "Shipped",
         "Delivered",
         "Cancelled",
+        "confirmed",
+        "paid",
+        "shipped",
+        "delivered",
+        "cancelled"
       ],
       default: "pending",
     },

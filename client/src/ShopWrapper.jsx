@@ -85,8 +85,8 @@
 //   const fetchStoreData = async () => {
 //     try {
 //       const apiUrl = isCustomDomain
-//         ? `${backendUrl}/api/alldata/customShop/${shopIdentifier}`
-//         : `${backendUrl}/api/alldata/${shopIdentifier}`;
+//         ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
+//         : `${backendUrl}/api/allData/${shopIdentifier}`;
 
 //       const res = await axios.get(apiUrl);
 
@@ -187,8 +187,8 @@ useEffect(() => {
       setShopNotFound(false);
 
       const apiUrl = isCustomDomain
-        ? `${backendUrl}/api/alldata/customShop/${shopIdentifier}`
-        : `${backendUrl}/api/alldata/${shopIdentifier}`;
+        ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
+        : `${backendUrl}/api/allData/${shopIdentifier}`;
 
       const res = await axios.get(apiUrl, {
         signal: controller.signal,

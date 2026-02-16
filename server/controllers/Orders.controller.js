@@ -147,9 +147,9 @@ export const createOrder = async (req, res) => {
         grandTotal,
         totalAmount,
         deliveryOtp: otp,
-        paymentMethod: "razorpay",
         status: "pending",
         isGuest,
+        paymentMethod: "razorpay",
         paymentInfo: { razorpay_order_id: razorpayOrder.id },
       });
 
@@ -930,43 +930,63 @@ const transporter = nodemailer.createTransport({
 //       .json({ success: false, message: "Server error: " + error.message });
 //   }
 // };
+
 export const verifyRazorpayPayment = async (req, res) => {
   try {
     const {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
-      clientId,
-      shopId,
-      shopUsername,
-      items,
-      address,
-      subTotal,
-      discount,
-      deliveryCharge,
-      gst,
-      grandTotal,
-      totalAmount,
-      email,
-      isGuest,
     } = req.body;
 
     // ---------------------------------------------------------
-    // 1. Validate Shop + Payment Settings
+    // 1️⃣ Basic Validation
     // ---------------------------------------------------------
-    const shopData = await ShopModel.findById(shopId).lean();
-    if (!shopData)
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop not found" });
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing payment details",
+      });
+    }
 
-    const paymentSettings = await PaymentSettingModel.findOne({
-      shopId: new mongoose.Types.ObjectId(shopId),
+    // ---------------------------------------------------------
+    // 2️⃣ Find Existing Order
+    // ---------------------------------------------------------
+    const existingOrder = await Order.findOne({
+      "paymentInfo.razorpay_order_id": razorpay_order_id,
     });
-    if (!paymentSettings)
-      return res
-        .status(404)
-        .json({ success: false, message: "Payment settings not found" });
+
+    if (!existingOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 3️⃣ Prevent Duplicate Verification (Idempotent)
+    // ---------------------------------------------------------
+    if (existingOrder.paymentInfo?.status === "paid") {
+      return res.status(200).json({
+        success: true,
+        message: "Order already verified",
+        order: existingOrder,
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 4️⃣ Get Payment Credentials
+    // ---------------------------------------------------------
+    const paymentSettings = await PaymentSettingModel.findOne({
+      shopId: existingOrder.shopId,
+    });
+
+    if (!paymentSettings) {
+      return res.status(404).json({
+        success: false,
+        message: "Payment settings not found",
+      });
+    }
 
     const credentials =
       paymentSettings.mode === "live"
@@ -974,128 +994,66 @@ export const verifyRazorpayPayment = async (req, res) => {
         : paymentSettings.testCredentials;
 
     // ---------------------------------------------------------
-    // 2. Verify Razorpay Signature
+    // 5️⃣ Verify Razorpay Signature
     // ---------------------------------------------------------
     const generatedSignature = crypto
       .createHmac("sha256", credentials.secretKey)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
 
-    if (generatedSignature !== razorpay_signature)
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid payment signature" });
-
-    // ---------------------------------------------------------
-    // 3. Generate Delivery OTP
-    // ---------------------------------------------------------
-    const deliveryOtp = crypto.randomInt(100000, 999999).toString();
-
-    // ---------------------------------------------------------
-    // 4. Separate Cloth & Grocery Items
-    // ---------------------------------------------------------
-    const clothItems = [];
-    const groceryItems = [];
-
-    items.forEach((item) => {
-      const sanitizedItem = {
-        _id: item._id,
-        itemName: item.itemName,
-        quantity: item.quantity,
-        unit: item.unit,
-        packOf: item.packOf,
-        size: item.selectedSize?.size || null,
-        price: item.selectedSize?.price || item.selectedVariant?.price,
-        offerPrice:
-          item.selectedSize?.offerPrice || item.selectedVariant?.offerPrice,
-        total: (item.selectedSize?.offerPrice || item.price) * item.quantity,
-        label: item.selectedVariant?.label,
-        gst: item.selectedVariant?.gst,
-        image:
-          item.ImageType === "Paste_Image_Address"
-            ? item.ImageAddress
-            : item?.image?.url || null,
-        outofStock: item.outofStock || false,
-      };
-
-      if (item.productType === "Clothing") {
-        clothItems.push(sanitizedItem);
-      } else {
-        groceryItems.push(sanitizedItem);
-      }
-    });
-
-    // ---------------------------------------------------------
-    // 5. Save Confirmed Order
-    // ---------------------------------------------------------
-    const newOrder = await new Order({
-      clientId,
-      shopId,
-      shopUsername,
-      items,
-      clothItems,
-      groceryItems,
-      address,
-      subTotal,
-      discount,
-      deliveryCharge,
-      gst,
-      grandTotal,
-      totalAmount,
-      deliveryOtp,
-      paymentMethod: "razorpay",
-      status: "pending",
-      isGuest,
-      email,
-      paymentInfo: {
-        razorpay_order_id,
-        razorpay_payment_id,
-        razorpay_signature,
-        status: "paid",
-      },
-    }).save();
-
-    let clientData = null;
-    if (clientId) {
-      clientData = await ClientsAuthModel.findById(clientId)
-        .select("fullName email phone")
-        .lean();
+    if (generatedSignature !== razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment signature",
+      });
     }
 
     // ---------------------------------------------------------
-    // 6. Generate Invoice PDF
+    // 6️⃣ Update Order Status
     // ---------------------------------------------------------
-    const shopLogoUrl = shopData?.logo?.url || paymentSettings.logoUrl || null;
+    existingOrder.paymentInfo.razorpay_payment_id = razorpay_payment_id;
+    existingOrder.paymentInfo.razorpay_signature = razorpay_signature;
+    existingOrder.paymentInfo.status = "paid";
 
-    const orderDataForInvoice = {
-      ...newOrder.toObject(),
-      shopUsername: shopData.shopName || shopUsername,
-      ...address,
-      address: {
-        addressLine1: shopData.addressLine1 || "N/A",
-        pincode: shopData.pincode || "000000",
-        phone: shopData.phone || "N/A",
-        city: shopData.city || "N/A",
-        state: shopData.state || "N/A",
-        country: shopData.country || "N/A",
-      },
-    };
+    // Order lifecycle
+    existingOrder.status = "confirmed";
+
+    await existingOrder.save();
+
+    // ---------------------------------------------------------
+    // 7️⃣ Generate Invoice (Optional)
+    // ---------------------------------------------------------
+    const shopData = await ShopModel.findById(existingOrder.shopId).lean();
+
+    const clientData = existingOrder.clientId
+      ? await ClientsAuthModel.findById(existingOrder.clientId)
+          .select("fullName email phone")
+          .lean()
+      : null;
+
+    const shopLogoUrl =
+      shopData?.logo?.url || paymentSettings.logoUrl || null;
 
     const pdfBuffer = await generateInvoicePDF(
-      orderDataForInvoice,
+      existingOrder.toObject(),
       shopLogoUrl,
       clientData
     );
 
     // ---------------------------------------------------------
-    // 7. Send Invoice Email
+    // 8️⃣ Send Email (Safe)
     // ---------------------------------------------------------
-    if (email) {
+    if (existingOrder.email) {
       await transporter.sendMail({
         from: `"${shopData.shopName}" <${process.env.SMTP_USER}>`,
-        to: email,
-        subject: `Order Confirmation & Invoice - ${shopData.shopName}`,
-        html: htmlInvoiceEmail(newOrder, shopLogoUrl, shopData, clientData),
+        to: existingOrder.email,
+        subject: `Order Confirmation - ${shopData.shopName}`,
+        html: htmlInvoiceEmail(
+          existingOrder,
+          shopLogoUrl,
+          shopData,
+          clientData
+        ),
         attachments: [
           {
             filename: `invoice_${razorpay_order_id}.pdf`,
@@ -1106,20 +1064,24 @@ export const verifyRazorpayPayment = async (req, res) => {
     }
 
     // ---------------------------------------------------------
-    // 8. Respond to Frontend
+    // 9️⃣ Response
     // ---------------------------------------------------------
     return res.status(200).json({
       success: true,
-      message: "✅ Payment verified, order created & invoice sent",
-      order: newOrder,
+      message: "Payment verified & order confirmed",
+      order: existingOrder,
     });
+
   } catch (error) {
     console.error("Verify Razorpay Payment error:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: "Server error: " + error.message });
+    return res.status(500).json({
+      success: false,
+      message: "Server error: " + error.message,
+    });
   }
 };
+
+
 
 export const verifyCodOtp = async (req, res) => {
   try {

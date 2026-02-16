@@ -38,9 +38,9 @@ const SubCategoryPage = () => {
             .split("/")
             .filter(Boolean)[0];
           if (!pathSegment) throw new Error("Shop path not provided");
-          apiUrl = `${backendUrl}/api/alldata/${pathSegment}`;
+          apiUrl = `${backendUrl}/api/allData/${pathSegment}`;
         } else {
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+          apiUrl = `${backendUrl}/api/allData/customShop/${hostname}`;
         }
 
         const res = await axios.get(apiUrl);
@@ -66,7 +66,7 @@ const SubCategoryPage = () => {
       setError(null);
       try {
         const { data } = await axios.get(
-          `${backendUrl}/api/alldata/${shopUsername}/category/${categorySlug}/${subSlug}`
+          `${backendUrl}/api/allData/${shopUsername}/category/${categorySlug}/${subSlug}`
         );
 
         if (data.success) {

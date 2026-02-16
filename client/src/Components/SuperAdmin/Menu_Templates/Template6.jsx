@@ -79,7 +79,7 @@ useEffect(() => {
       // ------------------------
       if (hostname === "localhost") {
         if (pathnameSegments.length > 0) {
-          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
+          apiUrl = `${backendUrl}/api/allData/${pathnameSegments[0]}`;
         } else {
           console.error("❌ Localhost requires shop path");
           return;
@@ -90,7 +90,7 @@ useEffect(() => {
       // ------------------------
       else if (hostname === "onlineshop4u.in") {
         if (pathnameSegments.length > 0) {
-          apiUrl = `${backendUrl}/api/alldata/${pathnameSegments[0]}`;
+          apiUrl = `${backendUrl}/api/allData/${pathnameSegments[0]}`;
         } else {
           // fallback: root path → resolve subdomain not applicable
           console.error("❌ Shop path not provided on main domain");
@@ -101,13 +101,13 @@ useEffect(() => {
       // 3️⃣ Subdomain shop (globalkart.onlineshop4u.in)
       // ------------------------
          else if (hostname.endsWith(".onlineshop4u.in")) {
-           apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;// backend will detect via resolveShopUsername
+           apiUrl = `${backendUrl}/api/allData/customShop/${hostname}`;// backend will detect via resolveShopUsername
       }
       // ------------------------
       // 4️⃣ Custom domain (bazzaroffers.com)
       // ------------------------
       else {
-        apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+        apiUrl = `${backendUrl}/api/allData/customShop/${hostname}`;
       }
 
       console.log("🆔 Fetching from API:", apiUrl);

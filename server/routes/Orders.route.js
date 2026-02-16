@@ -30,7 +30,7 @@ const router = express.Router();
 router.post("/", createOrder);
 
 // 🔹 Razorpay routes
-router.post("/razorpay/create", createRazorpayOrder);
+router.post("/razorpay/create", createOrder);
 router.post("/razorpay/verify", verifyRazorpayPayment);
 
 // 🔹 Get orders

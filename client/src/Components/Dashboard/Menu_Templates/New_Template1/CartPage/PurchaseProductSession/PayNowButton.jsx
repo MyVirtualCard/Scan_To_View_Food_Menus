@@ -22,7 +22,7 @@ export default function PayNowButton({
         disabled={isLoading}
         whileTap={{ scale: 0.97 }}
         className={`
-  w-[90%] mx-auto flex items-center justify-center gap-3
+  w-full mx-auto flex items-center justify-center gap-3
   py-3 mt-4
   rounded-none
   text-base font-semibold

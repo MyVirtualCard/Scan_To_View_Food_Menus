@@ -53,9 +53,9 @@ const ProductPage = ({setshowBillModal}) => {
             .split("/")
             .filter(Boolean)[0];
           if (!pathSegment) throw new Error("Shop path not provided");
-          apiUrl = `${backendUrl}/api/alldata/${pathSegment}`;
+          apiUrl = `${backendUrl}/api/allData/${pathSegment}`;
         } else {
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+          apiUrl = `${backendUrl}/api/allData/customShop/${hostname}`;
         }
 
         const res = await axios.get(apiUrl);
@@ -78,7 +78,7 @@ const ProductPage = ({setshowBillModal}) => {
 
         // Get product
         const { data } = await axios.get(
-          `${backendUrl}/api/alldata/${shopUsername}/product/${productSlug}`
+          `${backendUrl}/api/allData/${shopUsername}/product/${productSlug}`
         );
 
         if (data.success) {
@@ -86,7 +86,7 @@ const ProductPage = ({setshowBillModal}) => {
           setCategoryName("Related Products");
           // 🔹 Fetch related products using productSlug
           const relatedRes = await axios.get(
-            `${backendUrl}/api/alldata/${shopUsername}/product/${productSlug}/related`
+            `${backendUrl}/api/allData/${shopUsername}/product/${productSlug}/related`
           );
 
           if (relatedRes.data.success) {

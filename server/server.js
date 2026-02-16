@@ -92,21 +92,47 @@ function isAllowedOrigin(origin) {
   }
 }
 // === Middlewares ===
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// app.use(express.json());
+// app.use(express.urlencoded({ extended: true }));
+// CORS FIRST
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (isAllowedOrigin(origin)) return callback(null, true);
+    console.log("Blocked by CORS:", origin);
+    return callback(null, false);
+  },
+  credentials: true,
+}));
+
+// Then parsers
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+app.use(cookieParser());
+
+
+app.use(referralCapture);
+app.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 
 app.use(referralCapture);
 app.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 
 // Express CORS
-app.use(cors({
-  origin: (origin, callback) => {
-    if (isAllowedOrigin(origin)) return callback(null, true);
-    return callback(new Error("CORS not allowed"), false);
-  },
-  credentials: true,
-}));
+// app.use(cors({
+//   origin: (origin, callback) => {
+//     if (isAllowedOrigin(origin)) return callback(null, true);
+//     return callback(new Error("CORS not allowed"), false);
+//   },
+//   credentials: true,
+// }));
+
 
 // === API Routes ===
 app.use("/api/auth", UserRouter);
@@ -116,7 +142,7 @@ app.use("/api/shop", ShopRouter);
 app.use("/api/category", CategoryRouter);
 app.use("/api/item", ItemRouter);
 app.use("/api/products", productRoutes);
-app.use("/api/alldata", GetAllRoute);
+app.use("/api/allData", GetAllRoute);
 app.use("/api/orders", OrderRoute);
 app.use("/api/enquiry", EnquiryRoute);
 app.use("/api/menu_template", MenuTemplateRoute);

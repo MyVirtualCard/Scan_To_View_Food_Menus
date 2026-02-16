@@ -87,25 +87,53 @@ const New_Template1 = ({
     };
     checkClientLogin();
   }, [backendUrl, setClient]);
-  const handleLogout = async () => {
-    const toastId = toast.loading("Logging Out...");
-    try {
-      await axios.get(backendUrl + "/api/clientAuth/logout", {
-        withCredentials: true,
-      });
-      setClient(null);
-      toast.dismiss(toastId);
-      toast.success("Logout Successfully!");
+const handleLogout = async () => {
+  const toastId = toast.loading("Logging Out...");
 
-      const hostname = window.location.hostname
-        .replace(/^www\./, "")
-        .toLowerCase();
+  try {
+    await axios.get(`${backendUrl}/api/clientAuth/logout`, {
+      withCredentials: true,
+    });
+
+    setClient(null);
+    toast.dismiss(toastId);
+    toast.success("Logout Successfully!");
+
+    const hostname = window.location.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
+
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+
+    const MAIN_DOMAIN = "onlineshop4u.in";
+
+    // 🔹 Case 1: Custom Domain (not main domain)
+    if (!hostname.includes(MAIN_DOMAIN)) {
       navigate("/");
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(error.response?.data?.message || "Logout failed");
+      return;
     }
-  };
+
+    // 🔹 Case 2: Subdomain like eco-market.onlineshop4u.in
+    if (hostname.split(".").length > 2) {
+      navigate("/");
+      return;
+    }
+
+    // 🔹 Case 3: Main domain with shopUsername path
+    if (pathParts.length > 0) {
+      navigate(`/${pathParts[0]}`);
+      return;
+    }
+
+    // 🔹 Default fallback
+    navigate("/");
+
+  } catch (error) {
+    toast.dismiss(toastId);
+    toast.error(error.response?.data?.message || "Logout failed");
+  }
+};
+
   //Navbar States
   const [open, setOpen] = useState(false);
   const DropdownItem = ({ icon, text }) => (
@@ -154,7 +182,7 @@ const New_Template1 = ({
   // Side Menu State
   let [sideMenuToggle, setSideMenuToggle] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
-console.log(cartOpen)
+
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">

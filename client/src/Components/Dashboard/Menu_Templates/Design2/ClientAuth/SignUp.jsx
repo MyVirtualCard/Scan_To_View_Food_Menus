@@ -61,9 +61,9 @@ const Signup = () => {
             .split("/")
             .filter(Boolean)[0];
           if (!pathSegment) throw new Error("Shop path not provided");
-          apiUrl = `${backendUrl}/api/alldata/${pathSegment}`;
+          apiUrl = `${backendUrl}/api/allData/${pathSegment}`;
         } else {
-          apiUrl = `${backendUrl}/api/alldata/customShop/${hostname}`;
+          apiUrl = `${backendUrl}/api/allData/customShop/${hostname}`;
         }
 
         const res = await axios.get(apiUrl);
