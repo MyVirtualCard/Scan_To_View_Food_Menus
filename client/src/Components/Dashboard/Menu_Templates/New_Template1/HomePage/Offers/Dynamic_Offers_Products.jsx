@@ -172,6 +172,7 @@ useEffect(() => {
     }
   }, [item]);
   const resetTimerRef = useRef(null);
+  
 const addItemLogic = () => {
   let selectedOption = null;
 

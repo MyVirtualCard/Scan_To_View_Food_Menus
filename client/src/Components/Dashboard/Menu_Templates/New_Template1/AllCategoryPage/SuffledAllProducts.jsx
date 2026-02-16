@@ -196,22 +196,52 @@ const addItemLogic = () => {
   }
 
   // Footwear
-  else if (hasFootwearVariants) {
-    if (!selectedFootwearSize || !selectedFootwearColor) {
-      toast.error("Select size & color");
-      return false;
-    }
-
-    selectedOption = {
-      _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`, // 🔥 important unique key
-      size: selectedFootwearSize.size,
-      color: selectedFootwearColor.color,
-      price: selectedFootwearColor.price,
-      offerPrice: selectedFootwearColor.offerPrice,
-      image: selectedFootwearColor.image,
-      ImageType: selectedFootwearColor.ImageType,
-    };
+else if (hasFootwearVariants) {
+  if (!selectedFootwearSize || !selectedFootwearColor) {
+    toast.error("Select size & color");
+    return false;
   }
+
+  selectedOption = {
+    _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
+
+    size: selectedFootwearSize.size,
+    color: selectedFootwearColor.color,
+
+    price:
+      selectedFootwearColor.offerPrice ??
+      selectedFootwearColor.price ??
+      selectedFootwearSize.offerPrice ??
+      selectedFootwearSize.price ??
+      item.offerPrice ??
+      item.price ??
+      0,
+
+    offerPrice:
+      selectedFootwearColor.offerPrice ??
+      selectedFootwearSize.offerPrice ??
+      item.offerPrice ??
+      null,
+
+    image:
+      selectedFootwearColor.image ??
+      selectedFootwearSize.image ??
+      item.image ??
+      null,
+  ImageAddress:
+      selectedFootwearColor.ImageAddress ??
+      selectedFootwearSize.ImageAddress ??
+      item.ImageAddress ??
+      null,
+
+    ImageType:
+      selectedFootwearColor.ImageType ??
+      selectedFootwearSize.ImageType ??
+      item.ImageType ??
+      null,
+  };
+}
+
 
   // Simple product → selectedOption stays null
 
