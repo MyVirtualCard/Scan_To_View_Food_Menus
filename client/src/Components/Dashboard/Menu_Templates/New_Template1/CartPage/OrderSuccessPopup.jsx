@@ -11,17 +11,52 @@ const OrderSuccessPopup = ({
   amountPaid,
 }) => {
   const navigate = useNavigate();
+const hostname = window.location.hostname
+  .replace(/^www\./, "")
+  .toLowerCase();
 
-  const handleGoToOrders = () => {
-    setShowSuccess(false);
+const isPlatformDomain =
+  hostname.includes("onlineshop4u.in") ||
+  hostname.includes("localhost");
+
+const isCustomDomain = !isPlatformDomain;
+
+const handleGoToOrders = () => {
+  setShowSuccess(false);
+
+  const hostname = window.location.hostname
+    .replace(/^www\./, "")
+    .toLowerCase();
+
+  const isPlatformDomain =
+    hostname.includes("onlineshop4u.in") ||
+    hostname.includes("localhost");
+
+  if (isPlatformDomain) {
     navigate(`/${Shop?.shopUsername}/orders`);
-  };
+  } else {
+    // Custom domain → no username in URL
+    navigate(`/orders`);
+  }
+};
 
-  const handleContinueShopping = () => {
-    setShowSuccess(false);
+const handleContinueShopping = () => {
+  setShowSuccess(false);
+
+  const hostname = window.location.hostname
+    .replace(/^www\./, "")
+    .toLowerCase();
+
+  const isPlatformDomain =
+    hostname.includes("onlineshop4u.in") ||
+    hostname.includes("localhost");
+
+  if (isPlatformDomain) {
     navigate(`/${Shop?.shopUsername}`);
-  };
-
+  } else {
+    navigate(`/`);
+  }
+};
   useEffect(() => {
     if (showSuccess) {
       const timer = setTimeout(() => {
