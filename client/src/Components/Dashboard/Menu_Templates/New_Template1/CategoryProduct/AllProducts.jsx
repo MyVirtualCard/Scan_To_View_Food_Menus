@@ -580,7 +580,7 @@ const images = useMemo(() => {
         </div>
 
         {/* CTA AREA (REVEALED ON HOVER) */}
-        <div
+        {/* <div
           className="h-auto
     sm:px-4 sm:pb-4 flex flex-col gap-2 px-2
     opacity-100
@@ -647,7 +647,87 @@ const images = useMemo(() => {
               )}
             </AnimatePresence>
           </motion.button>
-        </div>
+        </div> */}
+        {/* CTA AREA */}
+<div
+  className="
+    h-auto
+    px-2 sm:px-4 sm:pb-4
+    flex flex-col gap-2
+    justify-center
+    transition-all duration-300
+
+    /* Mobile: always clickable */
+    opacity-100 pointer-events-auto
+
+    /* Desktop: reveal on hover */
+    sm:opacity-0 sm:pointer-events-none
+    sm:group-hover:opacity-100
+    sm:group-hover:pointer-events-auto
+  "
+>
+  <motion.button
+    onClick={(e) => {
+      e.stopPropagation(); // prevent card click conflicts
+      if (isOutOfStock) {
+        toast.error("This product is out of stock.");
+        return;
+      }
+      handleAddWithAnimation();
+    }}
+    disabled={isOutOfStock}
+    whileTap={{ scale: 0.95 }}
+    className={`
+      mt-2 w-full py-2.5 px-3
+      text-sm font-semibold
+      rounded-md
+      flex items-center justify-center
+      transition-all duration-300
+      shadow-sm
+
+      ${
+        isOutOfStock
+          ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+          : added
+          ? "bg-emerald-100 text-emerald-700"
+          : "bg-gradient-to-r from-green-500 via-green-700 to-green-800 text-white hover:brightness-110"
+      }
+
+      sm:opacity-0 sm:translate-y-3
+      sm:group-hover:opacity-100
+      sm:group-hover:translate-y-0
+    `}
+  >
+    <AnimatePresence mode="wait">
+      {!added ? (
+        <motion.span
+          key="add"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2 }}
+          className="flex items-center gap-2"
+        >
+          <ShoppingBag size={16} />
+          Add to Bag
+        </motion.span>
+      ) : (
+        <motion.span
+          key="added"
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          className="flex items-center gap-2"
+        >
+          <Check size={18} />
+          Added
+        </motion.span>
+      )}
+    </AnimatePresence>
+  </motion.button>
+</div>
+
       </div>
     </motion.div>
   );

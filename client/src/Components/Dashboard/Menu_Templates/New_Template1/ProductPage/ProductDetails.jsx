@@ -14,11 +14,69 @@ import {
 
 import { FaLink } from "react-icons/fa";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
-const ProductDetails = ({ product, Shop }) => {
+const ProductDetails = ({ product, Shop,setCartOpen }) => {
   const { toggleWishlist, isInWishlist,addToCart,    getItemQuantity,
     updateQuantity,
-    removeFromCart, } = useContext(AppContext);
+    removeFromCart,cart } = useContext(AppContext);
+    let navigate=useNavigate()
+      const cartTotals = cart.reduce(
+    (acc, item) => {
+      const activeOption = item.selectedOption || null;
+
+      const mrp = Number(activeOption?.price ?? item.price ?? 0);
+
+      const offerPrice = Number(
+        activeOption?.offerPrice ?? item.offerPrice ?? mrp,
+      );
+
+      const gstPercent = Number(activeOption?.gst ?? item.gst ?? 0);
+
+      const gstType = activeOption?.gstType ?? item.gstType ?? "exclusive";
+
+      const qty = Number(item.quantity ?? 1);
+
+      const itemMRPTotal = mrp * qty;
+      const itemOfferTotal = offerPrice * qty;
+      const itemSavings = (mrp - offerPrice) * qty;
+
+      let gstAmount = 0;
+      let totalPrice = 0;
+
+      if (gstType === "exclusive") {
+        gstAmount = ((offerPrice * gstPercent) / 100) * qty;
+        totalPrice = itemOfferTotal + gstAmount;
+        acc.exclusiveGST += gstAmount;
+      } else if (gstType === "inclusive") {
+        gstAmount = ((offerPrice * gstPercent) / (100 + gstPercent)) * qty;
+        totalPrice = itemOfferTotal;
+        acc.inclusiveGST += gstAmount;
+      } else {
+        totalPrice = itemOfferTotal;
+      }
+
+      acc.totalMRP += itemMRPTotal;
+      acc.subTotal += itemOfferTotal;
+      acc.totalSavings += itemSavings;
+      acc.totalGST += gstAmount;
+      acc.totalItems += qty;
+      acc.grandTotal += totalPrice;
+
+      return acc;
+    },
+    {
+      totalMRP: 0,
+      subTotal: 0,
+      totalSavings: 0,
+      totalGST: 0,
+      grandTotal: 0,
+      totalItems: 0,
+      inclusiveGST: 0,
+      exclusiveGST: 0,
+    },
+  );
   const [qty, setQty] = useState(1);
 
   const isFootwear = product.footwearVariants?.length > 0;
@@ -143,6 +201,16 @@ const ProductDetails = ({ product, Shop }) => {
     }
     return () => document.removeEventListener("click", handleClickOutside);
   }, [shareOpen]);
+
+  const selectedOption = useMemo(() => {
+  if (isFootwear) return selectedColor || null;
+  if (flatVariants.length > 0) return selectedVariant || null;
+  return product;
+}, [isFootwear, selectedColor, selectedVariant, flatVariants, product]);
+
+const cartQty = getItemQuantity(product._id, selectedOption);
+const isInCart = cartQty > 0;
+
 const handleAddToCart = () => {
   let selectedOption = null;
 
@@ -180,18 +248,48 @@ const handleAddToCart = () => {
 const [adding, setAdding] = useState(false);
 const [added, setAdded] = useState(false);
 const handleCartClick = async () => {
-  if (!activeItem || activeItem.stock <= 0) return;
+  if (adding) return; // 🔒 prevent double click
+
+  if (!selectedOption) {
+    toast.error("Please select an option");
+    return;
+  }
+
+  if (selectedOption.stock <= 0) {
+    toast.error("Out of stock");
+    return;
+  }
+
+  const existingQty = getItemQuantity(product._id, selectedOption);
+  const stock = selectedOption.stock;
+
+  // 🚫 Prevent exceeding stock
+  if (existingQty + qty > stock) {
+    toast.error("Stock limit reached");
+    return;
+  }
 
   setAdding(true);
 
-  setTimeout(() => {
-    handleAddToCart();   // your original function
-    setAdding(false);
-    setAdded(true);
+  try {
+    addToCart(product, selectedOption, qty);
 
-    setTimeout(() => setAdded(false), 1500);
-  }, 400);
+    setAdded(true);
+    setQty(1); // reset local qty
+
+    toast.success(`${qty} item(s) added to cart`);
+
+    setTimeout(() => {
+      setAdded(false);
+    }, 1200);
+
+  } catch (error) {
+    toast.error("Failed to add to cart");
+  } finally {
+    setAdding(false);
+  }
 };
+
 
 
   if (!product) return null;
@@ -457,107 +555,134 @@ const handleCartClick = async () => {
           </div>
         )}
 
+      
         {/* QUANTITY */}
-        <div>
-          <h3 className="font-medium mb-2">Quantity</h3>
-          <div className="flex items-center border border-gray-300 w-max">
-            <button
-              className="px-4 py-2 hover:bg-gray-100"
-             onClick={() =>
-                    getItemQuantity(product._id) > 1
-                      ? updateQuantity(product._id, getItemQuantity(product._id) - 1)
-                      : removeFromCart(product._id)
-                  }
-            >
-              -
-            </button>
-            <span className="px-6">{getItemQuantity(product._id)}</span>
-            <button
-              className="px-4 py-2 hover:bg-gray-100"
-                     onClick={() => updateQuantity(product._id, getItemQuantity(product._id) + 1)}
-            >
-              +
-            </button>
-          </div>
-        </div>
-        
+{selectedOption && (
+  <div>
+    <h3 className="font-medium mb-2">Quantity</h3>
+
+    <div className="flex items-center border border-gray-300 w-max rounded-full px-3 py-1 text-sm">
+
+      {/* DECREASE */}
+      <button
+        onClick={() => {
+          if (isInCart) {
+            if (cartQty > 1) {
+              updateQuantity(product._id, cartQty - 1, selectedOption);
+            } else {
+              removeFromCart(product._id, selectedOption);
+            }
+          } else {
+            if (qty > 1) setQty(qty - 1);
+          }
+        }}
+        className="px-3 text-lg"
+      >
+        −
+      </button>
+
+      {/* COUNT DISPLAY */}
+      <span className="px-4">
+        {isInCart ? cartQty : qty}
+      </span>
+
+      {/* INCREASE */}
+      <button
+        onClick={() => {
+          const stock = selectedOption.stock || 0;
+
+          if (isInCart) {
+            if (cartQty < stock) {
+              updateQuantity(product._id, cartQty + 1, selectedOption);
+            } else {
+              toast.error("Stock limit reached");
+            }
+          } else {
+            if (qty < stock) {
+              setQty(qty + 1);
+            } else {
+              toast.error("Stock limit reached");
+            }
+          }
+        }}
+        className="px-3 text-lg"
+      >
+        +
+      </button>
+    </div>
+  </div>
+)}
+
+
         {/* ================= ACTION SECTION ================= */}
         <div className="mt-6 flex flex-col gap-4">
           {/* ROW 1: CART + WISHLIST */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-4">
-            {/* <button
-                  onClick={handleAddToCart}
-              disabled={!activeItem || activeItem.stock <= 0}
-              className="py-3 bg-black text-white font-semibold tracking-wide hover:bg-gray-800 transition disabled:bg-gray-400"
-            >
-              ADD TO CART
-            </button> */}
-            <button
-  onClick={handleCartClick}
-  disabled={!activeItem || activeItem.stock <= 0 || adding}
-  className={`flex items-center justify-center gap-3 py-3 text-[0.7rem] sm:text-sm sm:py-3 rounded-none sm:font-semibold tracking-wide transition-all duration-300
-    ${
-      added
-        ? "bg-green-600 text-white"
-        : "bg-black text-white hover:bg-gray-800 active:scale-95"
-    }
-    ${
-      !activeItem || activeItem.stock <= 0
-        ? "bg-gray-400 cursor-not-allowed"
-        : ""
-    }
-  `}
->
-  {adding ? (
-    <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
-  ) : added ? (
-    <>
-      <FaCheck />
-      Added
-    </>
-  ) : (
-    <>
-      <FaShoppingCart />
-      Add to Cart
-    </>
-  )}
-</button>
+     <div className="grid grid-cols-2 gap-2 sm:gap-4">
 
-<button
-  onClick={(e) => {
-    e.stopPropagation();
-    toggleWishlist(product._id);
-  }}
-  className={`flex items-center justify-center gap-3 py-3 text-[0.7rem] sm:text-sm sm:py-3 rounded-none sm:font-semibold tracking-wide transition-all duration-300
-    ${
-      isInWishlist(product._id)
-        ? "bg-red-50 border-orange-500 text-orange-600"
-        : "bg-white border-gray-300 text-gray-800 hover:border-orange-400 hover:text-orange-500"
-    }
-  `}
->
-  {isInWishlist(product._id) ? (
-    <>
-      <FaHeart className="text-orange-500 transition-transform duration-200 scale-110" />
-      Saved
-    </>
+  {/* ADD TO BAG OR BUY NOW */}
+  {!isInCart ? (
+    <button
+      onClick={handleCartClick}
+      disabled={!activeItem || activeItem.stock <= 0 || adding}
+      className="flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300 bg-black text-white hover:bg-gray-800 active:scale-95 disabled:bg-gray-400"
+    >
+      {adding ? (
+        <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
+      ) : (
+        <>
+          <FaShoppingCart />
+          Add to Bag
+        </>
+      )}
+    </button>
   ) : (
-    <>
-      <FaRegHeart className="transition-transform duration-200" />
-      Add to Wishlist
-    </>
+    <button
+            disabled={!activeItem || activeItem.stock <= 0}
+      onClick={() => navigate(`/${Shop.shopUsername}/checkout`)}
+         className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition disabled:bg-gray-400"
+    >
+      Buy Now
+    </button>
   )}
-</button>
 
-          </div>
+  {/* WISHLIST */}
+  <button
+    onClick={(e) => {
+      e.stopPropagation();
+      toggleWishlist(product._id);
+    }}
+    className={`flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300
+      ${
+        isInWishlist(product._id)
+          ? "bg-red-50 border-orange-500 text-orange-600"
+          : "bg-white border-gray-300 text-gray-800 hover:border-orange-400 hover:text-orange-500"
+      }
+    `}
+  >
+    {isInWishlist(product._id) ? (
+      <>
+        <FaHeart className="text-orange-500 scale-110" />
+        Saved
+      </>
+    ) : (
+      <>
+        <FaRegHeart />
+        Add to Wishlist
+      </>
+    )}
+  </button>
+
+</div>
+
 
           {/* ROW 2: BUY NOW */}
-          <button
+          {/* <button
             disabled={!activeItem || activeItem.stock <= 0}
+            onClick={()=>setCartOpen(true)}
             className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition disabled:bg-gray-400"
           >
             BUY IT NOW
-          </button>
+          </button> */}
         </div>
 
         {/* ================= SHARE SECTION ================= */}

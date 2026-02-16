@@ -10,6 +10,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  ShoppingBagIcon,
 } from "lucide-react";
 import { BsCart } from "react-icons/bs";
 import { AppContext } from "../../../../../../../Context/Global_Context";
@@ -88,18 +89,18 @@ const Navbar = ({
                   <div className="relative flex items-center gap-5">
                     {/* WISHLIST */}
                     <button className="relative flex items-center text-gray-700 hover:text-orange-600">
-                      <Heart className="w-5 h-5" />
-                      <span className="absolute -top-1 -right-2 text-[10px] bg-red-500 text-white rounded-full px-1">
+                      <Heart className="text-lg" />
+                      <span className="absolute -top-1 -right-2 text-[10px] bg-red-500 text-white rounded-full px-1  w-4 h-4 flex place-items-center justify-center">
                         {count || 0}
                       </span>
                     </button>
 
                     {/* CART */}
                     <button  onClick={()=>setCartOpen(!cartOpen)} className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium">
-                      <BsCart className="text-lg" />
+                      <ShoppingBagIcon className="text-lg" />
                       <span className="hidden sm:block text-sm"></span>
 
-                      <span className="absolute -top-1 -right-1 text-[10px] bg-orange-500 text-white rounded-full px-1">
+                      <span className="absolute -top-1 -right-1 text-[10px] bg-orange-500 text-white rounded-full px-1 w-4 h-4 flex place-items-center justify-center">
                         {totalItems || 0}
                       </span>
                     </button>

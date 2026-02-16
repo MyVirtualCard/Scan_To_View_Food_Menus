@@ -586,22 +586,27 @@ const images = useMemo(() => {
         </div>
 
         {/* CTA AREA (REVEALED ON HOVER) */}
-        <div
-          className="h-auto
-    sm:px-4 sm:pb-4 flex flex-col gap-2 px-2
+<div
+  className="
+    h-auto
+    sm:px-4 sm:pb-4
+    flex flex-col gap-2 px-2
     opacity-100
-    sm:opacity-0 
-    pointer-events-none
-    transition-all duration-400 delay-75
+    sm:opacity-0
+
+    pointer-events-auto
+    sm:pointer-events-none
+
+    transition-all duration-300
     ease-[cubic-bezier(0.22,1,0.36,1)]
-    group-hover:opacity-100
- 
-    group-hover:pointer-events-auto
- 
+
+    sm:group-hover:opacity-100
+    sm:group-hover:pointer-events-auto
+
     justify-center
-   
   "
-        >
+>
+
           <motion.button
             onClick={handleAddWithAnimation}
             disabled={isOutOfStock}

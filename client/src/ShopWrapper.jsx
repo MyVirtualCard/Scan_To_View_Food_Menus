@@ -149,7 +149,7 @@ const ShopWrapper = ({ SelectedTemplate }) => {
   const [Categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shopNotFound, setShopNotFound] = useState(false);
-
+  let[cartOpen,setCartOpen]=useState(false);
   // 🔥 DOMAIN + SHOP IDENTIFIER
   const { shopIdentifier, isCustomDomain } = useMemo(() => {
     const hostname = window.location.hostname
@@ -261,9 +261,11 @@ useEffect(() => {
         Items={Items}
         Categories={Categories}
         isShopBasePage={isShopBasePage}
+        cartOpen={cartOpen}
+        setCartOpen={setCartOpen}
       >
         <Outlet
-        context={{Shop,Categories,Items,isShopBasePage}}
+        context={{Shop,Categories,Items,isShopBasePage,cartOpen,setCartOpen}}
         
         />
       </SelectedComponent>

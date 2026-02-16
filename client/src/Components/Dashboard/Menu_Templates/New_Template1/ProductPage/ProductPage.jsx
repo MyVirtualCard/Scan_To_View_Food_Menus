@@ -7,7 +7,7 @@ import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 
 const ProductPage = () => {
   let navigate=useNavigate()
-  const { Shop, Items, Categories } = useOutletContext();
+  const { Shop, Items, Categories,setCartOpen } = useOutletContext();
 
   const { categorySlug, productSlug } = useParams();
 
@@ -182,7 +182,7 @@ const productsPath = isMainDomain
 </div>
 
 
-  <ProductDetails product={product} Shop={Shop}/>
+  <ProductDetails product={product} Shop={Shop} setCartOpen={setCartOpen}/>
   <CategoryAllProducts Items={relatedProducts} Shop={Shop} Categories={Categories} categorySlug={categorySlug}/>
   </div>
   );

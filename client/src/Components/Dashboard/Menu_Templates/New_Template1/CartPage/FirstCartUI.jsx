@@ -355,7 +355,7 @@ const formattedVariants = Object.entries(variantData)
   <motion.div
     initial={{ y: 100 }}
     animate={{ y: 0 }}
-    className="sticky bottom-0 w-full bg-white border-t border-gray-200 shadow-lg px-4 py-3"
+    className="sticky bottom-0 w-full bg-white border-t border-gray-200 shadow-lg px-2 sm:px-4 py-3"
   >
     <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
 
@@ -364,12 +364,12 @@ const formattedVariants = Object.entries(variantData)
         <span className="text-xs text-gray-500">
           Total Payable
         </span>
-        <span className="text-lg font-bold text-gray-900">
+        <span className="text-sm sm:text-lg font-bold text-gray-900">
           ₹{cartTotals.subTotal.toFixed(2)}
         </span>
 
         {cartTotals.totalSavings > 0 && (
-          <span className="text-xs text-green-600">
+          <span className="text-xs text-green-700">
             You saved ₹{cartTotals.totalSavings.toFixed(2)}
           </span>
         )}
@@ -380,12 +380,12 @@ const formattedVariants = Object.entries(variantData)
         type="button"
         onClick={() => setShowAddressInput(true)}
         disabled={cartTotals.totalItems === 0}
-        className="group flex items-center justify-center gap-3
+        className="group flex items-center justify-center gap-1 sm:gap-3
           bg-indigo-600 hover:bg-indigo-700
           disabled:bg-gray-300 disabled:cursor-not-allowed
           text-white font-semibold
-          px-6 py-3 rounded-sm
-          transition-all duration-300"
+          px-3 sm:px-6 py-3 rounded-sm
+          transition-all duration-300 text-[0.8rem] sm:text-sm"
       >
         Proceed to Checkout
         <IoArrowForward className="text-xl transform transition-transform duration-300 group-hover:translate-x-1" />
