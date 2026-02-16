@@ -43,6 +43,9 @@ import Dynamic_Offers_Products from "./HomePage/Offers/Dynamic_Offers_Products";
 import FeatureSection from "./HomePage/FeatureSection/FeatureSection";
 import Dynamic_Footer from "./HomePage/Footer/Dynamic_Footer";
 import ScrollToTopButton from "./ScrollToTopButton";
+import { FaArrowDown } from "react-icons/fa";
+import CartSideBar from "./CartPage/CartSideBar";
+import OrderSuccessPopup from "./CartPage/OrderSuccessPopup";
 
 const New_Template1 = ({
   Shop,
@@ -56,6 +59,10 @@ const New_Template1 = ({
   const { backendUrl, setClient, cart, client } = useContext(AppContext);
   let navigate = useNavigate();
   let [signUpToggle, setSignUpToggle] = useState(false);
+  let[cartOpen,setCartOpen]=useState(false);
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [latestOrder, setLatestOrder] = useState(null);
+
   // Auth check
   useEffect(() => {
     const checkClientLogin = async () => {
@@ -147,7 +154,7 @@ const New_Template1 = ({
   // Side Menu State
   let [sideMenuToggle, setSideMenuToggle] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
-
+console.log(cartOpen)
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
@@ -459,46 +466,142 @@ const New_Template1 = ({
         {/* Scroll To Top */}
         <ScrollToTopButton />
 
-          <Navbar
-            Shop={Shop}
-            open={open}
-            setOpen={setOpen}
-            sideMenuToggle={sideMenuToggle}
-            setSideMenuToggle={setSideMenuToggle}
-            Categories={Categories}
-            isShopBasePage={isShopBasePage}
-          />
+        <Navbar
+          Shop={Shop}
+          open={open}
+          setOpen={setOpen}
+          sideMenuToggle={sideMenuToggle}
+          setSideMenuToggle={setSideMenuToggle}
+          Categories={Categories}
+          isShopBasePage={isShopBasePage}
+          cartOpen={cartOpen}
+          setCartOpen={setCartOpen}
+        />
 
-          {isShopBasePage && (
-            <>
-              <CategoryList Categories={Categories} Shop={Shop} />
-              <Banner Shop={Shop} />
-              <CategoriesRow Categories={Categories} Shop={Shop} />
+        {isShopBasePage && (
+          <>
+              {/* MOBILE CATEGORY STRIP */}
+{Categories.length > 0 && (
+  <div className="sm:hidden block bg-white pt-2 pb-2 border-b border-gray-300">
 
-              {Items.length === 0 ? (
-                <Static_LatestProducts />
-              ) : (
-                <Dynamic_LatestProducts Items={Items} Categories={Categories}/>
-              )}
+    {/* HEADER */}
+    {/* <div className="flex items-center justify-between px-4 mb-3">
+      <h4 className="text-base font-semibold text-gray-900">
+        Shop Categories
+      </h4>
+      <FaArrowDown className="text-gray-400 text-sm" />
+    </div> */}
 
-              {Categories?.some((cat) => cat.banner?.length > 0) && (
-                <CategoryBanner Categories={Categories} Shop={Shop}/>
-              )}
+    {/* SCROLL CONTAINER */}
+    <div className="overflow-x-auto no-scrollbar px-0">
+      <div className="flex gap-4 px-0 snap-x snap-mandatory">
 
-              {Items.length === 0 ? (
-                <Static_Offers_Products />
-              ) : (
-                <Dynamic_Offers_Products Items={Items} Categories={Categories} Shop={Shop}/>
-              )}
+        {Categories.map((cat, i) => {
+          const image =
+            cat?.ImageType === "Upload_Image"
+              ? cat?.image?.url
+              : cat?.ImageType === "Paste_Image_Address"
+              ? cat?.ImageAddress
+              : cat?.IconLink || "";
 
-              <FeatureSection />
-              <NewsletterSection />
-            </>
-          )}
-          {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
-          <main className="flex-1 sm:p-2">{children}</main>
-          <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
-   
+          return (
+            <Link
+              key={i}
+              to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+              className="flex-shrink-0 w-[80px] snap-start"
+            >
+              <div className="flex flex-col items-center group">
+
+                {/* IMAGE CIRCLE */}
+                <div className="w-auto h-[50px] rounded-sm bg-gray-100 overflow-hidden shadow-sm group-active:scale-95 transition duration-200">
+                  <img
+                    src={image}
+                    alt={cat.categoryName}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                {/* TITLE */}
+                <p className="text-[0.6rem] text-center mt-2 text-gray-700 font-medium leading-tight line-clamp-2">
+                  {cat.categoryName.split(' ')[0]}
+                </p>
+
+              </div>
+            </Link>
+          );
+        })}
+
+      </div>
+    </div>
+  </div>
+)}
+
+            <CategoryList Categories={Categories} Shop={Shop} />
+            <Banner Shop={Shop} />
+            <CategoriesRow Categories={Categories} Shop={Shop} />
+
+            {Items.length === 0 ? (
+              <Static_LatestProducts />
+            ) : (
+              <Dynamic_LatestProducts Items={Items} Categories={Categories} />
+            )}
+
+            {Categories?.some((cat) => cat.banner?.length > 0) && (
+              <CategoryBanner Categories={Categories} Shop={Shop} />
+            )}
+
+            {Items.length === 0 ? (
+              <Static_Offers_Products />
+            ) : (
+              <Dynamic_Offers_Products
+                Items={Items}
+                Categories={Categories}
+                Shop={Shop}
+              />
+            )}
+
+            <FeatureSection />
+            <NewsletterSection />
+          </>
+        )}
+        {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
+        <main className="flex-1 sm:p-2">{children}</main>
+        <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
+
+        
+          
+              {/* Order Success */}
+            
+<OrderSuccessPopup
+  Shop={Shop}
+  showSuccess={showSuccess}
+  setShowSuccess={setShowSuccess}
+  orderId={latestOrder?.id}
+  amountPaid={latestOrder?.total}
+/>
+
+              {/* Cart Sidebar */}
+      <div className={`${cartOpen ? "cartOpen z-999 fixed top-0 right-0" : "cartClose fixed top-0 -right-500 z-0"}`}>
+        <CartSideBar
+          setCartOpen={setCartOpen}
+          Shop={Shop}
+          Categories={Categories}
+          // showModal={showModal}
+          // setshowModal={setshowModal}
+          // RecentOrder={RecentOrder}
+          // OrderHistory={OrderHistory}
+          // setRecentOrder={setRecentOrder}
+          // handlePlaceOrder={handlePrint}
+          // setOpenCart={setOpenCart}
+          // billRef={billRef}
+          // showAddressInput={showAddressInput}
+          // setShowAddressInput={setShowAddressInput}
+          Items={Items}
+          showSuccess={showSuccess}
+          setShowSuccess={setShowSuccess}
+          latestOrder={latestOrder} setLatestOrder={setLatestOrder}
+        />
+      </div>
       </div>
     </>
   );

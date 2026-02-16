@@ -173,36 +173,80 @@ useEffect(() => {
   }, [item]);
   const resetTimerRef = useRef(null);
 const addItemLogic = () => {
+  let selectedOption = null;
+
+  // Clothing
   if (hasSizes) {
-    if (!selectedSize) return toast.error("Select size");
-    addToCart(item, selectedSize, "size");
-    return true;
+    if (!selectedSize) {
+      toast.error("Select size");
+      return false;
+    }
+    selectedOption = selectedSize;
   }
 
-  if (hasVariants) {
-    if (!selectedVariant) return toast.error("Select variant");
-    addToCart(item, selectedVariant, "variant");
-    return true;
+  // Grocery
+  else if (hasVariants) {
+    if (!selectedVariant) {
+      toast.error("Select variant");
+      return false;
+    }
+    selectedOption = selectedVariant;
   }
 
-  if (hasFootwearVariants) {
-    if (!selectedFootwearSize || !selectedFootwearColor)
-      return toast.error("Select size");
-
-    addToCart(
-      item,
-      {
-        size: selectedFootwearSize.size,
-        ...selectedFootwearColor,
-      },
-      "footwear"
-    );
-    return true;
+  // Footwear
+else if (hasFootwearVariants) {
+  if (!selectedFootwearSize || !selectedFootwearColor) {
+    toast.error("Select size & color");
+    return false;
   }
 
-  addToCart(item, null, "default");
+  selectedOption = {
+    _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
+
+    size: selectedFootwearSize.size,
+    color: selectedFootwearColor.color,
+
+    price:
+      selectedFootwearColor.offerPrice ??
+      selectedFootwearColor.price ??
+      selectedFootwearSize.offerPrice ??
+      selectedFootwearSize.price ??
+      item.offerPrice ??
+      item.price ??
+      0,
+
+    offerPrice:
+      selectedFootwearColor.offerPrice ??
+      selectedFootwearSize.offerPrice ??
+      item.offerPrice ??
+      null,
+
+    image:
+      selectedFootwearColor.image ??
+      selectedFootwearSize.image ??
+      item.image ??
+      null,
+  ImageAddress:
+      selectedFootwearColor.ImageAddress ??
+      selectedFootwearSize.ImageAddress ??
+      item.ImageAddress ??
+      null,
+
+    ImageType:
+      selectedFootwearColor.ImageType ??
+      selectedFootwearSize.ImageType ??
+      item.ImageType ??
+      null,
+  };
+}
+
+
+  // Simple product → selectedOption stays null
+
+  addToCart(item, selectedOption);
   return true;
 };
+
 
 
   const handleAddWithAnimation = () => {

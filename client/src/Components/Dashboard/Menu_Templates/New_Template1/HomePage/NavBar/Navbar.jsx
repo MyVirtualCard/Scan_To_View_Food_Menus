@@ -23,6 +23,8 @@ const Navbar = ({
   setSideMenuToggle,
   Categories,
   isShopBasePage,
+  cartOpen,
+  setCartOpen
 }) => {
   let { totalItems, backendUrl, client, setClient, count } =
     useContext(AppContext);
@@ -93,7 +95,7 @@ const Navbar = ({
                     </button>
 
                     {/* CART */}
-                    <button className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium">
+                    <button  onClick={()=>setCartOpen(!cartOpen)} className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium">
                       <BsCart className="text-lg" />
                       <span className="hidden sm:block text-sm"></span>
 
@@ -102,7 +104,7 @@ const Navbar = ({
                       </span>
                     </button>
 
-                    {/* PROFILE */}
+       
                     {/* PROFILE / AUTH */}
                     <div className="relative">
                       {!client ? (
@@ -216,7 +218,7 @@ const Navbar = ({
                     )}
 
                     <div className="cart relative flex place-items-center justify-center gap-2">
-                      <div className="icon relative">
+                      <div onClick={()=>setCartOpen(!cartOpen)} className="icon relative">
                         <BsCart className="text-lg" />
                         <div className="count absolute -top-1 -right-1 text-[0.6rem] text-white bg-blue-400 w-3 h-3 rounded-full flex place-items-center justify-center ">
                           0

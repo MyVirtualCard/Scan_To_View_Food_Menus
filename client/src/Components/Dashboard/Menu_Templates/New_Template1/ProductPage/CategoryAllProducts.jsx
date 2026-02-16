@@ -175,34 +175,47 @@ useEffect(() => {
   }, [item]);
   const resetTimerRef = useRef(null);
 const addItemLogic = () => {
+  let selectedOption = null;
+
+  // Clothing
   if (hasSizes) {
-    if (!selectedSize) return toast.error("Select size");
-    addToCart(item, selectedSize, "size");
-    return true;
+    if (!selectedSize) {
+      toast.error("Select size");
+      return false;
+    }
+    selectedOption = selectedSize;
   }
 
-  if (hasVariants) {
-    if (!selectedVariant) return toast.error("Select variant");
-    addToCart(item, selectedVariant, "variant");
-    return true;
+  // Grocery
+  else if (hasVariants) {
+    if (!selectedVariant) {
+      toast.error("Select variant");
+      return false;
+    }
+    selectedOption = selectedVariant;
   }
 
-  if (hasFootwearVariants) {
-    if (!selectedFootwearSize || !selectedFootwearColor)
-      return toast.error("Select size");
+  // Footwear
+  else if (hasFootwearVariants) {
+    if (!selectedFootwearSize || !selectedFootwearColor) {
+      toast.error("Select size & color");
+      return false;
+    }
 
-    addToCart(
-      item,
-      {
-        size: selectedFootwearSize.size,
-        ...selectedFootwearColor,
-      },
-      "footwear"
-    );
-    return true;
+    selectedOption = {
+      _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`, // 🔥 important unique key
+      size: selectedFootwearSize.size,
+      color: selectedFootwearColor.color,
+      price: selectedFootwearColor.price,
+      offerPrice: selectedFootwearColor.offerPrice,
+      image: selectedFootwearColor.image,
+      ImageType: selectedFootwearColor.ImageType,
+    };
   }
 
-  addToCart(item, null, "default");
+  // Simple product → selectedOption stays null
+
+  addToCart(item, selectedOption);
   return true;
 };
 

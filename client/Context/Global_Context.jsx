@@ -28,19 +28,6 @@ export const AppContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // const checkAuth = async () => {
-  //   try {
-  //     const res = await axios.get(`${backendUrl}/api/protected`, {
-  //       withCredentials: true,
-  //     });
-  //     setUser(res.data.user);
-  //   } catch (err) {
-  //     setUser(null);
-  //     console.error(err.response?.data?.message || err.message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 const checkAuth = async () => {
   try {
     const token = localStorage.getItem("token");
@@ -192,102 +179,132 @@ useEffect(() => {
   }, [cart]);
 
 // 🧠 Smart Item Comparator
-const isSameItem = (item, id, selectedSize, selectedVariant) => {
-  // 🎽 Clothing (size-based)
-  if (selectedSize) {
-    return item._id === id && item.selectedSize?.size === selectedSize?.size;
-  }
+// const isSameItem = (item, id, selectedSize, selectedVariant) => {
+//   // 🎽 Clothing (size-based)
+//   if (selectedSize) {
+//     return item._id === id && item.selectedSize?.size === selectedSize?.size;
+//   }
 
-  // 🍎 Grocery (variant-based)
-  if (selectedVariant) {
-    return item._id === id && item.selectedVariant?._id === selectedVariant?._id;
-  }
+//   // 🍎 Grocery (variant-based)
+//   if (selectedVariant) {
+//     return item._id === id && item.selectedVariant?._id === selectedVariant?._id;
+//   }
 
-  // 🧍 Default product
-  return item._id === id;
-};
+//   // 🧍 Default product
+//   return item._id === id;
+// };
 
 //Add to cart
 
-const addToCart = (product, selection, type) => {
+// const addToCart = (product, selection, type) => {
+//   setCart((prev) => {
+//     const updatedCart = [...prev];
+//     let message = "";
+//     let icon = "🛒";
+
+//     if (type === "size") {
+//       const existingIndex = updatedCart.findIndex(
+//         (p) => p._id === product._id && p.selectedSize?._id === selection?._id
+//       );
+
+//       if (existingIndex >= 0) {
+//         updatedCart[existingIndex].quantity += 1;
+//         message = `Added another (${selection?.size}) Size - ${product.itemName}`;
+//         icon = "👕";
+//       } else {
+//         updatedCart.push({ ...product, selectedSize: selection, quantity: 1 });
+//         message = `🛍️ Added (${selection?.size}) Size - ${product.itemName} to cart`;
+//         icon = "👕";
+//       }
+//     } 
+//     else if (type === "variant") {
+//       const existingIndex = updatedCart.findIndex(
+//         (p) => p._id === product._id && p.selectedVariant?._id === selection?._id
+//       );
+
+//       if (existingIndex >= 0) {
+//         updatedCart[existingIndex].quantity += 1;
+//         message = `Added another ${selection?.label || selection?.variantName} - ${product.itemName}`;
+//         icon = "🧂";
+//       } else {
+//         updatedCart.push({ ...product, selectedVariant: selection, quantity: 1 });
+//         message = `🛍️Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
+//         icon = "🧂";
+//       }
+//     } 
+//     else {
+//       const existingIndex = updatedCart.findIndex((p) => p._id === product._id);
+//       if (existingIndex >= 0) {
+//         updatedCart[existingIndex].quantity += 1;
+//         message = `Added another ${product.itemName}`;
+//       } else {
+//         updatedCart.push({ ...product, quantity: 1 });
+//         message = `🛒 Added ${product.itemName} to cart`;
+//       }
+//     }
+
+//     // 🎨 Beautiful animated toast
+//     if (message) {
+//       toast.custom((t) => (
+//         <motion.div
+//           initial={{ opacity: 0, y: 40, scale: 0.95 }}
+//           animate={{ opacity: 1, y: 0, scale: 1 }}
+//           exit={{ opacity: 0, y: 20, scale: 0.9 }}
+//           transition={{ duration: 0.3, type: "spring" }}
+//           className={`max-w-sm w-[320px] bg-white shadow-2xl border border-gray-100 rounded-xl p-4 flex items-center gap-3
+//           ${t.visible ? "opacity-100" : "opacity-0"} 
+//           backdrop-blur-md`}
+//         >
+//           <span className="text-2xl">{icon}</span>
+//           <div className="flex-1">
+//             <p className="font-semibold text-gray-800 text-sm leading-tight">
+//               {message}
+//             </p>
+      
+//           </div>
+//           <button
+//             onClick={() => toast.dismiss(t.id)}
+//             className="text-gray-400 hover:text-gray-600 text-lg"
+//           >
+//             ✕
+//           </button>
+//         </motion.div>
+//       ), { duration: 2500 });
+//     }
+
+//     return updatedCart;
+//   });
+// };
+const addToCart = (product, selectedOption = null) => {
   setCart((prev) => {
     const updatedCart = [...prev];
-    let message = "";
-    let icon = "🛒";
 
-    if (type === "size") {
-      const existingIndex = updatedCart.findIndex(
-        (p) => p._id === product._id && p.selectedSize?._id === selection?._id
-      );
+    const existingIndex = updatedCart.findIndex(
+      (p) =>
+        p._id === product._id &&
+        (p.selectedOption?._id || null) === (selectedOption?._id || null)
+    );
 
-      if (existingIndex >= 0) {
-        updatedCart[existingIndex].quantity += 1;
-        message = `Added another (${selection?.size}) Size - ${product.itemName}`;
-        icon = "👕";
-      } else {
-        updatedCart.push({ ...product, selectedSize: selection, quantity: 1 });
-        message = `🛍️ Added (${selection?.size}) Size - ${product.itemName} to cart`;
-        icon = "👕";
-      }
-    } 
-    else if (type === "variant") {
-      const existingIndex = updatedCart.findIndex(
-        (p) => p._id === product._id && p.selectedVariant?._id === selection?._id
-      );
-
-      if (existingIndex >= 0) {
-        updatedCart[existingIndex].quantity += 1;
-        message = `Added another ${selection?.label || selection?.variantName} - ${product.itemName}`;
-        icon = "🧂";
-      } else {
-        updatedCart.push({ ...product, selectedVariant: selection, quantity: 1 });
-        message = `🛍️Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
-        icon = "🧂";
-      }
-    } 
-    else {
-      const existingIndex = updatedCart.findIndex((p) => p._id === product._id);
-      if (existingIndex >= 0) {
-        updatedCart[existingIndex].quantity += 1;
-        message = `Added another ${product.itemName}`;
-      } else {
-        updatedCart.push({ ...product, quantity: 1 });
-        message = `🛒 Added ${product.itemName} to cart`;
-      }
-    }
-
-    // 🎨 Beautiful animated toast
-    if (message) {
-      toast.custom((t) => (
-        <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          transition={{ duration: 0.3, type: "spring" }}
-          className={`max-w-sm w-[320px] bg-white shadow-2xl border border-gray-100 rounded-xl p-4 flex items-center gap-3
-          ${t.visible ? "opacity-100" : "opacity-0"} 
-          backdrop-blur-md`}
-        >
-          <span className="text-2xl">{icon}</span>
-          <div className="flex-1">
-            <p className="font-semibold text-gray-800 text-sm leading-tight">
-              {message}
-            </p>
-      
-          </div>
-          <button
-            onClick={() => toast.dismiss(t.id)}
-            className="text-gray-400 hover:text-gray-600 text-lg"
-          >
-            ✕
-          </button>
-        </motion.div>
-      ), { duration: 2500 });
+    if (existingIndex >= 0) {
+      updatedCart[existingIndex].quantity += 1;
+    } else {
+      updatedCart.push({
+        ...product,
+        selectedOption: selectedOption || null,
+        quantity: 1,
+      });
     }
 
     return updatedCart;
   });
 };
+const isSameItem = (item, id, selectedOption = null) => {
+  return (
+    item._id === id &&
+    (item.selectedOption?._id || null) === (selectedOption?._id || null)
+  );
+};
+
 // ➕ / ➖ Handle Quantity Change
 const handleQuantityChange = (id, action, selectedSize = null, selectedVariant = null) => {
   setCart((prev) =>
@@ -302,15 +319,29 @@ const handleQuantityChange = (id, action, selectedSize = null, selectedVariant =
 };
 
 // 🔁 Update Quantity directly
-const updateQuantity = (id, newQty, selectedSize = null, selectedVariant = null) => {
+// const updateQuantity = (id, newQty, selectedSize = null, selectedVariant = null) => {
+//   if (newQty <= 0) {
+//     removeFromCart(id, selectedSize, selectedVariant);
+//     return;
+//   }
+
+//   setCart((prev) =>
+//     prev.map((item) =>
+//       isSameItem(item, id, selectedSize, selectedVariant)
+//         ? { ...item, quantity: newQty }
+//         : item
+//     )
+//   );
+// };
+const updateQuantity = (id, newQty, selectedOption = null) => {
   if (newQty <= 0) {
-    removeFromCart(id, selectedSize, selectedVariant);
+    removeFromCart(id, selectedOption);
     return;
   }
 
   setCart((prev) =>
     prev.map((item) =>
-      isSameItem(item, id, selectedSize, selectedVariant)
+      isSameItem(item, id, selectedOption)
         ? { ...item, quantity: newQty }
         : item
     )
@@ -318,15 +349,26 @@ const updateQuantity = (id, newQty, selectedSize = null, selectedVariant = null)
 };
 
 // ❌ Remove from Cart
-const removeFromCart = (id, selectedSize = null, selectedVariant = null) => {
+// const removeFromCart = (id, selectedSize = null, selectedVariant = null) => {
+//   setCart((prev) =>
+//     prev.filter((item) => !isSameItem(item, id, selectedSize, selectedVariant))
+//   );
+// };
+const removeFromCart = (id, selectedOption = null) => {
   setCart((prev) =>
-    prev.filter((item) => !isSameItem(item, id, selectedSize, selectedVariant))
+    prev.filter((item) => !isSameItem(item, id, selectedOption))
   );
 };
 
 // 🔍 Get Item Quantity
-const getItemQuantity = (id, selectedSize = null, selectedVariant = null) => {
-  const item = cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
+// const getItemQuantity = (id, selectedSize = null, selectedVariant = null) => {
+//   const item = cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
+//   return item ? item.quantity : 0;
+// };
+const getItemQuantity = (id, selectedOption = null) => {
+  const item = cart.find((i) =>
+    isSameItem(i, id, selectedOption)
+  );
   return item ? item.quantity : 0;
 };
 
