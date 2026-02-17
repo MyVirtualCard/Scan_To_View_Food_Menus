@@ -14,7 +14,11 @@ import {
   getClientByEmail,
   loginGuestClient,
   editClientAuthDetails,
-  getAllClients
+  getAllClients,
+  addToWishlist,
+  removeFromWishlist,
+  getWishlist,
+  getClientFullData
 } from "../controllers/ClientsAuth.controller.js";
 import { ValidateClientToken, ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -37,4 +41,9 @@ router.get("/byEmail/:email", getClientByEmail);
 router.get("/logout", logoutClient);
 router.post("/client/resend-otp", resendClientOtp);
 router.get("/client/:clientId", ValidateClientToken, getClientDetails);
+router.get("/clientFullData", ValidateClientToken, getClientFullData);
+router.post("/wishlist/add", ValidateClientToken, addToWishlist);
+router.post("/wishlist/remove", ValidateClientToken, removeFromWishlist);
+router.get("/wishlist", ValidateClientToken, getWishlist);
+
 export default router;

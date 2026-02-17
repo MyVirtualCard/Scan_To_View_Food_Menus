@@ -75,10 +75,11 @@ useEffect(() => {
 
   const fetchClient = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/clientAuth/me`, {
+      const res = await axios.get(`${backendUrl}/api/clientAuth/clientFullData`, {
         withCredentials: true, // important if using cookies
       });
       if (res.data.success) {
+        console.log(res.data.client)
         setClient(res.data.client);
       } else {
         setClient(null);
@@ -178,103 +179,7 @@ useEffect(() => {
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-// 🧠 Smart Item Comparator
-// const isSameItem = (item, id, selectedSize, selectedVariant) => {
-//   // 🎽 Clothing (size-based)
-//   if (selectedSize) {
-//     return item._id === id && item.selectedSize?.size === selectedSize?.size;
-//   }
 
-//   // 🍎 Grocery (variant-based)
-//   if (selectedVariant) {
-//     return item._id === id && item.selectedVariant?._id === selectedVariant?._id;
-//   }
-
-//   // 🧍 Default product
-//   return item._id === id;
-// };
-
-//Add to cart
-
-// const addToCart = (product, selection, type) => {
-//   setCart((prev) => {
-//     const updatedCart = [...prev];
-//     let message = "";
-//     let icon = "🛒";
-
-//     if (type === "size") {
-//       const existingIndex = updatedCart.findIndex(
-//         (p) => p._id === product._id && p.selectedSize?._id === selection?._id
-//       );
-
-//       if (existingIndex >= 0) {
-//         updatedCart[existingIndex].quantity += 1;
-//         message = `Added another (${selection?.size}) Size - ${product.itemName}`;
-//         icon = "👕";
-//       } else {
-//         updatedCart.push({ ...product, selectedSize: selection, quantity: 1 });
-//         message = `🛍️ Added (${selection?.size}) Size - ${product.itemName} to cart`;
-//         icon = "👕";
-//       }
-//     } 
-//     else if (type === "variant") {
-//       const existingIndex = updatedCart.findIndex(
-//         (p) => p._id === product._id && p.selectedVariant?._id === selection?._id
-//       );
-
-//       if (existingIndex >= 0) {
-//         updatedCart[existingIndex].quantity += 1;
-//         message = `Added another ${selection?.label || selection?.variantName} - ${product.itemName}`;
-//         icon = "🧂";
-//       } else {
-//         updatedCart.push({ ...product, selectedVariant: selection, quantity: 1 });
-//         message = `🛍️Added ${selection?.label || selection?.variantName} - ${product.itemName} to cart`;
-//         icon = "🧂";
-//       }
-//     } 
-//     else {
-//       const existingIndex = updatedCart.findIndex((p) => p._id === product._id);
-//       if (existingIndex >= 0) {
-//         updatedCart[existingIndex].quantity += 1;
-//         message = `Added another ${product.itemName}`;
-//       } else {
-//         updatedCart.push({ ...product, quantity: 1 });
-//         message = `🛒 Added ${product.itemName} to cart`;
-//       }
-//     }
-
-//     // 🎨 Beautiful animated toast
-//     if (message) {
-//       toast.custom((t) => (
-//         <motion.div
-//           initial={{ opacity: 0, y: 40, scale: 0.95 }}
-//           animate={{ opacity: 1, y: 0, scale: 1 }}
-//           exit={{ opacity: 0, y: 20, scale: 0.9 }}
-//           transition={{ duration: 0.3, type: "spring" }}
-//           className={`max-w-sm w-[320px] bg-white shadow-2xl border border-gray-100 rounded-xl p-4 flex items-center gap-3
-//           ${t.visible ? "opacity-100" : "opacity-0"} 
-//           backdrop-blur-md`}
-//         >
-//           <span className="text-2xl">{icon}</span>
-//           <div className="flex-1">
-//             <p className="font-semibold text-gray-800 text-sm leading-tight">
-//               {message}
-//             </p>
-      
-//           </div>
-//           <button
-//             onClick={() => toast.dismiss(t.id)}
-//             className="text-gray-400 hover:text-gray-600 text-lg"
-//           >
-//             ✕
-//           </button>
-//         </motion.div>
-//       ), { duration: 2500 });
-//     }
-
-//     return updatedCart;
-//   });
-// };
 const addToCart = (product, selectedOption = null) => {
   setCart((prev) => {
     const updatedCart = [...prev];
@@ -318,21 +223,6 @@ const handleQuantityChange = (id, action, selectedSize = null, selectedVariant =
   );
 };
 
-// 🔁 Update Quantity directly
-// const updateQuantity = (id, newQty, selectedSize = null, selectedVariant = null) => {
-//   if (newQty <= 0) {
-//     removeFromCart(id, selectedSize, selectedVariant);
-//     return;
-//   }
-
-//   setCart((prev) =>
-//     prev.map((item) =>
-//       isSameItem(item, id, selectedSize, selectedVariant)
-//         ? { ...item, quantity: newQty }
-//         : item
-//     )
-//   );
-// };
 const updateQuantity = (id, newQty, selectedOption = null) => {
   if (newQty <= 0) {
     removeFromCart(id, selectedOption);
@@ -348,23 +238,11 @@ const updateQuantity = (id, newQty, selectedOption = null) => {
   );
 };
 
-// ❌ Remove from Cart
-// const removeFromCart = (id, selectedSize = null, selectedVariant = null) => {
-//   setCart((prev) =>
-//     prev.filter((item) => !isSameItem(item, id, selectedSize, selectedVariant))
-//   );
-// };
 const removeFromCart = (id, selectedOption = null) => {
   setCart((prev) =>
     prev.filter((item) => !isSameItem(item, id, selectedOption))
   );
 };
-
-// 🔍 Get Item Quantity
-// const getItemQuantity = (id, selectedSize = null, selectedVariant = null) => {
-//   const item = cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
-//   return item ? item.quantity : 0;
-// };
 const getItemQuantity = (id, selectedOption = null) => {
   const item = cart.find((i) =>
     isSameItem(i, id, selectedOption)
@@ -463,22 +341,102 @@ const offerAmount = cart.reduce((sum, item) => {
     setWishlist(storedWishlist);
   }, []);
 
+
+const fetchWishlist = async () => {
+  try {
+    const res = await axios.get(
+      `${backendUrl}/api/clientAuth/wishlist`,
+   {
+          headers: { "Content-Type": "application/json" },
+          withCredentials: true,
+        }
+    );
+
+    if (res.data.success) {
+      setWishlist(res.data.wishlist || []);
+    }
+  } catch (error) {
+    console.error("Fetch wishlist failed:", error);
+  }
+};
+
   // Update localStorage whenever wishlist changes
-  useEffect(() => {
-    localStorage.setItem("wishlist", JSON.stringify(wishlist));
-  }, [wishlist]);
+useEffect(() => {
+  if (client) {
+    fetchWishlist();
+  }
+}, [client]);
 
-  const toggleWishlist = (productId) => {
-    setWishlist((prev) => {
-      if (prev.includes(productId)) {
-        return prev.filter((id) => id !== productId); // Remove
-      } else {
-        return [...prev, productId]; // Add
-      }
-    });
-  };
 
-  const isInWishlist = (productId) => wishlist.includes(productId);
+const toggleWishlist = async (item, selectedOption) => {
+  const productId = item._id.toString();
+  const variantId = selectedOption?._id
+    ? selectedOption._id.toString()
+    : null;
+
+  const exists = isInWishlist(productId, variantId);
+ if (!item || !item._id) {
+    console.error("Invalid item passed to toggleWishlist", item);
+    return;
+  }
+
+
+
+  try {
+    if (exists) {
+      await axios.post(
+        `${backendUrl}/api/clientAuth/wishlist/remove`,
+        { productId, variantId },
+        { withCredentials: true }
+      );
+
+      setWishlist((prev) =>
+        prev.filter((w) => {
+          const storedProductId =
+            typeof w.productId === "object"
+              ? w.productId._id
+              : w.productId;
+
+          return !(
+            storedProductId === productId &&
+            (w.variantId || null) === variantId
+          );
+        })
+      );
+    } else {
+      await axios.post(
+        `${backendUrl}/api/clientAuth/wishlist/add`,
+        { productId, variantId },
+        { withCredentials: true }
+      );
+
+      setWishlist((prev) => [
+        ...prev,
+        { productId, variantId },
+      ]);
+      await fetchWishlist(); // inside function
+    }
+  } catch (error) {
+    console.error("Wishlist toggle failed:", error);
+  }
+};
+
+
+
+
+const isInWishlist = (productId, variantId = null) => {
+  return wishlist.some((item) => {
+    const storedProductId =
+      typeof item.productId === "object"
+        ? item.productId._id
+        : item.productId;
+
+    return (
+      storedProductId === productId &&
+      (item.variantId || null) === (variantId || null)
+    );
+  });
+};
 
   // -----------------------------
   // Expose context
@@ -538,6 +496,7 @@ const offerAmount = cart.reduce((sum, item) => {
     toggleWishlist,
     isInWishlist,
     count: wishlist.length,
+    fetchWishlist
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

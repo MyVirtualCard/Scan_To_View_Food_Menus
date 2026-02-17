@@ -44,8 +44,8 @@ import FeatureSection from "./HomePage/FeatureSection/FeatureSection";
 import Dynamic_Footer from "./HomePage/Footer/Dynamic_Footer";
 import ScrollToTopButton from "./ScrollToTopButton";
 import { FaArrowDown } from "react-icons/fa";
-import CartSideBar from "./CartPage/CartSideBar";
-import OrderSuccessPopup from "./CartPage/OrderSuccessPopup";
+import CartSideBar from "./CartSideBarComponents/CartSideBar";
+import OrderSuccessPopup from "./CartSideBarComponents/OrderSuccessPopup";
 
 const New_Template1 = ({
   Shop,
@@ -87,52 +87,36 @@ const New_Template1 = ({
     };
     checkClientLogin();
   }, [backendUrl, setClient]);
+
 const handleLogout = async () => {
-  const toastId = toast.loading("Logging Out...");
+  if (!client) return;
+
+  const toastId = toast.loading("Logging out...");
 
   try {
-    await axios.get(`${backendUrl}/api/clientAuth/logout`, {
-      withCredentials: true,
-    });
+    await axios.get(
+      `${backendUrl}/api/clientAuth/logout`,
+      { withCredentials: true }
+    );
 
     setClient(null);
-    toast.dismiss(toastId);
-    toast.success("Logout Successfully!");
+    toast.success("Logged out successfully", { id: toastId });
 
-    const hostname = window.location.hostname
-      .replace(/^www\./, "")
-      .toLowerCase();
-
-    const pathParts = window.location.pathname.split("/").filter(Boolean);
-
-    const MAIN_DOMAIN = "onlineshop4u.in";
-
-    // 🔹 Case 1: Custom Domain (not main domain)
-    if (!hostname.includes(MAIN_DOMAIN)) {
+    // Always go to shop root if available
+    if (Shop?.shopUsername) {
+      navigate(`/${Shop.shopUsername}`);
+    } else {
       navigate("/");
-      return;
     }
-
-    // 🔹 Case 2: Subdomain like eco-market.onlineshop4u.in
-    if (hostname.split(".").length > 2) {
-      navigate("/");
-      return;
-    }
-
-    // 🔹 Case 3: Main domain with shopUsername path
-    if (pathParts.length > 0) {
-      navigate(`/${pathParts[0]}`);
-      return;
-    }
-
-    // 🔹 Default fallback
-    navigate("/");
 
   } catch (error) {
-    toast.dismiss(toastId);
-    toast.error(error.response?.data?.message || "Logout failed");
+    toast.error(
+      error?.response?.data?.message || "Logout failed",
+      { id: toastId }
+    );
   }
 };
+
 
   //Navbar States
   const [open, setOpen] = useState(false);

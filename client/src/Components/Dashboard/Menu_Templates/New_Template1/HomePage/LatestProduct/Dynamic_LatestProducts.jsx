@@ -280,6 +280,30 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     selectedFootWearVariant,
   ]);
 
+    
+let selectedOption = null;
+
+// Clothing
+if (hasSizes) {
+  selectedOption = selectedSize;
+}
+
+// Grocery
+else if (hasVariants) {
+  selectedOption = selectedVariant;
+}
+
+// Footwear
+else if (hasFootwearVariants) {
+  if (selectedFootwearSize && selectedFootwearColor) {
+    selectedOption = {
+      _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
+      size: selectedFootwearSize.size,
+      color: selectedFootwearColor.color,
+    };
+  }
+}
+
   return (
     <motion.div
       whileHover={{ y: 0 }}
@@ -294,25 +318,29 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     h-[250px] sm:h-auto
   "
     >
-      {/* Wishlist */}
-      <button
+
+
+           {/* WISHLIST */}
+        <button
         onClick={(e) => {
           e.stopPropagation();
-          toggleWishlist(item._id);
+          toggleWishlist(item, selectedOption);
         }}
-        className="absolute top-1 right-1 bg-white shadow-md rounded-full p-1 sm:p-2 hover:scale-110 transition z-10"
+        className="absolute top-2 right-2 z-10 bg-white shadow rounded-full w-8 h-8 flex items-center justify-center"
       >
         <Heart
-          size={window.innerWidth > 767 ? 18 : 15}
+          size={18}
           className={
-            isInWishlist(item._id)
+            isInWishlist(
+              item._id,
+              selectedOption?._id || null
+            )
               ? "text-red-500 fill-red-500"
               : "text-gray-400"
           }
         />
       </button>
 
-      {/* IMAGE + VARIANT HOVER */}
       <div
         className="relative w-full h-50 sm:h-70 bg-white overflow-hidden group "
         onMouseEnter={startHover}

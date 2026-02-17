@@ -49,3 +49,25 @@ export const adminOnly = (req, res, next) => {
   }
   next();
 };
+
+
+export const protectClient = async (req, res, next) => {
+  try {
+    const token = req.cookies.clientToken;
+
+    if (!token)
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_ACCESS_TOKEN_SECRET
+    );
+
+    req.clientId = decoded.clientId;
+    req.shopId = decoded.shopId;
+
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: "Invalid token" });
+  }
+};

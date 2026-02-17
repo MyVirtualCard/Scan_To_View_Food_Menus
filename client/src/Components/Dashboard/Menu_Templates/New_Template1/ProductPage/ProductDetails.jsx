@@ -638,7 +638,7 @@ const handleCartClick = async () => {
   ) : (
     <button
             disabled={!activeItem || activeItem.stock <= 0}
-      onClick={() => navigate(`/${Shop.shopUsername}/checkout`)}
+      onClick={() => navigate(`/${Shop.shopUsername}/view-cart?marketplace=${Shop?.shopName}`)}
          className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition disabled:bg-gray-400"
     >
       Buy Now

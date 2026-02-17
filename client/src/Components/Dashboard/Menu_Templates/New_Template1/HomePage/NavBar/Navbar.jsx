@@ -25,7 +25,7 @@ const Navbar = ({
   Categories,
   isShopBasePage,
   cartOpen,
-  setCartOpen
+  setCartOpen,
 }) => {
   let { totalItems, backendUrl, client, setClient, count } =
     useContext(AppContext);
@@ -45,10 +45,14 @@ const Navbar = ({
     <>
       {Shop != null ? (
         <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm overflow-hidden h-[10vh]">
-          <div className={`max-w-9xl mx-auto ${isShopBasePage ? 'pl-2' : ''} pr-2 sm:px-6 h-[10vh]`} >
+          <div
+            className={`max-w-9xl mx-auto ${isShopBasePage ? "pl-2" : ""} pr-2 sm:px-6 h-[10vh]`}
+          >
             <div className="flex items-center justify-between place-items-center h-[10vh] gap-1 sm:gap-3 overflow-hidden">
               {/* LOGO */}
-              <div className={`flex items-center gap-1   ${isShopBasePage ? 'justify-between flex-7 sm:flex-4' : 'justify-start' }  sm:justify-start`}>
+              <div
+                className={`flex items-center gap-1   ${isShopBasePage ? "justify-between flex-7 sm:flex-4" : "justify-start"}  sm:justify-start`}
+              >
                 {Categories.length > 0 && isShopBasePage && (
                   <div className="menu flex sm:hidden">
                     <Menu
@@ -96,7 +100,14 @@ const Navbar = ({
                     </button>
 
                     {/* CART */}
-                    <button  onClick={()=>setCartOpen(!cartOpen)} className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium">
+                    <button
+                      onClick={() =>
+                        navigate(
+                          `${homePath}/view-cart?marketplace=${Shop?.shopName}`,
+                        )
+                      }
+                      className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium"
+                    >
                       <ShoppingBagIcon className="text-lg" />
                       <span className="hidden sm:block text-sm"></span>
 
@@ -105,7 +116,6 @@ const Navbar = ({
                       </span>
                     </button>
 
-       
                     {/* PROFILE / AUTH */}
                     <div className="relative">
                       {!client ? (
@@ -134,9 +144,9 @@ const Navbar = ({
                           />
                           <span className=" hidden sm:flex text-md font-medium justify-center place-items-center">
                             <p className="text-violet-500 text-lg">
-                              {client.fullName.charAt(0).toUpperCase()}
+                              {client.fullName?.charAt(0)?.toUpperCase()}
                             </p>
-                            <p>{client.fullName.slice(1, 50)}</p>
+                            <p>{client.fullName?.slice(1, 50)}</p>
                           </span>
                         </button>
                       )}
@@ -219,7 +229,10 @@ const Navbar = ({
                     )}
 
                     <div className="cart relative flex place-items-center justify-center gap-2">
-                      <div onClick={()=>setCartOpen(!cartOpen)} className="icon relative">
+                      <div
+                        onClick={() => setCartOpen(!cartOpen)}
+                        className="icon relative"
+                      >
                         <BsCart className="text-lg" />
                         <div className="count absolute -top-1 -right-1 text-[0.6rem] text-white bg-blue-400 w-3 h-3 rounded-full flex place-items-center justify-center ">
                           0

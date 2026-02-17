@@ -36,19 +36,7 @@ const [resendTimer, setResendTimer] = useState(90);
   let[showPass,setShowPass]=useState(false)
   const inputRef = useRef(null);
   const navigate = useNavigate();
-  const handleNavigateLogin = () => {
-    const hostname = window.location.hostname
-      .replace(/^www\./, "")
-      .toLowerCase();
-
-    if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-      // 👉 Subpath model: /shopUsername/signup
-      navigate(`/${shopUsername}/login`);
-    } else {
-      // 👉 Custom domain model: /signup
-      navigate(`/${shopUsername}/login`);
-    }
-  };
+  
   // ✅ Fetch shop data
   useEffect(() => {
     setIsLogin(false)
@@ -84,76 +72,189 @@ const [resendTimer, setResendTimer] = useState(90);
 
 
   // ✅ Signup -> Send OTP
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      setLoading(true);
-      const res = await axios.post(`${backendUrl}/api/clientAuth/${shopUsername}/register`, {
-        ...formData
-      });
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   try {
+  //     setLoading(true);
+  //     const res = await axios.post(`${backendUrl}/api/clientAuth/${shopUsername}/register`, {
+  //       ...formData
+  //     });
 
-      if (res.data.success) {
-        setClientId(res.data.clientId);
-        setOtpModal(true);
-      } else {
-        toast.error(res.data.message || "Signup failed!");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error(err.response.data.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     if (res.data.success) {
+  //       setClientId(res.data.clientId);
+  //       setOtpModal(true);
+  //     } else {
+  //       toast.error(res.data.message || "Signup failed!");
+  //     }
+  //   } catch (err) {
+  //     console.error(err);
+  //     toast.error(err.response.data.message);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  console.log(formData)
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  // ✅ Verify OTP
-const handleVerifyOtp = async () => {
-  const finalOtp = otp.join("");
+  if (loading) return;
 
-  if (finalOtp.length !== 6) {
-    return toast.error("Enter complete 6-digit OTP");
+  const { fullName, phone, email, password } = formData;
+
+  if (!fullName || !phone || !email || !password) {
+    return toast.error("All fields are required");
+  }
+
+  if (password.length < 8) {
+    return toast.error("Password must be at least 8 characters");
   }
 
   try {
     setLoading(true);
 
     const res = await axios.post(
-      `${backendUrl}/api/clientAuth/verify-otp`,
+      `${backendUrl}/api/clientAuth/${shopUsername}/register`,
       {
-        clientId,
-        otp: finalOtp,
-      },
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      }
+    );
+    console.log(res)
+
+    if (!res.data.success) {
+      return toast.error(res.data.message || "Signup failed");
+    }
+
+    setClientId(res.data.clientId);
+    setOtp(Array(6).fill(""));
+    setResendTimer(90);
+    setOtpModal(true);
+
+  } catch (err) {
+    toast.error(
+      err?.response?.data?.message || "Something went wrong"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
+  // ✅ Verify OTP
+// const handleVerifyOtp = async () => {
+//   const finalOtp = otp.join("");
+
+//   if (finalOtp.length !== 6) {
+//     return toast.error("Enter complete 6-digit OTP");
+//   }
+
+//   try {
+//     setLoading(true);
+
+//     const res = await axios.post(
+//       `${backendUrl}/api/clientAuth/verify-otp`,
+//       {
+//         clientId,
+//         otp: finalOtp,
+//       },
+//       { withCredentials: true }
+//     );
+
+//     if (res.data.success) {
+//       setClient(res.data.client);
+//       toast.success("✅ Email verified & logged in!");
+//       setOtpModal(false);
+//       setSignUpToggle(false)
+//       navigate(`/${Shop?.shopUsername}`);
+//     } else {
+//       toast.error(res.data.message);
+//     }
+//   } catch (err) {
+//     console.error(err);
+//     toast.error(err.response.data.message);
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+const handleVerifyOtp = async () => {
+  if (loading) return;
+
+  const finalOtp = otp.join("").trim();
+
+  if (finalOtp.length !== 6) {
+    return toast.error("Enter complete 6-digit OTP");
+  }
+
+  if (!clientId) {
+    return toast.error("Session expired. Please signup again.");
+  }
+
+  try {
+    setLoading(true);
+
+    const { data } = await axios.post(
+      `${backendUrl}/api/clientAuth/verify-otp`,
+      { clientId, otp: finalOtp },
       { withCredentials: true }
     );
 
-    if (res.data.success) {
-      setClient(res.data.client);
-      toast.success("✅ Email verified & logged in!");
-      setOtpModal(false);
-      setSignUpToggle(false)
-      navigate(`/${Shop?.shopUsername}`);
-    } else {
-      toast.error(res.data.message);
+    if (!data.success) {
+      setOtp(Array(6).fill(""));
+      return toast.error(data.message || "Invalid OTP");
     }
+
+    setClient(data.client);
+
+    toast.success("Email verified successfully");
+
+    setOtpModal(false);
+    setSignUpToggle(false);
+
+    // fallback safety
+    const redirectPath = Shop?.shopUsername
+      ? `/${Shop.shopUsername}`
+      : "/";
+
+    navigate(redirectPath);
+
   } catch (err) {
-    console.error(err);
-    toast.error(err.response.data.message);
+    toast.error(
+      err?.response?.data?.message || "Verification failed"
+    );
   } finally {
     setLoading(false);
   }
 };
 
 
+// const handleOtpChange = (e, index) => {
+//   const value = e.target.value.replace(/\D/, "");
+//   if (!value) return;
 
+//   const updatedOtp = [...otp];
+//   updatedOtp[index] = value;
+//   setOtp(updatedOtp);
+
+//   if (index < 5) otpRefs.current[index + 1].focus();
+// };
 const handleOtpChange = (e, index) => {
-  const value = e.target.value.replace(/\D/, "");
+  const value = e.target.value.replace(/\D/g, "");
+
   if (!value) return;
 
-  const updatedOtp = [...otp];
-  updatedOtp[index] = value;
-  setOtp(updatedOtp);
+  const updated = [...otp];
 
-  if (index < 5) otpRefs.current[index + 1].focus();
+  // Support paste full OTP
+  if (value.length === 6) {
+    setOtp(value.split(""));
+    return;
+  }
+
+  updated[index] = value[0];
+  setOtp(updated);
+
+  if (index < 5) otpRefs.current[index + 1]?.focus();
 };
 
 const handleOtpBackspace = (e, index) => {
@@ -176,36 +277,63 @@ if (e.key === "Backspace") {
   }
 };
 
-const handleResendOtp = async () => {
-  if (!clientId) {
-    toast.error("Invalid request. Please signup again.");
-    return;
-  }
+// const handleResendOtp = async () => {
+//   if (!clientId) {
+//     toast.error("Invalid request. Please signup again.");
+//     return;
+//   }
 
-  const toastId = toast.loading("Resending OTP...");
+//   const toastId = toast.loading("Resending OTP...");
+
+//   try {
+//     const res = await axios.post(
+//       `${backendUrl}/api/clientAuth/client/resend-otp`,
+//       { clientId }
+//     );
+
+//     if (res.data.success) {
+//       toast.success("OTP resent successfully", { id: toastId });
+
+//       setResendTimer(90);
+//       setOtp(Array(6).fill(""));
+
+//       setTimeout(() => {
+//         otpRefs.current[0]?.focus();
+//       }, 100);
+//     } else {
+//       toast.error(res.data.message || "Failed to resend OTP", {
+//         id: toastId,
+//       });
+//     }
+//   } catch (err) {
+//        toast.error(err.response.data.message);
+//   }
+// };
+const handleResendOtp = async () => {
+  if (resendTimer > 0 || loading) return;
 
   try {
+    setLoading(true);
+
     const res = await axios.post(
       `${backendUrl}/api/clientAuth/client/resend-otp`,
       { clientId }
     );
 
-    if (res.data.success) {
-      toast.success("OTP resent successfully", { id: toastId });
+    if (!res.data.success)
+      return toast.error(res.data.message);
 
-      setResendTimer(90);
-      setOtp(Array(6).fill(""));
+    toast.success("OTP resent");
 
-      setTimeout(() => {
-        otpRefs.current[0]?.focus();
-      }, 100);
-    } else {
-      toast.error(res.data.message || "Failed to resend OTP", {
-        id: toastId,
-      });
-    }
+    setOtp(Array(6).fill(""));
+    setResendTimer(90);
+
   } catch (err) {
-       toast.error(err.response.data.message);
+    toast.error(
+      err?.response?.data?.message || "Resend failed"
+    );
+  } finally {
+    setLoading(false);
   }
 };
 
@@ -221,11 +349,12 @@ useEffect(() => {
   return () => clearTimeout(timer);
 }, [otpModal]);
 
+
 useEffect(() => {
-  if (!otpModal || resendTimer === 0) return;
+  if (!otpModal || resendTimer <= 0) return;
 
   const interval = setInterval(() => {
-    setResendTimer((t) => t - 1);
+    setResendTimer((prev) => prev - 1);
   }, 1000);
 
   return () => clearInterval(interval);

@@ -25,6 +25,7 @@ const FirstCartUI = ({
 }) => {
   let { updateQuantity, removeFromCart, getItemQuantity } =
     useContext(AppContext);
+    
   const cartTotals = cart.reduce(
     (acc, item) => {
       const activeOption = item.selectedOption || null;

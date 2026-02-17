@@ -87,7 +87,7 @@ const productsPath = isMainDomain
   return (
   <div className="relative">
 {/* ================= PRODUCT TOP NAVIGATION ================= */}
-<div className="w-full mb-0 sm:mb-0 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2  sm:h-[7vh] sticky top-[10vh] z-999 py-2 sm:py-3 bg-white px-2">
+<div className="w-full mb-0 sm:mb-0 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2  sm:h-[7vh] sticky top-[10vh] z-10 py-2 sm:py-3 bg-white px-2">
 
   <div className="flex flex-col place-items-start sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:gap-2 ">
 
@@ -96,13 +96,13 @@ const productsPath = isMainDomain
 
       <button
         onClick={() => navigate(productsPath)}
-        className="text-blue-800 hover:text-blue-700 transition flex place-items-center justify-start gap-1"
+        className="text-gray-800 hover:text-gray-700 transition flex place-items-center justify-start gap-1"
       >
         <Home size={window.innerWidth>776 ? 15: 12}/>
         Home
       </button>
 
-      <span className="text-blue-400"><FaArrowRight/></span>
+      <span className="text-gray-400"><FaArrowRight/></span>
       <button
         onClick={() =>
           navigate(
@@ -111,15 +111,15 @@ const productsPath = isMainDomain
               : `/category/${categorySlug}`
           )
         }
-        className="text-blue-800 hover:text-blue-700 transition capitalize"
+        className="text-gray-800 hover:text-gray-700 transition capitalize"
       >
         
                {categorySlug?.length>15 ? categorySlug?.slice(0,15):categorySlug }
       </button>
 
-      <span className="text-blue-400"><FaArrowRight/></span>
+      <span className="text-gray-400"><FaArrowRight/></span>
 
-      <span className="text-green-900 font-medium truncate max-w-[180px] sm:max-w-none line-clamp-1">
+      <span className="text-gray-700  truncate max-w-[180px] sm:max-w-none line-clamp-1">
         {product?.itemName?.length>30 ? product?.itemName?.slice(0,30)+'...' :product?.itemName }
       </span>
 

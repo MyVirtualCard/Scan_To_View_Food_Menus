@@ -210,6 +210,8 @@ import { Routes, Route } from "react-router-dom";
 import ShopWrapper from "../ShopWrapper.jsx";
 import CategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/CategoryProduct/CategoryProductPage.jsx";
 import ProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/ProductPage/ProductPage.jsx";
+import ViewCartPage from "../Components/Dashboard/Menu_Templates/New_Template1/ViewCartPage/ViewCartPage.jsx";
+import CheckOutPage from "../Components/Dashboard/Menu_Templates/New_Template1/CheckOutPage/CheckOutPage.jsx";
 // Lazy pages
 const AllCategoryPage = React.lazy(() =>
   import("../Components/Dashboard/Menu_Templates/New_Template1/AllCategoryPage/AllCategoryPage.jsx")
@@ -227,6 +229,9 @@ const ShopRoutes = () => {
   <Route path="products" element={<AllProductsPage />} />
     <Route path="category/:slug" element={<CategoryProductPage />} />
   <Route path="collections/:categorySlug/products/:productSlug" element={<ProductPage />} />
+    <Route path="view-cart" element={<ViewCartPage />} />
+        <Route path="checkout" element={<CheckOutPage />} />
+    
       </Route>
 
       {/* SUBDOMAIN + CUSTOM DOMAIN: /* */}
@@ -235,6 +240,8 @@ const ShopRoutes = () => {
   <Route path="products" element={<AllProductsPage />} />
       <Route path="category/:slug" element={<CategoryProductPage />} />
   <Route path="collections/:categorySlug/products/:productSlug" element={<ProductPage />} />
+   <Route path="view-cart" element={<ViewCartPage />} />
+     <Route path="checkout" element={<CheckOutPage />} />
       </Route>
 
     </Routes>

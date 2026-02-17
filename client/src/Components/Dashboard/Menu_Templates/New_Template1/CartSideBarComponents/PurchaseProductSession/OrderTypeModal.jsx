@@ -104,6 +104,7 @@ export default function OrderTypeModal({
   );
 
   const progress = Math.min((cartTotals.grandTotal / FREE_LIMIT) * 100, 100);
+  
   // 🚚 Delivery Charge Calculation
   const deliveryCharge =
     !FREE_LIMIT || FREE_LIMIT <= 0
@@ -112,7 +113,7 @@ export default function OrderTypeModal({
         ? 0
         : DELIVERY_CHARGE;
 
-  const finalGrandTotal = cartTotals.grandTotal + deliveryCharge;
+  const finalGrandTotal = cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
 
   // =========================
   // 🔑 FETCH RAZORPAY KEY
@@ -173,119 +174,6 @@ const loadRazorpayScript = () => {
   });
 };
 
-  // =========================
-  // 💳 Razorpay Logic
-  // =========================
-//   const onRazorpay = async ({ cart, totalAmount, address, client, Shop }) => {
-//     try {
-//       // setCartOpen(false);
-
-//       const { data } = await axios.post(
-//         `${backendUrl}/api/orders/razorpay/create`,
-//         {
-//           clientId: client?._id,
-//           shopId: Shop?._id,
-//           shopUsername: Shop?.shopUsername,
-//           items: cart,
-//           address,
-//           subTotal: cartTotals.subTotal,
-//           discount: 0,
-//           deliveryCharge,
-//           gst: cartTotals.totalGST,
-//           grandTotal: finalGrandTotal,
-//           totalAmount: finalGrandTotal,
-//           email: client?.email,
-//           isGuest: !client,
-//         },
-//       );
-
-//       if (!data.success) return toast.error(`❌ ${data.message}`);
-
-//       const { razorpayOrder, key } = data;
-
-//       const options = {
-//         key,
-//         amount: razorpayOrder.amount,
-//         currency: razorpayOrder.currency,
-//         order_id: razorpayOrder.id,
-//         name: Shop?.shopName || "My Online Shop",
-//         description: "Secure Payment for Your Order",
-//         prefill: {
-//           name: client?.fullName || "Guest User",
-//           email: client?.email || "",
-//           contact: client?.phone || "",
-//         },
-//         theme: { color: "#6366f1" },
-//       handler: async (response) => {
-//   try {
-//     const verifyRes = await axios.post(
-//       `${backendUrl}/api/orders/razorpay/verify`,
-//       {
-//         ...response,
-//         clientId: client?._id,
-//         shopId: Shop?._id,
-//         items: cart,
-//         address,
-//         subTotal: cartTotals.subTotal,
-//         gst: cartTotals.totalGST,
-//         deliveryCharge,
-//         grandTotal: finalGrandTotal,
-//         email: client?.email,
-//         totalAmount: finalGrandTotal,
-//         shopUsername: Shop?.shopUsername,
-//       }
-//     );
-
-//     if (!verifyRes.data.success) {
-//       toast.error("Payment verification failed.");
-//       return;
-//     }
-
-//     const createdOrder = verifyRes.data.order;
-
-//     // ✅ Only now clear cart
-//     setCart([]);
-
-//     // ✅ Store order info for popup
-//     setLatestOrder({
-//       id: createdOrder._id,
-//       total: createdOrder.grandTotal,
-//     });
-// setCartOpen(false);
-
-//     setShowSuccess(true);
-
-//     setTimeout(() => {
-//       onClose?.();
-//     }, 1500);
-
-//   } catch (error) {
-//     console.error(error);
-//     toast.error("Payment verification failed.");
-//   }
-// },
-
-//         modal: {
-//           ondismiss: () => {
-//             toast.info("Payment cancelled by user.");
-//             setCartOpen(true);
-//           },
-//         },
-//       };
-// const isLoaded = await loadRazorpayScript();
-
-// if (!isLoaded) {
-//   toast.error("Failed to load payment gateway.");
-//   return;
-// }
-
-//       const rzp = new window.Razorpay(options);
-//       rzp.open();
-//     } catch (err) {
-//       console.error(err);
-//       toast.error("⚠️ Razorpay payment failed.");
-//     }
-//   };
 
 const onRazorpay = async ({ cart, address, client, Shop }) => {
   try {
@@ -372,7 +260,7 @@ const onRazorpay = async ({ cart, address, client, Shop }) => {
           });
 
           setShowSuccess(true);
-
+setShowAddressInput(false);
         } catch (error) {
           toast.dismiss();
           toast.error("Payment verification failed.");
@@ -395,47 +283,6 @@ const onRazorpay = async ({ cart, address, client, Shop }) => {
   }
 };
 
-
-  // const handleRazorpay = async (values) => {
-  //   setIsPlacingOrder(true);
-  //   toast.loading("Redirecting to Razorpay...");
-  //   let activeClient = client;
-  //   try {
-  //     if (!activeClient) {
-  //       const { data } = await axios.post(
-  //         `${backendUrl}/api/clientAuth/guest/${shopUsername}`,
-  //         { ...values, shopId: Shop._id },
-  //         { withCredentials: true },
-  //       );
-  //       if (!data.success) throw new Error(data.message);
-  //       activeClient = data.client;
-  //       setClient(activeClient);
-  //       if (data.token)
-  //         Cookies.set("clientToken", data.token, {
-  //           expires: 7,
-  //           path: "/",
-  //           sameSite: "strict",
-  //           secure: true,
-  //         });
-  //     }
-  //     await onRazorpay({
-  //       cart,
-  //       totalAmount: finalGrandTotal,
-  //       address: values,
-  //       client: activeClient,
-  //       Shop,
-  //     });
-  //   } catch (err) {
-  //     toast.error(err.message);
-  //   } finally {
-  //     toast.dismiss();
-  //     setIsPlacingOrder(false);
-  //   }
-  // };
-
-  // =========================
-  // 🧾 JSX
-  // =========================
 const handleRazorpay = async (values) => {
   if (isPlacingOrder) return; // 🔒 prevent double click
 
@@ -492,7 +339,7 @@ const handleRazorpay = async (values) => {
 
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen">
+    <div className="w-full max-w-xl mx-auto bg-white p-0 space-y-6 min-h-screen max-h-[100vh] relative">
       {/* Header */}
       <div className="fixed top-0 left-0 w-full max-w-xl mx-auto flex items-center justify-between h-[10vh] px-3 py-2 bg-white z-50 shadow-md">
         <FaArrowLeft
@@ -501,7 +348,7 @@ const handleRazorpay = async (values) => {
         />
         <h2 className="text-lg font-semibold">Delivery & Payment</h2>
         <IoMdClose
-          onClick={() => setCartOpen(false)}
+          onClick={() => {setCartOpen(false),setShowAddressInput(false)}}
           className="cursor-pointer text-gray-500 hover:text-red-500 transition"
           size={22}
         />
@@ -725,34 +572,7 @@ const handleRazorpay = async (values) => {
             >
               {({ values, isSubmitting }) => (
                 <Form className="space-y-6">
-                  {/* Name Input */}
-                  {/* <div className="grid grid-cols-1 gap-4">
-                    {["fullName"].map((field) => (
-                      <div className="relative" key={field}>
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                        <Field
-                          name={field}
-                          type="text"
-                          placeholder=" "
-                          className="peer w-full border rounded-sm pl-10 pr-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                        />
-                        <label
-                          className={`absolute left-10 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-          peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-          peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-          ${values[field] ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}
-        `}
-                        >
-                          Full Name
-                        </label>
-                        <ErrorMessage
-                          name={field}
-                          component="div"
-                          className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
-                        />
-                      </div>
-                    ))}
-                  </div> */}
+                
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                       <User className="w-4 h-4 text-gray-500" />
@@ -773,30 +593,7 @@ const handleRazorpay = async (values) => {
                     />
                   </div>
 
-                  {/* Phone */}
-                  {/* <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <Field
-                      name="phone"
-                      type="text"
-                      placeholder=" "
-                      className="peer w-full border rounded-sm pl-10 pr-3 py-3 text-sm border-gray-400 text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                    />
-                    <label
-                      className={`absolute left-10 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-      ${values.phone ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}
-    `}
-                    >
-                      Phone
-                    </label>
-                    <ErrorMessage
-                      name="phone"
-                      component="div"
-                      className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
-                    />
-                  </div> */}
+               
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                       <Phone className="w-4 h-4 text-gray-500" />
@@ -817,36 +614,7 @@ const handleRazorpay = async (values) => {
                     />
                   </div>
 
-                  {/** Email Input */}
-                  {/* <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <Field
-                      name="email"
-                      type="email"
-                      placeholder=" "
-                      className="peer w-full border rounded-sm px-9 py-3 text-sm border-gray-400 text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                    />
-                    <label
-                      className={`absolute left-9 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-      peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-      peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-      ${values.email ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}`}
-                    >
-                      Email
-                    </label>
-
-                    {checkingEmail && (
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">
-                        Checking...
-                      </span>
-                    )}
-
-                    <ErrorMessage
-                      name="email"
-                      component="div"
-                      className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
-                    />
-                  </div> */}
+               
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                       <Mail className="w-4 h-4 text-gray-500" />
@@ -880,36 +648,6 @@ const handleRazorpay = async (values) => {
                       </h3>
                     </div>
 
-                    {/* Address */}
-                    {/* <div className="relative w-full">
-                    <Home className="absolute left-3 top-4 text-gray-400 w-4 h-4" />
-                    <Field
-                      as="textarea"
-                      rows={4}
-                      id="line1"
-                      name="line1"
-                      placeholder=" "
-                      className="peer w-full border border-gray-400 rounded-sm pl-10 pr-3 py-4 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                    />
-                    <label
-                      htmlFor="line1"
-                      className={`absolute left-10 text-gray-400 text-sm transition-all
-      ${
-        values.line1
-          ? "top-0 text-xs text-blue-600"
-          : "top-2 peer-placeholder-shown:top-2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm"
-      }
-      peer-focus:top-0 peer-focus:text-xs
-    `}
-                    >
-                      Address
-                    </label>
-                    <ErrorMessage
-                      name="line1"
-                      component="div"
-                      className="text-xs text-red-500 mt-1 absolute bottom-4 right-2"
-                    />
-                  </div> */}
                     <div className="space-y-1">
                       <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                         <Home className="w-4 h-4 text-gray-500" />
@@ -920,6 +658,7 @@ const handleRazorpay = async (values) => {
                         as="textarea"
                         rows={3}
                         name="line1"
+                        id="line1"
                         placeholder="House no, Street, Area..."
                         className="w-full border rounded-lg px-3 py-3 outline-none text-sm border-gray-300 focus:border-indigo-500 transition"
                       />
@@ -931,34 +670,7 @@ const handleRazorpay = async (values) => {
                       />
                     </div>
 
-                    {/* City & Pincode */}
-                    {/* <div className="grid grid-cols-1 gap-4">
-                    {["city", "pincode"].map((field) => (
-                      <div className="relative" key={field}>
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                        <Field
-                          name={field}
-                          type="text"
-                          placeholder=" "
-                          className="peer w-full border rounded-sm pl-10 pr-3 py-3 border-gray-400 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                        />
-                        <label
-                          className={`absolute left-10 top-1/2 -translate-y-1/2 text-gray-400 text-sm transition-all
-          peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-sm
-          peer-focus:top-2 peer-focus:text-xs peer-focus:text-blue-600
-          ${values[field] ? "top-2 text-xs text-blue-600 -translate-y-0" : ""}
-        `}
-                        >
-                          {field === "city" ? "City" : "Pincode"}
-                        </label>
-                        <ErrorMessage
-                          name={field}
-                          component="div"
-                          className="text-xs text-red-500 mt-1 absolute bottom-0 right-2"
-                        />
-                      </div>
-                    ))}
-                  </div> */}
+                 
                     <div className="grid grid-cols-2 gap-4 mt-3">
                       <div className="space-y-1">
                         <label className="text-sm font-medium text-gray-700">
@@ -966,6 +678,7 @@ const handleRazorpay = async (values) => {
                         </label>
                         <Field
                           name="city"
+                          id="city"
                           type="text"
                           placeholder="Enter city"
                           className="w-full border rounded-lg px-3 py-3 outline-none text-sm border-gray-300 focus:border-indigo-500 transition"
@@ -983,6 +696,7 @@ const handleRazorpay = async (values) => {
                         </label>
                         <Field
                           name="pincode"
+                          id="pincode"
                           type="text"
                           placeholder="Enter pincode"
                           className="w-full border rounded-lg px-3 py-3 outline-none text-sm border-gray-300  focus:border-indigo-500 transition"
@@ -1008,57 +722,11 @@ const handleRazorpay = async (values) => {
                       </div>
                     )}
 
-                  {/* Bill Summary */}
-                  {/* <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-gray-50 rounded-xl p-0 mt-0 text-sm shadow-inner space-y-2"
-                  >
-                    <div className="flex justify-between">
-                      <span>Items ({cartTotals.totalItems})</span>
-                      <span>₹{cartTotals.subTotal.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-red-500">
-                      <span>Discount (%)</span>
-                      <span>₹{cartTotals.totalSavings.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between font-medium">
-                      <span>Subtotal (without GST)</span>
-                      <span>₹{cartTotals.subTotal.toFixed(2)}</span>
-                    </div>
-                    <div className="border-t border-dashed pt-2 space-y-1">
-                      <div className="flex justify-between text-gray-700 text-sm">
-                        <span>Exclusive GST</span>
-                        <span>₹{cartTotals.exclusiveGST.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between font-medium text-gray-800">
-                        <span>Total GST</span>
-                        <span>₹{cartTotals.totalGST.toFixed(2)}</span>
-                      </div>
-                    </div>
-                    <div className="flex justify-between text-gray-700">
-                      <span> Delivery 🚚</span>
-                      <span>
-                        {deliveryCharge === 0 ? (
-                          <span className="text-green-600 font-medium">
-                            Free Delivery
-                          </span>
-                        ) : (
-                          `₹${deliveryCharge}`
-                        )}
-                      </span>
-                    </div>
-                    <div className="border-t border-dashed mt-2 pt-2 flex justify-between font-bold text-gray-800 text-lg">
-                      <span>Grand Total</span>
-                      <span className="text-green-700">
-                        ₹{finalGrandTotal.toFixed(2)}
-                      </span>
-                    </div>
-                  </motion.div> */}
+              
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-xl p-2 mt-4 text-sm shadow-sm border border-gray-100 space-y-3"
+                    className="bg-white rounded-md p-2 mt-0 text-sm shadow-sm border border-gray-100 space-y-3"
                   >
                     <h4 className="font-semibold text-gray-800 text-base">
                       Order Summary
@@ -1121,11 +789,14 @@ const handleRazorpay = async (values) => {
                     )}
                   </motion.div>
 
-                  <PayNowButton
+<div className="sticky bottom-0 bg-white py-1">
+        <PayNowButton
                     isSubmitting={isSubmitting}
                     isPlacingOrder={isPlacingOrder}
                     finalGrandTotal={finalGrandTotal}
                   />
+</div>
+          
                 </Form>
               )}
             </Formik>

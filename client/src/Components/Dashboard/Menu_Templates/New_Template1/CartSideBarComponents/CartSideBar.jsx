@@ -1,5 +1,5 @@
 // src/components/Cart/CartSideBar.jsx
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import { GoTrash } from "react-icons/go";
 
@@ -26,6 +26,9 @@ const CartSideBar = ({
   const [showAddressInput, setShowAddressInput] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  useEffect(()=>{
+    setShowAddressInput(false)
+  },[])
   const GST_RATE = Number(Shop?.gst || 0);
   const gstAmount = Number((GST_RATE / 100) * totalAmount);
   const grandTotal = Number(totalAmount + gstAmount);

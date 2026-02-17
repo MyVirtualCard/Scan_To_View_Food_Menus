@@ -23,7 +23,7 @@ export default function PayNowButton({
         whileTap={{ scale: 0.97 }}
         className={`
   w-full mx-auto flex items-center justify-center gap-3
-  py-3 mt-4
+  py-3 mt-0
   rounded-none
   text-base font-semibold
   transition-all duration-300
@@ -47,7 +47,7 @@ export default function PayNowButton({
         )}
       </motion.button>
 
-      <div className="text-xs text-gray-500 text-center mt-3 space-y-2">
+      <div className="text-xs text-gray-500 text-center mt-0 space-y-0">
         <p className="text-xs text-gray-500 text-center mt-2 flex place-items-center gap-1 justify-center">
           🔒 100% Secure Payments powered by Razorpay
           <SiRazorpay />

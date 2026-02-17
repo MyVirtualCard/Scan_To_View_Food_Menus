@@ -9,7 +9,7 @@ import { FaRegEye } from "react-icons/fa";
 import { Eye } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ProductCard = ({ item,Categories}) => {
+const ProductCard = ({ item, Categories }) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -44,69 +44,63 @@ const ProductCard = ({ item,Categories}) => {
       : null,
   );
   const [selectedFootwearSize, setSelectedFootwearSize] = useState(null);
-const [selectedFootwearColor, setSelectedFootwearColor] = useState(null);
-const activeSource =
-  (hasSizes && selectedSize) ||
-  (hasFootwearVariants && selectedFootwearColor) ||
-  (hasVariants && selectedVariant) ||
-  item;
+  const [selectedFootwearColor, setSelectedFootwearColor] = useState(null);
+  const activeSource =
+    (hasSizes && selectedSize) ||
+    (hasFootwearVariants && selectedFootwearColor) ||
+    (hasVariants && selectedVariant) ||
+    item;
 
   // 💰 Dynamic pricing
-const displayPrice =
-  activeSource?.offerPrice ?? activeSource?.price ?? item.price;
+  const displayPrice =
+    activeSource?.offerPrice ?? activeSource?.price ?? item.price;
 
-const originalPrice =
-  activeSource?.price ?? item.price;
+  const originalPrice = activeSource?.price ?? item.price;
 
-const discount =
-  activeSource?.discount ??
-  (activeSource?.price && activeSource?.offerPrice
-    ? Math.round(
-        ((activeSource.price - activeSource.offerPrice) /
-          activeSource.price) * 100
-      )
-    : 0);
+  const discount =
+    activeSource?.discount ??
+    (activeSource?.price && activeSource?.offerPrice
+      ? Math.round(
+          ((activeSource.price - activeSource.offerPrice) /
+            activeSource.price) *
+            100,
+        )
+      : 0);
 
-const isOutOfStock =
-  typeof activeSource?.stock === "number"
-    ? activeSource.stock === 0
-    : item.stock === 0;
-
+  const isOutOfStock =
+    typeof activeSource?.stock === "number"
+      ? activeSource.stock === 0
+      : item.stock === 0;
 
   // ❤️ Wishlist Handling (localStorage)
   // likes states
   const [likedItems, setLikedItems] = useState([]);
-useEffect(() => {
-  // Clothing
-  if (hasSizes && item.sizes?.length) {
-    setSelectedSize(item.sizes.find(s => s.stock > 0) || item.sizes[0]);
-  }
+  useEffect(() => {
+    // Clothing
+    if (hasSizes && item.sizes?.length) {
+      setSelectedSize(item.sizes.find((s) => s.stock > 0) || item.sizes[0]);
+    }
 
-  // Grocery
-  if (hasVariants && item.variants?.length) {
-    setSelectedVariant(
-      item.variants.find(v => v.stock > 0) || item.variants[0]
-    );
-  }
+    // Grocery
+    if (hasVariants && item.variants?.length) {
+      setSelectedVariant(
+        item.variants.find((v) => v.stock > 0) || item.variants[0],
+      );
+    }
 
-  // Footwear
-  if (hasFootwearVariants && item.footwearVariants?.length) {
-    const size =
-      item.footwearVariants.find(s =>
-        s.colors?.some(c => c.stock > 0)
-      ) || item.footwearVariants[0];
+    // Footwear
+    if (hasFootwearVariants && item.footwearVariants?.length) {
+      const size =
+        item.footwearVariants.find((s) => s.colors?.some((c) => c.stock > 0)) ||
+        item.footwearVariants[0];
 
-    const color =
-      size.colors?.find(c => c.stock > 0) ||
-      size.colors?.[0] ||
-      null;
+      const color =
+        size.colors?.find((c) => c.stock > 0) || size.colors?.[0] || null;
 
-    setSelectedFootwearSize(size);
-    setSelectedFootwearColor(color);
-  }
-}, [item?._id]);
-
-
+      setSelectedFootwearSize(size);
+      setSelectedFootwearColor(color);
+    }
+  }, [item?._id]);
 
   useEffect(() => {
     const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
@@ -172,83 +166,80 @@ useEffect(() => {
     }
   }, [item]);
   const resetTimerRef = useRef(null);
-  
-const addItemLogic = () => {
-  let selectedOption = null;
 
-  // Clothing
-  if (hasSizes) {
-    if (!selectedSize) {
-      toast.error("Select size");
-      return false;
+  const addItemLogic = () => {
+    let selectedOption = null;
+
+    // Clothing
+    if (hasSizes) {
+      if (!selectedSize) {
+        toast.error("Select size");
+        return false;
+      }
+      selectedOption = selectedSize;
     }
-    selectedOption = selectedSize;
-  }
 
-  // Grocery
-  else if (hasVariants) {
-    if (!selectedVariant) {
-      toast.error("Select variant");
-      return false;
+    // Grocery
+    else if (hasVariants) {
+      if (!selectedVariant) {
+        toast.error("Select variant");
+        return false;
+      }
+      selectedOption = selectedVariant;
     }
-    selectedOption = selectedVariant;
-  }
 
-  // Footwear
-else if (hasFootwearVariants) {
-  if (!selectedFootwearSize || !selectedFootwearColor) {
-    toast.error("Select size & color");
-    return false;
-  }
+    // Footwear
+    else if (hasFootwearVariants) {
+      if (!selectedFootwearSize || !selectedFootwearColor) {
+        toast.error("Select size & color");
+        return false;
+      }
 
-  selectedOption = {
-    _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
+      selectedOption = {
+        _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
 
-    size: selectedFootwearSize.size,
-    color: selectedFootwearColor.color,
+        size: selectedFootwearSize.size,
+        color: selectedFootwearColor.color,
 
-    price:
-      selectedFootwearColor.offerPrice ??
-      selectedFootwearColor.price ??
-      selectedFootwearSize.offerPrice ??
-      selectedFootwearSize.price ??
-      item.offerPrice ??
-      item.price ??
-      0,
+        price:
+          selectedFootwearColor.offerPrice ??
+          selectedFootwearColor.price ??
+          selectedFootwearSize.offerPrice ??
+          selectedFootwearSize.price ??
+          item.offerPrice ??
+          item.price ??
+          0,
 
-    offerPrice:
-      selectedFootwearColor.offerPrice ??
-      selectedFootwearSize.offerPrice ??
-      item.offerPrice ??
-      null,
+        offerPrice:
+          selectedFootwearColor.offerPrice ??
+          selectedFootwearSize.offerPrice ??
+          item.offerPrice ??
+          null,
 
-    image:
-      selectedFootwearColor.image ??
-      selectedFootwearSize.image ??
-      item.image ??
-      null,
-  ImageAddress:
-      selectedFootwearColor.ImageAddress ??
-      selectedFootwearSize.ImageAddress ??
-      item.ImageAddress ??
-      null,
+        image:
+          selectedFootwearColor.image ??
+          selectedFootwearSize.image ??
+          item.image ??
+          null,
+        ImageAddress:
+          selectedFootwearColor.ImageAddress ??
+          selectedFootwearSize.ImageAddress ??
+          item.ImageAddress ??
+          null,
 
-    ImageType:
-      selectedFootwearColor.ImageType ??
-      selectedFootwearSize.ImageType ??
-      item.ImageType ??
-      null,
+        ImageType:
+          selectedFootwearColor.ImageType ??
+          selectedFootwearSize.ImageType ??
+          item.ImageType ??
+          null,
+      };
+    }
+
+    // Simple product → selectedOption stays null
+
+    addToCart(item, selectedOption);
+    return true;
   };
-}
-
-
-  // Simple product → selectedOption stays null
-
-  addToCart(item, selectedOption);
-  return true;
-};
-
-
 
   const handleAddWithAnimation = () => {
     if (isOutOfStock || added) return;
@@ -276,27 +267,26 @@ else if (hasFootwearVariants) {
     };
   }, []);
 
-const images = useMemo(() => {
-  if (!activeSource) return [];
+  const images = useMemo(() => {
+    if (!activeSource) return [];
 
-  if (activeSource.ImageType === "Paste_Image_Address") {
-    if (Array.isArray(activeSource.ImageAddress))
-      return activeSource.ImageAddress;
-    if (typeof activeSource.ImageAddress === "string")
-      return [activeSource.ImageAddress];
-  }
+    if (activeSource.ImageType === "Paste_Image_Address") {
+      if (Array.isArray(activeSource.ImageAddress))
+        return activeSource.ImageAddress;
+      if (typeof activeSource.ImageAddress === "string")
+        return [activeSource.ImageAddress];
+    }
 
-  if (Array.isArray(activeSource.images) && activeSource.images.length) {
-    return activeSource.images.map(img => img.url || img);
-  }
+    if (Array.isArray(activeSource.images) && activeSource.images.length) {
+      return activeSource.images.map((img) => img.url || img);
+    }
 
-  if (activeSource.image?.url) {
-    return [activeSource.image.url];
-  }
+    if (activeSource.image?.url) {
+      return [activeSource.image.url];
+    }
 
-  return [];
-}, [activeSource]);
-
+    return [];
+  }, [activeSource]);
 
   const startHover = () => {
     if (images.length <= 1 || intervalRef.current) return;
@@ -345,7 +335,10 @@ const images = useMemo(() => {
     }
 
     if (variantType === "footwear") {
-      if (!selectedFootwearSize || selectedFootwearSize._id !== onlyVariant._id) {
+      if (
+        !selectedFootwearSize ||
+        selectedFootwearSize._id !== onlyVariant._id
+      ) {
         setSelectedFootwearSize(onlyVariant);
       }
     }
@@ -365,9 +358,32 @@ const images = useMemo(() => {
   const badgeLabel =
     discount >= 60 ? "MEGA DEAL" : discount >= 40 ? "HOT DEAL" : "SALE";
 
+    
+let selectedOption = null;
+
+// Clothing
+if (hasSizes) {
+  selectedOption = selectedSize;
+}
+
+// Grocery
+else if (hasVariants) {
+  selectedOption = selectedVariant;
+}
+
+// Footwear
+else if (hasFootwearVariants) {
+  if (selectedFootwearSize && selectedFootwearColor) {
+    selectedOption = {
+      _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
+      size: selectedFootwearSize.size,
+      color: selectedFootwearColor.color,
+    };
+  }
+}
+
 
   return (
-    
     <motion.div
       whileHover={{ y: -3 }}
       className="
@@ -434,34 +450,36 @@ const images = useMemo(() => {
       )}
 
       {/* WISHLIST */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleWishlist(item._id);
-        }}
-        className="absolute top-2 right-2 z-10 bg-white  shadow rounded-full w-8 h-8 flex place-items-center justify-center"
-      >
-        <Heart
-          size={18}
-          className={
-            isInWishlist(item._id)
-              ? "text-red-500 fill-red-500"
-              : "text-gray-400"
-          }
-        />
-      </button>
+  <button
+  onClick={(e) => {
+    e.stopPropagation();
+    toggleWishlist(item, selectedOption);
+  }}
+  className="absolute top-2 right-2 z-10 bg-white shadow rounded-full w-8 h-8 flex items-center justify-center"
+>
+  <Heart
+    size={18}
+    className={
+      isInWishlist(
+        item._id,
+        selectedOption?._id || null
+      )
+        ? "text-red-500 fill-red-500"
+        : "text-gray-400"
+    }
+  />
+</button>
+
 
       {/* IMAGE */}
       <div
         className="relative h-[50%] sm:h-[60%]  overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
-     onClick={() => {
-      console.log(Categories)
+        onClick={() => {
           const category = Categories.find(
             (cat) => cat._id === item.parentCategory,
           );
-
 
           if (!category) return;
 
@@ -495,8 +513,8 @@ const images = useMemo(() => {
 
         {/* BOTTOM HOVER BAR */}
         {!isOutOfStock && (
-<div
-  className="
+          <div
+            className="
     absolute bottom-0 left-0 right-0
     px-2 py-2 sm:px-3
     flex items-end justify-between gap-2
@@ -511,51 +529,50 @@ const images = useMemo(() => {
     ease-[cubic-bezier(0.22,1,0.36,1)]
     w-full
   "
-  onClick={(e) => e.stopPropagation()}
->
-
-
-    
-     {/* VARIANTS */}
-{variantType && variantList.length > 0 && (
-  <div
-    className="
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* VARIANTS */}
+            {variantType && variantList.length > 0 && (
+              <div
+                className="
       flex gap-2
       overflow-x-auto no-scrollbar
       sm:flex-wrap sm:overflow-visible
       max-w-[60%]
     "
-  >
-    {variantList.slice(0, 6).map((v) => {
-      const isSelected =
-        (variantType === "size" && selectedSize?.size === v.size) ||
-        (variantType === "footwear" && selectedFootwearSize?._id === v._id) ||
-        (variantType === "variant" && selectedVariant?._id === v._id);
+              >
+                {variantList.slice(0, 6).map((v) => {
+                  const isSelected =
+                    (variantType === "size" && selectedSize?.size === v.size) ||
+                    (variantType === "footwear" &&
+                      selectedFootwearSize?._id === v._id) ||
+                    (variantType === "variant" &&
+                      selectedVariant?._id === v._id);
 
-      return (
-        <button
-          key={v._id || v.size}
-          onClick={() => {
-            if (variantType === "size") {
-              setSelectedSize(v);
-            }
+                  return (
+                    <button
+                      key={v._id || v.size}
+                      onClick={() => {
+                        if (variantType === "size") {
+                          setSelectedSize(v);
+                        }
 
-            if (variantType === "footwear") {
-              setSelectedFootwearSize(v);
+                        if (variantType === "footwear") {
+                          setSelectedFootwearSize(v);
 
-              const nextColor =
-                v.colors?.find((c) => c.stock > 0) ||
-                v.colors?.[0] ||
-                null;
+                          const nextColor =
+                            v.colors?.find((c) => c.stock > 0) ||
+                            v.colors?.[0] ||
+                            null;
 
-              setSelectedFootwearColor(nextColor);
-            }
+                          setSelectedFootwearColor(nextColor);
+                        }
 
-            if (variantType === "variant") {
-              setSelectedVariant(v);
-            }
-          }}
-          className={`
+                        if (variantType === "variant") {
+                          setSelectedVariant(v);
+                        }
+                      }}
+                      className={`
             sm:min-w-[36px]
             py-0.5
             px-2 sm:px-2 sm:py-1
@@ -570,15 +587,14 @@ const images = useMemo(() => {
                 : "bg-white text-gray-800 border-gray-300 hover:bg-gray-100"
             }
           `}
-        >
-          {v.label || v.size}
-        </button>
-      );
-    })}
-  </div>
-)}
+                    >
+                      {v.label || v.size}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
- 
             {/* VIEW PRODUCT CTA (RIGHT) */}
             <button
               onClick={() =>
@@ -733,8 +749,8 @@ const images = useMemo(() => {
           </motion.button>
         </div> */}
         {/* CTA AREA */}
-<div
-  className="
+        <div
+          className="
     w-full
     px-2 sm:px-4 pb-3 sm:pb-4
     flex flex-col gap-2
@@ -745,19 +761,19 @@ const images = useMemo(() => {
     sm:group-hover:opacity-100
     sm:group-hover:translate-y-0
   "
->
-  <motion.button
-    onClick={(e) => {
-      e.stopPropagation();
-      if (isOutOfStock) {
-        toast.error("This product is currently out of stock.");
-        return;
-      }
-      handleAddWithAnimation();
-    }}
-    disabled={isOutOfStock}
-    whileTap={{ scale: 0.95 }}
-    className={`
+        >
+          <motion.button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isOutOfStock) {
+                toast.error("This product is currently out of stock.");
+                return;
+              }
+              handleAddWithAnimation();
+            }}
+            disabled={isOutOfStock}
+            whileTap={{ scale: 0.95 }}
+            className={`
       w-full py-2.5 px-3
       text-sm font-semibold
       rounded-md
@@ -769,41 +785,40 @@ const images = useMemo(() => {
         isOutOfStock
           ? "bg-gray-300 text-gray-600 cursor-not-allowed"
           : added
-          ? "bg-emerald-100 text-emerald-700"
-          : "bg-gradient-to-r from-red-500 via-rose-500 to-orange-500 text-white hover:brightness-110"
+            ? "bg-emerald-100 text-emerald-700"
+            : "bg-gradient-to-r from-red-500 via-rose-500 to-orange-500 text-white hover:brightness-110"
       }
     `}
-  >
-    <AnimatePresence mode="wait">
-      {!added ? (
-        <motion.span
-          key="add"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.2 }}
-          className="flex justify-center place-items-center gap-2"
-        >
-          <ShoppingBag size={16} />
-          Add to Bag
-        </motion.span>
-      ) : (
-        <motion.span
-          key="added"
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                    className="flex justify-center place-items-center gap-2"
-        >
-          <Check size={18} />
-          Added
-        </motion.span>
-      )}
-    </AnimatePresence>
-  </motion.button>
-</div>
-
+          >
+            <AnimatePresence mode="wait">
+              {!added ? (
+                <motion.span
+                  key="add"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex justify-center place-items-center gap-2"
+                >
+                  <ShoppingBag size={16} />
+                  Add to Bag
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="added"
+                  initial={{ scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                  className="flex justify-center place-items-center gap-2"
+                >
+                  <Check size={18} />
+                  Added
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        </div>
       </div>
     </motion.div>
   );
@@ -818,74 +833,77 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-const Dynamic_Offers_Products = ({ Items = [],DynamicStyling,Categories }) => {
+const Dynamic_Offers_Products = ({
+  Items = [],
+  DynamicStyling,
+  Categories,
+}) => {
   const swiperRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
 
-useEffect(() => {
-  const checkScreen = () => {
-    setIsMobile(window.innerWidth < 640);
-  };
+  useEffect(() => {
+    const checkScreen = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
 
-  checkScreen();
-  window.addEventListener("resize", checkScreen);
-  return () => window.removeEventListener("resize", checkScreen);
-}, []);
+    checkScreen();
+    window.addEventListener("resize", checkScreen);
+    return () => window.removeEventListener("resize", checkScreen);
+  }, []);
 
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
   /* OFFER LOGIC */
-const getBestDiscount = (item) => {
-  let best = 0;
+  const getBestDiscount = (item) => {
+    let best = 0;
 
-  // 🟢 Clothing (sizes)
-  if (item?.sizes?.length) {
-    item.sizes.forEach((s) => {
-      if (s?.price && s?.offerPrice && s.offerPrice < s.price) {
-        const d = Math.round(((s.price - s.offerPrice) / s.price) * 100);
-        best = Math.max(best, d);
-      }
-    });
-  }
-
-  // 🟢 Grocery (variants)
-  if (item?.variants?.length) {
-    item.variants.forEach((v) => {
-      if (v?.price && v?.offerPrice && v.offerPrice < v.price) {
-        const d = Math.round(((v.price - v.offerPrice) / v.price) * 100);
-        best = Math.max(best, d);
-      }
-    });
-  }
-
-  // 🟢 Footwear (size → colors)
-  if (item?.footwearVariants?.length) {
-    item.footwearVariants.forEach((size) => {
-      size.colors?.forEach((color) => {
-        if (
-          color?.price &&
-          color?.offerPrice &&
-          color.offerPrice < color.price
-        ) {
-          const d = Math.round(
-            ((color.price - color.offerPrice) / color.price) * 100,
-          );
+    // 🟢 Clothing (sizes)
+    if (item?.sizes?.length) {
+      item.sizes.forEach((s) => {
+        if (s?.price && s?.offerPrice && s.offerPrice < s.price) {
+          const d = Math.round(((s.price - s.offerPrice) / s.price) * 100);
           best = Math.max(best, d);
         }
       });
-    });
-  }
+    }
 
-  // 🟢 Product-level fallback
-  if (item?.price && item?.offerPrice && item.offerPrice < item.price) {
-    const d = Math.round(((item.price - item.offerPrice) / item.price) * 100);
-    best = Math.max(best, d);
-  }
+    // 🟢 Grocery (variants)
+    if (item?.variants?.length) {
+      item.variants.forEach((v) => {
+        if (v?.price && v?.offerPrice && v.offerPrice < v.price) {
+          const d = Math.round(((v.price - v.offerPrice) / v.price) * 100);
+          best = Math.max(best, d);
+        }
+      });
+    }
 
-  return best;
-};
+    // 🟢 Footwear (size → colors)
+    if (item?.footwearVariants?.length) {
+      item.footwearVariants.forEach((size) => {
+        size.colors?.forEach((color) => {
+          if (
+            color?.price &&
+            color?.offerPrice &&
+            color.offerPrice < color.price
+          ) {
+            const d = Math.round(
+              ((color.price - color.offerPrice) / color.price) * 100,
+            );
+            best = Math.max(best, d);
+          }
+        });
+      });
+    }
 
+    // 🟢 Product-level fallback
+    if (item?.price && item?.offerPrice && item.offerPrice < item.price) {
+      const d = Math.round(((item.price - item.offerPrice) / item.price) * 100);
+      best = Math.max(best, d);
+    }
+
+    return best;
+  };
 
   const offerProducts = Items.map((item) => ({
     ...item,
@@ -1000,71 +1018,68 @@ const getBestDiscount = (item) => {
         </div>
       </div>
 
-
-<div className="custom-swiper-wrapper relative px-2">
-
-  {/* MOBILE VIEW → 3 ROW GRID */}
-  {isMobile ? (
-    <div className="grid grid-cols-2 gap-3 gap-y-6">
-      {offerProducts.slice(0, 10).map((item, index) => (
-        <motion.div
-          key={item._id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.05 }}
-        >
-          <ProductCard item={item} Categories={Categories} />
-        </motion.div>
-      ))}
-    </div>
-  ) : (
-    <>
- 
-      {/* SWIPER */}
-
-      <div className="custom-swiper-wrapper">
-        <Swiper
-          modules={[Navigation, Pagination, Autoplay]}
-          onSwiper={(swiper) => {
-            swiperRef.current = swiper;
-          }}
-          navigation={{
-            nextEl: ".custom-next",
-            prevEl: ".custom-prev",
-          }}
-          pagination={{ clickable: true }}
-          autoplay={{
-            delay: 7000,
-            disableOnInteraction: false,
-          }}
-          spaceBetween={window.innerWidth > 767 ? 20 : 2}
-          slidesPerView={2}
-          breakpoints={{
-            640: { slidesPerView: 2 },
-            768: { slidesPerView: 3 },
-            1024: { slidesPerView: 4 },
-          }}
-          className="offer-swiper"
-        >
-          {offerProducts.map((item, index) => (
-            <SwiperSlide key={item._id}>
+      <div className="custom-swiper-wrapper relative px-2">
+        {/* MOBILE VIEW → 3 ROW GRID */}
+        {isMobile ? (
+          <div className="grid grid-cols-2 gap-3 gap-y-6">
+            {offerProducts.slice(0, 10).map((item, index) => (
               <motion.div
-                className="slide-box"
-                initial={{ opacity: 0, y: 30 }}
+                key={item._id}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.04 }}
-                onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
-                onMouseLeave={() => swiperRef.current?.autoplay?.start()}
+                transition={{ delay: index * 0.05 }}
               >
-                <ProductCard item={item}  Categories={Categories} />
+                <ProductCard item={item} Categories={Categories} />
               </motion.div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+            ))}
+          </div>
+        ) : (
+          <>
+            {/* SWIPER */}
 
-        {/* CUSTOM ARROWS */}
-        <button
-          className="
+            <div className="custom-swiper-wrapper">
+              <Swiper
+                modules={[Navigation, Pagination, Autoplay]}
+                onSwiper={(swiper) => {
+                  swiperRef.current = swiper;
+                }}
+                navigation={{
+                  nextEl: ".custom-next",
+                  prevEl: ".custom-prev",
+                }}
+                pagination={{ clickable: true }}
+                autoplay={{
+                  delay: 7000,
+                  disableOnInteraction: false,
+                }}
+                spaceBetween={window.innerWidth > 767 ? 20 : 2}
+                slidesPerView={2}
+                breakpoints={{
+                  640: { slidesPerView: 2 },
+                  768: { slidesPerView: 3 },
+                  1024: { slidesPerView: 4 },
+                }}
+                className="offer-swiper"
+              >
+                {offerProducts.map((item, index) => (
+                  <SwiperSlide key={item._id}>
+                    <motion.div
+                      className="slide-box"
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.04 }}
+                      onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
+                      onMouseLeave={() => swiperRef.current?.autoplay?.start()}
+                    >
+                      <ProductCard item={item} Categories={Categories} />
+                    </motion.div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+
+              {/* CUSTOM ARROWS */}
+              <button
+                className="
     custom-prev
     absolute top-1/2 -left-3 z-20
     -translate-y-1/2
@@ -1078,16 +1093,16 @@ const getBestDiscount = (item) => {
     hover:scale-110 hover:shadow-xl
     active:scale-95 sm:flex
   "
-          style={{
-            backgroundColor: navbarStyling?.backgroundColor + "cc",
-            color: navbarStyling?.textColor,
-          }}
-        >
-          <ChevronLeft size={18} />
-        </button>
+                style={{
+                  backgroundColor: navbarStyling?.backgroundColor + "cc",
+                  color: navbarStyling?.textColor,
+                }}
+              >
+                <ChevronLeft size={18} />
+              </button>
 
-        <button
-          className="
+              <button
+                className="
     custom-next
     absolute top-1/2 -right-3 z-20
     -translate-y-1/2
@@ -1101,18 +1116,17 @@ const getBestDiscount = (item) => {
     hover:scale-110 hover:shadow-xl
     active:scale-95 sm:flex
   "
-          style={{
-            backgroundColor: navbarStyling?.backgroundColor + "cc",
-            color: navbarStyling?.textColor,
-          }}
-        >
-          <ChevronRight size={18} />
-        </button>
+                style={{
+                  backgroundColor: navbarStyling?.backgroundColor + "cc",
+                  color: navbarStyling?.textColor,
+                }}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </>
+        )}
       </div>
-    </>
-  )}
-</div>
-
     </div>
   );
 };
