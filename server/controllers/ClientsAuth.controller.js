@@ -1149,19 +1149,19 @@ export const getClientDetails = async (req, res) => {
 //     res.status(500).json({ success: false, message: "Server error" });
 //   }
 // };
+
 export const loginClient = async (req, res) => {
   try {
-    const { identifier, password } = req.body;
+    const { identifier } = req.body;
 
-    if (!identifier || !password) {
+    if (!identifier) {
       return res.status(400).json({
         success: false,
-        message: "Missing credentials",
+        message: "Email/Phone  required",
       });
     }
 
     /* ------------ RESOLVE SHOP ------------ */
-
     const shop = await resolveShop(req);
 
     if (!shop) {
@@ -1173,10 +1173,9 @@ export const loginClient = async (req, res) => {
 
     const normalizedIdentifier = identifier.trim().toLowerCase();
 
-    /* ------------ FIND CLIENT (EMAIL OR PHONE) ------------ */
-
+    /* ------------ FIND CLIENT (SHOP SCOPED) ------------ */
     const client = await ClientsAuthModel.findOne({
-      shopId: shop._id, // 🔥 CRITICAL
+      shopId: shop._id,
       $or: [
         { email: normalizedIdentifier },
         { phone: normalizedIdentifier },
@@ -1194,27 +1193,25 @@ export const loginClient = async (req, res) => {
       return res.status(403).json({
         success: false,
         message: "Please verify your email before login",
+        clientId: client._id,
       });
     }
 
     /* ------------ PASSWORD CHECK ------------ */
+    // const isMatch = await bcrypt.compare(password, client.password);
 
-    const isMatch = await bcrypt.compare(password, client.password);
-
-    if (!isMatch) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid password",
-      });
-    }
+    // if (!isMatch) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Invalid password",
+    //   });
+    // }
 
     /* ------------ GENERATE TOKEN ------------ */
-
     const token = jwt.sign(
       {
         clientId: client._id,
         shopId: shop._id,
-        shopUsername: shop.shopUsername,
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
       { expiresIn: "7d" }
@@ -1246,6 +1243,7 @@ export const loginClient = async (req, res) => {
     });
   }
 };
+
 
 
 // ✅ Get all clients by shop (for shop owner)

@@ -83,12 +83,22 @@ const handleSubmit = async (e) => {
     return toast.error("All fields are required");
   }
 
-  if (password.length < 6) {
-    return toast.error("Password must be at least 6 characters");
+  if (password.length < 8) {
+    return toast.error("Password must be at least 8 characters");
   }
 
   try {
     setLoading(true);
+
+    const hostname = window.location.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
+
+    const pathParts = window.location.pathname
+      .split("/")
+      .filter(Boolean);
+
+    const shopUsername = pathParts[0] || null;
 
     const res = await axios.post(
       `${backendUrl}/api/clientAuth/register`,
@@ -97,12 +107,19 @@ const handleSubmit = async (e) => {
         phone: phone.trim(),
         email: email.trim().toLowerCase(),
         password,
+      },
+      {
+        withCredentials: true,
+        headers: {
+          "x-tenant-host": hostname,
+          "x-tenant-path": shopUsername || "",
+        },
       }
     );
-    console.log(res)
 
     if (!res.data.success) {
-      return toast.error(res.data.message || "Signup failed");
+      toast.error(res.data.message || "Signup failed");
+      return;
     }
 
     setClientId(res.data.clientId);
@@ -118,6 +135,7 @@ const handleSubmit = async (e) => {
     setLoading(false);
   }
 };
+
 
 const handleVerifyOtp = async () => {
   if (loading) return;

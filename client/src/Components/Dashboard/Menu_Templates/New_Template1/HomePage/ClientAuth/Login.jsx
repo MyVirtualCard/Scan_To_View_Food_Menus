@@ -61,44 +61,106 @@ const [resendTimer, setResendTimer] = useState(90);
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
   // ✅ Handle login
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      setLoading(true);
-      const res = await axios.post(
-        `${backendUrl}/api/clientAuth/login`,
-        {...formData },
-        { withCredentials: true }
-      );
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   try {
+  //     setLoading(true);
+  //     const res = await axios.post(
+  //       `${backendUrl}/api/clientAuth/login`,
+  //       {...formData },
+  //       { withCredentials: true }
+  //     );
 
-      if (res.data.success) {
-        toast.success("✅ Logged in!");
-        setSignUpToggle(false)
-        setIsLogin(false)
-        setClient(res.data.client);
-        const hostname = window.location.hostname
-          .replace(/^www\./, "")
-          .toLowerCase();
+  //     if (res.data.success) {
+  //       toast.success("✅ Logged in!");
+  //       setSignUpToggle(false)
+  //       setIsLogin(false)
+  //       setClient(res.data.client);
+  //       const hostname = window.location.hostname
+  //         .replace(/^www\./, "")
+  //         .toLowerCase();
 
-        if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-          // 👉 Subpath model: /shopUsername/signup
-          navigate(`/${Shop?.shopUsername}`);
-        } else {
-          // 👉 Custom domain model: /login
-          navigate(`/`);
-        }
+  //       if (hostname === "localhost" || hostname === "onlineshop4u.in") {
+  //         // 👉 Subpath model: /shopUsername/signup
+  //         navigate(`/${Shop?.shopUsername}`);
+  //       } else {
+  //         // 👉 Custom domain model: /login
+  //         navigate(`/`);
+  //       }
+  //     }
+  //   } catch (err) {
+  //     if (err.response?.status === 403 && err.response.data.clientId) {
+  //       setClientId(err.response.data.clientId);
+  //       setOtpModal(true);
+  //     } else {
+  //       toast.error(err.response?.data?.message || "Login failed");
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  if (loading) return;
+
+  try {
+    setLoading(true);
+
+    const hostname = window.location.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
+
+    const pathParts = window.location.pathname
+      .split("/")
+      .filter(Boolean);
+
+    const shopUsername = pathParts[0] || "";
+
+    const res = await axios.post(
+      `${backendUrl}/api/clientAuth/login`,
+      { ...formData },
+      {
+        withCredentials: true,
+        headers: {
+          "x-tenant-host": hostname,
+          "x-tenant-path": shopUsername,
+        },
       }
-    } catch (err) {
-      if (err.response?.status === 403 && err.response.data.clientId) {
-        setClientId(err.response.data.clientId);
-        setOtpModal(true);
-      } else {
-        toast.error(err.response?.data?.message || "Login failed");
-      }
-    } finally {
-      setLoading(false);
+    );
+
+    if (!res.data.success) {
+      toast.error(res.data.message || "Login failed");
+      return;
     }
-  };
+
+    toast.success("Logged in successfully");
+
+    setSignUpToggle(false);
+    setIsLogin(false);
+    setClient(res.data.client);
+
+    /* 🔥 Clean Navigation */
+    const isMainDomain =
+      hostname === "localhost" ||
+      hostname === "onlineshop4u.in";
+
+    if (isMainDomain && shopUsername) {
+      navigate(`/${shopUsername}`);
+    } else {
+      navigate("/");
+    }
+
+  } catch (err) {
+    if (err.response?.status === 403 && err.response.data.clientId) {
+      setClientId(err.response.data.clientId);
+      setOtpModal(true);
+    } else {
+      toast.error(err.response?.data?.message || "Login failed");
+    }
+  } finally {
+    setLoading(false);
+  }
+};
 
   // ✅ Verify OTP
   const handleVerifyOtp = async () => {

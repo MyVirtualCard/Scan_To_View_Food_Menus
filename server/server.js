@@ -123,6 +123,7 @@ app.use(cookieParser());
 
 app.use(referralCapture);
 app.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+app.set("trust proxy", 1);
 
 // Express CORS
 // app.use(cors({
