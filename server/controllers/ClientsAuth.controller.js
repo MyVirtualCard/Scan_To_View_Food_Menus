@@ -6,6 +6,7 @@ import nodemailer from "nodemailer";
 import crypto from "crypto";
 import { v4 as uuidv4 } from "uuid";
 import mongoose from "mongoose";
+import { resolveShop } from "./ResolveShop.js";
 // Helper to generate 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
@@ -229,6 +230,16 @@ const transporter = nodemailer.createTransport({
 export const registerClient = async (req, res) => {
   try {
     const { shopUsername } = req.params;
+
+    const shop = await resolveShop(req);
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
     let { fullName, phone, email, password } = req.body;
 
     /* ------------ VALIDATION ------------ */
@@ -243,15 +254,15 @@ export const registerClient = async (req, res) => {
 
     /* ------------ FIND SHOP ------------ */
 
-    const shop = await ShopModel.findOne({ shopUsername }).select("_id shopName");
-    if (!shop)
+    const shopData = await ShopModel.findOne({ shopUsername }).select("_id shopName");
+    if (!shopData)
       return res.status(404).json({ success: false, message: "Shop not found" });
 
     /* ------------ CHECK EXISTING ------------ */
 
     const existing = await ClientsAuthModel.findOne({
       email,
-      shopId: shop._id,
+      shopId: shopData._id,
       isVerified: true,
     });
 
@@ -268,9 +279,9 @@ export const registerClient = async (req, res) => {
     /* ------------ SEND EMAIL FIRST ------------ */
 
     await transporter.sendMail({
-      from: `"${shop.shopName}" <${process.env.SMTP_USER}>`,
+      from: `"${shopData.shopName}" <${process.env.SMTP_USER}>`,
       to: email,
-      subject: `🔐 Verify your email - ${shop.shopName}`,
+      subject: `🔐 Verify your email - ${shopData.shopName}`,
       html: `
             <div style="
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -285,7 +296,7 @@ export const registerClient = async (req, res) => {
   <!-- Header -->
   <div style="text-align: center; margin-bottom: 24px;">
     <h2 style="color: #2563EB; margin: 0;">
-      ${shop.shopName}
+      ${shopData.shopName}
     </h2>
     <p style="margin: 4px 0 0; color: #6B7280; font-size: 14px;">
       Secure Account Verification
@@ -298,7 +309,7 @@ export const registerClient = async (req, res) => {
   </p>
 
   <p style="font-size: 15px; color: #111827;">
-    Thank you for creating an account with <strong>${shop.shopName}</strong>.
+    Thank you for creating an account with <strong>${shopData.shopName}</strong>.
     To complete your registration, please verify your email address using the one-time password (OTP) below.
   </p>
 
@@ -339,7 +350,7 @@ export const registerClient = async (req, res) => {
   <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 24px 0;" />
 
   <p style="font-size: 12px; color: #9CA3AF; text-align: center;">
-    © ${new Date().getFullYear()} ${shop.shopName}. All rights reserved.
+    © ${new Date().getFullYear()} ${shopData.shopName}. All rights reserved.
   </p>
 </div>
       `,
@@ -355,7 +366,7 @@ export const registerClient = async (req, res) => {
 
     let client = await ClientsAuthModel.findOne({
       email,
-      shopId: shop._id,
+      shopId: shopData._id,
     });
 
     if (client) {
@@ -367,7 +378,7 @@ export const registerClient = async (req, res) => {
       client.isVerified = false;
     } else {
       client = new ClientsAuthModel({
-        shopId: shop._id,
+        shopId: shopData._id,
         fullName,
         phone,
         email,
@@ -885,46 +896,139 @@ export const getClientDetails = async (req, res) => {
   }
 };
 // ✅ Client Login (only if verified)
+// export const loginClient = async (req, res) => {
+//   try {
+//     let { shopUsername } = req.params;
+//     const { email, password } = req.body;
+//     console.log(req.body);
+
+//     // 1. Find shop
+//     const shop = await ShopModel.findOne({ shopUsername });
+//     if (!shop)
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop not found!" });
+
+//     // 2. Find client
+//     const client = await ClientsAuthModel.findOne({
+//       email: req.body.identifier,
+//     });
+//     if (!client)
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "User Not Found!" });
+
+//     // ✅ Must be verified first
+//     if (!client.isVerified) {
+//       return res
+//         .status(403)
+//         .json({
+//           success: false,
+//           message: "Please verify your email before login!",
+//         });
+//     }
+
+//     // 3. Compare password
+//     const isMatch = await bcrypt.compare(password, client.password);
+//     if (!isMatch)
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Invalid password!" });
+
+//     // 4. Generate JWT
+//     const token = jwt.sign(
+//       {
+//         clientId: client._id,
+//         shopId: shop._id,
+//         shopUsername: shop.shopUsername,
+//       },
+//       process.env.JWT_ACCESS_TOKEN_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     res.cookie("clientToken", token, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       maxAge: 30 * 24 * 60 * 60 * 1000,
+//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//     });
+
+//     res.json({
+//       success: true,
+//       message: "Login successful!",
+//       client: {
+//         _id: client._id,
+//         name: client.name,
+//         email: client.email,
+//         phone: client.phone,
+//       },
+//     });
+//   } catch (error) {
+//     console.error("Client Login Error:", error);
+//     res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
 export const loginClient = async (req, res) => {
   try {
-    let { shopUsername } = req.params;
-    const { email, password } = req.body;
-    console.log(req.body);
+    const { identifier, password } = req.body;
 
-    // 1. Find shop
-    const shop = await ShopModel.findOne({ shopUsername });
-    if (!shop)
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop not found!" });
-
-    // 2. Find client
-    const client = await ClientsAuthModel.findOne({
-      email: req.body.identifier,
-    });
-    if (!client)
-      return res
-        .status(400)
-        .json({ success: false, message: "User Not Found!" });
-
-    // ✅ Must be verified first
-    if (!client.isVerified) {
-      return res
-        .status(403)
-        .json({
-          success: false,
-          message: "Please verify your email before login!",
-        });
+    if (!identifier || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing credentials",
+      });
     }
 
-    // 3. Compare password
-    const isMatch = await bcrypt.compare(password, client.password);
-    if (!isMatch)
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid password!" });
+    /* ------------ RESOLVE SHOP ------------ */
 
-    // 4. Generate JWT
+    const shop = await resolveShop(req);
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    const normalizedIdentifier = identifier.trim().toLowerCase();
+
+    /* ------------ FIND CLIENT (EMAIL OR PHONE) ------------ */
+
+    const client = await ClientsAuthModel.findOne({
+      shopId: shop._id, // 🔥 CRITICAL
+      $or: [
+        { email: normalizedIdentifier },
+        { phone: normalizedIdentifier },
+      ],
+    });
+
+    if (!client) {
+      return res.status(400).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (!client.isVerified) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email before login",
+      });
+    }
+
+    /* ------------ PASSWORD CHECK ------------ */
+
+    const isMatch = await bcrypt.compare(password, client.password);
+
+    if (!isMatch) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid password",
+      });
+    }
+
+    /* ------------ GENERATE TOKEN ------------ */
+
     const token = jwt.sign(
       {
         clientId: client._id,
@@ -938,25 +1042,30 @@ export const loginClient = async (req, res) => {
     res.cookie("clientToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    res.json({
+    return res.json({
       success: true,
-      message: "Login successful!",
+      message: "Login successful",
       client: {
         _id: client._id,
-        name: client.name,
+        fullName: client.fullName,
         email: client.email,
         phone: client.phone,
       },
     });
+
   } catch (error) {
     console.error("Client Login Error:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
   }
 };
+
 
 // ✅ Get all clients by shop (for shop owner)
 export const getClientsByShop = async (req, res) => {
