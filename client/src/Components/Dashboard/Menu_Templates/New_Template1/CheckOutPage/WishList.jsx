@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import { Heart, ShoppingCart } from "lucide-react"; // ✅ Added ShoppingCart
 
-import { AppContext } from "../../../../../../Context/Global_Context";
+import { AppContext } from "../../../../../../Context/Global_Context.jsx";
 
 const WishList = ({Categories}) => {
   const navigate = useNavigate();

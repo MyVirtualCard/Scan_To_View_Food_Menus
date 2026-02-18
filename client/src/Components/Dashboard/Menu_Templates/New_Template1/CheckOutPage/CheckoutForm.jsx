@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 import { useContext } from "react";
 import { AppContext } from "../../../../../../Context/Global_Context";
-import PayNowButton from "./PayNowButton";
+import PayNowButton from "./PayNowButton.jsx";
 // components/FormInput.jsx
 
 
