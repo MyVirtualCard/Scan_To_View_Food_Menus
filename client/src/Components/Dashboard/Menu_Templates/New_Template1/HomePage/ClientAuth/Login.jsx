@@ -139,16 +139,11 @@ const handleSubmit = async (e) => {
     setIsLogin(false);
     setClient(res.data.client);
 
-    /* 🔥 Clean Navigation */
-    const isMainDomain =
-      hostname === "localhost" ||
-      hostname === "onlineshop4u.in";
-
-    if (isMainDomain && shopUsername) {
-      navigate(`/${shopUsername}`);
-    } else {
-      navigate("/");
-    }
+if (hostname === "onlineshop4u.in" || hostname === "localhost") {
+  navigate(`/${shopUsername}`, { replace: true });
+} else {
+  navigate("/", { replace: true });
+}
 
   } catch (err) {
     if (err.response?.status === 403 && err.response.data.clientId) {
