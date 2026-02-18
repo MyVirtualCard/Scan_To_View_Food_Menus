@@ -15,8 +15,8 @@ import { MdOutlineLogin } from "react-icons/md";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 const ClientLogin = ({signUpToggle,setSignUpToggle,setIsLogin}) => {
   const { backendUrl, setClient } = useContext(AppContext);
-  let{shopUsername}=useParams();
-
+  // let{shopUsername}=useParams();
+ const { shopUsername: paramShop } = useParams();
   const inputRef = useRef(null);
   const [Shop, setShop] = useState();
 const [formData, setFormData] = useState({ identifier: "" });
@@ -78,7 +78,7 @@ const [resendTimer, setResendTimer] = useState(90);
     try {
       setLoading(true);
       const res = await axios.post(
-        `${backendUrl}/api/clientAuth/${shopUsername}/guestlogin`,
+        `${backendUrl}/api/clientAuth/${paramShop}/guestlogin`,
         {...formData },
         { withCredentials: true }
       );
@@ -176,7 +176,7 @@ const handleForgotPassword = async (e) => {
     setLoading(true);
 
     const res = await axios.post(
-      `${backendUrl}/api/clientAuth/${shopUsername}/forgot-password`,
+      `${backendUrl}/api/clientAuth/${paramShop}/forgot-password`,
       {
         email: formData.identifier.trim().toLowerCase(),
       }
@@ -229,10 +229,10 @@ const handleForgotPassword = async (e) => {
 
         if (hostname === "localhost" || hostname === "onlineshop4u.in") {
           // 👉 Subpath model: /shopUsername/signup
-          navigate(`/${shopUsername}/login`);
+          navigate(`/${paramShop}/login`);
         } else {
           // 👉 Custom domain model: /login
-          navigate(`/${shopUsername}/login`);
+          navigate(`/${paramShop}/login`);
         }
       } else {
         toast.error(res.data.message || "Failed to update password");

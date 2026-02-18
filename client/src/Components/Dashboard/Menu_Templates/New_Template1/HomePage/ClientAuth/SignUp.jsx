@@ -17,7 +17,9 @@ import ClientLogin from "./Login";
 
 const ClientSignup = ({signUpToggle,setSignUpToggle}) => {
   const { backendUrl, setClient } = useContext(AppContext);
-  let{shopUsername}=useParams();
+  // let{shopUsername}=useParams();
+  const { shopUsername: paramShop } = useParams();
+
   const [Shop, setShop] = useState();
   const [isLogin,setIsLogin]=useState(false)
   const [formData, setFormData] = useState({
@@ -112,7 +114,7 @@ const handleSubmit = async (e) => {
     setLoading(true);
 
     const res = await axios.post(
-      `${backendUrl}/api/clientAuth/${shopUsername}/register`,
+      `${backendUrl}/api/clientAuth/${paramShop}/register`,
       {
         fullName: fullName.trim(),
         phone: phone.trim(),
