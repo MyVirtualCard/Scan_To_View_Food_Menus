@@ -32,7 +32,7 @@ export default function ScrollToTopButton() {
           onClick={scrollToTop}
           aria-label="Scroll to top"
           className="
-            fixed bottom-6 right-2 sm:right-5 z-[999]
+            fixed bottom-2 right-2 sm:right-2 z-[999]
             sm:w-11 sm:h-11 w-9 h-9
             rounded-sm
             bg-gray-800 text-white

@@ -319,8 +319,35 @@ const images = useMemo(() => {
     selectedVariant,
     selectedFootwearSize,
   ]);
-  const badgeLabel =
-    discount >= 60 ? "MEGA DEAL" : discount >= 40 ? "HOT DEAL" : "SALE";
+ 
+   let selectedOption = null;
+ 
+   // Clothing
+   if (hasSizes) {
+     selectedOption = selectedSize;
+   }
+ 
+   // Grocery
+   else if (hasVariants) {
+     selectedOption = selectedVariant;
+   }
+
+   // Footwear
+else if (hasFootwearVariants) {
+
+  const sizeGroup = item.footwearVariants?.find(
+    (v) => v.size === selectedFootwearSize?.size
+  );
+  if (!sizeGroup) return;
+
+  const matchedVariant = sizeGroup.colors?.find(
+    (c) => c.color === selectedFootwearColor?.color
+  );
+
+  if (!matchedVariant) return;
+
+  selectedOption = matchedVariant;
+}
 
   return (
     
@@ -343,16 +370,16 @@ const images = useMemo(() => {
 
       {/* WISHLIST */}
       <button
-        onClick={(e) => {
+       onClick={(e) => {
           e.stopPropagation();
-          toggleWishlist(item._id);
+          toggleWishlist(item, selectedOption);
         }}
         className="absolute top-2 right-2 z-10 bg-white  shadow rounded-full w-8 h-8 flex place-items-center justify-center"
       >
         <Heart
           size={18}
           className={
-            isInWishlist(item._id)
+            isInWishlist(item._id, selectedOption?._id || null)
               ? "text-red-500 fill-red-500"
               : "text-gray-400"
           }

@@ -6,8 +6,8 @@ import { IoMdClose } from "react-icons/io";
 import { GoTrash } from "react-icons/go";
 import EmptyCartPage from "./EmptyCartPage";
 import WishList from "./WishList";
-import { ListOrdered } from "lucide-react";
-import './styles/CheckOutPage.scss'
+import { ArrowLeft, ListOrdered } from "lucide-react";
+import "./styles/CheckOutPage.scss";
 import { Mail, User, Phone, MapPin, Home } from "lucide-react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import toast from "react-hot-toast";
@@ -16,15 +16,24 @@ import * as Yup from "yup";
 import PayNowButton from "../CartSideBarComponents/PurchaseProductSession/PayNowButton";
 import CheckoutForm from "./CheckOutForm";
 const CheckOutPage = () => {
-  let { backendUrl,client,cart,  setCart,
-    setClient, 
-    updateQuantity, removeFromCart,moveToWishlist, toggleWishlist, isInWishlist,fetchWishlist } =
-    useContext(AppContext);
-    let navigate=useNavigate();
-      const formikRef = useRef();
-        const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-  let { Shop,Items, Categories } = useOutletContext();
-    const [apiKey, setApiKey] = useState(null);
+  let {
+    backendUrl,
+    client,
+    cart,
+    setCart,
+    setClient,
+    updateQuantity,
+    removeFromCart,
+    moveToWishlist,
+    toggleWishlist,
+    isInWishlist,
+    fetchWishlist,
+  } = useContext(AppContext);
+  let navigate = useNavigate();
+  const formikRef = useRef();
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  let { Shop, Items, Categories } = useOutletContext();
+  const [apiKey, setApiKey] = useState(null);
   const FREE_LIMIT = Shop?.freeDeliveryLimit || 0;
   const DELIVERY_CHARGE = Shop?.deliveryPrice || 0;
   const cartTotals = cart.reduce(
@@ -84,7 +93,7 @@ const CheckOutPage = () => {
   );
 
   const progress = Math.min((cartTotals.grandTotal / FREE_LIMIT) * 100, 100);
-  
+
   // =========================
   // 🔑 FETCH RAZORPAY KEY
   // =========================
@@ -99,8 +108,6 @@ const CheckOutPage = () => {
   // =========================
   // ✅ FORM SETUP
   // =========================
-
-
 
   const initialValues = {
     shopUsername: Shop?.shopUsername,
@@ -119,35 +126,32 @@ const CheckOutPage = () => {
     formikRef.current.setValues(initialValues);
   }, [client]);
 
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true);
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) return resolve(true);
 
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
 
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
 
-    document.body.appendChild(script);
-  });
-};
+      document.body.appendChild(script);
+    });
+  };
 
+  const onRazorpay = async ({ cart, address, client, Shop }) => {
+    try {
+      // 1️⃣ Load Razorpay Script
+      const isLoaded = await loadRazorpayScript();
+      if (!isLoaded) {
+        toast.error("Payment gateway failed to load.");
+        return;
+      }
 
-const onRazorpay = async ({ cart, address, client, Shop }) => {
-  try {
-    // 1️⃣ Load Razorpay Script
-    const isLoaded = await loadRazorpayScript();
-    if (!isLoaded) {
-      toast.error("Payment gateway failed to load.");
-      return;
-    }
-
-    // 2️⃣ Create Razorpay Order (pending order created in backend)
-    const { data } = await axios.post(
-      `${backendUrl}/api/orders`,
-      {
+      // 2️⃣ Create Razorpay Order (pending order created in backend)
+      const { data } = await axios.post(`${backendUrl}/api/orders`, {
         clientId: client?._id,
         shopId: Shop?._id,
         shopUsername: Shop?.shopUsername,
@@ -162,134 +166,128 @@ const onRazorpay = async ({ cart, address, client, Shop }) => {
         paymentMethod: "razorpay",
         email: client?.email,
         isGuest: !client,
-      }
-    );
+      });
 
-    if (!data.success) {
-      toast.error(data.message);
+      if (!data.success) {
+        toast.error(data.message);
+        return;
+      }
+
+      const { razorpayOrder, key } = data;
+
+      // 3️⃣ Razorpay Options
+      const options = {
+        key,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        order_id: razorpayOrder.id,
+        name: Shop?.shopName || "Online Store",
+        description: "Secure Payment",
+        prefill: {
+          name: client?.fullName || "",
+          email: client?.email || "",
+          contact: client?.phone || "",
+        },
+        theme: { color: "#4f46e5" },
+
+        // 4️⃣ Payment Success Handler
+        handler: async (response) => {
+          try {
+            toast.loading("Verifying payment...");
+
+            const verifyRes = await axios.post(
+              `${backendUrl}/api/orders/razorpay/verify`,
+              {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              },
+            );
+
+            toast.dismiss();
+
+            if (!verifyRes.data.success) {
+              toast.error("Payment verification failed.");
+              return;
+            }
+
+            const confirmedOrder = verifyRes.data.order;
+
+            // ✅ Success Flow
+            setCart([]);
+          } catch (error) {
+            toast.dismiss();
+            toast.error("Payment verification failed.");
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            toast.info("Payment cancelled.");
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong.");
+    }
+  };
+
+  const handleRazorpay = async (values) => {
+    if (isPlacingOrder) return; // 🔒 prevent double click
+
+    if (!cart || cart.length === 0) {
+      toast.error("Your cart is empty.");
       return;
     }
 
-    const { razorpayOrder, key } = data;
-
-    // 3️⃣ Razorpay Options
-    const options = {
-      key,
-      amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency,
-      order_id: razorpayOrder.id,
-      name: Shop?.shopName || "Online Store",
-      description: "Secure Payment",
-      prefill: {
-        name: client?.fullName || "",
-        email: client?.email || "",
-        contact: client?.phone || "",
-      },
-      theme: { color: "#4f46e5" },
-
-      // 4️⃣ Payment Success Handler
-      handler: async (response) => {
-        try {
-          toast.loading("Verifying payment...");
-
-          const verifyRes = await axios.post(
-            `${backendUrl}/api/orders/razorpay/verify`,
-            {
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            }
-          );
-
-          toast.dismiss();
-
-          if (!verifyRes.data.success) {
-            toast.error("Payment verification failed.");
-            return;
-          }
-
-          const confirmedOrder = verifyRes.data.order;
-
-          // ✅ Success Flow
-          setCart([]);
-
-
-
-        } catch (error) {
-          toast.dismiss();
-          toast.error("Payment verification failed.");
-        }
-      },
-
-      modal: {
-        ondismiss: () => {
-          toast.info("Payment cancelled.");
-        },
-      },
-    };
-
-    const rzp = new window.Razorpay(options);
-    rzp.open();
-
-  } catch (error) {
-    console.error(error);
-    toast.error("Something went wrong.");
-  }
-};
-
-const handleRazorpay = async (values) => {
-  if (isPlacingOrder) return; // 🔒 prevent double click
-
-  if (!cart || cart.length === 0) {
-    toast.error("Your cart is empty.");
-    return;
-  }
-
-  if (!Shop?._id) {
-    toast.error("Shop information missing.");
-    return;
-  }
-
-  setIsPlacingOrder(true);
-
-  let activeClient = client;
-  const loadingToast = toast.loading("Preparing secure payment...");
-
-  try {
-    // 1️⃣ Create guest client if needed
-    if (!activeClient) {
-      const { data } = await axios.post(
-        `${backendUrl}/api/clientAuth/guest/${Shop?.shopUsername}`,
-        { ...values, shopId: Shop._id },
-        { withCredentials: true }
-      );
-
-      if (!data.success) {
-        throw new Error(data.message || "Guest login failed.");
-      }
-
-      activeClient = data.client;
-      setClient(activeClient);
+    if (!Shop?._id) {
+      toast.error("Shop information missing.");
+      return;
     }
 
-    // 2️⃣ Close loading toast BEFORE opening Razorpay
-    toast.dismiss(loadingToast);
+    setIsPlacingOrder(true);
 
-    // 3️⃣ Trigger Razorpay
-    await onRazorpay({
-      cart,
-      address: values,
-      client: activeClient,
-      Shop,
-    });
+    let activeClient = client;
+    const loadingToast = toast.loading("Preparing secure payment...");
 
-  } catch (err) {
-    toast.dismiss(loadingToast);
-    toast.error(err?.message || "Something went wrong.");
-  } finally {
-    setIsPlacingOrder(false);
-  }
-};
+    try {
+      // 1️⃣ Create guest client if needed
+      if (!activeClient) {
+        const { data } = await axios.post(
+          `${backendUrl}/api/clientAuth/guest/${Shop?.shopUsername}`,
+          { ...values, shopId: Shop._id },
+          { withCredentials: true },
+        );
+
+        if (!data.success) {
+          throw new Error(data.message || "Guest login failed.");
+        }
+
+        activeClient = data.client;
+        setClient(activeClient);
+      }
+
+      // 2️⃣ Close loading toast BEFORE opening Razorpay
+      toast.dismiss(loadingToast);
+
+      // 3️⃣ Trigger Razorpay
+      await onRazorpay({
+        cart,
+        address: values,
+        client: activeClient,
+        Shop,
+      });
+    } catch (err) {
+      toast.dismiss(loadingToast);
+      toast.error(err?.message || "Something went wrong.");
+    } finally {
+      setIsPlacingOrder(false);
+    }
+  };
 
   // 🚚 Delivery Charge Calculation
   const deliveryCharge =
@@ -301,22 +299,40 @@ const handleRazorpay = async (values) => {
 
   const finalGrandTotal =
     cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
-
+      const hostname = window.location.hostname
+  .replace(/^www\./, "")
+  .toLowerCase();
+const isMainDomain = hostname === "onlineshop4u.in" || hostname === "localhost";
+const productsPath = isMainDomain
+  ? `/${Shop?.shopUsername}`
+  : `/`;
   return (
     <>
       <div
-        className="cart_product w-full max-w-7xl mx-auto my-5
+        className="cart_product w-full max-w-7xl mx-auto sm:my-5
      "
       >
+        <div className="back p-2">
+          <button
+            onClick={() =>
+              navigate(
+                `${productsPath}/view-cart?marketplace=${Shop?.shopName}`,
+              )
+            }
+            className="flex place-items-center justify-start gap-1"
+          ><ArrowLeft/> Back</button>
+        </div>
         {/* Cart Items */}
         {cart.length > 0 ? (
           <div className="flex flex-col sm:flex-row justify-between gap-4 w-full  min-h-screen relative p-2 ">
             <div className="left flex-8  sm:p-1 pb-4  w-full h-full relative ">
-<CheckoutForm   handleRazorpay={handleRazorpay}
-  cartTotals={cartTotals}
-  deliveryCharge={deliveryCharge}
-  finalGrandTotal={finalGrandTotal}
-  isPlacingOrder={isPlacingOrder} />
+              <CheckoutForm
+                handleRazorpay={handleRazorpay}
+                cartTotals={cartTotals}
+                deliveryCharge={deliveryCharge}
+                finalGrandTotal={finalGrandTotal}
+                isPlacingOrder={isPlacingOrder}
+              />
             </div>
 
             <div className="hidden sm:block right flex-4 sticky top-20 right-0">

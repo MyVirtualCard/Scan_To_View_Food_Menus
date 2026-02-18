@@ -93,7 +93,6 @@ const [resendTimer, setResendTimer] = useState(90);
   //     setLoading(false);
   //   }
   // };
-  console.log(formData)
 const handleSubmit = async (e) => {
   e.preventDefault();
 
@@ -105,8 +104,8 @@ const handleSubmit = async (e) => {
     return toast.error("All fields are required");
   }
 
-  if (password.length < 8) {
-    return toast.error("Password must be at least 8 characters");
+  if (password.length < 6) {
+    return toast.error("Password must be at least 6 characters");
   }
 
   try {

@@ -91,7 +91,6 @@ let{client}=useContext(AppContext)
      <div className="bg-white rounded-xl p-2 sm:p-5 shadow-sm border border-gray-200">
 
   <div className="flex items-center gap-2 mb-5">
-    <User className="w-5 h-5 text-indigo-600" />
     <h3 className="text-lg font-semibold text-gray-800">
       Contact Information
     </h3>
@@ -183,7 +182,6 @@ let{client}=useContext(AppContext)
         <div className="bg-white rounded-xl p-2 sm:p-5 shadow-sm border border-gray-200 space-y-5">
 
   <div className="flex items-center gap-2 mb-2">
-    <Home className="w-5 h-5 text-indigo-600" />
     <h3 className="text-lg font-semibold text-gray-800">
       Delivery Address
     </h3>

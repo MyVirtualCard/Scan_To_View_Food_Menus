@@ -21,28 +21,68 @@ const WishList = ({Categories}) => {
     getItemQuantity,
     updateQuantity,
     removeFromCart,
-    fetchWishlist
+    fetchWishlist,
+    removeFromWishlist
 
   } = useContext(AppContext);
 
+// const normalizedWishlist = wishlist.map((w) => {
+//   const product = w.productId;
+//   if (!product) return null;
+
+//   let selectedOption = null;
+
+//   if (w.variantId && product.variants?.length) {
+//     selectedOption = product.variants.find(
+//       (v) => v._id.toString() === w.variantId.toString()
+//     );
+//   }
+
+//   return {
+//     ...product,
+//     selectedOption,
+//     wishlistVariantId: w.variantId || null,
+//     quantity: 1,
+//   };
+// }).filter(Boolean);
 const normalizedWishlist = wishlist.map((w) => {
   const product = w.productId;
-
   if (!product) return null;
 
   let selectedOption = null;
 
-  // Match variant if exists
-  if (w.variantId && product.variants?.length) {
-    selectedOption = product.variants.find(
-      (v) => v._id.toString() === w.variantId.toString()
-    );
+  if (w.variantId) {
+
+    // Clothing / Grocery (flat variants[])
+    if (product.variants?.length) {
+      selectedOption = product.variants.find(
+        (v) => v._id.toString() === w.variantId.toString()
+      );
+    }
+
+    // Footwear (nested structure)
+    if (!selectedOption && product.footwearVariants?.length) {
+      for (const sizeGroup of product.footwearVariants) {
+        const found = sizeGroup.colors?.find(
+          (c) => c._id.toString() === w.variantId.toString()
+        );
+
+        if (found) {
+          selectedOption = {
+            ...found,
+            size: sizeGroup.size, // inject size for display
+          };
+          break;
+        }
+      }
+    }
   }
 
   return {
     ...product,
     selectedOption,
-    quantity: 1, // wishlist doesn't manage quantity
+    wishlistVariantId: w.variantId || null,
+    quantity: 1,
   };
 }).filter(Boolean);
 
@@ -56,11 +96,14 @@ const normalizedWishlist = wishlist.map((w) => {
       </div>
     );
   }
+
 const isClothing = (item) => item.productType === "Clothing";
 const isGrocery = (item) => item.productType === "Grocery";
 const isFootwear = (item) => item.productType === "Footwear";
 
 const getSelectedOptionByType = (item) => {
+ 
+
   if (isClothing(item)) {
     return item.selectedOption || item.sizes?.[0] || null;
   }
@@ -70,7 +113,8 @@ const getSelectedOptionByType = (item) => {
   }
 
   if (isFootwear(item)) {
-    return item.selectedOption || null;
+    // return item.selectedOption || item.footwearVariants?.[0]?.colors[0] || null;
+     return item.selectedOption || null;
   }
 
   return null; // simple product
@@ -86,46 +130,92 @@ const getSelectedOptionByType = (item) => {
 
 {normalizedWishlist.map((item) => {
 
-  const selectedOption = getSelectedOptionByType(item);
-  const imageSourceObject = selectedOption || item;
+  // const selectedOption = getSelectedOptionByType(item);
+  // const imageSourceObject = selectedOption || item;
 
-  const imageSrc =
-    imageSourceObject?.images?.[0]?.url ||
-    imageSourceObject?.image?.url ||
-    imageSourceObject?.ImageAddress?.[0] ||
-    imageSourceObject?.IconLink ||
-    "/placeholder.png";
+  // const imageSrc =
+  //   imageSourceObject?.images?.[0]?.url ||
+  //   imageSourceObject?.image?.url ||
+  //   imageSourceObject?.ImageAddress?.[0] ||
+  //   imageSourceObject?.IconLink ||
+  //   "/placeholder.png";
 
-  const price = Number(
-    selectedOption?.offerPrice ??
-    selectedOption?.price ??
-    item.offerPrice ??
-    item.price ??
-    item.basePrice ??
-    0
-  );
+  // const price = Number(
+  //   selectedOption?.offerPrice ??
+  //   selectedOption?.price ??
+  //   item.offerPrice ??
+  //   item.price ??
+  //   item.basePrice ??
+  //   0
+  // );
 
-  const originalPrice = Number(
-    selectedOption?.price ??
-    item.price ??
-    item.basePrice ??
-    0
-  );
+  // const originalPrice = Number(
+  //   selectedOption?.price ??
+  //   item.price ??
+  //   item.basePrice ??
+  //   0
+  // );
 
-  const productName =
-    item.itemName?.length > 100
-      ? item.itemName.slice(0, 100) + "..."
-      : item.itemName;
+  // const productName =
+  //   item.itemName?.length > 100
+  //     ? item.itemName.slice(0, 100) + "..."
+  //     : item.itemName;
 
-  const variantData = {
-    Size: selectedOption?.size,
-    Color: selectedOption?.color,
-    Variant: selectedOption?.label || selectedOption?.value,
-  };
+  // const variantData = {
+  //   Size: selectedOption?.size,
+  //   Color: selectedOption?.color,
+  //   Variant: selectedOption?.label || selectedOption?.value,
+  // };
 
-  const formattedVariants = Object.entries(variantData)
-    .filter(([_, value]) => value)
-    .map(([key, value]) => ({ key, value }));
+  // const formattedVariants = Object.entries(variantData)
+  //   .filter(([_, value]) => value)
+  //   .map(([key, value]) => ({ key, value }));
+//..........................
+
+const selectedOption = getSelectedOptionByType(item);
+const imageSourceObject = selectedOption || item;
+
+// Image
+const imageSrc =
+  imageSourceObject?.images?.[0]?.url ||
+  imageSourceObject?.ImageAddress?.[0] ||
+  imageSourceObject?.image?.url ||
+  imageSourceObject?.IconLink ||
+  "/placeholder.png";
+
+// Price
+const price = Number(
+  selectedOption?.offerPrice ??
+  selectedOption?.price ??
+  item.offerPrice ??
+  item.price ??
+  item.basePrice ??
+  0
+);
+
+const originalPrice = Number(
+  selectedOption?.price ??
+  item.price ??
+  item.basePrice ??
+  0
+);
+
+// Name
+const productName =
+  item.itemName?.length > 100
+    ? item.itemName.slice(0, 100) + "..."
+    : item.itemName;
+
+// Variant Display
+const variantData = {
+  Size: selectedOption?.size,
+  Color: selectedOption?.colorName, // 🔥 footwear uses colorName
+  Variant: selectedOption?.label || selectedOption?.value,
+};
+
+const formattedVariants = Object.entries(variantData)
+  .filter(([_, value]) => value)
+  .map(([key, value]) => ({ key, value }));
 
   return (
     <motion.div
@@ -226,27 +316,78 @@ const getSelectedOptionByType = (item) => {
 
             {/* Move to Cart */}
             <div
-              onClick={(e) => {
-                e.stopPropagation();
-                addToCart(item, selectedOption);
-                toggleWishlist(item, selectedOption);
-         
-              }}
+            onClick={(e) => {
+  e.stopPropagation();
+
+  const productId = item._id.toString();
+  const variantId = item.wishlistVariantId || null;
+
+  let selectedVariantObject = null;
+
+  if (variantId) {
+
+    // Clothing / Grocery
+    if (item.variants?.length) {
+      selectedVariantObject = item.variants.find(
+        (v) => v._id.toString() === variantId.toString()
+      );
+    }
+
+    // Footwear
+    if (!selectedVariantObject && item.footwearVariants?.length) {
+      for (const sizeGroup of item.footwearVariants) {
+        const found = sizeGroup.colors?.find(
+          (c) => c._id.toString() === variantId.toString()
+        );
+        if (found) {
+          selectedVariantObject = {
+            ...found,
+            size: sizeGroup.size,
+          };
+          break;
+        }
+      }
+    }
+  }
+
+  addToCart(item, selectedVariantObject);
+  removeFromWishlist(productId, variantId);
+}}
+
               className="text-green-700 text-sm sm:text-[1rem] cursor-pointer"
             >
               MOVE TO CART
             </div>
 
+
             {/* Remove */}
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleWishlist(item, selectedOption);
-              }}
-              className="text-red-500 text-sm sm:text-[1rem] cursor-pointer"
-            >
-              REMOVE
-            </div>
+   
+{/* <div
+  onClick={(e) => {
+    e.stopPropagation();
+console.log(selectedOption)
+    const productId = item._id?.toString();
+    const variantId = selectedOption?._id?.toString() || null;
+
+    removeFromWishlist(productId, variantId);
+  }}
+  className="text-red-500 text-sm sm:text-[1rem] cursor-pointer"
+>
+  REMOVE
+</div> */}
+<div
+  onClick={(e) => {
+    e.stopPropagation();
+
+    removeFromWishlist(
+      item._id.toString(),
+      item.wishlistVariantId || null
+    );
+  }}
+  className="text-red-500 text-sm sm:text-[1rem] cursor-pointer"
+>
+  REMOVE
+</div>
 
           </div>
         </div>

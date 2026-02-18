@@ -1,10 +1,7 @@
-
-
 // import React, { Suspense } from "react";
 // import { Routes, Route } from "react-router-dom";
 // import ShopWrapper from "../ShopWrapper.jsx";
 // import AllProducts from "../Components/Dashboard/Menu_Templates/Design4/AllProducts/AllProducts.jsx";
-
 
 // // Lazy-loaded pages
 // const Signup = React.lazy(() =>
@@ -52,16 +49,13 @@
 //   )
 // );
 
-
-
-
 // // ✅ Reusable function that returns child <Route>s
 // const getShopChildRoutes = () => (
 //   <>
 //     <Route path="signup" element={<Signup />} />
 //     <Route path="login" element={<ClientLogin />} />
 //     <Route path="allProducts" element={<AllProducts />} />
-   
+
 //     <Route path="profile" element={<ProfilePage />} />
 //     <Route path="orders" element={<OrdersPage />} />
 //      <Route path="wishlist" element={<WishListPage />} />
@@ -201,9 +195,7 @@
 
 // export default ShopRoutes;
 
-
 //................................................................
-
 
 import React from "react";
 import { Routes, Route } from "react-router-dom";
@@ -212,38 +204,58 @@ import CategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Temp
 import ProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/ProductPage/ProductPage.jsx";
 import ViewCartPage from "../Components/Dashboard/Menu_Templates/New_Template1/ViewCartPage/ViewCartPage.jsx";
 import CheckOutPage from "../Components/Dashboard/Menu_Templates/New_Template1/CheckOutPage/CheckOutPage.jsx";
+import CheckoutGuard from "./CheckOutGuard.jsx";
 // Lazy pages
-const AllCategoryPage = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/New_Template1/AllCategoryPage/AllCategoryPage.jsx")
+const AllCategoryPage = React.lazy(
+  () =>
+    import("../Components/Dashboard/Menu_Templates/New_Template1/AllCategoryPage/AllCategoryPage.jsx"),
 );
-const AllProductsPage = React.lazy(() =>
-  import("../Components/Dashboard/Menu_Templates/New_Template1/AllProductsPage/AllProductPage.jsx")
+const AllProductsPage = React.lazy(
+  () =>
+    import("../Components/Dashboard/Menu_Templates/New_Template1/AllProductsPage/AllProductPage.jsx"),
 );
 const ShopRoutes = () => {
   return (
     <Routes>
-
       {/* MAIN DOMAIN: /:shopUsername/* */}
       <Route path=":shopUsername/*" element={<ShopWrapper />}>
-   <Route path="categories" element={<AllCategoryPage />} />
-  <Route path="products" element={<AllProductsPage />} />
-    <Route path="category/:slug" element={<CategoryProductPage />} />
-  <Route path="collections/:categorySlug/products/:productSlug" element={<ProductPage />} />
-    <Route path="view-cart" element={<ViewCartPage />} />
-        <Route path="checkout" element={<CheckOutPage />} />
-    
+        <Route path="categories" element={<AllCategoryPage />} />
+        <Route path="products" element={<AllProductsPage />} />
+        <Route path="category/:slug" element={<CategoryProductPage />} />
+        <Route
+          path="collections/:categorySlug/products/:productSlug"
+          element={<ProductPage />}
+        />
+        <Route path="view-cart" element={<ViewCartPage />} />
+        <Route
+          path="checkout"
+          element={
+            <CheckoutGuard>
+              <CheckOutPage />
+            </CheckoutGuard>
+          }
+        />
       </Route>
 
       {/* SUBDOMAIN + CUSTOM DOMAIN: /* */}
       <Route path="/*" element={<ShopWrapper />}>
- <Route path="categories" element={<AllCategoryPage />} />
-  <Route path="products" element={<AllProductsPage />} />
-      <Route path="category/:slug" element={<CategoryProductPage />} />
-  <Route path="collections/:categorySlug/products/:productSlug" element={<ProductPage />} />
-   <Route path="view-cart" element={<ViewCartPage />} />
-     <Route path="checkout" element={<CheckOutPage />} />
+        <Route path="categories" element={<AllCategoryPage />} />
+        <Route path="products" element={<AllProductsPage />} />
+        <Route path="category/:slug" element={<CategoryProductPage />} />
+        <Route
+          path="collections/:categorySlug/products/:productSlug"
+          element={<ProductPage />}
+        />
+        <Route path="view-cart" element={<ViewCartPage />} />
+        <Route
+          path="checkout"
+          element={
+            <CheckoutGuard>
+              <CheckOutPage />
+            </CheckoutGuard>
+          }
+        />
       </Route>
-
     </Routes>
   );
 };

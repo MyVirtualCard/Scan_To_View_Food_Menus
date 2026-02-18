@@ -46,6 +46,7 @@ import ScrollToTopButton from "./ScrollToTopButton";
 import { FaArrowDown } from "react-icons/fa";
 import CartSideBar from "./CartSideBarComponents/CartSideBar";
 import OrderSuccessPopup from "./CartSideBarComponents/OrderSuccessPopup";
+import { BiSolidCart } from "react-icons/bi";
 
 const New_Template1 = ({
   Shop,
@@ -167,6 +168,12 @@ const handleLogout = async () => {
   let [sideMenuToggle, setSideMenuToggle] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
 
+  const [showTopBtn, setShowTopBtn] = useState(false);
+  useEffect(() => {
+    const handleScroll = () => setShowTopBtn(window.scrollY > 300);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
@@ -478,6 +485,28 @@ const handleLogout = async () => {
         {/* Scroll To Top */}
         <ScrollToTopButton />
 
+              {/* Floating Cart Button */}
+              {showTopBtn && (
+                <motion.div
+                  className={`fixed ${
+                    cart?.length > 0
+                      ? "right-2 text-white bottom-15 sm:bottom-15"
+                      : "bottom-15 right-1"
+                  } z-50 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#ff9869] flex items-center justify-center cursor-pointer`}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setCartOpen(true)}
+                >
+                  <BiSolidCart size={window.innerWidth > 776 ? 24 :18} className=" text-white" />
+                  {cart?.length > 0 && (
+                    <span className="absolute top-0 -right-1 bg-white text-[#ff9869] w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold">
+                      {cart.length}
+                    </span>
+                  )}
+                </motion.div>
+              )}
         <Navbar
           Shop={Shop}
           open={open}

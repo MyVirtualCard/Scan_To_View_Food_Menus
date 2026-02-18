@@ -159,9 +159,9 @@ const FirstCartUI = ({
 
 
 const variantData = {
-  Size: selectedOption.size,
-  Color: selectedOption.color,
-  Variant: selectedOption.label || selectedOption.variantName,
+  Size: selectedOption?.size,
+  Color: selectedOption?.color,
+  Variant: selectedOption?.label || selectedOption?.variantName,
 };
 const formattedVariants = Object.entries(variantData)
   .filter(([_, value]) => value)

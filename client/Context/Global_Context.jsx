@@ -79,7 +79,7 @@ useEffect(() => {
         withCredentials: true, // important if using cookies
       });
       if (res.data.success) {
-        console.log(res.data.client)
+ 
         setClient(res.data.client);
       } else {
         setClient(null);
@@ -368,56 +368,94 @@ useEffect(() => {
 }, [client]);
 
 
+// const toggleWishlist = async (item, selectedOption) => {
+//   const productId = item._id.toString();
+//   const variantId = selectedOption?._id
+//     ? selectedOption._id.toString()
+//     : null;
+
+//   const exists = isInWishlist(productId, variantId);
+//  if (!item || !item._id) {
+//     console.error("Invalid item passed to toggleWishlist", item);
+//     return;
+//   }
+
+
+
+//   try {
+//     if (exists) {
+//       await axios.post(
+//         `${backendUrl}/api/clientAuth/wishlist/remove`,
+//         { productId, variantId },
+//         { withCredentials: true }
+//       );
+
+//       setWishlist((prev) =>
+//         prev.filter((w) => {
+//           const storedProductId =
+//             typeof w.productId === "object"
+//               ? w.productId._id
+//               : w.productId;
+
+//           return !(
+//             storedProductId === productId &&
+//             (w.variantId || null) === variantId
+//           );
+//         })
+//       );
+//     } else {
+//       await axios.post(
+//         `${backendUrl}/api/clientAuth/wishlist/add`,
+//         { productId, variantId },
+//         { withCredentials: true }
+//       );
+
+//       setWishlist((prev) => [
+//         ...prev,
+//         { productId, variantId },
+//       ]);
+//       await fetchWishlist(); // inside function
+//     }
+//   } catch (error) {
+//     console.error("Wishlist toggle failed:", error);
+//   }
+// };
 const toggleWishlist = async (item, selectedOption) => {
+  if (!item?._id) return;
+
   const productId = item._id.toString();
-  const variantId = selectedOption?._id
-    ? selectedOption._id.toString()
-    : null;
+  const variantId = selectedOption?._id?.toString() || null;
 
   const exists = isInWishlist(productId, variantId);
- if (!item || !item._id) {
-    console.error("Invalid item passed to toggleWishlist", item);
-    return;
-  }
-
-
 
   try {
-    if (exists) {
-      await axios.post(
-        `${backendUrl}/api/clientAuth/wishlist/remove`,
-        { productId, variantId },
-        { withCredentials: true }
-      );
+    const url = exists
+      ? `${backendUrl}/api/clientAuth/wishlist/remove`
+      : `${backendUrl}/api/clientAuth/wishlist/add`;
 
-      setWishlist((prev) =>
-        prev.filter((w) => {
-          const storedProductId =
-            typeof w.productId === "object"
-              ? w.productId._id
-              : w.productId;
+    await axios.post(
+      url,
+      { productId, variantId },
+      { withCredentials: true }
+    );
 
-          return !(
-            storedProductId === productId &&
-            (w.variantId || null) === variantId
-          );
-        })
-      );
-    } else {
-      await axios.post(
-        `${backendUrl}/api/clientAuth/wishlist/add`,
-        { productId, variantId },
-        { withCredentials: true }
-      );
-
-      setWishlist((prev) => [
-        ...prev,
-        { productId, variantId },
-      ]);
-      await fetchWishlist(); // inside function
-    }
+    await fetchWishlist(); // single source of truth
   } catch (error) {
     console.error("Wishlist toggle failed:", error);
+  }
+};
+
+const removeFromWishlist = async (productId, variantId) => {
+  try {
+    await axios.post(
+      `${backendUrl}/api/clientAuth/wishlist/remove`,
+      { productId, variantId },
+      { withCredentials: true }
+    );
+
+    await fetchWishlist(); // don't manually filter
+  } catch (error) {
+    console.error("Remove wishlist failed:", error);
   }
 };
 
@@ -496,7 +534,8 @@ const isInWishlist = (productId, variantId = null) => {
     toggleWishlist,
     isInWishlist,
     count: wishlist.length,
-    fetchWishlist
+    fetchWishlist,
+    removeFromWishlist
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

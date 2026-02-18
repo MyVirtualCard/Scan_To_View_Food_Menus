@@ -84,23 +84,47 @@ const addressSchema = new mongoose.Schema(
   { _id: true }
 );
 
+// const wishlistSchema = new mongoose.Schema(
+//   {
+//     productId: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "Item",
+//       required: true,
+//     },
+//     variantId: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       default: null,
+//     },
+//     addedAt: {
+//       type: Date,
+//       default: Date.now,
+//     },
+//   },
+//   { _id: false }
+// );
 const wishlistSchema = new mongoose.Schema(
   {
     productId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Item",
       required: true,
+      index: true,
     },
+
     variantId: {
       type: mongoose.Schema.Types.ObjectId,
+      ref: "Item.variants", // logical reference (not populated normally)
       default: null,
     },
+
     addedAt: {
       type: Date,
       default: Date.now,
     },
   },
-  { _id: false }
+  {
+    _id: true, // keep subdocument ID (better for removal operations)
+  }
 );
 
 const clientSchema = new mongoose.Schema(

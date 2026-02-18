@@ -355,8 +355,6 @@ const ProductCard = ({ item, Categories }) => {
     selectedVariant,
     selectedFootwearSize,
   ]);
-  const badgeLabel =
-    discount >= 60 ? "MEGA DEAL" : discount >= 40 ? "HOT DEAL" : "SALE";
 
     
 let selectedOption = null;
@@ -371,16 +369,25 @@ else if (hasVariants) {
   selectedOption = selectedVariant;
 }
 
-// Footwear
+   // Footwear
 else if (hasFootwearVariants) {
-  if (selectedFootwearSize && selectedFootwearColor) {
-    selectedOption = {
-      _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
-      size: selectedFootwearSize.size,
-      color: selectedFootwearColor.color,
-    };
-  }
+
+  const sizeGroup = item.footwearVariants?.find(
+    (v) => v.size === selectedFootwearSize?.size
+  );
+  if (!sizeGroup) return;
+
+  const matchedVariant = sizeGroup.colors?.find(
+    (c) => c.color === selectedFootwearColor?.color
+  );
+
+  if (!matchedVariant) return;
+
+  selectedOption = matchedVariant;
 }
+
+
+
 
 
   return (
@@ -454,6 +461,7 @@ else if (hasFootwearVariants) {
   onClick={(e) => {
     e.stopPropagation();
     toggleWishlist(item, selectedOption);
+ 
   }}
   className="absolute top-2 right-2 z-10 bg-white shadow rounded-full w-8 h-8 flex items-center justify-center"
 >

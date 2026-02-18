@@ -211,42 +211,9 @@ const ProductDetails = ({ product, Shop,setCartOpen }) => {
 const cartQty = getItemQuantity(product._id, selectedOption);
 const isInCart = cartQty > 0;
 
-const handleAddToCart = () => {
-  let selectedOption = null;
-
-  // FOOTWEAR (size + color)
-  if (isFootwear) {
-    if (!selectedSize) return;
-    if (!selectedColor) return;
-
-    selectedOption = selectedColor;
-  }
-
-  // NORMAL PRODUCT (sizes / variants)
-  else if (flatVariants.length > 0) {
-    if (!selectedVariant) return;
-    selectedOption = selectedVariant;
-  }
-
-  // SIMPLE PRODUCT (no variants)
-  else {
-    selectedOption = product;
-  }
-
-  // Stock validation
-  if (!selectedOption || selectedOption.stock <= 0) {
-    return;
-  }
-
-  // Quantity validation
-  if (qty > selectedOption.stock) {
-    return;
-  }
-
-  addToCart(product, selectedOption, qty);
-};
 const [adding, setAdding] = useState(false);
 const [added, setAdded] = useState(false);
+
 const handleCartClick = async () => {
   if (adding) return; // 🔒 prevent double click
 
@@ -289,6 +256,14 @@ const handleCartClick = async () => {
     setAdding(false);
   }
 };
+
+const wishlistKey = selectedOption?._id
+  ? `${product._id}-${selectedOption._id}`
+  : product._id;
+
+const inWishlist = isInWishlist(wishlistKey);
+
+
 
 
 
@@ -646,11 +621,15 @@ const handleCartClick = async () => {
   )}
 
   {/* WISHLIST */}
-  <button
-    onClick={(e) => {
-      e.stopPropagation();
-      toggleWishlist(product._id);
-    }}
+  {/* <button
+    // onClick={(e) => {
+    //   e.stopPropagation();
+    //   toggleWishlist(product._id);
+    // }}
+           onClick={(e) => {
+          e.stopPropagation();
+          toggleWishlist(product, selectedOption);
+        }}
     className={`flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300
       ${
         isInWishlist(product._id)
@@ -670,8 +649,35 @@ const handleCartClick = async () => {
         Add to Wishlist
       </>
     )}
-  </button>
-
+  </button> */}
+<button
+  onClick={(e) => {
+    e.stopPropagation();
+    toggleWishlist(product, selectedOption);
+  }}
+  className={`flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300
+    ${
+      inWishlist
+        ? "bg-red-50 border-orange-500 text-orange-600"
+        : "bg-white border-gray-300 text-gray-800 hover:border-orange-400 hover:text-orange-500"
+    }
+  `}
+>
+  { isInWishlist(
+              product._id,
+              selectedOption?._id || null
+            ) ? (
+    <>
+      <FaHeart className="text-orange-500 scale-110" />
+      Saved
+    </>
+  ) : (
+    <>
+      <FaRegHeart />
+      Add to Wishlist
+    </>
+  )}
+</button>
 </div>
 
 

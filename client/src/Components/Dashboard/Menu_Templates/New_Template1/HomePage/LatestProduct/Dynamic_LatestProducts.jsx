@@ -174,21 +174,7 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     }
   }, [item]);
 
-  const handleAddToCart = (e) => {
-    e.stopPropagation();
 
-    if (hasSizes) {
-      if (!selectedSize) return toast.error("Please select a size");
-      // Each size is unique (separate entry)
-      addToCart(item, selectedSize, "size");
-    } else if (hasVariants) {
-      if (!selectedVariant) return toast.error("Please select a variant");
-      // All variants are same item (replace/update)
-      addToCart(item, selectedVariant, "variant");
-    } else {
-      addToCart(item, null, "default");
-    }
-  };
 
   const images = useMemo(() => {
     if (!activeSource) return [];
@@ -293,16 +279,26 @@ else if (hasVariants) {
   selectedOption = selectedVariant;
 }
 
-// Footwear
+
+   // Footwear
 else if (hasFootwearVariants) {
-  if (selectedFootwearSize && selectedFootwearColor) {
-    selectedOption = {
-      _id: `${selectedFootwearSize._id}-${selectedFootwearColor._id}`,
-      size: selectedFootwearSize.size,
-      color: selectedFootwearColor.color,
-    };
-  }
+
+  const sizeGroup = item.footwearVariants?.find(
+    (v) => v.size === selectedFootwearSize?.size
+  );
+  if (!sizeGroup) return;
+
+  const matchedVariant = sizeGroup.colors?.find(
+    (c) => c.color === selectedFootwearColor?.color
+  );
+
+  if (!matchedVariant) return;
+
+  selectedOption = matchedVariant;
 }
+
+
+
 
   return (
     <motion.div
