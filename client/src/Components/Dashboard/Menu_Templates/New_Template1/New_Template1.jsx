@@ -62,6 +62,10 @@ const New_Template1 = ({
     useContext(AppContext);
   let navigate = useNavigate();
 
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+
   let [cartOpen, setCartOpen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [latestOrder, setLatestOrder] = useState(null);
@@ -105,10 +109,11 @@ const New_Template1 = ({
       toast.success("Logged out successfully", { id: toastId });
 
       // Always go to shop root if available
-      if (Shop?.shopUsername) {
-        navigate(`/${Shop.shopUsername}`);
+
+      if (hostname === "onlineshop4u.in" || hostname === "localhost") {
+        navigate(`/${Shop?.shopUsernam}`, { replace: true });
       } else {
-        navigate("/");
+        navigate("/", { replace: true });
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || "Logout failed", {
