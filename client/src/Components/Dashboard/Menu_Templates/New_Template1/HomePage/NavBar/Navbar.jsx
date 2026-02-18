@@ -32,28 +32,17 @@ const Navbar = ({
   let navigate = useNavigate();
   const isLoggedIn = true; // 🔥 replace with real auth state
 
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+const hostname = window.location.hostname
+  .replace(/^www\./, "")
+  .toLowerCase();
 
-  // Compute paths safely
-  const homePath =
-    hostname === "localhost" || hostname === "onlineshop4u.in"
-      ? Shop?.shopUsername
-        ? `/${Shop.shopUsername}`
-        : "/"
-      : "/";
+const isMainDomain =
+  hostname === "localhost" ||
+  hostname === "onlineshop4u.in";
 
-      const getHomePath = (Shop) => {
-  const hostname = window.location.hostname.replace(/^www\./, "");
-
-  const isMain =
-    hostname === "localhost" || hostname === "onlineshop4u.in";
-
-  return isMain
-    ? Shop?.shopUsername
-      ? `/${Shop.shopUsername}`
-      : "/"
-    : "/";
-};
+const homePath = isMainDomain
+  ? `/${Shop?.shopUsername || ""}`
+  : "/";
 
   return (
     <>
@@ -116,11 +105,10 @@ const Navbar = ({
                   <div className="relative flex items-center gap-5">
                     {/* WISHLIST */}
                     <button
+
                       onClick={() =>
-                        navigate({
-  pathname: `${homePath}/view-wishlist`,
-  search: `?marketplace=${encodeURIComponent(Shop?.shopName || "")}`,
-})
+navigate(`${homePath}/view-wishlist`)
+
 
                       }
                       
@@ -136,10 +124,8 @@ const Navbar = ({
                     <button
                       onClick={() =>
                     
-                                                navigate({
-  pathname: `${homePath}/view-cart`,
-  search: `?marketplace=${encodeURIComponent(Shop?.shopName || "")}`,
-})
+
+navigate(`${homePath}/view-cart`)
 
                       }
                       className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium"

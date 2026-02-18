@@ -69,15 +69,18 @@ export const AppContextProvider = ({ children }) => {
   const [SelectedTemplate, setSelectedTemplate] = useState(null);
   const [signUpToggle, setSignUpToggle] = useState(false);
 
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-  console.log(shop);
-  // Compute paths safely
-  const homePath =
-    hostname === "localhost" || hostname === "onlineshop4u.in"
-      ? shop[0]?.shopUsername
-        ? `/${shop[0].shopUsername}`
-        : "/"
-      : "/";
+
+const hostname = window.location.hostname
+  .replace(/^www\./, "")
+  .toLowerCase();
+
+const isMainDomain =
+  hostname === "localhost" ||
+  hostname === "onlineshop4u.in";
+
+const homePath = isMainDomain
+  ? `/${shop[0]?.shopUsername || ""}`
+  : "/";
   //client
 
   let [client, setClient] = useState([]);
@@ -253,10 +256,7 @@ export const AppContextProvider = ({ children }) => {
             <button
               onClick={() => {
            
-                                        navigate({
-  pathname: `${homePath}/view-cart`,
-  search: `?marketplace=${encodeURIComponent(shop[0]?.shopName || "")}`,
-})
+navigate(`${homePath}/view-cart`)
                 toast.dismiss(t.id);
               }}
               className="text-indigo-600 text-xs font-semibold"
@@ -291,10 +291,8 @@ export const AppContextProvider = ({ children }) => {
             <button
               onClick={() => {
             
-                                                        navigate({
-  pathname: `${homePath}/view-cart`,
-  search: `?marketplace=${encodeURIComponent(shop[0]?.shopName || "")}`,
-})
+
+navigate(`${homePath}/view-cart`)
                 toast.dismiss(t.id);
               }}
               className="text-indigo-600 text-xs font-semibold"
