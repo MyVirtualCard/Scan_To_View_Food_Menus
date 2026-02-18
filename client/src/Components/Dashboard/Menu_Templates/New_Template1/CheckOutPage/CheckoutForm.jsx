@@ -4,7 +4,7 @@ import { Home, Mail, Phone, User } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { useContext } from "react";
-import { AppContext } from "../../../../../../Context/Global_Context";
+import { AppContext } from "../../../../../../Context/Global_Context.jsx";
 import PayNowButton from "./PayNowButton.jsx";
 // components/FormInput.jsx
 
@@ -47,7 +47,7 @@ const FormInput = ({
 
 
 
-export const CheckoutForm = ({
+const CheckoutForm = ({
   handleRazorpay,
   cartTotals,
   deliveryCharge,
@@ -307,3 +307,4 @@ let{client}=useContext(AppContext)
   );
 };
 
+export default CheckoutForm;
