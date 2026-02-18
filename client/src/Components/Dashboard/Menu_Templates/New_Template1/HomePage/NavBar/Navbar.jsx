@@ -42,7 +42,7 @@ const isMainDomain =
 
 const homePath = isMainDomain
   ? `/${Shop?.shopUsername || ""}`
-  : "/";
+  : "";
 
   return (
     <>
