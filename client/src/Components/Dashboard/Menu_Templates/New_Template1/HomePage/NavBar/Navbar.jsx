@@ -92,7 +92,14 @@ const Navbar = ({
                 {isLoggedIn && (
                   <div className="relative flex items-center gap-5">
                     {/* WISHLIST */}
-                    <button className="relative flex items-center text-gray-700 hover:text-orange-600">
+                    <button
+                      onClick={() =>
+                        navigate(
+                          `${homePath}/view-wishlist?marketplace=${Shop?.shopName}`,
+                        )
+                      }
+                      className="relative flex items-center text-gray-700 hover:text-orange-600"
+                    >
                       <Heart className="text-lg" />
                       <span className="absolute -top-1 -right-2 text-[10px] bg-red-500 text-white rounded-full px-1  w-4 h-4 flex place-items-center justify-center">
                         {count || 0}

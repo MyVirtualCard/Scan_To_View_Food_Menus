@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 //Product Card
 
-const ProductCard = ({ item, navbarStyling,Categories}) => {
+const ProductCard = ({ item, navbarStyling,Categories,wishlist}) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -402,7 +402,7 @@ else if (hasFootwearVariants) {
     shadow-sm hover:shadow-lg
     transition-all duration-300
     h-[370px]
-    sm:h-[450px]
+    sm:h-[350px]
     flex flex-col
     overflow-hidden
     sm:pb-3
@@ -431,7 +431,7 @@ else if (hasFootwearVariants) {
 
       {/* IMAGE */}
       <div
-        className="relative h-[50%] sm:h-[60%]  overflow-hidden cursor-pointer group"
+        className="relative h-[50%] sm:h-[50%]  overflow-hidden cursor-pointer group"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
               onClick={() => {
@@ -593,7 +593,7 @@ else if (hasFootwearVariants) {
 
       {/* SLIDING CONTENT */}
       <div
-        className="h-[50%] sm:h-[40%]
+        className="h-[50%] sm:h-[50%]
     flex flex-col
     gap-2
     sm:transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -747,7 +747,7 @@ import { IoIosArrowForward } from "react-icons/io";
 
 /* ---------- Main Component ---------- */
 
-const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop,Categories}) => {
+const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop,Categories,wishlist,cart}) => {
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
@@ -762,34 +762,46 @@ const productsPath = isMainDomain
   : `/products`;
 
 
-const shuffleProducts = (arr) => {
-  const copy = [...arr];
+const cartProductIds = useMemo(() => {
+  if (!cart?.length) return new Set();
+
+  return new Set(cart.map((item) => item._id.toString()));
+}, [cart]);
+
+  /* ---------- Filter + Shuffle ---------- */
+
+const randomProducts = useMemo(() => {
+  if (!Items?.length) return [];
+
+  // 1️⃣ Remove wishlist products
+  const filtered = Items.filter(
+    (item) => !cartProductIds.has(item._id.toString())
+  );
+
+  if (!filtered.length) return [];
+
+  // 2️⃣ Shuffle copy
+  const copy = [...filtered];
+
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copy;
-};
 
-  /* ---------- Filter + Shuffle ---------- */
-const randomProducts = useMemo(() => {
-  if (!Items?.length) return [];
-
-  const shuffled = shuffleProducts(Items);
-
-  return shuffled.slice(0, 6); // limit grid size
-}, [Items]);
+  // 3️⃣ Limit
+  return copy.slice(0, 4);
+}, [Items?.length, cartProductIds]);
 
 if (!randomProducts.length) return null;
 
   return (
-    <section className="px-0 sm:px-2 py-10">
+    <section className="px-1 sm:px-2 py-0">
       
    {/* HEADER */}
 <div className="flex w-full flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
 
   <div>
-    <h2 className="text-lg sm:text-3xl font-bold text-gray-900">
+    <h2 className="text-lg sm:text-lg font-bold text-gray-900">
       Explore More Products
     </h2>
     <p className="text-sm text-gray-500 mt-1">
@@ -816,9 +828,9 @@ if (!randomProducts.length) return null;
       <div className="
         grid
         grid-cols-2
-        sm:grid-cols-3
-        md:grid-cols-3
-        lg:grid-cols-3
+        sm:grid-cols-2
+        md:grid-cols-2
+        lg:grid-cols-2
         gap-4
       ">
         {randomProducts?.map((item) => (

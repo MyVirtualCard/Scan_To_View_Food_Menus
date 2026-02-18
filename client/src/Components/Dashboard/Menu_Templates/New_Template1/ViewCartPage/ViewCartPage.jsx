@@ -107,7 +107,7 @@ const isMainDomain = hostname === "onlineshop4u.in" || hostname === "localhost";
 const productsPath = isMainDomain
   ? `/${Shop?.shopUsername}`
   : `/`;
-
+console.log(cart)
   return (
     <>
       <div
@@ -157,7 +157,11 @@ const productsPath = isMainDomain
             </div>
           </div>
         )}
-            {/* ================= BREADCRUMB ================= */}
+
+        {/* Cart Items */}
+        {cart.length > 0 ? (
+          <>
+                      {/* ================= BREADCRUMB ================= */}
     <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full py-4 p-1">
 
       <button
@@ -200,12 +204,10 @@ const productsPath = isMainDomain
       </button>
 
     </nav>
-        {/* Cart Items */}
-        {cart.length > 0 ? (
           <div className="flex justify-between flex-col md:flex-row gap-4 w-full  min-h-[100vh] relative ">
             <div className="left flex-8 bg-white sm:p-1 sm:pb-4  w-full h-full relative ">
               <>
-                <div className="border border-gray-300 p-1 sm:p-2 shadow-lg pb-5 sm:pb-6">
+                <div className="p-1 sm:p-2 shadow-sm pb-5 sm:pb-6">
                   {cart.map((item) => {
                     const activeOption = item.selectedOption || null;
                     const imageSourceObject = activeOption || item;
@@ -277,7 +279,7 @@ const productsPath = isMainDomain
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="flex flex-col w-full mt-4 mb-4 sm:px-3 py-2 bg-white border-none hover:shadow-sm hover:border-gray-300 hover:border transition gap-4"
+                        className="flex flex-col w-full mt-4 mb-4 sm:px-3 py-2 bg-white border-b border-gray-300 hover:shadow-sm  transition gap-4"
                       >
                         <div className="flex justify-between items-start gap-1 sm:gap-3">
                           {/* 🖼 Image */}
@@ -520,7 +522,7 @@ const productsPath = isMainDomain
                     <WishList Categories={Categories} />
                   </div>
                 ):<div className="hidden sm:block">
-                  <SuffledAllProducts Items={Items} Categories={Categories} Shop={Shop}/>
+                  <SuffledAllProducts Items={Items} Categories={Categories} Shop={Shop} wishlist={wishlist} cart={cart}/>
                   </div>}
               </>
             </div>
@@ -591,6 +593,7 @@ const productsPath = isMainDomain
               </motion.div>
             </div>
           </div>
+          </>
         ) : (
           <>
             <div className="flex-1 mb-10">
@@ -599,7 +602,7 @@ const productsPath = isMainDomain
                 animate={{ opacity: 1 }}
                 className="text-center text-gray-400 mt-0"
               >
-                <EmptyCartPage Items={Items} Categories={Categories} />
+                <EmptyCartPage Shop={Shop} Items={Items} Categories={Categories} />
                 {wishlist.length > 0 && <WishList Categories={Categories} />}
               </motion.div>
             </div>

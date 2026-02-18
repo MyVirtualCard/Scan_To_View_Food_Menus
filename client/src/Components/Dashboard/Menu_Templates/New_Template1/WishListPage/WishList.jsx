@@ -26,25 +26,7 @@ const WishList = ({Categories}) => {
 
   } = useContext(AppContext);
 
-// const normalizedWishlist = wishlist.map((w) => {
-//   const product = w.productId;
-//   if (!product) return null;
 
-//   let selectedOption = null;
-
-//   if (w.variantId && product.variants?.length) {
-//     selectedOption = product.variants.find(
-//       (v) => v._id.toString() === w.variantId.toString()
-//     );
-//   }
-
-//   return {
-//     ...product,
-//     selectedOption,
-//     wishlistVariantId: w.variantId || null,
-//     quantity: 1,
-//   };
-// }).filter(Boolean);
 const normalizedWishlist = wishlist.map((w) => {
   const product = w.productId;
   if (!product) return null;
@@ -119,58 +101,15 @@ const getSelectedOptionByType = (item) => {
 
   return null; // simple product
 };
-
   return (
-    <div className="px-4 py-10 max-w-7xl justify-start my-5">
+    <div className="px-1 py-0 max-w-7xl justify-start my-3">
       <h2 className="text-lg font-semibold mb-6 text-start">
-        Saved For Later ({wishlist.length})
+        Your WishList - ({wishlist.length})
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-1 gap-5 ">
 
 {normalizedWishlist.map((item) => {
-
-  // const selectedOption = getSelectedOptionByType(item);
-  // const imageSourceObject = selectedOption || item;
-
-  // const imageSrc =
-  //   imageSourceObject?.images?.[0]?.url ||
-  //   imageSourceObject?.image?.url ||
-  //   imageSourceObject?.ImageAddress?.[0] ||
-  //   imageSourceObject?.IconLink ||
-  //   "/placeholder.png";
-
-  // const price = Number(
-  //   selectedOption?.offerPrice ??
-  //   selectedOption?.price ??
-  //   item.offerPrice ??
-  //   item.price ??
-  //   item.basePrice ??
-  //   0
-  // );
-
-  // const originalPrice = Number(
-  //   selectedOption?.price ??
-  //   item.price ??
-  //   item.basePrice ??
-  //   0
-  // );
-
-  // const productName =
-  //   item.itemName?.length > 100
-  //     ? item.itemName.slice(0, 100) + "..."
-  //     : item.itemName;
-
-  // const variantData = {
-  //   Size: selectedOption?.size,
-  //   Color: selectedOption?.color,
-  //   Variant: selectedOption?.label || selectedOption?.value,
-  // };
-
-  // const formattedVariants = Object.entries(variantData)
-  //   .filter(([_, value]) => value)
-  //   .map(([key, value]) => ({ key, value }));
-//..........................
 
 const selectedOption = getSelectedOptionByType(item);
 const imageSourceObject = selectedOption || item;
@@ -223,14 +162,14 @@ const formattedVariants = Object.entries(variantData)
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="flex flex-col w-full sm:mt-2 mb-2 px-0  py-2 bg-white hover:shadow-sm transition gap-4"
+      className="flex flex-col  w-full bg-white hover:shadow-sm transition gap-6"
     >
-      <div className="flex justify-between items-start place-items-start gap-3">
+      <div className="flex justify-between items-start place-items-start gap-8 border-b border-gray-300 p-1 sm:p-2 ">
 
  
              {/* 🖼 Image */}
                         <div className=" flex-shrink-0 rounded-lg  flex flex-col items-center gap-4 justify-center sm:p-1  mx-auto">
-                          <div className="image w-20 sm:w-30 h-20">
+                          <div className="image w-30 h-20 sm:w-40  sm:h-30">
                             <img
                               src={imageSrc}
                               alt={item.itemName}
@@ -314,6 +253,7 @@ const formattedVariants = Object.entries(variantData)
           {/* ACTIONS */}
           <div className="flex gap-4 font-semibold mt-3">
 
+            
             {/* Move to Cart */}
             <div
             onClick={(e) => {
@@ -332,7 +272,11 @@ const formattedVariants = Object.entries(variantData)
         (v) => v._id.toString() === variantId.toString()
       );
     }
-
+    if (item.sizes?.length) {
+      selectedVariantObject = item.sizes.find(
+        (v) => v._id.toString() === variantId.toString()
+      );
+    }
     // Footwear
     if (!selectedVariantObject && item.footwearVariants?.length) {
       for (const sizeGroup of item.footwearVariants) {

@@ -332,7 +332,11 @@ const formattedVariants = Object.entries(variantData)
         (v) => v._id.toString() === variantId.toString()
       );
     }
-
+ if (item.sizes?.length) {
+      selectedVariantObject = item.sizes.find(
+        (v) => v._id.toString() === variantId.toString()
+      );
+    }
     // Footwear
     if (!selectedVariantObject && item.footwearVariants?.length) {
       for (const sizeGroup of item.footwearVariants) {

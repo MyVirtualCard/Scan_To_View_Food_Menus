@@ -747,7 +747,7 @@ import { IoIosArrowForward } from "react-icons/io";
 
 /* ---------- Main Component ---------- */
 
-const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop,Categories}) => {
+const SuffledAllProducts = ({ Items = [], DynamicStyling ,Shop,Categories,wishlist}) => {
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
@@ -762,23 +762,44 @@ const productsPath = isMainDomain
   : `/products`;
 
 
-const shuffleProducts = (arr) => {
-  const copy = [...arr];
+
+
+const wishlistProductIds = useMemo(() => {
+  if (!wishlist?.length) return new Set();
+
+  return new Set(
+    wishlist.map((w) =>
+      typeof w.productId === "object"
+        ? w.productId._id.toString()
+        : w.productId.toString()
+    )
+  );
+}, [wishlist]);
+
+  /* ---------- Filter + Shuffle ---------- */
+
+const randomProducts = useMemo(() => {
+  if (!Items?.length) return [];
+
+  // 1️⃣ Remove wishlist products
+  const filtered = Items.filter(
+    (item) => !wishlistProductIds.has(item._id.toString())
+  );
+
+  if (!filtered.length) return [];
+
+  // 2️⃣ Shuffle copy
+  const copy = [...filtered];
+
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copy;
-};
 
-  /* ---------- Filter + Shuffle ---------- */
-const randomProducts = useMemo(() => {
-  if (!Items?.length) return [];
+  // 3️⃣ Limit
+  return copy.slice(0, 6);
+}, [Items?.length, wishlistProductIds]);
 
-  const shuffled = shuffleProducts(Items);
-
-  return shuffled.slice(0, 6); // limit grid size
-}, [Items]);
 
 if (!randomProducts.length) return null;
 
