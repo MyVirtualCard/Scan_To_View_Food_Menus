@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 import { motion } from "framer-motion";
@@ -11,7 +11,7 @@ export const AppContextProvider = ({ children }) => {
   const location = useLocation();
   const backendUrl = import.meta.env.VITE_APP_BACKEND_API_URL;
   const [socket, setSocket] = useState(null);
-
+let navigate=useNavigate();
   useEffect(() => {
     const newSocket = io(backendUrl, {
       withCredentials: true,
@@ -68,6 +68,7 @@ useEffect(() => {
   const [plan, setPlan] = useState([]);
   const [InvoiceData, setInvoiceData] = useState();
   const [SelectedTemplate, setSelectedTemplate] = useState(null);
+const [signUpToggle, setSignUpToggle] = useState(false);
 
   //client
 
@@ -369,59 +370,42 @@ useEffect(() => {
 
 
 // const toggleWishlist = async (item, selectedOption) => {
+//   if (!item?._id) return;
+
 //   const productId = item._id.toString();
-//   const variantId = selectedOption?._id
-//     ? selectedOption._id.toString()
-//     : null;
+//   const variantId = selectedOption?._id?.toString() || null;
 
 //   const exists = isInWishlist(productId, variantId);
-//  if (!item || !item._id) {
-//     console.error("Invalid item passed to toggleWishlist", item);
-//     return;
-//   }
-
-
 
 //   try {
-//     if (exists) {
-//       await axios.post(
-//         `${backendUrl}/api/clientAuth/wishlist/remove`,
-//         { productId, variantId },
-//         { withCredentials: true }
-//       );
+//     const url = exists
+//       ? `${backendUrl}/api/clientAuth/wishlist/remove`
+//       : `${backendUrl}/api/clientAuth/wishlist/add`;
 
-//       setWishlist((prev) =>
-//         prev.filter((w) => {
-//           const storedProductId =
-//             typeof w.productId === "object"
-//               ? w.productId._id
-//               : w.productId;
+//     await axios.post(
+//       url,
+//       { productId, variantId },
+//       { withCredentials: true }
+//     );
 
-//           return !(
-//             storedProductId === productId &&
-//             (w.variantId || null) === variantId
-//           );
-//         })
-//       );
-//     } else {
-//       await axios.post(
-//         `${backendUrl}/api/clientAuth/wishlist/add`,
-//         { productId, variantId },
-//         { withCredentials: true }
-//       );
-
-//       setWishlist((prev) => [
-//         ...prev,
-//         { productId, variantId },
-//       ]);
-//       await fetchWishlist(); // inside function
-//     }
+//     await fetchWishlist(); // single source of truth
 //   } catch (error) {
 //     console.error("Wishlist toggle failed:", error);
 //   }
 // };
 const toggleWishlist = async (item, selectedOption) => {
   if (!item?._id) return;
+
+  // 🔥 BLOCK IF NOT LOGGED IN
+ if (!client) {
+  toast.error("Please Register (Or) Login to continue!");
+  setTimeout(()=>{
+  setSignUpToggle(true); // open auth modal
+  },3000)
+
+  return;
+}
+
 
   const productId = item._id.toString();
   const variantId = selectedOption?._id?.toString() || null;
@@ -439,7 +423,7 @@ const toggleWishlist = async (item, selectedOption) => {
       { withCredentials: true }
     );
 
-    await fetchWishlist(); // single source of truth
+    await fetchWishlist();
   } catch (error) {
     console.error("Wishlist toggle failed:", error);
   }
@@ -535,7 +519,8 @@ const isInWishlist = (productId, variantId = null) => {
     isInWishlist,
     count: wishlist.length,
     fetchWishlist,
-    removeFromWishlist
+    removeFromWishlist,
+    signUpToggle,setSignUpToggle
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

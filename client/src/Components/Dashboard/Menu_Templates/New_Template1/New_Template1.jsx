@@ -57,9 +57,9 @@ const New_Template1 = ({
   showLoader,
   isShopBasePage,
 }) => {
-  const { backendUrl, setClient, cart, client } = useContext(AppContext);
+  const { backendUrl, setClient, cart, client,signUpToggle,setSignUpToggle } = useContext(AppContext);
   let navigate = useNavigate();
-  let [signUpToggle, setSignUpToggle] = useState(false);
+
   let[cartOpen,setCartOpen]=useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [latestOrder, setLatestOrder] = useState(null);
