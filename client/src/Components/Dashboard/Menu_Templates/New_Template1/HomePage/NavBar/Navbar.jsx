@@ -41,6 +41,20 @@ const Navbar = ({
         ? `/${Shop.shopUsername}`
         : "/"
       : "/";
+
+      const getHomePath = (Shop) => {
+  const hostname = window.location.hostname.replace(/^www\./, "");
+
+  const isMain =
+    hostname === "localhost" || hostname === "onlineshop4u.in";
+
+  return isMain
+    ? Shop?.shopUsername
+      ? `/${Shop.shopUsername}`
+      : "/"
+    : "/";
+};
+
   return (
     <>
       {Shop != null ? (
@@ -103,10 +117,13 @@ const Navbar = ({
                     {/* WISHLIST */}
                     <button
                       onClick={() =>
-                        navigate(
-                          `${homePath}/view-wishlist?marketplace=${Shop?.shopName}`,
-                        )
+                        navigate({
+  pathname: `${homePath}/view-wishlist`,
+  search: `?marketplace=${encodeURIComponent(Shop?.shopName || "")}`,
+})
+
                       }
+                      
                       className="relative flex items-center text-gray-700 hover:text-orange-600"
                     >
                       <Heart className="text-lg" />
@@ -118,9 +135,12 @@ const Navbar = ({
                     {/* CART */}
                     <button
                       onClick={() =>
-                        navigate(
-                          `${homePath}/view-cart?marketplace=${Shop?.shopName}`,
-                        )
+                    
+                                                navigate({
+  pathname: `${homePath}/view-cart`,
+  search: `?marketplace=${encodeURIComponent(Shop?.shopName || "")}`,
+})
+
                       }
                       className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium"
                     >

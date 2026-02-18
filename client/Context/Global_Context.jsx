@@ -252,9 +252,11 @@ export const AppContextProvider = ({ children }) => {
             </div>
             <button
               onClick={() => {
-                navigate(
-                  `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
-                );
+           
+                                        navigate({
+  pathname: `${homePath}/view-cart`,
+  search: `?marketplace=${encodeURIComponent(shop[0]?.shopName || "")}`,
+})
                 toast.dismiss(t.id);
               }}
               className="text-indigo-600 text-xs font-semibold"
@@ -288,9 +290,11 @@ export const AppContextProvider = ({ children }) => {
             </div>
             <button
               onClick={() => {
-                navigate(
-                  `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
-                );
+            
+                                                        navigate({
+  pathname: `${homePath}/view-cart`,
+  search: `?marketplace=${encodeURIComponent(shop[0]?.shopName || "")}`,
+})
                 toast.dismiss(t.id);
               }}
               className="text-indigo-600 text-xs font-semibold"
