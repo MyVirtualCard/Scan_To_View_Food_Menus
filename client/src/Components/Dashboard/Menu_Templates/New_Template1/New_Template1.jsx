@@ -445,47 +445,70 @@ const New_Template1 = ({
         {isShopBasePage && (
           <>
             {/* MOBILE CATEGORY STRIP */}
-            {Categories.length > 0 && (
-              <div className="sm:hidden block bg-white pt-2 pb-2 border-b border-gray-300">
-                {/* SCROLL CONTAINER */}
-                <div className="overflow-x-auto no-scrollbar px-0">
-                  <div className="flex gap-4 px-0 snap-x snap-mandatory">
-                    {Categories.map((cat, i) => {
-                      const image =
-                        cat?.ImageType === "Upload_Image"
-                          ? cat?.image?.url
-                          : cat?.ImageType === "Paste_Image_Address"
-                            ? cat?.ImageAddress
-                            : cat?.IconLink || "";
+          {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
+{Categories.length > 0 && (
+  <div className="sm:hidden bg-white border-b border-gray-300">
+    
+    <div className="overflow-x-auto no-scrollbar">
+      <div className=" flex gap-5 px-2 py-2 snap-x snap-mandatory">
 
-                      return (
-                        <Link
-                          key={i}
-                          to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-                          className="flex-shrink-0 w-[80px] snap-start"
-                        >
-                          <div className="flex flex-col items-center group">
-                            {/* IMAGE CIRCLE */}
-                            <div className="w-auto h-[50px] rounded-sm bg-gray-100 overflow-hidden shadow-sm group-active:scale-95 transition duration-200">
-                              <img
-                                src={image}
-                                alt={cat.categoryName}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
+        {Categories.map((cat) => {
+          const image =
+            cat?.ImageType === "Upload_Image"
+              ? cat?.image?.url
+              : cat?.ImageType === "Paste_Image_Address"
+              ? cat?.ImageAddress
+              : cat?.IconLink || "/placeholder.png";
 
-                            {/* TITLE */}
-                            <p className="text-[0.6rem] text-center mt-2 text-gray-700 font-medium leading-tight line-clamp-2">
-                              {cat.categoryName.split(" ")[0]}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
+          return (
+            <Link
+              key={cat._id}
+              to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+              className="flex-shrink-0 w-[72px] snap-start"
+            >
+              <div className="flex flex-col items-center text-center">
+
+                {/* 🔥 CIRCLE ICON */}
+                <div className="
+                  w-[64px] h-[64px]
+                  rounded-full
+                  bg-white
+                  shadow-sm
+                  border border-gray-100
+                  flex items-center justify-center
+                  active:scale-95
+                  transition
+                ">
+                  <img
+                    src={image}
+                    alt={cat.categoryName}
+                    className="w-[52px] h-[52px] object-contain"
+                  />
                 </div>
+
+                {/* 🔥 TITLE */}
+                <p className="
+                  mt-2
+                  text-[11px]
+                  font-medium
+                  text-gray-700
+                  leading-tight
+                  line-clamp-2
+                ">
+                  {window.innerWidth < 767 ? cat.categoryName?.split(' ')[0] :cat.categoryName }
+                </p>
+
               </div>
-            )}
+            </Link>
+          );
+        })}
+
+      </div>
+    </div>
+
+  </div>
+)}
+
 
             <CategoryList Categories={Categories} Shop={Shop} />
             <Banner Shop={Shop} />

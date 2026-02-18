@@ -637,27 +637,28 @@ else if (hasFootwearVariants) {
           <motion.button
             onClick={handleAddWithAnimation}
             disabled={isOutOfStock}
-            className={`
-    mt-2 w-[90%] sm:w-full sm:py-2.5 sm:px-4 px-2 py-2
-    sm:rounded-sm
-    text-sm font-semibold
-    flex items-center justify-center
-    transition-all duration-300
-    shadow-sm
-    absolute left-1/2 -translate-x-1/2 bottom-2 sm:relative 
-    mx-auto
+   className={`
+  mt-2 w-full sm:py-2.5 sm:px-4 px-2 py-2
+  sm:rounded-sm
+  text-sm font-semibold
+  flex items-center justify-center
+  transition-all duration-300
+  shadow-sm touch-manipulation
 
-    ${
-      added
-        ? "bg-emerald-100 text-emerald-700"
-        : "  bg-gradient-to-r from-green-500 via-green-700 to-green-800 text-white hover:from-green-800 hover:to-green-500"
-    }
+  ${
+    added
+      ? "bg-emerald-100 text-emerald-700"
+      : "bg-gradient-to-r from-green-500 via-green-700 to-green-800 text-white hover:from-green-800 hover:to-green-500"
+  }
 
-    ${isOutOfStock ? "bg-gray-300 text-gray-600" : ""}
-    
-    sm:opacity-0 sm:translate-y-3
-    group-hover:opacity-100 sm:group-hover:translate-y-0
-  `}
+  ${isOutOfStock ? "bg-gray-300 text-gray-600 pointer-events-none" : ""}
+
+  /* 🔥 Desktop animation only */
+  sm:opacity-0 sm:translate-y-3
+  sm:group-hover:opacity-100
+  sm:group-hover:translate-y-0
+`}
+style={{ WebkitTapHighlightColor: "transparent" }}
             whileTap={{ scale: 0.96 }}
           >
             <AnimatePresence mode="wait">

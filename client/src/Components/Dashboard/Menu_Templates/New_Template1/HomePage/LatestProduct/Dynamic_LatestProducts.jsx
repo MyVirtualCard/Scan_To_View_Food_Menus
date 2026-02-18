@@ -388,22 +388,22 @@ else if (hasFootwearVariants) {
         {/* HOVER OVERLAY */}
         {!isOutOfStock && images.length > 0 && (
           <div
-            className="
+            className={`
         absolute bottom-0 left-0 right-0
         px-3 py-2
         flex items-center justify-between gap-2
-        bg-gradient-to-t from-black/70 via-black/40 to-transparent
+        bg-gradient-to-t ${variantList.length > 1 && 'from-black/20 via-black/40'}  to-transparent
         translate-y-full opacity-0
         group-hover:translate-y-0 group-hover:opacity-100
         transition-all duration-400
         ease-[cubic-bezier(0.22,1,0.36,1)]
-      "
+      `}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* VARIANTS (LEFT) */}
+     
             {/* VARIANTS (LEFT) */}
             {variantType && variantList.length > 1 && (
-              <div className="flex gap-1 flex-wrap max-w-[75%]">
+              <div className="flex gap-1 flex-wrap w-full md:max-w-[75%]">
                 {variantList.slice(0, 5).map((v) => {
                   const isSelected =
                     (variantType === "size" && selectedSize?.size === v.size) ||
@@ -460,8 +460,8 @@ else if (hasFootwearVariants) {
                   `/${item.shopUsername}/product/${item.slug || item._id}`,
                 )
               }
-              className="
-          flex items-center gap-1
+              className=" hidden  md:flex
+           items-center gap-1
           text-xs font-semibold
           text-white
           hover:underline
@@ -474,7 +474,7 @@ else if (hasFootwearVariants) {
 
         {/* IMAGE DOTS */}
         {images.length > 1 && (
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+          <div className="hidden md:flex absolute bottom-2 left-1/2 -translate-x-1/2  gap-1">
             {images.map((_, i) => (
               <span
                 key={i}
@@ -620,45 +620,90 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
     );
   };
 
-  const latestSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 4,
-    slidesToScroll: 2,
-    arrows: true,
-    autoplay: true,
-    autoplaySpeed: 5000,
-    cssEase: "ease-in-out",
-    pauseOnHover: true,
-    responsive: [
-      {
-        breakpoint: 1280,
-        settings: {
-          slidesToShow: 4,
-        },
+  // const latestSliderSettings = {
+  //   dots: true,
+  //   infinite: true,
+  //   speed: 500,
+  //   slidesToShow: 4,
+  //   slidesToScroll: 2,
+  //   arrows: true,
+  //   autoplay: true,
+  //   autoplaySpeed: 5000,
+  //   cssEase: "ease-in-out",
+  //   pauseOnHover: true,
+  //   responsive: [
+  //     {
+  //       breakpoint: 1280,
+  //       settings: {
+  //         slidesToShow: 4,
+  //       },
+  //     },
+  //     {
+  //       breakpoint: 1024,
+  //       settings: {
+  //         slidesToShow: 3,
+  //       },
+  //     },
+  //     {
+  //       breakpoint: 768,
+  //       settings: {
+  //         slidesToShow: 2,
+  //       },
+  //     },
+  //     {
+  //       breakpoint: 480,
+  //       settings: {
+  //         slidesToShow: 2,
+  //         arrows: false,
+  //       },
+  //     },
+  //   ],
+  // };
+const latestSliderSettings = {
+  dots: true,
+  infinite: true,
+  speed: 600,
+  slidesToShow: 4,
+  slidesToScroll: 1,
+  arrows: true,
+  autoplay: true,
+  autoplaySpeed: 4500,
+  cssEase: "ease",
+  pauseOnHover: true,
+
+  responsive: [
+    {
+      breakpoint: 1280,
+      settings: {
+        slidesToShow: 4,
+        slidesToScroll: 1,
       },
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 3,
-        },
+    },
+    {
+      breakpoint: 1024,
+      settings: {
+        slidesToShow: 3,
+        slidesToScroll: 1,
       },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 2,
-        },
+    },
+    {
+      breakpoint: 768,
+      settings: {
+        slidesToShow: 2,
+        slidesToScroll: 1,
+        arrows: false,
       },
-      {
-        breakpoint: 480,
-        settings: {
-          slidesToShow: 2,
-          arrows: false,
-        },
+    },
+    {
+      breakpoint: 480,
+      settings: {
+        slidesToShow: 2,
+        slidesToScroll: 1,
+        arrows: false,
       },
-    ],
-  };
+    },
+  ],
+};
 
   return (
     <div className="w-full px-1 sm:px-4 py-6 min-h-[400px] bg-[#f7f7f7] relative place-content-center overflow-hidden">

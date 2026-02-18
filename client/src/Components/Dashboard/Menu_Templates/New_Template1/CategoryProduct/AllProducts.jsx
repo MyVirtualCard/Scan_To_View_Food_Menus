@@ -707,26 +707,33 @@ const images = useMemo(() => {
     }}
     disabled={isOutOfStock}
     whileTap={{ scale: 0.95 }}
-    className={`
-      mt-2 w-full py-2.5 px-3
-      text-sm font-semibold
-      rounded-md
-      flex items-center justify-center
-      transition-all duration-300
-      shadow-sm
+className={`
+  mt-2 w-full
+  py-2.5 px-4
+  text-sm font-semibold
+  flex items-center justify-center
+  rounded-none
+  transition-all duration-200
+  touch-manipulation
+  disabled:cursor-not-allowed
 
-      ${
-        isOutOfStock
-          ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-          : added
-          ? "bg-emerald-100 text-emerald-700"
-          : "bg-gradient-to-r from-green-500 via-green-700 to-green-800 text-white hover:brightness-110"
-      }
+  ${
+    added
+      ? "bg-green-50 text-green-700 border border-green-200"
+      : "bg-gray-900 text-white hover:bg-black"
+  }
 
-      sm:opacity-0 sm:translate-y-3
-      sm:group-hover:opacity-100
-      sm:group-hover:translate-y-0
-    `}
+  ${
+    isOutOfStock
+      ? "bg-gray-200 text-gray-500 border border-gray-200"
+      : ""
+  }
+
+  sm:opacity-0 sm:translate-y-3
+  sm:group-hover:opacity-100
+  sm:group-hover:translate-y-0
+`}
+style={{ WebkitTapHighlightColor: "transparent" }}
   >
     <AnimatePresence mode="wait">
       {!added ? (

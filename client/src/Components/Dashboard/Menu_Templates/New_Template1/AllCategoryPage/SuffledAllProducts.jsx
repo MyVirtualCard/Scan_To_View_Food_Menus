@@ -669,27 +669,33 @@ else if (hasFootwearVariants) {
           <motion.button
             onClick={handleAddWithAnimation}
             disabled={isOutOfStock}
-            className={`
-    mt-2 w-[90%] sm:w-full sm:py-2.5 sm:px-4 px-2 py-2
-    sm:rounded-sm
-    text-sm font-semibold
-    flex items-center justify-center
-    transition-all duration-300
-    shadow-sm
-    absolute left-1/2 -translate-x-1/2 bottom-2 sm:relative 
-    mx-auto
+className={`
+  mt-2 w-full
+  py-2.5 px-4
+  text-sm font-semibold
+  flex items-center justify-center
+  rounded-none
+  transition-all duration-200
+  touch-manipulation
+  disabled:cursor-not-allowed
 
-    ${
-      added
-        ? "bg-emerald-100 text-emerald-700"
-        : "  bg-gradient-to-r from-green-500 via-green-700 to-green-800 text-white hover:from-green-800 hover:to-green-500"
-    }
+  ${
+    added
+      ? "bg-green-50 text-green-700 border border-green-200"
+      : "bg-gray-900 text-white hover:bg-black"
+  }
 
-    ${isOutOfStock ? "bg-gray-300 text-gray-600" : ""}
-    
-    sm:opacity-0 sm:translate-y-3
-    group-hover:opacity-100 sm:group-hover:translate-y-0
-  `}
+  ${
+    isOutOfStock
+      ? "bg-gray-200 text-gray-500 border border-gray-200"
+      : ""
+  }
+
+  sm:opacity-0 sm:translate-y-3
+  sm:group-hover:opacity-100
+  sm:group-hover:translate-y-0
+`}
+style={{ WebkitTapHighlightColor: "transparent" }}
             whileTap={{ scale: 0.96 }}
           >
             <AnimatePresence mode="wait">

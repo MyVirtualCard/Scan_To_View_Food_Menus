@@ -175,7 +175,7 @@ export default function CategoriesRow({ Categories,Shop }) {
     group
     relative
     bg-white
-    rounded-xl
+    rounded-sm
     h-full
     flex flex-col items-center
     justify-center
@@ -184,7 +184,7 @@ export default function CategoriesRow({ Categories,Shop }) {
     mb-5
     sm:mb-10
     transition-all duration-300 ease-out
-    hover:-translate-y-1.5
+    hover:-translate-y-1
     border border-transparent
     hover:border-gray-300
     cursor-pointer
@@ -201,7 +201,7 @@ export default function CategoriesRow({ Categories,Shop }) {
       w-[95%]
         max-h-full object-contain
         transition-all duration-500
-        group-hover:scale-105
+        group-hover:scale-102
         group-hover:opacity-80
       "
     />

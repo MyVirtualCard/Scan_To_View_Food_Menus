@@ -1,11 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
-
+import './Banner.scss'
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-
+import {motion} from 'framer-motion'
 import banner1 from "../../../../../../assets/New_Template1/Banner/1.webp";
 import banner2 from "../../../../../../assets/New_Template1/Banner/2.webp";
 import banner3 from "../../../../../../assets/New_Template1/Banner/3.webp";
@@ -74,6 +74,10 @@ const banners = [
 ];
 
 const Banner = ({Shop}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+const [progressKey, setProgressKey] = useState(0);
+const banners = Shop?.banner || [];
+const autoplayDelay = 4000
   return (
     <section className="w-full">
       {!Shop ?  
@@ -105,57 +109,69 @@ const Banner = ({Shop}) => {
             </div>
           </SwiperSlide>
         ))}
-      </Swiper> :  
-      <Swiper
-        modules={[Autoplay, Navigation, Pagination]}
-        autoplay={{
-          delay: 3000,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true, // 🔥 hover stops sliding
-        }}
-        navigation
-        pagination={{ clickable: true }}
-        loop
-        speed={700}
-        className="w-full"
-      >
-        {Shop?.banner?.map((banner) => (
-          <SwiperSlide key={banner._id}>
-            <div className="relative h-[200px] min-h-[200px]  sm:min-h-[400px]  lg:min-h-[83vh]">
-              <img
-                src={banner.url}
-                alt={'banner'}
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
+      </Swiper> : 
 
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-black/10" />
+<>
+  <Swiper
+    modules={[Autoplay]}
+    autoplay={
+      banners.length > 1
+        ? {
+            delay: autoplayDelay,
+            disableOnInteraction: false,
+          }
+        : false
+    }
+    loop={banners.length > 1}
+    speed={800}
+    onSlideChange={(swiper) => {
+      setActiveIndex(swiper.realIndex);
+      setProgressKey((prev) => prev + 1);
+    }}
+    className="w-full"
+  >
+    {banners.map((banner) => (
+      <SwiperSlide key={banner._id}>
+        <div className="relative mx-3 sm:mx-0 mt-3 sm:mt-0 rounded-2xl sm:rounded-none overflow-hidden shadow-md">
+          <div className="relative w-full h-[180px] sm:h-[350px] lg:h-[75vh]">
+            <img
+              src={banner.url}
+              alt="banner"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </SwiperSlide>
+    ))}
+  </Swiper>
 
-              {/* Content */}
-              {/* <div className="absolute inset-0 flex items-center px-6 sm:px-12">
-                <div className="max-w-lg">
-                  <span className="inline-block bg-white px-3 py-1 text-xs font-semibold rounded-full mb-3">
-                    {banner.badge}
-                  </span>
+  {/* SMALL PROGRESS LINES */}
+  {banners.length > 1 && (
+    <div className="flex justify-center gap-2 mt-4 px-6">
+      {banners.map((_, index) => (
+        <div
+          key={index}
+          className="relative h-[3px] w-8 sm:w-12 bg-gray-300 rounded-full overflow-hidden"
+        >
+          {index === activeIndex && (
+            <motion.div
+              key={progressKey}
+              initial={{ width: 0 }}
+              animate={{ width: "100%" }}
+              transition={{
+                duration: autoplayDelay / 1000,
+                ease: "linear",
+              }}
+              className="absolute left-0 top-0 h-full bg-black"
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+</>
 
-                  <h2 className="text-2xl sm:text-4xl font-bold text-gray-900">
-                    {banner.title}
-                  </h2>
-
-                  <p className="mt-2 text-lg sm:text-2xl font-semibold text-orange-600">
-                    {banner.subtitle}
-                  </p>
-
-                  <button className="mt-5 px-6 py-2 bg-black text-white text-sm font-medium rounded-md hover:opacity-90">
-                    {banner.cta}
-                  </button>
-                </div>
-              </div> */}
-            </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>}
+      }
      
     </section>
   );
