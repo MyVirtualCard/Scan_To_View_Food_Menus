@@ -44,6 +44,19 @@ const homePath = isMainDomain
   ? `/${Shop?.shopUsername || ""}`
   : "";
 
+const buildPath = (path) => {
+  const hostname = window.location.hostname
+    .replace(/^www\./, "")
+    .toLowerCase();
+
+  const isMain =
+    hostname === "localhost" ||
+    hostname === "onlineshop4u.in";
+
+  return isMain
+    ? `/${Shop?.shopUsername}${path}`
+    : path;
+};
   return (
     <>
       {Shop != null ? (
@@ -75,7 +88,7 @@ const homePath = isMainDomain
                   src={Shop?.logo?.url || ""}
                   alt={Shop?.shopName || "Store Logo"}
                   className="w-32 sm:w-40 h-auto object-contain cursor-pointer"
-                  onClick={() => navigate(homePath)}
+                  onClick={() =>  navigate(buildPath(""))}
                   onError={(e) => {
                     e.currentTarget.src = "";
                   }}
@@ -107,8 +120,8 @@ const homePath = isMainDomain
                     <button
 
                       onClick={() =>
-navigate(`${homePath}/view-wishlist`)
 
+ navigate(buildPath("/view-wishlist"))
 
                       }
                       
@@ -125,8 +138,7 @@ navigate(`${homePath}/view-wishlist`)
                       onClick={() =>
                     
 
-navigate(`${homePath}/view-cart`)
-
+navigate(buildPath("/view-cart"))
                       }
                       className="relative flex items-center gap-1 text-gray-800 hover:text-orange-600 font-medium"
                     >

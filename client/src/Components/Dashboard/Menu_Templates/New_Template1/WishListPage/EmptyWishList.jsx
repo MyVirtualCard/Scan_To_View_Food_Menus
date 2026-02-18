@@ -7,6 +7,19 @@ import { BiRightArrow, BiRightArrowCircle } from "react-icons/bi";
 const EmptyWishList = ({ Shop }) => {
   const navigate = useNavigate();
 
+const buildPath = (path) => {
+  const hostname = window.location.hostname
+    .replace(/^www\./, "")
+    .toLowerCase();
+
+  const isMain =
+    hostname === "localhost" ||
+    hostname === "onlineshop4u.in";
+
+  return isMain
+    ? `/${Shop?.shopUsername}${path}`
+    : path;
+};
   return (
     <div className="w-full min-h-[60vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center flex flex-col items-center">
@@ -34,11 +47,7 @@ const EmptyWishList = ({ Shop }) => {
         {/* CTA */}
         <button
 onClick={() => {
-  const base = Shop?.customDomain
-    ? ""
-    : `/${Shop?.shopUsername}`;
-
-  navigate(`${base}/products`);
+  navigate(buildPath("/products"))
 }}
 
           className="flex place-items-center group justify-center gap-2 px-6 py-2.5 rounded-none bg-black text-white text-sm font-medium hover:bg-gray-800 transition-all duration-300"
