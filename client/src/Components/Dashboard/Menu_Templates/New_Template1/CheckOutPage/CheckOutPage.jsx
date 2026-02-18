@@ -13,7 +13,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import toast from "react-hot-toast";
 import axios from "axios";
 import * as Yup from "yup";
-import CheckoutForm from "./CheckOutForm";
+import CheckOutForm from "./CheckOutForm";
 const CheckOutPage = () => {
   let {
     backendUrl,
@@ -372,7 +372,7 @@ const productsPath = isMainDomain
         </div>
           <div className="flex flex-col sm:flex-row justify-between gap-4 w-full  min-h-screen relative p-2 ">
             <div className="left flex-8  sm:p-1 pb-4  w-full h-full relative ">
-              <CheckoutForm
+              <CheckOutForm
                 handleRazorpay={handleRazorpay}
                 cartTotals={cartTotals}
                 deliveryCharge={deliveryCharge}

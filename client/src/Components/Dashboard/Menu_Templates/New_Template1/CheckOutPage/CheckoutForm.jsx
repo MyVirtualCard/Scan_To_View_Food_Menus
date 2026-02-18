@@ -47,7 +47,7 @@ const FormInput = ({
 
 
 
-const CheckoutForm = ({
+const CheckOutForm = ({
   handleRazorpay,
   cartTotals,
   deliveryCharge,
@@ -307,4 +307,4 @@ let{client}=useContext(AppContext)
   );
 };
 
-export default CheckoutForm;
+export default CheckOutForm;
