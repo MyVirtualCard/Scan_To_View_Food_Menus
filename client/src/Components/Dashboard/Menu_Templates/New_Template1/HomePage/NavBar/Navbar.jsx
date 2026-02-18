@@ -44,7 +44,7 @@ const homePath = isMainDomain
   ? `/${Shop?.shopUsername || ""}`
   : "";
 
-const buildPath = (path) => {
+const buildPath = (path = "") => {
   const hostname = window.location.hostname
     .replace(/^www\./, "")
     .toLowerCase();
@@ -53,10 +53,13 @@ const buildPath = (path) => {
     hostname === "localhost" ||
     hostname === "onlineshop4u.in";
 
-  return isMain
-    ? `/${Shop?.shopUsername}${path}`
-    : path;
+  if (isMain) {
+    return `/${Shop?.shopUsername}${path}`;
+  }
+
+  return path || "/";
 };
+
   return (
     <>
       {Shop != null ? (
@@ -88,7 +91,7 @@ const buildPath = (path) => {
                   src={Shop?.logo?.url || ""}
                   alt={Shop?.shopName || "Store Logo"}
                   className="w-32 sm:w-40 h-auto object-contain cursor-pointer"
-                  onClick={() =>  navigate(buildPath(""))}
+                 onClick={() => navigate(buildPath())}
                   onError={(e) => {
                     e.currentTarget.src = "";
                   }}

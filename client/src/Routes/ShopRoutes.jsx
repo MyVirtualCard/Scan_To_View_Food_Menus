@@ -239,9 +239,9 @@ const ShopRoutes = () => {
         <Route
           path="view-wishlist"
           element={
-            <CheckoutGuard>
+     
               <WishListPage />
-            </CheckoutGuard>
+        
           }
         />
       </Route>
@@ -267,9 +267,9 @@ const ShopRoutes = () => {
            <Route
           path="view-wishlist"
           element={
-            <CheckoutGuard>
+        
               <WishListPage />
-            </CheckoutGuard>
+         
           }
         />
       </Route>

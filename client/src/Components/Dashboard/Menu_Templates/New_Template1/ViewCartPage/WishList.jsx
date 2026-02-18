@@ -130,47 +130,6 @@ const getSelectedOptionByType = (item) => {
 
 {normalizedWishlist.map((item) => {
 
-  // const selectedOption = getSelectedOptionByType(item);
-  // const imageSourceObject = selectedOption || item;
-
-  // const imageSrc =
-  //   imageSourceObject?.images?.[0]?.url ||
-  //   imageSourceObject?.image?.url ||
-  //   imageSourceObject?.ImageAddress?.[0] ||
-  //   imageSourceObject?.IconLink ||
-  //   "/placeholder.png";
-
-  // const price = Number(
-  //   selectedOption?.offerPrice ??
-  //   selectedOption?.price ??
-  //   item.offerPrice ??
-  //   item.price ??
-  //   item.basePrice ??
-  //   0
-  // );
-
-  // const originalPrice = Number(
-  //   selectedOption?.price ??
-  //   item.price ??
-  //   item.basePrice ??
-  //   0
-  // );
-
-  // const productName =
-  //   item.itemName?.length > 100
-  //     ? item.itemName.slice(0, 100) + "..."
-  //     : item.itemName;
-
-  // const variantData = {
-  //   Size: selectedOption?.size,
-  //   Color: selectedOption?.color,
-  //   Variant: selectedOption?.label || selectedOption?.value,
-  // };
-
-  // const formattedVariants = Object.entries(variantData)
-  //   .filter(([_, value]) => value)
-  //   .map(([key, value]) => ({ key, value }));
-//..........................
 
 const selectedOption = getSelectedOptionByType(item);
 const imageSourceObject = selectedOption || item;
