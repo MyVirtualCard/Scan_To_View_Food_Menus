@@ -2,9 +2,10 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { Home, Mail, Phone, User } from "lucide-react";
 import { motion } from "framer-motion";
-import PayNowButton from "../CartSideBarComponents/PurchaseProductSession/PayNowButton";
+
 import { useContext } from "react";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import PayNowButton from "./PayNowButton";
 // components/FormInput.jsx
 
 

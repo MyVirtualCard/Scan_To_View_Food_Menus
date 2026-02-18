@@ -47,6 +47,7 @@ import { FaArrowDown } from "react-icons/fa";
 import CartSideBar from "./CartSideBarComponents/CartSideBar";
 import OrderSuccessPopup from "./CartSideBarComponents/OrderSuccessPopup";
 import { BiSolidCart } from "react-icons/bi";
+import ShopSEO from "./ShopSEO";
 
 const New_Template1 = ({
   Shop,
@@ -57,12 +58,13 @@ const New_Template1 = ({
   showLoader,
   isShopBasePage,
 }) => {
-  const { backendUrl, setClient, cart, client,signUpToggle,setSignUpToggle } = useContext(AppContext);
+  const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle } =
+    useContext(AppContext);
   let navigate = useNavigate();
 
-  let[cartOpen,setCartOpen]=useState(false);
-    const [showSuccess, setShowSuccess] = useState(false);
-    const [latestOrder, setLatestOrder] = useState(null);
+  let [cartOpen, setCartOpen] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [latestOrder, setLatestOrder] = useState(null);
 
   // Auth check
   useEffect(() => {
@@ -89,35 +91,31 @@ const New_Template1 = ({
     checkClientLogin();
   }, [backendUrl, setClient]);
 
-const handleLogout = async () => {
-  if (!client) return;
+  const handleLogout = async () => {
+    if (!client) return;
 
-  const toastId = toast.loading("Logging out...");
+    const toastId = toast.loading("Logging out...");
 
-  try {
-    await axios.get(
-      `${backendUrl}/api/clientAuth/logout`,
-      { withCredentials: true }
-    );
+    try {
+      await axios.get(`${backendUrl}/api/clientAuth/logout`, {
+        withCredentials: true,
+      });
 
-    setClient(null);
-    toast.success("Logged out successfully", { id: toastId });
+      setClient(null);
+      toast.success("Logged out successfully", { id: toastId });
 
-    // Always go to shop root if available
-    if (Shop?.shopUsername) {
-      navigate(`/${Shop.shopUsername}`);
-    } else {
-      navigate("/");
+      // Always go to shop root if available
+      if (Shop?.shopUsername) {
+        navigate(`/${Shop.shopUsername}`);
+      } else {
+        navigate("/");
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Logout failed", {
+        id: toastId,
+      });
     }
-
-  } catch (error) {
-    toast.error(
-      error?.response?.data?.message || "Logout failed",
-      { id: toastId }
-    );
-  }
-};
-
+  };
 
   //Navbar States
   const [open, setOpen] = useState(false);
@@ -177,92 +175,7 @@ const handleLogout = async () => {
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
-        <Helmet>
-          {/* Basic Meta */}
-          <title>
-            {Shop?.shopName
-              ? `${Shop?.shopName} — Powered by OnlineShop4U`
-              : "OnlineShop4U — Create Your Store in Minutes"}
-          </title>
-
-          <meta
-            name="description"
-            content={
-              Shop?.description ||
-              "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
-            }
-          />
-          <meta
-            name="keywords"
-            content="ecommerce, online shop builder, custom domain, shop, online store, business website"
-          />
-          <meta name="author" content={Shop?.shopName || "OnlineShop4U"} />
-
-          {/* Open Graph */}
-          <meta
-            property="og:title"
-            content={
-              Shop?.shopName
-                ? `${Shop?.shopName} | OnlineShop4U`
-                : "Create Your Online Store in Minutes | OnlineShop4U"
-            }
-          />
-          <meta
-            property="og:description"
-            content={
-              Shop?.description ||
-              "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
-            }
-          />
-          <meta
-            property="og:image"
-            content={
-              Shop?.logo?.url
-                ? Shop?.logo.url
-                : "https://onlineshop4u.in/og-image.png"
-            }
-          />
-          <meta property="og:url" content={window.location.href} />
-          <meta property="og:type" content="website" />
-
-          {/* Twitter Meta */}
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta
-            name="twitter:title"
-            content={
-              Shop?.shopName
-                ? `${Shop?.shopName} — OnlineShop4U`
-                : "OnlineShop4U — Launch Your Store Fast"
-            }
-          />
-          <meta
-            name="twitter:description"
-            content={
-              Shop?.description ||
-              "Create and manage your online store easily. Start selling today!"
-            }
-          />
-          <meta
-            name="twitter:image"
-            content={
-              Shop?.logo?.url
-                ? Shop?.logo.url
-                : "https://onlineshop4u.in/og-image.png"
-            }
-          />
-
-          {/* ✅ Favicon — use shop logo if available */}
-          <link
-            rel="icon"
-            type="image/png"
-            href={Shop?.logo?.url || "/shop4ufav.png"}
-            sizes="32x32"
-          />
-          <link
-            rel="apple-touch-icon"
-            href={Shop?.logo?.url || "/shop4ufav.png"}
-          />
-        </Helmet>
+        <ShopSEO Shop={Shop} />
 
         {/* Account box */}
         {open && (
@@ -485,28 +398,33 @@ const handleLogout = async () => {
         {/* Scroll To Top */}
         <ScrollToTopButton />
 
-              {/* Floating Cart Button */}
-              {showTopBtn && (
-                <motion.div
-                  className={`fixed ${
-                    cart?.length > 0
-                      ? "right-2 text-white bottom-15 sm:bottom-15"
-                      : "bottom-15 right-1"
-                  } z-50 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#ff9869] flex items-center justify-center cursor-pointer`}
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setCartOpen(true)}
-                >
-                  <BiSolidCart size={window.innerWidth > 776 ? 24 :18} className=" text-white" />
-                  {cart?.length > 0 && (
-                    <span className="absolute top-0 -right-1 bg-white text-[#ff9869] w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold">
-                      {cart.length}
-                    </span>
-                  )}
-                </motion.div>
-              )}
+        {/* Floating Cart Button */}
+        {/* {showTopBtn && (
+          <motion.div
+            className={`fixed ${
+              cart?.length > 0
+                ? "right-2 text-white bottom-15 sm:bottom-15"
+                : "bottom-15 right-1"
+            } z-50 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#ff9869] flex items-center justify-center cursor-pointer`}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setCartOpen(true)}
+          >
+            <BiSolidCart
+              size={window.innerWidth > 776 ? 24 : 18}
+              className=" text-white"
+            />
+            {cart?.length > 0 && (
+              <span className="absolute top-0 -right-1 bg-white text-[#ff9869] w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold">
+                {cart.length}
+              </span>
+            )}
+          </motion.div>
+        )} */}
+
+        {/* Navbar */}
         <Navbar
           Shop={Shop}
           open={open}
@@ -521,61 +439,48 @@ const handleLogout = async () => {
 
         {isShopBasePage && (
           <>
-              {/* MOBILE CATEGORY STRIP */}
-{Categories.length > 0 && (
-  <div className="sm:hidden block bg-white pt-2 pb-2 border-b border-gray-300">
+            {/* MOBILE CATEGORY STRIP */}
+            {Categories.length > 0 && (
+              <div className="sm:hidden block bg-white pt-2 pb-2 border-b border-gray-300">
+                {/* SCROLL CONTAINER */}
+                <div className="overflow-x-auto no-scrollbar px-0">
+                  <div className="flex gap-4 px-0 snap-x snap-mandatory">
+                    {Categories.map((cat, i) => {
+                      const image =
+                        cat?.ImageType === "Upload_Image"
+                          ? cat?.image?.url
+                          : cat?.ImageType === "Paste_Image_Address"
+                            ? cat?.ImageAddress
+                            : cat?.IconLink || "";
 
-    {/* HEADER */}
-    {/* <div className="flex items-center justify-between px-4 mb-3">
-      <h4 className="text-base font-semibold text-gray-900">
-        Shop Categories
-      </h4>
-      <FaArrowDown className="text-gray-400 text-sm" />
-    </div> */}
+                      return (
+                        <Link
+                          key={i}
+                          to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+                          className="flex-shrink-0 w-[80px] snap-start"
+                        >
+                          <div className="flex flex-col items-center group">
+                            {/* IMAGE CIRCLE */}
+                            <div className="w-auto h-[50px] rounded-sm bg-gray-100 overflow-hidden shadow-sm group-active:scale-95 transition duration-200">
+                              <img
+                                src={image}
+                                alt={cat.categoryName}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
 
-    {/* SCROLL CONTAINER */}
-    <div className="overflow-x-auto no-scrollbar px-0">
-      <div className="flex gap-4 px-0 snap-x snap-mandatory">
-
-        {Categories.map((cat, i) => {
-          const image =
-            cat?.ImageType === "Upload_Image"
-              ? cat?.image?.url
-              : cat?.ImageType === "Paste_Image_Address"
-              ? cat?.ImageAddress
-              : cat?.IconLink || "";
-
-          return (
-            <Link
-              key={i}
-              to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-              className="flex-shrink-0 w-[80px] snap-start"
-            >
-              <div className="flex flex-col items-center group">
-
-                {/* IMAGE CIRCLE */}
-                <div className="w-auto h-[50px] rounded-sm bg-gray-100 overflow-hidden shadow-sm group-active:scale-95 transition duration-200">
-                  <img
-                    src={image}
-                    alt={cat.categoryName}
-                    className="w-full h-full object-cover"
-                  />
+                            {/* TITLE */}
+                            <p className="text-[0.6rem] text-center mt-2 text-gray-700 font-medium leading-tight line-clamp-2">
+                              {cat.categoryName.split(" ")[0]}
+                            </p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
-
-                {/* TITLE */}
-                <p className="text-[0.6rem] text-center mt-2 text-gray-700 font-medium leading-tight line-clamp-2">
-                  {cat.categoryName.split(' ')[0]}
-                </p>
-
               </div>
-            </Link>
-          );
-        })}
-
-      </div>
-    </div>
-  </div>
-)}
+            )}
 
             <CategoryList Categories={Categories} Shop={Shop} />
             <Banner Shop={Shop} />
@@ -609,40 +514,41 @@ const handleLogout = async () => {
         <main className="flex-1 sm:p-2">{children}</main>
         <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
 
-        
-          
-              {/* Order Success */}
-            
-<OrderSuccessPopup
-  Shop={Shop}
-  showSuccess={showSuccess}
-  setShowSuccess={setShowSuccess}
-  orderId={latestOrder?.id}
-  amountPaid={latestOrder?.total}
-/>
+        {/* Order Success */}
 
-              {/* Cart Sidebar */}
-      <div className={`${cartOpen ? "cartOpen z-999 fixed top-0 right-0" : "cartClose fixed top-0 -right-500 z-0"}`}>
-        <CartSideBar
-          setCartOpen={setCartOpen}
+        <OrderSuccessPopup
           Shop={Shop}
-          Categories={Categories}
-          // showModal={showModal}
-          // setshowModal={setshowModal}
-          // RecentOrder={RecentOrder}
-          // OrderHistory={OrderHistory}
-          // setRecentOrder={setRecentOrder}
-          // handlePlaceOrder={handlePrint}
-          // setOpenCart={setOpenCart}
-          // billRef={billRef}
-          // showAddressInput={showAddressInput}
-          // setShowAddressInput={setShowAddressInput}
-          Items={Items}
           showSuccess={showSuccess}
           setShowSuccess={setShowSuccess}
-          latestOrder={latestOrder} setLatestOrder={setLatestOrder}
+          orderId={latestOrder?.id}
+          amountPaid={latestOrder?.total}
         />
-      </div>
+
+        {/* Cart Sidebar */}
+        <div
+          className={`${cartOpen ? "cartOpen z-999 fixed top-0 right-0" : "cartClose fixed top-0 -right-500 z-0"}`}
+        >
+          <CartSideBar
+            setCartOpen={setCartOpen}
+            Shop={Shop}
+            Categories={Categories}
+            // showModal={showModal}
+            // setshowModal={setshowModal}
+            // RecentOrder={RecentOrder}
+            // OrderHistory={OrderHistory}
+            // setRecentOrder={setRecentOrder}
+            // handlePlaceOrder={handlePrint}
+            // setOpenCart={setOpenCart}
+            // billRef={billRef}
+            // showAddressInput={showAddressInput}
+            // setShowAddressInput={setShowAddressInput}
+            Items={Items}
+            showSuccess={showSuccess}
+            setShowSuccess={setShowSuccess}
+            latestOrder={latestOrder}
+            setLatestOrder={setLatestOrder}
+          />
+        </div>
       </div>
     </>
   );

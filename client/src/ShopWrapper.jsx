@@ -1,121 +1,162 @@
-// import React, { Suspense, useContext, useEffect, useMemo, useState } from "react";
-// import { Outlet, useLocation, useNavigate } from "react-router-dom";
-// import PageLoader from "./PageLoad/PageLoader.jsx";
+
+// import React, {
+//   Suspense,
+//   useContext,
+//   useEffect,
+//   useMemo,
+//   useState,
+// } from "react";
+// import { Outlet, useLocation, Navigate } from "react-router-dom";
 // import { AppContext } from "../Context/Global_Context.jsx";
 // import axios from "axios";
+// import TemplateLoader from "./Components/Dashboard/Menu_Templates/New_Template1/Loader/TemplateLoader.jsx";
 
-// // Template registry
 // const templateMap = {
-//   1: React.lazy(() =>
-//     import("./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx")
+//   1: React.lazy(
+//     () =>
+//       import("./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx"),
 //   ),
 // };
 
-// const DefaultTemplate = templateMap[1]; // fallback
+// const DefaultTemplate = templateMap[1];
 
-// const ShopWrapper = ({
-//   shopUsername,
-//   SelectedTemplate,
-//   plan,
-//   isMainDomain,
-// }) => {
-//   let{backendUrl}=useContext(AppContext)
-//   const [isReady, setIsReady] = useState(false);
+// const MAIN_DOMAIN = "onlineshop4u.in";
 
-//   const SelectedComponent =
-//     templateMap[SelectedTemplate] || DefaultTemplate;
-
-//   useEffect(() => {
-//     if (shopUsername && SelectedComponent) {
-//       setIsReady(true);
-//     }
-//   }, [shopUsername, SelectedComponent]);
-
-//     let navigate = useNavigate();
-
-//   //Route based upon domain
-//   const useShopIdentifier = () => {
-//     return useMemo(() => {
-//       const { hostname, pathname } = window.location;
-
-//       const cleanHostname = hostname
-//         .replace(/^www\./, "")
-//         .toLowerCase()
-//         .split(":")[0]; // remove port
-
-//       const pathParts = pathname.split("/").filter(Boolean);
-
-//       const MAIN_DOMAIN = "onlineshop4u.in";
-
-//       const isLocalhost =
-//         cleanHostname === "localhost" || cleanHostname.startsWith("127.0.0.1");
-
-//       const isMainDomain = cleanHostname === MAIN_DOMAIN;
-
-//       const isCustomDomain = !isLocalhost && !isMainDomain;
-
-//       const shopIdentifier = isCustomDomain
-//         ? cleanHostname
-//         : pathParts[0] || null;
-
-//       return {
-//         shopIdentifier,
-//         isCustomDomain,
-//         isMainDomain,
-//       };
-//     }, []);
-//   };
-//   const { shopIdentifier, isCustomDomain } = useShopIdentifier();
+// const ShopWrapper = ({ SelectedTemplate }) => {
+//   const { backendUrl } = useContext(AppContext);
 //   const location = useLocation();
-//   const pathParts = location.pathname.split("/").filter(Boolean);
-//   // SHOP BASE PAGE LOGIC
-//   const isShopBasePage = isCustomDomain
-//     ? pathParts.length === 0
-//     : pathParts.length === 1 && pathParts[0] === shopIdentifier;
-//   // Detect domain & shop identifier
-//   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-//   const [Shop, setShop] = useState([]);
+
+//   const [Shop, setShop] = useState(null);
 //   const [Items, setItems] = useState([]);
 //   const [Categories, setCategories] = useState([]);
-//   const [templateLoading, setTemplateLoading] = useState(true);
+//   const [loading, setLoading] = useState(true);
+//   const [shopNotFound, setShopNotFound] = useState(false);
+//   let[cartOpen,setCartOpen]=useState(false);
+//   // 🔥 DOMAIN + SHOP IDENTIFIER
+//   const { shopIdentifier, isCustomDomain } = useMemo(() => {
+//     const hostname = window.location.hostname
+//       .replace(/^www\./, "")
+//       .toLowerCase()
+//       .split(":")[0];
 
-//   useEffect(() => {
-//   if (!shopIdentifier) return;
+//     const pathParts = location.pathname.split("/").filter(Boolean);
 
-//   const fetchStoreData = async () => {
+//     const isLocalhost =
+//       hostname === "localhost" || hostname.startsWith("127.0.0.1");
+
+//     const isMainDomain = hostname === MAIN_DOMAIN;
+
+//     const isCustomDomain = !isLocalhost && !isMainDomain;
+
+//     // If custom domain → hostname is shop
+//     // If main domain → first path segment is shop
+//     const shopIdentifier = isCustomDomain ? hostname : pathParts[0] || null;
+
+//     return { shopIdentifier, isCustomDomain };
+//   }, [location.pathname]);
+
+// useEffect(() => {
+//   if (!shopIdentifier) {
+//     setLoading(false);
+//     return;
+//   }
+
+//   const controller = new AbortController();
+
+//   const fetchStore = async () => {
 //     try {
+//       setLoading(true);
+//       setShopNotFound(false);
+
 //       const apiUrl = isCustomDomain
 //         ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
 //         : `${backendUrl}/api/allData/${shopIdentifier}`;
 
-//       const res = await axios.get(apiUrl);
+//       const res = await axios.get(apiUrl, {
+//         signal: controller.signal,
+//         timeout: 10000, // 10s safety timeout
+//       });
 
-//       setItems(res.data?.allItems || []);
-//       setShop(res.data?.shop || null);
-//       setCategories(res.data?.categories || []);
+
+//       if (!res?.data?.shop) {
+//         setShopNotFound(true);
+//         return;
+//       }
+//       setShop(res.data.shop);
+//       setItems(res.data.allItems || []);
+//       setCategories(res.data.categories || []);
+
 //     } catch (err) {
-//       console.error("❌ Fetch error:", err);
+
+//       if (axios.isCancel(err)) return;
+
+//       if (err.response?.status === 404) {
+//         setShopNotFound(true);
+//       } else {
+//         console.error("Store fetch error:", err.message);
+//         setShopNotFound(true);
+//       }
+
 //     } finally {
-//       setTemplateLoading(false);
+//       setLoading(false);
 //     }
 //   };
 
-//   fetchStoreData();
-// }, [shopIdentifier, isCustomDomain]);
+//   fetchStore();
 
-//   if (!isReady) {
-//     return <PageLoader />;
+//   return () => {
+//     controller.abort();
+//   };
+
+// }, [shopIdentifier, isCustomDomain, backendUrl]);
+
+//   // 🔥 HANDLE MAIN DOMAIN ROOT
+//   if (!shopIdentifier && window.location.hostname === MAIN_DOMAIN) {
+//     return <Navigate to="/" replace />;
 //   }
 
+//   if (loading) return <TemplateLoader />;
+
+//   if (shopNotFound) {
+//     return (
+//       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+//         <h1 className="text-3xl font-bold">Store Not Found</h1>
+//         <p className="text-gray-500">
+//           The store you’re looking for doesn’t exist or was removed.
+//         </p>
+//       </div>
+//     );
+//   }
+
+//   const pathParts = location.pathname.split("/").filter(Boolean);
+
+//   const isShopBasePage = isCustomDomain
+//     ? pathParts.length === 0
+//     : pathParts.length === 1;
+
+//   const SelectedComponent = templateMap[SelectedTemplate] || DefaultTemplate;
+
 //   return (
-//     <Suspense fallback={<PageLoader />}>
-//       <SelectedComponent shopUsername={shopUsername} />
-//       {/* <Outlet context={{ shopUsername, SelectedTemplate, plan }} /> */}
+//     <Suspense fallback={<TemplateLoader />}>
+//       <SelectedComponent
+//         Shop={Shop}
+//         Items={Items}
+//         Categories={Categories}
+//         isShopBasePage={isShopBasePage}
+//         cartOpen={cartOpen}
+//         setCartOpen={setCartOpen}
+//       >
+//         <Outlet
+//         context={{Shop,Categories,Items,isShopBasePage,cartOpen,setCartOpen}}
+        
+//         />
+//       </SelectedComponent>
 //     </Suspense>
 //   );
 // };
 
 // export default ShopWrapper;
+
 
 import React, {
   Suspense,
@@ -125,37 +166,40 @@ import React, {
   useState,
 } from "react";
 import { Outlet, useLocation, Navigate } from "react-router-dom";
-import { AppContext } from "../Context/Global_Context.jsx";
 import axios from "axios";
+import { AppContext } from "../Context/Global_Context.jsx";
 import TemplateLoader from "./Components/Dashboard/Menu_Templates/New_Template1/Loader/TemplateLoader.jsx";
 
 const templateMap = {
-  1: React.lazy(
-    () =>
-      import("./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx"),
+  1: React.lazy(() =>
+    import("./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx")
   ),
 };
 
-const DefaultTemplate = templateMap[1];
-
 const MAIN_DOMAIN = "onlineshop4u.in";
 
-const ShopWrapper = ({ SelectedTemplate }) => {
+const ShopWrapper = ({ SelectedTemplate = 1 }) => {
   const { backendUrl } = useContext(AppContext);
   const location = useLocation();
 
-  const [Shop, setShop] = useState(null);
-  const [Items, setItems] = useState([]);
-  const [Categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [shopNotFound, setShopNotFound] = useState(false);
-  let[cartOpen,setCartOpen]=useState(false);
-  // 🔥 DOMAIN + SHOP IDENTIFIER
+  const [shopData, setShopData] = useState({
+    Shop: null,
+    Items: [],
+    Categories: [],
+  });
+
+  const [status, setStatus] = useState("loading"); 
+  // loading | ready | notfound | error
+
+  const [cartOpen, setCartOpen] = useState(false);
+
+  /* ---------------- DOMAIN RESOLUTION ---------------- */
+
   const { shopIdentifier, isCustomDomain } = useMemo(() => {
-    const hostname = window.location.hostname
-      .replace(/^www\./, "")
-      .toLowerCase()
-      .split(":")[0];
+    const hostname =
+      typeof window !== "undefined"
+        ? window.location.hostname.replace(/^www\./, "").split(":")[0]
+        : "";
 
     const pathParts = location.pathname.split("/").filter(Boolean);
 
@@ -164,87 +208,98 @@ const ShopWrapper = ({ SelectedTemplate }) => {
 
     const isMainDomain = hostname === MAIN_DOMAIN;
 
-    const isCustomDomain = !isLocalhost && !isMainDomain;
+    const custom = !isLocalhost && !isMainDomain;
 
-    // If custom domain → hostname is shop
-    // If main domain → first path segment is shop
-    const shopIdentifier = isCustomDomain ? hostname : pathParts[0] || null;
+    const identifier = custom ? hostname : pathParts[0] || null;
 
-    return { shopIdentifier, isCustomDomain };
+    return { shopIdentifier: identifier, isCustomDomain: custom };
   }, [location.pathname]);
 
-useEffect(() => {
-  if (!shopIdentifier) {
-    setLoading(false);
-    return;
-  }
+  /* ---------------- FETCH STORE ---------------- */
 
-  const controller = new AbortController();
-
-  const fetchStore = async () => {
-    try {
-      setLoading(true);
-      setShopNotFound(false);
-
-      const apiUrl = isCustomDomain
-        ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
-        : `${backendUrl}/api/allData/${shopIdentifier}`;
-
-      const res = await axios.get(apiUrl, {
-        signal: controller.signal,
-        timeout: 10000, // 10s safety timeout
-      });
-      console.log(res.data)
-
-      if (!res?.data?.shop) {
-        setShopNotFound(true);
-        return;
-      }
-      setShop(res.data.shop);
-      setItems(res.data.allItems || []);
-      setCategories(res.data.categories || []);
-
-    } catch (err) {
-
-      if (axios.isCancel(err)) return;
-
-      if (err.response?.status === 404) {
-        setShopNotFound(true);
-      } else {
-        console.error("Store fetch error:", err.message);
-        setShopNotFound(true);
-      }
-
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (!shopIdentifier) {
+      setStatus("notfound");
+      return;
     }
-  };
 
-  fetchStore();
+    const controller = new AbortController();
 
-  return () => {
-    controller.abort();
-  };
+    const fetchStore = async () => {
+      try {
+        setStatus("loading");
 
-}, [shopIdentifier, isCustomDomain, backendUrl]);
+        const apiUrl = isCustomDomain
+          ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
+          : `${backendUrl}/api/allData/${shopIdentifier}`;
 
-  // 🔥 HANDLE MAIN DOMAIN ROOT
+        const { data } = await axios.get(apiUrl, {
+          signal: controller.signal,
+          timeout: 10000,
+        });
+
+        if (!data?.shop) {
+          setStatus("notfound");
+          return;
+        }
+
+        setShopData({
+          Shop: data.shop,
+          Items: data.allItems || [],
+          Categories: data.categories || [],
+        });
+
+        setStatus("ready");
+      } catch (err) {
+        if (axios.isCancel(err)) return;
+
+        if (err.response?.status === 404) {
+          setStatus("notfound");
+        } else {
+          console.error("Store fetch error:", err.message);
+          setStatus("error");
+        }
+      }
+    };
+
+    fetchStore();
+
+    return () => controller.abort();
+  }, [shopIdentifier, isCustomDomain, backendUrl]);
+
+  /* ---------------- ROUTING GUARD ---------------- */
+
   if (!shopIdentifier && window.location.hostname === MAIN_DOMAIN) {
     return <Navigate to="/" replace />;
   }
 
-  if (loading) return <TemplateLoader />;
+  /* ---------------- STATUS HANDLING ---------------- */
 
-  if (shopNotFound) {
+  if (status === "loading") return <TemplateLoader  templateLoading={true} />;
+
+  if (status === "notfound") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <h1 className="text-3xl font-bold">Store Not Found</h1>
-        <p className="text-gray-500">
-          The store you’re looking for doesn’t exist or was removed.
+        <p className="text-gray-500 text-center max-w-md">
+          The store you're looking for does not exist or may have been removed.
         </p>
       </div>
     );
   }
+
+  if (status === "error") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+        <h1 className="text-3xl font-bold">Something Went Wrong</h1>
+        <p className="text-gray-500 text-center max-w-md">
+          We couldn't load this store. Please try again later.
+        </p>
+      </div>
+    );
+  }
+
+  /* ---------------- TEMPLATE ---------------- */
 
   const pathParts = location.pathname.split("/").filter(Boolean);
 
@@ -252,21 +307,28 @@ useEffect(() => {
     ? pathParts.length === 0
     : pathParts.length === 1;
 
-  const SelectedComponent = templateMap[SelectedTemplate] || DefaultTemplate;
+  const SelectedComponent =
+    templateMap[SelectedTemplate] || templateMap[1];
 
   return (
-    <Suspense fallback={<TemplateLoader />}>
+    <Suspense fallback={<TemplateLoader  templateLoading={true} />}>
       <SelectedComponent
-        Shop={Shop}
-        Items={Items}
-        Categories={Categories}
+        Shop={shopData.Shop}
+        Items={shopData.Items}
+        Categories={shopData.Categories}
         isShopBasePage={isShopBasePage}
         cartOpen={cartOpen}
         setCartOpen={setCartOpen}
       >
         <Outlet
-        context={{Shop,Categories,Items,isShopBasePage,cartOpen,setCartOpen}}
-        
+          context={{
+            Shop: shopData.Shop,
+            Items: shopData.Items,
+            Categories: shopData.Categories,
+            isShopBasePage,
+            cartOpen,
+            setCartOpen,
+          }}
         />
       </SelectedComponent>
     </Suspense>

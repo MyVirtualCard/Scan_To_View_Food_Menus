@@ -191,35 +191,80 @@ const CheckOutPage = () => {
         theme: { color: "#4f46e5" },
 
         // 4️⃣ Payment Success Handler
-        handler: async (response) => {
-          try {
-            toast.loading("Verifying payment...");
+//         handler: async (response) => {
+//           try {
+//             toast.loading("Verifying payment...");
 
-            const verifyRes = await axios.post(
-              `${backendUrl}/api/orders/razorpay/verify`,
-              {
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              },
-            );
+//             const verifyRes = await axios.post(
+//               `${backendUrl}/api/orders/razorpay/verify`,
+//               {
+//                 razorpay_order_id: response.razorpay_order_id,
+//                 razorpay_payment_id: response.razorpay_payment_id,
+//                 razorpay_signature: response.razorpay_signature,
+//               },
+//             );
 
-            toast.dismiss();
+//             toast.dismiss();
 
-            if (!verifyRes.data.success) {
-              toast.error("Payment verification failed.");
-              return;
-            }
+//             if (!verifyRes.data.success) {
+//               toast.error("Payment verification failed.");
+//               return;
+//             }
 
-            const confirmedOrder = verifyRes.data.order;
+//             const confirmedOrder = verifyRes.data.order;
+// // Resolve base path
+// const basePath = Shop?.customDomain
+//   ? "/"
+//   : `/${Shop?.shopUsername}`;
 
-            // ✅ Success Flow
-            setCart([]);
-          } catch (error) {
-            toast.dismiss();
-            toast.error("Payment verification failed.");
-          }
-        },
+// navigate(basePath, { replace: true });
+
+//             // ✅ Success Flow
+//             setCart([]);
+//           } catch (error) {
+//             toast.dismiss();
+//             toast.error("Payment verification failed.");
+//           }
+//         },
+handler: async (response) => {
+  try {
+    toast.loading("Verifying payment...");
+
+    const verifyRes = await axios.post(
+      `${backendUrl}/api/orders/razorpay/verify`,
+      {
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+      }
+    );
+
+    toast.dismiss();
+
+    if (!verifyRes.data.success) {
+      toast.error("Payment verification failed.");
+      return;
+    }
+
+    const confirmedOrder = verifyRes.data.order;
+
+    // ✅ Clear cart
+    setCart([]);
+
+    toast.success("Order placed successfully!");
+
+    // ✅ Navigate to shop home
+    const basePath = Shop?.customDomain
+      ? "/"
+      : `/${Shop?.shopUsername}`;
+
+    navigate(basePath, { replace: true });
+
+  } catch (error) {
+    toast.dismiss();
+    toast.error("Payment verification failed.");
+  }
+},
 
         modal: {
           ondismiss: () => {
@@ -312,7 +357,11 @@ const productsPath = isMainDomain
         className="cart_product w-full max-w-7xl mx-auto sm:my-5
      "
       >
-        <div className="back p-2">
+      
+        {/* Cart Items */}
+        {cart.length > 0 ? (
+          <>
+            <div className="back p-2">
           <button
             onClick={() =>
               navigate(
@@ -322,8 +371,6 @@ const productsPath = isMainDomain
             className="flex place-items-center justify-start gap-1"
           ><ArrowLeft/> Back</button>
         </div>
-        {/* Cart Items */}
-        {cart.length > 0 ? (
           <div className="flex flex-col sm:flex-row justify-between gap-4 w-full  min-h-screen relative p-2 ">
             <div className="left flex-8  sm:p-1 pb-4  w-full h-full relative ">
               <CheckoutForm
@@ -402,6 +449,7 @@ const productsPath = isMainDomain
               </motion.div>
             </div>
           </div>
+          </>
         ) : (
           <>
             <div className="flex-1">
@@ -410,8 +458,8 @@ const productsPath = isMainDomain
                 animate={{ opacity: 1 }}
                 className="text-center text-gray-400 mt-0"
               >
-                <EmptyCartPage Items={Items} Categories={Categories} />
-                <WishList Categories={Categories} />
+                <EmptyCartPage Items={Items} Categories={Categories} Shop={Shop} />
+                {/* <WishList Categories={Categories} /> */}
               </motion.div>
             </div>
           </>

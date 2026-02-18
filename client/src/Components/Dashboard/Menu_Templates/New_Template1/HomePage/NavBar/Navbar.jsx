@@ -62,11 +62,20 @@ const Navbar = ({
                   </div>
                 )}
 
-                <img
+                {/* <img
                   src={Shop?.logo?.url}
                   alt="logo"
                   className="w-40 h-full sm:w-40 object-contain cursor-pointer"
                   onClick={() => navigate(homePath)}
+                /> */}
+                <img
+                  src={Shop?.logo?.url || ""}
+                  alt={Shop?.shopName || "Store Logo"}
+                  className="w-32 sm:w-40 h-auto object-contain cursor-pointer"
+                  onClick={() => navigate(homePath)}
+                  onError={(e) => {
+                    e.currentTarget.src = "";
+                  }}
                 />
               </div>
 
