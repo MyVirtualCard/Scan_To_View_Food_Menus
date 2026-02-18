@@ -72,29 +72,6 @@ const [resendTimer, setResendTimer] = useState(90);
   const handleChange = (e) =>
   setFormData({ ...formData, [e.target.name]: e.target.value });
 
-
-  // ✅ Signup -> Send OTP
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   try {
-  //     setLoading(true);
-  //     const res = await axios.post(`${backendUrl}/api/clientAuth/${shopUsername}/register`, {
-  //       ...formData
-  //     });
-
-  //     if (res.data.success) {
-  //       setClientId(res.data.clientId);
-  //       setOtpModal(true);
-  //     } else {
-  //       toast.error(res.data.message || "Signup failed!");
-  //     }
-  //   } catch (err) {
-  //     console.error(err);
-  //     toast.error(err.response.data.message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 const handleSubmit = async (e) => {
   e.preventDefault();
 
@@ -114,7 +91,7 @@ const handleSubmit = async (e) => {
     setLoading(true);
 
     const res = await axios.post(
-      `${backendUrl}/api/clientAuth/${paramShop}/register`,
+      `${backendUrl}/api/clientAuth/register`,
       {
         fullName: fullName.trim(),
         phone: phone.trim(),
@@ -142,42 +119,6 @@ const handleSubmit = async (e) => {
   }
 };
 
-  // ✅ Verify OTP
-// const handleVerifyOtp = async () => {
-//   const finalOtp = otp.join("");
-
-//   if (finalOtp.length !== 6) {
-//     return toast.error("Enter complete 6-digit OTP");
-//   }
-
-//   try {
-//     setLoading(true);
-
-//     const res = await axios.post(
-//       `${backendUrl}/api/clientAuth/verify-otp`,
-//       {
-//         clientId,
-//         otp: finalOtp,
-//       },
-//       { withCredentials: true }
-//     );
-
-//     if (res.data.success) {
-//       setClient(res.data.client);
-//       toast.success("✅ Email verified & logged in!");
-//       setOtpModal(false);
-//       setSignUpToggle(false)
-//       navigate(`/${Shop?.shopUsername}`);
-//     } else {
-//       toast.error(res.data.message);
-//     }
-//   } catch (err) {
-//     console.error(err);
-//     toast.error(err.response.data.message);
-//   } finally {
-//     setLoading(false);
-//   }
-// };
 const handleVerifyOtp = async () => {
   if (loading) return;
 

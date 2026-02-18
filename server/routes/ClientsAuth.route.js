@@ -28,9 +28,10 @@ const router = express.Router();
 router.post("/guest/:shopUsername", createGuestClient);
 // Edit client details (requires login or clientId)
 router.put("/guest/edit", ValidateClientToken, editClientAuthDetails);
-router.post("/:shopUsername/register", registerClient);
+// router.post("/:shopUsername/register", registerClient);
+router.post("/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
-router.post("/:shopUsername/login", loginClient);
+router.post("/login", loginClient);
 router.post("/:shopUsername/guestlogin", loginGuestClient);
 router.post("/:shopUsername/forgot-password", resetPasswordRequest);
 router.post('/create-new-password',createNewPassword);

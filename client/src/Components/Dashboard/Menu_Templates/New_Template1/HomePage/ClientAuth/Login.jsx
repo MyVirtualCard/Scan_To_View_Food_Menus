@@ -56,19 +56,7 @@ const [resendTimer, setResendTimer] = useState(90);
     };
     fetchShopData();
   }, []);
-  const handleNavigateSignup = () => {
-    const hostname = window.location.hostname
-      .replace(/^www\./, "")
-      .toLowerCase();
 
-    if (hostname === "localhost" || hostname === "onlineshop4u.in") {
-      // 👉 Subpath model: /shopUsername/signup
-      navigate(`/${Shop?.shopUsername}/signup`);
-    } else {
-      // 👉 Custom domain model: /signup
-      navigate(`/signup`);
-    }
-  };
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
@@ -78,7 +66,7 @@ const [resendTimer, setResendTimer] = useState(90);
     try {
       setLoading(true);
       const res = await axios.post(
-        `${backendUrl}/api/clientAuth/${paramShop}/guestlogin`,
+        `${backendUrl}/api/clientAuth/login`,
         {...formData },
         { withCredentials: true }
       );
