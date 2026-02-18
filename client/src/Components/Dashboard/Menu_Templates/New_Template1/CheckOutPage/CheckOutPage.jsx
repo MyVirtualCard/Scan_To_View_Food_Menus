@@ -13,8 +13,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import toast from "react-hot-toast";
 import axios from "axios";
 import * as Yup from "yup";
-import PayNowButton from "../CartSideBarComponents/PurchaseProductSession/PayNowButton";
-import CheckoutForm from "./CheckOutForm";
+import CheckoutForm from "./CheckOutForm.jsx";
 const CheckOutPage = () => {
   let {
     backendUrl,
