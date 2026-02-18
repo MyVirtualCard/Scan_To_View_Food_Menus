@@ -204,8 +204,8 @@ import CategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Temp
 import ProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/ProductPage/ProductPage.jsx";
 import ViewCartPage from "../Components/Dashboard/Menu_Templates/New_Template1/ViewCartPage/ViewCartPage.jsx";
 import CheckOutPage from "../Components/Dashboard/Menu_Templates/New_Template1/CheckOutPage/CheckOutPage.jsx";
-import CheckoutGuard from "./CheckOutGuard.jsx";
 import WishListPage from "../Components/Dashboard/Menu_Templates/New_Template1/WishListPage/WishListPage.jsx";
+import CheckoutGuard from "./CheckoutGuard.jsx";
 // Lazy pages
 const AllCategoryPage = React.lazy(
   () =>

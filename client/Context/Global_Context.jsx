@@ -11,7 +11,7 @@ export const AppContextProvider = ({ children }) => {
   const location = useLocation();
   const backendUrl = import.meta.env.VITE_APP_BACKEND_API_URL;
   const [socket, setSocket] = useState(null);
-let navigate=useNavigate();
+  let navigate = useNavigate();
   useEffect(() => {
     const newSocket = io(backendUrl, {
       withCredentials: true,
@@ -28,31 +28,30 @@ let navigate=useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-const checkAuth = async () => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) {
+  const checkAuth = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      const res = await axios.get(`${backendUrl}/api/protected`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setUser(res.data.user);
+    } catch (err) {
       setUser(null);
+      console.error(err.response?.data?.message || err.message);
+    } finally {
       setLoading(false);
-      return;
     }
+  };
 
-    const res = await axios.get(`${backendUrl}/api/protected`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setUser(res.data.user);
-  } catch (err) {
-    setUser(null);
-    console.error(err.response?.data?.message || err.message);
-  } finally {
-    setLoading(false);
-  }
-};
-
-useEffect(() => {
-  checkAuth();
-}, [location.pathname]);
-
+  useEffect(() => {
+    checkAuth();
+  }, [location.pathname]);
 
   // -----------------------------
   // Shop & dependent data
@@ -68,10 +67,10 @@ useEffect(() => {
   const [plan, setPlan] = useState([]);
   const [InvoiceData, setInvoiceData] = useState();
   const [SelectedTemplate, setSelectedTemplate] = useState(null);
-const [signUpToggle, setSignUpToggle] = useState(false);
+  const [signUpToggle, setSignUpToggle] = useState(false);
 
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
-console.log(shop)
+  console.log(shop);
   // Compute paths safely
   const homePath =
     hostname === "localhost" || hostname === "onlineshop4u.in"
@@ -85,11 +84,13 @@ console.log(shop)
 
   const fetchClient = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/clientAuth/clientFullData`, {
-        withCredentials: true, // important if using cookies
-      });
+      const res = await axios.get(
+        `${backendUrl}/api/clientAuth/clientFullData`,
+        {
+          withCredentials: true, // important if using cookies
+        },
+      );
       if (res.data.success) {
- 
         setClient(res.data.client);
       } else {
         setClient(null);
@@ -148,13 +149,12 @@ console.log(shop)
             safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
             safeFetch(`${backendUrl}/api/orders/shop/${shopData._id}`),
             safeFetch(
-              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`
+              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
             ),
             safeFetch(`${backendUrl}/api/subscription/check`),
           ]);
 
         if (isMounted) {
-       
           setCategory(categoryRes?.data || []);
           setItems(itemRes?.data || []);
           setOrders(orderRes?.order || []); // empty if 404
@@ -189,262 +189,248 @@ console.log(shop)
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
+  // const addToCart = (product, selectedOption = null) => {
+  //   setCart((prev) => {
+  //     const updatedCart = [...prev];
 
-// const addToCart = (product, selectedOption = null) => {
-//   setCart((prev) => {
-//     const updatedCart = [...prev];
+  //     const existingIndex = updatedCart.findIndex(
+  //       (p) =>
+  //         p._id === product._id &&
+  //         (p.selectedOption?._id || null) === (selectedOption?._id || null)
+  //     );
 
-//     const existingIndex = updatedCart.findIndex(
-//       (p) =>
-//         p._id === product._id &&
-//         (p.selectedOption?._id || null) === (selectedOption?._id || null)
-//     );
+  //     if (existingIndex >= 0) {
+  //       updatedCart[existingIndex].quantity += 1;
+  //     } else {
+  //       updatedCart.push({
+  //         ...product,
+  //         selectedOption: selectedOption || null,
+  //         quantity: 1,
+  //       });
+  //     }
 
-//     if (existingIndex >= 0) {
-//       updatedCart[existingIndex].quantity += 1;
-//     } else {
-//       updatedCart.push({
-//         ...product,
-//         selectedOption: selectedOption || null,
-//         quantity: 1,
-//       });
-//     }
+  //     return updatedCart;
+  //   });
+  // };
+  const addToCart = (product, selectedOption = null) => {
+    setCart((prev) => {
+      const updatedCart = [...prev];
 
-//     return updatedCart;
-//   });
-// };
-const addToCart = (product, selectedOption = null) => {
-  setCart((prev) => {
-    const updatedCart = [...prev];
+      const existingIndex = updatedCart.findIndex(
+        (p) =>
+          p._id === product._id &&
+          (p.selectedOption?._id || null) === (selectedOption?._id || null),
+      );
 
-    const existingIndex = updatedCart.findIndex(
-      (p) =>
-        p._id === product._id &&
-        (p.selectedOption?._id || null) ===
-          (selectedOption?._id || null)
+      const variantLabel =
+        selectedOption?.size ||
+        selectedOption?.colorName ||
+        selectedOption?.label ||
+        "";
+
+      if (existingIndex >= 0) {
+        updatedCart[existingIndex].quantity += 1;
+
+        // toast.success(
+        //   `${product.itemName} ${variantLabel ? `(${variantLabel})` : ""} quantity updated`
+        // );
+
+        toast.custom((t) => (
+          <div className="bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border border-gray-100">
+            <img
+              src={
+                selectedOption?.ImageAddress?.[0] || product?.ImageAddress?.[0]
+              }
+              alt=""
+              className="w-12 h-12 object-contain rounded-md"
+            />
+            <div>
+              <p className="text-xs text-gray-500">
+                {product.itemName}-{variantLabel && variantLabel}
+              </p>
+              <p className="text-xs font-medium text-gray-800">Added to cart</p>
+            </div>
+            <button
+              onClick={() => {
+                navigate(
+                  `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
+                );
+                toast.dismiss(t.id);
+              }}
+              className="text-indigo-600 text-xs font-semibold"
+            >
+              View Cart
+            </button>
+          </div>
+        ));
+      } else {
+        updatedCart.push({
+          ...product,
+          selectedOption: selectedOption || null,
+          quantity: 1,
+        });
+
+        // toast.success(
+        //   `${product.itemName} ${variantLabel ? `(${variantLabel})` : ""} added to cart`
+        // );
+        toast.custom((t) => (
+          <div className="bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border border-gray-100">
+            <img
+              src={
+                selectedOption?.ImageAddress?.[0] || product?.ImageAddress?.[0]
+              }
+              alt=""
+              className="w-12 h-12 object-contain rounded-md"
+            />
+            <div>
+              <p className="text-sm font-medium text-gray-800">Added to cart</p>
+              <p className="text-xs text-gray-500">{product.itemName}</p>
+            </div>
+            <button
+              onClick={() => {
+                navigate(
+                  `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
+                );
+                toast.dismiss(t.id);
+              }}
+              className="text-indigo-600 text-xs font-semibold"
+            >
+              View Cart
+            </button>
+          </div>
+        ));
+      }
+
+      return updatedCart;
+    });
+  };
+
+  const isSameItem = (item, id, selectedOption = null) => {
+    return (
+      item._id === id &&
+      (item.selectedOption?._id || null) === (selectedOption?._id || null)
     );
+  };
 
-    const variantLabel =
-      selectedOption?.size ||
-      selectedOption?.colorName ||
-      selectedOption?.label ||
-      "";
+  // ➕ / ➖ Handle Quantity Change
+  const handleQuantityChange = (
+    id,
+    action,
+    selectedSize = null,
+    selectedVariant = null,
+  ) => {
+    setCart((prev) =>
+      prev.map((item) => {
+        if (isSameItem(item, id, selectedSize, selectedVariant)) {
+          let newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
+          return { ...item, quantity: Math.max(newQty, 1) }; // never below 1
+        }
+        return item;
+      }),
+    );
+  };
 
-    if (existingIndex >= 0) {
-      updatedCart[existingIndex].quantity += 1;
-
-      // toast.success(
-      //   `${product.itemName} ${variantLabel ? `(${variantLabel})` : ""} quantity updated`
-      // );
-
-      toast.custom((t) => (
-  <div className="bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border border-gray-100">
-    <img
-      src={
-        selectedOption?.ImageAddress?.[0] ||
-        product?.ImageAddress?.[0]
-      }
-      alt=""
-      className="w-12 h-12 object-contain rounded-md"
-    />
-    <div>
-   
-      <p className="text-xs text-gray-500">
-        {product.itemName}-{variantLabel && variantLabel}
-      </p>
-         <p className="text-xs font-medium text-gray-800">
-      Added to cart
-      </p>
-    </div>
-    <button
-      onClick={() => {
-         navigate(
-                          `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
-                        )
-        toast.dismiss(t.id);
-      }}
-      className="text-indigo-600 text-xs font-semibold"
-    >
-      View Cart
-    </button>
-  </div>
-));
-
-    } else {
-      updatedCart.push({
-        ...product,
-        selectedOption: selectedOption || null,
-        quantity: 1,
-      });
-
-      // toast.success(
-      //   `${product.itemName} ${variantLabel ? `(${variantLabel})` : ""} added to cart`
-      // );
-           toast.custom((t) => (
-  <div className="bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border border-gray-100">
-    <img
-      src={
-        selectedOption?.ImageAddress?.[0] ||
-        product?.ImageAddress?.[0]
-      }
-      alt=""
-      className="w-12 h-12 object-contain rounded-md"
-    />
-    <div>
-      <p className="text-sm font-medium text-gray-800">
-        Added to cart
-      </p>
-      <p className="text-xs text-gray-500">
-        {product.itemName}
-      </p>
-    </div>
-    <button
-      onClick={() => {
-         navigate(
-                          `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
-                        )
-        toast.dismiss(t.id);
-      }}
-      className="text-indigo-600 text-xs font-semibold"
-    >
-      View Cart
-    </button>
-  </div>
-));
+  const updateQuantity = (id, newQty, selectedOption = null) => {
+    if (newQty <= 0) {
+      removeFromCart(id, selectedOption);
+      return;
     }
 
-    return updatedCart;
-  });
-};
+    setCart((prev) =>
+      prev.map((item) =>
+        isSameItem(item, id, selectedOption)
+          ? { ...item, quantity: newQty }
+          : item,
+      ),
+    );
+  };
 
-const isSameItem = (item, id, selectedOption = null) => {
-  return (
-    item._id === id &&
-    (item.selectedOption?._id || null) === (selectedOption?._id || null)
-  );
-};
+  const removeFromCart = (id, selectedOption = null) => {
+    setCart((prev) =>
+      prev.filter((item) => !isSameItem(item, id, selectedOption)),
+    );
+  };
+  const getItemQuantity = (id, selectedOption = null) => {
+    const item = cart.find((i) => isSameItem(i, id, selectedOption));
+    return item ? item.quantity : 0;
+  };
 
-// ➕ / ➖ Handle Quantity Change
-const handleQuantityChange = (id, action, selectedSize = null, selectedVariant = null) => {
-  setCart((prev) =>
-    prev.map((item) => {
-      if (isSameItem(item, id, selectedSize, selectedVariant)) {
-        let newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
-        return { ...item, quantity: Math.max(newQty, 1) }; // never below 1
-      }
-      return item;
-    })
-  );
-};
+  // ✅ Check if Item is in Cart
+  const isInCart = (id, selectedSize = null, selectedVariant = null) =>
+    !!cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
 
-const updateQuantity = (id, newQty, selectedOption = null) => {
-  if (newQty <= 0) {
-    removeFromCart(id, selectedOption);
-    return;
-  }
-
-  setCart((prev) =>
-    prev.map((item) =>
-      isSameItem(item, id, selectedOption)
-        ? { ...item, quantity: newQty }
-        : item
-    )
-  );
-};
-
-const removeFromCart = (id, selectedOption = null) => {
-  setCart((prev) =>
-    prev.filter((item) => !isSameItem(item, id, selectedOption))
-  );
-};
-const getItemQuantity = (id, selectedOption = null) => {
-  const item = cart.find((i) =>
-    isSameItem(i, id, selectedOption)
-  );
-  return item ? item.quantity : 0;
-};
-
-// ✅ Check if Item is in Cart
-const isInCart = (id, selectedSize = null, selectedVariant = null) =>
-  !!cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
-
-
-
-
-
-
-// ✳️ Handle Add Animation
-const [addedItemId, setAddedItemId] = useState(null);
-const handleAdd = (item, selectedSize = null, selectedVariant = null) => {
-  addToCart(item, selectedSize, selectedVariant);
-  setAddedItemId(`${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`);
-  setTimeout(() => setAddedItemId(null), 1000);
-};
-
+  // ✳️ Handle Add Animation
+  const [addedItemId, setAddedItemId] = useState(null);
+  const handleAdd = (item, selectedSize = null, selectedVariant = null) => {
+    addToCart(item, selectedSize, selectedVariant);
+    setAddedItemId(
+      `${item._id}-${selectedSize?._id || selectedVariant?._id || "default"}`,
+    );
+    setTimeout(() => setAddedItemId(null), 1000);
+  };
 
   // Totals
   // -----------------------------
-// 🛒 Calculate total items
-const totalItems = cart.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+  // 🛒 Calculate total items
+  const totalItems = cart.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
 
-// 💰 Calculate total amount
-const totalAmount = cart.reduce((sum, item) => {
-  let price = 0;
+  // 💰 Calculate total amount
+  const totalAmount = cart.reduce((sum, item) => {
+    let price = 0;
 
-  if (item.productType === "Clothing") {
-    // Use selected size offer price if exists
-    price =
-      item.selectedSize?.offerPrice ??
-      item.selectedSize?.price ??
-      item.offerPrice ??
-      item.price ??
-      0;
-  } else if (item.productType === "Grocery") {
-    // Use selected variant offer price if exists
-    price =
-      item.selectedSize?.offerPrice ??
-      item.selectedSize?.price ??
-      item.offerPrice ??
-      item.price ??
-      0;
-  } else {
-    // Default for other product types
-    price = item.finalPrice ?? item.offerPrice ?? item.price ?? 0;
-  }
+    if (item.productType === "Clothing") {
+      // Use selected size offer price if exists
+      price =
+        item.selectedSize?.offerPrice ??
+        item.selectedSize?.price ??
+        item.offerPrice ??
+        item.price ??
+        0;
+    } else if (item.productType === "Grocery") {
+      // Use selected variant offer price if exists
+      price =
+        item.selectedSize?.offerPrice ??
+        item.selectedSize?.price ??
+        item.offerPrice ??
+        item.price ??
+        0;
+    } else {
+      // Default for other product types
+      price = item.finalPrice ?? item.offerPrice ?? item.price ?? 0;
+    }
 
-  return sum + (item.quantity ?? 0) * price;
-}, 0);
+    return sum + (item.quantity ?? 0) * price;
+  }, 0);
 
-// 🎁 Calculate offer discount (difference between MRP and selling price)
-const offerAmount = cart.reduce((sum, item) => {
-  let basePrice = 0;
-  let offerPrice = 0;
+  // 🎁 Calculate offer discount (difference between MRP and selling price)
+  const offerAmount = cart.reduce((sum, item) => {
+    let basePrice = 0;
+    let offerPrice = 0;
 
-  if (item.productType === "Clothing") {
-    basePrice = item.selectedSize?.price ?? item.price ?? 0;
-    offerPrice =
-      item.selectedSize?.offerPrice ??
-      item.selectedSize?.price ??
-      item.offerPrice ??
-      item.price ??
-      0;
-  } else if (item.productType === "Grocery") {
-    basePrice = item.selectedSize?.price ?? item.price ?? 0;
-    offerPrice =
-      item.selectedSize?.offerPrice ??
-      item.selectedSize?.price ??
-      item.offerPrice ??
-      item.price ??
-      0;
-  } else {
-    basePrice = item.price ?? 0;
-    offerPrice = item.offerPrice ?? item.price ?? 0;
-  }
+    if (item.productType === "Clothing") {
+      basePrice = item.selectedSize?.price ?? item.price ?? 0;
+      offerPrice =
+        item.selectedSize?.offerPrice ??
+        item.selectedSize?.price ??
+        item.offerPrice ??
+        item.price ??
+        0;
+    } else if (item.productType === "Grocery") {
+      basePrice = item.selectedSize?.price ?? item.price ?? 0;
+      offerPrice =
+        item.selectedSize?.offerPrice ??
+        item.selectedSize?.price ??
+        item.offerPrice ??
+        item.price ??
+        0;
+    } else {
+      basePrice = item.price ?? 0;
+      offerPrice = item.offerPrice ?? item.price ?? 0;
+    }
 
-  const discount = basePrice - offerPrice;
-  return sum + (item.quantity ?? 0) * Math.max(discount, 0);
-}, 0);
-
+    const discount = basePrice - offerPrice;
+    return sum + (item.quantity ?? 0) * Math.max(discount, 0);
+  }, 0);
 
   //WishList
   const [wishlist, setWishlist] = useState([]);
@@ -455,123 +441,114 @@ const offerAmount = cart.reduce((sum, item) => {
     setWishlist(storedWishlist);
   }, []);
 
+  const fetchWishlist = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/clientAuth/wishlist`, {
+        headers: { "Content-Type": "application/json" },
+        withCredentials: true,
+      });
 
-const fetchWishlist = async () => {
-  try {
-    const res = await axios.get(
-      `${backendUrl}/api/clientAuth/wishlist`,
-   {
-          headers: { "Content-Type": "application/json" },
-          withCredentials: true,
-        }
-    );
-
-    if (res.data.success) {
-      setWishlist(res.data.wishlist || []);
+      if (res.data.success) {
+        setWishlist(res.data.wishlist || []);
+      }
+    } catch (error) {
+      console.error("Fetch wishlist failed:", error);
     }
-  } catch (error) {
-    console.error("Fetch wishlist failed:", error);
-  }
-};
+  };
 
   // Update localStorage whenever wishlist changes
-useEffect(() => {
-  if (client) {
-    fetchWishlist();
-  }
-}, [client]);
+  useEffect(() => {
+    if (client) {
+      fetchWishlist();
+    }
+  }, [client]);
 
+  // const toggleWishlist = async (item, selectedOption) => {
+  //   if (!item?._id) return;
 
-// const toggleWishlist = async (item, selectedOption) => {
-//   if (!item?._id) return;
+  //   const productId = item._id.toString();
+  //   const variantId = selectedOption?._id?.toString() || null;
 
-//   const productId = item._id.toString();
-//   const variantId = selectedOption?._id?.toString() || null;
+  //   const exists = isInWishlist(productId, variantId);
 
-//   const exists = isInWishlist(productId, variantId);
+  //   try {
+  //     const url = exists
+  //       ? `${backendUrl}/api/clientAuth/wishlist/remove`
+  //       : `${backendUrl}/api/clientAuth/wishlist/add`;
 
-//   try {
-//     const url = exists
-//       ? `${backendUrl}/api/clientAuth/wishlist/remove`
-//       : `${backendUrl}/api/clientAuth/wishlist/add`;
+  //     await axios.post(
+  //       url,
+  //       { productId, variantId },
+  //       { withCredentials: true }
+  //     );
 
-//     await axios.post(
-//       url,
-//       { productId, variantId },
-//       { withCredentials: true }
-//     );
+  //     await fetchWishlist(); // single source of truth
+  //   } catch (error) {
+  //     console.error("Wishlist toggle failed:", error);
+  //   }
+  // };
+  const toggleWishlist = async (item, selectedOption) => {
+    if (!item?._id) return;
 
-//     await fetchWishlist(); // single source of truth
-//   } catch (error) {
-//     console.error("Wishlist toggle failed:", error);
-//   }
-// };
-const toggleWishlist = async (item, selectedOption) => {
-  if (!item?._id) return;
+    // 🔥 BLOCK IF NOT LOGGED IN
+    if (!client) {
+      toast.error("Please Register (Or) Login to continue!");
+      setTimeout(() => {
+        setSignUpToggle(true); // open auth modal
+      }, 3000);
 
-  // 🔥 BLOCK IF NOT LOGGED IN
- if (!client) {
-  toast.error("Please Register (Or) Login to continue!");
-  setTimeout(()=>{
-  setSignUpToggle(true); // open auth modal
-  },3000)
+      return;
+    }
 
-  return;
-}
+    const productId = item._id.toString();
+    const variantId = selectedOption?._id?.toString() || null;
 
+    const exists = isInWishlist(productId, variantId);
 
-  const productId = item._id.toString();
-  const variantId = selectedOption?._id?.toString() || null;
+    try {
+      const url = exists
+        ? `${backendUrl}/api/clientAuth/wishlist/remove`
+        : `${backendUrl}/api/clientAuth/wishlist/add`;
 
-  const exists = isInWishlist(productId, variantId);
+      await axios.post(
+        url,
+        { productId, variantId },
+        { withCredentials: true },
+      );
 
-  try {
-    const url = exists
-      ? `${backendUrl}/api/clientAuth/wishlist/remove`
-      : `${backendUrl}/api/clientAuth/wishlist/add`;
+      await fetchWishlist();
+    } catch (error) {
+      console.error("Wishlist toggle failed:", error);
+    }
+  };
 
-    await axios.post(
-      url,
-      { productId, variantId },
-      { withCredentials: true }
-    );
+  const removeFromWishlist = async (productId, variantId) => {
+    try {
+      await axios.post(
+        `${backendUrl}/api/clientAuth/wishlist/remove`,
+        { productId, variantId },
+        { withCredentials: true },
+      );
 
-    await fetchWishlist();
-  } catch (error) {
-    console.error("Wishlist toggle failed:", error);
-  }
-};
+      await fetchWishlist(); // don't manually filter
+    } catch (error) {
+      console.error("Remove wishlist failed:", error);
+    }
+  };
 
-const removeFromWishlist = async (productId, variantId) => {
-  try {
-    await axios.post(
-      `${backendUrl}/api/clientAuth/wishlist/remove`,
-      { productId, variantId },
-      { withCredentials: true }
-    );
+  const isInWishlist = (productId, variantId = null) => {
+    return wishlist.some((item) => {
+      const storedProductId =
+        typeof item.productId === "object"
+          ? item.productId._id
+          : item.productId;
 
-    await fetchWishlist(); // don't manually filter
-  } catch (error) {
-    console.error("Remove wishlist failed:", error);
-  }
-};
-
-
-
-
-const isInWishlist = (productId, variantId = null) => {
-  return wishlist.some((item) => {
-    const storedProductId =
-      typeof item.productId === "object"
-        ? item.productId._id
-        : item.productId;
-
-    return (
-      storedProductId === productId &&
-      (item.variantId || null) === (variantId || null)
-    );
-  });
-};
+      return (
+        storedProductId === productId &&
+        (item.variantId || null) === (variantId || null)
+      );
+    });
+  };
 
   // -----------------------------
   // Expose context
@@ -633,7 +610,8 @@ const isInWishlist = (productId, variantId = null) => {
     count: wishlist.length,
     fetchWishlist,
     removeFromWishlist,
-    signUpToggle,setSignUpToggle
+    signUpToggle,
+    setSignUpToggle,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
