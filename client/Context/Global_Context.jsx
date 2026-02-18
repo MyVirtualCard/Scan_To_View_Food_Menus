@@ -70,6 +70,15 @@ useEffect(() => {
   const [SelectedTemplate, setSelectedTemplate] = useState(null);
 const [signUpToggle, setSignUpToggle] = useState(false);
 
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+console.log(shop)
+  // Compute paths safely
+  const homePath =
+    hostname === "localhost" || hostname === "onlineshop4u.in"
+      ? shop[0]?.shopUsername
+        ? `/${shop[0].shopUsername}`
+        : "/"
+      : "/";
   //client
 
   let [client, setClient] = useState([]);
@@ -181,6 +190,29 @@ const [signUpToggle, setSignUpToggle] = useState(false);
   }, [cart]);
 
 
+// const addToCart = (product, selectedOption = null) => {
+//   setCart((prev) => {
+//     const updatedCart = [...prev];
+
+//     const existingIndex = updatedCart.findIndex(
+//       (p) =>
+//         p._id === product._id &&
+//         (p.selectedOption?._id || null) === (selectedOption?._id || null)
+//     );
+
+//     if (existingIndex >= 0) {
+//       updatedCart[existingIndex].quantity += 1;
+//     } else {
+//       updatedCart.push({
+//         ...product,
+//         selectedOption: selectedOption || null,
+//         quantity: 1,
+//       });
+//     }
+
+//     return updatedCart;
+//   });
+// };
 const addToCart = (product, selectedOption = null) => {
   setCart((prev) => {
     const updatedCart = [...prev];
@@ -188,22 +220,103 @@ const addToCart = (product, selectedOption = null) => {
     const existingIndex = updatedCart.findIndex(
       (p) =>
         p._id === product._id &&
-        (p.selectedOption?._id || null) === (selectedOption?._id || null)
+        (p.selectedOption?._id || null) ===
+          (selectedOption?._id || null)
     );
+
+    const variantLabel =
+      selectedOption?.size ||
+      selectedOption?.colorName ||
+      selectedOption?.label ||
+      "";
 
     if (existingIndex >= 0) {
       updatedCart[existingIndex].quantity += 1;
+
+      // toast.success(
+      //   `${product.itemName} ${variantLabel ? `(${variantLabel})` : ""} quantity updated`
+      // );
+
+      toast.custom((t) => (
+  <div className="bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border border-gray-100">
+    <img
+      src={
+        selectedOption?.ImageAddress?.[0] ||
+        product?.ImageAddress?.[0]
+      }
+      alt=""
+      className="w-12 h-12 object-contain rounded-md"
+    />
+    <div>
+   
+      <p className="text-xs text-gray-500">
+        {product.itemName}-{variantLabel && variantLabel}
+      </p>
+         <p className="text-xs font-medium text-gray-800">
+      Added to cart
+      </p>
+    </div>
+    <button
+      onClick={() => {
+         navigate(
+                          `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
+                        )
+        toast.dismiss(t.id);
+      }}
+      className="text-indigo-600 text-xs font-semibold"
+    >
+      View Cart
+    </button>
+  </div>
+));
+
     } else {
       updatedCart.push({
         ...product,
         selectedOption: selectedOption || null,
         quantity: 1,
       });
+
+      // toast.success(
+      //   `${product.itemName} ${variantLabel ? `(${variantLabel})` : ""} added to cart`
+      // );
+           toast.custom((t) => (
+  <div className="bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border border-gray-100">
+    <img
+      src={
+        selectedOption?.ImageAddress?.[0] ||
+        product?.ImageAddress?.[0]
+      }
+      alt=""
+      className="w-12 h-12 object-contain rounded-md"
+    />
+    <div>
+      <p className="text-sm font-medium text-gray-800">
+        Added to cart
+      </p>
+      <p className="text-xs text-gray-500">
+        {product.itemName}
+      </p>
+    </div>
+    <button
+      onClick={() => {
+         navigate(
+                          `${homePath}/view-cart?marketplace=${shop[0]?.shopName}`,
+                        )
+        toast.dismiss(t.id);
+      }}
+      className="text-indigo-600 text-xs font-semibold"
+    >
+      View Cart
+    </button>
+  </div>
+));
     }
 
     return updatedCart;
   });
 };
+
 const isSameItem = (item, id, selectedOption = null) => {
   return (
     item._id === id &&
