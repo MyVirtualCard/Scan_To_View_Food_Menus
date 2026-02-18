@@ -227,9 +227,188 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+// export const registerClient = async (req, res) => {
+//   try {
+//     const { shopUsername } = req.params;
+
+//     const shop = await resolveShop(req);
+// console.log(shop)
+//     if (!shop) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found",
+//       });
+//     }
+
+//     let { fullName, phone, email, password } = req.body;
+
+//     /* ------------ VALIDATION ------------ */
+
+//     if (!fullName || !email || !password)
+//       return res.status(400).json({ success: false, message: "Missing fields" });
+
+//     if (password.length < 8)
+//       return res.status(400).json({ success: false, message: "Weak password" });
+
+//     email = email.toLowerCase().trim();
+
+//     /* ------------ FIND SHOP ------------ */
+
+//     const shopData = await ShopModel.findOne({ shopUsername }).select("_id shopName");
+//     if (!shopData)
+//       return res.status(404).json({ success: false, message: "Shop not found" });
+
+//     /* ------------ CHECK EXISTING ------------ */
+
+//     const existing = await ClientsAuthModel.findOne({
+//       email,
+//       shopId: shopData._id,
+//       isVerified: true,
+//     });
+
+//     if (existing)
+//       return res.status(400).json({
+//         success: false,
+//         message: "Account already exists",
+//       });
+
+//     /* ------------ PREPARE AUTH ------------ */
+
+//     const rawOtp = crypto.randomInt(100000, 999999).toString();
+
+//     /* ------------ SEND EMAIL FIRST ------------ */
+
+//     await transporter.sendMail({
+//       from: `"${shopData.shopName}" <${process.env.SMTP_USER}>`,
+//       to: email,
+//       subject: `🔐 Verify your email - ${shopData.shopName}`,
+//       html: `
+//             <div style="
+//   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+//   max-width: 600px;
+//   margin: 0 auto;
+//   padding: 24px;
+//   background-color: #ffffff;
+//   border-radius: 8px;
+//   border: 1px solid #e5e7eb;
+// ">
+
+//   <!-- Header -->
+//   <div style="text-align: center; margin-bottom: 24px;">
+//     <h2 style="color: #2563EB; margin: 0;">
+//       ${shopData.shopName}
+//     </h2>
+//     <p style="margin: 4px 0 0; color: #6B7280; font-size: 14px;">
+//       Secure Account Verification
+//     </p>
+//   </div>
+
+//   <!-- Body -->
+//   <p style="font-size: 15px; color: #111827;">
+//     Hello <strong>${fullName}</strong>,
+//   </p>
+
+//   <p style="font-size: 15px; color: #111827;">
+//     Thank you for creating an account with <strong>${shopData.shopName}</strong>.
+//     To complete your registration, please verify your email address using the one-time password (OTP) below.
+//   </p>
+
+//   <!-- OTP Box -->
+//   <div style="
+//     margin: 32px 0;
+//     padding: 16px;
+//     text-align: center;
+//     background-color: #F3F4F6;
+//     border-radius: 6px;
+//   ">
+//     <span style="
+//       display: block;
+//       font-size: 28px;
+//       font-weight: 700;
+//       letter-spacing: 6px;
+//       color: #111827;
+//     ">
+//       ${rawOtp}
+//     </span>
+//   </div>
+
+//   <p style="text-align: center; color: #6B7280; font-size: 14px;">
+//     This OTP is valid for <strong>90 seconds</strong>.
+//   </p>
+
+//   <!-- Security Notice -->
+//   <p style="font-size: 14px; color: #374151; margin-top: 24px;">
+//     For your security, please do not share this OTP with anyone.
+//     Our team will never ask you for this code.
+//   </p>
+
+//   <p style="font-size: 14px; color: #374151;">
+//     If you did not initiate this request, you can safely ignore this email.
+//   </p>
+
+//   <!-- Footer -->
+//   <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 24px 0;" />
+
+//   <p style="font-size: 12px; color: #9CA3AF; text-align: center;">
+//     © ${new Date().getFullYear()} ${shopData.shopName}. All rights reserved.
+//   </p>
+// </div>
+//       `,
+//     });
+
+
+//     /* ------------ IF MAIL SUCCESS → SAVE ------------ */
+
+//     const hashedPassword = await bcrypt.hash(password, 12);
+//     const hashedOtp = await bcrypt.hash(rawOtp, 8);
+
+//     const otpExpiry = new Date(Date.now() + 90 * 1000);
+
+//     let client = await ClientsAuthModel.findOne({
+//       email,
+//       shopId: shopData._id,
+//     });
+
+//     if (client) {
+//       client.fullName = fullName;
+//       client.phone = phone;
+//       client.password = hashedPassword;
+//       client.otp = hashedOtp;
+//       client.otpExpiry = otpExpiry;
+//       client.isVerified = false;
+//     } else {
+//       client = new ClientsAuthModel({
+//         shopId: shopData._id,
+//         fullName,
+//         phone,
+//         email,
+//         password: hashedPassword,
+//         otp: hashedOtp,
+//         otpExpiry,
+//         isVerified: false,
+//       });
+//     }
+
+//     await client.save();
+
+//     return res.status(201).json({
+//       success: true,
+//       message: "OTP sent successfully",
+//       clientId: client._id,
+//     });
+
+//   } catch (error) {
+//     console.error("Register Error:", error);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Unable to send verification email. Try again.",
+//     });
+//   }
+// };
 export const registerClient = async (req, res) => {
   try {
-    const { shopUsername } = req.params;
+    /* ------------ RESOLVE SHOP (username OR custom domain) ------------ */
 
     const shop = await resolveShop(req);
 
@@ -244,45 +423,48 @@ export const registerClient = async (req, res) => {
 
     /* ------------ VALIDATION ------------ */
 
-    if (!fullName || !email || !password)
-      return res.status(400).json({ success: false, message: "Missing fields" });
+    if (!fullName || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing fields",
+      });
+    }
 
-    if (password.length < 8)
-      return res.status(400).json({ success: false, message: "Weak password" });
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters",
+      });
+    }
 
     email = email.toLowerCase().trim();
 
-    /* ------------ FIND SHOP ------------ */
-
-    const shopData = await ShopModel.findOne({ shopUsername }).select("_id shopName");
-    if (!shopData)
-      return res.status(404).json({ success: false, message: "Shop not found" });
-
-    /* ------------ CHECK EXISTING ------------ */
+    /* ------------ CHECK EXISTING VERIFIED USER ------------ */
 
     const existing = await ClientsAuthModel.findOne({
+      shopId: shop._id,
       email,
-      shopId: shopData._id,
       isVerified: true,
     });
 
-    if (existing)
+    if (existing) {
       return res.status(400).json({
         success: false,
         message: "Account already exists",
       });
+    }
 
-    /* ------------ PREPARE AUTH ------------ */
+    /* ------------ GENERATE OTP ------------ */
 
     const rawOtp = crypto.randomInt(100000, 999999).toString();
 
     /* ------------ SEND EMAIL FIRST ------------ */
 
     await transporter.sendMail({
-      from: `"${shopData.shopName}" <${process.env.SMTP_USER}>`,
+      from: `"${shop.shopName}" <${process.env.SMTP_USER}>`,
       to: email,
-      subject: `🔐 Verify your email - ${shopData.shopName}`,
-      html: `
+      subject: `Verify your email - ${shop.shopName}`,
+       html: `
             <div style="
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   max-width: 600px;
@@ -296,7 +478,7 @@ export const registerClient = async (req, res) => {
   <!-- Header -->
   <div style="text-align: center; margin-bottom: 24px;">
     <h2 style="color: #2563EB; margin: 0;">
-      ${shopData.shopName}
+      ${shop.shopName}
     </h2>
     <p style="margin: 4px 0 0; color: #6B7280; font-size: 14px;">
       Secure Account Verification
@@ -309,7 +491,7 @@ export const registerClient = async (req, res) => {
   </p>
 
   <p style="font-size: 15px; color: #111827;">
-    Thank you for creating an account with <strong>${shopData.shopName}</strong>.
+    Thank you for creating an account with <strong>${shop.shopName}</strong>.
     To complete your registration, please verify your email address using the one-time password (OTP) below.
   </p>
 
@@ -350,14 +532,13 @@ export const registerClient = async (req, res) => {
   <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 24px 0;" />
 
   <p style="font-size: 12px; color: #9CA3AF; text-align: center;">
-    © ${new Date().getFullYear()} ${shopData.shopName}. All rights reserved.
+    © ${new Date().getFullYear()} ${shop.shopName}. All rights reserved.
   </p>
 </div>
       `,
     });
 
-
-    /* ------------ IF MAIL SUCCESS → SAVE ------------ */
+    /* ------------ SAVE / UPDATE CLIENT ------------ */
 
     const hashedPassword = await bcrypt.hash(password, 12);
     const hashedOtp = await bcrypt.hash(rawOtp, 8);
@@ -365,8 +546,8 @@ export const registerClient = async (req, res) => {
     const otpExpiry = new Date(Date.now() + 90 * 1000);
 
     let client = await ClientsAuthModel.findOne({
+      shopId: shop._id,
       email,
-      shopId: shopData._id,
     });
 
     if (client) {
@@ -378,7 +559,7 @@ export const registerClient = async (req, res) => {
       client.isVerified = false;
     } else {
       client = new ClientsAuthModel({
-        shopId: shopData._id,
+        shopId: shop._id,
         fullName,
         phone,
         email,
