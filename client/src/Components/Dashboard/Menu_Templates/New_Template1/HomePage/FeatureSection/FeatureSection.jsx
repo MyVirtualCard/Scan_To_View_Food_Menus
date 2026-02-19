@@ -21,12 +21,12 @@ const features = [
     desc: "Enjoy free shipping on eligible orders with quick doorstep delivery.",
     color: "text-emerald-600 bg-emerald-50",
   },
-  {
-    icon: RotateCcw,
-    title: "Easy Returns",
-    desc: "Not satisfied? Return or replace products with no hassle.",
-    color: "text-orange-600 bg-orange-50",
-  },
+  // {
+  //   icon: RotateCcw,
+  //   title: "Easy Returns",
+  //   desc: "Not satisfied? Return or replace products with no hassle.",
+  //   color: "text-orange-600 bg-orange-50",
+  // },
   {
     icon: PackageSearch,
     title: "Order Tracking",
@@ -77,9 +77,9 @@ export default function FeatureSection() {
         whileInView="visible"
         viewport={{ once: true, margin: "-100px" }}
         className="
-         w-full sm:max-w-9xl mx-auto place-content-center
-          grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-5 gap-3
-          sm:gap-6 sm:px-4
+         w-full sm:max-w-9xl place-content-center
+          grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3
+          sm:gap-6 sm:px-4 place-items-center mx-auto
         "
       >
         {features.map((item, index) => {
@@ -99,6 +99,7 @@ export default function FeatureSection() {
                 shadow-sm
                 hover:shadow-md
                 transition-shadow
+                sm:min-h-[200px] sm:max-h-[200px]
               "
             >
               <div

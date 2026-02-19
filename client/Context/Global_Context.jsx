@@ -465,30 +465,6 @@ navigate(`${homePath}/view-cart`)
     }
   }, [client]);
 
-  // const toggleWishlist = async (item, selectedOption) => {
-  //   if (!item?._id) return;
-
-  //   const productId = item._id.toString();
-  //   const variantId = selectedOption?._id?.toString() || null;
-
-  //   const exists = isInWishlist(productId, variantId);
-
-  //   try {
-  //     const url = exists
-  //       ? `${backendUrl}/api/clientAuth/wishlist/remove`
-  //       : `${backendUrl}/api/clientAuth/wishlist/add`;
-
-  //     await axios.post(
-  //       url,
-  //       { productId, variantId },
-  //       { withCredentials: true }
-  //     );
-
-  //     await fetchWishlist(); // single source of truth
-  //   } catch (error) {
-  //     console.error("Wishlist toggle failed:", error);
-  //   }
-  // };
   const toggleWishlist = async (item, selectedOption) => {
     if (!item?._id) return;
 

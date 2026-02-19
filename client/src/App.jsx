@@ -10,7 +10,7 @@ import React, {
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import axios from "axios";
-
+// import './App.css'
 import PageLoader from "./PageLoad/PageLoader.jsx";
 import LandingPage from "./Components/LandingPage/LandingPage.jsx";
 import AffiliateLandingPage from "./Components/LandingPage/AllilicateLandingPage.jsx";

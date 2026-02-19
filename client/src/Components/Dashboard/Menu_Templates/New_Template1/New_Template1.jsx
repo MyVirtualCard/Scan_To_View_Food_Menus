@@ -48,7 +48,8 @@ import CartSideBar from "./CartSideBarComponents/CartSideBar";
 import OrderSuccessPopup from "./CartSideBarComponents/OrderSuccessPopup";
 import { BiSolidCart } from "react-icons/bi";
 import ShopSEO from "./ShopSEO";
-
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 const New_Template1 = ({
   Shop,
   Items,
@@ -57,6 +58,7 @@ const New_Template1 = ({
   templateLoading,
   showLoader,
   isShopBasePage,
+  isLoading,
 }) => {
   const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle } =
     useContext(AppContext);
@@ -177,299 +179,274 @@ const New_Template1 = ({
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+
+
+
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
         <ShopSEO Shop={Shop} />
 
-        {/* Account box */}
-        {open && (
-          <div
-            ref={dropdownRef}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            className="fixed w-[250px] top-16 right-1 mt-3 bg-white
+            {/* Account box */}
+            {open && (
+              <div
+                ref={dropdownRef}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+                className="fixed w-[250px] top-16 right-1 mt-3 bg-white
                border border-gray-200 shadow-xl z-[999]"
-          >
-            {!client ? (
-              <>
-                <div className="title p-2 font-semibold">
-                  <h4>Welcome</h4>
-                  <small>To access account and Manage Orders</small>
-                </div>
-                <div className="actions w-full flex place-items-center justify-center">
-                  <Link
-                    onClick={() => {
-                      (setSignUpToggle(true), setOpen(false));
-                    }}
-                    className="p-2 bg-violet-600 w-[90%] flex place-items-center justify-center text-white rounded-sm hover:bg-violet-700"
-                  >
-                    Login In / SignUp
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="title px-2 pt-1 font-semibold">
-                  <h4 className="flex place-items-center gap-1">
-                    Hi ,{client?.fullName}👋{" "}
-                  </h4>
-                </div>
-                <div className="actions w-full flex place-items-center justify-start px-2">
-                  <small className="text-gray-600 text-sm">
-                    {client?.email}
-                  </small>
-                </div>
-              </>
-            )}
-
-            <DropdownItem icon={<UserRound />} text="My Profile" />
-            <DropdownItem icon={<ShoppingBag />} text="My Orders" />
-            <DropdownItem icon={<MapPin />} text="Addresses" />
-            <DropdownItem icon={<Heart />} text="Wishlist" />
-
-            <div className="border-t border-gray-300">
-              <DropdownItem icon={<Phone />} text="Support" />
-              {client && (
-                <DropdownItem
-                  icon={<LogOut />}
-                  text="Logout"
-                  danger
-                  className="text-red-600"
-                />
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Signup  popup */}
-        {signUpToggle && (
-          <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50">
-            <div className="relative bg-white w-[100%] sm:max-w-6xl h-full sm:h-[550px] rounded-none shadow-md flex overflow-hidden">
-              {/* CLOSE */}
-              <button
-                onClick={() => setSignUpToggle(false)}
-                className="absolute top-0 right-0 text-white  px-2 py-1 hover:text-white hover:bg-red-600 text-2xl z-10 bg-red-500"
               >
-                <IoCloseOutline />
-              </button>
+                {!client ? (
+                  <>
+                    <div className="title p-2 font-semibold">
+                      <h4>Welcome</h4>
+                      <small>To access account and Manage Orders</small>
+                    </div>
+                    <div className="actions w-full flex place-items-center justify-center">
+                      <Link
+                        onClick={() => {
+                          (setSignUpToggle(true), setOpen(false));
+                        }}
+                        className="p-2 bg-violet-600 w-[90%] flex place-items-center justify-center text-white rounded-sm hover:bg-violet-700"
+                      >
+                        Login In / SignUp
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="title px-2 pt-1 font-semibold">
+                      <h4 className="flex place-items-center gap-1">
+                        Hi ,{client?.fullName}👋{" "}
+                      </h4>
+                    </div>
+                    <div className="actions w-full flex place-items-center justify-start px-2">
+                      <small className="text-gray-600 text-sm">
+                        {client?.email}
+                      </small>
+                    </div>
+                  </>
+                )}
 
-              {/* RIGHT : VISUAL / TRUST */}
-              <div className="hidden md:flex w-1/2 bg-gradient-to-br from-violet-400 to-orange-400 text-white p-2 sm:p-10 flex-col justify-start place-items-start">
-                <h3 className="text-3xl font-semibold mb-4">
-                  Why Join Us {Shop?.shopName || ""} ?
-                </h3>
+                <DropdownItem icon={<UserRound />} text="My Profile" />
+                <DropdownItem icon={<ShoppingBag />} text="My Orders" />
+                <DropdownItem icon={<MapPin />} text="Addresses" />
+                <DropdownItem icon={<Heart />} text="Wishlist" />
 
-                <ul className="space-y-3 text-sm">
-                  <li>✔ Faster Checkout</li>
-                  <li>✔ Order Tracking</li>
-                  <li>✔ Exclusive Deals</li>
-                  <li>✔ Wishlist & Saved Address</li>
-                </ul>
-
-                <img
-                  src={signinImage}
-                  alt="Signup"
-                  className="mt-2 w-[75%] mx-auto"
-                />
+                <div className="border-t border-gray-300">
+                  <DropdownItem icon={<Phone />} text="Support" />
+                  {client && (
+                    <DropdownItem
+                      icon={<LogOut />}
+                      text="Logout"
+                      danger
+                      className="text-red-600"
+                    />
+                  )}
+                </div>
               </div>
-
-              {/* LEFT : SIGNUP FORM */}
-              <div className="w-full md:w-1/2 px-3 sm:px-10 py-2 flex flex-col justify-start sm:justify-center">
-                <ClientSignup
-                  signUpToggle={signUpToggle}
-                  setSignUpToggle={setSignUpToggle}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* SIDE MENU */}
-        {sideMenuToggle && Categories.length > 0 && (
-          <>
-            {/* Overlay */}
-            <div
-              onClick={() => setSideMenuToggle(false)}
-              className="fixed inset-0 bg-black/50 z-40"
-            />
-
-            {/* Drawer */}
-            <div
-              className="fixed top-0 left-0 w-[85%] max-w-sm h-full
-                 bg-white shadow-2xl z-999 flex flex-col p-2"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300">
-                <h3 className="text-lg font-semibold">Categories</h3>
-                <button onClick={() => setSideMenuToggle(false)}>
-                  <MdClose className="text-2xl" />
-                </button>
-              </div>
-
-              {/* Category List */}
-              <div className="flex-1 overflow-y-auto">
-                {Categories.slice()
-                  .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-                  .map((cat) => {
-                    const isOpen = expandedCategory === cat._id;
-                    const hasSubs = cat.subCategories?.length > 0;
-
-                    return (
-                      <div key={cat._id} className="">
-                        {/* Parent */}
-                        <button
-                          onClick={() =>
-                            hasSubs
-                              ? setExpandedCategory(isOpen ? null : cat._id)
-                              : navigate(`category/${cat?.slug}`)
-                          }
-                          className="w-full flex items-center gap-3 px-4 py-3
-                             text-left text-sm font-medium
-                             hover:bg-violet-200 bg-violet-100 group transition-all"
-                        >
-                          <img
-                            src={
-                              cat.ImageType === "Upload_Image"
-                                ? cat?.image?.url
-                                : cat.ImageType === "Paste_Image_Address"
-                                  ? cat?.ImageAddress
-                                  : cat?.IconLink || ""
-                            }
-                            alt={cat.categoryName}
-                            className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-110"
-                          />
-
-                          <span className="flex-1">{cat.categoryName}</span>
-
-                          {hasSubs && (
-                            <span
-                              className={`transition-transform ${
-                                isOpen ? "rotate-90" : ""
-                              }`}
-                            >
-                              ▸
-                            </span>
-                          )}
-                        </button>
-
-                        {/* Subcategories */}
-                        {hasSubs && isOpen && (
-                          <div className="bg-gray-50">
-                            {cat.subCategories
-                              .slice()
-                              .sort(
-                                (a, b) =>
-                                  (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
-                              )
-                              .map((sub) => (
-                                <button
-                                  key={sub._id}
-                                  onClick={() => {
-                                    navigate(
-                                      `category/${cat.slug}/${sub.slug}`,
-                                    );
-
-                                    setSideMenuToggle(false);
-                                  }}
-                                  className="w-full flex items-center gap-3 px-4 py-3 ml-4
-                             text-left text-sm font-medium
-                             hover:bg-violet-200 bg-violet-100 group transition-all"
-                                >
-                                  <img
-                                    src={
-                                      sub.ImageType === "Upload_Image"
-                                        ? sub?.image?.url
-                                        : sub.ImageType ===
-                                            "Paste_Image_Address"
-                                          ? sub?.ImageAddress
-                                          : sub?.IconLink || ""
-                                    }
-                                    alt={sub.categoryName}
-                                    className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-105"
-                                  />
-                                  {sub.categoryName}
-                                </button>
-                              ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
-          </>
-        )}
-        {/* Scroll To Top */}
-        <ScrollToTopButton />
-
-        {/* Floating Cart Button */}
-        {/* {showTopBtn && (
-          <motion.div
-            className={`fixed ${
-              cart?.length > 0
-                ? "right-2 text-white bottom-15 sm:bottom-15"
-                : "bottom-15 right-1"
-            } z-50 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#ff9869] flex items-center justify-center cursor-pointer`}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setCartOpen(true)}
-          >
-            <BiSolidCart
-              size={window.innerWidth > 776 ? 24 : 18}
-              className=" text-white"
-            />
-            {cart?.length > 0 && (
-              <span className="absolute top-0 -right-1 bg-white text-[#ff9869] w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold">
-                {cart.length}
-              </span>
             )}
-          </motion.div>
-        )} */}
 
-        {/* Navbar */}
-        <Navbar
-          Shop={Shop}
-          open={open}
-          setOpen={setOpen}
-          sideMenuToggle={sideMenuToggle}
-          setSideMenuToggle={setSideMenuToggle}
-          Categories={Categories}
-          isShopBasePage={isShopBasePage}
-          cartOpen={cartOpen}
-          setCartOpen={setCartOpen}
-        />
+            {/* Signup  popup */}
+            {signUpToggle && (
+              <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50">
+                <div className="relative bg-white w-[100%] sm:max-w-6xl h-full sm:h-[550px] rounded-none shadow-md flex overflow-hidden">
+                  {/* CLOSE */}
+                  <button
+                    onClick={() => setSignUpToggle(false)}
+                    className="absolute top-0 right-0 text-white  px-2 py-1 hover:text-white hover:bg-red-600 text-2xl z-10 bg-red-500"
+                  >
+                    <IoCloseOutline />
+                  </button>
 
-        {isShopBasePage && (
-          <>
-            {/* MOBILE CATEGORY STRIP */}
-          {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
-{Categories.length > 0 && (
-  <div className="sm:hidden bg-white border-b border-gray-300">
-    
-    <div className="overflow-x-auto no-scrollbar">
-      <div className=" flex gap-5 px-2 py-2 snap-x snap-mandatory">
+                  {/* RIGHT : VISUAL / TRUST */}
+                  <div className="hidden md:flex w-1/2 bg-gradient-to-br from-violet-400 to-orange-400 text-white p-2 sm:p-10 flex-col justify-start place-items-start">
+                    <h3 className="text-3xl font-semibold mb-4">
+                      Why Join Us {Shop?.shopName || ""} ?
+                    </h3>
 
-        {Categories.map((cat) => {
-          const image =
-            cat?.ImageType === "Upload_Image"
-              ? cat?.image?.url
-              : cat?.ImageType === "Paste_Image_Address"
-              ? cat?.ImageAddress
-              : cat?.IconLink || "/placeholder.png";
+                    <ul className="space-y-3 text-sm">
+                      <li>✔ Faster Checkout</li>
+                      <li>✔ Order Tracking</li>
+                      <li>✔ Exclusive Deals</li>
+                      <li>✔ Wishlist & Saved Address</li>
+                    </ul>
 
-          return (
-            <Link
-              key={cat._id}
-              to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-              className="flex-shrink-0 w-[72px] snap-start"
-            >
-              <div className="flex flex-col items-center text-center">
+                    <img
+                      src={signinImage}
+                      alt="Signup"
+                      className="mt-2 w-[75%] mx-auto"
+                    />
+                  </div>
 
-                {/* 🔥 CIRCLE ICON */}
-                <div className="
+                  {/* LEFT : SIGNUP FORM */}
+                  <div className="w-full md:w-1/2 px-3 sm:px-10 py-2 flex flex-col justify-start sm:justify-center">
+                    <ClientSignup
+                      signUpToggle={signUpToggle}
+                      setSignUpToggle={setSignUpToggle}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SIDE MENU */}
+            {sideMenuToggle && Categories.length > 0 && (
+              <>
+                {/* Overlay */}
+                <div
+                  onClick={() => setSideMenuToggle(false)}
+                  className="fixed inset-0 bg-black/50 z-40"
+                />
+
+                {/* Drawer */}
+                <div
+                  className="fixed top-0 left-0 w-[85%] max-w-sm h-full
+                 bg-white shadow-2xl z-999 flex flex-col p-2"
+                >
+                  {/* Header */}
+                  <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300">
+                    <h3 className="text-lg font-semibold">Categories</h3>
+                    <button onClick={() => setSideMenuToggle(false)}>
+                      <MdClose className="text-2xl" />
+                    </button>
+                  </div>
+
+                  {/* Category List */}
+                  <div className="flex-1 overflow-y-auto">
+                    {Categories.slice()
+                      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+                      .map((cat) => {
+                        const isOpen = expandedCategory === cat._id;
+                        const hasSubs = cat.subCategories?.length > 0;
+
+                        return (
+                          <div key={cat._id} className="">
+                            {/* Parent */}
+                            <button
+                              onClick={() =>
+                                hasSubs
+                                  ? setExpandedCategory(isOpen ? null : cat._id)
+                                  : navigate(`category/${cat?.slug}`)
+                              }
+                              className="w-full flex items-center gap-3 px-4 py-3
+                             text-left text-sm font-medium
+                             hover:bg-violet-200 bg-violet-100 group transition-all"
+                            >
+                              <img
+                                src={
+                                  cat.ImageType === "Upload_Image"
+                                    ? cat?.image?.url
+                                    : cat.ImageType === "Paste_Image_Address"
+                                      ? cat?.ImageAddress
+                                      : cat?.IconLink || ""
+                                }
+                                alt={cat.categoryName}
+                                className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-110"
+                              />
+
+                              <span className="flex-1">{cat.categoryName}</span>
+
+                              {hasSubs && (
+                                <span
+                                  className={`transition-transform ${
+                                    isOpen ? "rotate-90" : ""
+                                  }`}
+                                >
+                                  ▸
+                                </span>
+                              )}
+                            </button>
+
+                            {/* Subcategories */}
+                            {hasSubs && isOpen && (
+                              <div className="bg-gray-50">
+                                {cat.subCategories
+                                  .slice()
+                                  .sort(
+                                    (a, b) =>
+                                      (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+                                  )
+                                  .map((sub) => (
+                                    <button
+                                      key={sub._id}
+                                      onClick={() => {
+                                        navigate(
+                                          `category/${cat.slug}/${sub.slug}`,
+                                        );
+
+                                        setSideMenuToggle(false);
+                                      }}
+                                      className="w-full flex items-center gap-3 px-4 py-3 ml-4
+                             text-left text-sm font-medium
+                             hover:bg-violet-200 bg-violet-100 group transition-all"
+                                    >
+                                      <img
+                                        src={
+                                          sub.ImageType === "Upload_Image"
+                                            ? sub?.image?.url
+                                            : sub.ImageType ===
+                                                "Paste_Image_Address"
+                                              ? sub?.ImageAddress
+                                              : sub?.IconLink || ""
+                                        }
+                                        alt={sub.categoryName}
+                                        className="w-10 h-10 rounded object-cover border border-gray-300 group-hover:scale-105"
+                                      />
+                                      {sub.categoryName}
+                                    </button>
+                                  ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              </>
+            )}
+            {/* Scroll To Top */}
+            <ScrollToTopButton />
+            {/* Navbar */}
+            <Navbar
+              Shop={Shop}
+              open={open}
+              setOpen={setOpen}
+              sideMenuToggle={sideMenuToggle}
+              setSideMenuToggle={setSideMenuToggle}
+              Categories={Categories}
+              isShopBasePage={isShopBasePage}
+              cartOpen={cartOpen}
+              setCartOpen={setCartOpen}
+            />
+
+            {isShopBasePage && (
+              <>
+           
+                {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
+                {Categories.length > 0 && (
+                  <div className="sm:hidden bg-white border-b border-gray-300">
+                    <div className="overflow-x-auto no-scrollbar">
+                      <div className=" flex gap-5 px-2 py-2 snap-x snap-mandatory">
+                        {Categories.map((cat) => {
+                          const image =
+                            cat?.ImageType === "Upload_Image"
+                              ? cat?.image?.url
+                              : cat?.ImageType === "Paste_Image_Address"
+                                ? cat?.ImageAddress
+                                : cat?.IconLink || "/placeholder.png";
+
+                          return (
+                            <Link
+                              key={cat._id}
+                              to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+                              className="flex-shrink-0 w-[72px] snap-start"
+                            >
+                              <div className="flex flex-col items-center text-center">
+                                {/* 🔥 CIRCLE ICON */}
+                                <div
+                                  className="
                   w-[64px] h-[64px]
                   rounded-full
                   bg-white
@@ -478,105 +455,111 @@ const New_Template1 = ({
                   flex items-center justify-center
                   active:scale-95
                   transition
-                ">
-                  <img
-                    src={image}
-                    alt={cat.categoryName}
-                    className="w-[52px] h-[52px] object-contain"
-                  />
-                </div>
+                "
+                                >
+                                  <img
+                                    src={image}
+                                    alt={cat.categoryName}
+                                    className="w-[52px] h-[52px] object-contain"
+                                  />
+                                </div>
 
-                {/* 🔥 TITLE */}
-                <p className="
+                                {/* 🔥 TITLE */}
+                                <p
+                                  className="
                   mt-2
                   text-[11px]
                   font-medium
                   text-gray-700
                   leading-tight
                   line-clamp-2
-                ">
-                  {window.innerWidth < 767 ? cat.categoryName?.split(' ')[0] :cat.categoryName }
-                </p>
+                "
+                                >
+                                  {window.innerWidth < 767
+                                    ? cat.categoryName?.split(" ")[0]
+                                    : cat.categoryName}
+                                </p>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-              </div>
-            </Link>
-          );
-        })}
+                <CategoryList Categories={Categories} Shop={Shop} />
+                <Banner Shop={Shop} />
+                <CategoriesRow Categories={Categories} Shop={Shop} />
 
-      </div>
-    </div>
+                {Items.length === 0 ? (
+                  <Static_LatestProducts />
+                ) : (
+                  <Dynamic_LatestProducts
+                    Items={Items}
+                    Categories={Categories}
+                  />
+                )}
 
-  </div>
-)}
+                {Categories?.some((cat) => cat.banner?.length > 0) && (
+                  <CategoryBanner Categories={Categories} Shop={Shop} />
+                )}
 
+                {Items.length === 0 ? (
+                  <Static_Offers_Products />
+                ) : (
+                  <Dynamic_Offers_Products
+                    Items={Items}
+                    Categories={Categories}
+                    Shop={Shop}
+                  />
+                )}
 
-            <CategoryList Categories={Categories} Shop={Shop} />
-            <Banner Shop={Shop} />
-            <CategoriesRow Categories={Categories} Shop={Shop} />
-
-            {Items.length === 0 ? (
-              <Static_LatestProducts />
-            ) : (
-              <Dynamic_LatestProducts Items={Items} Categories={Categories} />
+                <FeatureSection />
+                <NewsletterSection />
+              </>
             )}
+            {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
+            <main className="flex-1 sm:p-2">{children}</main>
+            <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
 
-            {Categories?.some((cat) => cat.banner?.length > 0) && (
-              <CategoryBanner Categories={Categories} Shop={Shop} />
-            )}
+            {/* Order Success */}
 
-            {Items.length === 0 ? (
-              <Static_Offers_Products />
-            ) : (
-              <Dynamic_Offers_Products
-                Items={Items}
-                Categories={Categories}
+            <OrderSuccessPopup
+              Shop={Shop}
+              showSuccess={showSuccess}
+              setShowSuccess={setShowSuccess}
+              orderId={latestOrder?.id}
+              amountPaid={latestOrder?.total}
+            />
+
+            {/* Cart Sidebar */}
+            <div
+              className={`${cartOpen ? "cartOpen z-999 fixed top-0 right-0" : "cartClose fixed top-0 -right-500 z-0"}`}
+            >
+              <CartSideBar
+                setCartOpen={setCartOpen}
                 Shop={Shop}
+                Categories={Categories}
+                // showModal={showModal}
+                // setshowModal={setshowModal}
+                // RecentOrder={RecentOrder}
+                // OrderHistory={OrderHistory}
+                // setRecentOrder={setRecentOrder}
+                // handlePlaceOrder={handlePrint}
+                // setOpenCart={setOpenCart}
+                // billRef={billRef}
+                // showAddressInput={showAddressInput}
+                // setShowAddressInput={setShowAddressInput}
+                Items={Items}
+                showSuccess={showSuccess}
+                setShowSuccess={setShowSuccess}
+                latestOrder={latestOrder}
+                setLatestOrder={setLatestOrder}
               />
-            )}
-
-            <FeatureSection />
-            <NewsletterSection />
-          </>
-        )}
-        {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
-        <main className="flex-1 sm:p-2">{children}</main>
-        <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
-
-        {/* Order Success */}
-
-        <OrderSuccessPopup
-          Shop={Shop}
-          showSuccess={showSuccess}
-          setShowSuccess={setShowSuccess}
-          orderId={latestOrder?.id}
-          amountPaid={latestOrder?.total}
-        />
-
-        {/* Cart Sidebar */}
-        <div
-          className={`${cartOpen ? "cartOpen z-999 fixed top-0 right-0" : "cartClose fixed top-0 -right-500 z-0"}`}
-        >
-          <CartSideBar
-            setCartOpen={setCartOpen}
-            Shop={Shop}
-            Categories={Categories}
-            // showModal={showModal}
-            // setshowModal={setshowModal}
-            // RecentOrder={RecentOrder}
-            // OrderHistory={OrderHistory}
-            // setRecentOrder={setRecentOrder}
-            // handlePlaceOrder={handlePrint}
-            // setOpenCart={setOpenCart}
-            // billRef={billRef}
-            // showAddressInput={showAddressInput}
-            // setShowAddressInput={setShowAddressInput}
-            Items={Items}
-            showSuccess={showSuccess}
-            setShowSuccess={setShowSuccess}
-            latestOrder={latestOrder}
-            setLatestOrder={setLatestOrder}
-          />
-        </div>
+            </div>
+    
+       
       </div>
     </>
   );
