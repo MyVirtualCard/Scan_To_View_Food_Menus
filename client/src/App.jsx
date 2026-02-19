@@ -189,7 +189,7 @@ const App = () => {
   }}
 />
 
-      <Suspense fallback={<PageLoader />}>
+      <Suspense >
       <ScrollToTop/>
         <Routes>
           {/* Landing page only on main domain */}
