@@ -146,12 +146,14 @@ const App = () => {
   position="top-center"
   toastOptions={{
     duration: 3000,
+
     style: {
-      borderRadius: "6px",
+      borderRadius: "3px",
       padding: "10px 12px",
       fontSize: "13px",
       fontWeight: 500,
       boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+      zIndex:99999
     },
     success: {
       style: {

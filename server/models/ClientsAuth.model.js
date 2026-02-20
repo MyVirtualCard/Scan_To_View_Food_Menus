@@ -153,7 +153,7 @@ const clientSchema = new mongoose.Schema(
 
     phone: {
       type: String,
-      required: true,
+      required: false,
       trim: true,
       index: true,
     },
@@ -187,6 +187,8 @@ const clientSchema = new mongoose.Schema(
       type: String,
       enum: ["verify_account", "reset_password"],
     },
+otpAttempts: { type: Number, default: 0 },
+otpBlockedUntil: Date,
 
     addresses: [addressSchema],
 
