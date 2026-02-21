@@ -566,7 +566,7 @@ const ClientLogin = ({
                     type="text"
                     name="identifier"
                     placeholder={
-                      forgotMode ? "you@example.com" : "Phone or email"
+                     verifyAccountToggle ? 'Email' : forgotMode ? "you@example.com" : "Phone or email"
                     }
                     value={formData.identifier}
                     onChange={handleChange}
@@ -671,7 +671,7 @@ const ClientLogin = ({
           ) : (
             <>
               {!forgotMode && (
-                <div className="flex items-center justify-between mt-4 text-xs">
+                <div className="flex items-center justify-start mt-2 text-xs">
                   {/* VERIFY ACCOUNT */}
                   <button
                     type="button"
@@ -684,7 +684,7 @@ const ClientLogin = ({
                   </button>
 
                   {/* FORGOT PASSWORD */}
-                  <button
+                  {/* <button
                     type="button"
                     onClick={() => setForgotMode(true)}
                     className="flex items-center gap-1.5 text-[#80AB5E] font-medium 
@@ -692,7 +692,7 @@ const ClientLogin = ({
                   >
                     <RiLockPasswordLine className="text-sm group-hover:scale-110 transition" />
                     Forgot password?
-                  </button>
+                  </button> */}
                 </div>
               )}
             </>
@@ -700,7 +700,7 @@ const ClientLogin = ({
 
           {/* FOOTER */}
           {verifyAccountToggle ? (
-            <p className="text-center text-sm mt-6 text-gray-600">
+            <p className="text-center text-sm mt-3 text-gray-600">
               Already verified your account?{" "}
               <button
                 onClick={() => {
@@ -726,7 +726,7 @@ const ClientLogin = ({
                hover:text-[#63854a] transition group"
               >
                 Create account
-                <HiArrowRight className="text-sm transition-transform duration-200 group-hover:translate-x-1" />
+                {/* <HiArrowRight className="text-sm transition-transform duration-200 group-hover:translate-x-1" /> */}
               </button>
             </p>
           )}

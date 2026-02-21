@@ -1476,7 +1476,6 @@ export const getClientMe = async (req, res) => {
       _id: req.clientId,
       isDeleted: false,
     }).select("_id fullName email phone isVerified shopId addresses createdAt");
-    console.log(client);
     if (!client) {
       return res.status(404).json({
         success: false,

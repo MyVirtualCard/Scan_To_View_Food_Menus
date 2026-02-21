@@ -127,19 +127,35 @@ const New_Template1 = ({
 
   //Navbar States
   const [open, setOpen] = useState(false);
-  const DropdownItem = ({ icon, text }) => (
-    <div
-      className="flex items-center gap-3 px-2 py-2 text-sm text-gray-700
-             hover:bg-orange-50 cursor-pointer hover:border-l border-blue-500"
-      onClick={text === "Logout" ? handleLogout : undefined}
-    >
-      {icon}
+  // const DropdownItem = ({ icon, text }) => (
+  //   <div
+  //     className="flex items-center gap-3 px-2 py-2 text-sm text-gray-700
+  //            hover:bg-orange-50 cursor-pointer hover:border-l border-blue-500"
+  //     onClick={text === "Logout" ? handleLogout : undefined}
+  //   >
+  //     {icon}
 
-      <p className={text === "Logout" ? "text-red-600 font-medium" : ""}>
-        {text}
-      </p>
-    </div>
+  //     <p className={text === "Logout" ? "text-red-600 font-medium" : ""}>
+  //       {text}
+  //     </p>
+  //   </div>
+  // );
+  const DropdownItem = ({ icon, text, danger }) => {
+  return (
+    <button
+      className={`w-full flex items-center gap-3 px-4 py-2 text-sm
+        transition-all duration-150
+        ${
+          danger
+            ? "text-red-600 hover:bg-red-50"
+            : "text-gray-700 hover:bg-gray-50"
+        }`}
+    >
+      <span className="opacity-80">{icon}</span>
+      {text}
+    </button>
   );
+};
   const dropdownRef = useRef(null);
   const closeTimerRef = useRef(null);
   const handleMouseEnter = () => {
@@ -196,7 +212,7 @@ const New_Template1 = ({
         <ShopSEO Shop={Shop} />
 
         {/* Account box */}
-        {open && (
+        {/* {open && (
           <div
             ref={dropdownRef}
             onMouseEnter={handleMouseEnter}
@@ -253,7 +269,85 @@ const New_Template1 = ({
               )}
             </div>
           </div>
-        )}
+        )} */}
+        {open && (
+  <div
+    ref={dropdownRef}
+    onMouseEnter={handleMouseEnter}
+    onMouseLeave={handleMouseLeave}
+    className="fixed top-[10vh] right-0  w-72 sm:w-80 
+      bg-white rounded-sm shadow-2xl border border-gray-100
+      overflow-hidden z-[9999]
+      animate-[fadeIn_.2s_ease]"
+  >
+
+    {/* HEADER SECTION */}
+    <div className="px-4 py-4 bg-gradient-to-r from-violet-500 to-orange-400 text-white">
+
+      {!client ? (
+        <>
+          <h4 className="font-semibold text-lg">Welcome 👋</h4>
+          <p className="text-xs opacity-90">
+            Login to manage orders & profile
+          </p>
+
+          <button
+            onClick={() => {
+              setSignUpToggle(true);
+              setOpen(false);
+            }}
+            className="mt-3 w-full bg-white text-violet-600 
+              font-semibold py-2 rounded-md
+              hover:bg-gray-100 transition"
+          >
+            Login / Sign Up
+          </button>
+        </>
+      ) : (
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-white/30 
+            flex items-center justify-center text-lg font-bold">
+            {client?.fullName?.charAt(0)}
+          </div>
+
+          <div>
+            <p className="font-semibold text-sm">
+              {client?.fullName}
+            </p>
+            <p className="text-xs opacity-90">
+              {client?.email}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+
+    {/* MAIN MENU */}
+    <div className="py-2">
+
+      <DropdownItem icon={<UserRound size={18} />} text="My Profile" />
+      <DropdownItem icon={<ShoppingBag size={18} />} text="My Orders" />
+      <DropdownItem icon={<MapPin size={18} />} text="Addresses" />
+      <DropdownItem icon={<Heart size={18} />} text="Wishlist" />
+
+    </div>
+
+    {/* FOOTER SECTION */}
+    <div className="border-t border-gray-100 py-0">
+
+      <DropdownItem icon={<Phone size={18} />} text="Support" />
+
+      {client && (
+        <DropdownItem
+          icon={<LogOut size={18} />}
+          text="Logout"
+          danger
+        />
+      )}
+    </div>
+
+  </div>
+)}
         {/* Signup popup */}
         {signUpToggle && (
           <div
