@@ -138,10 +138,9 @@ const Description = ({ text }) => {
         {current.categoryName}
       </h2>
 
-      <p className="text-md text-gray-600 mb-5 line-clamp-6 sm:line-clamp-8">
-        {/* {current.description} */}
-        <Description text={current.description}/>
-      </p>
+      <div className="text-md text-gray-600 mb-5 line-clamp-6 sm:line-clamp-8">
+  <Description text={current.description} />
+</div>
 
       <div className="flex flex-row justify-center md:justify-start gap-5 w-full">
      <button

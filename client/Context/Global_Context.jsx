@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect, useMemo, useRef } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -28,30 +28,63 @@ export const AppContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const checkAuth = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setUser(null);
-        setLoading(false);
-        return;
-      }
+  // const checkAuth = async () => {
+  //   try {
+  //     const token = localStorage.getItem("token");
+  //     if (!token) {
+  //       setUser(null);
+  //       setLoading(false);
+  //       return;
+  //     }
 
-      const res = await axios.get(`${backendUrl}/api/protected`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setUser(res.data.user);
-    } catch (err) {
+  //     const res = await axios.get(`${backendUrl}/api/protected`, {
+  //       headers: { Authorization: `Bearer ${token}` },
+  //     });
+  //     setUser(res.data.user);
+  //   } catch (err) {
+  //     setUser(null);
+  //     console.error(err.response?.data?.message || err.message);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   checkAuth();
+  // }, [location.pathname]);
+
+
+
+const checkAuth = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
       setUser(null);
-      console.error(err.response?.data?.message || err.message);
-    } finally {
-      setLoading(false);
+      return;
     }
-  };
 
-  useEffect(() => {
-    checkAuth();
-  }, [location.pathname]);
+    const res = await axios.get(`${backendUrl}/api/protected`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    setUser(res.data.user);
+
+  } catch (err) {
+    if (err.response?.status === 401) {
+      setUser(null);
+      localStorage.removeItem("token"); // cleanup
+    } else {
+      console.error("Auth check failed:", err.message);
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
+useEffect(() => {
+  checkAuth();
+}, []);
+
 
   // -----------------------------
   // Shop & dependent data
@@ -68,23 +101,101 @@ export const AppContextProvider = ({ children }) => {
   const [InvoiceData, setInvoiceData] = useState();
   const [SelectedTemplate, setSelectedTemplate] = useState(null);
   const [signUpToggle, setSignUpToggle] = useState(false);
+  const [shopData, setShopData] = useState(null);
+  /* ---------------- ROUTE GUARD ---------------- */
+
+const MAIN_DOMAIN = "onlineshop4u.in";
+
+  const abortRef = useRef(null);
+  const currentShopRef = useRef(null);
+
+const MAIN_DOMAINS = ["localhost", "onlineshop4u.in"];
+
+const { shopIdentifier, isCustomDomain } = useMemo(() => {
+  const rawHost = window.location.hostname
+    .replace(/^www\./, "")
+    .split(":")[0]
+    .toLowerCase();
+
+  const pathParts = location.pathname.split("/").filter(Boolean);
+
+  const isLocal =
+    rawHost === "localhost" || rawHost.startsWith("127.");
+
+  const isMain = MAIN_DOMAINS.includes(rawHost);
+
+  const custom = !isLocal && !isMain;
+
+  return {
+    shopIdentifier: custom ? rawHost : pathParts[0] || null,
+    isCustomDomain: custom,
+  };
+}, [location.pathname, location.hostname]);
+useEffect(() => {
+  if (!shopIdentifier) return; // 🔥 guard
+
+  if (currentShopRef.current === shopIdentifier) return;
+
+  if (abortRef.current) abortRef.current.abort();
+
+  const controller = new AbortController();
+  abortRef.current = controller;
+
+  const fetchStore = async () => {
+    try {
+      const apiUrl = isCustomDomain
+        ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
+        : `${backendUrl}/api/allData/${shopIdentifier}`;
+
+      const { data } = await axios.get(apiUrl, {
+        signal: controller.signal,
+        timeout: 10000,
+      });
+
+      currentShopRef.current = shopIdentifier;
+
+      setShopData({
+        Shop: data?.shop || null,
+        Items: data?.allItems || [],
+        Categories: data?.categories || [],
+      });
+
+    } catch (err) {
+      if (axios.isCancel(err)) return;
+
+      console.error("Shop fetch failed:", err);
+
+      setShopData({
+        Shop: null,
+        Items: [],
+        Categories: [],
+      });
+    }
+  };
+
+  fetchStore();
+
+  return () => controller.abort();
+}, [shopIdentifier, isCustomDomain, backendUrl]);
 
 
-const hostname = window.location.hostname
-  .replace(/^www\./, "")
-  .toLowerCase();
+const buildPath = (path) => {
+  if (!path) return "/";
 
-const isMainDomain =
-  hostname === "localhost" ||
-  hostname === "onlineshop4u.in";
+  if (isCustomDomain) {
+    return path;
+  }
 
-const homePath = isMainDomain
-  ? `/${shop[0]?.shopUsername || ""}`
-  : "/";
+  if (!shopData?.Shop?.shopUsername) {
+    return path;
+  }
+
+  return `/${shopData?.Shop?.shopUsername}${path}`;
+};
+
   //client
 
   let [client, setClient] = useState([]);
-
   const fetchClient = async () => {
     try {
       const res = await axios.get(
@@ -255,8 +366,7 @@ const homePath = isMainDomain
             </div>
             <button
               onClick={() => {
-           
-navigate(`${homePath}/view-cart`)
+                  navigate(buildPath("/view-cart"));
                 toast.dismiss(t.id);
               }}
               className="text-indigo-600 text-xs font-semibold"
@@ -290,9 +400,7 @@ navigate(`${homePath}/view-cart`)
             </div>
             <button
               onClick={() => {
-            
-
-navigate(`${homePath}/view-cart`)
+                 navigate(buildPath("/view-cart"));
                 toast.dismiss(t.id);
               }}
               className="text-indigo-600 text-xs font-semibold"
@@ -465,17 +573,56 @@ navigate(`${homePath}/view-cart`)
     }
   }, [client]);
 
+  // const toggleWishlist = async (item, selectedOption) => {
+  //   if (!item?._id) return;
+
+  //   // 🔥 BLOCK IF NOT LOGGED IN
+  //   if (!client) {
+  //     toast.error("Please Register (Or) Login to continue!");
+  //     setTimeout(() => {
+  //       setSignUpToggle(true); // open auth modal
+  //     }, 3000);
+
+  //     return;
+  //   }
+
+  //   const productId = item._id.toString();
+  //   const variantId = selectedOption?._id?.toString() || null;
+
+  //   const exists = isInWishlist(productId, variantId);
+
+  //   try {
+  //     const url = exists
+  //       ? `${backendUrl}/api/clientAuth/wishlist/remove`
+  //       : `${backendUrl}/api/clientAuth/wishlist/add`;
+
+  //     await axios.post(
+  //       url,
+  //       { productId, variantId },
+  //       { withCredentials: true },
+  //     );
+
+  //     await fetchWishlist();
+  //   } catch (error) {
+  //     console.error("Wishlist toggle failed:", error);
+  //   }
+  // };
   const toggleWishlist = async (item, selectedOption) => {
     if (!item?._id) return;
 
-    // 🔥 BLOCK IF NOT LOGGED IN
+    /* ----------------- BLOCK IF NOT LOGGED IN ----------------- */
     if (!client) {
-      toast.error("Please Register (Or) Login to continue!");
-      setTimeout(() => {
-        setSignUpToggle(true); // open auth modal
-      }, 3000);
+      toast.error("Please login or create an account to save items");
 
-      return;
+      setTimeout(() => {
+        setSignUpToggle(true);
+      }, 1500);
+      // toast.error("Please login to continue", {
+      //   duration: 1500,
+      //   onClose: () => setSignUpToggle(true),
+      // });
+
+      return; // 🔥 IMPORTANT → no backend call
     }
 
     const productId = item._id.toString();
@@ -483,7 +630,13 @@ navigate(`${homePath}/view-cart`)
 
     const exists = isInWishlist(productId, variantId);
 
+    let toastId;
+
     try {
+      toastId = toast.loading(
+        exists ? "Removing from wishlist..." : "Adding to wishlist...",
+      );
+
       const url = exists
         ? `${backendUrl}/api/clientAuth/wishlist/remove`
         : `${backendUrl}/api/clientAuth/wishlist/add`;
@@ -491,15 +644,26 @@ navigate(`${homePath}/view-cart`)
       await axios.post(
         url,
         { productId, variantId },
-        { withCredentials: true },
+        {
+          withCredentials: true,
+        },
       );
 
       await fetchWishlist();
+
+      toast.dismiss(toastId);
+
+      toast.success(
+        exists ? "Removed from wishlist" : "Added to wishlist successfully",
+      );
     } catch (error) {
+      toast.dismiss(toastId);
+
+      toast.error(error?.response?.data?.message || "Something went wrong");
+
       console.error("Wishlist toggle failed:", error);
     }
   };
-
   const removeFromWishlist = async (productId, variantId) => {
     try {
       await axios.post(
@@ -590,6 +754,7 @@ navigate(`${homePath}/view-cart`)
     removeFromWishlist,
     signUpToggle,
     setSignUpToggle,
+    fetchClient,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

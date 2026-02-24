@@ -23,23 +23,13 @@ const ClientSignup = ({
   setLoading,
 }) => {
   const { backendUrl, setClient, client } = useContext(AppContext);
-  // let{shopUsername}=useParams();
-  const { shopUsername: paramShop } = useParams();
-
   const [Shop, setShop] = useState();
   const [isLogin, setIsLogin] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: "",
-    phone: "",
-    email: "",
-    password: "",
-  });
+
 
   const [otpModal, setOtpModal] = useState(false);
   const [resendTimer, setResendTimer] = useState(90);
   const [clientId, setClientId] = useState(null);
-
-  let [showPass, setShowPass] = useState(false);
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
@@ -91,14 +81,15 @@ const ClientSignup = ({
 
     email: Yup.string().email("Invalid email").required("Email is required!"),
 
-    password: Yup.string()
-      .min(6, "Minimum 6 characters")
-      .required("Password is required!"),
+  phone: Yup.string()
+    .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number!")
+    .required("Mobile number is required!"),
+    // password: Yup.string()
+    //   .min(6, "Minimum 6 characters")
+    //   .required("Password is required!"),
   });
 
   const RegisterForm = ({ setIsLogin }) => {
-    const [showPassword, setShowPassword] = useState(false);
-
     return (
       <div className="w-full sm:max-w-md sm:p-4  border border-gray-100 ">
         {/* Header */}
@@ -110,7 +101,7 @@ const ClientSignup = ({
         </p>
 
         <Formik
-          initialValues={{ fullName: "", email: "", password: "" }}
+          initialValues={{ fullName: "", email: "",phone:"" }}
           enableReinitialize={false} // 🔥 important
           validationSchema={RegisterSchema}
           onSubmit={async (values, { setSubmitting, resetForm }) => {
@@ -120,7 +111,8 @@ const ClientSignup = ({
               const cleanedData = {
                 fullName: values.fullName.trim(),
                 email: values.email.trim().toLowerCase(),
-                password: values.password,
+                    phone: values.phone.trim(),
+        
               };
 
               setLoading(true);
@@ -245,9 +237,35 @@ const ClientSignup = ({
                     className="text-xs text-red-500 mt-1 absolute right-2 bottom-0"
                   />
                 </div>
-
-                {/* Password */}
+    {/* Phone */}
                 <div className="relative">
+                  <label className="text-xs font-semibold text-gray-600">
+                    Phone *
+                  </label>
+
+                  <div className="relative mt-1">
+                    <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+                    <Field
+                      name="phone"
+                      type="tel"
+                      placeholder="+91 --"
+                      className={`w-full pl-10 pr-3 py-2.5 rounded-md border text-sm outline-none transition
+                    ${
+                      touched.phone && errors.phone
+                        ? "border-red-400 focus:ring-red-300"
+                        : "border-gray-300 focus:ring-[#80AB5E]"
+                    }`}
+                    />
+                  </div>
+
+                  <ErrorMessage
+                    name="phone"
+                    component="p"
+                    className="text-xs text-red-500 mt-1 absolute right-2 bottom-0"
+                  />
+                </div>
+                {/* Password */}
+                {/* <div className="relative">
                   <label className="text-xs font-semibold text-gray-600">
                     Password *
                   </label>
@@ -279,7 +297,7 @@ const ClientSignup = ({
                     component="p"
                     className="text-xs text-red-500 mt-1 absolute right-2 bottom-0"
                   />
-                </div>
+                </div> */}
 
                 {/* CTA */}
                 <button

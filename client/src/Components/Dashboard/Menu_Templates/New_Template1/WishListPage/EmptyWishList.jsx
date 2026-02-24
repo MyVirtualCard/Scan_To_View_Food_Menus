@@ -16,6 +16,8 @@ const EmptyWishList = ({ Shop }) => {
 
     return isMain ? `/${Shop?.shopUsername}${path}` : path;
   };
+
+
   return (
     <div className="w-full min-h-[60vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white  border border-gray-100 p-8 text-center flex flex-col items-center">

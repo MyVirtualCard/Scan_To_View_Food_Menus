@@ -50,6 +50,7 @@ import { BiSolidCart } from "react-icons/bi";
 import ShopSEO from "./ShopSEO";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+
 const New_Template1 = ({
   Shop,
   Items,
@@ -71,7 +72,8 @@ const New_Template1 = ({
   let [cartOpen, setCartOpen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [latestOrder, setLatestOrder] = useState(null);
-
+  //Navbar States
+  const [open, setOpen] = useState(false);
   // Auth check
   useEffect(() => {
     const checkClientLogin = async () => {
@@ -125,8 +127,7 @@ const New_Template1 = ({
     }
   };
 
-  //Navbar States
-  const [open, setOpen] = useState(false);
+
   // const DropdownItem = ({ icon, text }) => (
   //   <div
   //     className="flex items-center gap-3 px-2 py-2 text-sm text-gray-700
@@ -140,22 +141,47 @@ const New_Template1 = ({
   //     </p>
   //   </div>
   // );
-  const DropdownItem = ({ icon, text, danger }) => {
-  return (
-    <button
-      className={`w-full flex items-center gap-3 px-4 py-2 text-sm
-        transition-all duration-150
-        ${
-          danger
-            ? "text-red-600 hover:bg-red-50"
-            : "text-gray-700 hover:bg-gray-50"
-        }`}
-    >
-      <span className="opacity-80">{icon}</span>
-      {text}
-    </button>
-  );
-};
+
+  const DropdownItem = ({
+    icon,
+    text,
+    to,
+    onClick,
+    danger = false,
+    disabled = false,
+  }) => {
+    const location = useLocation();
+
+    const isActive = to && location.pathname.includes(to);
+
+    const baseClasses = `
+    w-full flex items-center gap-3 px-4 py-2 text-sm
+    transition-all duration-150 rounded-md
+    ${danger ? "text-red-600" : "text-gray-700"}
+    ${isActive ? "bg-gray-100 font-medium" : ""}
+    ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-50"}
+  `;
+
+    if (to) {
+      return (
+        <Link to={to} className={baseClasses}>
+          <span className="opacity-80">{icon}</span>
+          {text}
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        onClick={!disabled ? onClick : undefined}
+        disabled={disabled}
+        className={baseClasses}
+      >
+        <span className="opacity-80">{icon}</span>
+        {text}
+      </button>
+    );
+  };
   const dropdownRef = useRef(null);
   const closeTimerRef = useRef(null);
   const handleMouseEnter = () => {
@@ -168,7 +194,7 @@ const New_Template1 = ({
   const handleMouseLeave = () => {
     closeTimerRef.current = setTimeout(() => {
       setOpen(false);
-    }, 2000); // 2 seconds
+    }, 200); // 2 seconds
   };
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -211,143 +237,94 @@ const New_Template1 = ({
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
         <ShopSEO Shop={Shop} />
 
-        {/* Account box */}
-        {/* {open && (
+        {open && (
           <div
             ref={dropdownRef}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className="fixed w-[250px] top-16 right-1 mt-3 bg-white
-               border border-gray-200 shadow-xl z-[999]"
+            className="fixed top-[10vh] right-0  w-72 sm:w-80 
+      bg-white rounded-sm shadow-2xl border border-gray-100
+      overflow-hidden z-[9999]
+      animate-[fadeIn_.2s_ease]"
           >
-            {!client ? (
-              <>
-                <div className="title p-2 font-semibold">
-                  <h4>Welcome</h4>
-                  <small>To access account and Manage Orders</small>
-                </div>
-                <div className="actions w-full flex place-items-center justify-center">
-                  <Link
+            {/* HEADER SECTION */}
+            <div className="px-4 py-4 bg-gradient-to-r from-violet-500 to-orange-400 text-white">
+              {!client ? (
+                <>
+                  <h4 className="font-semibold text-lg">Welcome 👋</h4>
+                  <p className="text-xs opacity-90">
+                    Login to manage orders & profile
+                  </p>
+
+                  <button
                     onClick={() => {
-                      (setSignUpToggle(true), setOpen(false));
+                      setSignUpToggle(true);
+                      setOpen(false);
                     }}
-                    className="p-2 bg-violet-600 w-[90%] flex place-items-center justify-center text-white rounded-sm hover:bg-violet-700"
+                    className="mt-3 w-full bg-white text-violet-600 
+              font-semibold py-2 rounded-md
+              hover:bg-gray-100 transition"
                   >
-                    Login In / SignUp
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="title px-2 pt-1 font-semibold">
-                  <h4 className="flex place-items-center gap-1">
-                    Hi ,{client?.fullName}👋{" "}
-                  </h4>
-                </div>
-                <div className="actions w-full flex place-items-center justify-start px-2">
-                  <small className="text-gray-600 text-sm">
-                    {client?.email}
-                  </small>
-                </div>
-              </>
-            )}
+                    Login / Sign Up
+                  </button>
+                </>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-full bg-white/30 
+            flex items-center justify-center text-lg font-bold"
+                  >
+                    {client?.fullName?.charAt(0)}
+                  </div>
 
-            <DropdownItem icon={<UserRound />} text="My Profile" />
-            <DropdownItem icon={<ShoppingBag />} text="My Orders" />
-            <DropdownItem icon={<MapPin />} text="Addresses" />
-            <DropdownItem icon={<Heart />} text="Wishlist" />
+                  <div>
+                    <p className="font-semibold text-sm">{client?.fullName}</p>
+                    <p className="text-xs opacity-90">{client?.email}</p>
+                  </div>
+                </div>
+              )}
+            </div>
 
-            <div className="border-t border-gray-300">
-              <DropdownItem icon={<Phone />} text="Support" />
+            {/* MAIN MENU */}
+            <div className="py-2">
+              {/* <DropdownItem onClick={()=>navigate('/my-account/profile')} icon={<UserRound size={18} />} text="My Profile" /> */}
+              <DropdownItem
+                to={`/${Shop?.shopUsername}/my-account/profile`}
+                icon={<UserRound size={18} />}
+                text="My Profile"
+              />
+              <DropdownItem
+                to={`/${Shop?.shopUsername}/my-account/orders`}
+                icon={<ShoppingBag size={18} />}
+                text="My Orders"
+              />
+              <DropdownItem
+                to={`/${Shop?.shopUsername}/my-account/address`}
+                icon={<MapPin size={18} />}
+                text="Addresses"
+              />
+              <DropdownItem
+                to={`/${Shop?.shopUsername}/my-account/wishlist`}
+                icon={<Heart size={18} />}
+                text="Wishlist"
+              />
+            </div>
+
+            {/* FOOTER SECTION */}
+            <div className="border-t border-gray-100 py-0">
+              <DropdownItem icon={<Phone size={18} />} text="Support" />
+
               {client && (
                 <DropdownItem
-                  icon={<LogOut />}
+                  onClick={handleLogout}
+                  icon={<LogOut size={18} />}
                   text="Logout"
                   danger
-                  className="text-red-600"
                 />
               )}
             </div>
           </div>
-        )} */}
-        {open && (
-  <div
-    ref={dropdownRef}
-    onMouseEnter={handleMouseEnter}
-    onMouseLeave={handleMouseLeave}
-    className="fixed top-[10vh] right-0  w-72 sm:w-80 
-      bg-white rounded-sm shadow-2xl border border-gray-100
-      overflow-hidden z-[9999]
-      animate-[fadeIn_.2s_ease]"
-  >
-
-    {/* HEADER SECTION */}
-    <div className="px-4 py-4 bg-gradient-to-r from-violet-500 to-orange-400 text-white">
-
-      {!client ? (
-        <>
-          <h4 className="font-semibold text-lg">Welcome 👋</h4>
-          <p className="text-xs opacity-90">
-            Login to manage orders & profile
-          </p>
-
-          <button
-            onClick={() => {
-              setSignUpToggle(true);
-              setOpen(false);
-            }}
-            className="mt-3 w-full bg-white text-violet-600 
-              font-semibold py-2 rounded-md
-              hover:bg-gray-100 transition"
-          >
-            Login / Sign Up
-          </button>
-        </>
-      ) : (
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-white/30 
-            flex items-center justify-center text-lg font-bold">
-            {client?.fullName?.charAt(0)}
-          </div>
-
-          <div>
-            <p className="font-semibold text-sm">
-              {client?.fullName}
-            </p>
-            <p className="text-xs opacity-90">
-              {client?.email}
-            </p>
-          </div>
-        </div>
-      )}
-    </div>
-
-    {/* MAIN MENU */}
-    <div className="py-2">
-
-      <DropdownItem icon={<UserRound size={18} />} text="My Profile" />
-      <DropdownItem icon={<ShoppingBag size={18} />} text="My Orders" />
-      <DropdownItem icon={<MapPin size={18} />} text="Addresses" />
-      <DropdownItem icon={<Heart size={18} />} text="Wishlist" />
-
-    </div>
-
-    {/* FOOTER SECTION */}
-    <div className="border-t border-gray-100 py-0">
-
-      <DropdownItem icon={<Phone size={18} />} text="Support" />
-
-      {client && (
-        <DropdownItem
-          icon={<LogOut size={18} />}
-          text="Logout"
-          danger
-        />
-      )}
-    </div>
-
-  </div>
-)}
+        )}
         {/* Signup popup */}
         {signUpToggle && (
           <div
