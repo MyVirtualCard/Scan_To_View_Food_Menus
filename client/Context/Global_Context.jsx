@@ -546,10 +546,10 @@ const buildPath = (path) => {
   const [wishlist, setWishlist] = useState([]);
 
   // Load from localStorage
-  useEffect(() => {
-    const storedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-    setWishlist(storedWishlist);
-  }, []);
+  // useEffect(() => {
+  //   const storedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+  //   setWishlist(storedWishlist);
+  // }, []);
 
   const fetchWishlist = async () => {
     try {
