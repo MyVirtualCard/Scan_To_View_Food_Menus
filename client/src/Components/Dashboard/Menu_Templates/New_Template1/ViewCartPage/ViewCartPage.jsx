@@ -377,7 +377,8 @@ console.log(cart)
                             </div>
 
                             <div className="actions flex place-items-start gap-5 font-semibold mt-3 ">
-                              <div
+                              <button
+                              type="button"
                                 onClick={async (e) => {
                                   e.stopPropagation();
 
@@ -393,18 +394,27 @@ console.log(cart)
                                     selectedOption || null,
                                   );
                                 }}
-                                className="save text-sm sm:text-[1rem] text-green-800 hover:text-green-900 cursor-pointer"
+                                 className=" py-2.5 text-sm font-medium rounded-md
+      text-green-600
+      active:scale-[0.97]
+      transition-all duration-150
+     hover:text-green-700"
                               >
                                 SAVE FOR LATER
-                              </div>
-                              <div
+                              </button>
+                              <button
+                              type="button"
                                 onClick={() =>
                                   removeFromCart(item._id, selectedOption)
                                 }
-                                className="save text-sm sm:text-[1rem] remove text-red-500 hover:text-red-600 cursor-pointer"
+                            className=" py-2.5 text-sm font-medium rounded-md
+       text-red-600 
+      active:scale-[0.97]
+      transition-all duration-150
+      hover:text-red-700"
                               >
                                 REMOVE
-                              </div>
+                              </button>
                             </div>
                           </div>
                         </div>

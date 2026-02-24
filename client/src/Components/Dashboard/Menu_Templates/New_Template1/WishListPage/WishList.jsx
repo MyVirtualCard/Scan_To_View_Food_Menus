@@ -251,10 +251,10 @@ const formattedVariants = Object.entries(variantData)
           </div>
 
           {/* ACTIONS */}
-          <div className="flex gap-4 font-semibold mt-3">
+          {/* <div className="flex gap-4 font-semibold mt-3">
 
             
-            {/* Move to Cart */}
+         
             <div
             onClick={(e) => {
   e.stopPropagation();
@@ -303,22 +303,6 @@ const formattedVariants = Object.entries(variantData)
               MOVE TO CART
             </div>
 
-
-            {/* Remove */}
-   
-{/* <div
-  onClick={(e) => {
-    e.stopPropagation();
-console.log(selectedOption)
-    const productId = item._id?.toString();
-    const variantId = selectedOption?._id?.toString() || null;
-
-    removeFromWishlist(productId, variantId);
-  }}
-  className="text-red-500 text-sm sm:text-[1rem] cursor-pointer"
->
-  REMOVE
-</div> */}
 <div
   onClick={(e) => {
     e.stopPropagation();
@@ -333,7 +317,85 @@ console.log(selectedOption)
   REMOVE
 </div>
 
-          </div>
+
+
+          </div> */}
+          
+<div className="flex justify-start gap-5 mt-3 font-semibold w-full">
+  
+  {/* MOVE TO CART */}
+  <button
+    type="button"
+    onClick={(e) => {
+      e.stopPropagation();
+
+      const productId = item._id.toString();
+      const variantId = item.wishlistVariantId || null;
+
+      let selectedVariantObject = null;
+
+      if (variantId) {
+        if (item.variants?.length) {
+          selectedVariantObject = item.variants.find(
+            (v) => v._id.toString() === variantId.toString()
+          );
+        }
+
+        if (!selectedVariantObject && item.sizes?.length) {
+          selectedVariantObject = item.sizes.find(
+            (v) => v._id.toString() === variantId.toString()
+          );
+        }
+
+        if (!selectedVariantObject && item.footwearVariants?.length) {
+          for (const sizeGroup of item.footwearVariants) {
+            const found = sizeGroup.colors?.find(
+              (c) => c._id.toString() === variantId.toString()
+            );
+            if (found) {
+              selectedVariantObject = {
+                ...found,
+                size: sizeGroup.size,
+              };
+              break;
+            }
+          }
+        }
+      }
+
+      addToCart(item, selectedVariantObject);
+      removeFromWishlist(productId, variantId);
+    }}
+    className=" py-2.5 text-sm font-medium rounded-md
+      text-green-600
+      active:scale-[0.97]
+      transition-all duration-150
+     hover:text-green-700"
+  >
+    Move to Cart
+  </button>
+
+
+  {/* REMOVE */}
+  <button
+    type="button"
+    onClick={(e) => {
+      e.stopPropagation();
+      removeFromWishlist(
+        item._id.toString(),
+        item.wishlistVariantId || null
+      );
+    }}
+    className=" py-2.5 text-sm font-medium rounded-md
+       text-red-600 
+      active:scale-[0.97]
+      transition-all duration-150
+      hover:text-red-700"
+  >
+    Remove
+  </button>
+
+</div>
         </div>
       </div>
     </motion.div>

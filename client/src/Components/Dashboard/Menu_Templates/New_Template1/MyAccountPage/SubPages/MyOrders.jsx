@@ -13,6 +13,7 @@ import { Home, Menu } from "lucide-react";
 const EmptyOrders = ({ Shop }) => {
   const navigate = useNavigate();
 let{setSidebarOpen,lastSegment}=useOutletContext();
+
   const buildPath = (path) => {
     const hostname = window.location.hostname
       .replace(/^www\./, "")
@@ -34,7 +35,7 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
               >
                 <Menu size={20} /> <span>My {lastSegment}</span> 
               </button>
-      <div className="SM:max-w-xl w-full border border-gray-100 p-2 sm:p-10 text-center flex flex-col items-center">
+      <div className="SM:max-w-xl w-full border border-gray-100 p-1 sm:p-10 text-center flex flex-col items-center">
 
         {/* Illustration */}
         <div className="w-56 sm:w-72 mb-6">
@@ -60,7 +61,7 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
             className="flex items-center justify-center gap-1 sm:gap-2
               bg-gradient-to-r from-violet-600 to-violet-700
               hover:from-violet-700 hover:to-violet-800
-              text-white px-4 sm:px-8 py-2 rounded-md text-sm font-semibold
+              text-white px-4 sm:px-8 py-2 rounded-md text-[0.7rem] sm:text-sm font-semibold
               shadow-md transition-all duration-300 active:scale-[0.98]"
           >
             <FiShoppingBag size={16} />
@@ -70,7 +71,7 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
 
           <button
             onClick={() => navigate(buildPath("/"))}
-            className="flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-8 py-3 rounded-md text-sm font-medium
+            className="flex items-center justify-center gap-1 sm:gap-2 px-4 py-2 sm:px-8 sm:py-3 rounded-md text-sm font-medium
               border border-gray-300 text-gray-700
               hover:bg-gray-100 transition"
           >
@@ -86,6 +87,7 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
 
 const MyOrders = () => {
   const navigate = useNavigate();
+  let {Shop}=useOutletContext();
   const { backendUrl, client, socket } = useContext(AppContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -194,7 +196,7 @@ useEffect(() => {
   if (orders?.length === 0) {
     return (
       <>
-        <EmptyOrders />
+        <EmptyOrders Shop={Shop} />
       </>
     );
   }

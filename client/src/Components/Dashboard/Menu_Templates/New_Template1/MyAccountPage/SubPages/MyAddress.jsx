@@ -33,7 +33,7 @@ const EmptyAddress = ({ Shop }) => {
                    >
                      <Menu size={20} /> <span>My {lastSegment}</span> 
                    </button>
-      <div className="max-w-lg w-full bg-white rounded-lg shadow-sm border border-gray-100 p-2 sm:p-10 text-center flex flex-col items-center">
+      <div className="max-w-lg w-full bg-white rounded-sm my-2 border border-gray-100 p-2 sm:p-10 text-center flex flex-col items-center">
         {/* Illustration */}
         <div className="w-52 sm:w-72 mb-6">
           <Lottie animationData={emptyAddress} loop autoplay />
@@ -52,8 +52,9 @@ const EmptyAddress = ({ Shop }) => {
 
         {/* CTA Button */}
         <button
+        disabled
           onClick={() => navigate(buildPath("/my-account/addresses/add"))}
-          className="flex items-center justify-center gap-2
+          className="flex items-center justify-center gap-2 cursor-not-allowed
             bg-gradient-to-r from-blue-600 to-blue-700
             hover:from-blue-700 hover:to-blue-800
             text-white px-7 py-2.5 rounded-sm text-sm font-semibold
@@ -91,7 +92,7 @@ const EmptyProfile = ({ Shop }) => {
           >
             <Menu size={20} /> <span>My {lastSegment}</span> 
           </button>
-      <div className="sm:max-w-xl w-full bg-white border border-gray-100 p-2  sm:p-8 sm:p-10 text-center flex flex-col items-center rounded-md">
+      <div className="sm:max-w-xl w-full  border border-gray-100 p-2  sm:p-8 text-center flex flex-col items-center ">
         {/* Animation */}
         <div className="w-56 sm:w-72 mb-6">
           <Lottie animationData={emptyProfileImage} loop autoplay />
