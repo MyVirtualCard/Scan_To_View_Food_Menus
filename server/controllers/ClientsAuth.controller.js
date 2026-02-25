@@ -473,12 +473,316 @@ export const updateClientProfile = async (req, res) => {
   }
 };
 
+export const addAddress = async (req, res) => {
+  try {
+    const clientId = req.clientId; // from auth middleware
+    const newAddress = req.body;
+
+    const client = await ClientsAuthModel.findById(clientId);
+
+    if (!client) {
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
+    }
+
+    // If first address → auto default
+    if (client.addresses.length === 0) {
+      newAddress.isDefault = true;
+    }
+
+    // If user explicitly sets default
+    if (newAddress.isDefault) {
+      client.addresses.forEach(addr => {
+        addr.isDefault = false;
+      });
+    }
+
+    client.addresses.push(newAddress);
+
+    await client.save();
+
+    return res.status(201).json({
+      success: true,
+      message: "Address added successfully",
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
 
 
+export const updateAddress = async (req, res) => {
+  try {
+    const { addressId } = req.params;
+    const clientId = req.clientId;
+    const updatedData = req.body;
 
+    // 🔒 Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(addressId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid address ID",
+      });
+    }
 
+    const client = await ClientsAuthModel.findById(clientId);
 
+    if (!client) {
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
+    }
 
+    const address = client.addresses.find(
+      (addr) => addr._id.toString() === addressId
+    );
+
+    if (!address) {
+      return res.status(404).json({
+        success: false,
+        message: "Address not found",
+      });
+    }
+
+    if (address.isDeleted) {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot update deleted address",
+      });
+    }
+
+    // 🔥 Allowed fields only (protect schema integrity)
+    const allowedFields = [
+      "fullName",
+      "phone",
+      "line1",
+      "line2",
+      "city",
+      "state",
+      "country",
+      "pincode",
+      "label",
+      "isDefault",
+      "landmark",
+      "geo",
+    ];
+
+    allowedFields.forEach((field) => {
+      if (updatedData[field] !== undefined) {
+        address[field] = updatedData[field];
+      }
+    });
+
+    // 🔥 Handle default logic
+    if (updatedData.isDefault === true) {
+      client.addresses.forEach((addr) => {
+        if (!addr.isDeleted) {
+          addr.isDefault = false;
+        }
+      });
+
+      address.isDefault = true;
+    }
+
+    // 🔥 Ensure at least one default exists
+    const activeAddresses = client.addresses.filter(
+      (a) => !a.isDeleted
+    );
+
+    const hasDefault = activeAddresses.some((a) => a.isDefault);
+
+    if (!hasDefault && activeAddresses.length > 0) {
+      activeAddresses[0].isDefault = true;
+    }
+
+    await client.save();
+
+    return res.json({
+      success: true,
+      message: "Address updated successfully",
+    });
+
+  } catch (error) {
+    console.error("Update Address Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+export const setDefaultAddress = async (req, res) => {
+  try {
+    const { addressId } = req.params;
+    const clientId = req.clientId;
+
+    const client = await ClientsAuthModel.findById(clientId);
+
+    if (!client) {
+      return res.status(404).json({ success: false });
+    }
+
+    client.addresses.forEach(addr => {
+      addr.isDefault = addr._id.toString() === addressId;
+    });
+
+    await client.save();
+
+    res.json({ success: true });
+
+  } catch (err) {
+    res.status(500).json({ success: false });
+  }
+};
+
+export const deleteAddress = async (req, res) => {
+  try {
+    const { addressId } = req.params;
+
+    if (!addressId) {
+      return res.status(400).json({
+        success: false,
+        message: "Address ID required",
+      });
+    }
+
+    const client = await ClientsAuthModel.findById(req.clientId);
+
+    if (!client) {
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
+    }
+
+    const address = client.addresses.id(addressId);
+
+    if (!address || address.isDeleted) {
+      return res.status(404).json({
+        success: false,
+        message: "Address not found",
+      });
+    }
+
+    const activeAddresses = client.addresses.filter(
+      (addr) => !addr.isDeleted
+    );
+
+    // 🚨 Prevent deleting last active address
+    if (activeAddresses.length === 1) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one address must remain",
+      });
+    }
+
+    const wasDefault = address.isDefault;
+
+    // 🔥 Soft delete
+    address.isDeleted = true;
+    address.isDefault = false;
+
+    // 🔥 Reassign default safely
+    if (wasDefault) {
+      const nextAddress = client.addresses.find(
+        (addr) => !addr.isDeleted
+      );
+
+      if (nextAddress) {
+        nextAddress.isDefault = true;
+      }
+    }
+
+    await client.save();
+
+    return res.json({
+      success: true,
+      message: "Address removed successfully",
+    });
+
+  } catch (err) {
+    console.error("Delete Address Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const restoreAddress = async (req, res) => {
+  try {
+    const { addressId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(addressId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid address ID",
+      });
+    }
+
+    const client = await ClientsAuthModel.findById(req.clientId);
+
+    if (!client) {
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
+    }
+
+    // 🔥 Find specific address manually (more explicit)
+    const address = client.addresses.find(
+      (addr) => addr._id.toString() === addressId
+    );
+
+    if (!address) {
+      return res.status(404).json({
+        success: false,
+        message: "Address not found",
+      });
+    }
+
+    if (!address.isDeleted) {
+      return res.status(400).json({
+        success: false,
+        message: "Address is already active",
+      });
+    }
+
+    // 🔥 Restore
+    address.isDeleted = false;
+
+    // 🔥 Ensure single default rule
+    const activeAddresses = client.addresses.filter(
+      (a) => !a.isDeleted
+    );
+
+    const hasDefault = activeAddresses.some((a) => a.isDefault);
+
+    if (!hasDefault) {
+      address.isDefault = true;
+    }
+
+    await client.save();
+
+    return res.json({
+      success: true,
+      message: "Address restored successfully",
+    });
+
+  } catch (err) {
+    console.error("Restore Address Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
 
 
 

@@ -20,6 +20,11 @@ import {
   getWishlist,
   getClientFullData,
   updateClientProfile,
+  addAddress,
+  setDefaultAddress,
+  deleteAddress,
+  restoreAddress,
+  updateAddress,
 } from "../controllers/ClientsAuth.controller.js";
 import {
   ValidateClientToken,
@@ -37,6 +42,38 @@ router.post("/register", registerClient);
 router.post("/verify-otp", verifyClientOtp); // 🔑 OTP verification
 router.post("/login", loginClient);
 router.put("/client/update-profile", ValidateClientToken, updateClientProfile);
+// CREATE
+router.post("/client/addresses", ValidateClientToken, addAddress);
+
+// UPDATE
+router.put("/client/addresses/:addressId", ValidateClientToken, updateAddress);
+
+// DELETE
+router.delete(
+  "/client/addresses/:addressId",
+  ValidateClientToken,
+  deleteAddress,
+);
+
+// SET DEFAULT
+router.patch(
+  "/client/addresses/:addressId/default",
+  ValidateClientToken,
+  setDefaultAddress,
+);
+//Restore Addresss
+router.patch(
+  "/client/addresses/:addressId/restore",
+  ValidateClientToken,
+  restoreAddress,
+);
+
+
+
+
+
+
+
 
 
 

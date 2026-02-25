@@ -127,29 +127,79 @@ import mongoose from "mongoose";
 
 const addressSchema = new mongoose.Schema(
   {
-    label: { type: String, default: "Home" },
+    label: {
+      type: String,
+      enum: ["Home", "Work", "Other"],
+      default: "Home",
+    },
 
-    fullName: { type: String, required: true, trim: true },
-    phone: { type: String, required: true, trim: true },
+    fullName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-    line1: { type: String, required: true, trim: true },
-    line2: { type: String, trim: true },
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-    city: { type: String, required: true, trim: true },
-    state: { type: String, required: true, trim: true },
-    country: { type: String, default: "India" },
-    pincode: { type: String, required: true, trim: true },
+    line1: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-    landmark: { type: String },
+    line2: {
+      type: String,
+      trim: true,
+    },
+
+    city: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    state: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      default: "India",
+    },
+
+    pincode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    landmark: {
+      type: String,
+      trim: true,
+    },
 
     geo: {
       lat: Number,
       lng: Number,
     },
 
-    isDefault: { type: Boolean, default: false },
+    isDefault: {
+      type: Boolean,
+      default: false,
+    },
+
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
   },
-  { _id: true }
+  { _id: true, timestamps: true }
 );
 const wishlistSchema = new mongoose.Schema(
   {

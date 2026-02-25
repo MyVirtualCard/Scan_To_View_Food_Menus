@@ -139,7 +139,7 @@ const MyAccountPage = () => {
         path: `${base}/orders`,
       },
       {
-        name: "My Addresses",
+        name: "My Address",
         icon: <MapPin size={18} />,
         path: `${base}/address`,
       },

@@ -741,7 +741,7 @@ const countryCodes = [
   { code: "+44", label: "UK", flag: "🇬🇧" },
   { code: "+971", label: "UAE", flag: "🇦🇪" },
 ];
-const [selectedCountry, setSelectedCountry] = useState(countryCodes[0]);
+
 
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
   const [existingShopUrl, setExistingShopUrl] = useState("");
