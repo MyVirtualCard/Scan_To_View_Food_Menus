@@ -22,16 +22,16 @@ import {
   verifyRazorpayPayment,
   getOrdersByShopId,
 } from "../controllers/Orders.controller.js";
-import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
+import { ValidateClientToken, ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
 const router = express.Router();
 
 // 🔹 Place order (COD or guest order)
-router.post("/", createOrder);
+router.post("/",ValidateClientToken, createOrder);
 
 // 🔹 Razorpay routes
-router.post("/razorpay/create", createOrder);
-router.post("/razorpay/verify", verifyRazorpayPayment);
+router.post("/razorpay/create",ValidateClientToken, createOrder);
+router.post("/razorpay/verify",ValidateClientToken, verifyRazorpayPayment);
 
 // 🔹 Get orders
 router.get("/", ValidateToken, getOrders);        // ✅ protect

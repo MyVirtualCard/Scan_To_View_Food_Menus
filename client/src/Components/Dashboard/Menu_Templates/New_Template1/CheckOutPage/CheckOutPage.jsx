@@ -140,22 +140,217 @@ const CheckOutPage = () => {
     });
   };
 
-  const onRazorpay = async ({ cart, address, client, Shop }) => {
-    try {
-      // 1️⃣ Load Razorpay Script
-      const isLoaded = await loadRazorpayScript();
-      if (!isLoaded) {
-        toast.error("Payment gateway failed to load.");
-        return;
-      }
+  // const onRazorpay = async ({ addressId, contact }) => {
+  //   try {
+  //     const isLoaded = await loadRazorpayScript();
+  //     if (!isLoaded) {
+  //       toast.error("Payment gateway failed to load.");
+  //       return;
+  //     }
 
-      // 2️⃣ Create Razorpay Order (pending order created in backend)
-      const { data } = await axios.post(`${backendUrl}/api/orders`, {
-        clientId: client?._id,
-        shopId: Shop?._id,
-        shopUsername: Shop?.shopUsername,
-        items: cart, // keep for now (backend create uses it)
-        address,
+  //     const { data } = await axios.post(
+  //       `${backendUrl}/api/orders`,
+  //       {
+  //         shopId: Shop._id,
+  //         shopUsername: Shop.shopUsername,
+  //         items: cart,
+  //         addressId,
+  //         subTotal: cartTotals.subTotal,
+  //         discount: 0,
+  //         deliveryCharge,
+  //         gst: cartTotals.totalGST,
+  //         grandTotal: finalGrandTotal,
+  //         totalAmount: finalGrandTotal,
+  //         paymentMethod: "razorpay",
+  //         isGuest: !client,
+  //         contact,
+  //       },
+  //       { withCredentials: true },
+  //     );
+
+  //     if (!data.success) {
+  //       toast.error(data.message);
+  //       return;
+  //     }
+
+  //     const { razorpayOrder, key } = data;
+
+  //     // 3️⃣ Razorpay Options
+  //     const options = {
+  //       key,
+  //       amount: razorpayOrder.amount,
+  //       currency: razorpayOrder.currency,
+  //       order_id: razorpayOrder.id,
+  //       name: Shop?.shopName || "Online Store",
+  //       description: "Secure Payment",
+  //       prefill: {
+  //         name: contact.fullName,
+  //         email: contact.email,
+  //         contact: contact.phone,
+  //       },
+  //       theme: { color: "#4f46e5" },
+
+  //       // 4️⃣ Payment Success Handler
+  //       //         handler: async (response) => {
+  //       //           try {
+  //       //             toast.loading("Verifying payment...");
+
+  //       //             const verifyRes = await axios.post(
+  //       //               `${backendUrl}/api/orders/razorpay/verify`,
+  //       //               {
+  //       //                 razorpay_order_id: response.razorpay_order_id,
+  //       //                 razorpay_payment_id: response.razorpay_payment_id,
+  //       //                 razorpay_signature: response.razorpay_signature,
+  //       //               },
+  //       //             );
+
+  //       //             toast.dismiss();
+
+  //       //             if (!verifyRes.data.success) {
+  //       //               toast.error("Payment verification failed.");
+  //       //               return;
+  //       //             }
+
+  //       //             const confirmedOrder = verifyRes.data.order;
+  //       // // Resolve base path
+  //       // const basePath = Shop?.customDomain
+  //       //   ? "/"
+  //       //   : `/${Shop?.shopUsername}`;
+
+  //       // navigate(basePath, { replace: true });
+
+  //       //             // ✅ Success Flow
+  //       //             setCart([]);
+  //       //           } catch (error) {
+  //       //             toast.dismiss();
+  //       //             toast.error("Payment verification failed.");
+  //       //           }
+  //       //         },
+  //       handler: async (response) => {
+  //         try {
+  //           const verifyToast = toast.loading("Verifying payment...");
+
+  //           const verifyRes = await axios.post(
+  //             `${backendUrl}/api/orders/razorpay/verify`,
+  //             {
+  //               razorpay_order_id: response.razorpay_order_id,
+  //               razorpay_payment_id: response.razorpay_payment_id,
+  //               razorpay_signature: response.razorpay_signature,
+  //             },
+  //             { withCredentials: true },
+  //           );
+
+  //           toast.dismiss(verifyToast);
+
+  //           if (!verifyRes.data.success) {
+  //             toast.error("Payment verification failed.");
+  //             return;
+  //           }
+
+  //           setCart([]);
+  //           toast.success("Order placed successfully!");
+
+  //           const basePath = Shop?.customDomain
+  //             ? "/"
+  //             : `/${Shop?.shopUsername}`;
+
+  //           navigate(basePath, { replace: true });
+  //         } catch {
+  //           toast.error("Payment verification failed.");
+  //         }
+  //       },
+  //       modal: {
+  //         ondismiss: () => {
+  //           toast.info("Payment cancelled.");
+  //         },
+  //       },
+  //     };
+
+  //     const rzp = new window.Razorpay(options);
+  //     rzp.open();
+  //   } catch (error) {
+  //     console.error(error);
+  //     toast.error(error?.response.data?.message ||"Something went wrong.");
+  //   }
+  // };
+
+  // const handleRazorpay = async (values) => {
+  //   if (isPlacingOrder) return; // 🔒 prevent double click
+
+  //   if (!cart || cart.length === 0) {
+  //     toast.error("Your cart is empty.");
+  //     return;
+  //   }
+
+  //   if (!Shop?._id) {
+  //     toast.error("Shop information missing.");
+  //     return;
+  //   }
+
+  //   setIsPlacingOrder(true);
+
+  //   let activeClient = client;
+  //   const loadingToast = toast.loading("Preparing secure payment...");
+
+  //   try {
+  //     // 1️⃣ Create guest client if needed
+  //     if (!activeClient) {
+  //       const { data } = await axios.post(
+  //         `${backendUrl}/api/clientAuth/guest/${Shop?.shopUsername}`,
+  //         { ...values, shopId: Shop._id },
+  //         { withCredentials: true },
+  //       );
+
+  //       if (!data.success) {
+  //         throw new Error(data.message || "Guest login failed.");
+  //       }
+
+  //       activeClient = data.client;
+  //       setClient(activeClient);
+  //     }
+
+  //     // 2️⃣ Close loading toast BEFORE opening Razorpay
+  //     toast.dismiss(loadingToast);
+
+  //     // 3️⃣ Trigger Razorpay
+  //     await onRazorpay({
+  //       cart,
+  //       address: values,
+  //       client: activeClient,
+  //       Shop,
+  //     });
+  //   } catch (err) {
+  //     toast.dismiss(loadingToast);
+  //     toast.error(err?.message || "Something went wrong.");
+  //   } finally {
+  //     setIsPlacingOrder(false);
+  //   }
+  // };
+
+  // 🚚 Delivery Charge Calculation
+const onRazorpay = async ({ addressId, contact }) => {
+  setIsPlacingOrder(true)
+  try {
+    if (!cart?.length) {
+      toast.error("Cart is empty.");
+      return;
+    }
+
+    const isLoaded = await loadRazorpayScript();
+    if (!isLoaded) {
+      toast.error("Payment gateway failed to load.");
+      return;
+    }
+
+    const createToast = toast.loading("Creating order...");
+
+    const { data } = await axios.post(
+      `${backendUrl}/api/orders`,
+      {
+        shopId: Shop._id,
+        shopUsername: Shop.shopUsername,
+        items: cart, // backend will sanitize
+        addressId,
         subTotal: cartTotals.subTotal,
         discount: 0,
         deliveryCharge,
@@ -163,127 +358,97 @@ const CheckOutPage = () => {
         grandTotal: finalGrandTotal,
         totalAmount: finalGrandTotal,
         paymentMethod: "razorpay",
-        email: client?.email,
         isGuest: !client,
-      });
-
-      if (!data.success) {
-        toast.error(data.message);
-        return;
-      }
-
-      const { razorpayOrder, key } = data;
-
-      // 3️⃣ Razorpay Options
-      const options = {
-        key,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-        order_id: razorpayOrder.id,
-        name: Shop?.shopName || "Online Store",
-        description: "Secure Payment",
-        prefill: {
-          name: client?.fullName || "",
-          email: client?.email || "",
-          contact: client?.phone || "",
-        },
-        theme: { color: "#4f46e5" },
-
-        // 4️⃣ Payment Success Handler
-//         handler: async (response) => {
-//           try {
-//             toast.loading("Verifying payment...");
-
-//             const verifyRes = await axios.post(
-//               `${backendUrl}/api/orders/razorpay/verify`,
-//               {
-//                 razorpay_order_id: response.razorpay_order_id,
-//                 razorpay_payment_id: response.razorpay_payment_id,
-//                 razorpay_signature: response.razorpay_signature,
-//               },
-//             );
-
-//             toast.dismiss();
-
-//             if (!verifyRes.data.success) {
-//               toast.error("Payment verification failed.");
-//               return;
-//             }
-
-//             const confirmedOrder = verifyRes.data.order;
-// // Resolve base path
-// const basePath = Shop?.customDomain
-//   ? "/"
-//   : `/${Shop?.shopUsername}`;
-
-// navigate(basePath, { replace: true });
-
-//             // ✅ Success Flow
-//             setCart([]);
-//           } catch (error) {
-//             toast.dismiss();
-//             toast.error("Payment verification failed.");
-//           }
-//         },
-handler: async (response) => {
-  try {
-    toast.loading("Verifying payment...");
-
-    const verifyRes = await axios.post(
-      `${backendUrl}/api/orders/razorpay/verify`,
-      {
-        razorpay_order_id: response.razorpay_order_id,
-        razorpay_payment_id: response.razorpay_payment_id,
-        razorpay_signature: response.razorpay_signature,
-      }
+        contact,
+      },
+      { withCredentials: true }
     );
 
-    toast.dismiss();
+    toast.dismiss(createToast);
 
-    if (!verifyRes.data.success) {
-      toast.error("Payment verification failed.");
+    if (!data?.success || !data?.razorpayOrder) {
+      toast.error(data?.message || "Failed to create order.");
       return;
     }
 
-    const confirmedOrder = verifyRes.data.order;
+    const { razorpayOrder, key } = data;
 
-    // ✅ Clear cart
-    setCart([]);
+    const options = {
+      key,
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+      order_id: razorpayOrder.id,
+      name: Shop?.shopName || "Online Store",
+      description: "Secure Payment",
+      prefill: {
+        name: contact?.fullName || "",
+        email: contact?.email || "",
+        contact: contact?.phone || "",
+      },
+      theme: { color: "#4f46e5" },
 
-    toast.success("Order placed successfully!");
+      handler: async (response) => {
+        try {
+          const verifyToast = toast.loading("Verifying payment...");
 
-    // ✅ Navigate to shop home
-    const basePath = Shop?.customDomain
-      ? "/"
-      : `/${Shop?.shopUsername}`;
+          const verifyRes = await axios.post(
+            `${backendUrl}/api/orders/razorpay/verify`,
+            {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            },
+            { withCredentials: true }
+          );
 
-    navigate(basePath, { replace: true });
+          toast.dismiss(verifyToast);
+
+          if (!verifyRes.data?.success) {
+            toast.error("Payment verification failed.");
+            return;
+          }
+
+          // 🔥 Clear cart ONLY after verification success
+          setCart([]);
+
+          toast.success("Order placed successfully!");
+
+          const basePath = Shop?.customDomain
+            ? "/"
+            : `/${Shop?.shopUsername}`;
+
+          navigate(basePath, { replace: true });
+
+        } catch (err) {
+          toast.error("Payment verification failed.");
+        }
+        finally{
+          setIsPlacingOrder(false);
+        }
+      },
+
+      modal: {
+        ondismiss: () => {
+          toast.info("Payment cancelled.");
+        },
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
 
   } catch (error) {
-    toast.dismiss();
-    toast.error("Payment verification failed.");
+    console.error("Razorpay Error:", error);
+    toast.error(error?.response?.data?.message || "Something went wrong.");
   }
-},
+  finally{
+    setIsPlacingOrder(false);
+  }
+};
+  const handleRazorpay = async (payload) => {
+    if (isPlacingOrder) return;
 
-        modal: {
-          ondismiss: () => {
-            toast.info("Payment cancelled.");
-          },
-        },
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    } catch (error) {
-      console.error(error);
-      toast.error("Something went wrong.");
-    }
-  };
-
-  const handleRazorpay = async (values) => {
-    if (isPlacingOrder) return; // 🔒 prevent double click
-
-    if (!cart || cart.length === 0) {
+    if (!cart?.length) {
       toast.error("Your cart is empty.");
       return;
     }
@@ -294,46 +459,24 @@ handler: async (response) => {
     }
 
     setIsPlacingOrder(true);
-
-    let activeClient = client;
     const loadingToast = toast.loading("Preparing secure payment...");
 
     try {
-      // 1️⃣ Create guest client if needed
-      if (!activeClient) {
-        const { data } = await axios.post(
-          `${backendUrl}/api/clientAuth/guest/${Shop?.shopUsername}`,
-          { ...values, shopId: Shop._id },
-          { withCredentials: true },
-        );
-
-        if (!data.success) {
-          throw new Error(data.message || "Guest login failed.");
-        }
-
-        activeClient = data.client;
-        setClient(activeClient);
-      }
-
-      // 2️⃣ Close loading toast BEFORE opening Razorpay
-      toast.dismiss(loadingToast);
-
-      // 3️⃣ Trigger Razorpay
       await onRazorpay({
-        cart,
-        address: values,
-        client: activeClient,
-        Shop,
+        addressId: payload.addressId || null,
+        contact: {
+          fullName: payload.fullName,
+          phone: payload.phone,
+          email: payload.email,
+        },
       });
     } catch (err) {
-      toast.dismiss(loadingToast);
-      toast.error(err?.message || "Something went wrong.");
+      toast.error(err?.response?.data?.message || "Something went wrong.");
     } finally {
+      toast.dismiss(loadingToast);
       setIsPlacingOrder(false);
     }
   };
-
-  // 🚚 Delivery Charge Calculation
   const deliveryCharge =
     !FREE_LIMIT || FREE_LIMIT <= 0
       ? DELIVERY_CHARGE
@@ -343,111 +486,109 @@ handler: async (response) => {
 
   const finalGrandTotal =
     cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
-      const hostname = window.location.hostname
-  .replace(/^www\./, "")
-  .toLowerCase();
-const isMainDomain = hostname === "onlineshop4u.in" || hostname === "localhost";
-const productsPath = isMainDomain
-  ? `/${Shop?.shopUsername}`
-  : `/`;
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+  const isMainDomain =
+    hostname === "onlineshop4u.in" || hostname === "localhost";
+  const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
   return (
     <>
       <div
         className="cart_product w-full max-w-7xl mx-auto sm:my-5
      "
       >
-      
         {/* Cart Items */}
         {cart.length > 0 ? (
           <>
             <div className="back p-2">
-          <button
-            onClick={() =>
-              navigate(
-                `${productsPath}/view-cart?marketplace=${Shop?.shopName}`,
-              )
-            }
-            className="flex place-items-center justify-start gap-1"
-          ><ArrowLeft/> Back</button>
-        </div>
-          <div className="flex flex-col sm:flex-row justify-between gap-4 w-full  min-h-screen relative p-2 ">
-            <div className="left flex-8  sm:p-1 pb-4  w-full h-full relative ">
-              <CheckOutForm
-                handleRazorpay={handleRazorpay}
-                cartTotals={cartTotals}
-                deliveryCharge={deliveryCharge}
-                finalGrandTotal={finalGrandTotal}
-                isPlacingOrder={isPlacingOrder}
-              />
-            </div>
-
-            <div className="hidden sm:block right flex-4 sticky top-20 right-0">
-              {/* Bill Summary */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-md p-0 mt-0 text-sm shadow-sm border border-gray-100 space-y-3"
+              <button
+                onClick={() =>
+                  navigate(
+                    `${productsPath}/view-cart?marketplace=${Shop?.shopName}`,
+                  )
+                }
+                className="flex place-items-center justify-start gap-1"
               >
-                <h4 className="font-semibold text-gray-800 text-base">
-                  Price Details
-                </h4>
-
-                {/* MRP */}
-                <div className="flex justify-between text-gray-600">
-                  <span>MRP Total</span>
-                  <span>₹{cartTotals.totalMRP.toFixed(2)}</span>
-                </div>
-
-                {/* Discount */}
-                {cartTotals.totalSavings > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Discount Applied</span>
-                    <span>- ₹{cartTotals.totalSavings.toFixed(2)}</span>
-                  </div>
-                )}
-
-                {/* Subtotal */}
-                <div className="flex justify-between text-gray-700">
-                  <span>Subtotal</span>
-                  <span>₹{cartTotals.subTotal.toFixed(2)}</span>
-                </div>
-
-                {/* GST */}
-                {cartTotals.totalGST > 0 && (
-                  <div className="flex justify-between text-gray-600">
-                    <span>GST</span>
-                    <span>₹{cartTotals.totalGST.toFixed(2)}</span>
-                  </div>
-                )}
-
-                {/* Delivery */}
-                <div className="flex justify-between text-gray-700">
-                  <span>Delivery Charges</span>
-                  <span>
-                    {deliveryCharge === 0 ? (
-                      <span className="text-green-600 font-medium">Free</span>
-                    ) : (
-                      `₹${deliveryCharge}`
-                    )}
-                  </span>
-                </div>
-
-                <div className="border-t border-gray-400 pt-3 flex justify-between font-bold text-gray-900 text-lg">
-                  <span>Total Payable</span>
-                  <span className="text-green-700">
-                    ₹{finalGrandTotal.toFixed(2)}
-                  </span>
-                </div>
-
-                {cartTotals.totalSavings > 0 && (
-                  <div className="bg-green-50 text-green-700 text-xs p-2 rounded text-center">
-                    🎉 You saved ₹{cartTotals.totalSavings.toFixed(2)} on this
-                    order
-                  </div>
-                )}
-              </motion.div>
+                <ArrowLeft /> Back
+              </button>
             </div>
-          </div>
+            <div className="flex flex-col sm:flex-row justify-between gap-4 w-full  min-h-screen relative p-2 ">
+              <div className="left flex-8  sm:p-1 pb-4  w-full h-full relative ">
+                <CheckOutForm
+                  handleRazorpay={handleRazorpay}
+                  cartTotals={cartTotals}
+                  deliveryCharge={deliveryCharge}
+                  finalGrandTotal={finalGrandTotal}
+                  isPlacingOrder={isPlacingOrder}
+                />
+              </div>
+
+              <div className="hidden sm:block right flex-4 sticky top-20 right-0">
+                {/* Bill Summary */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white rounded-md p-0 mt-0 text-sm shadow-sm border border-gray-100 space-y-3"
+                >
+                  <h4 className="font-semibold text-gray-800 text-base">
+                    Price Details
+                  </h4>
+
+                  {/* MRP */}
+                  <div className="flex justify-between text-gray-600">
+                    <span>MRP Total</span>
+                    <span>₹{cartTotals.totalMRP.toFixed(2)}</span>
+                  </div>
+
+                  {/* Discount */}
+                  {cartTotals.totalSavings > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Discount Applied</span>
+                      <span>- ₹{cartTotals.totalSavings.toFixed(2)}</span>
+                    </div>
+                  )}
+
+                  {/* Subtotal */}
+                  <div className="flex justify-between text-gray-700">
+                    <span>Subtotal</span>
+                    <span>₹{cartTotals.subTotal.toFixed(2)}</span>
+                  </div>
+
+                  {/* GST */}
+                  {cartTotals.totalGST > 0 && (
+                    <div className="flex justify-between text-gray-600">
+                      <span>GST</span>
+                      <span>₹{cartTotals.totalGST.toFixed(2)}</span>
+                    </div>
+                  )}
+
+                  {/* Delivery */}
+                  <div className="flex justify-between text-gray-700">
+                    <span>Delivery Charges</span>
+                    <span>
+                      {deliveryCharge === 0 ? (
+                        <span className="text-green-600 font-medium">Free</span>
+                      ) : (
+                        `₹${deliveryCharge}`
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="border-t border-gray-400 pt-3 flex justify-between font-bold text-gray-900 text-lg">
+                    <span>Total Payable</span>
+                    <span className="text-green-700">
+                      ₹{finalGrandTotal.toFixed(2)}
+                    </span>
+                  </div>
+
+                  {cartTotals.totalSavings > 0 && (
+                    <div className="bg-green-50 text-green-700 text-xs p-2 rounded text-center">
+                      🎉 You saved ₹{cartTotals.totalSavings.toFixed(2)} on this
+                      order
+                    </div>
+                  )}
+                </motion.div>
+              </div>
+            </div>
           </>
         ) : (
           <>
@@ -457,7 +598,11 @@ const productsPath = isMainDomain
                 animate={{ opacity: 1 }}
                 className="text-center text-gray-400 mt-0"
               >
-                <EmptyCartPage Items={Items} Categories={Categories} Shop={Shop} />
+                <EmptyCartPage
+                  Items={Items}
+                  Categories={Categories}
+                  Shop={Shop}
+                />
                 {/* <WishList Categories={Categories} /> */}
               </motion.div>
             </div>

@@ -7,10 +7,11 @@ import { State, City } from "country-state-city";
 import CreatableSelect from "react-select/creatable";
 import Select from "react-select";
 import { useFormik } from "formik";
-import { AppContext } from "../../../../../../../Context/Global_Context";
+
 import { MdUpdate } from "react-icons/md";
+import { AppContext } from "../../../../../../../Context/Global_Context";
 const AddAddressForm = ({ onSuccess, editingAddress }) => {
-  let { backendUrl } = useContext(AppContext);
+  let { backendUrl, setClient } = useContext(AppContext);
   const { client, fetchClient } = useOutletContext();
   const [loading, setLoading] = useState(false);
 
@@ -120,67 +121,68 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
   //   }
   // };
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (formData.fullName.trim().length < 3) {
-    toast.error("Enter valid full name");
-    return;
-  }
-
-  if (!/^[6-9]\d{9}$/.test(formData.phone)) {
-    toast.error("Enter valid 10 digit mobile number");
-    return;
-  }
-
-  if (!/^\d{6}$/.test(formData.pincode)) {
-    toast.error("Enter valid 6 digit pincode");
-    return;
-  }
-
-  try {
-    setLoading(true);
-
-    const isEditMode = !!editingAddress;
-
-    const url = isEditMode
-      ? `${backendUrl}/api/clientAuth/client/addresses/${editingAddress._id}`
-      : `${backendUrl}/api/clientAuth/client/addresses`;
-
-    const method = isEditMode ? "put" : "post";
-
-    const res = await axios({
-      method,
-      url,
-      data: formData,
-      withCredentials: true,
-    });
-
-    if (res.data.success) {
-      toast.success(
-        isEditMode
-          ? "Address updated successfully"
-          : "Address added successfully"
-      );
-
-      await fetchClient();
-      onSuccess();
+    if (formData.fullName.trim().length < 3) {
+      toast.error("Enter valid full name");
+      return;
     }
 
-  } catch (err) {
-    console.log(err);
-
-    if (err.response) {
-      toast.error(err.response.data?.message || "Server error");
-    } else if (err.request) {
-      toast.error("Network error. Check connection.");
-    } else {
-      toast.error("Unexpected error occurred.");
+    if (!/^[6-9]\d{9}$/.test(formData.phone)) {
+      toast.error("Enter valid 10 digit mobile number");
+      return;
     }
 
-  } finally {
-    setLoading(false);
-  }
-};
+    if (!/^\d{6}$/.test(formData.pincode)) {
+      toast.error("Enter valid 6 digit pincode");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const isEditMode = !!editingAddress;
+
+      const url = isEditMode
+        ? `${backendUrl}/api/clientAuth/client/addresses/${editingAddress._id}`
+        : `${backendUrl}/api/clientAuth/client/addresses`;
+
+      const method = isEditMode ? "put" : "post";
+
+      const res = await axios({
+        method,
+        url,
+        data: formData,
+        withCredentials: true,
+      });
+
+      if (res.data.success) {
+        toast.success(
+          isEditMode
+            ? "Address updated successfully"
+            : "Address added successfully",
+        );
+
+        setClient((prev) => ({
+          ...prev,
+          addresses: res.data.updatedAddresses,
+        }));
+        onSuccess();
+      }
+    } catch (err) {
+      console.log(err);
+
+      if (err.response) {
+        toast.error(err.response.data?.message || "Server error");
+      } else if (err.request) {
+        toast.error("Network error. Check connection.");
+      } else {
+        toast.error("Unexpected error occurred.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
   const [pincodeOptions, setPincodeOptions] = useState([]);
   const [loadingPincode, setLoadingPincode] = useState(false);
   // Fetch pincodes when city changes
@@ -216,7 +218,6 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-  
       {/* SECTION: CONTACT */}
       <div className="w-full">
         <h3 className="text-sm font-semibold text-gray-700 mb-4">

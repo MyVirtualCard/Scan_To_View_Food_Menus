@@ -11,11 +11,10 @@ export default function PayNowButton({
   isPlacingOrder,
   finalGrandTotal,
 }) {
-  const isLoading = isSubmitting || isPlacingOrder;
-  const [rupaySrc, setRupaySrc] = useState(
-    "https://upload.wikimedia.org/wikipedia/commons/3/30/Rupay-Logo.png",
-  );
+  const isLoading =isPlacingOrder;
 
+console.log("isSubmitting:", isSubmitting);
+console.log("isPlacingOrder:", isPlacingOrder);
   return (
     <div className="w-full">
       <motion.button

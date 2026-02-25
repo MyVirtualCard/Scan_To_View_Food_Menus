@@ -252,9 +252,9 @@ const MyAddress = () => {
       toast.dismiss(loading);
     }
   };
-  // useEffect(()=>{
-  //   fetchClient()
-  // },[handleRestoreAddress]);
+  useEffect(()=>{
+    fetchClient()
+  },[handleRestoreAddress]);
     // 🔥 If not logged in
   if (!client) {
     return <EmptyProfile Shop={Shop} />;
@@ -266,7 +266,11 @@ const MyAddress = () => {
       {!hasAddresses && (
         <EmptyAddress Shop={Shop} setAddressModalOpen={setAddressModalOpen} />
       )}
-   <div className="mb-6">
+
+      {/* If Addresses Exist */}
+      {hasAddresses && (
+        <>
+        <div className="mb-6">
   <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
     Delivery Address
   </h2>
@@ -274,8 +278,6 @@ const MyAddress = () => {
     Manage your saved delivery locations for faster and smoother checkout.
   </p>
 </div>
-      {/* If Addresses Exist */}
-      {hasAddresses && (
         <div className="max-w-7xl mx-auto space-y-4">
           {activeAddresses.map((addr) => {
             const isDefault = addr.isDefault;
@@ -432,6 +434,7 @@ const MyAddress = () => {
             </button>
           </div>
         </div>
+        </>
       )}
 
       {/* Address Modal */}
