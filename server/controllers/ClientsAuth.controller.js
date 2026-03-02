@@ -473,33 +473,122 @@ export const updateClientProfile = async (req, res) => {
   }
 };
 
+// export const addAddress = async (req, res) => {
+//   try {
+//     const clientId = req.clientId; // from auth middleware
+//     const newAddress = req.body;
+//     const client = await ClientsAuthModel.findById(clientId);
+
+//     if (!client) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Client not found!",
+//       });
+//     }
+
+
+//     // If first address → auto default
+//     if (client.addresses.length === 0) {
+//       newAddress.isDefault = true;
+//     }
+
+//     // If user explicitly sets default
+//     if (newAddress.isDefault) {
+//       client.addresses.forEach(addr => {
+//         addr.isDefault = false;
+//       });
+//     }
+
+
+//     client.addresses.push(newAddress);
+
+//     await client.save();
+
+//     return res.status(201).json({
+//       success: true,
+//       message: "Address added successfully",
+//     });
+
+//   } catch (error) {
+//     return res.status(500).json({
+//       success: false,
+//       message: "Server error",
+//     });
+//   }
+// };
 export const addAddress = async (req, res) => {
   try {
-    const clientId = req.clientId; // from auth middleware
-    const newAddress = req.body;
+    const clientId = req.clientId;
+
+    if (!clientId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
 
     const client = await ClientsAuthModel.findById(clientId);
 
     if (!client) {
       return res.status(404).json({
         success: false,
-        message: "Client not found",
+        message: "Client not found!",
       });
     }
 
-    // If first address → auto default
-    if (client.addresses.length === 0) {
-      newAddress.isDefault = true;
+    const {
+      label,
+      fullName,
+      phone,
+      line1,
+      line2,
+      city,
+      state,
+      country,
+      pincode,
+      landmark,
+      geo,
+      isDefault,
+    } = req.body;
+
+    if (!fullName || !phone || !line1 || !city || !state || !pincode) {
+      return res.status(400).json({
+        success: false,
+        message: "Required fields missing",
+      });
     }
 
-    // If user explicitly sets default
-    if (newAddress.isDefault) {
-      client.addresses.forEach(addr => {
+    const makeDefault =
+      client.addresses.length === 0 || isDefault;
+
+    if (makeDefault) {
+      client.addresses.forEach((addr) => {
         addr.isDefault = false;
       });
     }
+let locationData;
 
-    client.addresses.push(newAddress);
+if (geo?.lng && geo?.lat) {
+  locationData = {
+    type: "Point",
+    coordinates: [geo.lng, geo.lat], // IMPORTANT: [lng, lat]
+  };
+}
+client.addresses.push({
+  label,
+  fullName,
+  phone,
+  line1,
+  line2,
+  city,
+  state,
+  country,
+  pincode,
+  landmark,
+  geo,
+  location: locationData, // only if exists
+  isDefault: makeDefault,
+});
 
     await client.save();
 
@@ -507,15 +596,14 @@ export const addAddress = async (req, res) => {
       success: true,
       message: "Address added successfully",
     });
-
   } catch (error) {
+    console.error("Add Address Error:", error);
     return res.status(500).json({
       success: false,
-      message: "Server error",
+      message: error.message,
     });
   }
 };
-
 
 export const updateAddress = async (req, res) => {
   try {
@@ -568,6 +656,7 @@ export const updateAddress = async (req, res) => {
       "state",
       "country",
       "pincode",
+      "location",
       "label",
       "isDefault",
       "landmark",

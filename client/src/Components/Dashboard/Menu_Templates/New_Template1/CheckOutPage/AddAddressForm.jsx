@@ -10,6 +10,7 @@ import { useFormik } from "formik";
 
 import { MdUpdate } from "react-icons/md";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import MapSelector from "./MapSelector";
 const AddAddressForm = ({ onSuccess, editingAddress }) => {
   let { fetchClient,backendUrl, setClient,client } = useContext(AppContext);
   const [loading, setLoading] = useState(false);
@@ -112,8 +113,8 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
       if (res.data.success) {
         toast.success(
           isEditMode
-            ? "Address updated successfully"
-            : "Address added successfully",
+            ? "Address updated successfully!"
+            : "Address added successfully!",
         );
 
         await fetchClient()
@@ -221,7 +222,7 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
           Address Details
         </h3>
 
-        <div className="space-y-4">
+        <div className="space-y-4 mt-4">
           <div className="grid md:grid-cols-2  gap-4">
             <div className="relative flex flex-col gap-2 flex-1">
               <label className="form-label text-sm text-gray-600">

@@ -38,9 +38,11 @@ const AddressSelection = ({
   useEffect(() => {
     if (!selectedId && activeAddresses.length > 0) {
       const defaultAddress = activeAddresses.find((a) => a.isDefault);
+
       setSelectedId(defaultAddress?._id || activeAddresses[0]._id);
     }
   }, [activeAddresses]);
+
 
   const buildPath = (path) => {
     const hostname = window.location.hostname
@@ -143,13 +145,13 @@ const AddressSelection = ({
 
       {activeAddresses.map((addr, index) => {
         const isDefault = addr.isDefault;
-
+const isSelected = selectedId === addr._id;
         return (
           <div
             key={addr._id}
             className={`relative bg-white border rounded-md p-2 sm:p-5 transition-all duration-200
         ${
-          isDefault
+          isSelected
             ? "border-blue-600 shadow-md"
             : "border-gray-300 hover:border-gray-400"
         }`}
@@ -160,14 +162,15 @@ const AddressSelection = ({
                 {/* Custom Radio */}
                 <button
                   type="button"
-                  onClick={() => handleSetDefault(addr._id)}
+                  // onClick={() => handleSetDefault(addr._id)}
+                  onClick={() => setSelectedId(addr._id)}
                   className="mt-1"
                 >
                   <span
                     className={`w-5 h-5 rounded-full border flex items-center justify-center 
-                ${isDefault ? "border-blue-600" : "border-gray-400"}`}
+                ${isSelected ? "border-blue-600" : "border-gray-400"}`}
                   >
-                    {isDefault && (
+                    {isSelected && (
                       <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
                     )}
                   </span>
@@ -184,7 +187,7 @@ const AddressSelection = ({
                       {addr.label}
                     </span>
 
-                    {isDefault && (
+                    {isSelected && (
                       <span className="text-xs px-2 py-0.5 bg-green-100 text-green-500 rounded">
                         Primary
                       </span>

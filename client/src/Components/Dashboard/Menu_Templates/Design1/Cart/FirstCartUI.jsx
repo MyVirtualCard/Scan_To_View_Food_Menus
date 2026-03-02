@@ -114,7 +114,7 @@ let{updateQuantity,removeFromCart,   getItemQuantity,}=useContext(AppContext);
             0
         );
   const total = Number(price * (item.quantity || 1));
-
+console.log(item)
   return (
     <motion.div
       key={`${item._id}-${item.selectedSize?._id || item.selectedVariant?._id || "default"}`}

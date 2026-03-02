@@ -63,7 +63,7 @@ const buildPath = (path = "") => {
   return (
     <>
       {Shop != null ? (
-        <header className="sticky top-0 z-50 bg-white border-b border-gray-300 shadow-sm overflow-hidden h-[10vh]">
+        <header className="sticky top-0 z-999 bg-white border-b border-gray-300 shadow-sm overflow-hidden h-[10vh]">
           <div
             className={`max-w-9xl mx-auto ${isShopBasePage ? "pl-2" : ""} pr-2 sm:px-6 h-[10vh]`}
           >

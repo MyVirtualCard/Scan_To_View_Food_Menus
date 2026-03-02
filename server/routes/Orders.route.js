@@ -27,10 +27,10 @@ import { ValidateClientToken, ValidateToken } from "../middleware/ValidateTokenH
 const router = express.Router();
 
 // 🔹 Place order (COD or guest order)
-router.post("/",ValidateClientToken, createOrder);
+router.post("/",ValidateClientToken, createRazorpayOrder);
 
 // 🔹 Razorpay routes
-router.post("/razorpay/create",ValidateClientToken, createOrder);
+router.post("/razorpay/create",ValidateClientToken, createRazorpayOrder);
 router.post("/razorpay/verify",ValidateClientToken, verifyRazorpayPayment);
 
 // 🔹 Get orders

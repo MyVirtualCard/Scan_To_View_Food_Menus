@@ -26,65 +26,57 @@ const WishList = ({Categories}) => {
 
   } = useContext(AppContext);
 
-// const normalizedWishlist = wishlist.map((w) => {
-//   const product = w.productId;
-//   if (!product) return null;
+const normalizedWishlist = wishlist
+  .map((w) => {
+    const product = w.productId;
+    if (!product) return null;
 
-//   let selectedOption = null;
+    let selectedOption = null;
 
-//   if (w.variantId && product.variants?.length) {
-//     selectedOption = product.variants.find(
-//       (v) => v._id.toString() === w.variantId.toString()
-//     );
-//   }
-
-//   return {
-//     ...product,
-//     selectedOption,
-//     wishlistVariantId: w.variantId || null,
-//     quantity: 1,
-//   };
-// }).filter(Boolean);
-const normalizedWishlist = wishlist.map((w) => {
-  const product = w.productId;
-  if (!product) return null;
-
-  let selectedOption = null;
-
-  if (w.variantId) {
-
-    // Clothing / Grocery (flat variants[])
-    if (product.variants?.length) {
-      selectedOption = product.variants.find(
-        (v) => v._id.toString() === w.variantId.toString()
-      );
-    }
-
-    // Footwear (nested structure)
-    if (!selectedOption && product.footwearVariants?.length) {
-      for (const sizeGroup of product.footwearVariants) {
-        const found = sizeGroup.colors?.find(
-          (c) => c._id.toString() === w.variantId.toString()
+    if (w.variantId) {
+      // Clothing
+      if (product.sizes?.length) {
+        selectedOption = product.sizes.find(
+          (v) => v._id.toString() === w.variantId.toString()
         );
+      }
 
-        if (found) {
-          selectedOption = {
-            ...found,
-            size: sizeGroup.size, // inject size for display
-          };
-          break;
+      // Grocery
+      if (!selectedOption && product.variants?.length) {
+        selectedOption = product.variants.find(
+          (v) => v._id.toString() === w.variantId.toString()
+        );
+      }
+
+      // Footwear
+      if (!selectedOption && product.footwearVariants?.length) {
+        for (const sizeGroup of product.footwearVariants) {
+          const found = sizeGroup.colors?.find(
+            (c) => c._id.toString() === w.variantId.toString()
+          );
+          if (found) {
+            selectedOption = {
+              ...found,
+              size: sizeGroup.size,
+              colorId: found._id,
+              sizeId: sizeGroup._id,
+            };
+            break;
+          }
         }
       }
     }
-  }
 
-  return {
-    ...product,
-    selectedOption,
-    wishlistVariantId: w.variantId || null,
-    quantity: 1,
-  };
-}).filter(Boolean);
+    const wishlistKey = `${product._id}_${w.variantId || "base"}`;
+
+    return {
+      ...product,
+      selectedOption,
+      wishlistVariantId: w.variantId || null,
+      wishlistKey,
+    };
+  })
+  .filter(Boolean);
 
 
   if (!wishlist) return null;
@@ -169,7 +161,7 @@ const productName =
 const variantData = {
   Size: selectedOption?.size,
   Color: selectedOption?.colorName, // 🔥 footwear uses colorName
-  Variant: selectedOption?.label || selectedOption?.value,
+  Variant: selectedOption?.label,
 };
 
 const formattedVariants = Object.entries(variantData)
@@ -178,7 +170,7 @@ const formattedVariants = Object.entries(variantData)
 
   return (
     <motion.div
-      key={`${item._id}-${selectedOption?._id || "base"}`}
+   key={item.wishlistKey}
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
@@ -275,46 +267,15 @@ const formattedVariants = Object.entries(variantData)
 
             {/* Move to Cart */}
             <div
-            onClick={(e) => {
+onClick={(e) => {
   e.stopPropagation();
 
-  const productId = item._id.toString();
-  const variantId = item.wishlistVariantId || null;
+  addToCart(item, item.selectedOption || null);
 
-  let selectedVariantObject = null;
-
-  if (variantId) {
-
-    // Clothing / Grocery
-    if (item.variants?.length) {
-      selectedVariantObject = item.variants.find(
-        (v) => v._id.toString() === variantId.toString()
-      );
-    }
- if (item.sizes?.length) {
-      selectedVariantObject = item.sizes.find(
-        (v) => v._id.toString() === variantId.toString()
-      );
-    }
-    // Footwear
-    if (!selectedVariantObject && item.footwearVariants?.length) {
-      for (const sizeGroup of item.footwearVariants) {
-        const found = sizeGroup.colors?.find(
-          (c) => c._id.toString() === variantId.toString()
-        );
-        if (found) {
-          selectedVariantObject = {
-            ...found,
-            size: sizeGroup.size,
-          };
-          break;
-        }
-      }
-    }
-  }
-
-  addToCart(item, selectedVariantObject);
-  removeFromWishlist(productId, variantId);
+  removeFromWishlist(
+    item._id.toString(),
+    item.wishlistVariantId || null
+  );
 }}
 
               className="text-green-700 text-sm sm:text-[1rem] cursor-pointer"
@@ -339,14 +300,13 @@ console.log(selectedOption)
   REMOVE
 </div> */}
 <div
-  onClick={(e) => {
-    e.stopPropagation();
-
-    removeFromWishlist(
-      item._id.toString(),
-      item.wishlistVariantId || null
-    );
-  }}
+onClick={(e) => {
+  e.stopPropagation();
+  removeFromWishlist(
+    item._id.toString(),
+    item.wishlistVariantId || null
+  );
+}}
   className="text-red-500 text-sm sm:text-[1rem] cursor-pointer"
 >
   REMOVE

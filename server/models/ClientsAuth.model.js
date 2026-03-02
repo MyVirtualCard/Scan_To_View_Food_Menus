@@ -125,6 +125,7 @@
 
 import mongoose from "mongoose";
 
+
 const addressSchema = new mongoose.Schema(
   {
     label: {
@@ -171,6 +172,7 @@ const addressSchema = new mongoose.Schema(
     country: {
       type: String,
       default: "India",
+      trim: true,
     },
 
     pincode: {
@@ -184,9 +186,32 @@ const addressSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // ✅ Proper GeoJSON (NO DEFAULT TYPE)
+    location: {
+      type: {
+        type: String,
+        enum: ["Point"],
+      },
+      coordinates: {
+        type: [Number], // [lng, lat]
+        validate: {
+          validator: function (val) {
+            if (!val) return true; // allow undefined
+            return val.length === 2;
+          },
+          message: "Coordinates must be [lng, lat]",
+        },
+      },
+    },
+
+    // Optional simple lat/lng storage
     geo: {
-      lat: Number,
-      lng: Number,
+      lat: {
+        type: Number,
+      },
+      lng: {
+        type: Number,
+      },
     },
 
     isDefault: {
@@ -199,7 +224,16 @@ const addressSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { _id: true, timestamps: true }
+  {
+    _id: true,
+    timestamps: true,
+  }
+);
+
+// ✅ Only index if location exists
+addressSchema.index(
+  { location: "2dsphere" },
+  { partialFilterExpression: { "location.type": "Point" } }
 );
 const wishlistSchema = new mongoose.Schema(
   {
@@ -234,10 +268,10 @@ const cartItemSchema = new mongoose.Schema(
       default: null,
     },
 
-    name: String,        // snapshot
-    image: String,       // snapshot
-    price: Number,       // base price
-    offerPrice: Number,  // discounted price snapshot
+    name: String,
+    image: String,
+    price: Number,
+    offerPrice: Number,
 
     quantity: {
       type: Number,
@@ -319,15 +353,31 @@ const clientSchema = new mongoose.Schema(
     otpBlockedUntil: Date,
 
     failedLoginAttempts: { type: Number, default: 0 },
-    lockUntil: { type: Date },
+    lockUntil: Date,
 
-    addresses: [addressSchema],
-    wishlist: [wishlistSchema],
-    cart: [cartItemSchema], // 🔥 added
+    addresses: {
+      type: [addressSchema],
+      default: [],
+    },
 
-    isDeleted: { type: Boolean, default: false },
+    wishlist: {
+      type: [wishlistSchema],
+      default: [],
+    },
+
+    cart: {
+      type: [cartItemSchema],
+      default: [],
+    },
+
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 clientSchema.index(
   { shopId: 1, email: 1 },
@@ -341,6 +391,6 @@ clientSchema.index(
 );
 
 clientSchema.index({ shopId: 1, phone: 1 });
-
+// addressSchema.index({ location: "2dsphere" });
 
 export default mongoose.model("Client", clientSchema);

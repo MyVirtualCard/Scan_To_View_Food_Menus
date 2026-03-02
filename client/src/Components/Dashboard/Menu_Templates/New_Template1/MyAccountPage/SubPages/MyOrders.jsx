@@ -9,34 +9,33 @@ import emptyOrders from "../../../../../../assets/Lottie_Animation/empty_wishlis
 import { BiRightArrowAlt } from "react-icons/bi";
 import { FiShoppingBag } from "react-icons/fi";
 import { Home, Menu } from "lucide-react";
+import OrdersPage from "./Orders";
 
 const EmptyOrders = ({ Shop }) => {
   const navigate = useNavigate();
-let{setSidebarOpen,lastSegment}=useOutletContext();
+  let { setSidebarOpen, lastSegment } = useOutletContext();
 
   const buildPath = (path) => {
     const hostname = window.location.hostname
       .replace(/^www\./, "")
       .toLowerCase();
 
-    const isMain =
-      hostname === "localhost" || hostname === "onlineshop4u.in";
+    const isMain = hostname === "localhost" || hostname === "onlineshop4u.in";
 
     return isMain ? `/${Shop?.shopUsername}${path}` : path;
   };
 
   return (
     <div className="w-full min-h-[75vh] flex items-center justify-center px-2 sm:px-4 bg-gray-50 relative">
-        <button
-                onClick={() => setSidebarOpen(true)}
-                className="bg-white border text-gray-700 border-gray-200 fixed top-20 left-2
+      <button
+        onClick={() => setSidebarOpen(true)}
+        className="bg-white border text-gray-700 border-gray-200 fixed top-20 left-2
        p-2 rounded-sm
           hover:bg-gray-100 active:scale-95 transition flex place-items-center justify-start gap-2"
-              >
-                <Menu size={20} /> <span>My {lastSegment}</span> 
-              </button>
+      >
+        <Menu size={20} /> <span>My {lastSegment}</span>
+      </button>
       <div className="SM:max-w-xl w-full border border-gray-100 p-1 sm:p-10 text-center flex flex-col items-center">
-
         {/* Illustration */}
         <div className="w-56 sm:w-72 mb-6">
           <Lottie animationData={emptyOrders} loop autoplay />
@@ -49,13 +48,12 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
 
         {/* Description */}
         <p className="text-sm sm:text-base text-gray-500 leading-relaxed mb-8 max-w-md">
-          You haven’t placed any orders yet.  
-          Start exploring our collection and place your first order today.
+          You haven’t placed any orders yet. Start exploring our collection and
+          place your first order today.
         </p>
 
         {/* CTA Buttons */}
         <div className="flex flex-row sm:flex-row gap-4 w-full justify-center">
-
           <button
             onClick={() => navigate(buildPath("/products"))}
             className="flex items-center justify-center gap-1 sm:gap-2
@@ -75,10 +73,9 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
               border border-gray-300 text-gray-700
               hover:bg-gray-100 transition"
           >
-            <Home size={25}/>
+            <Home size={25} />
             Back to Home
           </button>
-
         </div>
       </div>
     </div>
@@ -87,36 +84,34 @@ let{setSidebarOpen,lastSegment}=useOutletContext();
 
 const MyOrders = () => {
   const navigate = useNavigate();
-  let {Shop}=useOutletContext();
+  let { Shop } = useOutletContext();
   const { backendUrl, client, socket } = useContext(AppContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shop, setShop] = useState(null);
-const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersLoading, setOrdersLoading] = useState(false);
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
-
-
   // Fetch orders
-const fetchOrders = async () => {
-  try {
-    if (!client?._id) return;
+  const fetchOrders = async () => {
+    try {
+      if (!client?._id) return;
 
-    setOrdersLoading(true);
+      setOrdersLoading(true);
 
-    const res = await axios.get(
-      `${backendUrl}/api/clients/${client._id}/orders`
-    );
+      const res = await axios.get(
+        `${backendUrl}/api/clients/${client._id}/orders`,
+      );
 
-    if (res.data.success) {
-      setOrders(res.data.orders);
+      if (res.data.success) {
+        setOrders(res.data.orders);
+      }
+    } catch (err) {
+      console.error("Failed to fetch orders:", err);
+    } finally {
+      setOrdersLoading(false);
     }
-  } catch (err) {
-    console.error("Failed to fetch orders:", err);
-  } finally {
-    setOrdersLoading(false);
-  }
-};
+  };
 
   // Live updates
   useEffect(() => {
@@ -134,22 +129,19 @@ const fetchOrders = async () => {
     return () => socket.off("orderStatusUpdated");
   }, [socket, client?._id]);
 
-useEffect(() => {
-  const init = async () => {
-    try {
-      setLoading(true);
+  useEffect(() => {
+    const init = async () => {
+      try {
+        setLoading(true);
 
-      await Promise.all([
-  
-        client?._id ? fetchOrders() : null,
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
+        await Promise.all([client?._id ? fetchOrders() : null]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  init();
-}, [client?._id]);
+    init();
+  }, [client?._id]);
 
   if (ordersLoading) {
     return (
@@ -200,7 +192,11 @@ useEffect(() => {
       </>
     );
   }
-  return <></>;
+  return (
+    <>
+      <OrdersPage />
+    </>
+  );
 };
 
 export default MyOrders;

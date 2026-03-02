@@ -393,9 +393,10 @@ import React, {
 } from "react";
 import { Outlet, useLocation, Navigate } from "react-router-dom";
 import axios from "axios";
-import { AppContext } from "../Context/Global_Context.jsx";
+
 import FullPageSkeleton from "./FullPageSkeleton.jsx";
 import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx";
+import { AppContext } from "../Context/Global_Context.jsx";
 
 const templateMap = {
   1: New_Template1,

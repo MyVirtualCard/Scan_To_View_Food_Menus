@@ -13,8 +13,7 @@ export default function PayNowButton({
 }) {
   const isLoading =isPlacingOrder;
 
-console.log("isSubmitting:", isSubmitting);
-console.log("isPlacingOrder:", isPlacingOrder);
+
   return (
     <div className="w-full">
       <motion.button

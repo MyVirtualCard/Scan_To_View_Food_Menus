@@ -192,7 +192,7 @@ const MyAddress = () => {
 
   const deletedAddresses = client?.addresses?.filter((addr) => addr.isDeleted);
 
-  const hasAddresses = activeAddresses.length > 0;
+  const hasAddresses = activeAddresses?.length > 0;
   const handleSetDefault = async (addressId) => {
          let loading = toast.loading("Adding to Primary Address...");
     try {

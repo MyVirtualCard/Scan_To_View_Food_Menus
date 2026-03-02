@@ -661,9 +661,9 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
   // };
 const latestSliderSettings = {
   dots: true,
-  infinite: true,
+  infinite: latest10.length > 1,
   speed: 600,
-  slidesToShow: 4,
+  slidesToShow:4, 
   slidesToScroll: 1,
   arrows: true,
   autoplay: true,
@@ -715,7 +715,7 @@ const latestSliderSettings = {
       </div>
 
       <div className="w-full px-0 sm:px-2 md:px-2">
-        <Slider {...latestSliderSettings} className="latest-slider">
+        {/* <Slider {...latestSliderSettings} className="latest-slider">
           {latest10.map((item) => (
             <div key={item._id} className="px-0 sm:px-2 py-1 sm:py-4">
               <div
@@ -729,7 +729,28 @@ const latestSliderSettings = {
               </div>
             </div>
           ))}
-        </Slider>
+        </Slider> */}
+        {latest10.length === 1 ? (
+  <div className="max-w-sm mx-auto">
+    <ProductCard
+      item={latest10[0]}
+      navbarStyling={navbarStyling}
+      Categories={Categories}
+    />
+  </div>
+) : (
+  <Slider {...latestSliderSettings} className="latest-slider">
+    {latest10.map((item) => (
+      <div key={item._id} className="px-2 py-4">
+        <ProductCard
+          item={item}
+          navbarStyling={navbarStyling}
+          Categories={Categories}
+        />
+      </div>
+    ))}
+  </Slider>
+)}
       </div>
     </div>
   );

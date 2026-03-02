@@ -274,177 +274,232 @@ const CheckOutPage = () => {
   //   }
   // };
 
-  // const handleRazorpay = async (values) => {
-  //   if (isPlacingOrder) return; // 🔒 prevent double click
-
-  //   if (!cart || cart.length === 0) {
-  //     toast.error("Your cart is empty.");
-  //     return;
-  //   }
-
-  //   if (!Shop?._id) {
-  //     toast.error("Shop information missing.");
-  //     return;
-  //   }
-
+  // const onRazorpay = async ({ addressId, contact }) => {
   //   setIsPlacingOrder(true);
-
-  //   let activeClient = client;
-  //   const loadingToast = toast.loading("Preparing secure payment...");
-
   //   try {
-  //     // 1️⃣ Create guest client if needed
-  //     if (!activeClient) {
-  //       const { data } = await axios.post(
-  //         `${backendUrl}/api/clientAuth/guest/${Shop?.shopUsername}`,
-  //         { ...values, shopId: Shop._id },
-  //         { withCredentials: true },
-  //       );
-
-  //       if (!data.success) {
-  //         throw new Error(data.message || "Guest login failed.");
-  //       }
-
-  //       activeClient = data.client;
-  //       setClient(activeClient);
+  //     if (!cart?.length) {
+  //       toast.error("Cart is empty.");
+  //       return;
   //     }
 
-  //     // 2️⃣ Close loading toast BEFORE opening Razorpay
-  //     toast.dismiss(loadingToast);
+  //     const isLoaded = await loadRazorpayScript();
+  //     if (!isLoaded) {
+  //       toast.error("Payment gateway failed to load.");
+  //       return;
+  //     }
 
-  //     // 3️⃣ Trigger Razorpay
-  //     await onRazorpay({
-  //       cart,
-  //       address: values,
-  //       client: activeClient,
-  //       Shop,
-  //     });
-  //   } catch (err) {
-  //     toast.dismiss(loadingToast);
-  //     toast.error(err?.message || "Something went wrong.");
+  //     const createToast = toast.loading("Creating order...");
+
+  //     const { data } = await axios.post(
+  //       `${backendUrl}/api/orders/razorpay/create`,
+  //       {
+  //         shopId: Shop._id,
+  //         shopUsername: Shop.shopUsername,
+  //         items: cart, // backend will sanitize
+  //         addressId,
+  //         subTotal: cartTotals.subTotal,
+  //         discount: 0,
+  //         deliveryCharge,
+  //         gst: cartTotals.totalGST,
+  //         grandTotal: finalGrandTotal,
+  //         totalAmount: finalGrandTotal,
+  //         paymentMethod: "razorpay",
+  //         isGuest: !client,
+  //         contact,
+  //       },
+  //       { withCredentials: true },
+  //     );
+
+  //     toast.dismiss(createToast);
+
+  //     if (!data?.success || !data?.razorpayOrder) {
+  //       toast.error(data?.message || "Failed to create order.");
+  //       return;
+  //     }
+
+  //     const { razorpayOrder, key } = data;
+
+  //     const options = {
+  //       key,
+  //       amount: razorpayOrder.amount,
+  //       currency: razorpayOrder.currency,
+  //       order_id: razorpayOrder.id,
+  //       name: Shop?.shopName || "Online Store",
+  //       description: "Secure Payment",
+  //       prefill: {
+  //         name: contact?.fullName || "",
+  //         email: contact?.email || "",
+  //         contact: contact?.phone || "",
+  //       },
+  //       theme: { color: "#4f46e5" },
+
+  //       handler: async (response) => {
+  //         try {
+  //           const verifyToast = toast.loading("Verifying payment...");
+
+  //           const verifyRes = await axios.post(
+  //             `${backendUrl}/api/orders/razorpay/verify`,
+  //             {
+  //               razorpay_order_id: response.razorpay_order_id,
+  //               razorpay_payment_id: response.razorpay_payment_id,
+  //               razorpay_signature: response.razorpay_signature,
+  //               shopId: Shop?._id,
+  //               items: cart,
+  //             },
+  //             { withCredentials: true },
+  //           );
+  //           console.log(verifyRes);
+
+  //           toast.dismiss(verifyToast);
+
+  //           if (!verifyRes.data?.success) {
+  //             toast.error("Payment verification failed.");
+  //             return;
+  //           }
+
+  //           // 🔥 Clear cart ONLY after verification success
+  //           setCart([]);
+
+  //           toast.success("Order placed successfully!");
+
+  //           const basePath = Shop?.customDomain
+  //             ? "/"
+  //             : `/${Shop?.shopUsername}`;
+
+  //           navigate(basePath, { replace: true });
+  //         } catch (err) {
+  //           toast.error("Payment verification failed.");
+  //         } finally {
+  //           setIsPlacingOrder(false);
+  //         }
+  //       },
+
+  //       modal: {
+  //         ondismiss: () => {
+  //           toast.info("Payment cancelled.");
+  //         },
+  //       },
+  //     };
+
+  //     const rzp = new window.Razorpay(options);
+  //     rzp.open();
+  //   } catch (error) {
+  //     console.error("Razorpay Error:", error);
+  //     toast.error(error?.response?.data?.message || "Something went wrong.");
   //   } finally {
   //     setIsPlacingOrder(false);
   //   }
   // };
+  console.log(cart);
 
-  // 🚚 Delivery Charge Calculation
-const onRazorpay = async ({ addressId, contact }) => {
-  setIsPlacingOrder(true)
-  try {
+  const onRazorpay = async ({ addressId, contact }) => {
+    if (isPlacingOrder) return;
+
     if (!cart?.length) {
       toast.error("Cart is empty.");
       return;
     }
 
-    const isLoaded = await loadRazorpayScript();
-    if (!isLoaded) {
-      toast.error("Payment gateway failed to load.");
-      return;
-    }
+    setIsPlacingOrder(true);
 
-    const createToast = toast.loading("Creating order...");
+    try {
+      const isLoaded = await loadRazorpayScript();
+      if (!isLoaded) {
+        toast.error("Payment gateway failed to load.");
+        return;
+      }
 
-    const { data } = await axios.post(
-      `${backendUrl}/api/orders`,
-      {
-        shopId: Shop._id,
-        shopUsername: Shop.shopUsername,
-        items: cart, // backend will sanitize
-        addressId,
-        subTotal: cartTotals.subTotal,
-        discount: 0,
-        deliveryCharge,
-        gst: cartTotals.totalGST,
-        grandTotal: finalGrandTotal,
-        totalAmount: finalGrandTotal,
-        paymentMethod: "razorpay",
-        isGuest: !client,
-        contact,
-      },
-      { withCredentials: true }
-    );
+      const createToast = toast.loading("Creating secure payment...");
 
-    toast.dismiss(createToast);
-
-    if (!data?.success || !data?.razorpayOrder) {
-      toast.error(data?.message || "Failed to create order.");
-      return;
-    }
-
-    const { razorpayOrder, key } = data;
-
-    const options = {
-      key,
-      amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency,
-      order_id: razorpayOrder.id,
-      name: Shop?.shopName || "Online Store",
-      description: "Secure Payment",
-      prefill: {
-        name: contact?.fullName || "",
-        email: contact?.email || "",
-        contact: contact?.phone || "",
-      },
-      theme: { color: "#4f46e5" },
-
-      handler: async (response) => {
-        try {
-          const verifyToast = toast.loading("Verifying payment...");
-
-          const verifyRes = await axios.post(
-            `${backendUrl}/api/orders/razorpay/verify`,
-            {
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            },
-            { withCredentials: true }
-          );
-
-          toast.dismiss(verifyToast);
-
-          if (!verifyRes.data?.success) {
-            toast.error("Payment verification failed.");
-            return;
-          }
-
-          // 🔥 Clear cart ONLY after verification success
-          setCart([]);
-
-          toast.success("Order placed successfully!");
-
-          const basePath = Shop?.customDomain
-            ? "/"
-            : `/${Shop?.shopUsername}`;
-
-          navigate(basePath, { replace: true });
-
-        } catch (err) {
-          toast.error("Payment verification failed.");
-        }
-        finally{
-          setIsPlacingOrder(false);
-        }
-      },
-
-      modal: {
-        ondismiss: () => {
-          toast.info("Payment cancelled.");
+      // 🔥 STEP 1 — Create Razorpay Order
+      const { data } = await axios.post(
+        `${backendUrl}/api/orders/razorpay/create`,
+        {
+          shopId: Shop._id,
+          shopUsername: Shop.shopUsername,
+          items: cart.map((item) => ({
+            productId: item.productId,
+            variantId: item.variantId ?? null,
+            quantity: item.quantity,
+          })),
+          addressId: addressId,
+          isGuest: !client,
         },
-      },
-    };
+        { withCredentials: true },
+      );
 
-    const rzp = new window.Razorpay(options);
-    rzp.open();
+      toast.dismiss(createToast);
 
-  } catch (error) {
-    console.error("Razorpay Error:", error);
-    toast.error(error?.response?.data?.message || "Something went wrong.");
-  }
-  finally{
-    setIsPlacingOrder(false);
-  }
-};
+      if (!data?.success) {
+        toast.error(data?.message || "Failed to create order.");
+        return;
+      }
+
+      const { razorpayOrder, key } = data;
+
+      const rzp = new window.Razorpay({
+        key,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        order_id: razorpayOrder.id,
+        name: Shop?.shopName || "Online Store",
+        description: "Secure Payment",
+        prefill: {
+          name: contact?.fullName || "",
+          contact: contact?.phone || "",
+        },
+        theme: { color: "#4f46e5" },
+
+        handler: async (response) => {
+          try {
+            const verifyToast = toast.loading("Verifying payment...");
+
+            // 🔥 STEP 2 — Verify (ONLY send payment response)
+            const verifyRes = await axios.post(
+              `${backendUrl}/api/orders/razorpay/verify`,
+              {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              },
+              { withCredentials: true },
+            );
+
+            toast.dismiss(verifyToast);
+
+            if (!verifyRes.data?.success) {
+              toast.error("Payment verification failed.");
+              return;
+            }
+
+            setCart([]);
+            toast.success("Order placed successfully!");
+
+            const basePath = Shop?.customDomain
+              ? "/"
+              : `/${Shop?.shopUsername}`;
+
+            navigate(basePath, { replace: true });
+          } catch (err) {
+            toast.error("Payment verification failed.");
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            toast.info("Payment cancelled.");
+            setIsPlacingOrder(false);
+          },
+        },
+      });
+
+      rzp.open();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Something went wrong.");
+    } finally {
+      setIsPlacingOrder(false);
+    }
+  };
   const handleRazorpay = async (payload) => {
     if (isPlacingOrder) return;
 
@@ -477,6 +532,7 @@ const onRazorpay = async ({ addressId, contact }) => {
       setIsPlacingOrder(false);
     }
   };
+
   const deliveryCharge =
     !FREE_LIMIT || FREE_LIMIT <= 0
       ? DELIVERY_CHARGE
