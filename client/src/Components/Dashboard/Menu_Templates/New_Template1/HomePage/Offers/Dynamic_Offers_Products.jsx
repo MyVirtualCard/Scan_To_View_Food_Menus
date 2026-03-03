@@ -24,7 +24,10 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     removeFromCart,
     toggleWishlist,
     isInWishlist,
-    buildWishlistIdentity
+    buildWishlistIdentity,
+    wishlistLoadingKey,
+    wishlist,
+    fetchWishlist
   } = useContext(AppContext);
 
   const hasSizes = item?.productType === "Clothing" && item?.sizes?.length > 0;
@@ -468,7 +471,22 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
 
     selectedOption = matchedVariant;
   }
-const identity = buildWishlistIdentity(item, selectedOption);
+const identity = useMemo(() => {
+  return buildWishlistIdentity(item, selectedOption);
+}, [item._id, selectedOption]);
+
+const wishlistKey = identity?.wishlistKey;
+
+
+const inWishlist = useMemo(() => {
+  if (!identity) return false;
+
+  return wishlist.some(
+    (w) => w.wishlistKey === identity.wishlistKey
+  );
+}, [wishlist, identity]);
+const isLoading = wishlistLoadingKey === wishlistKey;
+console.log(wishlist)
   return (
     <motion.div
       whileHover={{ y: -3 }}
@@ -505,25 +523,28 @@ const identity = buildWishlistIdentity(item, selectedOption);
       )}
 
       {/* WISHLIST */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleWishlist(item, selectedOption);
-        }}
-        className="absolute top-2 right-2 z-10 bg-white  shadow rounded-full w-8 h-8 flex place-items-center justify-center"
-      >
-   
-
-<Heart
-  size={18}
-  className={
-    identity &&
-    isInWishlist(identity.productId, identity.variantId)
-      ? "text-red-500 fill-red-500"
-      : "text-gray-400"
-  }
-/>
-      </button>
+<button
+  disabled={isLoading}
+  onClick={(e) => {
+    e.stopPropagation();
+    toggleWishlist(item, selectedOption);
+    fetchWishlist()
+  }}
+  className={`absolute top-2 right-2 z-10 bg-white shadow rounded-full w-8 h-8 flex items-center justify-center transition-all duration-200
+    ${isLoading ? "opacity-60 cursor-not-allowed" : "hover:scale-105"}
+  `}
+>
+  <Heart
+    size={18}
+    className={`transition-all duration-200
+      ${
+        inWishlist
+          ? "text-red-500 fill-red-500"
+          : "text-gray-400"
+      }
+    `}
+  />
+</button>
 
       {/* IMAGE */}
       <div

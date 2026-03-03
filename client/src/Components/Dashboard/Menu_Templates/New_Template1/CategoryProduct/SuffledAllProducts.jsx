@@ -174,39 +174,175 @@ useEffect(() => {
     }
   }, [item]);
   const resetTimerRef = useRef(null);
-const addItemLogic = () => {
-  if (hasSizes) {
-    if (!selectedSize) return toast.error("Select size");
-    addToCart(item, selectedSize, "size");
-    return true;
-  }
+ 
+  const resolveFootwearVariant = () => {
+    console.log(selectedFootwearColor, selectedFootwearSize);
+    if (!selectedFootwearSize || !selectedFootwearColor) return null;
 
-  if (hasVariants) {
-    if (!selectedVariant) return toast.error("Select variant");
-    addToCart(item, selectedVariant, "variant");
-    return true;
-  }
-
-  if (hasFootwearVariants) {
-    if (!selectedFootwearSize || !selectedFootwearColor)
-      return toast.error("Select size");
-
-    addToCart(
-      item,
-      {
-        size: selectedFootwearSize.size,
-        ...selectedFootwearColor,
-      },
-      "footwear"
+    // Find correct size group
+    const sizeGroup = item.footwearVariants.find(
+      (s) => s._id === selectedFootwearSize._id,
     );
+
+    if (!sizeGroup) return null;
+
+    // Find correct color inside size
+    const colorVariant = sizeGroup.colors.find(
+      (c) => c._id === selectedFootwearColor._id,
+    );
+
+    if (!colorVariant) return null;
+
+    return {
+      type: "Footwear",
+
+      // IDs
+      sizeId: sizeGroup._id,
+      colorId: colorVariant._id,
+
+      // Display values
+      size: sizeGroup.size,
+      colorName: colorVariant.colorName,
+      colorCode: colorVariant.colorCode,
+
+      label: `${sizeGroup.size} / ${colorVariant.colorName}`,
+
+      // Pricing snapshot (FROM COLOR)
+      price: colorVariant.offerPrice,
+      originalPrice: colorVariant.price,
+      offerPrice: colorVariant.offerPrice ?? null,
+      discount: colorVariant.discount ?? 0,
+
+      // Inventory snapshot (FROM COLOR)
+      stock: colorVariant.stock,
+      sku: colorVariant.sku,
+      barcode: colorVariant.barcode,
+
+      // Tax snapshot
+      gst: colorVariant.gst,
+      gstType: colorVariant.gstType,
+
+      // Media snapshot
+      ImageType: colorVariant.ImageType,
+      ImageAddress: colorVariant.ImageAddress ?? [],
+      images: colorVariant.images ?? [],
+    };
+  };
+  const resolveSelectedOption = () => {
+    switch (item.productType) {
+      case "Clothing": {
+        if (!selectedSize) return null;
+
+        return {
+          type: "Clothing",
+          variantId: selectedSize._id,
+          label: selectedSize.size,
+
+          price: selectedSize.offerPrice,
+          originalPrice: selectedSize.price,
+          discount: selectedSize.discount ?? 0,
+
+          stock: selectedSize.stock,
+          sku: selectedSize.sku,
+          gst: selectedSize.gst,
+          gstType: selectedSize.gstType,
+
+          ImageType: selectedSize.ImageType,
+          ImageAddress: selectedSize.ImageAddress ?? [],
+                 images:selectedSize.images ?? [],
+        };
+      }
+
+      case "Grocery": {
+        if (!selectedVariant) return null;
+
+        return {
+          type: "Grocery",
+          variantId: selectedVariant._id,
+          label: selectedVariant.label,
+
+          price: selectedVariant.offerPrice,
+          originalPrice: selectedVariant.price,
+          discount: selectedVariant.discount ?? 0,
+
+          stock: selectedVariant.stock,
+          sku: selectedVariant.sku,
+          gst: selectedVariant.gst,
+          gstType: selectedVariant.gstType,
+
+          ImageType: selectedVariant.ImageType,
+          ImageAddress: selectedVariant.ImageAddress ?? [],
+          images:selectedVariant.images ?? [],
+        };
+      }
+      case "Footwear":
+        return resolveFootwearVariant();
+
+      // case "Electronics": {
+      //   if (!selectedElectronicVariant) return null;
+
+      //   return {
+      //     type: "Electronics",
+      //     variantId: selectedElectronicVariant._id,
+      //     label: `${selectedElectronicVariant.brand} ${selectedElectronicVariant.model}`,
+
+      //     price:
+      //       selectedElectronicVariant.offerPrice ??
+      //       selectedElectronicVariant.price,
+      //     originalPrice: selectedElectronicVariant.price,
+      //     discount: selectedElectronicVariant.discount ?? 0,
+
+      //     stock: selectedElectronicVariant.stock,
+      //     sku: selectedElectronicVariant.sku,
+      //     gst: selectedElectronicVariant.gst,
+      //     gstType: selectedElectronicVariant.gstType,
+
+      //     ImageType: selectedElectronicVariant.ImageType,
+      //     ImageAddress: selectedElectronicVariant.ImageAddress ?? [],
+      //   };
+      // }
+
+      default:
+        return null;
+    }
+  };
+
+ 
+  const addItemLogic = () => {
+    const resolvedOption = resolveSelectedOption();
+
+    // Variant-required product types
+    const variantRequiredTypes = [
+      "Clothing",
+      "Grocery",
+      "Footwear",
+      "Electronics",
+    ];
+
+    if (variantRequiredTypes.includes(item.productType) && !resolvedOption) {
+      switch (item.productType) {
+        case "Clothing":
+          toast.error("Select size");
+          break;
+        case "Grocery":
+          toast.error("Select variant");
+          break;
+        case "Footwear":
+          toast.error("Select size & color");
+          break;
+        case "Electronics":
+          toast.error("Select variant");
+          break;
+        default:
+          toast.error("Select variant");
+      }
+
+      return false;
+    }
+
+    addToCart(item, resolvedOption);
     return true;
-  }
-
-  addToCart(item, null, "default");
-  return true;
-};
-
-
+  };
   const handleAddWithAnimation = () => {
     if (isOutOfStock || added) return;
 

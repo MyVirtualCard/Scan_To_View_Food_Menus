@@ -495,7 +495,7 @@ const MyWishList = () => {
           <>
             <button
               onClick={() => setSidebarOpen(true)}
-              className="bg-white border text-gray-700 border-gray-200 my-1
+              className="sm:hidden bg-white border text-gray-700 border-gray-200 my-1
                       p-2 rounded-sm
                          hover:bg-gray-100 active:scale-95 transition flex place-items-center justify-start gap-2"
             >

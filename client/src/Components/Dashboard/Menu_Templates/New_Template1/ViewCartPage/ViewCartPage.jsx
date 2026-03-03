@@ -14,6 +14,7 @@ import signinImage from "../../../../../assets/undraw/signin.svg";
 import { useState } from "react";
 import { IoCloseOutline } from "react-icons/io5";
 import ClientSignup from "../HomePage/ClientAuth/SignUp";
+import toast from "react-hot-toast";
 const ViewCartPage = () => {
   let {
     cart,
@@ -25,6 +26,7 @@ const ViewCartPage = () => {
     fetchWishlist,
     wishlist,
     client,
+    saveCartItemToWishlist
   } = useContext(AppContext);
   let navigate = useNavigate();
   let { Shop, Items, Categories } = useOutletContext();
@@ -104,7 +106,7 @@ const ViewCartPage = () => {
   const isMainDomain =
     hostname === "onlineshop4u.in" || hostname === "localhost";
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
-
+console.log(cart)
   return (
     <>
       <div
@@ -331,26 +333,53 @@ const ViewCartPage = () => {
                               </div>
 
                               <div className="flex gap-5 font-semibold mt-3">
-                                <button
-                                  type="button"
-                                  onClick={async (e) => {
-                                    e.stopPropagation();
+{/* <button
+  type="button"
+  onClick={async (e) => {
+    e.stopPropagation();
+console.log(item)
+    try {
+      const wishlistPayload = {
+        productId: item.productId,
+        variantId: item.variantId || null,
+        shopId: item.shopId,
+      };
 
-                                    const success = await toggleWishlist(
-                                      item,
-                                      selectedOption,
-                                    );
+      const added = await toggleWishlist(wishlistPayload);
 
-                                    if (success) {
-                                      removeFromCart(item.cartKey);
-                                      await fetchWishlist(); // hard sync
-                                    }
-                                  }}
-                                  className="text-green-600"
-                                >
-                                  SAVE FOR LATER
-                                </button>
+      if (!added) {
+        toast.error("Failed to save item");
+        return;
+      }
 
+      // Remove from cart AFTER wishlist success
+      removeFromCart(item.cartKey);
+
+      toast.success("Saved for later");
+    } catch (err) {
+      console.error("Save for later error:", err);
+      toast.error("Something went wrong");
+    }
+  }}
+  className="text-green-600 hover:text-green-700 transition"
+>
+  SAVE FOR LATER
+</button> */}
+<button
+  type="button"
+  onClick={async (e) => {
+    e.stopPropagation();
+
+    const success = await saveCartItemToWishlist(item);
+
+    if (!success) return;
+
+    removeFromCart(item.cartKey);
+  }}
+  className="text-green-600 hover:text-green-700 transition"
+>
+  SAVE FOR LATER
+</button>
                                 <button
                                   type="button"
                                   onClick={() => removeFromCart(item.cartKey)}
@@ -567,7 +596,7 @@ const ViewCartPage = () => {
                   Items={Items}
                   Categories={Categories}
                 />
-                {wishlist?.length > 0 && <WishList Categories={Categories} />}
+                {/* {wishlist?.length > 0 && <WishList Categories={Categories} />} */}
               </motion.div>
             </div>
           </>

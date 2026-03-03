@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   FaFacebookF,
   FaTwitter,
@@ -18,9 +18,11 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
 const ProductDetails = ({ product, Shop,setCartOpen }) => {
+
   const { toggleWishlist, isInWishlist,addToCart,    getItemQuantity,
     updateQuantity,
-    removeFromCart,cart } = useContext(AppContext);
+    removeFromCart,cart,wishlistLoadingKey,buildWishlistIdentity,wishlist } = useContext(AppContext);
+ 
     let navigate=useNavigate()
       const cartTotals = cart.reduce(
     (acc, item) => {
@@ -94,10 +96,28 @@ const ProductDetails = ({ product, Shop,setCartOpen }) => {
   /* ========================================
      STATE
   ======================================== */
-  const [selectedVariant, setSelectedVariant] = useState(null);
-  const [selectedSize, setSelectedSize] = useState(null);
+  // const [selectedVariant, setSelectedVariant] = useState(null);
+  // const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
+  // 🧩 Selections
+   const hasSizes = product?.productType === "Clothing" && product?.sizes?.length > 0;
 
+  // 🧠 Type checks
+
+  const hasVariants =
+    product?.productType === "Grocery" && product?.variants?.length > 0;
+
+  const hasFootwearVariants =
+    product?.productType === "Footwear" && product?.footwearVariants?.length > 0;
+  const [selectedSize, setSelectedSize] = useState(
+    hasSizes ? product.sizes.find((s) => s.stock > 0) || product.sizes[0] : null,
+  );
+
+  const [selectedVariant, setSelectedVariant] = useState(
+    hasVariants
+      ? product.variants.find((v) => v.stock > 0) || product.variants[0]
+      : null,
+  );  
   /* ========================================
      DEFAULT SELECTION
   ======================================== */
@@ -119,15 +139,21 @@ const ProductDetails = ({ product, Shop,setCartOpen }) => {
   /* ========================================
      IMAGES
   ======================================== */
-  const images = useMemo(() => {
-    if (!activeItem) return [];
+const images = useMemo(() => {
+  if (!activeItem) return [];
 
-    if (activeItem.ImageType === "Paste_Image_Address") {
-      return activeItem.ImageAddress || [];
-    }
+  // If manually pasted URLs
+  if (activeItem.ImageType === "Paste_Image_Address") {
+    return activeItem.ImageAddress || [];
+  }
 
-    return activeItem.images || [];
-  }, [activeItem]);
+  // If uploaded images stored as [{ url }]
+  if (activeItem.ImageType === "Upload_Image") {
+    return (activeItem.images || []).map(img => img.url);
+  }
+
+  return [];
+}, [activeItem]);
 
   const [activeImage, setActiveImage] = useState(0);
 
@@ -208,65 +234,260 @@ const ProductDetails = ({ product, Shop,setCartOpen }) => {
   return product;
 }, [isFootwear, selectedColor, selectedVariant, flatVariants, product]);
 
-const cartQty = getItemQuantity(product._id, selectedOption);
-const isInCart = cartQty > 0;
+  const resetTimerRef = useRef(null);
+ 
+  const resolveFootwearVariant = () => {
+
+    if (!selectedFootwearSize || !selectedFootwearColor) return null;
+
+    // Find correct size group
+    const sizeGroup = product.footwearVariants.find(
+      (s) => s._id === selectedFootwearSize._id,
+    );
+
+    if (!sizeGroup) return null;
+
+    // Find correct color inside size
+    const colorVariant = sizeGroup.colors.find(
+      (c) => c._id === selectedFootwearColor._id,
+    );
+
+    if (!colorVariant) return null;
+
+    return {
+      type: "Footwear",
+
+      // IDs
+      sizeId: sizeGroup._id,
+      colorId: colorVariant._id,
+
+      // Display values
+      size: sizeGroup.size,
+      colorName: colorVariant.colorName,
+      colorCode: colorVariant.colorCode,
+
+      label: `${sizeGroup.size} / ${colorVariant.colorName}`,
+
+      // Pricing snapshot (FROM COLOR)
+      price: colorVariant.offerPrice,
+      originalPrice: colorVariant.price,
+      offerPrice: colorVariant.offerPrice ?? null,
+      discount: colorVariant.discount ?? 0,
+
+      // Inventory snapshot (FROM COLOR)
+      stock: colorVariant.stock,
+      sku: colorVariant.sku,
+      barcode: colorVariant.barcode,
+
+      // Tax snapshot
+      gst: colorVariant.gst,
+      gstType: colorVariant.gstType,
+
+      // Media snapshot
+      ImageType: colorVariant.ImageType,
+      ImageAddress: colorVariant.ImageAddress ?? [],
+      images: colorVariant.images ?? [],
+    };
+  };
+  const resolveSelectedOption = () => {
+    switch (product.productType) {
+      case "Clothing": {
+        if (!selectedSize) return null;
+
+        return {
+          type: "Clothing",
+          variantId: selectedSize._id,
+          label: selectedSize.size,
+
+          price: selectedSize.offerPrice,
+          originalPrice: selectedSize.price,
+          discount: selectedSize.discount ?? 0,
+
+          stock: selectedSize.stock,
+          sku: selectedSize.sku,
+          gst: selectedSize.gst,
+          gstType: selectedSize.gstType,
+
+          ImageType: selectedSize.ImageType,
+          ImageAddress: selectedSize.ImageAddress ?? [],
+                 images:selectedSize.images ?? [],
+        };
+      }
+
+      case "Grocery": {
+        if (!selectedVariant) return null;
+
+        return {
+          type: "Grocery",
+          variantId: selectedVariant._id,
+          label: selectedVariant.label,
+
+          price: selectedVariant.offerPrice,
+          originalPrice: selectedVariant.price,
+          discount: selectedVariant.discount ?? 0,
+
+          stock: selectedVariant.stock,
+          sku: selectedVariant.sku,
+          gst: selectedVariant.gst,
+          gstType: selectedVariant.gstType,
+
+          ImageType: selectedVariant.ImageType,
+          ImageAddress: selectedVariant.ImageAddress ?? [],
+          images:selectedVariant.images ?? [],
+        };
+      }
+      case "Footwear":
+        return resolveFootwearVariant();
+
+      // case "Electronics": {
+      //   if (!selectedElectronicVariant) return null;
+
+      //   return {
+      //     type: "Electronics",
+      //     variantId: selectedElectronicVariant._id,
+      //     label: `${selectedElectronicVariant.brand} ${selectedElectronicVariant.model}`,
+
+      //     price:
+      //       selectedElectronicVariant.offerPrice ??
+      //       selectedElectronicVariant.price,
+      //     originalPrice: selectedElectronicVariant.price,
+      //     discount: selectedElectronicVariant.discount ?? 0,
+
+      //     stock: selectedElectronicVariant.stock,
+      //     sku: selectedElectronicVariant.sku,
+      //     gst: selectedElectronicVariant.gst,
+      //     gstType: selectedElectronicVariant.gstType,
+
+      //     ImageType: selectedElectronicVariant.ImageType,
+      //     ImageAddress: selectedElectronicVariant.ImageAddress ?? [],
+      //   };
+      // }
+
+      default:
+        return null;
+    }
+  };
+
+ 
+  const addItemLogic = () => {
+    const resolvedOption = resolveSelectedOption();
+
+    // Variant-required product types
+    const variantRequiredTypes = [
+      "Clothing",
+      "Grocery",
+      "Footwear",
+      "Electronics",
+    ];
+
+    if (variantRequiredTypes.includes(product.productType) && !resolvedOption) {
+      switch (product.productType) {
+        case "Clothing":
+          toast.error("Select size");
+          break;
+        case "Grocery":
+          toast.error("Select variant");
+          break;
+        case "Footwear":
+          toast.error("Select size & color");
+          break;
+        case "Electronics":
+          toast.error("Select variant");
+          break;
+        default:
+          toast.error("Select variant");
+      }
+
+      return false;
+    }
+
+    addToCart(product, resolvedOption,qty);
+    return true;
+  };
+  const handleAddWithAnimation = () => {
+    if (isOutOfStock || added) return;
+
+    const success = addItemLogic();
+    if (!success) return;
+
+    setAdded(true);
+
+    // Clear previous timer if exists
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+    }
+
+    resetTimerRef.current = setTimeout(() => {
+      setAdded(false);
+      resetTimerRef.current = null;
+    }, 5000);
+  };
 
 const [adding, setAdding] = useState(false);
 const [added, setAdded] = useState(false);
 
-const handleCartClick = async () => {
-  if (adding) return; // 🔒 prevent double click
 
-  if (!selectedOption) {
-    toast.error("Please select an option");
-    return;
-  }
+const [selectedFootwearSize, setSelectedFootwearSize] = useState(null);
+    const [selectedFootwearColor, setSelectedFootwearColor] = useState(null);
+    const activeSource =
+      (hasSizes && selectedSize) ||
+      (hasFootwearVariants && selectedFootwearColor) ||
+      (hasVariants && selectedVariant) ||
+      product;
+  
+// const resolvedOption = resolveSelectedOption();
 
-  if (selectedOption.stock <= 0) {
-    toast.error("Out of stock");
-    return;
-  }
+const resolvedOption = useMemo(() => {
+  return resolveSelectedOption();
+}, [
+  product.productType,
+  selectedSize,
+  selectedVariant,
+  selectedFootwearSize,
+  selectedFootwearColor
+]);
 
-  const existingQty = getItemQuantity(product._id, selectedOption);
-  const stock = selectedOption.stock;
+const currentStock =
+  resolvedOption?.stock ?? product.stock ?? 0;
 
-  // 🚫 Prevent exceeding stock
-  if (existingQty + qty > stock) {
-    toast.error("Stock limit reached");
-    return;
-  }
+const isOutOfStock = currentStock <= 0;
 
-  setAdding(true);
-
-  try {
-    addToCart(product, selectedOption, qty);
-
-    setAdded(true);
-    setQty(1); // reset local qty
-
-    toast.success(`${qty} item(s) added to cart`);
-
-    setTimeout(() => {
-      setAdded(false);
-    }, 1200);
-
-  } catch (error) {
-    toast.error("Failed to add to cart");
-  } finally {
-    setAdding(false);
-  }
-};
-
-const wishlistKey = selectedOption?._id
-  ? `${product._id}-${selectedOption._id}`
-  : product._id;
-
-const inWishlist = isInWishlist(wishlistKey);
+// const cartQty = getItemQuantity(product._id, resolvedOption);
 
 
 
+const variantId =
+  resolvedOption?.variantId ||
+  resolvedOption?.colorId ||
+  null;
+
+const cartKey = variantId
+  ? `${product._id}_${variantId}`
+  : `${product._id}_base`;
+
+const cartQty = getItemQuantity(cartKey);
 
 
+const isInCart = cartQty > 0;
+
+const wishlistKey = variantId
+  ? `${product._id}_${variantId}`
+  : `${product._id}_base`;
+
+
+const identity = useMemo(() => {
+  return buildWishlistIdentity(product, resolvedOption);
+}, [product._id, resolvedOption]);
+
+const inWishlist = useMemo(() => {
+  if (!identity) return false;
+
+  return wishlist.some(
+    (w) => w.wishlistKey === identity.wishlistKey
+  );
+}, [wishlist, identity]);
+console.log("Wishlist state:", wishlist);
+console.log("Current key:", identity?.wishlistKey);
   if (!product) return null;
   /* ========================================
      UI
@@ -532,7 +753,7 @@ const inWishlist = isInWishlist(wishlistKey);
 
       
         {/* QUANTITY */}
-{selectedOption && (
+{resolvedOption && (
   <div>
     <h3 className="font-medium mb-2">Quantity</h3>
 
@@ -543,12 +764,22 @@ const inWishlist = isInWishlist(wishlistKey);
         onClick={() => {
           if (isInCart) {
             if (cartQty > 1) {
-              updateQuantity(product._id, cartQty - 1, selectedOption);
+              // updateQuantity(
+              //   product._id,
+              //   cartQty - 1,
+              //   resolvedOption
+              // );
+              updateQuantity(cartKey, cartQty - 1);
+
             } else {
-              removeFromCart(product._id, selectedOption);
+              // removeFromCart(
+              //   product._id,
+              //   resolvedOption
+              // );
+              removeFromCart(cartKey);
             }
           } else {
-            if (qty > 1) setQty(qty - 1);
+            if (qty > 1) setQty(prev => prev - 1);
           }
         }}
         className="px-3 text-lg"
@@ -556,7 +787,7 @@ const inWishlist = isInWishlist(wishlistKey);
         −
       </button>
 
-      {/* COUNT DISPLAY */}
+      {/* DISPLAY */}
       <span className="px-4">
         {isInCart ? cartQty : qty}
       </span>
@@ -564,20 +795,17 @@ const inWishlist = isInWishlist(wishlistKey);
       {/* INCREASE */}
       <button
         onClick={() => {
-          const stock = selectedOption.stock || 0;
+          const value = isInCart ? cartQty : qty;
+
+          if (value >= currentStock) {
+            toast.error(`Only ${currentStock} available`);
+            return;
+          }
 
           if (isInCart) {
-            if (cartQty < stock) {
-              updateQuantity(product._id, cartQty + 1, selectedOption);
-            } else {
-              toast.error("Stock limit reached");
-            }
+            updateQuantity(cartKey, cartQty + 1);
           } else {
-            if (qty < stock) {
-              setQty(qty + 1);
-            } else {
-              toast.error("Stock limit reached");
-            }
+            setQty(prev => prev + 1);
           }
         }}
         className="px-3 text-lg"
@@ -588,72 +816,50 @@ const inWishlist = isInWishlist(wishlistKey);
   </div>
 )}
 
-
         {/* ================= ACTION SECTION ================= */}
-        <div className="mt-6 flex flex-col gap-4">
-          {/* ROW 1: CART + WISHLIST */}
-     <div className="grid grid-cols-2 gap-2 sm:gap-4">
+<div className="mt-6 flex flex-col gap-4">
+  <div className="grid grid-cols-2 gap-2 sm:gap-4">
 
-  {/* ADD TO BAG OR BUY NOW */}
-  {!isInCart ? (
-    <button
-      onClick={handleCartClick}
-      disabled={!activeItem || activeItem.stock <= 0 || adding}
-      className="flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300 bg-black text-white hover:bg-gray-800 active:scale-95 disabled:bg-gray-400"
-    >
-      {adding ? (
-        <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
-      ) : (
-        <>
-          <FaShoppingCart />
-          Add to Bag
-        </>
-      )}
-    </button>
+    {/* CART BUTTON */}
+    {!isInCart ? (
+    
+      <button
+  onClick={handleAddWithAnimation}
+  disabled={isOutOfStock || adding || added}
+   className="flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300 bg-black text-white hover:bg-gray-800 active:scale-95 disabled:bg-gray-400"
+>
+  {adding ? (
+    <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"  />
+  ) : isOutOfStock ? (
+    "Out of Stock"
+  ) : added ? (
+    "Added ✓"
   ) : (
-    <button
-            disabled={!activeItem || activeItem.stock <= 0}
-      onClick={() => navigate(`/${Shop.shopUsername}/view-cart?marketplace=${Shop?.shopName}`)}
-         className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition disabled:bg-gray-400"
-    >
-      Buy Now
-    </button>
+    <>
+      <FaShoppingCart />
+      Add to Bag
+    </>
   )}
-
-  {/* WISHLIST */}
-  {/* <button
-    // onClick={(e) => {
-    //   e.stopPropagation();
-    //   toggleWishlist(product._id);
-    // }}
-           onClick={(e) => {
-          e.stopPropagation();
-          toggleWishlist(product, selectedOption);
-        }}
-    className={`flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300
-      ${
-        isInWishlist(product._id)
-          ? "bg-red-50 border-orange-500 text-orange-600"
-          : "bg-white border-gray-300 text-gray-800 hover:border-orange-400 hover:text-orange-500"
-      }
-    `}
-  >
-    {isInWishlist(product._id) ? (
-      <>
-        <FaHeart className="text-orange-500 scale-110" />
-        Saved
-      </>
+</button>
     ) : (
-      <>
-        <FaRegHeart />
-        Add to Wishlist
-      </>
+      <button
+        onClick={() =>
+          navigate(
+            `/${Shop.shopUsername}/view-cart?marketplace=${Shop?.shopName}`
+          )
+        }
+        className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition"
+      >
+        Buy Now
+      </button>
     )}
-  </button> */}
+
+    {/* WISHLIST */}
 <button
+  disabled={wishlistLoadingKey === wishlistKey}
   onClick={(e) => {
     e.stopPropagation();
-    toggleWishlist(product, selectedOption);
+    toggleWishlist(product, resolvedOption);
   }}
   className={`flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300
     ${
@@ -663,10 +869,7 @@ const inWishlist = isInWishlist(wishlistKey);
     }
   `}
 >
-  { isInWishlist(
-              product._id,
-              selectedOption?._id || null
-            ) ? (
+  {inWishlist ? (
     <>
       <FaHeart className="text-orange-500 scale-110" />
       Saved
@@ -678,19 +881,9 @@ const inWishlist = isInWishlist(wishlistKey);
     </>
   )}
 </button>
+
+  </div>
 </div>
-
-
-          {/* ROW 2: BUY NOW */}
-          {/* <button
-            disabled={!activeItem || activeItem.stock <= 0}
-            onClick={()=>setCartOpen(true)}
-            className="w-full py-3 bg-[#5f6b4a] text-white font-semibold tracking-wide hover:opacity-90 transition disabled:bg-gray-400"
-          >
-            BUY IT NOW
-          </button> */}
-        </div>
-
         {/* ================= SHARE SECTION ================= */}
         <div className="mt-4 sm:mt-6">
           {socialLinks.length > 0 && (

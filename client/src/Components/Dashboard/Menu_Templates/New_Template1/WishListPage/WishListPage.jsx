@@ -14,6 +14,7 @@ import signinImage from "../../../../../assets/undraw/signin.svg";
 import { useState } from "react";
 import { IoCloseOutline } from "react-icons/io5";
 import ClientSignup from "../HomePage/ClientAuth/SignUp";
+import MyWishList from "../MyAccountPage/SubPages/MyWishList";
 const WishListPage = () => {
   let {
     cart,
@@ -115,7 +116,7 @@ const WishListPage = () => {
         {wishlist.length > 0 ? (
           <>
                 {/* ================= BREADCRUMB ================= */}
-        <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full py-4 p-1">
+        {/* <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full py-4 p-1">
 
       <button
         onClick={() => navigate(productsPath)}
@@ -156,12 +157,12 @@ const WishListPage = () => {
                All Products
       </button>
 
-    </nav>
+    </nav> */}
          
           <div className="flex justify-start flex-col md:flex-row gap-4 w-full  min-h-[100vh] relative ">
             <div className="left flex-6 bg-white sm:p-1 sm:pb-4  w-full h-full relative ">
-              <WishList Categories={Categories} />
-          
+              {/* <WishList Categories={Categories} /> */}
+          <MyWishList/>
             </div>
             <div className="right flex-6">
                   <SuffledAllProducts
