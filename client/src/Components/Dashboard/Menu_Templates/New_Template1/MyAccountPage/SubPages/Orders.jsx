@@ -386,12 +386,25 @@ const OrdersPage = () => {
       </div>
     );
   }
-  const extractImageUrl = (imageString) => {
-    if (!imageString) return "/placeholder.png";
+const extractImageUrl = (imageString) => {
+  if (!imageString) return "/placeholder.png";
 
-    const match = imageString.match(/url:\s*'([^']+)'/);
-    return match?.[1] || "/placeholder.png";
-  };
+  // Case 1: Base64 image
+  if (imageString.startsWith("data:image")) {
+    return imageString;
+  }
+
+  // Case 2: Normal URL
+  if (imageString.startsWith("http")) {
+    return imageString;
+  }
+
+  // Case 3: url: '...'
+  const match = imageString.match(/url:\s*'([^']+)'/);
+  if (match?.[1]) return match[1];
+
+  return "/placeholder.png";
+};
 
   return (
     <div className="bg-gray-50 relative max-w-[1300px] min-h-screen mx-auto  pb-[10vh] px-2 sm:px-4 ">
@@ -420,6 +433,7 @@ const OrdersPage = () => {
                 const visibleItems = showAllItems
                   ? order.items
                   : order.items.slice(0, 2);
+                  console.log(order)
                 return (
                   <motion.div
                     key={order._id}
