@@ -712,7 +712,20 @@ const buildVariantLabel = (product, variant) => {
       return null;
   }
 };
+const calculateDeliveryCharge = (shop, subTotal) => {
+  const deliveryPrice = Number(shop.deliveryPrice) || 0;
+  const freeLimit = Number(shop.freeDeliveryLimit) || 0;
 
+  if (shop.deliveryType === "free") return 0;
+
+  if (shop.deliveryType === "fixed") return deliveryPrice;
+
+  if (shop.deliveryType === "custom") {
+    return subTotal >= freeLimit ? 0 : deliveryPrice;
+  }
+
+  return 0;
+};
 export const createRazorpayOrder = async (req, res) => {
   try {
     const { shopId, shopUsername, items, addressId, isGuest } = req.body;
@@ -725,7 +738,21 @@ export const createRazorpayOrder = async (req, res) => {
       return res
         .status(400)
         .json({ success: false, message: "Invalid shop ID" });
+const shop = await ShopModel.findById({_id:shopId});
 
+
+if (!shop)
+  return res.status(404).json({
+    success: false,
+    message: "Shop not found",
+  });
+
+// Optional strict validation
+if (shopUsername && shop.shopUsername !== shopUsername)
+  return res.status(400).json({
+    success: false,
+    message: "Shop mismatch detected",
+  });
     if (!mongoose.Types.ObjectId.isValid(addressId))
       return res
         .status(400)
@@ -797,8 +824,7 @@ export const createRazorpayOrder = async (req, res) => {
         quantity,
       );
 
-      console.log(product);
-      console.log(variant)
+    
       const finalPrice = unitPrice * quantity;
       subTotal += finalPrice;
 const selectedVariant = buildVariantLabel(product, variant);
@@ -846,7 +872,7 @@ const selectedVariant = buildVariantLabel(product, variant);
 };
 
     const orderId = generateOrderId();
-    const deliveryCharge = subTotal > 1000 ? 0 : 50;
+const deliveryCharge = calculateDeliveryCharge(shop, subTotal);
     const gst = Math.round(subTotal * 0.05);
     const grandTotal = subTotal + deliveryCharge + gst;
 
