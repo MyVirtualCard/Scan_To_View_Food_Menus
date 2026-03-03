@@ -31,6 +31,7 @@ const ViewCartPage = () => {
   const FREE_LIMIT = Shop?.freeDeliveryLimit || 0;
   const DELIVERY_CHARGE = Shop?.deliveryPrice || 0;
   let [signUpToggle, setSignUpToggle] = useState(false);
+  const [loading, setLoading] = useState(false);
   const cartTotals = cart.reduce(
     (acc, item) => {
       const activeOption = item.selectedOption || null;
@@ -104,7 +105,6 @@ const ViewCartPage = () => {
     hostname === "onlineshop4u.in" || hostname === "localhost";
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
 
-  console.log(cart);
   return (
     <>
       <div
@@ -148,6 +148,8 @@ const ViewCartPage = () => {
                 <ClientSignup
                   signUpToggle={signUpToggle}
                   setSignUpToggle={setSignUpToggle}
+                  loading={loading}
+                  setLoading={setLoading}
                 />
               </div>
             </div>
@@ -239,7 +241,7 @@ const ViewCartPage = () => {
                       const formattedVariants = Object.entries(variantData)
                         .filter(([_, value]) => value)
                         .map(([key, value]) => ({ key, value }));
-console.log(item)
+
                       return (
                         <motion.div
                           key={item.cartKey}
