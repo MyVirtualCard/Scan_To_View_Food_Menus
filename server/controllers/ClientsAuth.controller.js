@@ -1255,7 +1255,6 @@ export const loginClient = async (req, res) => {
       shopId: shop._id,
       $or: [{ email: normalizedIdentifier }, { phone: normalizedIdentifier }],
     });
-
     if (!client) {
       return res.status(400).json({
         success: false,

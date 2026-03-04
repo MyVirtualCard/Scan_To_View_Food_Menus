@@ -329,7 +329,7 @@ const New_Template1 = ({
         {signUpToggle && (
           <div
             className={`fixed inset-0 z-[999] flex items-center justify-center 
-bg-black/30 backdrop-blur-[1px]
+bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0 
   ${loading ? "pointer-events-auto cursor-not-allowed" : ""}`}
             onClick={!loading ? () => setSignUpToggle(false) : undefined}
           >
