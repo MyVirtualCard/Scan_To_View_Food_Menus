@@ -26,7 +26,6 @@ const ClientSignup = ({
   const [Shop, setShop] = useState();
   const [isLogin, setIsLogin] = useState(false);
 
-
   const [otpModal, setOtpModal] = useState(false);
   const [resendTimer, setResendTimer] = useState(90);
   const [clientId, setClientId] = useState(null);
@@ -81,9 +80,9 @@ const ClientSignup = ({
 
     email: Yup.string().email("Invalid email").required("Email is required!"),
 
-  phone: Yup.string()
-    .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number!")
-    .required("Mobile number is required!"),
+    phone: Yup.string()
+      .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number!")
+      .required("Mobile number is required!"),
     // password: Yup.string()
     //   .min(6, "Minimum 6 characters")
     //   .required("Password is required!"),
@@ -101,7 +100,7 @@ const ClientSignup = ({
         </p>
 
         <Formik
-          initialValues={{ fullName: "", email: "",phone:"" }}
+          initialValues={{ fullName: "", email: "", phone: "" }}
           enableReinitialize={false} // 🔥 important
           validationSchema={RegisterSchema}
           onSubmit={async (values, { setSubmitting, resetForm }) => {
@@ -111,8 +110,7 @@ const ClientSignup = ({
               const cleanedData = {
                 fullName: values.fullName.trim(),
                 email: values.email.trim().toLowerCase(),
-                    phone: values.phone.trim(),
-        
+                phone: values.phone.trim(),
               };
 
               setLoading(true);
@@ -237,7 +235,7 @@ const ClientSignup = ({
                     className="text-xs text-red-500 mt-1 absolute right-2 bottom-0"
                   />
                 </div>
-    {/* Phone */}
+                {/* Phone */}
                 <div className="relative">
                   <label className="text-xs font-semibold text-gray-600">
                     Phone *
@@ -354,36 +352,36 @@ const ClientSignup = ({
   const [isVerifying, setIsVerifying] = useState(false);
   const otpRefs = useRef([]);
 
-const handleOtpChange = (e, index) => {
-  const value = e.target.value.replace(/\D/g, "");
+  const handleOtpChange = (e, index) => {
+    const value = e.target.value.replace(/\D/g, "");
 
-  const newOtp = [...otp];
+    const newOtp = [...otp];
 
-  // allow delete
-  if (value === "") {
-    newOtp[index] = "";
+    // allow delete
+    if (value === "") {
+      newOtp[index] = "";
+      setOtp(newOtp);
+      return;
+    }
+
+    // store single digit
+    newOtp[index] = value[0];
     setOtp(newOtp);
-    return;
-  }
 
-  // store single digit
-  newOtp[index] = value[0];
-  setOtp(newOtp);
+    // move cursor forward
+    if (index < OTP_LENGTH - 1) {
+      otpRefs.current[index + 1]?.focus();
+    }
 
-  // move cursor forward
-  if (index < OTP_LENGTH - 1) {
-    otpRefs.current[index + 1]?.focus();
-  }
+    // check if OTP fully filled
+    const otpValue = newOtp.join("");
 
-  // check if OTP fully filled
-  const otpValue = newOtp.join("");
+    const isComplete = newOtp.every((d) => d !== "");
 
-  const isComplete = newOtp.every((d) => d !== "");
-
-  if (isComplete && !loading) {
-    handleVerifyOtp(otpValue);
-  }
-};
+    if (isComplete && !loading) {
+      handleVerifyOtp(otpValue);
+    }
+  };
 
   // const handleOtpBackspace = (e, index) => {
   //   if (e.key !== "Backspace") return;
@@ -402,17 +400,17 @@ const handleOtpChange = (e, index) => {
   //     setOtp(newOtp);
   //   }
   // };
-const handleOtpBackspace = (e, index) => {
-  if (e.key === "Backspace") {
-    if (otp[index]) {
-      const newOtp = [...otp];
-      newOtp[index] = "";
-      setOtp(newOtp);
-    } else if (index > 0) {
-      otpRefs.current[index - 1]?.focus();
+  const handleOtpBackspace = (e, index) => {
+    if (e.key === "Backspace") {
+      if (otp[index]) {
+        const newOtp = [...otp];
+        newOtp[index] = "";
+        setOtp(newOtp);
+      } else if (index > 0) {
+        otpRefs.current[index - 1]?.focus();
+      }
     }
-  }
-};
+  };
   const handlePaste = (e) => {
     e.preventDefault();
 
@@ -477,32 +475,31 @@ const handleOtpBackspace = (e, index) => {
       toast.success("Email verified successfully 🎉");
       toast.dismiss(loading);
       // smooth UX transition
-setTimeout(() => {
-  setOtpModal(false);
-  setSignUpToggle(false);
+      setTimeout(() => {
+        setOtpModal(false);
+        setSignUpToggle(false);
 
-  // ensure Shop exists
-  if (!Shop) {
-    navigate("/");
-    return;
-  }
+        // ensure Shop exists
+        if (!Shop) {
+          navigate("/");
+          return;
+        }
 
-  // Custom domain redirect
-  if (Shop.customDomain) {
-    window.location.replace(`https://${Shop.customDomain}`);
-    return;
-  }
+        // Custom domain redirect
+        if (Shop.customDomain) {
+          window.location.replace(`https://${Shop.customDomain}`);
+          return;
+        }
 
-  // Username based route
-  if (Shop.shopUsername) {
-    navigate(`/${Shop.shopUsername}`, { replace: true });
-    return;
-  }
+        // Username based route
+        if (Shop.shopUsername) {
+          navigate(`/${Shop.shopUsername}`, { replace: true });
+          return;
+        }
 
-  // fallback
-  navigate("/", { replace: true });
-
-}, 300);
+        // fallback
+        navigate("/", { replace: true });
+      }, 300);
     } catch (err) {
       const message =
         err?.response?.data?.message || err.message || "Verification failed";
@@ -627,10 +624,10 @@ setTimeout(() => {
                   Verify your email
                 </h3>
 
-                <p className="text-sm text-gray-500 mt-1 w-full mb-6 flex place-items-center justify-start gap-2 ">
-                  Enter the 6-digit code sent to {"-"}
-                  <span className="font-semibold text-gray-700">
-                    {client.email || "your email"}
+                <p className="text-sm text-gray-500 mt-1 mb-6 leading-relaxed text-center sm:text-left">
+                  Enter the 6-digit code sent to{" "}
+                  <span className="font-semibold text-gray-700 break-all">
+                    {client?.email || "your email"}
                   </span>
                 </p>
 
@@ -639,24 +636,24 @@ setTimeout(() => {
                   className="flex justify-between gap-2 mb-6"
                   onPaste={handlePaste}
                 >
-           {otp.map((digit, i) => (
-  <input
-    key={i}
-    ref={(el) => (otpRefs.current[i] = el)}
-    type="tel"
-    inputMode="numeric"
-    pattern="[0-9]*"
-    autoComplete="one-time-code"
-    maxLength={1}
-    value={digit}
-    onChange={(e) => handleOtpChange(e, i)}
-    onKeyDown={(e) => handleOtpBackspace(e, i)}
-    className={`w-12 h-12 text-center text-xl font-bold rounded-md
+                  {otp.map((digit, i) => (
+                    <input
+                      key={i}
+                      ref={(el) => (otpRefs.current[i] = el)}
+                      type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="one-time-code"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleOtpChange(e, i)}
+                      onKeyDown={(e) => handleOtpBackspace(e, i)}
+                      className={`w-12 h-12 text-center text-xl font-bold rounded-md
       border transition-all duration-200
       ${digit ? "border-[#80AB5E] bg-green-50" : "border-gray-300"}
       focus:ring-2 focus:ring-[#80AB5E] focus:scale-105 outline-none`}
-  />
-))}
+                    />
+                  ))}
                 </div>
 
                 {/* VERIFY BUTTON */}
