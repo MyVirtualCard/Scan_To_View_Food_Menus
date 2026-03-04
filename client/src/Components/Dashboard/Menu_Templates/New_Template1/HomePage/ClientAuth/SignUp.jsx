@@ -488,7 +488,7 @@ setTimeout(() => {
   }
 
   // Custom domain redirect
-  if (Shop.customDomain && window.location.hostname !== Shop.customDomain) {
+  if (Shop.customDomain) {
     window.location.replace(`https://${Shop.customDomain}`);
     return;
   }
