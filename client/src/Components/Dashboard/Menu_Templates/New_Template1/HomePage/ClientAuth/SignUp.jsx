@@ -456,14 +456,23 @@ const ClientSignup = ({
       toast.success("Email verified successfully 🎉");
       toast.dismiss(loading);
       // smooth UX transition
-      setTimeout(() => {
-        setOtpModal(false);
-        setSignUpToggle(false);
+setTimeout(() => {
+  setOtpModal(false);
+  setSignUpToggle(false);
 
-        const redirectPath = Shop?.shopUsername ? `/${Shop.shopUsername}` : "/";
+  if (Shop?.customDomain) {
+    // redirect to custom domain
+    window.location.href = `https://${Shop.customDomain}`;
+    return;
+  }
 
-        navigate(redirectPath);
-      }, 300);
+  const redirectPath = Shop?.shopUsername
+    ? `/${Shop.shopUsername}`
+    : "/";
+
+  navigate(redirectPath);
+
+}, 300);
     } catch (err) {
       const message =
         err?.response?.data?.message || err.message || "Verification failed";
