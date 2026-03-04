@@ -354,44 +354,65 @@ const ClientSignup = ({
   const [isVerifying, setIsVerifying] = useState(false);
   const otpRefs = useRef([]);
 
-  const handleOtpChange = (e, index) => {
-    const value = e.target.value.replace(/\D/g, "");
-    if (!value) return;
+const handleOtpChange = (e, index) => {
+  const value = e.target.value.replace(/\D/g, "");
 
-    const newOtp = [...otp];
-    newOtp[index] = value[0];
+  const newOtp = [...otp];
+
+  // allow delete
+  if (value === "") {
+    newOtp[index] = "";
     setOtp(newOtp);
+    return;
+  }
 
-    // Move forward
-    if (index < OTP_LENGTH - 1) {
-      otpRefs.current[index + 1]?.focus();
-    }
+  // store single digit
+  newOtp[index] = value[0];
+  setOtp(newOtp);
 
-    // ✅ Single auto-submit trigger (NO DUPLICATION)
-    const otpValue = newOtp.join("");
-    if (otpValue.length === OTP_LENGTH && !loading) {
-      handleVerifyOtp(otpValue);
-    }
-  };
+  // move cursor forward
+  if (index < OTP_LENGTH - 1) {
+    otpRefs.current[index + 1]?.focus();
+  }
 
-  const handleOtpBackspace = (e, index) => {
-    if (e.key !== "Backspace") return;
+  // check if OTP fully filled
+  const otpValue = newOtp.join("");
 
-    const newOtp = [...otp];
+  const isComplete = newOtp.every((d) => d !== "");
 
-    if (newOtp[index]) {
-      // Clear current box
+  if (isComplete && !loading) {
+    handleVerifyOtp(otpValue);
+  }
+};
+
+  // const handleOtpBackspace = (e, index) => {
+  //   if (e.key !== "Backspace") return;
+
+  //   const newOtp = [...otp];
+
+  //   if (newOtp[index]) {
+  //     // Clear current box
+  //     newOtp[index] = "";
+  //     setOtp(newOtp);
+  //   } else if (index > 0) {
+  //     // Move back and clear previous
+  //     otpRefs.current[index - 1]?.focus();
+
+  //     newOtp[index - 1] = "";
+  //     setOtp(newOtp);
+  //   }
+  // };
+const handleOtpBackspace = (e, index) => {
+  if (e.key === "Backspace") {
+    if (otp[index]) {
+      const newOtp = [...otp];
       newOtp[index] = "";
       setOtp(newOtp);
     } else if (index > 0) {
-      // Move back and clear previous
       otpRefs.current[index - 1]?.focus();
-
-      newOtp[index - 1] = "";
-      setOtp(newOtp);
     }
-  };
-
+  }
+};
   const handlePaste = (e) => {
     e.preventDefault();
 
@@ -460,17 +481,26 @@ setTimeout(() => {
   setOtpModal(false);
   setSignUpToggle(false);
 
-  if (Shop?.customDomain) {
-    // redirect to custom domain
-    window.location.href = `https://${Shop.customDomain}`;
+  // ensure Shop exists
+  if (!Shop) {
+    navigate("/");
     return;
   }
 
-  const redirectPath = Shop?.shopUsername
-    ? `/${Shop.shopUsername}`
-    : "/";
+  // Custom domain redirect
+  if (Shop.customDomain && window.location.hostname !== Shop.customDomain) {
+    window.location.replace(`https://${Shop.customDomain}`);
+    return;
+  }
 
-  navigate(redirectPath);
+  // Username based route
+  if (Shop.shopUsername) {
+    navigate(`/${Shop.shopUsername}`, { replace: true });
+    return;
+  }
+
+  // fallback
+  navigate("/", { replace: true });
 
 }, 300);
     } catch (err) {
@@ -609,21 +639,24 @@ setTimeout(() => {
                   className="flex justify-between gap-2 mb-6"
                   onPaste={handlePaste}
                 >
-                  {otp.map((digit, i) => (
-                    <input
-                      key={i}
-                      ref={(el) => (otpRefs.current[i] = el)}
-                      type="text"
-                      maxLength={1}
-                      value={digit}
-                      onChange={(e) => handleOtpChange(e, i)}
-                      onKeyDown={(e) => handleOtpBackspace(e, i)}
-                      className={`w-12 h-12 text-center text-xl font-bold rounded-md
-          border transition-all duration-200
-          ${digit ? "border-[#80AB5E] bg-green-50" : "border-gray-300"}
-          focus:ring-2 focus:ring-[#80AB5E] focus:scale-105 outline-none`}
-                    />
-                  ))}
+           {otp.map((digit, i) => (
+  <input
+    key={i}
+    ref={(el) => (otpRefs.current[i] = el)}
+    type="tel"
+    inputMode="numeric"
+    pattern="[0-9]*"
+    autoComplete="one-time-code"
+    maxLength={1}
+    value={digit}
+    onChange={(e) => handleOtpChange(e, i)}
+    onKeyDown={(e) => handleOtpBackspace(e, i)}
+    className={`w-12 h-12 text-center text-xl font-bold rounded-md
+      border transition-all duration-200
+      ${digit ? "border-[#80AB5E] bg-green-50" : "border-gray-300"}
+      focus:ring-2 focus:ring-[#80AB5E] focus:scale-105 outline-none`}
+  />
+))}
                 </div>
 
                 {/* VERIFY BUTTON */}
