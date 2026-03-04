@@ -549,6 +549,7 @@ export const addAddress = async (req, res) => {
       landmark,
       geo,
       isDefault,
+      email
     } = req.body;
 
     if (!fullName || !phone || !line1 || !city || !state || !pincode) {
@@ -586,6 +587,7 @@ client.addresses.push({
   pincode,
   landmark,
   geo,
+  email,
   location: locationData, // only if exists
   isDefault: makeDefault,
 });
@@ -610,7 +612,6 @@ export const updateAddress = async (req, res) => {
     const { addressId } = req.params;
     const clientId = req.clientId;
     const updatedData = req.body;
-
     // 🔒 Validate ObjectId
     if (!mongoose.Types.ObjectId.isValid(addressId)) {
       return res.status(400).json({
@@ -661,6 +662,7 @@ export const updateAddress = async (req, res) => {
       "isDefault",
       "landmark",
       "geo",
+      "email"
     ];
 
     allowedFields.forEach((field) => {

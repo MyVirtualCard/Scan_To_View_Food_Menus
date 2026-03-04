@@ -145,7 +145,13 @@ const addressSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-
+  
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      match: [/^\S+@\S+\.\S+$/, "Invalid email format"],
+    },
     line1: {
       type: String,
       required: true,

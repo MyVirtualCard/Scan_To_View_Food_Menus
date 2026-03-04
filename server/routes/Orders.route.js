@@ -21,6 +21,7 @@ import {
   createRazorpayOrder,
   verifyRazorpayPayment,
   getOrdersByShopId,
+  verifyDeliveryOtp
 } from "../controllers/Orders.controller.js";
 import { ValidateClientToken, ValidateToken } from "../middleware/ValidateTokenHandler.js";
 
@@ -39,7 +40,7 @@ router.get("/shop/:shopId", ValidateToken, getOrdersByShopId);
 
 // 🔹 Update order status
 router.put("/:id/status", ValidateToken, updateOrderStatus); // ✅ cleaner path
-
+router.post("/verify-otp",ValidateToken, verifyDeliveryOtp);
 // 🔹 Confirm delivery with OTP
 router.post("/:id/deliver", ValidateToken, confirmDelivery); // ✅ scoped
 

@@ -346,7 +346,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         >
           <Outlet />
            {/* ✅ Move MobileQuickNav OUTSIDE stacking context */}
-  <div className="fixed bottom-0 left-0 w-full h-[5vh] z-[1]">
+  <div className="fixed bottom-0 left-0 w-full h-[5vh] z-[10]">
     <MobileQuickNav
       menuItems={menuItems}
       activeIndex={activeIndex}

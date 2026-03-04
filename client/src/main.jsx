@@ -8,12 +8,15 @@ import { HelmetProvider } from "react-helmet-async";
 import "react-quill-new/dist/quill.snow.css";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { SocketProvider } from "../Context/Socket_Context.jsx";
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
-    <AppContextProvider>
-      <HelmetProvider>
-        <App />
-      </HelmetProvider>
-    </AppContextProvider>
-  </BrowserRouter>
+    <SocketProvider>
+      <AppContextProvider>
+        <HelmetProvider>
+          <App />
+        </HelmetProvider>
+      </AppContextProvider>
+    </SocketProvider>
+  </BrowserRouter>,
 );

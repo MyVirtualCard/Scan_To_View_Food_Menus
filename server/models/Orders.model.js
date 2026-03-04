@@ -1,5 +1,3 @@
-
-
 // import mongoose from "mongoose";
 
 // const orderSchema = new mongoose.Schema(
@@ -144,48 +142,8 @@
 
 // export default mongoose.model("Order", orderSchema);
 
-
 import mongoose from "mongoose";
 
-// const orderItemSchema = new mongoose.Schema(
-//   {
-//     productId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       required: true,
-//     },
-
-//     productType: String,
-//     name: String,
-//     image: String,
-
-//     quantity: {
-//       type: Number,
-//       required: true,
-//       min: 1,
-//     },
-
-//     unitPrice: {
-//       type: Number,
-//       required: true,
-//     },
-
-//     finalPrice: {
-//       type: Number,
-//       required: true,
-//     },
-
-//     variantId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       default: null,
-//     },
-
-//     selectedVariant: {
-//       type: Object,
-//       default: null,
-//     },
-//   },
-//   { _id: false }
-// );
 const orderItemSchema = new mongoose.Schema(
   {
     productId: {
@@ -212,7 +170,7 @@ const orderItemSchema = new mongoose.Schema(
     },
 
     selectedVariant: {
-      type: String,   // 👈 store readable snapshot string
+      type: String, // 👈 store readable snapshot string
       default: null,
     },
 
@@ -262,7 +220,7 @@ const orderItemSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 const orderSchema = new mongoose.Schema(
   {
@@ -291,7 +249,7 @@ const orderSchema = new mongoose.Schema(
     items: {
       type: [orderItemSchema],
       required: true,
-      validate: v => Array.isArray(v) && v.length > 0,
+      validate: (v) => Array.isArray(v) && v.length > 0,
     },
 
     // 🔥 DELIVERY ADDRESS (Conditional Required)
@@ -309,7 +267,12 @@ const orderSchema = new mongoose.Schema(
           return this.status !== "pending";
         },
       },
-
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      match: [/^\S+@\S+\.\S+$/, "Invalid email format"],
+    },
       line1: {
         type: String,
         required: function () {
@@ -435,7 +398,7 @@ const orderSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 // orderSchema.pre("save", async function (next) {
 //   if (!this.orderId) {

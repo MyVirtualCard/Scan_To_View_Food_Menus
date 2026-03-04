@@ -16,18 +16,7 @@ export const AppContext = createContext();
 export const AppContextProvider = ({ children }) => {
   const location = useLocation();
   const backendUrl = import.meta.env.VITE_APP_BACKEND_API_URL;
-  const [socket, setSocket] = useState(null);
-  let navigate = useNavigate();
-  useEffect(() => {
-    const newSocket = io(backendUrl, {
-      withCredentials: true,
-    });
-    setSocket(newSocket);
 
-    return () => {
-      newSocket.disconnect();
-    };
-  }, [backendUrl]);
   // -----------------------------
   // Auth & User
   // -----------------------------
@@ -470,44 +459,7 @@ const addToCart = (
     ];
   });
 };
-  // const isSameItem = (item, id, selectedOption = null) => {
-  //   console.log(item);
-  //   return (
-  //     item._id === id &&
-  //     (item.selectedOption?._id || null) === (selectedOption?._id || null)
-  //   );
-  // };
 
-  // // ➕ / ➖ Handle Quantity Change
-  // const handleQuantityChange = (
-  //   id,
-  //   action,
-  //   selectedSize = null,
-  //   selectedVariant = null,
-  // ) => {
-  //   setCart((prev) =>
-  //     prev.map((item) => {
-  //       if (isSameItem(item, id, selectedSize, selectedVariant)) {
-  //         let newQty = action === "inc" ? item.quantity + 1 : item.quantity - 1;
-  //         return { ...item, quantity: Math.max(newQty, 1) }; // never below 1
-  //       }
-  //       return item;
-  //     }),
-  //   );
-  // };
-
-  // const updateQuantity = (cartKey, newQty) => {
-  //   if (newQty <= 0) {
-  //     removeFromCart(cartKey);
-  //     return;
-  //   }
-
-  //   setCart((prev) =>
-  //     prev.map((item) =>
-  //       item.cartKey === cartKey ? { ...item, quantity: newQty } : item,
-  //     ),
-  //   );
-  // };
   const updateQuantity = (cartKey, newQty) => {
   setCart((prev) => {
     const item = prev.find((i) => i.cartKey === cartKey);
@@ -1001,21 +953,12 @@ const saveCartItemToWishlist = async (cartItem) => {
     return false;
   }
 };
-// const isInWishlist = (productId, variantId = null) => {
-//   const wishlistKey = variantId
-//     ? `${productId}_${variantId}`
-//     : `${productId}_base`;
 
-//   return wishlist.some(
-//     (item) => item.wishlistKey === wishlistKey
-//   );
-// };
   // -----------------------------
   // Expose context
   // -----------------------------
   const value = {
     backendUrl,
-    socket,
     user,
     setUser,
     isAuthenticated: !!user,

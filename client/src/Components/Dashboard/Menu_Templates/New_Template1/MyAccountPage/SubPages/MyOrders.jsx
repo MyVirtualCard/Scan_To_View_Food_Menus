@@ -10,6 +10,7 @@ import { BiRightArrowAlt } from "react-icons/bi";
 import { FiShoppingBag } from "react-icons/fi";
 import { Home, Menu } from "lucide-react";
 import OrdersPage from "./Orders";
+import { SocketContext } from "../../../../../../../Context/Socket_Context";
 
 const EmptyOrders = ({ Shop }) => {
   const navigate = useNavigate();
@@ -85,7 +86,9 @@ const EmptyOrders = ({ Shop }) => {
 const MyOrders = () => {
   const navigate = useNavigate();
   let { Shop } = useOutletContext();
-  const { backendUrl, client, socket } = useContext(AppContext);
+  const { backendUrl, client } = useContext(AppContext);
+  
+  const { socket } = useContext(SocketContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shop, setShop] = useState(null);

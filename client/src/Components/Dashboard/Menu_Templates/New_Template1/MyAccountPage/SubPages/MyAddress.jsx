@@ -337,6 +337,9 @@ const MyAddress = () => {
                       <p className="text-sm text-gray-600 mt-1">
                         📞 {addr.phone}
                       </p>
+                       <p className="text-sm text-gray-600 mt-1">
+                        📧 {addr.email}
+                      </p>
                     </div>
                   </div>
 

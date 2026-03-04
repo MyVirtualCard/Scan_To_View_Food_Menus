@@ -8,7 +8,7 @@ import CreatableSelect from "react-select/creatable";
 import Select from "react-select";
 import { useFormik } from "formik";
 
-import { MdUpdate } from "react-icons/md";
+import { MdEmail, MdUpdate } from "react-icons/md";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 const AddAddressForm = ({ onSuccess, editingAddress }) => {
   let { backendUrl, setClient } = useContext(AppContext);
@@ -24,6 +24,7 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
     city: editingAddress?.city || "",
     pincode: editingAddress?.pincode || "",
     label: editingAddress?.label || "Home",
+     email: editingAddress?.email || client?.email ,
     isDefault: editingAddress?.isDefault || false,
   });
   useEffect(() => {
@@ -37,6 +38,7 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
         city: editingAddress.city || "",
         pincode: editingAddress.pincode || "",
         label: editingAddress.label || "Home",
+        email: editingAddress?.email || client?.email ,
         isDefault: editingAddress.isDefault || false,
       });
     }
@@ -156,6 +158,7 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
         withCredentials: true,
       });
 
+   
       if (res.data.success) {
         toast.success(
           isEditMode
@@ -224,7 +227,7 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
           Contact Information
         </h3>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-3 gap-4">
           <div className="relative flex flex-col gap-2">
             <label className="form-label text-sm text-gray-600">
               Full Name *
@@ -257,6 +260,24 @@ const AddAddressForm = ({ onSuccess, editingAddress }) => {
               <input
                 name="phone"
                 value={formData.phone}
+                onChange={handleChange}
+                className="form-input-icon px-8 border border-gray-300 p-2 outline-none focus:border-blue-400 text-gray-800 w-full"
+              />
+            </div>
+          </div>
+           <div className="relative flex flex-col gap-2">
+            <label className="form-label text-sm text-gray-600">
+              Email *
+            </label>
+
+            <div className="relative">
+              <MdEmail
+                size={18}
+                className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                name="email"
+                value={formData.email}
                 onChange={handleChange}
                 className="form-input-icon px-8 border border-gray-300 p-2 outline-none focus:border-blue-400 text-gray-800 w-full"
               />

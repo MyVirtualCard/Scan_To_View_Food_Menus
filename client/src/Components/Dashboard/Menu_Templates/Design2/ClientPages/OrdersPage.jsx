@@ -17,10 +17,13 @@ import { motion } from "framer-motion";
 import Sidebar from "./sideBar";
 import { StatusStepper } from "./Stepper";
 import ItemsCarousel from "./ItemsCarousel";
+import { SocketContext } from "../../../../../../Context/Socket_Context";
 
 const OrdersPage = () => {
   const navigate = useNavigate();
-  const { backendUrl, client, socket } = useContext(AppContext);
+  const { backendUrl, client } = useContext(AppContext);
+  
+  const { socket } = useContext(SocketContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shop, setShop] = useState(null);

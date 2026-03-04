@@ -1,5 +1,3 @@
-
-
 // server.js
 import express from "express";
 import dotenv from "dotenv";
@@ -13,7 +11,7 @@ import connectDB from "./Database/db.js";
 import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
 import ShopModel from "./models/Shop.model.js";
 import { referralCapture } from "./middleware/referal.js";
-import './jobs/tempImageCleanup.job.js';
+import "./jobs/tempImageCleanup.job.js";
 // === Routes ===
 import UserRouter from "./routes/UserAuth.route.js";
 import ClientAuthRoute from "./routes/ClientsAuth.route.js";
@@ -39,7 +37,7 @@ import productRoutes from "./routes/Product.routes.js";
 import ExportDatasRoute from "./routes/ExportDatas.route.js";
 import ImportDatasRoute from "./routes/ImportDatas.route.js";
 import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
-
+import { initWhatsApp } from "./services/whatsapp.service.js";
 //Dynamic Template Style
 import topNavbarSettingRoutes from "./routes/Dynamic_Template_Route/TopNavbar.route.js";
 
@@ -53,6 +51,7 @@ const PORT = process.env.PORT || 5001;
 
 // === Init app ===
 const app = express();
+const httpServer = createServer(app);
 connectDB();
 
 // === Dynamic custom domains cache ===
@@ -61,7 +60,9 @@ async function loadCustomDomains() {
   try {
     const shops = await ShopModel.find({ customDomain: { $ne: null } }).lean();
     allowedCustomDomains.clear();
-    shops.forEach(shop => allowedCustomDomains.add(shop.customDomain.toLowerCase()));
+    shops.forEach((shop) =>
+      allowedCustomDomains.add(shop.customDomain.toLowerCase()),
+    );
     console.log("✅ Loaded custom domains:", [...allowedCustomDomains]);
   } catch (err) {
     console.error("❌ Error loading custom domains:", err);
@@ -83,57 +84,39 @@ function isAllowedOrigin(origin) {
     ]);
 
     // Match either full origin or hostname
-    return staticAllowed.has(origin.toLowerCase()) ||
-           /^(?:.*\.)?onlineshop4u\.in$/.test(hostLower) ||
-           allowedCustomDomains.has(hostLower);
-         
+    return (
+      staticAllowed.has(origin.toLowerCase()) ||
+      /^(?:.*\.)?onlineshop4u\.in$/.test(hostLower) ||
+      allowedCustomDomains.has(hostLower)
+    );
   } catch {
     return false;
   }
 }
 // === Middlewares ===
-// app.use(express.json());
-// app.use(express.urlencoded({ extended: true }));
 // CORS FIRST
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
-    if (isAllowedOrigin(origin)) return callback(null, true);
-    console.log("Blocked by CORS:", origin);
-    return callback(null, false);
-  },
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || isAllowedOrigin(origin)) return callback(null, true);
+      console.log("❌ Blocked by CORS:", origin);
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  }),
+);
 
-// Then parsers
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 
+app.set("trust proxy", 1);
 
 app.use(referralCapture);
 app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
-
-app.use(express.json({ limit: "2mb" }));
-app.use(express.urlencoded({ extended: true, limit: "2mb" }));
-app.use(cookieParser());
-
-app.use(referralCapture);
-app.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
-app.set("trust proxy", 1);
-
-// Express CORS
-// app.use(cors({
-//   origin: (origin, callback) => {
-//     if (isAllowedOrigin(origin)) return callback(null, true);
-//     return callback(new Error("CORS not allowed"), false);
-//   },
-//   credentials: true,
-// }));
-
 
 // === API Routes ===
 app.use("/api/auth", UserRouter);
@@ -178,32 +161,79 @@ app.get(/^\/(?!api).*/, (req, res) => {
 });
 
 // === HTTP + Socket.IO ===
-const httpServer = createServer(app);
+
+// const io = new Server(httpServer, {
+//   cors: {
+//     origin: (origin, callback) => {
+//       if (isAllowedOrigin(origin)) return callback(null, true);
+//       return callback(new Error("CORS not allowed"), false);
+//     },
+//     credentials: true,
+//   },
+// });
 const io = new Server(httpServer, {
   cors: {
     origin: (origin, callback) => {
-      if (isAllowedOrigin(origin)) return callback(null, true);
-      return callback(new Error("CORS not allowed"), false);
+      if (!origin || isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("CORS not allowed"));
+      }
     },
     credentials: true,
   },
+  transports: ["websocket", "polling"],
 });
 
+app.set("io", io);
+
 // === Socket.IO Events ===
-io.on("connection", socket => {
-  console.log("🔌 A user connected:", socket.id);
+io.on("connection", (socket) => {
+  console.log("🔌 Client connected:", socket.id);
 
-  socket.on("disconnect", () => console.log("❌ User disconnected:", socket.id));
+  /* ---------- ORDER ROOM ---------- */
 
-  socket.on("chatMessage", msg => io.emit("chatMessage", msg));
+  socket.on("joinOrderRoom", (clientId) => {
+    if (!clientId) return;
+    socket.join(clientId);
+    console.log(`Client joined order room: ${clientId}`);
+  });
 
-  socket.on("join", ({ room }) => { if (room) socket.join(room); });
+  /* ---------- SHOP ADMIN ROOM ---------- */
 
-  socket.on("client:message", payload => io.to(payload.room).emit("support:message", payload));
-  socket.on("client:typing", ({ userId, room }) => io.to(room).emit("support:typing", { userId }));
+  socket.on("joinShopRoom", (shopId) => {
+    if (!shopId) return;
+    socket.join(shopId);
+    console.log(`Admin joined shop room: ${shopId}`);
+  });
 
-  socket.on("support:message", payload => io.to(payload.room).emit("support:message", payload));
-  socket.on("support:typing", ({ userId, room }) => io.to(room).emit("support:typing", { userId }));
+  /* ---------- CHAT ---------- */
+
+  socket.on("chatMessage", (msg) => {
+    io.emit("chatMessage", msg);
+  });
+
+  /* ---------- SUPPORT CHAT ---------- */
+
+  socket.on("client:message", (payload) => {
+    io.to(payload.room).emit("support:message", payload);
+  });
+
+  socket.on("support:message", (payload) => {
+    io.to(payload.room).emit("support:message", payload);
+  });
+
+  socket.on("client:typing", ({ userId, room }) => {
+    io.to(room).emit("support:typing", { userId });
+  });
+
+  socket.on("support:typing", ({ userId, room }) => {
+    io.to(room).emit("support:typing", { userId });
+  });
+
+  socket.on("disconnect", () => {
+    console.log("❌ Client disconnected:", socket.id);
+  });
 });
 
 // === Start Cron ===
@@ -211,4 +241,8 @@ import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 startCustomDomainCron(process.env.VPS_IPV4);
 
 // === Start Server ===
-httpServer.listen(PORT, () => console.log(`✅ Server + Socket.IO running on port ${PORT}`));
+httpServer.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
+
+// initWhatsApp();
