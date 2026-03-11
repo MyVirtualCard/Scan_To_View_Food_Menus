@@ -298,15 +298,7 @@ export const ProductFilterSidebar = ({
       productType: prev.productType === type ? null : type,
     }));
   };
-//   const productTypes = useMemo(() => {
-//     const types = new Set();
-//     Items.forEach((item) => {
-//       if (item.productType) {
-//         types.add(item.productType);
-//       }
-//     });
-//     return Array.from(types);
-//   }, [Items]);
+
 const productTypes = useMemo(() => {
   const types = new Set();
 
@@ -331,6 +323,7 @@ const productTypes = useMemo(() => {
     overflow-y-auto
     sm:p-2 p-1
     filter-scroll
+    
   "
     >
       <h3 className="sm:flex hidden text-lg font-semibold mb-4">Filters</h3>

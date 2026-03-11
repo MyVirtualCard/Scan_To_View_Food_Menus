@@ -66,7 +66,7 @@ export default function CategoriesRow({ Categories,Shop }) {
   return (
     <>
       {Categories.length === 0 ? (
-        <section className="w-full bg-[#f9f9fc] py-2 px-4 mt-2">
+        <section className="w-full bg-[#fff] py-2 px-4 mt-2">
           <div className="max-w-9xl mx-auto">
             <h2 className="text-2xl font-semibold mb-1">Explore Categories</h2>
             <p className="text-sm text-gray-500 mb-6">
@@ -130,31 +130,35 @@ export default function CategoriesRow({ Categories,Shop }) {
         </section>
       ) : (
 
-<section className="w-full bg-[#f5f6f8] py-5 sm:py-10 px-1 sm:px-4">
-  <div className="max-w-9xl mx-auto">
+<section className="w-full bg-orange-200 py-4 sm:py-8 sm:my-8 my-4 ">
+  <div className="max-w-9xl mx-auto px-4">
 
-    {/* TITLE */}
-    <div className="text-start px-2 sm:text-center mb-3 sm:mb-10">
-  <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-    Discover What You Love
-  </h2>
-  <p className="mt-1 text-sm text-gray-500">
-    Browse curated categories picked just for you
-  </p>
-</div>
+    {/* HEADER */}
+    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8">
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          Shop by Category
+        </h2>
+        <p className="text-sm text-gray-500 mt-1">
+          Handpicked collections curated for you
+        </p>
+      </div>
 
+      <Link
+        to="categories"
+        className="hidden sm:block text-sm font-medium text-green-700 hover:underline"
+      >
+        View All →
+      </Link>
+    </div>
 
     <Swiper
       modules={[Navigation, Pagination, Autoplay]}
-      spaceBetween={window.innerWidth > 640 ? 20 : 4}
+      spaceBetween={16}
       slidesPerView={2}
       autoplay={{
-        delay: 2500,
+        delay: 3500,
         disableOnInteraction: false,
-        pauseOnMouseEnter: true, // 🔥 THIS IS KEY
-      }}
-      pagination={{
-        clickable: true,
       }}
       breakpoints={{
         640: { slidesPerView: 2 },
@@ -162,108 +166,95 @@ export default function CategoriesRow({ Categories,Shop }) {
         1024: { slidesPerView: 4 },
         1280: { slidesPerView: 5 },
       }}
-  className="pb-1 sm:pb-16"
+      className="pb-10"
     >
       {sorted.map((cat, index) => (
-        <SwiperSlide key={cat._id || index}>
-          <Link
-            to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-            className="group block h-full"
-          >
-     <div
-  className="
-    group
-    relative
-    bg-white
-    rounded-sm
-    h-full
-    flex flex-col items-center
-    justify-center
-    p-2
-    sm:p-2
-    mb-5
-    sm:mb-10
-    transition-all duration-300 ease-out
-    hover:-translate-y-1
-    border border-transparent
-    hover:border-gray-300
-    cursor-pointer
-  "
->
-  {/* IMAGE WRAPPER */}
-  <div className="relative h-[120px] w-full flex items-center justify-center mb-4 overflow-hidden">
+      <SwiperSlide key={cat._id || index}>
+  <Link
+    to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+    className="group block h-full"
+  >
+    <div className="
+      h-full
+      bg-[#fce3e3]
+      rounded-lg
+      overflow-hidden
+      border border-gray-300
+      transition-all duration-300
+      hover:shadow-sm
+      hover:translate-y-1
+      group
+      
+    ">
 
-    {/* IMAGE */}
-    <img
-      src={getImage(cat)}
-      alt={cat.categoryName}
-      className="
-      w-[95%]
-        max-h-full object-contain
-        transition-all duration-500
-        group-hover:scale-102
-        group-hover:opacity-80
-      "
-    />
+      {/* IMAGE AREA */}
+      <div className="relative h-30 sm:h-44 bg-gray-50 flex items-center justify-center overflow-hidden">
+        <img
+          src={getImage(cat)}
+          alt={cat.categoryName}
+          className="
+            max-h-full object-contain
+            transition-transform duration-500
+            group-hover:scale-98
+          "
+        />
 
-    {/* HOVER CTA */}
-    <div
-      className="
-        absolute inset-0
-        flex items-center justify-center
-        opacity-0
-        group-hover:opacity-100
-        transition-opacity duration-300
-      "
-    >
-      <span
-        className="
-          px-4 py-2
-          bg-violet-600 text-white
-          text-xs font-semibold
-          rounded-none
-          shadow-lg
-          translate-y-2
-          group-hover:translate-y-0
-          transition-all duration-300
-        "
-      >
-        Shop Now →
-      </span>
+        {/* Subtle gradient hover */}
+        <div className="
+          absolute inset-0
+          bg-gradient-to-t from-black/10 to-transparent
+          opacity-0 group-hover:opacity-100
+          transition
+        " />
+      </div>
+
+      {/* CONTENT AREA */}
+      <div className="p-2 sm:p-4 text-center">
+
+        {/* TITLE */}
+        <h4 className="text-sm sm:text-lg font-semibold text-gray-800 tracking-tight">
+          {cat.categoryName}
+        </h4>
+
+        {/* META */}
+        {cat.metaKeywords && (
+          <p className="text-xs text-gray-500 mt-1 line-clamp-1">
+            {getMeta(cat.metaKeywords)}
+          </p>
+        )}
+
+        {/* CTA */}
+        <div className="mt-4">
+          <span className="
+            inline-block
+            text-xs font-semibold
+            text-green-700
+            border border-green-600
+            px-4 py-1.5
+            transition-all duration-300
+            group-hover:bg-green-600
+            group-hover:text-white
+          ">
+            Explore →
+          </span>
+        </div>
+
+      </div>
     </div>
-  </div>
-
-  {/* TITLE */}
-  <h4 className="text-sm font-semibold text-gray-900 mt-1 text-center">
-    {cat.categoryName}
-  </h4>
-
-  {/* META */}
-  {cat.metaKeywords && (
-    <p className="text-xs text-gray-500 mt-1 text-center">
-      {getMeta(cat.metaKeywords)}
-    </p>
-  )}
-
-  {/* MICRO TRUST TEXT (optional but powerful) */}
-  <p className="text-[11px] text-gray-400 mt-2 opacity-0 group-hover:opacity-100 transition">
-    Explore trending items
-  </p>
-</div>
-
-          </Link>
-        </SwiperSlide>
-        
+  </Link>
+</SwiperSlide>
       ))}
     </Swiper>
-<div className="flex justify-center">
-  <Link
-    to="categories"
-    className="text-sm font-medium text-green-700 hover:underline"
-  >
-    View all categories →
-  </Link>
-</div>
+
+    {/* Mobile View All */}
+    <div className="flex justify-center sm:hidden mt-6">
+      <Link
+        to="categories"
+        className="text-sm font-medium text-green-700 hover:underline"
+      >
+        View All Categories →
+      </Link>
+    </div>
 
   </div>
 </section>

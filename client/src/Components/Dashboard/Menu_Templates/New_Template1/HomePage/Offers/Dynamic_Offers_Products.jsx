@@ -459,25 +459,25 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
   }
 
   // Footwear
-  else if (hasFootwearVariants) {
-    const sizeGroup = item.footwearVariants?.find(
-      (v) => v._id === selectedFootwearSize?._id,
-    );
-    if (!sizeGroup) return;
-    const matchedVariant = sizeGroup?.colors?.find(
-      (c) => c._id === selectedFootwearColor?._id,
-    );
-    if (!matchedVariant) return;
+else if (hasFootwearVariants) {
+  const sizeGroup = item.footwearVariants?.find(
+    (v) => String(v._id) === String(selectedFootwearSize?._id)
+  );
 
-    selectedOption = matchedVariant;
-  }
+  const matchedVariant = sizeGroup?.colors?.find(
+    (c) => String(c._id) === String(selectedFootwearColor?._id)
+  );
+
+  selectedOption = matchedVariant || null;
+}
+
 const identity = useMemo(() => {
+  if (!selectedOption) return null;
   return buildWishlistIdentity(item, selectedOption);
 }, [item._id, selectedOption]);
+// const wishlistKey = identity?.wishlistKey;
 
-const wishlistKey = identity?.wishlistKey;
-
-
+const wishlistKey = identity?.wishlistKey ?? null;
 const inWishlist = useMemo(() => {
   if (!identity) return false;
 
@@ -485,8 +485,9 @@ const inWishlist = useMemo(() => {
     (w) => w.wishlistKey === identity.wishlistKey
   );
 }, [wishlist, identity]);
+
 const isLoading = wishlistLoadingKey === wishlistKey;
-console.log(wishlist)
+
   return (
     <motion.div
       whileHover={{ y: -3 }}

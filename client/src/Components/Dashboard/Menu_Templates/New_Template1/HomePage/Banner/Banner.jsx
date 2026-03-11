@@ -79,7 +79,7 @@ const [progressKey, setProgressKey] = useState(0);
 const banners = Shop?.banner || [];
 const autoplayDelay = 4000
   return (
-    <section className="w-full">
+    <section className="w-full relative">
       {!Shop ?  
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}
@@ -147,26 +147,39 @@ const autoplayDelay = 4000
 
   {/* SMALL PROGRESS LINES */}
   {banners.length > 1 && (
-    <div className="flex justify-center gap-2 mt-4 px-6">
-      {banners.map((_, index) => (
-        <div
-          key={index}
-          className="relative h-[3px] w-8 sm:w-12 bg-gray-300 rounded-full overflow-hidden"
-        >
-          {index === activeIndex && (
-            <motion.div
-              key={progressKey}
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{
-                duration: autoplayDelay / 1000,
-                ease: "linear",
-              }}
-              className="absolute left-0 top-0 h-full bg-black"
-            />
-          )}
-        </div>
-      ))}
+    <div className="flex justify-center gap-2 z-10  absolute left-1/2 bottom-2">
+   {/* SMALL PROGRESS LINES */}
+{banners.length > 1 && (
+  <div className="
+    absolute
+    bottom-0 sm:bottom-0 md:bottom-0
+    left-1/2
+    -translate-x-1/2
+    flex
+    gap-2
+    z-20
+  ">
+    {banners.map((_, index) => (
+      <div
+        key={index}
+        className="relative h-[5px] w-6 sm:w-10 md:w-10 bg-white/10 rounded-full overflow-hidden"
+      >
+        {index === activeIndex && (
+          <motion.div
+            key={progressKey}
+            initial={{ width: 0 }}
+            animate={{ width: "100%" }}
+            transition={{
+              duration: autoplayDelay / 1500,
+              ease: "linear",
+            }}
+            className="absolute left-0 top-0 h-full bg-black/50"
+          />
+        )}
+      </div>
+    ))}
+  </div>
+)}
     </div>
   )}
 </>

@@ -5,7 +5,13 @@ import toast from "react-hot-toast";
 import { ShoppingCart, Heart, Star, Eye } from "lucide-react";
 import { MdAddShoppingCart } from "react-icons/md";
 
-const ProductCard = ({ item, navbarStyling, Categories }) => {
+const ProductCard = ({
+  item,
+  navbarStyling,
+  Categories,
+  openVariantId,
+  setOpenVariantId,
+}) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
@@ -174,8 +180,6 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     }
   }, [item]);
 
-
-
   const images = useMemo(() => {
     if (!activeSource) return [];
 
@@ -228,9 +232,18 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     if (!variantType) return [];
     if (variantType === "size") return item.sizes || [];
     if (variantType === "footwear") return item.footwearVariants || [];
+
     if (variantType === "variant") return item.variants || [];
     return [];
   }, [variantType, item]);
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [
+    selectedSize,
+    selectedVariant,
+    selectedFootwearSize,
+    selectedFootwearColor,
+  ]);
 
   useEffect(() => {
     if (!variantType) return;
@@ -266,40 +279,44 @@ const ProductCard = ({ item, navbarStyling, Categories }) => {
     selectedFootWearVariant,
   ]);
 
-    
-let selectedOption = null;
+  let selectedOption = null;
 
-// Clothing
-if (hasSizes) {
-  selectedOption = selectedSize;
-}
+  // Clothing
+  if (hasSizes) {
+    selectedOption = selectedSize;
+  }
 
-// Grocery
-else if (hasVariants) {
-  selectedOption = selectedVariant;
-}
+  // Grocery
+  else if (hasVariants) {
+    selectedOption = selectedVariant;
+  }
 
+  // Footwear
+  else if (hasFootwearVariants) {
+    const sizeGroup = item.footwearVariants?.find(
+      (v) => v.size === selectedFootwearSize?.size,
+    );
+    if (!sizeGroup) return;
 
-   // Footwear
-else if (hasFootwearVariants) {
+    const matchedVariant = sizeGroup.colors?.find(
+      (c) => c.color === selectedFootwearColor?.color,
+    );
 
-  const sizeGroup = item.footwearVariants?.find(
-    (v) => v.size === selectedFootwearSize?.size
+    if (!matchedVariant) return;
+
+    selectedOption = matchedVariant;
+  }
+  const selectedId =
+    variantType === "size"
+      ? selectedSize?._id
+      : variantType === "variant"
+        ? selectedVariant?._id
+        : variantType === "footwear"
+          ? selectedFootwearSize?._id
+          : null;
+  const selectedVariantData = variantList.find(
+    (v) => String(v._id) === String(selectedId),
   );
-  if (!sizeGroup) return;
-
-  const matchedVariant = sizeGroup.colors?.find(
-    (c) => c.color === selectedFootwearColor?.color
-  );
-
-  if (!matchedVariant) return;
-
-  selectedOption = matchedVariant;
-}
-
-
-
-
   return (
     <motion.div
       whileHover={{ y: 0 }}
@@ -311,13 +328,12 @@ else if (hasFootwearVariants) {
     transition-all
     flex flex-col
     gap-1
-    h-[250px] sm:h-auto
+    h-[350px] sm:h-auto
+    hover:cursor-pointer
   "
     >
-
-
-           {/* WISHLIST */}
-        <button
+      {/* WISHLIST */}
+      <button
         onClick={(e) => {
           e.stopPropagation();
           toggleWishlist(item, selectedOption);
@@ -327,18 +343,21 @@ else if (hasFootwearVariants) {
         <Heart
           size={18}
           className={
-            isInWishlist(
-              item._id,
-              selectedOption?._id || null
-            )
+            isInWishlist(item._id, selectedOption?._id || null)
               ? "text-red-500 fill-red-500"
               : "text-gray-400"
           }
         />
       </button>
+      {/* DISCOUNT BADGE */}
+      {discount > 0 && (
+        <div className="absolute top-1 left-1 z-10 bg-[#476F00] text-white text-[11px] px-2 py-1 rounded-none rounded-br-lg rounded-tl-lg">
+          {discount}% OFF
+        </div>
+      )}
 
       <div
-        className="relative w-full h-50 sm:h-70 bg-white overflow-hidden group "
+        className="relative w-full h-50 sm:h-50 bg-white overflow-hidden group "
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
         onClick={() => {
@@ -368,8 +387,8 @@ else if (hasFootwearVariants) {
             alt={item.itemName}
             loading="lazy"
             className={`
-        absolute inset-0 w-full h-[90%] my-auto object-contain
-        transition-all duration-500 ease-out
+        absolute inset-0 w-[90%] h-full sm:h-[80%]  px-5 mx-auto my-auto object-contain
+        transition-all duration-500 ease-out 
         ${index === activeIndex ? "opacity-100 scale-100" : "opacity-0 scale-105"}
         ${isOutOfStock ? "opacity-40" : ""}
       `}
@@ -382,93 +401,6 @@ else if (hasFootwearVariants) {
             <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-full">
               Out of Stock
             </span>
-          </div>
-        )}
-
-        {/* HOVER OVERLAY */}
-        {!isOutOfStock && images.length > 0 && (
-          <div
-            className={`
-        absolute bottom-0 left-0 right-0
-        px-3 py-2
-        flex items-center justify-between gap-2
-        bg-gradient-to-t ${variantList.length > 1 && 'from-black/20 via-black/40'}  to-transparent
-        translate-y-full opacity-0
-        group-hover:translate-y-0 group-hover:opacity-100
-        transition-all duration-400
-        ease-[cubic-bezier(0.22,1,0.36,1)]
-      `}
-            onClick={(e) => e.stopPropagation()}
-          >
-     
-            {/* VARIANTS (LEFT) */}
-            {variantType && variantList.length > 1 && (
-              <div className="flex gap-1 flex-wrap w-full md:max-w-[75%]">
-                {variantList.slice(0, 5).map((v) => {
-                  const isSelected =
-                    (variantType === "size" && selectedSize?.size === v.size) ||
-                    (variantType === "variant" &&
-                      selectedVariant?._id === v._id) ||
-                    (variantType === "footwear" &&
-                      selectedFootwearSize?._id === v._id);
-
-                  return (
-                    <button
-                      key={v._id || v.size}
-                      onClick={() => {
-                        if (variantType === "size") {
-                          setSelectedSize(v);
-                        }
-
-                        if (variantType === "variant") {
-                          setSelectedVariant(v);
-                        }
-
-                        if (variantType === "footwear") {
-                          // 1️⃣ change size
-                          setSelectedFootwearSize(v);
-
-                          // 2️⃣ auto-select a valid color
-                          const colorWithStock =
-                            v.colors?.find((c) => c.stock > 0) ||
-                            v.colors?.[0] ||
-                            null;
-
-                          setSelectedFootwearColor(colorWithStock);
-                        }
-                      }}
-                      className={`
-            px-2 py-[2px] text-[10px] border transition-all
-            ${
-              isSelected
-                ? "bg-white text-black border-white"
-                : "bg-black/40 text-white border-white/30 hover:bg-black/60"
-            }
-          `}
-                    >
-                      {v.label || v.size}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* VIEW PRODUCT CTA (RIGHT) */}
-            <button
-              onClick={() =>
-                navigate(
-                  `/${item.shopUsername}/product/${item.slug || item._id}`,
-                )
-              }
-              className=" hidden  md:flex
-           items-center gap-1
-          text-xs font-semibold
-          text-white
-          hover:underline
-        "
-            >
-              View Product →
-            </button>
           </div>
         )}
 
@@ -497,11 +429,14 @@ else if (hasFootwearVariants) {
       )}
 
       {/* Content */}
-      <motion.div className="p-1 sm:p-3 flex flex-col gap-2 sm:gap-3 flex-grow ">
-        <div className="flex justify-between place-items-center">
+      <motion.div className="p-1 sm:p-3 flex flex-col gap-2 sm:gap-3 flex-grow  sm:h-auto ">
+        <div className="flex justify-start place-items-start flex-col">
+          <small className="text-[0.6rem] text-gray-500 w-full flex place-items-center justify-start">
+            {item?.productType}
+          </small>
           {/* Title */}
           <h4
-            className=" text-[0.9rem] sm:text-sm  text-gray-800 line-clamp-1  h-[20px] sm:h-[20px]"
+            className=" text-[0.9rem] sm:text-md  text-gray-800 font-semibold line-clamp-1  h-[20px] sm:h-[20px]"
             onClick={() =>
               navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
             }
@@ -511,11 +446,143 @@ else if (hasFootwearVariants) {
           </h4>
         </div>
 
+        {/* Options */}
+        <div className="variants">
+          {/* CUSTOM VARIANT DROPDOWN */}
+          {variantType && variantList.length > 0 && (
+            <div className="relative w-full">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenVariantId((prev) =>
+                    prev === item._id ? null : item._id,
+                  )
+                }
+                className="w-full border border-gray-300 bg-white px-3 py-1 text-sm flex items-center justify-between rounded hover:border-gray-400"
+              >
+                <span className="font-medium text-[0.8rem] text-gray-800">
+                  {selectedVariantData?.label ||
+                    selectedVariantData?.size ||
+                    "Select Option"}
+                </span>
+
+                <span
+                  className={`text-xs transition ${
+                    openVariantId === item._id ? "rotate-180" : ""
+                  }`}
+                >
+                  ▾
+                </span>
+              </button>
+
+              {openVariantId === item._id && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute z-30 bottom-full mb-2 w-full bg-white border border-gray-300 rounded-none shadow-lg max-h-60 overflow-y-auto"
+                >
+                  {variantList.map((v) => {
+                    const isSelected = String(selectedId) === String(v._id);
+                    let offer;
+                    let original;
+                    let discount;
+
+                    if (variantType === "footwear") {
+                      const firstColor =
+                        v.colors?.find((c) => c.stock > 0) || v.colors?.[0];
+
+                      offer = firstColor?.offerPrice ?? firstColor?.price;
+                      original = firstColor?.price;
+
+                      discount =
+                        firstColor?.discount ||
+                        (firstColor?.price && firstColor?.offerPrice
+                          ? Math.round(
+                              ((firstColor.price - firstColor.offerPrice) /
+                                firstColor.price) *
+                                100,
+                            )
+                          : 0);
+                    } else {
+                      offer = v.offerPrice ?? v.price;
+                      original = v.price;
+
+                      discount =
+                        v.discount ||
+                        (v.price && v.offerPrice
+                          ? Math.round(
+                              ((v.price - v.offerPrice) / v.price) * 100,
+                            )
+                          : 0);
+                    }
+                    return (
+                      <button
+                        key={v._id}
+                        type="button"
+                        onClick={() => {
+                          if (variantType === "size") setSelectedSize(v);
+                          if (variantType === "variant") setSelectedVariant(v);
+
+                          if (variantType === "footwear") {
+                            setSelectedFootwearSize(v);
+                            const nextColor =
+                              v.colors?.find((c) => c.stock > 0) ||
+                              v.colors?.[0] ||
+                              null;
+                            setSelectedFootwearColor(nextColor);
+                          }
+
+                          setOpenVariantId(null);
+                        }}
+                        className={`w-full text-left px-2 py-2 flex flex-col gap-1 border-b border-gray-300 last:border-none hover:bg-gray-50 transition ${
+                          isSelected ? "bg-green-50" : ""
+                        }`}
+                      >
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-xs text-white bg-[#476F00] px-2 py-1">
+                            {v.label || v.size}
+                          </span>
+
+                          {isSelected && (
+                            <span className="text-[#476F00] text-sm font-semibold">
+                              ✓
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 text-xs flex-wrap">
+                          <span className="font-semibold font-[1rem] text-gray-900">
+                            ₹{offer}
+                          </span>
+
+                          {original > offer && (
+                            <span className="text-gray-400 line-through">
+                              ₹{original}
+                            </span>
+                          )}
+                          {discount > 0 && (
+                            <span className="bg-green-100 text-[#476F00] px-2 py-[2px] text-[10px] font-semibold">
+                              {discount}% OFF
+                            </span>
+                          )}
+                        </div>
+                        <p>
+                          <span className="hidden sm:block bg-yellow-100 text-yellow-700 px-0 py-[0px] text-[10px] font-semibold rounded">
+                            ● {item?.metaTitle}
+                          </span>
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
         {/* ⭐ Rating */}
         <div className="flex items-center gap-2 text-xs">
           {/* RATING */}
           <div className="flex items-center gap-2 text-xs text-gray-500">
-            <div className="flex items-center gap-1 bg-emerald-600 text-white px-2 py-[1px]">
+            <div className="flex items-center gap-1 bg-[#476F00] text-white px-2 py-[1px]">
               {avgRating.toFixed(1)}
               <Star size={11} className="fill-white" />
             </div>
@@ -530,41 +597,61 @@ else if (hasFootwearVariants) {
                   size={12}
                   className={
                     i < Math.round(avgRating)
-                      ? "text-emerald-600 fill-emerald-600"
+                      ? "text-[#476F00] fill-[#476F00]"
                       : "text-gray-300"
                   }
                 />
               ))}
             </div>
           )}
-
-          {/* Review Count */}
-          {/* <span className="text-gray-600">
-    ({ratingCount})
-  </span> */}
         </div>
 
         {/* 💰 Price */}
-        <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+        <div className="flex items-center flex-wrap gap-x-1 gap-y-1">
           {/* OFFER PRICE */}
-          <span className="text-md sm:text-lg font-semibold text-[#252525]">
+          <span className="text-md sm:text-xl font-semibold text-[#252525]">
             ₹{displayPrice}
           </span>
 
           {/* ORIGINAL PRICE */}
           {originalPrice && originalPrice > displayPrice && (
-            <span className="text-sm sm:text-md text-gray-400 line-through">
+            <sup className="text-xs sm:text-xs text-gray-400 line-through">
               ₹{originalPrice}
-            </span>
-          )}
-
-          {/* DISCOUNT BADGE */}
-          {discount > 0 && (
-            <span className="text-[0.7rem] sm:text-xs font-semibold text-green-700">
-              {discount}% off
-            </span>
+            </sup>
           )}
         </div>
+        <button
+          type="button"
+          disabled={isOutOfStock}
+          onClick={(e) => {
+            e.stopPropagation();
+
+            const category = Categories.find(
+              (cat) => cat._id === item.parentCategory,
+            );
+
+            if (!category) return;
+
+            navigate(
+              `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`,
+            );
+          }}
+          className={`
+    flex-1
+    py-2
+    text-sm
+    font-semibold
+    transition
+    border
+    ${
+      isOutOfStock
+        ? "bg-gray-200 text-gray-500 cursor-not-allowed border-gray-200"
+        : "bg-white border-gray-300 text-gray-800 hover:bg-black hover:text-white"
+    }
+  `}
+        >
+          {isOutOfStock ? "Unavailable" : "View Details"}
+        </button>
       </motion.div>
     </motion.div>
   );
@@ -620,137 +707,129 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
     );
   };
 
-  // const latestSliderSettings = {
-  //   dots: true,
-  //   infinite: true,
-  //   speed: 500,
-  //   slidesToShow: 4,
-  //   slidesToScroll: 2,
-  //   arrows: true,
-  //   autoplay: true,
-  //   autoplaySpeed: 5000,
-  //   cssEase: "ease-in-out",
-  //   pauseOnHover: true,
-  //   responsive: [
-  //     {
-  //       breakpoint: 1280,
-  //       settings: {
-  //         slidesToShow: 4,
-  //       },
-  //     },
-  //     {
-  //       breakpoint: 1024,
-  //       settings: {
-  //         slidesToShow: 3,
-  //       },
-  //     },
-  //     {
-  //       breakpoint: 768,
-  //       settings: {
-  //         slidesToShow: 2,
-  //       },
-  //     },
-  //     {
-  //       breakpoint: 480,
-  //       settings: {
-  //         slidesToShow: 2,
-  //         arrows: false,
-  //       },
-  //     },
-  //   ],
-  // };
-const latestSliderSettings = {
-  dots: true,
-  infinite: latest10.length > 1,
-  speed: 600,
-  slidesToShow:4, 
-  slidesToScroll: 1,
-  arrows: true,
-  autoplay: true,
-  autoplaySpeed: 4500,
-  cssEase: "ease",
-  pauseOnHover: true,
+  const latestSliderSettings = {
+    dots: true,
+    infinite: latest10.length > 1,
+    speed: 600,
+    slidesToShow: 4,
+    slidesToScroll: 1,
+    arrows: true,
+    autoplay: true,
+    autoplaySpeed: 4500,
+    cssEase: "ease",
+    pauseOnHover: true,
 
-  responsive: [
-    {
-      breakpoint: 1280,
-      settings: {
-        slidesToShow: 4,
-        slidesToScroll: 1,
+    responsive: [
+      {
+        breakpoint: 1280,
+        settings: {
+          slidesToShow: 4,
+          slidesToScroll: 1,
+        },
       },
-    },
-    {
-      breakpoint: 1024,
-      settings: {
-        slidesToShow: 3,
-        slidesToScroll: 1,
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 1,
+        },
       },
-    },
-    {
-      breakpoint: 768,
-      settings: {
-        slidesToShow: 2,
-        slidesToScroll: 1,
-        arrows: false,
+      {
+        breakpoint: 768,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+          arrows: false,
+        },
       },
-    },
-    {
-      breakpoint: 480,
-      settings: {
-        slidesToShow: 2,
-        slidesToScroll: 1,
-        arrows: false,
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+          arrows: false,
+        },
       },
-    },
-  ],
-};
+    ],
+  };
+  const [openVariantId, setOpenVariantId] = useState(null);
+  const scrollRef = useRef(null);
 
+  const scrollLeft = () => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({
+      left: -300,
+      behavior: "smooth",
+    });
+  };
+
+  const scrollRight = () => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({
+      left: 300,
+      behavior: "smooth",
+    });
+  };
   return (
-    <div className="w-full px-1 sm:px-4 py-6 min-h-[400px] bg-[#f7f7f7] relative place-content-center overflow-hidden">
-      <div className="title pb-4 px-2">
-        <h2 className="text-3xl font-bold text-gray-800">Fresh Arrivals</h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Just dropped — handpicked styles added today
-        </p>
+    <div className="w-full px-2 sm:px-6 py-8 bg-[#f7f7f7] relative">
+      {/* HEADER WITH ARROWS */}
+      <div className="flex items-center justify-between mb-6 px-2">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+            Fresh Arrivals
+          </h2>
+          <p className="text-sm text-gray-500 mt-1">
+            Just dropped — handpicked styles added today
+          </p>
+        </div>
+
+        {/* ARROWS */}
+        {latest10.length > 4 && (
+          <div className="hidden sm:flex gap-3">
+            <button
+              onClick={scrollLeft}
+              className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:bg-gray-100 flex items-center justify-center transition"
+            >
+              ‹
+            </button>
+
+            <button
+              onClick={scrollRight}
+              className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:bg-gray-100 flex items-center justify-center transition"
+            >
+              ›
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="w-full px-0 sm:px-2 md:px-2">
-        {/* <Slider {...latestSliderSettings} className="latest-slider">
-          {latest10.map((item) => (
-            <div key={item._id} className="px-0 sm:px-2 py-1 sm:py-4">
-              <div
-                className="
-            h-full
-            transition-all duration-300
-            sm:hover:-translate-y-1 sm:hover:shadow-md
-          "
-              >
-                <ProductCard item={item} navbarStyling={navbarStyling} Categories={Categories}/>
-              </div>
-            </div>
-          ))}
-        </Slider> */}
-        {latest10.length === 1 ? (
-  <div className="max-w-sm mx-auto">
-    <ProductCard
-      item={latest10[0]}
-      navbarStyling={navbarStyling}
-      Categories={Categories}
-    />
-  </div>
-) : (
-  <Slider {...latestSliderSettings} className="latest-slider">
-    {latest10.map((item) => (
-      <div key={item._id} className="px-2 py-4">
-        <ProductCard
-          item={item}
-          navbarStyling={navbarStyling}
-          Categories={Categories}
-        />
-      </div>
-    ))}
-  </Slider>
-)}
+      {/* PRODUCTS SCROLL CONTAINER */}
+      <div
+        ref={scrollRef}
+        className="
+        flex
+        gap-2
+        sm:gap-4
+        overflow-x-auto
+        scroll-smooth
+        no-scrollbar
+        px-2
+      "
+      >
+        {latest10.map((item) => (
+          <div
+            key={item._id}
+            className="min-w-[250px] sm:min-w-[280px] md:min-w-[300px]"
+          >
+            <ProductCard
+              item={item}
+              navbarStyling={navbarStyling}
+              Categories={Categories}
+              openVariantId={openVariantId}
+              setOpenVariantId={setOpenVariantId}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );

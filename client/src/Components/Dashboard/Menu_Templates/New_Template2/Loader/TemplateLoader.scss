@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+.dots::after {
+  content: ".";
+  animation: dots 1s steps(3, end) infinite;
+}
+
+@keyframes dots {
+  0%, 20% { content: "."; }
+  40% { content: ".."; }
+  60% { content: "..."; }
+  80%, 100% { content: ""; }
+}
+
+.template_loader {
+      width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+    overflow: hidden;
+    overflow-x: hidden;
+    background-color: #fff;
+    z-index: 1000;
+  .loader-text {
+    position: relative;
+  }
+
+  .dots::after {
+    content: "...";
+    animation: dotsBlink 1.5s infinite steps(3, end);
+  }
+
+  @keyframes dotsBlink {
+    0%, 20% {
+      content: "";
+    }
+    40% {
+      content: ".";
+    }
+    60% {
+      content: "..";
+    }
+    80%, 100% {
+      content: "...";
+    }
+  }
+
+  .progress-container {
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+}
