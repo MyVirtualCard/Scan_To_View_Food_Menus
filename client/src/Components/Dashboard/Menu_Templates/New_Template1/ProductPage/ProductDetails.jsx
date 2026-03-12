@@ -486,37 +486,123 @@ const inWishlist = useMemo(() => {
     (w) => w.wishlistKey === identity.wishlistKey
   );
 }, [wishlist, identity]);
-console.log("Wishlist state:", wishlist);
-console.log("Current key:", identity?.wishlistKey);
+const [variantDropdownOpen, setVariantDropdownOpen] = useState(false);
+
+const getProductLabelConfig = (label) => {
+  switch (label) {
+    case "new-arrival":
+      return {
+        text: "New Arrival",
+        className: "bg-emerald-600 text-white",
+      };
+
+    case "best-seller":
+      return {
+        text: "Best Seller",
+        className: "bg-amber-400 text-black",
+      };
+
+    case "limited-stock":
+      return {
+        text: "Limited Stock",
+        className: "bg-red-600 text-white animate-pulse",
+      };
+
+    case "limited-time":
+      return {
+        text: "Limited Time",
+        className: "bg-purple-600 text-white",
+      };
+
+    default:
+      return null;
+  }
+};
   if (!product) return null;
   /* ========================================
      UI
   ======================================== */
   return (
     <div className="max-w-9xl mx-auto p-2 sm:p-4 md:p-8 grid grid-cols-1 lg:grid-cols-2 sm:gap-6 gap-6 mt-0 sm:mt-10">
-      {/* ================= IMAGES ================= */}
-      <div className="flex-col-reverse md:flex-row flex gap-5">
-        {/* Thumbnails */}
-        <div className="md:flex  md:flex-col grid grid-cols-5 gap-2 sm:gap-4">
-          {images.map((img, index) => (
-            <img
-              key={index}
-              src={img}
-              alt="thumb"
-              onMouseEnter={() => setActiveImage(index)}
-              onClick={() => setActiveImage(index)}
-              className={`h-15 w-15 sm:w-20 sm:h-20 my-auto sm:my-0 object-cover cursor-pointer rounded-none border border-gray-300 transition-all duration-200
-        ${
-          activeImage === index
-            ? "border-green-600 scale-105 shadow-md"
-            : "border-gray-200 hover:border-gray-400"
-        }`}
-            />
-          ))}
-        </div>
 
-        {/* Main Image Wrapper */}
-        <div className="relative flex-1 bg-white overflow-hidden border border-gray-300 group max-h-[600px] p-2 sm:p-0">
+{/* ================= IMAGES ================= */}
+<div className="flex flex-col-reverse md:flex-row gap-6 lg:sticky lg:top-35 max-h-[500px]">
+
+  {/* THUMBNAILS */}
+  <div className="md:flex md:flex-col grid grid-cols-5 gap-3">
+    {images.map((img, index) => (
+      <button
+        key={index}
+        onClick={() => setActiveImage(index)}
+        className={`relative border transition-all duration-200
+          ${activeImage === index 
+            ? "border-gray-400" 
+            : "border-gray-200 hover:border-gray-400"
+          }
+        `}
+      >
+        <img
+          src={img}
+          alt="thumb"
+          className="w-16 h-16 sm:w-20 sm:h-20 object-cover"
+        />
+      </button>
+    ))}
+  </div>
+
+  {/* MAIN IMAGE */}
+  <div className="relative flex-1 bg-white border border-gray-200 overflow-hidden group">
+
+    {/* IMAGE COUNTER */}
+    <div className="absolute bottom-2 left-1 bg-gray-700 text-white text-xs px-3 py-1 z-20">
+      {activeImage + 1} / {images.length}
+    </div>
+
+    {/* ARROWS */}
+    {images.length > 1 && (
+      <>
+        <button
+          onClick={() =>
+            setActiveImage((prev) =>
+              prev === 0 ? images.length - 1 : prev - 1
+            )
+          }
+          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-white border border-gray-300 w-10 h-10 flex items-center justify-center hover:bg-gray-100"
+        >
+          ‹
+        </button>
+
+        <button
+          onClick={() =>
+            setActiveImage((prev) =>
+              prev === images.length - 1 ? 0 : prev + 1
+            )
+          }
+          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-white border border-gray-300 w-10 h-10 flex items-center justify-center hover:bg-gray-100"
+        >
+          ›
+        </button>
+      </>
+    )}
+
+
+{/* ================= PRODUCT LABEL ================= */}
+{activeItem && activeItem.productLabel !== "none" && (() => {
+
+  const labelConfig = getProductLabelConfig(activeItem.productLabel);
+  if (!labelConfig) return null;
+
+  return (
+    <div className="absolute top-4 left-4 z-30">
+      <span
+        className={`px-4 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-md ${labelConfig.className}`}
+      >
+        {labelConfig.text}
+      </span>
+    </div>
+  );
+})()}
+
           {/* ================= SHARE BUTTON ================= */}
           <div
             className="absolute top-3 right-3 z-30"
@@ -585,173 +671,250 @@ console.log("Current key:", identity?.wishlistKey);
             </div>
           </div>
 
-          {/* PRODUCT LABEL BADGE */}
-          {activeItem?.productLabel && activeItem.productLabel !== "none" && (
-            <span className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 px-3 py-1 text-[0.6rem] sm:text-xs font-mono sm:font-semibold text-white bg-black">
-              {activeItem.productLabel.replace("-", " ").toUpperCase()}
-            </span>
-          )}
-
-          {/* MAIN IMAGE */}
-          {images[activeImage] ? (
-            <img
-              key={activeImage}
-              src={images[activeImage]}
-              alt="product"
-              className="w-[100%] mx-auto sm:w-full h-[250px] sm:h-[500px] object-contain transition-all duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <div className="h-[500px] flex items-center justify-center text-gray-400">
-              No Image
-            </div>
-          )}
-        </div>
+    {/* MAIN IMAGE */}
+    {images[activeImage] ? (
+      <div className="overflow-hidden">
+        <img
+          key={activeImage}
+          src={images[activeImage]}
+          alt="product"
+          className="w-full h-[200px] sm:h-[300px]  object-contain transition-transform duration-500 group-hover:scale-102"
+        />
       </div>
+    ) : (
+      <div className="h-[400px] flex items-center justify-center text-gray-400">
+        No Image
+      </div>
+    )}
+  </div>
+</div>
       {/* ================= DETAILS ================= */}
-      <div className="flex flex-col gap-4 bg-[#f0e3df] sm:p-8 p-2 pb-5">
-        {/* TITLE */}
-        <h1 className="text-lg md:text-3xl font-[500] sm:font-semibold leading-tight">
-          {product.itemName}
-        </h1>
-        {/* PRICE */}
-        {activeItem && (
-          <div className="flex items-end gap-4">
-            <span className="text-2xl md:text-4xl font-semibold sm:font-bold">
-              ₹{price}
-            </span>
+      <div className="flex flex-col gap-4 bg-white sm:bg-transparent sm:p-8 p-2 pb-5">
+     {/* ================= TITLE + SELECTED VARIANT ================= */}
+<div className="flex justify-between items-start gap-3">
 
-            {originalPrice && (
-              <>
-                <span className="line-through text-gray-400 text-lg">
-                  ₹{originalPrice}
-                </span>
-                <span className="bg-green-100 text-green-700 text-sm px-2 py-1 rounded">
-                  {discount}% OFF
-                </span>
-              </>
-            )}
-          </div>
-        )}
+  {/* PRODUCT TITLE */}
+  <h1
+    className={`
+      text-lg sm:text-2xl md:text-3xl
+      font-semibold
+      text-gray-900
+      leading-snug
+      tracking-tight
+      ${product.itemName.length < 40 ? "line-clamp-1" : "line-clamp-2"}
+    `}
+  >
+    {product.itemName}
+  </h1>
 
-        {/* ================= VARIANTS ================= */}
+  {/* ACTIVE VARIANT BADGE */}
+  {activeItem && (
+    <span className="
+      text-[10px] sm:text-xs
+      font-semibold
+      text-[#476F00]
+      bg-green-50
+      border border-green-200
+      px-3 py-[4px]
+      whitespace-nowrap
+      shrink-0
+      uppercase tracking-wide
+    ">
+      {activeItem.label || activeItem.size}
+    </span>
+  )}
 
-        {isFootwear && (
-          <>
-            <div>
-              <h3 className="font-medium mb-3">Size</h3>
-              <div className="flex flex-wrap gap-3">
-                {product.footwearVariants.map((sizeObj) => (
-                  <button
-                    key={sizeObj._id}
-                    onClick={() => {
-                      setSelectedSize(sizeObj);
-                      setSelectedColor(sizeObj.colors[0]);
-                    }}
-                    className={`px-5 py-1 sm:px-7 sm:py-2 border text-lg sm:font-semibold transition
-              ${
-                selectedSize?._id === sizeObj._id
-                  ? "bg-black text-white"
-                  : "hover:border-black"
-              }`}
-                  >
-                    {sizeObj.size}
-                  </button>
-                ))}
-              </div>
-            </div>
+</div>
 
-            {selectedSize && (
-              <div>
-                <h3 className="font-medium mb-3">Color</h3>
-                <div className="flex gap-3">
-                  {selectedSize.colors.map((color) => (
-                    <button
-                      key={color._id}
-                      onClick={() => setSelectedColor(color)}
-                      className={`w-10 h-10 rounded-full hover:border hover:border-gray-300  transition
-                ${
-                  selectedColor?._id === color._id
-                    ? "border-black scale-110"
-                    : "border-gray-300"
-                }`}
-                      style={{ backgroundColor: color.colorCode }}
-                    />
-                  ))}
+{/* ================= PRICE ================= */}
+{activeItem && (
+  <div className="flex flex-col gap-1 mt-2">
+    <div className="flex items-end gap-3">
+      <span className="text-3xl md:text-4xl font-bold text-gray-900">
+        ₹{price}
+      </span>
+
+      {originalPrice && (
+        <span className="line-through text-gray-400 text-lg">
+          ₹{originalPrice}
+        </span>
+      )}
+    </div>
+
+    {discount > 0 && (
+      <span className="text-green-600 font-semibold text-sm">
+        You save ₹{originalPrice - price} ({discount}% OFF)
+      </span>
+    )}
+  </div>
+)}
+
+
+   {/* ================= VARIANT DROPDOWN ================= */}
+{(isFootwear || flatVariants.length > 0) && (
+  <div className="mt-2">
+    <h3 className="font-medium mb-2">
+      {isFootwear ? "Select Size" : "Select Option"}
+    </h3>
+
+    <div className="relative w-full">
+      <button
+        type="button"
+        onClick={() => setVariantDropdownOpen((prev) => !prev)}
+        className="w-full border border-gray-300 bg-white px-4 py-3 text-sm flex items-center justify-between hover:border-gray-400 transition"
+      >
+        <span className="font-medium text-gray-800">
+          {activeItem?.label ||
+            activeItem?.size ||
+            "Choose your option"}
+        </span>
+
+        <span
+          className={`transition ${
+            variantDropdownOpen ? "rotate-180" : ""
+          }`}
+        >
+          ▾
+        </span>
+      </button>
+
+      {variantDropdownOpen && (
+        <div className="absolute z-40 top-full mt-1 w-full bg-white border border-gray-300 shadow-lg max-h-64 overflow-y-auto">
+          
+          {(isFootwear
+            ? product.footwearVariants
+            : flatVariants
+          ).map((variant) => {
+            const isSelected =
+              activeItem?._id === variant._id;
+
+            const offer =
+              variant.offerPrice ?? variant.price;
+
+            const original = variant.price;
+
+            const discount =
+              variant.discount ||
+              (variant.price && variant.offerPrice
+                ? Math.round(
+                    ((variant.price - variant.offerPrice) /
+                      variant.price) *
+                      100
+                  )
+                : 0);
+
+            return (
+              <button
+                key={variant._id}
+                type="button"
+                disabled={variant.stock <= 0}
+                onClick={() => {
+                  if (isFootwear) {
+                    setSelectedSize(variant);
+                    setSelectedColor(
+                      variant.colors?.find((c) => c.stock > 0) ||
+                        variant.colors?.[0] ||
+                        null
+                    );
+                  } else {
+                    setSelectedVariant(variant);
+                  }
+
+                  setVariantDropdownOpen(false);
+                }}
+                className={`w-full text-left px-4 py-3 flex flex-col gap-1 border-b last:border-none transition
+                  ${
+                    isSelected
+                      ? "bg-green-50"
+                      : "hover:bg-gray-50"
+                  }
+                  ${
+                    variant.stock <= 0
+                      ? "opacity-40 cursor-not-allowed"
+                      : ""
+                  }
+                `}
+              >
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-sm bg-[#476F00] text-white px-2 py-1">
+                    {variant.label || variant.size}
+                  </span>
+
+                  {isSelected && (
+                    <span className="text-[#476F00] font-semibold">
+                      ✓
+                    </span>
+                  )}
                 </div>
-              </div>
-            )}
-          </>
+
+                <div className="flex items-center gap-2 text-xs flex-wrap">
+                  <span className="font-semibold text-gray-900">
+                    ₹{offer}
+                  </span>
+
+                  {original > offer && (
+                    <span className="line-through text-gray-400">
+                      ₹{original}
+                    </span>
+                  )}
+
+                  {discount > 0 && (
+                    <span className="bg-green-100 text-[#476F00] px-2 py-[2px] text-[10px] font-semibold">
+                      {discount}% OFF
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </div>
+)}
+
+{/* ================= STOCK ================= */}
+{activeItem && (
+  <div className="mt-3">
+    {activeItem.stock > 0 ? (
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-green-600 font-semibold">
+          In Stock
+        </span>
+
+        {activeItem.stock <= 5 && (
+          <span className="text-red-500 font-medium animate-pulse">
+            Only {activeItem.stock} left!
+          </span>
         )}
+      </div>
+    ) : (
+      <span className="text-red-500 font-semibold">
+        Out of Stock
+      </span>
+    )}
+  </div>
+)}
 
-        {!isFootwear && flatVariants.length > 0 && (
-          <div>
-            <h3 className="font-medium mb-3">Select Option</h3>
-            <div className="flex flex-wrap gap-3">
-              {flatVariants.map((variant) => (
-                <button
-                  key={variant._id}
-                  onClick={() => setSelectedVariant(variant)}
-                  disabled={variant.stock <= 0}
-                  className={`px-4 py-2 border text-sm transition
-            ${
-              selectedVariant?._id === variant._id
-                ? "bg-black text-white"
-                : "hover:border-black"
-            }
-            ${variant.stock <= 0 ? "opacity-40 cursor-not-allowed" : ""}
-            `}
-                >
-                  {variant.size || variant.label || "Option"}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {/* STOCK */}
-        {activeItem && (
-          <div className="">
-            {activeItem.stock > 0 ? (
-              <>
-                <h3 className="font-medium mb-3">Availability</h3>
-                <span className="text-gray-800 font-semibold border border-gray-400 p-2 ">
-                  {activeItem.stock} In Stock!
-                </span>
-              </>
-            ) : (
-              <span className="text-red-500 font-medium">Out of Stock</span>
-            )}
-          </div>
-        )}
+      {/* ================= SHIPPING ================= */}
+{Shop?.freeDeliveryLimit && (
+  <div className="mt-4 border border-gray-200 p-2 rounded-lg text-sm bg-gray-50">
+    {price >= Shop.freeDeliveryLimit ? (
+      <p className="text-green-600 font-semibold">
+        🚚 You qualify for Free Shipping
+      </p>
+    ) : (
+      <p className="text-gray-700">
+        Add ₹{Shop.freeDeliveryLimit - price} more for Free Shipping
+      </p>
+    )}
 
-        {/* ================= SHIPPING INFO ================= */}
-        {Shop?.freeDeliveryLimit && (
-          <div className="mt-2 text-sm">
-            {price >= Shop.freeDeliveryLimit ? (
-              <div className="flex items-center gap-2 text-green-600 font-medium">
-                <span>
-                  You qualify for <strong>Free Shipping</strong> 🎉
-                </span>
-                <span>🚚</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 text-gray-600">
-                <span>
-                  Add <strong>₹{Shop.freeDeliveryLimit - price}</strong> more to
-                  get
-                  <strong> Free Shipping</strong>
-                </span>
-                <span>🚚</span>
-              </div>
-            )}
-
-            <p className="text-xs text-gray-500 mt-1">
-              Estimated delivery in 3–5 business days
-            </p>
-          </div>
-        )}
-
-      
+    <p className="text-gray-500 mt-1">
+      Estimated delivery: 3–5 business days
+    </p>
+  </div>
+)}
         {/* QUANTITY */}
 {resolvedOption && (
   <div>
@@ -826,7 +989,7 @@ console.log("Current key:", identity?.wishlistKey);
       <button
   onClick={handleAddWithAnimation}
   disabled={isOutOfStock || adding || added}
-   className="flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300 bg-black text-white hover:bg-gray-800 active:scale-95 disabled:bg-gray-400"
+   className="flex items-center justify-center gap-3 py-3 text-[0.75rem] sm:text-sm font-semibold tracking-wide transition-all duration-300 bg-[#476F00] text-white hover:bg-[#548303] active:scale-95 disabled:bg-gray-400"
 >
   {adding ? (
     <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"  />
@@ -865,7 +1028,7 @@ console.log("Current key:", identity?.wishlistKey);
     ${
       inWishlist
         ? "bg-red-50 border-orange-500 text-orange-600"
-        : "bg-white border-gray-300 text-gray-800 hover:border-orange-400 hover:text-orange-500"
+        : "bg-orange-500 border-gray-300 text-white hover:border-orange-400"
     }
   `}
 >

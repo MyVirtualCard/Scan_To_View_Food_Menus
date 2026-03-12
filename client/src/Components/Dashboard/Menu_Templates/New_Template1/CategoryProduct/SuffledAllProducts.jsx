@@ -494,11 +494,11 @@ else if (hasFootwearVariants) {
     border border-gray-300
     shadow-sm hover:shadow-lg
     transition-all duration-300
-    h-[370px]
+    h-[450px]
     sm:h-[450px]
     flex flex-col
     overflow-hidden
-    sm:pb-3
+    pb-3
     gap-3
     relative
   "

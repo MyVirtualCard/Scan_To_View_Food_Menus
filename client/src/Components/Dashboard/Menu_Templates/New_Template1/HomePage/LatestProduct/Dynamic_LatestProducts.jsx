@@ -216,6 +216,7 @@ const ProductCard = ({
     }
     setActiveIndex(0);
   };
+
   useEffect(() => {
     setActiveIndex(0);
   }, [selectedSize, selectedVariant, selectedFootWearVariant]);
@@ -434,16 +435,37 @@ const ProductCard = ({
           <small className="text-[0.6rem] text-gray-500 w-full flex place-items-center justify-start">
             {item?.productType}
           </small>
-          {/* Title */}
-          <h4
-            className=" text-[0.9rem] sm:text-md  text-gray-800 font-semibold line-clamp-1  h-[20px] sm:h-[20px]"
-            onClick={() =>
-              navigate(`/${item.shopUsername}/product/${item.slug || item._id}`)
-            }
-          >
-            {item.itemName.slice(0, 55)}
-            {item.itemName.length >= 55 ? "..." : ""}
-          </h4>
+         <div className="flex justify-between items-start gap-2 w-full">
+
+  {/* TITLE */}
+  <h3
+    className={`
+      text-[0.7rem] sm:text-sm
+      font-medium
+      text-gray-800
+      leading-tight
+      ${item.itemName.length < 35 ? "line-clamp-1" : "line-clamp-2"}
+    `}
+  >
+    {item.itemName}
+  </h3>
+
+  {/* SELECTED VARIANT */}
+  {selectedVariantData && (
+    <span className="
+      text-[10px] sm:text-xs
+      font-semibold
+      text-[#4d4d4d]
+      bg-green-50
+      px-2 py-[2px]
+      whitespace-nowrap
+      shrink-0
+    ">
+      {selectedVariantData.label || selectedVariantData.size}
+    </span>
+  )}
+
+</div>
         </div>
 
         {/* Options */}
@@ -646,7 +668,7 @@ const ProductCard = ({
     ${
       isOutOfStock
         ? "bg-gray-200 text-gray-500 cursor-not-allowed border-gray-200"
-        : "bg-white border-gray-300 text-gray-800 hover:bg-black hover:text-white"
+        : "bg-white border-gray-300 text-gray-800 hover:bg-[#476F00] hover:text-white"
     }
   `}
         >
@@ -783,24 +805,52 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
           </p>
         </div>
 
-        {/* ARROWS */}
-        {latest10.length > 4 && (
-          <div className="hidden sm:flex gap-3">
-            <button
-              onClick={scrollLeft}
-              className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:bg-gray-100 flex items-center justify-center transition"
-            >
-              ‹
-            </button>
+  {/* ARROWS */}
+{latest10.length > 4 && (
+  <div className="hidden sm:flex gap-3">
 
-            <button
-              onClick={scrollRight}
-              className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:bg-gray-100 flex items-center justify-center transition"
-            >
-              ›
-            </button>
-          </div>
-        )}
+    {/* LEFT */}
+    <button
+      onClick={scrollLeft}
+      className="
+        w-10 h-10
+        rounded-full
+        bg-white
+     border border-black
+        shadow-sm
+        flex items-center justify-center
+        text-gray-700
+        hover:bg-black hover:text-white
+        hover:border-black
+        hover:shadow-md
+        transition-all duration-300
+      "
+    >
+      <span className="text-lg font-semibold">‹</span>
+    </button>
+
+    {/* RIGHT */}
+    <button
+      onClick={scrollRight}
+      className="
+        w-10 h-10
+        rounded-full
+        bg-white
+        text-black
+        border border-black
+        shadow-sm
+        flex items-center justify-center
+        hover:bg-gray-900
+        hover:text-white
+        hover:shadow-md
+        transition-all duration-300
+      "
+    >
+      <span className="text-lg font-semibold">›</span>
+    </button>
+
+  </div>
+)}
       </div>
 
       {/* PRODUCTS SCROLL CONTAINER */}

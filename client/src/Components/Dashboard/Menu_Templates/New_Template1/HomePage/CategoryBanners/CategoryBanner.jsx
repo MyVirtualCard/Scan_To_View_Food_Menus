@@ -95,7 +95,7 @@ const Description = ({ text }) => {
       {isOverflowing && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="mt-2 flex items-end justify-end w-full gap-1 text-sm font-semibold text-violet-600 hover:gap-2 transition-all"
+          className="mt-2 flex items-end justify-end w-full gap-1 text-sm font-semibold text-[#476F00] hover:gap-2 transition-all"
         >
           {expanded ? "Show less" : "Read more"}
           {expanded ? (
@@ -113,7 +113,7 @@ const Description = ({ text }) => {
   return (
 
 
-<div className="w-full mb-10 bg-gradient-to-br from-[#ffe49b] via-[#ffffff] to-[#ffe49b] py-8 md:py-0 sm:px-3 md:px-0 sm:my-5">
+<div className="w-full mb-10 bg-gradient-to-br from-[#bbf189] via-[#ffffff] to-[#bbf189] py-8 md:py-0 sm:px-3 md:px-0 sm:my-5">
 <div
   className="
     relative max-w-8xl mx-auto
@@ -130,7 +130,7 @@ const Description = ({ text }) => {
 
     {/* LEFT – SMALL CONTENT PANEL */}
     <div className="relative z-20 flex flex-col justify-center px-3 md:px-8 py-2 sm:py-4  backdrop-blur-sm">
-      <span className="uppercase tracking-widest text-[13px] text-violet-600 font-semibold mb-2">
+      <span className="uppercase tracking-widest text-[13px] text-[#476F00] font-semibold mb-2">
         Explore Category
       </span>
 
@@ -149,7 +149,7 @@ const Description = ({ text }) => {
   className="
     group relative inline-flex items-center justify-center
     px-8 py-2.5
-    bg-violet-600 text-white text-sm font-semibold
+    bg-[#476F00] text-white text-sm font-semibold
     overflow-hidden
     transition-all duration-300
     hover:bg-white hover:text-gray-700 hover:border hover:border-gray-400
@@ -190,7 +190,7 @@ const Description = ({ text }) => {
         alt={current.categoryName}
         className={`w-full h-full object-cover
           transition-transform duration-[900ms] ease-out
-          ${hovered ? "scale-90" : "scale-95"}`}
+          ${hovered ? "scale-80" : "scale-75"}`}
         style={{ filter: "contrast(1.1) saturate(1.15)" }}
       />
 
@@ -200,9 +200,9 @@ const Description = ({ text }) => {
       {/* NAVIGATION */}
       <button
         onClick={() => manualChange("left")} 
-        className="absolute left-10 top-1/2 -translate-y-1/2
-          w-10 h-10 rounded-full bg-white/80
-          hover:bg-violet-500 hover:text-white
+        className="absolute left-16 top-1/2 -translate-y-1/2
+          w-10 h-10 rounded-full bg-black/90 text-white
+          hover:bg-[#476F00] hover:text-white
           transition-all z-30 md:block hidden"
       >
         ‹
@@ -210,9 +210,9 @@ const Description = ({ text }) => {
 
       <button
         onClick={() => manualChange("right")}
-        className="absolute right-10 top-1/2 -translate-y-1/2
-          w-10 h-10 rounded-full bg-white/80
-          hover:bg-violet-500 hover:text-white
+        className="absolute right-16 top-1/2 -translate-y-1/2
+          w-10 h-10 rounded-full  bg-black/90 text-white
+          hover:bg-[#476F00] hover:text-white
           transition-all z-30 md:block hidden"
       >
         ›

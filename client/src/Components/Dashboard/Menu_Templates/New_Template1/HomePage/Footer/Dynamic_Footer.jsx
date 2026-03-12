@@ -33,129 +33,26 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
 
   return (
 
-//     <footer className="bg-gray-950 text-gray-300 pt-14">
-//       <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-//         {/* BRAND */}
-//         <div>
-//           <h3 className="text-white text-2xl font-bold mb-2">
-//             {Shop?.shopName}
-//           </h3>
-//           <p className="text-sm text-gray-400 leading-relaxed line-clamp-4">
-//             {Shop?.description}
-//           </p>
-//         </div>
-// {/* QUICK LINKS */}
-// <div>
-//   <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-
-//   <ul className="space-y-3 text-sm">
-//     {["Shop", "Orders", "Wishlist", "Track Order"].map((item) => (
-//       <li
-//         key={item}
-//         className="group flex items-center gap-2 cursor-pointer
-//                    text-gray-400 hover:text-white transition-all duration-200"
-//       >
-//         <span
-//           className="opacity-100 -translate-x-2
-//                      group-hover:opacity-100 group-hover:translate-x-0
-//                      transition-all duration-200"
-//         >
-//           →
-//         </span>
-
-//         <span className="group-hover:translate-x-1 transition-all duration-200">
-//           {item}
-//         </span>
-//       </li>
-//     ))}
-//   </ul>
-// </div>
-
-
-//         {/* SUPPORT */}
-//         <div>
-//           <h4 className="text-white font-semibold mb-4">Support</h4>
-//           <ul className="space-y-3 text-sm text-gray-400">
-//             <li className="flex items-center gap-2">
-//               <Mail size={15} /> {store.supportEmail}
-//             </li>
-//             <li className="flex items-center gap-2">
-//               <Phone size={15} /> {store.supportPhone}
-//             </li>
-//             <li className="flex items-start gap-2">
-//               <MapPin size={15} /> {store.address}
-//             </li>
-//           </ul>
-//         </div>
-
-//         {/* SOCIAL + TRUST */}
-//         <div>
-//           <h4 className="text-white font-semibold mb-4">Connect</h4>
-
-//           <div className="flex gap-4 mb-6">
-//             <a
-//               target="_blank"
-//               href={store.socials.facebook}
-//               className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
-//             >
-//               <Facebook size={18} />
-//             </a>
-//             <a
-//               target="_blank"
-//               href={store.socials.instagram}
-//               className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
-//             >
-//               <Instagram size={18} />
-//             </a>
-//             <a
-//               target="_blank"
-//               href={store.socials.whatsapp}
-//               className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
-//             >
-//               <BsWhatsapp size={18} />
-//             </a>
-//             <a
-//               target="_blank"
-//               href={store.socials.youtube}
-//               className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
-//             >
-//               <Youtube size={18} />
-//             </a>
-//           </div>
-
-//           <div className="text-xs space-y-1 text-gray-400">
-//             {store.features.cod && <p>✔ Cash on Delivery</p>}
-//             {store.features.freeDelivery && <p>✔ Free Delivery</p>}
-//             {store.features.returns && <p>✔ Secure Payment</p>}
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* BOTTOM BAR */}
-//       <div className="border-t border-gray-800 mt-12 py-4 text-center text-xs text-gray-500">
-//         © {new Date().getFullYear()} {Shop?.shopName}. All rights reserved.
-//       </div>
-//     </footer>
-<footer className={`bg-gray-950 text-gray-300 ${isShopBasePage? 'pt-14 sm:pt-20' : 'pt-10'}  w-full max-w-9xl`}>
-  <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-10">
+<footer className={`bg-[#394624] text-gray-300 ${isShopBasePage? 'pt-14 sm:pt-20' : 'pt-10'}  w-full max-w-9xl`}>
+  <div className="max-w-9xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-10">
 
 {/* BRAND */}
+
 <div>
   <Link to={`/${Shop?.shopUsername}`}
-    className="flex items-center gap-3 mb-3 group"
+    className="flex items-center flex-col place-items-center justify-start gap-0 mb-3 group bg-white"
     aria-label="Go to shop home"
   >
-    {/* LOGO */}
+<div className="logo">
+      {/* LOGO */}
     {Shop?.logo?.url ? (
       <img
         src={Shop.logo.url}
         alt={Shop.shopName}
-        className="
-          w-10 h-10
+        className=" w-50 
+        
           object-contain
           rounded
-      
-          p-1
           transition-transform
           group-hover:scale-105
         "
@@ -173,18 +70,19 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
         {Shop?.shopName?.charAt(0)}
       </div>
     )}
+</div>
 
     {/* NAME */}
-    <h3 className="text-white text-2xl font-bold">
+    {/* <h3 className="text-white text-2xl font-bold">
       {Shop?.shopName}
-    </h3>
+    </h3> */}
   </Link>
 
-  <p className="text-sm text-gray-400 leading-relaxed line-clamp-4">
+  <p className="text-sm text-white leading-relaxed line-clamp-4">
     {Shop?.description}
   </p>
 
-  <p className="text-xs text-gray-500 mt-3">
+  <p className="text-xs text-yellow-200 mt-3">
     {Shop?.type} · {Shop?.city}, {Shop?.state}
   </p>
 </div>
@@ -206,7 +104,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
               href={item.href}
               className="
                 flex items-center gap-2
-                text-gray-400 hover:text-white
+                text-white hover:text-yellow-200
                 transition-all duration-200
                 group
               "
@@ -223,7 +121,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
     <div>
       <h4 className="text-white font-semibold mb-4">Contact & Support</h4>
 
-      <ul className="space-y-3 text-sm text-gray-400">
+      <ul className="space-y-3 text-sm text-white">
         {Shop?.phone && (
           <li className="flex items-center gap-2">
             <Phone size={15} /> {Shop.phone}
@@ -255,7 +153,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
     href={`https://wa.me/${Shop?.whatsapp?.countryCode}${Shop?.whatsapp?.number}?text=Hi%20I%20have%20a%20question%20about%20your%20store`}
     target="_blank"
     rel="noopener noreferrer"
-    className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
+    className="p-2 rounded-full bg-yellow-200 text-[#1b1b1b] hover:bg-yellow-100 transition"
   >
     <FaWhatsapp size={16} />
   </a>
@@ -266,7 +164,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
           <a
             href={Shop.facebook}
             target="_blank"
-            className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
+              className="p-2 rounded-full bg-yellow-200 text-[#1b1b1b] hover:bg-yellow-100 transition"
           >
             <Facebook size={16} />
           </a>
@@ -275,7 +173,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
           <a
             href={Shop.instagram}
             target="_blank"
-            className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
+           className="p-2 rounded-full bg-yellow-200 text-[#1b1b1b] hover:bg-yellow-100 transition"
           >
             <Instagram size={16} />
           </a>
@@ -284,7 +182,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
           <a
             href={Shop.youtube}
             target="_blank"
-            className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition"
+          className="p-2 rounded-full bg-yellow-200 text-[#1b1b1b] hover:bg-yellow-100 transition"
           >
             <Youtube size={16} />
           </a>
@@ -292,7 +190,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
       </div>
 
       {/* TRUST BADGES */}
-      <ul className="text-xs text-gray-400 space-y-2">
+      <ul className="text-xs text-white space-y-2">
         <li className="flex items-center gap-2">
           ✔ Secure Payments
         </li>
@@ -309,7 +207,7 @@ const Dynamic_Footer = ({Shop,isShopBasePage}) => {
   </div>
 
   {/* BOTTOM BAR */}
-  <div className="border-t border-gray-800 mt-12 py-4 text-center text-xs text-gray-500">
+  <div className="border-t border-white mt-12 py-4 text-center text-xs text-white">
     © {new Date().getFullYear()} {Shop?.shopName}. All rights reserved.
   </div>
 </footer>

@@ -6,7 +6,8 @@ import { RotateCcw, Check } from "lucide-react";
 import { motion } from "framer-motion";
 import { SlidersHorizontal, ArrowUpDown } from "lucide-react";
 import AllProducts from "./AllProducts";
-import SuffledAllProducts from "./SuffledAllProducts";
+import SuffledAllProducts from "../AllCategoryPage/SuffledAllProducts";
+
 const CategoryProductPage = () => {
   const { Shop, Items, Categories } = useOutletContext();
   const { slug } = useParams();

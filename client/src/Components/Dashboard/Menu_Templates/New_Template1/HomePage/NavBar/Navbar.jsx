@@ -65,12 +65,12 @@ const buildPath = (path = "") => {
       {Shop != null ? (
         <header className="sticky top-0 z-999 bg-white border-b border-gray-300 shadow-sm overflow-hidden h-[10vh]">
           <div
-            className={`max-w-9xl mx-auto ${isShopBasePage ? "pl-2" : ""} pr-2 sm:px-6 h-[10vh]`}
+            className={`max-w-9xl mx-auto ${isShopBasePage ? "pl-2" : ""} pr-2 px-1 sm:px-6 h-[10vh]`}
           >
             <div className="flex items-center justify-between place-items-center h-[10vh] gap-1 sm:gap-3 overflow-hidden">
               {/* LOGO */}
               <div
-                className={`flex items-center gap-1   ${isShopBasePage ? "justify-start -translate-x-10  flex-7 sm:flex-4" : "justify-start"}  sm:justify-start`}
+                className={`flex items-center gap-1   ${isShopBasePage ? "justify-start -translate-x-10  flex-7 sm:flex-4" : "justify-start -translate-x-10  flex-7 sm:flex-4"}  sm:justify-start`}
               >
                 {/* {Categories.length > 0 && isShopBasePage && (
                   <div className="menu flex sm:hidden">

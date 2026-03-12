@@ -130,28 +130,25 @@ export default function CategoriesRow({ Categories,Shop }) {
         </section>
       ) : (
 
-<section className="w-full bg-orange-200 py-4 sm:py-8 sm:my-8 my-4 ">
+<section className="w-full bg-gray-50 py-6 sm:py-10 sm:my-0 my-4 sm:block hidden">
   <div className="max-w-9xl mx-auto px-4">
 
     {/* HEADER */}
-    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8">
-      <div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
-          Shop by Category
-        </h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Handpicked collections curated for you
-        </p>
-      </div>
+<div className="flex items-end justify-between mb-8">
+  <div>
+    <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 tracking-tight">
+      Shop by Category
+    </h2>
+    <div className="w-16 h-1 bg-green-600 mt-2 rounded-full"></div>
+  </div>
 
-      <Link
-        to="categories"
-        className="hidden sm:block text-sm font-medium text-green-700 hover:underline"
-      >
-        View All →
-      </Link>
-    </div>
-
+  <Link
+    to="categories"
+    className="hidden sm:inline-block text-sm font-semibold text-green-700 hover:text-green-900 transition"
+  >
+    View All →
+  </Link>
+</div>
     <Swiper
       modules={[Navigation, Pagination, Autoplay]}
       spaceBetween={16}
@@ -169,76 +166,71 @@ export default function CategoriesRow({ Categories,Shop }) {
       className="pb-10"
     >
       {sorted.map((cat, index) => (
-      <SwiperSlide key={cat._id || index}>
+<SwiperSlide key={cat._id || index}>
   <Link
     to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-    className="group block h-full"
+    className="group block"
   >
     <div className="
-      h-full
-      bg-[#fce3e3]
+      relative
+      bg-white
       rounded-lg
       overflow-hidden
-      border border-gray-300
-      transition-all duration-300
-      hover:shadow-sm
-      hover:translate-y-1
-      group
-      
+      border border-gray-200
+      shadow-sm
+      hover:shadow-xl
+      transition-all duration-500
+      hover:scale-98
     ">
 
-      {/* IMAGE AREA */}
-      <div className="relative h-30 sm:h-44 bg-gray-50 flex items-center justify-center overflow-hidden">
+      {/* IMAGE */}
+      <div className="relative h-36 sm:h-48 bg-gray-50 flex items-center justify-center overflow-hidden">
         <img
           src={getImage(cat)}
           alt={cat.categoryName}
           className="
-            max-h-full object-contain
+            object-contain
+            h-full
             transition-transform duration-500
-            group-hover:scale-98
+            group-hover:scale-95
           "
         />
 
-        {/* Subtle gradient hover */}
+        {/* Dark Hover Overlay */}
         <div className="
           absolute inset-0
-          bg-gradient-to-t from-black/10 to-transparent
-          opacity-0 group-hover:opacity-100
-          transition
-        " />
+          bg-black/40
+          opacity-0
+          group-hover:opacity-100
+          transition-all duration-500
+          flex items-center justify-center
+        ">
+          <span className="
+            text-white
+            text-sm
+            font-semibold
+            border border-white
+            px-5 py-2
+            rounded-full
+            backdrop-blur-sm
+          ">
+            Shop Now →
+          </span>
+        </div>
       </div>
 
-      {/* CONTENT AREA */}
-      <div className="p-2 sm:p-4 text-center">
-
-        {/* TITLE */}
-        <h4 className="text-sm sm:text-lg font-semibold text-gray-800 tracking-tight">
+      {/* CONTENT */}
+      <div className="px-4 py-4 text-center">
+        <h4 className="text-base sm:text-lg font-semibold text-gray-900">
           {cat.categoryName}
         </h4>
 
-        {/* META */}
-        {cat.metaKeywords && (
-          <p className="text-xs text-gray-500 mt-1 line-clamp-1">
-            {getMeta(cat.metaKeywords)}
+        {/* Optional Product Count */}
+        {cat.productCount && (
+          <p className="text-xs text-gray-500 mt-1">
+            {cat.productCount}+ Products
           </p>
         )}
-
-        {/* CTA */}
-        <div className="mt-4">
-          <span className="
-            inline-block
-            text-xs font-semibold
-            text-green-700
-            border border-green-600
-            px-4 py-1.5
-            transition-all duration-300
-            group-hover:bg-green-600
-            group-hover:text-white
-          ">
-            Explore →
-          </span>
-        </div>
-
       </div>
     </div>
   </Link>
