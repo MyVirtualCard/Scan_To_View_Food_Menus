@@ -523,11 +523,11 @@ const ProductCard = ({ item, navbarStyling, Categories,  openVariantId,
     shadow-sm hover:shadow-lg
     transition-all duration-300
     h-[430px]
-    sm:h-[450px]
+    sm:h-[460px]
     flex flex-col
     overflow-hidden
-    pb-3
-    gap-3
+    pb-2
+    gap-1
     relative
     z-1
   "
@@ -684,7 +684,7 @@ const ProductCard = ({ item, navbarStyling, Categories,  openVariantId,
     gap-2
     sm:transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
     translate-y-0
-  sm:group-hover:-translate-y-[0px] sm:pb-2 relative
+  sm:group-hover:-translate-y-[0px] sm:pb-0 relative
   "
       >
         {/* INFO */}

@@ -173,7 +173,7 @@ const autoplayDelay = 4000
               duration: autoplayDelay / 1500,
               ease: "linear",
             }}
-            className="absolute left-0 top-0 h-full bg-black/50"
+            className="absolute left-0 top-0 h-full bg-white"
           />
         )}
       </div>

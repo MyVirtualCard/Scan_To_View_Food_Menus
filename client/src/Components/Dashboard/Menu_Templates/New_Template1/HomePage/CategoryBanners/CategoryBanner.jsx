@@ -190,7 +190,7 @@ const Description = ({ text }) => {
         alt={current.categoryName}
         className={`w-full h-full object-cover
           transition-transform duration-[900ms] ease-out
-          ${hovered ? "scale-80" : "scale-75"}`}
+          ${hovered ? window.innerWidth > 767 ? "scale-80" : 'scale-95' : window.innerWidth > 767 ?"scale-75" : 'scale-100'}`}
         style={{ filter: "contrast(1.1) saturate(1.15)" }}
       />
 

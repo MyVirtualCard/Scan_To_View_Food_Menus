@@ -61,7 +61,7 @@ const itemVariants = {
 
 export default function FeatureSection() {
   return (
-    <div className="w-full px-2 pt-10 pb-15 bg-[#bde47b] mx-auto flex flex-col place-items-center justify-center">
+    <div className="w-full px-2 pt-10 pb-15  bg-gradient-to-br from-[#a4e764] via-[#ffffff] to-[#a4e764] mx-auto flex flex-col place-items-center justify-center">
       <div className="text-center mb-5 sm:mb-10 sm:px-4 px-2">
   <h3 className="text-2xl font-bold text-gray-900">
     Why Shop With Us

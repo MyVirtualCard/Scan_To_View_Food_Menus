@@ -503,10 +503,10 @@ const ProductCard = ({ item, navbarStyling, Categories, openVariantId,
     shadow-sm hover:shadow-lg
     transition-all duration-300
     h-[450px]
-    sm:h-[450px]
+       sm:h-[460px]
     flex flex-col
     overflow-hidden
-    pb-3
+    pb-2
     gap-3
     relative
   "
