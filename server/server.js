@@ -148,6 +148,7 @@ app.get("/api/protected", ValidateToken, (req, res) => {
 //OG Middleware
 app.use(async (req, res, next) => {
   try {
+    console.log("OG CHECK:", req.hostname, req.path);
     if (req.path.startsWith("/api")) return next();
     if (req.path.includes(".")) return next();
 
