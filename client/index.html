@@ -3,27 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>OnlineShop4U.in – Launch Online Store Fast</title>
 
-    <!-- SEO Meta -->
+    <!-- Default SEO -->
     <meta
       name="description"
-      content="Create your online store with OnlineShop4U.in. Fast, mobile-ready, SEO-friendly eCommerce app builder with full features. Start selling online in minutes!"
+      content="Create your online store with OnlineShop4U.in. Fast, mobile-ready, SEO-friendly eCommerce app builder. Start selling online in minutes!"
     />
 
-    <!-- Open Graph Meta -->
+    <!-- Default OG for homepage only -->
     <meta property="og:title" content="OnlineShop4U.in – Launch Online Store Fast" />
-    <meta
-      property="og:description"
-      content="Create your online store with OnlineShop4U.in. Fast, mobile-ready, SEO-friendly eCommerce app builder with full features. Start selling online in minutes!"
-    />
+    <meta property="og:description" content="Build and launch your online store in minutes with OnlineShop4U." />
     <meta property="og:image" content="https://onlineshop4u.in/default-preview.png" />
     <meta property="og:url" content="https://onlineshop4u.in/" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
 
-    <!-- ✅ Facebook Meta Pixel Code — Load only in production -->
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Facebook Pixel (Production Only) -->
     <script>
       if (window.location.hostname !== "localhost") {
         !(function (f, b, e, v, n, t, s) {
@@ -35,31 +33,23 @@
           };
           if (!f._fbq) f._fbq = n;
           n.push = n;
-          n.loaded = !0;
+          n.loaded = true;
           n.version = "2.0";
           n.queue = [];
           t = b.createElement(e);
-          t.async = !0;
+          t.async = true;
           t.src = v;
           s = b.getElementsByTagName(e)[0];
           s.parentNode.insertBefore(t, s);
-        })(
-          window,
-          document,
-          "script",
-          "https://connect.facebook.net/en_US/fbevents.js"
-        );
+        })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+
         fbq("init", "1003159685354148");
         fbq("track", "PageView");
-      } else {
-        console.log("🔧 Facebook Pixel disabled in development");
       }
     </script>
-    <!-- End Meta Pixel Code -->
   </head>
 
   <body>
-    <!-- No-script fallback — only for production -->
     <noscript>
       <img
         height="1"

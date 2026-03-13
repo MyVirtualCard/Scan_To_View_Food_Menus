@@ -93,6 +93,7 @@ function isAllowedOrigin(origin) {
     return false;
   }
 }
+const shopCache = new Map(); // key = hostname or username
 // === Middlewares ===
 // CORS FIRST
 app.use(
@@ -113,10 +114,10 @@ app.use(cookieParser());
 app.set("trust proxy", 1);
 
 app.use(referralCapture);
-app.use((req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  next();
-});
+// app.use((req, res, next) => {
+//   res.set("Cache-Control", "no-store");
+//   next();
+// });
 
 // === API Routes ===
 app.use("/api/auth", UserRouter);
@@ -153,24 +154,98 @@ app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
+
+// === Production OG Middleware ===
+app.use(async (req, res, next) => {
+  try {
+    if (req.path.startsWith("/api")) return next();
+
+    // Skip static files
+    if (req.path.includes(".")) return next();
+
+    const userAgent = req.get("User-Agent") || "";
+    const isCrawler =
+      /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot/i.test(
+        userAgent
+      );
+
+    if (!isCrawler) return next();
+
+    const hostname = req.hostname.toLowerCase();
+    const pathAlias = req.path.replace("/", "").toLowerCase();
+
+    const cacheKey = `${hostname}-${pathAlias}`;
+    let shop = shopCache.get(cacheKey);
+
+    if (!shop) {
+      // 1️⃣ Custom domain
+      shop = await ShopModel.findOne({
+        customDomain: hostname,
+        isCustomDomainEnabled: true,
+      }).lean();
+
+      // 2️⃣ Username fallback
+      if (!shop && pathAlias) {
+        shop = await ShopModel.findOne({
+          shopUsername: pathAlias,
+        }).lean();
+      }
+
+      if (shop) {
+        shopCache.set(cacheKey, shop);
+      }
+    }
+console.log(shop)
+    if (!shop) return next();
+
+    const escape = (str = "") =>
+      str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const image =
+      shop.banner?.[0]?.url ||
+      shop.logo?.url ||
+      "https://onlineshop4u.in/default-preview.png";
+
+    const protocol = req.protocol;
+
+    const fullUrl =
+      shop.isCustomDomainEnabled && shop.customDomain === hostname
+        ? `${protocol}://${hostname}`
+        : `${protocol}://${hostname}/${shop.shopUsername}`;
+
+    res.set("Content-Type", "text/html");
+
+    return res.send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8" />
+        <meta property="og:title" content="${escape(shop.shopName)}" />
+        <meta property="og:description" content="${escape(
+          shop.description || ""
+        )}" />
+        <meta property="og:image" content="${escape(image)}" />
+        <meta property="og:url" content="${escape(fullUrl)}" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </head>
+      <body></body>
+      </html>
+    `);
+  } catch (err) {
+    console.error("OG Middleware Error:", err);
+    next();
+  }
+});
 // === Serve React SPA ===
 const clientDist = path.join(__dirname, "..", "client", "dist");
-app.use(express.static(clientDist));
-app.get(/^\/(?!api).*/, (req, res) => {
-  res.sendFile(path.join(clientDist, "index.html"));
-});
 
-// === HTTP + Socket.IO ===
 
-// const io = new Server(httpServer, {
-//   cors: {
-//     origin: (origin, callback) => {
-//       if (isAllowedOrigin(origin)) return callback(null, true);
-//       return callback(new Error("CORS not allowed"), false);
-//     },
-//     credentials: true,
-//   },
-// });
 const io = new Server(httpServer, {
   cors: {
     origin: (origin, callback) => {
@@ -240,6 +315,10 @@ io.on("connection", (socket) => {
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 startCustomDomainCron(process.env.VPS_IPV4);
 
+app.use(express.static(clientDist));
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 // === Start Server ===
 httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
