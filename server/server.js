@@ -209,7 +209,6 @@ console.log("Shop Data " + shop)
         .replace(/'/g, "&#39;");
 
     const image =
-      shop.banner?.[0]?.url ||
       shop.logo?.url ||
       "https://onlineshop4u.in/default-preview.png";
 
