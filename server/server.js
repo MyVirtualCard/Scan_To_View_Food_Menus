@@ -206,20 +206,19 @@ console.log(shop)
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-    const image =
-      shop.banner?.[0]?.url ||
-      shop.logo?.url ||
+    const image =shop.logo?.url ||
       "https://onlineshop4u.in/default-preview.png";
 
-    const protocol = req.protocol;
-
+    // const protocol = req.protocol;
+const protocol =
+  req.headers["x-forwarded-proto"]?.split(",")[0] || req.protocol;
     const fullUrl =
       shop.isCustomDomainEnabled && shop.customDomain === hostname
         ? `${protocol}://${hostname}`
         : `${protocol}://${hostname}/${shop.shopUsername}`;
 
     res.set("Content-Type", "text/html");
-
+    res.set("Cache-Control", "public, max-age=600");
     return res.send(`
       <!DOCTYPE html>
       <html>
