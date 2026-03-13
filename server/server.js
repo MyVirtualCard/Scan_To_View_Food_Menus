@@ -165,9 +165,7 @@ app.use(async (req, res, next) => {
       .replace(/^\/+|\/+$/g, "")
       .split("/")[0]
       .toLowerCase();
-if (!pathAlias && hostname.includes("onlineshop4u.in")) {
-  return next();
-}
+      if (!pathAlias) return next();
     const cacheKey = `${hostname}-${pathAlias}`;
     const CACHE_TTL = 10 * 60 * 1000;
 
@@ -183,11 +181,12 @@ if (!pathAlias && hostname.includes("onlineshop4u.in")) {
         customDomain: hostname,
         isCustomDomainEnabled: true,
       }).lean();
-
+console.log("Shop Data " + shop)
       if (!shop && pathAlias) {
         shop = await ShopModel.findOne({
           shopUsername: pathAlias,
         }).lean();
+        console.log("Shop Data " + shop)
       }
 
       if (shop) {
