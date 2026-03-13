@@ -145,6 +145,7 @@ app.use("/api/theme", topNavbarSettingRoutes);
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
+
 //OG Middleware
 app.use(async (req, res, next) => {
   try {
@@ -155,7 +156,7 @@ app.use(async (req, res, next) => {
     const userAgent = req.get("User-Agent") || "";
     const isCrawler =
       /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot/i.test(
-        userAgent
+        userAgent,
       );
 
     if (!isCrawler) return next();
@@ -166,7 +167,7 @@ app.use(async (req, res, next) => {
       .replace(/^\/+|\/+$/g, "")
       .split("/")[0]
       .toLowerCase();
-      if (!pathAlias) return next();
+    if (!pathAlias) return next();
     const cacheKey = `${hostname}-${pathAlias}`;
     const CACHE_TTL = 10 * 60 * 1000;
 
@@ -182,12 +183,12 @@ app.use(async (req, res, next) => {
         customDomain: hostname,
         isCustomDomainEnabled: true,
       }).lean();
-console.log("Shop Data " + shop)
+      console.log("Shop Data " + shop);
       if (!shop && pathAlias) {
         shop = await ShopModel.findOne({
           shopUsername: pathAlias,
         }).lean();
-        console.log("Shop Data " + shop)
+        console.log("Shop Data " + shop);
       }
 
       if (shop) {
@@ -209,9 +210,20 @@ console.log("Shop Data " + shop)
         .replace(/'/g, "&#39;");
 
     const image =
+      shop.banner?.[0]?.url ||
       shop.logo?.url ||
       "https://onlineshop4u.in/default-preview.png";
+    const buildDescription = (shop) => {
+      const parts = [];
 
+      if (shop.type) parts.push(`🛒 ${shop.type}`);
+      if (shop.city) parts.push(`📍 ${shop.city}`);
+      if (shop.deliveryPrice) parts.push(`🚚 Delivery ₹${shop.deliveryPrice}`);
+      if (shop.freeDeliveryLimit)
+        parts.push(`💰 Free Delivery Above ₹${shop.freeDeliveryLimit}`);
+
+      return parts.join(" | ");
+    };
     const protocol =
       req.headers["x-forwarded-proto"]?.split(",")[0] || req.protocol;
 
@@ -223,29 +235,33 @@ console.log("Shop Data " + shop)
     res.set("Content-Type", "text/html");
     res.set("Cache-Control", "public, max-age=600");
 
+    const title = `${shop.shopName} – ${shop.city || "Online Store"}`;
+
+    const dynamicDescription = buildDescription(shop);
+
     return res.send(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8" />
-        <meta property="og:title" content="${escape(shop.shopName)}" />
-        <meta property="og:description" content="${escape(shop.description || "")}" />
-        <meta property="og:image" content="${escape(image)}" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:url" content="${escape(fullUrl)}" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-      </head>
-      <body></body>
-      </html>
-    `);
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta property="og:title" content="${escape(title)}" />
+    <meta property="og:description" content="${escape(dynamicDescription)}" />
+    <meta property="og:image" content="${escape(image)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="${escape(fullUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OnlineShop4U.in" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body></body>
+  </html>
+`);
   } catch (err) {
     console.error("OG Middleware Error:", err);
     next();
   }
 });
-
 
 const io = new Server(httpServer, {
   cors: {
