@@ -37,23 +37,18 @@ import productRoutes from "./routes/Product.routes.js";
 import ExportDatasRoute from "./routes/ExportDatas.route.js";
 import ImportDatasRoute from "./routes/ImportDatas.route.js";
 import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
-import { initWhatsApp } from "./services/whatsapp.service.js";
 //Dynamic Template Style
 import topNavbarSettingRoutes from "./routes/Dynamic_Template_Route/TopNavbar.route.js";
-
 // === Path setup ===
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
 // === Load environment ===
 dotenv.config();
 const PORT = process.env.PORT || 5001;
-
 // === Init app ===
 const app = express();
 const httpServer = createServer(app);
 connectDB();
-
 // === Dynamic custom domains cache ===
 const allowedCustomDomains = new Set();
 async function loadCustomDomains() {
@@ -70,7 +65,6 @@ async function loadCustomDomains() {
 }
 await loadCustomDomains();
 setInterval(loadCustomDomains, 5 * 60 * 1000);
-
 // === Utility: check if origin is allowed ===
 function isAllowedOrigin(origin) {
   if (!origin) return true; // server-to-server requests
@@ -94,6 +88,16 @@ function isAllowedOrigin(origin) {
   }
 }
 const shopCache = new Map(); // key = hostname or username
+const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, value] of shopCache.entries()) {
+    if (value.expires < now) {
+      shopCache.delete(key);
+    }
+  }
+}, CACHE_TTL);
 // === Middlewares ===
 // CORS FIRST
 app.use(
@@ -106,19 +110,11 @@ app.use(
     credentials: true,
   }),
 );
-
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
-
 app.set("trust proxy", 1);
-
 app.use(referralCapture);
-// app.use((req, res, next) => {
-//   res.set("Cache-Control", "no-store");
-//   next();
-// });
-
 // === API Routes ===
 app.use("/api/auth", UserRouter);
 app.use("/api/clientAuth", ClientAuthRoute);
@@ -144,23 +140,15 @@ app.use("/api/export", ExportDatasRoute);
 app.use("/api/import", ImportDatasRoute);
 app.use("/api/affiliate", affiliateRoutes);
 app.use("/api/client/affiliate", adminAffiliateRoutes);
-
 // Dynamic Routes
-
-// Routes
 app.use("/api/theme", topNavbarSettingRoutes);
-
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.json({ success: true, user: req.user });
 });
-
-
-// === Production OG Middleware ===
+//OG Middleware
 app.use(async (req, res, next) => {
   try {
     if (req.path.startsWith("/api")) return next();
-
-    // Skip static files
     if (req.path.includes(".")) return next();
 
     const userAgent = req.get("User-Agent") || "";
@@ -172,19 +160,30 @@ app.use(async (req, res, next) => {
     if (!isCrawler) return next();
 
     const hostname = req.hostname.toLowerCase();
-    const pathAlias = req.path.replace("/", "").toLowerCase();
 
+    const pathAlias = req.path
+      .replace(/^\/+|\/+$/g, "")
+      .split("/")[0]
+      .toLowerCase();
+if (!pathAlias && hostname.includes("onlineshop4u.in")) {
+  return next();
+}
     const cacheKey = `${hostname}-${pathAlias}`;
-    let shop = shopCache.get(cacheKey);
+    const CACHE_TTL = 10 * 60 * 1000;
 
-    if (!shop) {
-      // 1️⃣ Custom domain
+    let shop;
+    let cached = shopCache.get(cacheKey);
+
+    if (cached && cached.expires > Date.now()) {
+      shop = cached.data;
+    } else {
+      shopCache.delete(cacheKey);
+
       shop = await ShopModel.findOne({
         customDomain: hostname,
         isCustomDomainEnabled: true,
       }).lean();
 
-      // 2️⃣ Username fallback
       if (!shop && pathAlias) {
         shop = await ShopModel.findOne({
           shopUsername: pathAlias,
@@ -192,10 +191,13 @@ app.use(async (req, res, next) => {
       }
 
       if (shop) {
-        shopCache.set(cacheKey, shop);
+        shopCache.set(cacheKey, {
+          data: shop,
+          expires: Date.now() + CACHE_TTL,
+        });
       }
     }
-console.log(shop)
+
     if (!shop) return next();
 
     const escape = (str = "") =>
@@ -206,12 +208,14 @@ console.log(shop)
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-    const image =shop.logo?.url ||
+    const image =
+      shop.banner?.[0]?.url ||
+      shop.logo?.url ||
       "https://onlineshop4u.in/default-preview.png";
 
-    // const protocol = req.protocol;
-const protocol =
-  req.headers["x-forwarded-proto"]?.split(",")[0] || req.protocol;
+    const protocol =
+      req.headers["x-forwarded-proto"]?.split(",")[0] || req.protocol;
+
     const fullUrl =
       shop.isCustomDomainEnabled && shop.customDomain === hostname
         ? `${protocol}://${hostname}`
@@ -219,16 +223,17 @@ const protocol =
 
     res.set("Content-Type", "text/html");
     res.set("Cache-Control", "public, max-age=600");
+
     return res.send(`
       <!DOCTYPE html>
       <html>
       <head>
         <meta charset="UTF-8" />
         <meta property="og:title" content="${escape(shop.shopName)}" />
-        <meta property="og:description" content="${escape(
-          shop.description || ""
-        )}" />
+        <meta property="og:description" content="${escape(shop.description || "")}" />
         <meta property="og:image" content="${escape(image)}" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta property="og:url" content="${escape(fullUrl)}" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -241,8 +246,6 @@ const protocol =
     next();
   }
 });
-// === Serve React SPA ===
-const clientDist = path.join(__dirname, "..", "client", "dist");
 
 
 const io = new Server(httpServer, {
@@ -258,9 +261,7 @@ const io = new Server(httpServer, {
   },
   transports: ["websocket", "polling"],
 });
-
 app.set("io", io);
-
 // === Socket.IO Events ===
 io.on("connection", (socket) => {
   console.log("🔌 Client connected:", socket.id);
@@ -309,18 +310,14 @@ io.on("connection", (socket) => {
     console.log("❌ Client disconnected:", socket.id);
   });
 });
-
 // === Start Cron ===
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 startCustomDomainCron(process.env.VPS_IPV4);
-
-app.use(express.static(clientDist));
+app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 app.get(/^\/(?!api).*/, (req, res) => {
-  res.sendFile(path.join(clientDist, "index.html"));
+  res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
 });
 // === Start Server ===
 httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
-
-// initWhatsApp();
