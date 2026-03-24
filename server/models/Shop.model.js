@@ -1,6 +1,87 @@
 import mongoose from "mongoose";
 import { type } from "os";
+const navbarThemeSchema = new mongoose.Schema(
+  {
+    /* ===== Colors ===== */
+    background: { type: String, default: "#ffffff" },
+    text: { type: String, default: "#000000" },
+    hoverText: { type: String, default: "#4f7c00" },
+    iconColor: { type: String, default: "#000000" },
 
+    /* ===== Typography ===== */
+    fontFamily: { type: String, default: "Poppins" },
+    fontWeight: { type: Number, default: 400 },
+    fontSize: { type: Number, default: 14 },
+
+    /* ===== Spacing ===== */
+    paddingVertical: { type: Number, default: 5 },
+    paddingHorizontal: { type: Number, default: 10 },
+
+    /* ===== Logo Styling ===== */
+    logoWidth: { type: Number, default: 40 }, // px
+    logoHeight: { type: Number, default: 40 }, // px
+    logoRadius: { type: Number, default: 8 }, // value
+    logoRadiusUnit: { type: String, default: "px" }, // px | % | rem
+
+    /* ===== Controls ===== */
+    showShopInfo: { type: Boolean, default: true },
+  },
+  { _id: false },
+);
+
+// const productCardThemeSchema = new mongoose.Schema(
+//   {
+//     background: { type: String, default: "#ffffff" },
+//     titleColor: { type: String, default: "#111827" },
+//     priceColor: { type: String, default: "#16a34a" },
+//     ratingColor: { type: String, default: "#16a34a" },
+//     offerBadgeBackground: { type: String, default: "#4f7c00" },
+//     offerBadgeText: { type: String, default: "#ffffff" },
+
+//     borderRadius: { type: Number, default: 12 },
+//     shadow: { type: Boolean, default: true },
+//   },
+//   { _id: false }
+// );
+const productCardThemeSchema = new mongoose.Schema(
+  {
+    background: { type: String, default: "#ffffff" },
+    subTitleColor: { type: String, default: "#111827" },
+    titleColor: { type: String, default: "#111827" },
+    priceColor: { type: String, default: "#16a34a" },
+    ratingColor: { type: String, default: "#16a34a" },
+    offerBadgeBackground: { type: String, default: "#4f7c00" },
+    offerBadgeText: { type: String, default: "#ffffff" },
+
+    /* NEW */
+    buttonBackground: { type: String, default: "#476F00" },
+    buttontextColor: { type: String, default: "#000" },
+    buttonHoverBackground: { type: String, default: "#5f9404" },
+    buttonHovertextColor: { type: String, default: "#000" },
+    savedPriceColor: { type: String, default: "#476F00" },
+
+    borderRadius: { type: Number, default: 12 },
+    shadow: { type: Boolean, default: true },
+  },
+  { _id: false },
+);
+const coreThemeSchema = new mongoose.Schema(
+  {
+    primary: { type: String, default: "#4f7c00" },
+    secondary: { type: String, default: "#f3f4f6" },
+    text: { type: String, default: "#111827" },
+    buttonText: { type: String, default: "#ffffff" },
+  },
+  { _id: false },
+);
+const themeSchema = new mongoose.Schema(
+  {
+    core: { type: coreThemeSchema, default: () => ({}) },
+    navbar: { type: navbarThemeSchema, default: () => ({}) },
+    productCard: { type: productCardThemeSchema, default: () => ({}) },
+  },
+  { _id: false },
+);
 const shopSchema = new mongoose.Schema(
   {
     userId: {
@@ -10,7 +91,7 @@ const shopSchema = new mongoose.Schema(
     },
     shopName: { type: String, required: true, unique: true },
     type: { type: String, required: true },
-    themeColor: { type: String, default: "#5fbe83" },
+    // themeColor: { type: String, default: "#5fbe83" },
     description: { type: String, required: true },
     currency: { type: String, default: "INR (₹)" },
     gst: { type: String },
@@ -22,8 +103,8 @@ const shopSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    freeDeliveryLimit:{
-type: Number,
+    freeDeliveryLimit: {
+      type: Number,
       default: 0,
     },
 
@@ -40,17 +121,17 @@ type: Number,
     // Social
     instagram: { type: String },
     facebook: { type: String },
-whatsapp: {
-  countryCode: {
-    type: String,
-    required: false, // optional social field
-    default: "+91",
-  },
-  number: {
-    type: String,
-    required: false,
-  },
-},
+    whatsapp: {
+      countryCode: {
+        type: String,
+        required: false, // optional social field
+        default: "+91",
+      },
+      number: {
+        type: String,
+        required: false,
+      },
+    },
     youtube: { type: String },
     shopUsername: {
       type: String,
@@ -63,23 +144,14 @@ whatsapp: {
     acceptTakeaway: { type: Boolean, default: false },
     deliveryFee: { type: String },
     takeawayFee: { type: String },
-    // logo: {
-    //   url: {
-    //     type: String,
-    //     required: true,
-    //   },
-    //   public_id: {
-    //     type: String,
-    //     required: true,
-    //   },
-    // },
+
     logo: {
-  type: {
-    url: String,
-    public_id: String,
-  },
-  default: null,
-},
+      type: {
+        url: String,
+        public_id: String,
+      },
+      default: null,
+    },
 
     banner: [
       {
@@ -101,8 +173,14 @@ whatsapp: {
       type: Boolean,
       default: false,
     },
+
+    // 🔥 THEME (Clean + Expandable)
+    theme: {
+      type: themeSchema,
+      default: () => ({}),
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 let ShopModel = mongoose.model("Shop", shopSchema);

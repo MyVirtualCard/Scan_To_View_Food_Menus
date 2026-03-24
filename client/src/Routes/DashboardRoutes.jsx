@@ -9,7 +9,7 @@ import DynamicNavbar from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/D
 import DynamicBanner from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicBanner.jsx";
 import DynamicOfferNavbar from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicOfferNavbar.jsx";
 import OfferNavbarBuilder from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicOfferNavbar.jsx";
-
+import DynamicProduct from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicProduct.jsx";
 // ✅ Lazy imports for dashboard pages
 const Client_Dashboard = React.lazy(() =>
   import("../Components/Dashboard/Client_Dashboard")
@@ -148,6 +148,14 @@ const DashboardRoutes = ({ plan }) => (
         element={
           <PlanGuard plan={plan}>
             <DynamicBanner />
+          </PlanGuard>
+        }
+      />
+            <Route
+        path="product"
+        element={
+          <PlanGuard plan={plan}>
+            <DynamicProduct />
           </PlanGuard>
         }
       />

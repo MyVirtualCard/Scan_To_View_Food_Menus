@@ -50,6 +50,9 @@ import { BiSolidCart } from "react-icons/bi";
 import ShopSEO from "./ShopSEO";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import BottomNavbar from "./HomePage/NavBar/BottomNavbar";
+import MobileTopNavbar from "./HomePage/NavBar/MobileNavbar";
+import MobileCategoryStrip from "./HomePage/Category/MobileCategoryStrip";
 
 const New_Template1 = ({
   Shop,
@@ -61,7 +64,7 @@ const New_Template1 = ({
   isShopBasePage,
   isLoading,
 }) => {
-  const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle } =
+  const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle,isVariantSheetOpen, setIsVariantSheetOpen } =
     useContext(AppContext);
   let navigate = useNavigate();
 
@@ -82,6 +85,7 @@ const New_Template1 = ({
           withCredentials: true,
         });
         if (res.data.success) {
+          console.log(res.data)
           setClient(res.data.client);
         } else {
           setClient(null);
@@ -126,21 +130,6 @@ const New_Template1 = ({
       });
     }
   };
-
-
-  // const DropdownItem = ({ icon, text }) => (
-  //   <div
-  //     className="flex items-center gap-3 px-2 py-2 text-sm text-gray-700
-  //            hover:bg-orange-50 cursor-pointer hover:border-l border-blue-500"
-  //     onClick={text === "Logout" ? handleLogout : undefined}
-  //   >
-  //     {icon}
-
-  //     <p className={text === "Logout" ? "text-red-600 font-medium" : ""}>
-  //       {text}
-  //     </p>
-  //   </div>
-  // );
 
   const DropdownItem = ({
     icon,
@@ -517,83 +506,43 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
         )}
         {/* Scroll To Top */}
         <ScrollToTopButton />
-        {/* Navbar */}
-        <Navbar
-          Shop={Shop}
-          open={open}
-          setOpen={setOpen}
-          sideMenuToggle={sideMenuToggle}
-          setSideMenuToggle={setSideMenuToggle}
-          Categories={Categories}
-          isShopBasePage={isShopBasePage}
-          cartOpen={cartOpen}
-          setCartOpen={setCartOpen}
-        />
 
+        {/* Navbar */}
+
+        <div className="hidden md:block">
+          <Navbar
+            Shop={Shop}
+            open={open}
+            setOpen={setOpen}
+            sideMenuToggle={sideMenuToggle}
+            setSideMenuToggle={setSideMenuToggle}
+            Categories={Categories}
+            isShopBasePage={isShopBasePage}
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+          />
+        </div>
+
+        <div className="block md:hidden sticky top-0 z-50 overflow-hidden rounded-b-[20px] bg-[#0b5d5b] text-white shadow-md">
+          <MobileTopNavbar
+            Shop={Shop}
+            open={open}
+            setOpen={setOpen}
+            sideMenuToggle={sideMenuToggle}
+            setSideMenuToggle={setSideMenuToggle}
+            Categories={Categories}
+            isShopBasePage={isShopBasePage}
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+            Items={Items}
+            
+          />
+        </div>
         {isShopBasePage && (
           <>
             {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
             {Categories.length > 0 && (
-              <div className="sm:hidden bg-white border-b border-gray-300">
-                <div className="overflow-x-auto no-scrollbar">
-                  <div className=" flex gap-5 px-2 py-2 snap-x snap-mandatory">
-                    {Categories.map((cat) => {
-                      const image =
-                        cat?.ImageType === "Upload_Image"
-                          ? cat?.image?.url
-                          : cat?.ImageType === "Paste_Image_Address"
-                            ? cat?.ImageAddress
-                            : cat?.IconLink || "/placeholder.png";
-
-                      return (
-                        <Link
-                          key={cat._id}
-                          to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-                          className="flex-shrink-0 w-[72px] snap-start"
-                        >
-                          <div className="flex flex-col items-center text-center">
-                            {/* 🔥 CIRCLE ICON */}
-                            <div
-                              className="
-                  w-[64px] h-[64px]
-                  rounded-full
-                  bg-white
-                  shadow-sm
-                  border border-gray-100
-                  flex items-center justify-center
-                  active:scale-95
-                  transition
-                "
-                            >
-                              <img
-                                src={image}
-                                alt={cat.categoryName}
-                                className="w-[52px] h-[52px] object-contain"
-                              />
-                            </div>
-
-                            {/* 🔥 TITLE */}
-                            <p
-                              className="
-                  mt-2
-                  text-[11px]
-                  font-medium
-                  text-gray-700
-                  leading-tight
-                  line-clamp-2
-                "
-                            >
-                              {window.innerWidth < 767
-                                ? cat.categoryName?.split(" ")[0]
-                                : cat.categoryName}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+              <MobileCategoryStrip Categories={Categories} Shop={Shop}/>
             )}
 
             <CategoryList Categories={Categories} Shop={Shop} />
@@ -603,7 +552,11 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
             {Items.length === 0 ? (
               <Static_LatestProducts />
             ) : (
-              <Dynamic_LatestProducts Items={Items} Categories={Categories} />
+              <Dynamic_LatestProducts
+                Items={Items}
+                Categories={Categories}
+                Shop={Shop}
+              />
             )}
 
             {Categories?.some((cat) => cat.banner?.length > 0) && (
@@ -622,6 +575,14 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
 
             <FeatureSection />
             <NewsletterSection />
+
+            <div className="block sm:hidden">
+              <BottomNavbar
+                shopUsername={Shop?.shopUsername}
+                customDomain={Shop?.customDomain}
+                isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
+              />
+            </div>
           </>
         )}
         {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
@@ -646,16 +607,6 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
             setCartOpen={setCartOpen}
             Shop={Shop}
             Categories={Categories}
-            // showModal={showModal}
-            // setshowModal={setshowModal}
-            // RecentOrder={RecentOrder}
-            // OrderHistory={OrderHistory}
-            // setRecentOrder={setRecentOrder}
-            // handlePlaceOrder={handlePrint}
-            // setOpenCart={setOpenCart}
-            // billRef={billRef}
-            // showAddressInput={showAddressInput}
-            // setShowAddressInput={setShowAddressInput}
             Items={Items}
             showSuccess={showSuccess}
             setShowSuccess={setShowSuccess}

@@ -8,6 +8,8 @@ import {
   deleteSpecificShopData,
   getShopData,
   getSpecificShopData,
+  updateNavbarTheme,
+  updateProductCardTheme,
   UpdateSpecificShopById,
 } from "../controllers/Shop.controller.js";
 
@@ -32,7 +34,8 @@ router.post(
 router.get("/", getShopData);
 router.route("/:id").get(getSpecificShopData).delete(deleteSpecificShopData);
 router.route("/update/:id").put(UpdateSpecificShopById);
-
+router.route("/:id/theme/navbar").put(updateNavbarTheme);
+router.route("/:id/theme/product-card").put(updateProductCardTheme);
 // Check shop username availability
 router.get("/check-username/:shopUsername", ValidateToken, async (req, res) => {
   try {

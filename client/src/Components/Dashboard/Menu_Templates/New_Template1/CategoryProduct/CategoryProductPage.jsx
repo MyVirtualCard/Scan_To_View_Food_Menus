@@ -283,6 +283,7 @@ const CategoryProductPage = () => {
               subtitle={subtitle}
               selectedCategory={selectedCategory}
               Categories={Categories}
+              Shop={Shop}
             />
                       <SuffledAllProducts Items={Items} Shop={Shop} Categories={Categories} />
           </div>

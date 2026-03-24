@@ -72,21 +72,7 @@ const buildPath = (path = "") => {
               <div
                 className={`flex items-center gap-1   ${isShopBasePage ? "justify-start -translate-x-10  flex-7 sm:flex-4" : "justify-start -translate-x-10  flex-7 sm:flex-4"}  sm:justify-start`}
               >
-                {/* {Categories.length > 0 && isShopBasePage && (
-                  <div className="menu flex sm:hidden">
-                    <Menu
-                      onClick={() => setSideMenuToggle(!sideMenuToggle)}
-                      className="cursor-pointer"
-                    />
-                  </div>
-                )} */}
-
-                {/* <img
-                  src={Shop?.logo?.url}
-                  alt="logo"
-                  className="w-40 h-full sm:w-40 object-contain cursor-pointer"
-                  onClick={() => navigate(homePath)}
-                /> */}
+              
                 <img
                   src={Shop?.logo?.url || ""}
                   alt={Shop?.shopName || "Store Logo"}

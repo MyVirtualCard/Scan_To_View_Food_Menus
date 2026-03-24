@@ -137,7 +137,7 @@ ItemBaseSchema.index({ shopId: 1, parentCategory: 1, productType: 1 });
 const GroceryVariantSchema = new mongoose.Schema({
   // 🔹 Variant Identity (AUTO _id)
   label: { type: String, required: true },
-  qty: { type: Number, required: true },
+  qty: { type: Number, required: true, min: 0.001 },
   unit: {
     type: String,
     enum: [

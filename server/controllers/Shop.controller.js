@@ -24,12 +24,12 @@ export const finalizeShopBanners = async (banners = [], shopId) => {
     try {
       const newPublicId = banner.public_id.replace(
         /^temp\/banners\/[^/]+/,
-        `shops/${shopId}/banners`
+        `shops/${shopId}/banners`,
       );
 
       const result = await cloudinary.uploader.rename(
         banner.public_id,
-        newPublicId
+        newPublicId,
       );
 
       finalized.push({
@@ -41,7 +41,7 @@ export const finalizeShopBanners = async (banners = [], shopId) => {
       console.error(
         "❌ Failed to finalize banner:",
         banner.public_id,
-        err.message
+        err.message,
       );
     }
   }
@@ -53,13 +53,10 @@ export const finalizeShopLogo = async (logo, shopId) => {
 
   const newPublicId = logo.public_id.replace(
     /^temp\/logos\/[^/]+/,
-    `shops/${shopId}/logo`
+    `shops/${shopId}/logo`,
   );
 
-  const result = await cloudinary.uploader.rename(
-    logo.public_id,
-    newPublicId
-  );
+  const result = await cloudinary.uploader.rename(logo.public_id, newPublicId);
 
   return {
     url: result.secure_url,
@@ -77,7 +74,7 @@ export const finalizeShopLogo = async (logo, shopId) => {
 //     const {
 //       shopName,
 //       type,
-//       themeColor,
+
 //       description,
 //       currency,
 //       gst,
@@ -185,7 +182,7 @@ export const createShop = async (req, res) => {
     const {
       shopName,
       type,
-      themeColor,
+
       description,
       currency,
       gst,
@@ -204,7 +201,7 @@ export const createShop = async (req, res) => {
       facebook,
       whatsapp,
       youtube,
-     
+
       shopUsername,
       acceptHomeDelivery,
       acceptTakeaway,
@@ -230,33 +227,32 @@ export const createShop = async (req, res) => {
         message: "Logo is required",
       });
     }
-// normalize whatsapp
-let whatsappData = null;
+    // normalize whatsapp
+    let whatsappData = null;
 
-if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
-  const { countryCode, number } = req.body.whatsapp;
+    if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
+      const { countryCode, number } = req.body.whatsapp;
 
-  if (countryCode && number) {
-    whatsappData = {
-      countryCode: String(countryCode).trim(),
-      number: String(number).trim(),
-    };
-  }
-}
-if (whatsappData?.number && !/^[0-9]{6,14}$/.test(whatsappData.number)) {
-  return res.status(400).json({
-    success: false,
-    message: "Invalid WhatsApp number",
-  });
-}
-
+      if (countryCode && number) {
+        whatsappData = {
+          countryCode: String(countryCode).trim(),
+          number: String(number).trim(),
+        };
+      }
+    }
+    if (whatsappData?.number && !/^[0-9]{6,14}$/.test(whatsappData.number)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid WhatsApp number",
+      });
+    }
 
     // 1️⃣ Create shop first (NO assets yet)
     const shop = await ShopModel.create({
       userId,
       shopName,
       type,
-      themeColor,
+
       description,
       currency,
       gst,
@@ -273,7 +269,7 @@ if (whatsappData?.number && !/^[0-9]{6,14}$/.test(whatsappData.number)) {
       locationUrl,
       instagram,
       facebook,
-    whatsapp: whatsappData,
+      whatsapp: whatsappData,
       youtube,
       shopUsername: shopUsername.toLowerCase().trim(),
       acceptHomeDelivery,
@@ -298,7 +294,6 @@ if (whatsappData?.number && !/^[0-9]{6,14}$/.test(whatsappData.number)) {
       message: "Shop created successfully",
       shop,
     });
-
   } catch (err) {
     console.error("Create shop error:", err);
     return res.status(500).json({
@@ -307,7 +302,6 @@ if (whatsappData?.number && !/^[0-9]{6,14}$/.test(whatsappData.number)) {
     });
   }
 };
-
 
 //Get Shop Details
 
@@ -364,36 +358,35 @@ export const UpdateSpecificShopById = async (req, res) => {
         message: "Shop not found!",
       });
     }
-/* ---------------- WHATSAPP NORMALIZATION ---------------- */
-let whatsappData = ExistShop.whatsapp || null;
+    /* ---------------- WHATSAPP NORMALIZATION ---------------- */
+    let whatsappData = ExistShop.whatsapp || null;
 
-if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
-  const { countryCode, number } = req.body.whatsapp;
+    if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
+      const { countryCode, number } = req.body.whatsapp;
 
-  if (countryCode && number) {
-    const cleanNumber = String(number).replace(/\D/g, "");
+      if (countryCode && number) {
+        const cleanNumber = String(number).replace(/\D/g, "");
 
-    if (!/^[0-9]{6,14}$/.test(cleanNumber)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid WhatsApp number",
-      });
+        if (!/^[0-9]{6,14}$/.test(cleanNumber)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid WhatsApp number",
+          });
+        }
+
+        whatsappData = {
+          countryCode: String(countryCode).trim(),
+          number: cleanNumber,
+        };
+      } else {
+        // explicitly clear whatsapp if empty object sent
+        whatsappData = null;
+      }
     }
-
-    whatsappData = {
-      countryCode: String(countryCode).trim(),
-      number: cleanNumber,
-    };
-  } else {
-    // explicitly clear whatsapp if empty object sent
-    whatsappData = null;
-  }
-}
 
     const {
       shopName,
       type,
-      themeColor,
       description,
       currency,
       gst,
@@ -419,6 +412,7 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
       takeawayFee,
       banner, // optional
       logo,
+      theme,
     } = req.body;
 
     const oldUsername = ExistShop.shopUsername;
@@ -453,18 +447,13 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
 
     if (Array.isArray(banner)) {
       // 1️⃣ Finalize temp → permanent
-      finalizedBanners = await finalizeShopBanners(
-        banner,
-        ExistShop._id
-      );
+      finalizedBanners = await finalizeShopBanners(banner, ExistShop._id);
 
       // 2️⃣ Cleanup removed banners
-      const newPublicIds = finalizedBanners.map(b => b.public_id);
+      const newPublicIds = finalizedBanners.map((b) => b.public_id);
 
       const bannersToDelete = (ExistShop.banner || []).filter(
-        oldB =>
-          oldB?.public_id &&
-          !newPublicIds.includes(oldB.public_id)
+        (oldB) => oldB?.public_id && !newPublicIds.includes(oldB.public_id),
       );
 
       for (const b of bannersToDelete) {
@@ -478,29 +467,37 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
             $pull: {
               banners: {
                 "banner.public_id": {
-                  $in: bannersToDelete.map(b => b.public_id),
+                  $in: bannersToDelete.map((b) => b.public_id),
                 },
               },
             },
-          }
+          },
         );
       }
     }
+    /* ---------------- THEME MERGE ---------------- */
+    let updatedTheme = ExistShop.theme || {};
 
+    if (theme && typeof theme === "object") {
+      updatedTheme = {
+        ...updatedTheme,
+        ...theme,
+      };
+    }
     /* ---------------- UPDATE SHOP ---------------- */
     const updatedShop = await ShopModel.findByIdAndUpdate(
       id,
       {
         shopName,
         type,
-        themeColor,
+
         description,
         currency,
         gst,
         deliveryType,
         deliveryPrice,
         freeDeliveryLimit,
-      
+
         addressLine1,
         addressLine2,
         city,
@@ -511,7 +508,7 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
         locationUrl,
         instagram,
         facebook,
- whatsapp: whatsappData,
+        whatsapp: whatsappData,
         youtube,
         shopUsername: newUsername,
         acceptHomeDelivery,
@@ -520,8 +517,10 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
         takeawayFee,
         banner: finalizedBanners,
         logo,
+
+    theme: updatedTheme // ✅ ADD THIS
       },
-      { new: true }
+      { new: true },
     );
 
     /* ---------------- CASCADE USERNAME ---------------- */
@@ -529,27 +528,27 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
       await Promise.all([
         CategoryModel.updateMany(
           { shopUsername: oldUsername },
-          { $set: { shopUsername: newUsername } }
+          { $set: { shopUsername: newUsername } },
         ),
         ItemModel.updateMany(
           { shopUsername: oldUsername },
-          { $set: { shopUsername: newUsername } }
+          { $set: { shopUsername: newUsername } },
         ),
         Template_Model.updateOne(
           { shopUsername: oldUsername },
-          { $set: { shopUsername: newUsername } }
+          { $set: { shopUsername: newUsername } },
         ),
         OrdersModel.updateMany(
           { shopUsername: oldUsername },
-          { $set: { shopUsername: newUsername } }
+          { $set: { shopUsername: newUsername } },
         ),
         CustomDomainModel.updateOne(
           { shopUsername: oldUsername },
-          { $set: { shopUsername: newUsername } }
+          { $set: { shopUsername: newUsername } },
         ),
         BannerSettingModel.updateMany(
           { shopUsername: oldUsername },
-          { $set: { shopUsername: newUsername } }
+          { $set: { shopUsername: newUsername } },
         ),
       ]);
     }
@@ -567,6 +566,132 @@ if (req.body.whatsapp && typeof req.body.whatsapp === "object") {
     });
   }
 };
+export const updateNavbarTheme = async (req, res) => {
+  const { id } = req.params;
+  const { navbar } = req.body;
+
+  if (!navbar || typeof navbar !== "object") {
+    return res.status(400).json({
+      success: false,
+      message: "Navbar theme data is required",
+    });
+  }
+
+  try {
+    const shop = await ShopModel.findById(id);
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    // Ensure theme object exists
+    if (!shop.theme) {
+      shop.theme = {};
+    }
+
+    // Ensure navbar object exists
+    if (!shop.theme.navbar) {
+      shop.theme.navbar = {};
+    }
+
+    // Allowed navbar fields
+const allowedFields = [
+  "background",
+  "text",
+  "hoverText",
+  "iconColor",
+  "fontFamily",
+  "fontWeight",
+  "fontSize",
+  "paddingVertical",
+  "paddingHorizontal",
+  "logoWidth",
+  "logoHeight",
+  "logoRadius",
+  "logoRadiusUnit",
+  "showShopInfo",
+];
+    // Safe merge
+    for (const key of Object.keys(navbar)) {
+      if (!allowedFields.includes(key)) continue;
+
+      shop.theme.navbar[key] = navbar[key];
+    }
+
+    await shop.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Navbar theme updated successfully",
+      data: shop.theme.navbar,
+    });
+  } catch (error) {
+    console.error("Navbar theme update error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+export const updateProductCardTheme = async (req, res) => {
+  const { id } = req.params;
+  const { productCard } = req.body;
+
+  try {
+    const shop = await ShopModel.findById(id);
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    if (!shop.theme) shop.theme = {};
+    if (!shop.theme.productCard)
+      shop.theme.productCard = {};
+
+    const allowedFields = [
+      "background",
+      "subTitleColor",
+      "titleColor",
+      "priceColor",
+      "ratingColor",
+      "offerBadgeBackground",
+      "offerBadgeText",
+      "borderRadius",
+      "shadow",
+      "buttonBackground",
+      "buttontextColor",
+"buttonHoverBackground",
+"buttonHovertextColor",
+"savedPriceColor",
+    ];
+
+    for (const key of Object.keys(productCard)) {
+      if (allowedFields.includes(key)) {
+        shop.theme.productCard[key] = productCard[key];
+      }
+    }
+
+    await shop.save();
+
+    return res.status(200).json({
+      success: true,
+      data: shop.theme.productCard,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
 
 export const deleteSpecificShopData = async (req, res) => {
   try {
@@ -599,13 +724,13 @@ export const deleteSpecificShopData = async (req, res) => {
           .map(async (b) => {
             bannerIds.push(b._id?.toString());
             await cloudinary.uploader.destroy(b.public_id);
-          })
+          }),
       );
 
       // 🧹 Remove these banners from BannerSettingModel
       await BannerSettingModel.updateMany(
         { shopId: id },
-        { $pull: { banners: { "banner._id": { $in: bannerIds } } } }
+        { $pull: { banners: { "banner._id": { $in: bannerIds } } } },
       );
     }
 
@@ -625,15 +750,21 @@ export const deleteSpecificShopData = async (req, res) => {
 
     return res
       .status(200)
-      .json({ success: true, message: "Shop and related banners removed successfully!" });
+      .json({
+        success: true,
+        message: "Shop and related banners removed successfully!",
+      });
   } catch (error) {
     console.error("Error deleting shop:", error);
     return res
       .status(500)
-      .json({ success: false, message: "Failed to delete shop.", error: error.message });
+      .json({
+        success: false,
+        message: "Failed to delete shop.",
+        error: error.message,
+      });
   }
 };
-
 
 export const deleteShopBanner = async (req, res) => {
   try {
@@ -663,9 +794,7 @@ export const deleteShopBanner = async (req, res) => {
       });
     }
 
-    const bannerIndex = shop.banner.findIndex(
-      (b) => b.public_id === public_id
-    );
+    const bannerIndex = shop.banner.findIndex((b) => b.public_id === public_id);
 
     if (bannerIndex === -1) {
       return res.status(404).json({
@@ -730,4 +859,3 @@ export const deleteShopLogo = async (req, res) => {
     });
   }
 };
-

@@ -1629,7 +1629,7 @@ export const getClientMe = async (req, res) => {
     const client = await ClientsAuthModel.findOne({
       _id: req.clientId,
       isDeleted: false,
-    }).select("_id fullName email phone isVerified shopId addresses createdAt");
+    }).select("_id fullName email phone isVerified shopId addresses createdAt wishlist");
     if (!client) {
       return res.status(404).json({
         success: false,

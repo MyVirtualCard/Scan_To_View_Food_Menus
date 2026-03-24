@@ -51,86 +51,106 @@ const DynamicNavbar = () => {
   let { backendUrl } = useContext(AppContext);
   const [showPreview, setShowPreview] = useState(false);
   const [loading, setLoading] = useState(false);
-  let[toggleUpdateButton , setToggleUpdateButton]=useState(false)
+  let [toggleUpdateButton, setToggleUpdateButton] = useState(false);
 
-const formik = useFormik({
-  initialValues: {
-    userId: shop[0]?.userId || "",
-    shopId: shop[0]?._id || "",
-    shopUsername:shop[0]?.shopUsername,
-    backgroundColor: "#ffffff",
-    textColor: "#000000",
-    fontSize: 14,
-    fontFamily: "Poppins",
-    fontWeight: 400,
-    iconColor: "#000000",
-    logoWidth: 40,
-    logoHeight: 40,
-    logoRadius: 10,
-    logoUnit: "px",
-    showShopInfo: true,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    menuItems: ["Home", "About", "Contact"],
-  },
+  const formik = useFormik({
+initialValues: {
+  background: shop[0]?.theme?.navbar?.background || "#ffffff",
+  text: shop[0]?.theme?.navbar?.text || "#000000",
+  hoverText: shop[0]?.theme?.navbar?.hoverText || "#4f7c00",
+  iconColor: shop[0]?.theme?.navbar?.iconColor || "#000000",
 
-  validationSchema: Yup.object({
-    fontSize: Yup.number().min(10).max(40),
-    logoWidth: Yup.number().min(1).max(300),
-    logoHeight: Yup.number().min(1).max(300),
-    paddingVertical: Yup.number().min(0).max(100),
-    paddingHorizontal: Yup.number().min(0).max(200),
-  }),
+  fontFamily: shop[0]?.theme?.navbar?.fontFamily || "Poppins",
+  fontWeight: shop[0]?.theme?.navbar?.fontWeight || 400,
+  fontSize: shop[0]?.theme?.navbar?.fontSize || 14,
 
-  onSubmit: async (values) => {
-    setLoading(true);
-    try {
-      const payload = {
-        userId: shop[0]?.userId,
-        shopId: shop[0]?._id,
-        shopUsername:shop[0]?.shopUsername,
-        navbarStyle: values,
-      };
+  paddingVertical: shop[0]?.theme?.navbar?.paddingVertical || 5,
+  paddingHorizontal: shop[0]?.theme?.navbar?.paddingHorizontal || 10,
 
-      if (toggleUpdateButton) {
-        // ✅ Update existing theme
-        await axios.put(`${backendUrl}/api/theme/navbar/update`, payload);
-        toast.success("✅ Theme updated successfully!");
-      } else {
-        // ✅ Create new theme
-        await axios.post(`${backendUrl}/api/theme/navbar`, payload);
-        toast.success("✅ Theme saved successfully!");
-        setToggleUpdateButton(true);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error("❌ Failed to save or update theme");
-    } finally {
-      setLoading(false);
-    }
-  },
-});
+  logoWidth: shop[0]?.theme?.navbar?.logoWidth || 40,
+  logoHeight: shop[0]?.theme?.navbar?.logoHeight || 40,
+  logoRadius: shop[0]?.theme?.navbar?.logoRadius || 8,
+  logoRadiusUnit: shop[0]?.theme?.navbar?.logoRadiusUnit || "px",
 
-const values = formik.values;
+  showShopInfo: shop[0]?.theme?.navbar?.showShopInfo ?? false,
+},
 
-// ✅ Fetch saved theme once shopId is available
+    validationSchema: Yup.object({
+      navbarFontSize: Yup.number().min(10).max(40),
+      logoWidth: Yup.number().min(1).max(300),
+      logoHeight: Yup.number().min(1).max(300),
+      navbarPaddingVertical: Yup.number().min(0).max(100),
+      navbarPaddingHorizontal: Yup.number().min(0).max(200),
+    }),
+
+onSubmit: async (values) => {
+  setLoading(true);
+  try {
+    await axios.put(
+      `${backendUrl}/api/shop/${shop[0]?._id}/theme/navbar`,
+      {
+        navbar: values,
+      },
+      { withCredentials: true }
+    );
+
+    toast.success("Navbar theme updated!");
+  } catch (error) {
+    console.error(error);
+    toast.error("Failed to update navbar theme");
+  } finally {
+    setLoading(false);
+  }
+}
+  });
+
+  const values = formik.values;
+
+  // ✅ Fetch saved theme once shopId is available
 useEffect(() => {
-  const fetchTheme = async () => {
+  const fetchShop = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/theme/navbar/${shop[0]?._id}`);
-      if (res.data?.navbarStyle) {
-        formik.setValues(res.data.navbarStyle);
-        setToggleUpdateButton(true);
+      const res = await axios.get(
+        `${backendUrl}/api/shop/${shop[0]?._id}`,
+        { withCredentials: true }
+      );
+
+
+      const savedNavbar = res.data?.data[0]?.theme?.navbar;
+ 
+      if (savedNavbar) {
+        formik.setValues({
+          background: savedNavbar.background ?? "#ffffff",
+          text: savedNavbar.text ?? "#000000",
+          hoverText: savedNavbar.hoverText ?? "#4f7c00",
+          iconColor: savedNavbar.iconColor ?? "#000000",
+
+          fontFamily: savedNavbar.fontFamily ?? "Poppins",
+          fontWeight: savedNavbar.fontWeight ?? 400,
+          fontSize: savedNavbar.fontSize ?? 14,
+
+          paddingVertical: savedNavbar.paddingVertical ?? 5,
+          paddingHorizontal: savedNavbar.paddingHorizontal ?? 10,
+
+          logoWidth: savedNavbar.logoWidth ?? 40,
+          logoHeight: savedNavbar.logoHeight ?? 40,
+          logoRadius: savedNavbar.logoRadius ?? 8,
+          logoRadiusUnit: savedNavbar.logoRadiusUnit ?? "px",
+
+          showShopInfo: savedNavbar.showShopInfo ?? true,
+        });
+        setToggleUpdateButton(true)
       }
     } catch (err) {
-      console.log("No saved theme found for this shop.");
-      setToggleUpdateButton(false);
+      console.error("Failed to fetch shop theme", err);
+           setToggleUpdateButton(false)
     }
   };
 
-  if (shop[0]?._id) fetchTheme();
+  if (shop[0]?._id) {
+    fetchShop();
+  }
 }, [shop]);
-
 
   return (
     <div className="p-0 h-full mx-auto font-sans relative">
@@ -142,26 +162,26 @@ useEffect(() => {
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
               🎨 Advanced Navbar Customizer
             </h2>
-            <div className="flex fixed mt-5 right-8 gap-3 z-50">
+            <div className="flex fixed mt-15 right-5 gap-3 z-50">
               <button
                 onClick={() => setShowPreview(true)}
-                className="flex items-center gap-2 bg-white text-indigo-600  px-5 py-2 rounded-sm shadow hover:text-indigo-700 transition-all"
+                className="flex items-center text-xs gap-2 bg-white text-indigo-600  px-2 sm:px-5 py-2 rounded-sm shadow hover:text-indigo-700 transition-all"
               >
                 <Eye size={18} /> Preview
               </button>
             </div>
           </div>
-          <form className="bg-white px-2 py-6 flex flex-col gap-10 ">
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <form className="bg-white px-1 sm:px-2 py-6 flex flex-col gap-10 pb-20 sm:pb-0">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
               {/* Colors */}
               <div className="flex flex-col gap-1">
                 <label className="text-gray-700 font-medium">
                   Navbar Background
                 </label>
                 <SketchPicker
-                  color={values.backgroundColor}
+                  color={values.background}
                   onChangeComplete={(c) =>
-                    formik.setFieldValue("backgroundColor", c.hex)
+                    formik.setFieldValue("background", c.hex)
                   }
                 />
               </div>
@@ -169,9 +189,9 @@ useEffect(() => {
               <div className="flex flex-col gap-1">
                 <label className="text-gray-700 font-medium">Text Color</label>
                 <SketchPicker
-                  color={values.textColor}
+                  color={values.text}
                   onChangeComplete={(c) =>
-                    formik.setFieldValue("textColor", c.hex)
+                    formik.setFieldValue("text", c.hex)
                   }
                 />
               </div>
@@ -181,9 +201,9 @@ useEffect(() => {
                   Hover Text Color
                 </label>
                 <SketchPicker
-                  color={values.hoverTextColor}
+                  color={values.hoverText}
                   onChangeComplete={(c) =>
-                    formik.setFieldValue("hoverTextColor", c.hex)
+                    formik.setFieldValue("hoverText", c.hex)
                   }
                 />
               </div>
@@ -205,7 +225,9 @@ useEffect(() => {
                 <label className="text-gray-700 font-medium">Font Family</label>
                 <Select
                   options={fontOptions}
-                  value={fontOptions.find((f) => f.value === values.fontFamily)}
+                  value={fontOptions.find(
+                    (f) => f.value === values.fontFamily,
+                  )}
                   onChange={(opt) =>
                     formik.setFieldValue("fontFamily", opt.value)
                   }
@@ -217,7 +239,7 @@ useEffect(() => {
                 <Select
                   options={fontWeightOptions}
                   value={fontWeightOptions.find(
-                    (f) => f.value === values.fontWeight
+                    (f) => f.value === values.fontWeight,
                   )}
                   onChange={(opt) =>
                     formik.setFieldValue("fontWeight", opt.value)
@@ -232,11 +254,16 @@ useEffect(() => {
                   max="40"
                   value={values.fontSize}
                   onChange={(e) =>
-                    formik.setFieldValue("fontSize", parseInt(e.target.value))
+                    formik.setFieldValue(
+                      "fontSize",
+                      parseInt(e.target.value),
+                    )
                   }
                   className="w-full accent-blue-500"
                 />
-                <p className="text-sm text-gray-500">{values.fontSize}px</p>
+                <p className="text-sm text-gray-500">
+                  {values.fontSize}px
+                </p>
               </div>
             </div>
 
@@ -289,7 +316,7 @@ useEffect(() => {
                     onChange={(e) =>
                       formik.setFieldValue(
                         "logoRadius",
-                        parseInt(e.target.value)
+                        parseInt(e.target.value),
                       )
                     }
                     className="w-full accent-blue-500"
@@ -309,9 +336,9 @@ useEffect(() => {
                 <label className="text-gray-700 font-medium">Radius Unit</label>
                 <Select
                   options={unitOptions}
-                  value={unitOptions.find((u) => u.value === values.logoUnit)}
+                  value={unitOptions.find((u) => u.value === values.logoRadiusUnit)}
                   onChange={(opt) =>
-                    formik.setFieldValue("logoUnit", opt.value)
+                    formik.setFieldValue("logoRadiusUnit", opt.value)
                   }
                 />
               </div>
@@ -331,7 +358,7 @@ useEffect(() => {
                   onChange={(e) =>
                     formik.setFieldValue(
                       "paddingVertical",
-                      parseInt(e.target.value)
+                      parseInt(e.target.value),
                     )
                   }
                   className="w-full border border-gray-300 rounded-md p-2"
@@ -350,7 +377,7 @@ useEffect(() => {
                   onChange={(e) =>
                     formik.setFieldValue(
                       "paddingHorizontal",
-                      parseInt(e.target.value)
+                      parseInt(e.target.value),
                     )
                   }
                   className="w-full border border-gray-300 rounded-md p-2"
@@ -394,12 +421,12 @@ useEffect(() => {
                         shop[0]?.logo?.url || "https://via.placeholder.com/100"
                       }
                       alt="Logo"
-                      style={{
-                        width: `${values.logoWidth}px`, // ✅ always px
-                        height: `${values.logoHeight}px`, // ✅ always px
-                        borderRadius: `${values.logoRadius}${values.logoUnit}`, // ✅ dynamic unit
-                        objectFit: "cover",
-                      }}
+                    style={{
+  width: `${values.logoWidth}px`,
+  height: `${values.logoHeight}px`,
+  borderRadius: `${values.logoRadius}${values.logoRadiusUnit}`,
+  objectFit: "cover",
+}}
                     />
                     {values.showShopInfo && (
                       <div className="mt-2 leading-tight flex flex-col justify-center place-items-start">
@@ -426,17 +453,15 @@ useEffect(() => {
                   "Saving..."
                 ) : (
                   <>
-             {toggleUpdateButton ? (
-  <>
-    <RxUpdate size={18} /> Update
-  </>
-) : (
-  <>
-    <Save size={18} /> Save
-  </>
-)}
-
-                  
+                    {toggleUpdateButton ? (
+                      <>
+                        <RxUpdate size={18} /> Update
+                      </>
+                    ) : (
+                      <>
+                        <Save size={18} /> Save
+                      </>
+                    )}
                   </>
                 )}
               </button>
@@ -449,78 +474,105 @@ useEffect(() => {
       <AnimatePresence>
         {showPreview && (
           <motion.div
-            className="absolute  inset-0 flex justify-center place-items-center items-center bg-orange-200 z-50 h-full"
+            className="absolute  inset-0 flex justify-center place-items-center items-center bg-orange-100 z-50 h-full"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowPreview(false)}
           >
-               {/* Close */}
-              <button
-                onClick={() => setShowPreview(false)}
-                className="absolute top-0 right-0 bg-red-400 hover:bg-gray-200 hover:text-red-400 text-white rounded-none p-1 shadow transition"
-              >
-                <X size={18} />
-              </button>
-            <motion.div
-              className="relative bg-white w-[95%] md:w-[95%] overflow-hidden"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.3 }}
+            {/* Close */}
+            <button
+              onClick={() => setShowPreview(false)}
+              className="absolute top-0 right-0 bg-red-400 hover:bg-gray-200 hover:text-red-400 text-white rounded-none p-1 shadow transition"
             >
-           
+              <X size={18} />
+            </button>
+        {/* Navbar Preview */}
+<div
+  className="w-full"
+  style={{
+    backgroundColor: values.background,
+    fontFamily: values.fontFamily,
+    fontSize: `${values.fontSize}px`,
+    fontWeight: values.fontWeight,
+    padding: `${values.paddingVertical}px ${values.paddingHorizontal}px`,
+  }}
+>
+  <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
-              {/* Navbar Preview */}
-              <div
-                className="transition-all duration-300"
-                style={{
-                  backgroundColor: values.backgroundColor,
-                  color: values.textColor,
-                  fontFamily: values.fontFamily,
-                  fontSize: `${values.fontSize}px`,
-                  fontWeight: values.fontWeight,
-                  padding: `${values.paddingVertical}px ${values.paddingHorizontal}px`,
-                }}
-              >
-                <div className="flex justify-between items-center flex-wrap">
-                  {/* Left */}
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={shop[0]?.logo?.url || ""}
-                      alt="Logo"
-                      style={{
-                        width: `${values.logoWidth}px`, // ✅ always px
-                        height: `${values.logoHeight}px`, // ✅ always px
-                        borderRadius: `${values.logoRadius}${values.logoUnit}`, // ✅
-                      }}
-                      className="object-cover"
-                    />
-                    {values.showShopInfo && (
-                      <div>
-                        <h1>{shop[0]?.shopName || "My Shop"}</h1>
-                        <p className="text-xs opacity-75">
-                          {shop[0]?.type || "Store"}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+    {/* LEFT - Logo */}
+    <div className="flex items-center gap-3">
+      <img
+        src={shop[0]?.logo?.url || "https://via.placeholder.com/120x40"}
+        alt="Logo"
+       style={{
+  width: `${values.logoWidth}px`,
+  height: `${values.logoHeight}px`,
+  borderRadius: `${values.logoRadius}${values.logoRadiusUnit}`,
+  objectFit: "cover",
+}}
+      />
+      {values.showShopInfo && (
+        <span
+          className="hidden sm:block font-semibold"
+          style={{ color: values.text }}
+        >
+          {shop[0]?.shopName || "Super Market"}
+        </span>
+      )}
+    </div>
 
-                  {/* Center */}
-                  <div className="flex gap-6">
-                    {values.menuItems.map((item, i) => (
-                      <span key={i}>{item}</span>
-                    ))}
-                  </div>
+    {/* CENTER - Search */}
+    <div className="flex-1 flex justify-center">
+      <div className="relative w-full md:w-[60%]">
+        <input
+          type="text"
+          placeholder="Search for products, brands & more"
+          className="w-full rounded-md border px-4 py-2 outline-none"
+          style={{
+            borderColor: values.text,
+           color: values.text
+          }}
+        />
+      </div>
+    </div>
 
-                  {/* Right */}
-                  <div className="flex items-center gap-4">
-                    <Heart color={values.iconColor} size={22} />
-                    <ShoppingCart color={values.iconColor} size={22} />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+    {/* RIGHT - Icons */}
+    <div className="flex items-center gap-6 justify-end">
+      {/* Wishlist */}
+      <div className="relative">
+        <Heart
+          size={22}
+          color={values.iconColor}
+          className="cursor-pointer"
+        />
+        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
+          1
+        </span>
+      </div>
+
+      {/* Cart */}
+      <div className="relative">
+        <ShoppingCart
+          size={22}
+          color={values.iconColor}
+          className="cursor-pointer"
+        />
+        <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full px-1">
+          2
+        </span>
+      </div>
+
+      {/* Account */}
+      <div
+        className="hidden sm:flex items-center gap-2 cursor-pointer"
+        style={{ color: values.text }}
+      >
+        <span>Account</span>
+      </div>
+    </div>
+  </div>
+</div>
           </motion.div>
         )}
       </AnimatePresence>

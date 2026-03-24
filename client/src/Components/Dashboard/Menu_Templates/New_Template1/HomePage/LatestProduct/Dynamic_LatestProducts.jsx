@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, color } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ShoppingCart, Heart, Star, Eye } from "lucide-react";
+import { ShoppingCart, Heart, Star, Eye,ShoppingBag } from "lucide-react";
 import { MdAddShoppingCart } from "react-icons/md";
 
 const ProductCard = ({
@@ -11,14 +11,37 @@ const ProductCard = ({
   Categories,
   openVariantId,
   setOpenVariantId,
+  Shop,
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  let theme = Shop?.theme;
+  const productTheme = theme?.productCard || {};
+
+  const {
+    background = "#ffffff",
+    subTitleColor = "#111827",
+    titleColor = "#111827",
+    priceColor = "#111827",
+    ratingColor = "#16a34a",
+    offerBadgeBackground = "#4f7c00",
+    offerBadgeText = "#ffffff",
+
+    buttonBackground = "#476F00",
+    buttontextColor = "#000",
+    buttonHoverBackground = "#5f9404",
+    buttonHovertextColor = "000",
+    savedPriceColor = "#476F00",
+
+    borderRadius = 12,
+    shadow = true,
+  } = productTheme;
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
   const intervalRef = useRef(null);
+  const [added, setAdded] = useState(false);
 
   let {
     addToCart,
-
     getItemQuantity,
     updateQuantity,
     removeFromCart,
@@ -35,13 +58,10 @@ const ProductCard = ({
 
   const hasFootwearVariants =
     item?.productType === "Footwear" && item?.footwearVariants?.length > 0;
-
   // 🧩 Selections
   const [selectedSize, setSelectedSize] = useState(
     hasSizes ? item.sizes.find((s) => s.stock > 0) || item.sizes[0] : null,
   );
-  const [showSizeDropdown, setShowSizeDropdown] = useState(false);
-  const [showVariantDropdown, setShowVariantDropdown] = useState(false);
 
   const [selectedVariant, setSelectedVariant] = useState(
     hasVariants
@@ -50,38 +70,11 @@ const ProductCard = ({
   );
   const [selectedFootwearSize, setSelectedFootwearSize] = useState(null);
   const [selectedFootwearColor, setSelectedFootwearColor] = useState(null);
-  useEffect(() => {
-    if (!item?.footwearVariants?.length) return;
-
-    // find first size that has at least one in-stock color
-    const sizeWithStock = item.footwearVariants.find((size) =>
-      size.colors?.some((c) => c.stock > 0),
-    );
-
-    if (!sizeWithStock) {
-      setSelectedFootwearSize(item.footwearVariants[0]);
-      setSelectedFootwearColor(item.footwearVariants[0]?.colors?.[0] || null);
-      return;
-    }
-
-    const colorWithStock =
-      sizeWithStock.colors.find((c) => c.stock > 0) || sizeWithStock.colors[0];
-
-    setSelectedFootwearSize(sizeWithStock);
-    setSelectedFootwearColor(colorWithStock);
-  }, [item]);
   const activeSource =
     (hasSizes && selectedSize) ||
     (hasFootwearVariants && selectedFootwearColor) ||
     (hasVariants && selectedVariant) ||
     item;
-
-  const [selectedFootWearVariant, setSelectedFootWearVariant] = useState(
-    hasFootwearVariants
-      ? item.footwearVariants.find((v) => v.stock > 0) ||
-          item.footwearVariants[0]
-      : null,
-  );
 
   // 💰 Dynamic pricing
   const displayPrice =
@@ -108,13 +101,31 @@ const ProductCard = ({
   // likes states
   const [likedItems, setLikedItems] = useState([]);
   useEffect(() => {
-    if (hasVariants && item.variants?.length > 0) {
-      setSelectedVariant(item.variants[0]); // default first variant
+    // Clothing
+    if (hasSizes && item.sizes?.length) {
+      setSelectedSize(item.sizes.find((s) => s.stock > 0) || item.sizes[0]);
     }
-    if (hasFootwearVariants && item.footwearVariants?.length > 0) {
-      setSelectedFootWearVariant(item.footwearVariants[0]); // default first variant
+
+    // Grocery
+    if (hasVariants && item.variants?.length) {
+      setSelectedVariant(
+        item.variants.find((v) => v.stock > 0) || item.variants[0],
+      );
     }
-  }, [item]);
+
+    // Footwear
+    if (hasFootwearVariants && item.footwearVariants?.length) {
+      const size =
+        item.footwearVariants.find((s) => s.colors?.some((c) => c.stock > 0)) ||
+        item.footwearVariants[0];
+
+      const color =
+        size.colors?.find((c) => c.stock > 0) || size.colors?.[0] || null;
+
+      setSelectedFootwearSize(size);
+      setSelectedFootwearColor(color);
+    }
+  }, [item?._id]);
 
   useEffect(() => {
     const storedLikes = JSON.parse(localStorage.getItem("likedItems")) || [];
@@ -179,6 +190,200 @@ const ProductCard = ({
       setRatingCount(randomCount);
     }
   }, [item]);
+  const resetTimerRef = useRef(null);
+
+  const resolveFootwearVariant = () => {
+    console.log(selectedFootwearColor, selectedFootwearSize);
+    if (!selectedFootwearSize || !selectedFootwearColor) return null;
+
+    // Find correct size group
+    const sizeGroup = item.footwearVariants.find(
+      (s) => s._id === selectedFootwearSize._id,
+    );
+
+    if (!sizeGroup) return null;
+
+    // Find correct color inside size
+    const colorVariant = sizeGroup.colors.find(
+      (c) => c._id === selectedFootwearColor._id,
+    );
+
+    if (!colorVariant) return null;
+
+    return {
+      type: "Footwear",
+
+      // IDs
+      sizeId: sizeGroup._id,
+      colorId: colorVariant._id,
+
+      // Display values
+      size: sizeGroup.size,
+      colorName: colorVariant.colorName,
+      colorCode: colorVariant.colorCode,
+
+      label: `${sizeGroup.size} / ${colorVariant.colorName}`,
+
+      // Pricing snapshot (FROM COLOR)
+      price: colorVariant.offerPrice,
+      originalPrice: colorVariant.price,
+      offerPrice: colorVariant.offerPrice ?? null,
+      discount: colorVariant.discount ?? 0,
+
+      // Inventory snapshot (FROM COLOR)
+      stock: colorVariant.stock,
+      sku: colorVariant.sku,
+      barcode: colorVariant.barcode,
+
+      // Tax snapshot
+      gst: colorVariant.gst,
+      gstType: colorVariant.gstType,
+
+      // Media snapshot
+      ImageType: colorVariant.ImageType,
+      ImageAddress: colorVariant.ImageAddress ?? [],
+      images: colorVariant.images ?? [],
+    };
+  };
+  const resolveSelectedOption = () => {
+    switch (item.productType) {
+      case "Clothing": {
+        if (!selectedSize) return null;
+
+        return {
+          type: "Clothing",
+          variantId: selectedSize._id,
+          label: selectedSize.size,
+
+          price: selectedSize.offerPrice,
+          originalPrice: selectedSize.price,
+          discount: selectedSize.discount ?? 0,
+
+          stock: selectedSize.stock,
+          sku: selectedSize.sku,
+          gst: selectedSize.gst,
+          gstType: selectedSize.gstType,
+
+          ImageType: selectedSize.ImageType,
+          ImageAddress: selectedSize.ImageAddress ?? [],
+          images: selectedSize.images ?? [],
+        };
+      }
+
+      case "Grocery": {
+        if (!selectedVariant) return null;
+
+        return {
+          type: "Grocery",
+          variantId: selectedVariant._id,
+          label: selectedVariant.label,
+
+          price: selectedVariant.offerPrice,
+          originalPrice: selectedVariant.price,
+          discount: selectedVariant.discount ?? 0,
+
+          stock: selectedVariant.stock,
+          sku: selectedVariant.sku,
+          gst: selectedVariant.gst,
+          gstType: selectedVariant.gstType,
+
+          ImageType: selectedVariant.ImageType,
+          ImageAddress: selectedVariant.ImageAddress ?? [],
+          images: selectedVariant.images ?? [],
+        };
+      }
+      case "Footwear":
+        return resolveFootwearVariant();
+
+      // case "Electronics": {
+      //   if (!selectedElectronicVariant) return null;
+
+      //   return {
+      //     type: "Electronics",
+      //     variantId: selectedElectronicVariant._id,
+      //     label: `${selectedElectronicVariant.brand} ${selectedElectronicVariant.model}`,
+
+      //     price:
+      //       selectedElectronicVariant.offerPrice ??
+      //       selectedElectronicVariant.price,
+      //     originalPrice: selectedElectronicVariant.price,
+      //     discount: selectedElectronicVariant.discount ?? 0,
+
+      //     stock: selectedElectronicVariant.stock,
+      //     sku: selectedElectronicVariant.sku,
+      //     gst: selectedElectronicVariant.gst,
+      //     gstType: selectedElectronicVariant.gstType,
+
+      //     ImageType: selectedElectronicVariant.ImageType,
+      //     ImageAddress: selectedElectronicVariant.ImageAddress ?? [],
+      //   };
+      // }
+
+      default:
+        return null;
+    }
+  };
+
+  const addItemLogic = () => {
+    const resolvedOption = resolveSelectedOption();
+
+    // Variant-required product types
+    const variantRequiredTypes = [
+      "Clothing",
+      "Grocery",
+      "Footwear",
+      "Electronics",
+    ];
+
+    if (variantRequiredTypes.includes(item.productType) && !resolvedOption) {
+      switch (item.productType) {
+        case "Clothing":
+          toast.error("Select size");
+          break;
+        case "Grocery":
+          toast.error("Select variant");
+          break;
+        case "Footwear":
+          toast.error("Select size & color");
+          break;
+        case "Electronics":
+          toast.error("Select variant");
+          break;
+        default:
+          toast.error("Select variant");
+      }
+
+      return false;
+    }
+
+    addToCart(item, resolvedOption);
+    return true;
+  };
+  const handleAddWithAnimation = () => {
+    if (isOutOfStock || added) return;
+
+    const success = addItemLogic();
+    if (!success) return;
+
+    setAdded(true);
+
+    // Clear previous timer if exists
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+    }
+
+    resetTimerRef.current = setTimeout(() => {
+      setAdded(false);
+      resetTimerRef.current = null;
+    }, 5000);
+  };
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   const images = useMemo(() => {
     if (!activeSource) return [];
@@ -216,10 +421,9 @@ const ProductCard = ({
     }
     setActiveIndex(0);
   };
-
   useEffect(() => {
     setActiveIndex(0);
-  }, [selectedSize, selectedVariant, selectedFootWearVariant]);
+  }, [selectedSize, selectedVariant, selectedFootwearSize]);
 
   const variantType = hasSizes
     ? "size"
@@ -233,19 +437,9 @@ const ProductCard = ({
     if (!variantType) return [];
     if (variantType === "size") return item.sizes || [];
     if (variantType === "footwear") return item.footwearVariants || [];
-
     if (variantType === "variant") return item.variants || [];
     return [];
   }, [variantType, item]);
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [
-    selectedSize,
-    selectedVariant,
-    selectedFootwearSize,
-    selectedFootwearColor,
-  ]);
-
   useEffect(() => {
     if (!variantType) return;
     if (variantList.length !== 1) return;
@@ -260,10 +454,10 @@ const ProductCard = ({
 
     if (variantType === "footwear") {
       if (
-        !selectedFootWearVariant ||
-        selectedFootWearVariant._id !== onlyVariant._id
+        !selectedFootwearSize ||
+        selectedFootwearSize._id !== onlyVariant._id
       ) {
-        setSelectedFootWearVariant(onlyVariant);
+        setSelectedFootwearSize(onlyVariant);
       }
     }
 
@@ -277,7 +471,7 @@ const ProductCard = ({
     variantList,
     selectedSize,
     selectedVariant,
-    selectedFootWearVariant,
+    selectedFootwearSize,
   ]);
 
   let selectedOption = null;
@@ -320,19 +514,37 @@ const ProductCard = ({
   );
   return (
     <motion.div
-      whileHover={{ y: 0 }}
-      className="
-    relative bg-white
+      whileHover={{ y: -3 }}
+      className={`
+    group
     border border-gray-300
-    hover:border-gray-300
-    shadow-sm hover:shadow-lg
-    transition-all
+    transition-all duration-300
+    h-[450px]
+    sm:h-[460px]
     flex flex-col
-    gap-1
-    h-[350px] sm:h-auto
-    hover:cursor-pointer
-  "
+    overflow-hidden
+    pb-2
+    gap-3
+    relative
+    ${shadow ? "shadow-sm hover:shadow-lg" : ""}
+  `}
+      style={{
+        backgroundColor: background,
+        borderRadius: `${borderRadius}px`,
+      }}
     >
+      {/* DISCOUNT BADGE */}
+      {discount > 0 && (
+        <div
+          className="absolute top-1 left-1 z-10  text-[11px] px-2 py-1 rounded-none rounded-br-lg rounded-tl-lg"
+          style={{
+            backgroundColor: offerBadgeBackground,
+            color: offerBadgeText,
+          }}
+        >
+          {discount}% OFF
+        </div>
+      )}
       {/* WISHLIST */}
       <button
         onClick={(e) => {
@@ -350,15 +562,10 @@ const ProductCard = ({
           }
         />
       </button>
-      {/* DISCOUNT BADGE */}
-      {discount > 0 && (
-        <div className="absolute top-1 left-1 z-10 bg-[#476F00] text-white text-[11px] px-2 py-1 rounded-none rounded-br-lg rounded-tl-lg">
-          {discount}% OFF
-        </div>
-      )}
 
+      {/* IMAGE */}
       <div
-        className="relative w-full h-50 sm:h-50 bg-white overflow-hidden group "
+        className="relative h-[50%] sm:h-[50%]  overflow-hidden cursor-pointer group bg-white"
         onMouseEnter={startHover}
         onMouseLeave={stopHover}
         onClick={() => {
@@ -373,13 +580,6 @@ const ProductCard = ({
           );
         }}
       >
-        {/* IMAGE FALLBACK */}
-        {images.length === 0 && (
-          <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">
-            No Image
-          </div>
-        )}
-
         {/* IMAGE SLIDES */}
         {images.map((img, index) => (
           <img
@@ -396,23 +596,84 @@ const ProductCard = ({
           />
         ))}
 
-        {/* OUT OF STOCK OVERLAY */}
+        {/* OUT OF STOCK */}
         {isOutOfStock && (
-          <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-            <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-full">
+          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+            <span className="bg-red-600 text-white text-xs px-3 py-1">
               Out of Stock
             </span>
           </div>
         )}
 
+        {/* BOTTOM ACTION BAR */}
+        {!isOutOfStock && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="
+   absolute bottom-0 left-0 right-0 px-1 py-1 sm:px-1 flex items-end justify-between gap-2 bg-gradient-to-t from-black/20 via-black/20 sm:border-none sm:bg-gradient-to-t sm:from-black/50 sm:via-black/30 sm:to-transparent translate-y-0 opacity-100 sm:translate-y-full sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] w-full
+    "
+          >
+            {/* VARIANTS */}
+            {variantType && variantList.length > 0 && (
+              <div className="flex gap-2 flex-wrap">
+                {variantList.slice(0, 6).map((v) => {
+                  const isSelected =
+                    (variantType === "size" && selectedSize?.size === v.size) ||
+                    (variantType === "footwear" &&
+                      selectedFootwearSize?._id === v._id) ||
+                    (variantType === "variant" &&
+                      selectedVariant?._id === v._id);
+
+                  return (
+                    <button
+                      key={v._id || v.size}
+                      onClick={() => {
+                        if (variantType === "size") setSelectedSize(v);
+
+                        if (variantType === "footwear") {
+                          setSelectedFootwearSize(v);
+                          const nextColor =
+                            v.colors?.find((c) => c.stock > 0) ||
+                            v.colors?.[0] ||
+                            null;
+                          setSelectedFootwearColor(nextColor);
+                        }
+
+                        if (variantType === "variant") setSelectedVariant(v);
+                      }}
+                      className={`
+                px-2 py-1
+                text-[10px] font-medium
+                border
+                transition
+                ${
+                  isSelected
+                    ? "bg-black text-white border-black"
+                    : "bg-white text-gray-700 border-gray-300 hover:border-gray-300"
+                }
+              `}
+                      style={{
+                        backgroundColor: offerBadgeBackground,
+                        color: offerBadgeText,
+                      }}
+                    >
+                      {v.label || v.size}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* IMAGE DOTS */}
         {images.length > 1 && (
-          <div className="hidden md:flex absolute bottom-2 left-1/2 -translate-x-1/2  gap-1">
+          <div className="absolute  bottom-2 sm:bottom-2 left-1/2 -translate-x-1/2 hidden sm:flex gap-1">
             {images.map((_, i) => (
               <span
                 key={i}
                 className={`h-1.5 w-1.5 rounded-full ${
-                  i === activeIndex ? "bg-gray-800" : "bg-gray-300"
+                  i === activeIndex ? "bg-white" : "bg-white/40"
                 }`}
               />
             ))}
@@ -420,232 +681,287 @@ const ProductCard = ({
         )}
       </div>
 
-      {/* OUT OF STOCK */}
-      {isOutOfStock && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-          <div className="bg-red-500 text-white text-xs px-3 py-1 rounded-full shadow">
-            Out of Stock
-          </div>
-        </div>
-      )}
+      {/* SLIDING CONTENT */}
+      <div
+        className="h-[50%] sm:h-[50%]
+            flex flex-col
+            gap-2
+            sm:transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
+            translate-y-0
+          sm:group-hover:-translate-y-[0px] sm:pb-2 relative
+          "
+      >
+        {/* INFO */}
+        <div className="px-1 sm:px-1 pb-0 flex flex-col gap-1 sm:gap-1.5">
+          <p
+            className="text-[7px] font-semibold sm:text-[8px] uppercase tracking-wide  block"
+            style={{ color: subTitleColor }}
+          >
+            {(hasSizes && selectedSize?.brand) || "Product"}
+          </p>
+          <div className="flex justify-between items-start gap-2">
+            {/* TITLE */}
+            <h3
+              className={`
+              text-[0.7rem] sm:text-sm
+              font-medium
+          
+              leading-tight
+              ${item.itemName.length < 35 ? "line-clamp-1" : "line-clamp-2"}
+            `}
+              style={{ color: titleColor }}
+            >
+              {item.itemName}
+            </h3>
 
-      {/* Content */}
-      <motion.div className="p-1 sm:p-3 flex flex-col gap-2 sm:gap-3 flex-grow  sm:h-auto ">
-        <div className="flex justify-start place-items-start flex-col">
-          <small className="text-[0.6rem] text-gray-500 w-full flex place-items-center justify-start">
-            {item?.productType}
-          </small>
-         <div className="flex justify-between items-start gap-2 w-full">
-
-  {/* TITLE */}
-  <h3
-    className={`
-      text-[0.7rem] sm:text-sm
-      font-medium
-      text-gray-800
-      leading-tight
-      ${item.itemName.length < 35 ? "line-clamp-1" : "line-clamp-2"}
-    `}
-  >
-    {item.itemName}
-  </h3>
-
-  {/* SELECTED VARIANT */}
-  {selectedVariantData && (
-    <span className="
-      text-[10px] sm:text-xs
-      font-semibold
-      text-[#4d4d4d]
-      bg-green-50
-      px-2 py-[2px]
-      whitespace-nowrap
-      shrink-0
-    ">
-      {selectedVariantData.label || selectedVariantData.size}
-    </span>
-  )}
-
-</div>
-        </div>
-
-        {/* Options */}
-        <div className="variants">
-          {/* CUSTOM VARIANT DROPDOWN */}
-          {variantType && variantList.length > 0 && (
-            <div className="relative w-full">
-              <button
-                type="button"
-                onClick={() =>
-                  setOpenVariantId((prev) =>
-                    prev === item._id ? null : item._id,
-                  )
-                }
-                className="w-full border border-gray-300 bg-white px-3 py-1 text-sm flex items-center justify-between rounded hover:border-gray-400"
+            {/* SELECTED VARIANT */}
+            {selectedVariantData && (
+              <span
+                className="
+              text-[10px] sm:text-xs
+              font-semibold
+              text-[#535353]
+              bg-green-50
+              px-2 py-[2px]
+              whitespace-nowrap
+              shrink-0
+            "
               >
-                <span className="font-medium text-[0.8rem] text-gray-800">
-                  {selectedVariantData?.label ||
-                    selectedVariantData?.size ||
-                    "Select Option"}
-                </span>
-
-                <span
-                  className={`text-xs transition ${
-                    openVariantId === item._id ? "rotate-180" : ""
-                  }`}
+                {selectedVariantData.label || selectedVariantData.size}
+              </span>
+            )}
+          </div>
+          {/* Options */}
+          <div className="variants">
+            {/* CUSTOM VARIANT DROPDOWN */}
+            {variantType && variantList.length > 0 && (
+              <div className="relative w-full">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenVariantId((prev) =>
+                      prev === item._id ? null : item._id,
+                    )
+                  }
+                  className="w-full border border-gray-300 bg-white px-2 py-1 text-sm flex items-center justify-between rounded-none hover:border-gray-400"
                 >
-                  ▾
-                </span>
-              </button>
+                  <span className="font-medium text-[0.8rem] text-gray-800">
+                    {selectedVariantData?.label ||
+                      selectedVariantData?.size ||
+                      "Select Option"}
+                  </span>
 
-              {openVariantId === item._id && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute z-30 bottom-full mb-2 w-full bg-white border border-gray-300 rounded-none shadow-lg max-h-60 overflow-y-auto"
-                >
-                  {variantList.map((v) => {
-                    const isSelected = String(selectedId) === String(v._id);
-                    let offer;
-                    let original;
-                    let discount;
+                  <span
+                    className={`text-xs transition ${
+                      openVariantId === item._id ? "rotate-180" : ""
+                    }`}
+                  >
+                    ▾
+                  </span>
+                </button>
 
-                    if (variantType === "footwear") {
-                      const firstColor =
-                        v.colors?.find((c) => c.stock > 0) || v.colors?.[0];
+                {openVariantId === item._id && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute z-30 bottom-full mb-2 w-full bg-white border border-gray-300 rounded-none shadow-lg max-h-60 overflow-y-auto"
+                  >
+                    {variantList.map((v) => {
+                      const isSelected = String(selectedId) === String(v._id);
+                      let offer;
+                      let original;
+                      let discount;
 
-                      offer = firstColor?.offerPrice ?? firstColor?.price;
-                      original = firstColor?.price;
+                      if (variantType === "footwear") {
+                        const firstColor =
+                          v.colors?.find((c) => c.stock > 0) || v.colors?.[0];
 
-                      discount =
-                        firstColor?.discount ||
-                        (firstColor?.price && firstColor?.offerPrice
-                          ? Math.round(
-                              ((firstColor.price - firstColor.offerPrice) /
-                                firstColor.price) *
-                                100,
-                            )
-                          : 0);
-                    } else {
-                      offer = v.offerPrice ?? v.price;
-                      original = v.price;
+                        offer = firstColor?.offerPrice ?? firstColor?.price;
+                        original = firstColor?.price;
 
-                      discount =
-                        v.discount ||
-                        (v.price && v.offerPrice
-                          ? Math.round(
-                              ((v.price - v.offerPrice) / v.price) * 100,
-                            )
-                          : 0);
-                    }
-                    return (
-                      <button
-                        key={v._id}
-                        type="button"
-                        onClick={() => {
-                          if (variantType === "size") setSelectedSize(v);
-                          if (variantType === "variant") setSelectedVariant(v);
+                        discount =
+                          firstColor?.discount ||
+                          (firstColor?.price && firstColor?.offerPrice
+                            ? Math.round(
+                                ((firstColor.price - firstColor.offerPrice) /
+                                  firstColor.price) *
+                                  100,
+                              )
+                            : 0);
+                      } else {
+                        offer = v.offerPrice ?? v.price;
+                        original = v.price;
 
-                          if (variantType === "footwear") {
-                            setSelectedFootwearSize(v);
-                            const nextColor =
-                              v.colors?.find((c) => c.stock > 0) ||
-                              v.colors?.[0] ||
-                              null;
-                            setSelectedFootwearColor(nextColor);
-                          }
+                        discount =
+                          v.discount ||
+                          (v.price && v.offerPrice
+                            ? Math.round(
+                                ((v.price - v.offerPrice) / v.price) * 100,
+                              )
+                            : 0);
+                      }
+                      return (
+                        <button
+                          key={v._id}
+                          type="button"
+                          onClick={() => {
+                            if (variantType === "size") setSelectedSize(v);
+                            if (variantType === "variant")
+                              setSelectedVariant(v);
 
-                          setOpenVariantId(null);
-                        }}
-                        className={`w-full text-left px-2 py-2 flex flex-col gap-1 border-b border-gray-300 last:border-none hover:bg-gray-50 transition ${
-                          isSelected ? "bg-green-50" : ""
-                        }`}
-                      >
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium text-xs text-white bg-[#476F00] px-2 py-1">
-                            {v.label || v.size}
-                          </span>
+                            if (variantType === "footwear") {
+                              setSelectedFootwearSize(v);
+                              const nextColor =
+                                v.colors?.find((c) => c.stock > 0) ||
+                                v.colors?.[0] ||
+                                null;
+                              setSelectedFootwearColor(nextColor);
+                            }
 
-                          {isSelected && (
-                            <span className="text-[#476F00] text-sm font-semibold">
-                              ✓
+                            setOpenVariantId(null);
+                          }}
+                          className={`w-full text-left px-2 py-2 flex flex-col gap-1 border-b border-gray-300 last:border-none hover:bg-gray-50 transition ${
+                            isSelected ? "bg-green-50" : ""
+                          }`}
+                        >
+                          <div className="flex justify-between items-center">
+                            <span
+                              className="font-medium text-xs  px-2 py-1"
+                              style={{
+                                backgroundColor: offerBadgeBackground,
+                                color: offerBadgeText,
+                              }}
+                            >
+                              {v.label || v.size}
                             </span>
-                          )}
-                        </div>
 
-                        <div className="flex items-center gap-2 text-xs flex-wrap">
-                          <span className="font-semibold font-[1rem] text-gray-900">
-                            ₹{offer}
-                          </span>
+                            {isSelected && (
+                              <span className="text-[#476F00] text-sm font-semibold">
+                                ✓
+                              </span>
+                            )}
+                          </div>
 
-                          {original > offer && (
-                            <span className="text-gray-400 line-through">
-                              ₹{original}
+                          <div className="flex items-center gap-2 text-xs flex-wrap">
+                            <span className="font-semibold font-[1rem] text-gray-900">
+                              ₹{offer}
                             </span>
-                          )}
-                          {discount > 0 && (
-                            <span className="bg-green-100 text-[#476F00] px-2 py-[2px] text-[10px] font-semibold">
-                              {discount}% OFF
+
+                            {original > offer && (
+                              <span className="text-gray-400 line-through">
+                                ₹{original}
+                              </span>
+                            )}
+                            {discount > 0 && (
+                              <span className="bg-green-100 text-[#476F00] px-2 py-[2px] text-[10px] font-semibold">
+                                {discount}% OFF
+                              </span>
+                            )}
+                          </div>
+                          <p>
+                            <span className="hidden sm:block bg-yellow-100 text-yellow-700 px-0 py-[0px] text-[10px] font-semibold rounded">
+                              ● {item?.metaTitle}
                             </span>
-                          )}
-                        </div>
-                        <p>
-                          <span className="hidden sm:block bg-yellow-100 text-yellow-700 px-0 py-[0px] text-[10px] font-semibold rounded">
-                            ● {item?.metaTitle}
-                          </span>
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-        {/* ⭐ Rating */}
-        <div className="flex items-center gap-2 text-xs">
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           {/* RATING */}
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            <div className="flex items-center gap-1 bg-[#476F00] text-white px-2 py-[1px]">
+          <div className="flex items-center gap-2 text-xs text-gray-500 pt-1">
+              <div
+                         className="flex items-center gap-1  text-white px-2 py-[1px]"
+                         style={{
+                           backgroundColor: ratingColor,
+                             color: offerBadgeText,
+                         }}
+                       >
               {avgRating.toFixed(1)}
               <Star size={11} className="fill-white" />
             </div>
-            <span>({ratingCount})</span>
+            <span style={{ color: subTitleColor }}>({ratingCount})</span>
+    {/* Stars */}
+<div className="hidden md:flex items-center gap-1">
+  {[...Array(5)].map((_, i) => {
+    const isActive = i < Math.round(avgRating);
+
+    return (
+      <Star
+        key={i}
+        size={12}
+        style={{
+          color: isActive
+            ? ratingColor
+            : `${subTitleColor}60`, // subtle faded version
+          fill: isActive
+            ? ratingColor
+            : "transparent",
+          transition: "all 0.2s ease",
+        }}
+      />
+    );
+  })}
+</div>
           </div>
-          {/* Stars */}
-          {window.innerWidth > 766 && (
-            <div className="flex items-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  size={12}
-                  className={
-                    i < Math.round(avgRating)
-                      ? "text-[#476F00] fill-[#476F00]"
-                      : "text-gray-300"
-                  }
-                />
-              ))}
+
+          {/* PRICE – MODERN STYLE */}
+          <div className="flex items-baseline gap-1 sm:mt-1">
+            <span
+              className="text-lg sm:text-xl font-semibold "
+              style={{ color: priceColor }}
+            >
+              ₹{displayPrice}
+            </span>
+            {originalPrice > displayPrice && (
+              <sup
+                className="text-[0.6rem] opacity-45 "
+                style={{ color: priceColor }}
+              >
+                MRP <span className="line-through">₹{originalPrice}</span>
+              </sup>
+            )}
+          </div>
+
+          {/* SAVINGS */}
+          {discount > 0 && (
+            <div className="flex  place-items-center justify-start gap-2">
+              <div
+                className="text-xs font-semibold"
+                style={{ color: savedPriceColor }}
+              >
+                You save ₹{originalPrice - displayPrice}
+              </div>
             </div>
           )}
         </div>
 
-        {/* 💰 Price */}
-        <div className="flex items-center flex-wrap gap-x-1 gap-y-1">
-          {/* OFFER PRICE */}
-          <span className="text-md sm:text-xl font-semibold text-[#252525]">
-            ₹{displayPrice}
-          </span>
-
-          {/* ORIGINAL PRICE */}
-          {originalPrice && originalPrice > displayPrice && (
-            <sup className="text-xs sm:text-xs text-gray-400 line-through">
-              ₹{originalPrice}
-            </sup>
-          )}
-        </div>
-        <button
-          type="button"
-          disabled={isOutOfStock}
-          onClick={(e) => {
+        {/* CTA AREA (REVEALED ON HOVER) */}
+        <div
+          className="
+            h-auto
+            flex flex-col gap-2 px-1
+            opacity-100
+            sm:opacity-100
+        
+        
+            sm:group-hover:pointer-events-auto
+        
+            pointer-events-auto
+            sm:pointer-events-none
+        
+            transition-all duration-300
+            ease-[cubic-bezier(0.22,1,0.36,1)]
+        
+            justify-center
+            absolute bottom-0
+            w-full
+          "
+        >
+          <motion.button
+                     onClick={(e) => {
             e.stopPropagation();
 
             const category = Categories.find(
@@ -658,31 +974,55 @@ const ProductCard = ({
               `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`,
             );
           }}
-          className={`
-    flex-1
-    py-2
-    text-sm
-    font-semibold
-    transition
-    border
-    ${
-      isOutOfStock
-        ? "bg-gray-200 text-gray-500 cursor-not-allowed border-gray-200"
-        : "bg-white border-gray-300 text-gray-800 hover:bg-[#476F00] hover:text-white"
-    }
-  `}
-        >
-          {isOutOfStock ? "Unavailable" : "View Details"}
-        </button>
-      </motion.div>
+            disabled={isOutOfStock}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            whileTap={{ scale: 0.96 }}
+            className="
+    mt-2 w-full
+    py-2.5 px-4
+    text-sm font-semibold
+    flex items-center justify-center
+    transition-all duration-200
+    touch-manipulation
+    disabled:cursor-not-allowed
+  "
+            style={{
+              backgroundColor: isOutOfStock
+                ? "#e5e7eb"
+                : added
+                  ? "#dcfce7"
+                  : isHovered
+                    ? buttonHoverBackground
+                    : buttonBackground,
+
+              color: isOutOfStock
+                ? "#6b7280"
+                : added
+                  ? savedPriceColor
+                  : isHovered
+                    ? buttonHovertextColor
+                    : buttontextColor,
+
+              borderRadius: `${borderRadius / 2}px`,
+            }}
+          >
+             {isOutOfStock ? "Unavailable" : "View Details"}
+          </motion.button>
+        </div>
+      </div>
     </motion.div>
   );
 };
 
 import Slider from "react-slick";
 import { AppContext } from "../../../../../../../Context/Global_Context";
+import MobileProductCard from "../../ProductCardDesigns/MobileProductCard";
+import { CompactRailProductCard } from "../../ProductCardDesigns/CompactRailProductCard";
 
-const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
+const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
+
+  let {addToCart}=useContext(AppContext)
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
   // Get latest 10
@@ -869,15 +1209,36 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories }) => {
         {latest10.map((item) => (
           <div
             key={item._id}
-            className="min-w-[250px] sm:min-w-[280px] md:min-w-[300px]"
+            className="min-w-[150px] sm:min-w-[250px] md:min-w-[300px]"
           >
-            <ProductCard
+            {/* <ProductCard
               item={item}
               navbarStyling={navbarStyling}
               Categories={Categories}
               openVariantId={openVariantId}
               setOpenVariantId={setOpenVariantId}
-            />
+              Shop={Shop}
+            /> */}
+            <div className="block sm:hidden">
+  <CompactRailProductCard
+    item={item}
+    Categories={Categories}
+    Shop={Shop}
+    addToCart={addToCart}
+  />
+  
+</div>
+
+<div className="hidden sm:block">
+  <ProductCard
+    item={item}
+    navbarStyling={navbarStyling}
+    Categories={Categories}
+    openVariantId={openVariantId}
+    setOpenVariantId={setOpenVariantId}
+    Shop={Shop}
+  />
+</div>
           </div>
         ))}
       </div>

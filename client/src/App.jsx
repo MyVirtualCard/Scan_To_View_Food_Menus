@@ -22,9 +22,7 @@ import ResetPassword from "./Components/Authentication/ResetPassword.jsx";
 import { AppContext } from "../Context/Global_Context.jsx";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
-import Static_Design from "./Components/Dashboard/Menu_Templates/Static_Design/Static_Design.jsx";
-import HomePage from "./Components/Dashboard/Menu_Templates/Design3/HomePage/HomePage.jsx";
-import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx";
+
 import ScrollToTop from "./ScrollToTop.jsx";
 
 // Lazy-loaded route groups

@@ -263,7 +263,7 @@ export const GetShopData = async (req, res) => {
       ItemModel.find({ shopId: shop._id, showItem: true }).lean(),
     ]);
 
-    /* ───────── BUILD CATEGORY MAP ───────── */
+    
     /* ───────── BUILD CATEGORY MAP ───────── */
     const categoryMap = new Map();
 
@@ -304,26 +304,35 @@ export const GetShopData = async (req, res) => {
     });
 
     /* ───────── REMOVE EMPTY CATEGORIES (SAFE) ───────── */
-    const cleanTree = rootCategories
-      .map((parent) => {
-        const validSubs = parent.subCategories
-          .map((sub) => ({
-            ...sub,
-            items: sub.items || [],
-          }))
-          .filter((sub) => sub.items.length > 0);
+    // const cleanTree = rootCategories
+    //   .map((parent) => {
+    //     const validSubs = parent.subCategories
+    //       .map((sub) => ({
+    //         ...sub,
+    //         items: sub.items || [],
+    //       }))
+    //       .filter((sub) => sub.items.length > 0);
 
-        const hasParentItems = parent.items.length > 0;
+    //     const hasParentItems = parent.items.length > 0;
 
-        if (!hasParentItems && validSubs.length === 0) return null;
+    //     if (!hasParentItems && validSubs.length === 0) return null;
 
-        return {
-          ...parent,
-          subCategories: validSubs,
-        };
-      })
-      .filter(Boolean);
-
+    //     return {
+    //       ...parent,
+    //       subCategories: validSubs,
+    //     };
+    //   })
+    //   .filter(Boolean);
+const cleanTree = (rootCategories || []).map((parent) => ({
+  ...parent,
+  items: Array.isArray(parent.items) ? parent.items : [],
+  subCategories: Array.isArray(parent.subCategories)
+    ? parent.subCategories.map((sub) => ({
+        ...sub,
+        items: Array.isArray(sub.items) ? sub.items : [],
+      }))
+    : [],
+}));
     /* ───────── ENRICH ITEMS WITH CATEGORY NAMES ───────── */
     const nameMap = {};
     categories.forEach((cat) => {

@@ -152,7 +152,7 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
   }
 
   if (status === "loading" || !shopData) {
-    return <FullPageSkeleton />;
+    return <FullPageSkeleton Shop={shopData?.Shop}/>;
   }
 
   /* ---------------- TEMPLATE ---------------- */

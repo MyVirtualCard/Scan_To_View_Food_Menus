@@ -192,7 +192,7 @@ const Dynamic_Theme_Setting = () => {
        <TopMenuList/>
 
         <div className="forms p-1 w-full h-full">
-        <Outlet context={{ shop }}/>
+        <Outlet context={{ shop }} />
         </div>
     </div>
    
