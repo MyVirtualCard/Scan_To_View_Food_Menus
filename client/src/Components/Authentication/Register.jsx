@@ -132,7 +132,7 @@ export default function Register() {
       {/* Left Section */}
       <div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
               {/* Content */}
-        <h1 className="text-4xl font-extrabold mb-0 text-center animate-bounce relative z-10">
+        <h1 className="text-4xl font-extrabold mb-0 text-center  relative z-10 ">
           Create Your Online Store 🚀
         </h1>
 

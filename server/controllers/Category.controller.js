@@ -106,6 +106,7 @@ export const CreateCategory = async (req, res) => {
       metaDescription,
       metaKeywords,
       parentCategory,
+      categoryType
     } = req.body || {};
 
     const userId = req.user.id;
@@ -213,6 +214,7 @@ export const CreateCategory = async (req, res) => {
       parentCategory: parentCategoryId,
       image: null,
       banner: [],
+      categoryType
     });
 
     /* ---------------- FINALIZE ASSETS ---------------- */
@@ -253,12 +255,75 @@ export const CreateCategory = async (req, res) => {
 };
 
 
+// export const GetCategoryNamesByShop = async (req, res) => {
+//   try {
+//     const { shopUsername } = req.params;
+//     const userId = req.user?.id;
+
+ 
+
+//     if (!shopUsername) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "shopUsername is required!",
+//       });
+//     }
+
+//     // 1️⃣ Find the shop
+//     const shop = await ShopModel.findOne({ shopUsername, userId });
+//     if (!shop) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found!",
+//       });
+//     }
+
+//     // 2️⃣ Fetch all categories for this shop
+//     const categories = await CategoryModel.find(
+//       { shopId: shop._id },
+//       { categoryName: 1, parentCategory: 1 }
+//     ).lean();
+
+//     // 3️⃣ Separate parent & child
+//     const parentCategories = categories.filter((cat) => !cat.parentCategory);
+//     const childCategories = categories.filter((cat) => cat.parentCategory);
+
+//     // 4️⃣ Build category tree
+//     const categoryTree = parentCategories.map((parent) => ({
+//       parentCategory: parent.categoryName,
+//       children: childCategories
+//         .filter((child) => String(child.parentCategory) === String(parent._id))
+//         .map((child) => child.categoryName),
+//     }));
+
+
+//     // 5️⃣ Return everything
+//     res.status(200).json({
+//       success: true,
+//       categories:categories,
+//       allCategories: categories.map((c) => c.categoryName),
+//       parentCategories: parentCategories.map((p) => p.categoryName),
+//       childCategories: childCategories.map((c) => c.categoryName),
+//       categoryTree,
+//     });
+    
+
+
+//   } catch (err) {
+//     console.error("GetCategoryNamesByShop Error:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "Server error fetching categories",
+//     });
+//   }
+// };
+
+
 export const GetCategoryNamesByShop = async (req, res) => {
   try {
     const { shopUsername } = req.params;
+    const { categoryType } = req.query; // ✅ from frontend
     const userId = req.user?.id;
-
- 
 
     if (!shopUsername) {
       return res.status(400).json({
@@ -267,8 +332,9 @@ export const GetCategoryNamesByShop = async (req, res) => {
       });
     }
 
-    // 1️⃣ Find the shop
-    const shop = await ShopModel.findOne({ shopUsername, userId });
+    // 1️⃣ Find shop
+    const shop = await ShopModel.findOne({ shopUsername, userId }).lean();
+
     if (!shop) {
       return res.status(404).json({
         success: false,
@@ -276,55 +342,190 @@ export const GetCategoryNamesByShop = async (req, res) => {
       });
     }
 
-    // 2️⃣ Fetch all categories for this shop
-    const categories = await CategoryModel.find(
-      { shopId: shop._id },
-      { categoryName: 1, parentCategory: 1 }
-    ).lean();
+    // 2️⃣ Build filter
+    const filter = {
+      shopId: shop._id,
+      status: "active",
+    };
 
-    // 3️⃣ Separate parent & child
+    // ✅ Apply categoryType filter if provided
+    if (categoryType) {
+      filter.categoryType = categoryType;
+    }
+
+    // 3️⃣ Fetch categories
+    const categories = await CategoryModel.find(filter, {
+      categoryName: 1,
+      parentCategory: 1,
+      imageType: 1,
+      images: 1,
+      ImageAddress: 1,
+      categoryType: 1,
+    }).lean();
+
+    if (!categories.length) {
+      return res.status(200).json({
+        success: true,
+        categoryTree: [],
+      });
+    }
+const productTypeAvailability = {
+  Grocery: false,
+  Clothing: false,
+  Footwear: false,
+  Electronics: false,
+};
+
+// mark available types
+categories.forEach((cat) => {
+  if (cat.categoryType) {
+    const type = cat.categoryType;
+
+    if (productTypeAvailability.hasOwnProperty(type)) {
+      productTypeAvailability[type] = true;
+    }
+  }
+});
+    // 4️⃣ Image helper
+    const getImage = (cat) => {
+      if (cat.imageType === "Upload_Image") {
+        return cat.images?.[0]?.url || null;
+      }
+      return Array.isArray(cat.ImageAddress)
+        ? cat.ImageAddress[0]
+        : cat.ImageAddress || null;
+    };
+
+    // 5️⃣ Separate parent & child
     const parentCategories = categories.filter((cat) => !cat.parentCategory);
     const childCategories = categories.filter((cat) => cat.parentCategory);
 
-    // 4️⃣ Build category tree
+    // 6️⃣ Build tree
     const categoryTree = parentCategories.map((parent) => ({
-      parentCategory: parent.categoryName,
+      _id: String(parent._id),
+      name: parent.categoryName,
+      image: getImage(parent),
+      categoryType: parent.categoryType,
+
       children: childCategories
-        .filter((child) => String(child.parentCategory) === String(parent._id))
-        .map((child) => child.categoryName),
+        .filter(
+          (child) =>
+            String(child.parentCategory) === String(parent._id)
+        )
+        .map((child) => ({
+          _id: String(child._id),
+          name: child.categoryName,
+          image: getImage(child),
+          categoryType: child.categoryType,
+        })),
     }));
 
-
-    // 5️⃣ Return everything
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      categories:categories,
-      allCategories: categories.map((c) => c.categoryName),
-      parentCategories: parentCategories.map((p) => p.categoryName),
-      childCategories: childCategories.map((c) => c.categoryName),
       categoryTree,
+      productTypeAvailability
     });
-    
-//     res.status(200).json({
-//   success: true,
-//   allCategories: categories.map((c) => c.categoryName),
-//   categories: categories.map((c) => ({
-//     _id: c._id,
-//     categoryName: c.categoryName,
-//     parentCategory: c.parentCategory || null,
-//     slug: c.slug,
-//   })),
-// });
 
   } catch (err) {
     console.error("GetCategoryNamesByShop Error:", err);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Server error fetching categories",
     });
   }
 };
+
+// export const GetCategoryNamesByShop = async (req, res) => {
+//   try {
+//     const { shopUsername } = req.params;
+//     const userId = req.user?.id;
+
+//     if (!shopUsername) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "shopUsername is required!",
+//       });
+//     }
+
+//     // 1️⃣ Find shop
+//     const shop = await ShopModel.findOne({ shopUsername, userId }).lean();
+
+//     if (!shop) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found!",
+//       });
+//     }
+
+//     // 2️⃣ Fetch categories (include image fields)
+//     const categories = await CategoryModel.find(
+//       { shopId: shop._id },
+//       {
+//         categoryName: 1,
+//         parentCategory: 1,
+//         imageType: 1,
+//         images: 1,
+//         ImageAddress: 1,
+//       }
+//     ).lean();
+
+//     if (!categories.length) {
+//       return res.status(200).json({
+//         success: true,
+//         categoryTree: [],
+//       });
+//     }
+
+//     // 3️⃣ Helper → get image safely
+//     const getImage = (cat) => {
+//       if (cat.imageType === "Upload_Image") {
+//         return cat.images?.[0]?.url || null;
+//       }
+//       return Array.isArray(cat.ImageAddress)
+//         ? cat.ImageAddress[0]
+//         : cat.ImageAddress || null;
+//     };
+
+//     // 4️⃣ Separate parent & child
+//     const parentCategories = categories.filter((cat) => !cat.parentCategory);
+//     const childCategories = categories.filter((cat) => cat.parentCategory);
+
+//     // 5️⃣ Build tree (clean structure)
+//     const categoryTree = parentCategories.map((parent) => ({
+//       _id: String(parent._id),
+//       name: parent.categoryName,
+//       image: getImage(parent),
+//       imageType: parent.imageType || "none",
+
+//       children: childCategories
+//         .filter(
+//           (child) =>
+//             String(child.parentCategory) === String(parent._id)
+//         )
+//         .map((child) => ({
+//           _id: String(child._id),
+//           name: child.categoryName,
+//           image: getImage(child),
+//           imageType: child.imageType || "none",
+//         })),
+//     }));
+
+//     // 6️⃣ Send clean response
+//     return res.status(200).json({
+//       success: true,
+//       categoryTree,
+//     });
+
+//   } catch (err) {
+//     console.error("GetCategoryNamesByShop Error:", err);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Server error fetching categories",
+//     });
+//   }
+// };
 //Update Catwgory form base build this
+
 export const GetCategoriesForEdit = async (req, res) => {
   try {
     const { shopUsername } = req.params;
@@ -658,6 +859,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
     metaTitle,
     metaDescription,
     metaKeywords,
+categoryType
   } = req.body;
 
   try {
@@ -737,6 +939,7 @@ export const UpdateSpecificCategoryById = async (req, res) => {
       {
         showCategory: showCategory === true || showCategory === "on",
         categoryName,
+        categoryType,
         categoryImageName,
         description,
         ImageType,

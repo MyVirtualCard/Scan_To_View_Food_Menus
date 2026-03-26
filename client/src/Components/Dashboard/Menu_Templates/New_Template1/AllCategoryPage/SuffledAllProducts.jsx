@@ -1968,6 +1968,7 @@ const ProductCard = ({
 
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
+import { OffersProductCard } from "../ProductCardDesigns/OffersProductCard";
 
 /* ---------- Main Component ---------- */
 
@@ -2045,7 +2046,7 @@ const SuffledAllProducts = ({
       "
       >
         {randomProducts?.map((item) => (
-          <ProductCard
+          <OffersProductCard
             key={item._id}
             item={item}
             navbarStyling={navbarStyling}

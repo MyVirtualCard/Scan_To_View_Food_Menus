@@ -1977,6 +1977,7 @@ const ProductCard = ({
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
+import { OffersProductCard } from "../ProductCardDesigns/OffersProductCard";
 
 const AllProducts = ({ items = [], Shop, isMainDomain,filters,viewType,setViewType,title,subtitle,selectedCategory ,Categories }) => {
   const [sortType, setSortType] = useState("latest");
@@ -2110,7 +2111,7 @@ const AllProducts = ({ items = [], Shop, isMainDomain,filters,viewType,setViewTy
         `}
       >
         {sortedProducts.map((item) => (
-          <ProductCard
+          <OffersProductCard
             key={item._id}
             item={item}
             Categories={Categories}

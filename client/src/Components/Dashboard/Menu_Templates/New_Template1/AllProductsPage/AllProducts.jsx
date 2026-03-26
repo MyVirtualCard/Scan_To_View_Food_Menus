@@ -1019,6 +1019,7 @@ const ProductCard = ({
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
+import { OffersProductCard } from "../ProductCardDesigns/OffersProductCard";
 
 const AllProducts = ({
   items = [],
@@ -1147,7 +1148,7 @@ const AllProducts = ({
         `}
       >
         {sortedProducts.map((item) => (
-          <ProductCard
+          <OffersProductCard
             key={item._id}
             item={item}
             Categories={Categories}

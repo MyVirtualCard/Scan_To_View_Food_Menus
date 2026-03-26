@@ -28,33 +28,86 @@ export default function GroceryVariants({ formik, units }) {
       .replace(/\s+/g, "-")
       .replace(/[^A-Z0-9-]/g, "");
 
-  const handleAddVariant = () => {
-    const newVariant = {
-      label: "",
-      qty: "",
-      unit: "",
-      price: "",
-      offerPrice: "",
-      discount: 0,
-      gst: "",
-      skuMode: "auto",
-      sku: generateSku(formik.values.itemName, ""),
-      barcode: "",
-      productLabel: "none",
-      gstType: "exclusive",
-      stock: "",
-      ImageType: "Upload_Image",
-      ImageAddress: [],
-      images: [],
-      outOfStock: false,
-    };
+  // const handleAddVariant = () => {
+  //   const newVariant = {
+  //     label: "",
+  //     qty: "",
+  //     unit: "",
+  //     price: "",
+  //     offerPrice: "",
+  //     discount: 0,
+  //     gst: "",
+  //     skuMode: "auto",
+  //     sku: generateSku(formik.values.itemName, ""),
+  //     barcode: "",
+  //     productLabel: "none",
+  //     gstType: "exclusive",
+  //     stock: "",
+  //     ImageType: "Upload_Image",
+  //     ImageAddress: [],
+  //     images: [],
+  //     outOfStock: false,
+  //   };
 
-    formik.setFieldValue("groceryVariants", [
-      newVariant,
-      ...formik.values.groceryVariants,
-    ]);
+  //   formik.setFieldValue("groceryVariants", [
+  //     newVariant,
+  //     ...formik.values.groceryVariants,
+  //   ]);
+  // };
+const handleAddVariant = () => {
+  const variants = formik.values.groceryVariants;
+
+  // 👉 check last variant
+  if (variants.length > 0) {
+    const lastIndex = variants.length - 1;
+    const lastVariant = variants[lastIndex];
+
+    const isIncomplete =
+      !lastVariant.qty ||
+      !lastVariant.unit ||
+      !lastVariant.price ||
+      lastVariant.stock === "" ||
+      (lastVariant.ImageType === "Upload_Image"
+        ? !lastVariant.images?.length
+        : !lastVariant.ImageAddress?.length);
+
+    if (isIncomplete) {
+      toast.error("Complete the current variant before adding a new one");
+
+      // 👉 open that variant for editing
+      setActiveEditIndex(lastIndex);
+      return;
+    }
+  }
+
+  // ✅ create new variant
+  const newVariant = {
+    label: "",
+    qty: "",
+    unit: "",
+    price: "",
+    offerPrice: "",
+    discount: 0,
+    gst: "",
+    skuMode: "auto",
+    sku: generateSku(formik.values.itemName, ""),
+    barcode: "",
+    productLabel: "none",
+    gstType: "exclusive",
+    stock: "",
+    ImageType: "Upload_Image",
+    ImageAddress: [],
+    images: [],
+    outOfStock: false,
   };
 
+  const updated = [...variants, newVariant];
+
+  formik.setFieldValue("groceryVariants", updated);
+
+  // 👉 open new one
+  setActiveEditIndex(updated.length - 1);
+};
   const handleRemove = (index) => {
     const updated = [...formik.values.groceryVariants];
     updated.splice(index, 1);

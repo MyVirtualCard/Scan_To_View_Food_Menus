@@ -1,6 +1,6 @@
 
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { ChevronDown, Minus, Plus } from "lucide-react";
+import { ChevronDown, Heart, Minus, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 
@@ -15,13 +15,17 @@ export const OffersProductCard = ({Shop, item, Categories = [] }) => {
     setIsVariantSheetOpen,
     activePopupProduct,
     setActivePopupProduct,
+    toggleWishlist,
+    isInWishlist,
+    isInWishlistBySelection,
+    buildWishlistIdentity,wishlist,
+    wishlistLoadingKey
   } = useContext(AppContext);
   const navigate = useNavigate();
   // const [isVariantSheetOpen, setIsVariantSheetOpen] = useState(false);
   let theme = Shop?.theme;
   const productTheme = theme?.productCard || {};
-
-  const {
+    const {
     background = "#ffffff",
     subTitleColor = "#111827",
     titleColor = "#111827",
@@ -39,6 +43,23 @@ export const OffersProductCard = ({Shop, item, Categories = [] }) => {
     borderRadius = 12,
     shadow = true,
   } = productTheme;
+const cardTheme = {
+  bg: background,
+  title: titleColor,
+  subtitle: subTitleColor,
+  price: priceColor,
+  rating: ratingColor,
+  badgeBg: offerBadgeBackground,
+  badgeText: offerBadgeText,
+  btnBg: buttonBackground,
+  btnText: buttontextColor,
+  btnHoverBg: buttonHoverBackground,
+  btnHoverText: buttonHovertextColor,
+  savedPrice: savedPriceColor,
+  radius: `${borderRadius}px`,
+  shadow: shadow ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
+};
+
   const isGrocery =
     item?.productType === "Grocery" &&
     Array.isArray(item?.variants) &&
@@ -455,25 +476,109 @@ const handleOpenVariantSheet = (e) => {
     selectedFootwearSize,
     selectedFootwearColor,
   ]);
+const wishlistVariantKey = useMemo(() => {
+  if (!resolvedSelection) return null;
 
+  if (resolvedSelection.type === "Footwear") {
+    return `${resolvedSelection.sizeId}-${resolvedSelection.colorId}`;
+  }
+
+  return resolvedSelection.variantId || null;
+}, [resolvedSelection]);
+
+const wishlistIdentity = buildWishlistIdentity(item, resolvedSelection);
+
+const isWishlisted =
+  wishlistIdentity &&
+  (wishlistLoadingKey === wishlistIdentity.wishlistKey ||
+    wishlist.some((entry) => entry.wishlistKey === wishlistIdentity.wishlistKey));
+
+
+    const hexToRGBA = (hex, alpha = 0.12) => {
+  if (!hex) return `rgba(0,0,0,${alpha})`;
+
+  const cleanHex = hex.replace("#", "");
+
+  const bigint = parseInt(cleanHex, 16);
+
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+const titleRef = React.useRef(null);
+const [isSingleLine, setIsSingleLine] = useState(false);
+
+useEffect(() => {
+  if (!titleRef.current) return;
+
+  const el = titleRef.current;
+
+  const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+  const lines = Math.round(el.offsetHeight / lineHeight);
+
+  setIsSingleLine(lines === 1);
+}, [item?.itemName, selectedLabel]);
   return (
     <div
       onClick={handleOpenProduct}
-      className="shrink-0 rounded-[5px] bg-white border border-gray-300"
+  className="shrink-0 border border-gray-300"
+  style={{
+    backgroundColor: cardTheme.bg,
+    borderRadius: cardTheme.radius,
+    boxShadow: cardTheme.shadow,
+  }}
     >
-      <div className="relative rounded-[8px] border border-[#e8e8e8] bg-[#fafafa] p-2">
+<div
+  className="relative p-2"
+  style={{
+    borderRadius: cardTheme.radius,
+    backgroundColor: "#fafafa",
+    border: "1px solid #e8e8e8",
+  }}
+>
         {/* DISCOUNT BADGE */}
         {discount > 0 && (
           <div
             className="absolute top-1 left-1 z-10  text-[8px] px-2 py-0.5 rounded-none rounded-br-lg rounded-tl-lg"
-            style={{
-              backgroundColor: offerBadgeBackground,
-              color: offerBadgeText,
-            }}
+     style={{
+  backgroundColor: cardTheme.badgeBg,
+  color: cardTheme.badgeText,
+}}
           >
             {discount}% OFF
           </div>
         )}
+      
+{/* WISHLIST */}
+<button
+  type="button"
+  onClick={(e) => {
+    e.stopPropagation();
+    toggleWishlist(item, resolvedSelection);
+    console.log("BUTTON identity", buildWishlistIdentity(item, resolvedSelection));
+console.log(
+  "MATCHED?",
+  isInWishlist(item, resolvedSelection),
+  wishlist
+);
+  }}
+  className="absolute top-0 right-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-transparent shadow"
+>
+{/* <Heart
+  size={18}
+  className={isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"}
+/> */}
+<Heart
+  size={18}
+  style={{
+    color: isWishlisted ? cardTheme.btnBg : "#9ca3af",
+    fill: isWishlisted ? cardTheme.btnBg : "none",
+  }}
+/>
+</button>
         <div className="flex h-[100px] items-center justify-center">
           <img
             src={image}
@@ -491,32 +596,38 @@ const handleOpenVariantSheet = (e) => {
               <button
                 type="button"
                 onClick={handleDecrease}
-                className="flex h-7 w-6 items-center justify-center rounded-l-[7px] text-[#118847] transition active:scale-95"
+                className="flex h-7 w-6 items-center justify-center rounded-l-[7px]  transition active:scale-95"
+                style={{ color: cardTheme.btnBg }}
               >
                 <Minus size={11} strokeWidth={2.7} />
               </button>
 
-              <span className="flex h-7 min-w-[20px] items-center justify-center px-1 text-[11px] font-semibold text-[#118847]">
+              <span className="flex h-7 min-w-[20px] items-center justify-center px-1 text-[11px] font-semibold " style={{ color: cardTheme.btnBg }}>
                 {cartQty}
               </span>
 
               <button
                 type="button"
                 onClick={handleIncrease}
-                className="flex h-7 w-6 items-center justify-center rounded-r-[7px] text-[#118847] transition active:scale-95"
+                className="flex h-7 w-6 items-center justify-center rounded-r-[7px] transition active:scale-95"
+                style={{ color: cardTheme.btnBg }}
               >
                 <Plus size={11} strokeWidth={2.7} />
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={handleAdd}
-              disabled={isOutOfStock}
-              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#98d4b5] bg-white text-[#0b8f43] shadow-sm disabled:opacity-50"
-            >
-              <Plus size={16} strokeWidth={2.4} />
-            </button>
+       <button
+  type="button"
+  onClick={handleAdd}
+  disabled={isOutOfStock}
+  className="flex h-8 w-8 items-center justify-center rounded-[6px] shadow-sm disabled:opacity-50"
+  style={{
+    border: `1px solid ${cardTheme.btnBg}`,
+    color: cardTheme.btnBg,
+  }}
+>
+  <Plus size={16} strokeWidth={2.4} />
+</button>
           )}
         </div>
 
@@ -556,13 +667,25 @@ const handleOpenVariantSheet = (e) => {
           <span className={`h-2 w-2 rounded-full ${typeStyle.dot}`} />
           <span className="truncate">{item?.productType || "Product"}</span>
         </div>
-
-        <h3 className="mt-1 line-clamp-2 min-h-[20px] text-[12px] font-medium leading-[1.2] text-[#2f2f2f]">
-          {item?.itemName}
-        </h3>
+<h3
+  ref={titleRef}
+  className="mt-1 line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.2]"
+  style={{ color: cardTheme.title }}
+>
+  {item?.itemName}
+  {isSingleLine || selectedLabel && (
+    <span style={{ color: cardTheme.subtitle }}>
+      {" "}
+      - {selectedLabel}
+    </span>
+  )}
+</h3>
 
         <div className="mt-1 flex items-end gap-1">
-          <span className="text-[16px] font-bold leading-none text-[#1f2937]">
+        <span
+  className="text-[16px] font-bold leading-none"
+  style={{ color: cardTheme.price }}
+>
             ₹{displayPrice}
           </span>
 
@@ -591,7 +714,14 @@ const handleOpenVariantSheet = (e) => {
         )}
 
         {discount > 0 && (
-          <div className="mt-1.5 border border-dashed border-[#8ab765] bg-[#e5f3c8] px-1.5 py-1 text-[10px] font-medium leading-none text-[#5c8122]">
+<div
+  className="mt-1.5 border border-dashed px-1.5 py-1 text-[10px] font-medium leading-none"
+  style={{
+    borderColor: hexToRGBA(cardTheme.savedPrice,0.40),
+    backgroundColor: hexToRGBA(cardTheme.savedPrice, 0.12), // light shade
+    color: hexToRGBA(cardTheme.savedPrice,1),
+  }}
+>
             You save ₹{Math.max(0, originalPrice - displayPrice)}
           </div>
         )}

@@ -28,7 +28,11 @@ const CategorySchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
-
+categoryType: {
+  type: String,
+  enum: ["Grocery", "Clothing", "Footwear", "Electronics", "General"],
+  default: "General",
+},
     // ✅ Sort order for custom display priority
     sortOrder: {
       type: Number,

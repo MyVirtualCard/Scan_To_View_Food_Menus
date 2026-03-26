@@ -13,13 +13,28 @@ import toast from "react-hot-toast";
 import AIGenerateButton from "./GenerateDescription";
 import { AutoImage, UpdateAutoImage } from "./AutoImage";
 import { motion } from "framer-motion";
-import { FolderPlus, FolderUpIcon, ImagePlus, Minus, Plus, RotateCcw } from "lucide-react"; // reset icon
+import {
+  FolderPlus,
+  FolderUpIcon,
+  ImagePlus,
+  Minus,
+  Plus,
+  RotateCcw,
+} from "lucide-react"; // reset icon
 import UpdateCategoryBanners from "./UpdateCategoryBanners";
 import { RxUpdate } from "react-icons/rx";
-import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaWhatsapp, FaSpinner } from "react-icons/fa";
-import { CheckCircle, XCircle, AlertTriangle,Eye, EyeOff } from "lucide-react";
+import {
+  FaInstagram,
+  FaFacebook,
+  FaLinkedin,
+  FaYoutube,
+  FaWhatsapp,
+  FaSpinner,
+} from "react-icons/fa";
+import { CheckCircle, XCircle, AlertTriangle, Eye, EyeOff } from "lucide-react";
 import { UploadCloud, Link2, Info } from "lucide-react";
 import { BsArrowReturnRight } from "react-icons/bs";
+import CategoryTypeUpdateSelector from "./CategoryTypeUpdateSelector";
 
 const UpdateCategoryForm = ({
   onSuccess,
@@ -43,66 +58,58 @@ const UpdateCategoryForm = ({
   const [categories, setCategories] = useState([]);
   const [selectedParent, setSelectedParent] = useState(null);
   let [data, setData] = useState();
-      const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const fetchSingleCategory = async (shopUsername, categoryId, signal) => {
-  const res = await axios.get(
-    `${backendUrl}/api/category/singleCategory/${shopUsername}/${categoryId}`,
-    { withCredentials: true, signal }
-  );
-  return res.data?.data;
-};
-const fetchCategoryNames = async (shopUsername, signal) => {
-  const res = await axios.get(
-    `${backendUrl}/api/category/AllCategoryNames/${shopUsername}`,
-    { withCredentials: true, signal }
-  );
-  return res.data?.success ? res.data.allCategories : [];
-};
+    const res = await axios.get(
+      `${backendUrl}/api/category/singleCategory/${shopUsername}/${categoryId}`,
+      { withCredentials: true, signal },
+    );
+    return res.data?.data;
+  };
+  const fetchCategoryNames = async (shopUsername, signal) => {
+    const res = await axios.get(
+      `${backendUrl}/api/category/AllCategoryNames/${shopUsername}`,
+      { withCredentials: true, signal },
+    );
+    return res.data?.success ? res.data.allCategories : [];
+  };
 
-useEffect(() => {
-  if (!shop?.[0]?.shopUsername || !SingleCategoryId) return;
+  useEffect(() => {
+    if (!shop?.[0]?.shopUsername || !SingleCategoryId) return;
 
-  const controller = new AbortController();
+    const controller = new AbortController();
 
-  (async () => {
-    try {
-      setLoading(true);
+    (async () => {
+      try {
+        setLoading(true);
 
-      const [category, allCategories] = await Promise.all([
-        fetchSingleCategory(
-          SeletedCategory?.shopUsername,
-          SingleCategoryId,
-          controller.signal
-        ),
-        fetchCategoryNames(shop[0].shopUsername, controller.signal),
-      ]);
+        const [category, allCategories] = await Promise.all([
+          fetchSingleCategory(
+            SeletedCategory?.shopUsername,
+            SingleCategoryId,
+            controller.signal,
+          ),
+          fetchCategoryNames(shop[0].shopUsername, controller.signal),
+        ]);
 
-      if (category) {
-        
-        setData(category);
-setSelectedParent(category.parentCategoryId || "");
+        if (category) {
+          setData(category);
+          setSelectedParent(category.parentCategoryId || "");
+        }
 
+        setCategories(allCategories);
+      } catch (err) {
+        if (!axios.isCancel(err)) {
+          toast.error(err.message || "Failed to fetch category");
+        }
+      } finally {
+        setLoading(false);
       }
+    })();
 
-      setCategories(allCategories);
-    } catch (err) {
-      if (!axios.isCancel(err)) {
-        toast.error(err.message || "Failed to fetch category");
-      }
-    } finally {
-      setLoading(false);
-    }
-  })();
-
-  return () => controller.abort();
-}, [
-  SingleCategoryId,
-  SeletedCategory?.shopUsername,
-  shop,
-  backendUrl,
-]);
-
+    return () => controller.abort();
+  }, [SingleCategoryId, SeletedCategory?.shopUsername, shop, backendUrl]);
 
   // helper slugify (keeps slashes for nested slugs like parent/child)
   const slugify = (text = "") =>
@@ -115,50 +122,49 @@ setSelectedParent(category.parentCategoryId || "");
       .replace(/\/+/g, "/")
       .replace(/^-+|-+$/g, "");
 
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-const handleFileChange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  if (file.size > 2 * 1024 * 1024) {
-    toast.error("Image must be under 2MB");
-    return;
-  }
-
-  setUploading(true);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine");
-  formData.append("folder", `temp/categories`); // ✅ TEMP
- formData.append("tags", "temp");
-  try {
-    const res = await axios.post(
-      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        onUploadProgress: (e) =>
-          setUploadProgress(Math.round((e.loaded * 100) / e.total)),
-      }
-    );
-
-    if (res.data.secure_url && res.data.public_id) {
-      formik.setFieldValue("image", {
-        url: res.data.secure_url,
-        public_id: res.data.public_id,
-        isTemp: true, // 🔑 important
-      });
-    } else {
-      toast.error("Image upload failed");
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image must be under 2MB");
+      return;
     }
-  } catch (err) {
-    toast.error("Upload failed");
-    console.error(err);
-  } finally {
-    setUploading(false);
-  }
-};
+
+    setUploading(true);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("folder", `temp/categories`); // ✅ TEMP
+    formData.append("tags", "temp");
+    try {
+      const res = await axios.post(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          onUploadProgress: (e) =>
+            setUploadProgress(Math.round((e.loaded * 100) / e.total)),
+        },
+      );
+
+      if (res.data.secure_url && res.data.public_id) {
+        formik.setFieldValue("image", {
+          url: res.data.secure_url,
+          public_id: res.data.public_id,
+          isTemp: true, // 🔑 important
+        });
+      } else {
+        toast.error("Image upload failed");
+      }
+    } catch (err) {
+      toast.error("Upload failed");
+      console.error(err);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   //Submit Form
   const formik = useFormik({
@@ -166,6 +172,7 @@ const handleFileChange = async (e) => {
     initialValues: {
       shopUsername: data?.shopUsername || "",
       categoryName: data?.categoryName || "",
+      categoryType:data?.categoryType || "",
       categoryImageName: data?.categoryImageName || "",
       showCategory: data?.showCategory ?? true,
       ImageType: data?.ImageType || "Upload_Image",
@@ -181,11 +188,11 @@ const handleFileChange = async (e) => {
       metaTitle: data?.metaTitle || "",
       metaDescription: data?.metaDescription || "",
       metaKeywords: data?.metaKeywords || "",
-     parentCategory: data?.parentCategoryId || "",
-      _id:data?._id
+      parentCategory: data?.parentCategoryId || "",
+      _id: data?._id,
     },
 
-   validationSchema: Yup.object({
+    validationSchema: Yup.object({
       categoryName: Yup.string().required("Category Name is required!"),
       description: Yup.string()
         .max(1000, "Description cannot exceed 1000 characters")
@@ -194,7 +201,7 @@ const handleFileChange = async (e) => {
       slug: Yup.string()
         .matches(
           /^[a-z0-9\-\/]*$/,
-          "Slug can only contain lowercase letters, numbers, dashes and slashes"
+          "Slug can only contain lowercase letters, numbers, dashes and slashes",
         )
         .max(200, "Slug too long")
         .nullable()
@@ -243,7 +250,6 @@ const handleFileChange = async (e) => {
         // .url("Must be a valid URL"),
         otherwise: (schema) => schema.notRequired(),
       }),
-
     }),
 
     onSubmit: async (values, { resetForm, setErrors, setSubmitting }) => {
@@ -263,7 +269,7 @@ const handleFileChange = async (e) => {
             categories.length > 0
           ) {
             const parent = categories.find(
-              (c) => c._id === values.parentCategory
+              (c) => c._id === values.parentCategory,
             );
             if (parent?.slug) finalSlug = `${baseSlug}`;
             else finalSlug = baseSlug;
@@ -289,7 +295,7 @@ const handleFileChange = async (e) => {
               "Content-Type": "application/json",
             },
             withCredentials: true,
-          }
+          },
         );
 
         toast.dismiss(toastId);
@@ -316,7 +322,7 @@ const handleFileChange = async (e) => {
           console.log(error);
           // fallback message
           toast.error(
-            error?.response?.data?.message || "Error creating category"
+            error?.response?.data?.message || "Error creating category",
           );
         }
       } finally {
@@ -324,48 +330,48 @@ const handleFileChange = async (e) => {
       }
     },
   });
-const handleFormSubmit = async (e) => {
-  e.preventDefault();
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    // Mark all fields as touched
-    await formik.setTouched(
-      Object.keys(formik.values).reduce((acc, key) => {
-        acc[key] = true;
-        return acc;
-      }, {})
-    );
-
-    // ✅ Capture the validation result (don't rely on formik.errors yet)
-    const errors = await formik.validateForm();
-
-    if (Object.keys(errors).length > 0) {
-      // Find the first error field
-      const firstErrorField = Object.keys(errors)[0];
-
-      // Try to scroll smoothly to it
-      const errorElement = document.querySelector(
-        `[name="${firstErrorField.replace(/\./g, '\\.')}"]`
+    try {
+      // Mark all fields as touched
+      await formik.setTouched(
+        Object.keys(formik.values).reduce((acc, key) => {
+          acc[key] = true;
+          return acc;
+        }, {}),
       );
 
-      if (errorElement) {
-        errorElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-        // Focus for better UX
-        errorElement.focus({ preventScroll: true });
+      // ✅ Capture the validation result (don't rely on formik.errors yet)
+      const errors = await formik.validateForm();
+
+      if (Object.keys(errors).length > 0) {
+        // Find the first error field
+        const firstErrorField = Object.keys(errors)[0];
+
+        // Try to scroll smoothly to it
+        const errorElement = document.querySelector(
+          `[name="${firstErrorField.replace(/\./g, "\\.")}"]`,
+        );
+
+        if (errorElement) {
+          errorElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+          // Focus for better UX
+          errorElement.focus({ preventScroll: true });
+        }
+
+        return; // Stop submission
       }
 
-      return; // Stop submission
+      // Submit form
+      await formik.submitForm();
+    } catch (error) {
+      console.error("Validation error:", error);
     }
-
-    // Submit form
-    await formik.submitForm();
-  } catch (error) {
-    console.error("Validation error:", error);
-  }
-};
+  };
   //auto image
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -377,7 +383,6 @@ const handleFormSubmit = async (e) => {
 
   const loaderRef = useRef(null);
   const [uploading, setUploading] = useState(false);
-
 
   useEffect(() => {
     const baseSlug = formik.values.categoryName
@@ -392,8 +397,8 @@ const handleFormSubmit = async (e) => {
     ) {
       if (formik.values.parentCategory) {
         // find parent category slug
-        const parent = categories.find(
-          (c) => c._id === formik.values.parentCategory
+        const parent = categories?.find(
+          (c) => c._id === formik.values.parentCategory,
         );
         if (parent?.slug) {
           formik.setFieldValue("slug", `${parent.slug}/${baseSlug}`);
@@ -430,7 +435,7 @@ const handleFormSubmit = async (e) => {
     ) {
       formik.setFieldValue(
         "metaTitle",
-        `Shop ${formik.values.categoryName} Online | MyShop`
+        `Shop ${formik.values.categoryName} Online | MyShop`,
       );
     }
 
@@ -443,7 +448,7 @@ const handleFormSubmit = async (e) => {
       const shortDesc = formik.values.description.slice(0, 150);
       formik.setFieldValue(
         "metaDescription",
-        `Discover ${formik.values.categoryName}: ${shortDesc}`
+        `Discover ${formik.values.categoryName}: ${shortDesc}`,
       );
     }
 
@@ -469,13 +474,12 @@ const handleFormSubmit = async (e) => {
     }
   }, [formik.values.categoryName, formik.values.description]);
 
-const availableParentCategories = categories?.filter(
-  (cat) =>
-    cat &&
-    cat._id !== formik.values._id &&
-    cat.parentCategory !== formik.values._id
-);
-
+  const availableParentCategories = categories?.filter(
+    (cat) =>
+      cat &&
+      cat._id !== formik.values._id &&
+      cat.parentCategory !== formik.values._id,
+  );
 
   return (
     <>
@@ -484,22 +488,25 @@ const availableParentCategories = categories?.filter(
           onSubmit={handleFormSubmit}
           className="p-4 space-y-4 form_container max-w-9xl"
         >
-     <div className="flex items-start gap-3 mb-6">
-  <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-    <FolderUpIcon className="text-indigo-600" size={22} />
-  </div>
+          <div className="flex items-start gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
+              <FolderUpIcon className="text-indigo-600" size={22} />
+            </div>
 
-  <div>
-    <h2 className="text-xl font-semibold text-gray-900">
-      Update <span className="text-green-700 border-b border-dashed">
-        {formik?.values?.categoryName.charAt(0).toUpperCase()+formik?.values?.categoryName.slice(1,50)}  
-        </span> Category
-    </h2>
-    <p className="text-sm text-gray-500">
-      Organize products and control how they appear in your store.
-    </p>
-  </div>
-</div>
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">
+                Update{" "}
+                <span className="text-green-700 border-b border-dashed">
+                  {formik?.values?.categoryName.charAt(0).toUpperCase() +
+                    formik?.values?.categoryName.slice(1, 50)}
+                </span>{" "}
+                Category
+              </h2>
+              <p className="text-sm text-gray-500">
+                Organize products and control how they appear in your store.
+              </p>
+            </div>
+          </div>
 
           <div
             className="close_form z-[999]"
@@ -507,1034 +514,1019 @@ const availableParentCategories = categories?.filter(
           >
             <IoMdClose />
           </div>
-     {/* ===============================
+          {/* ===============================
  🏷️ CATEGORY DETAILS
  =============================== */}
-<div className="bg-white  p-0 space-y-2 shadow-sm">
+          <div className="bg-white  p-0 space-y-2 shadow-sm">
+            {/* Category Type */}
+            <CategoryTypeUpdateSelector formik={formik} />
+            {/* Header */}
+            <div>
+              <h3 className="text-lg font-semibold text-violet-500">
+                Category Information
+              </h3>
+              <p className="text-sm text-gray-500">
+                Categories help customers find products faster. Use clear and
+                simple names.
+              </p>
+            </div>
 
-  {/* Header */}
-  <div>
-    <h3 className="text-lg font-semibold text-violet-500">
-      Category Information
-    </h3>
-    <p className="text-sm text-gray-500">
-      Categories help customers find products faster. Use clear and simple names.
-    </p>
-  </div>
-
-
-{/* ===============================
+            {/* ===============================
  🧱 CATEGORY STRUCTURE
  =============================== */}
-<div className="bg-white space-y-2">
-  <div
-    className={`grid ${
-      availableParentCategories?.length > 0
-        ? "grid-cols-1 sm:grid-cols-2 gap-4"
-        : "grid-cols-1"
-    }`}
-  >
+            <div className="bg-white space-y-2">
+              <div
+                className={`grid ${
+                  availableParentCategories?.length > 0
+                    ? "grid-cols-1 sm:grid-cols-2 gap-4"
+                    : "grid-cols-1"
+                }`}
+              >
+                {/* CATEGORY NAME */}
+                <div className="form_group space-y-1 relative">
+                  <label className="font-medium text-sm text-gray-700">
+                    Category Name <span className="text-red-500">*</span>
+                  </label>
 
-    {/* CATEGORY NAME */}
-    <div className="form_group space-y-1 relative">
-      <label className="font-medium text-sm text-gray-700">
-        Category Name <span className="text-red-500">*</span>
-      </label>
-
-      <input
-        type="text"
-        name="categoryName"
-        placeholder="e.g. Electronics, Groceries, Footwear"
-        className={`w-full border rounded-md p-2 focus:border-indigo-500 ${
-          formik.touched.categoryName && formik.errors.categoryName
-            ? "border-red-500"
-            : "border-gray-300"
-        }`}
-        {...formik.getFieldProps("categoryName")}
-      />
-{/* {formik.values.parentCategory && (
+                  <input
+                    type="text"
+                    name="categoryName"
+                    placeholder="e.g. Electronics, Groceries, Footwear"
+                    className={`w-full border rounded-md p-2 focus:border-indigo-500 ${
+                      formik.touched.categoryName && formik.errors.categoryName
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
+                    {...formik.getFieldProps("categoryName")}
+                  />
+                  {/* {formik.values.parentCategory && (
   <div className="mt-1 inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full border border-indigo-200">
     Subcategory of <strong>{formik.values.parentCategory}</strong>
   </div>
 )} */}
 
-      <p className="text-xs text-gray-500">
-        This name will be visible to customers.
-      </p>
+                  <p className="text-xs text-gray-500">
+                    This name will be visible to customers.
+                  </p>
 
-      {formik.touched.categoryName && formik.errors.categoryName && (
-        <p className="text-xs text-red-500">
-          {formik.errors.categoryName}
-        </p>
-      )}
-    </div>
+                  {formik.touched.categoryName &&
+                    formik.errors.categoryName && (
+                      <p className="text-xs text-red-500">
+                        {formik.errors.categoryName}
+                      </p>
+                    )}
+                </div>
 
-    {/* PARENT CATEGORY */}
-    {availableParentCategories?.length > 0 && (
-      <div className="form_group space-y-1">
-        <label className="font-medium text-sm text-gray-700">
-          Category Placement
-        </label>
+                {/* PARENT CATEGORY */}
+                {availableParentCategories?.length > 0 && (
+                  <div className="form_group space-y-1">
+                    <label className="font-medium text-sm text-gray-700">
+                      Category Placement
+                    </label>
 
-        <select
-          name="parentCategory"
-          value={formik.values.parentCategory}
-          onChange={formik.handleChange}
-          disabled={!formik.values.categoryName}
-          className={`w-full border rounded-md outline-none p-2 transition ${
-            !formik.values.categoryName
-              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-              : "border-gray-300 text-gray-700 focus:border-indigo-500"
-          }`}
-        >
-          <option value="">
-            Top Level Category
-          </option>
+                    <select
+                      name="parentCategory"
+                      value={formik.values.parentCategory}
+                      onChange={formik.handleChange}
+                      disabled={!formik.values.categoryName}
+                      className={`w-full border rounded-md outline-none p-2 transition ${
+                        !formik.values.categoryName
+                          ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+                          : "border-gray-300 text-gray-700 focus:border-indigo-500"
+                      }`}
+                    >
+                      <option value="">Top Level Category</option>
 
-          {availableParentCategories.map((cat) => (
-<option key={cat._id} value={cat._id}>
-  Under - {cat.categoryName}
-</option>
+                      {availableParentCategories.map((cat) => (
+                        <option key={cat._id} value={cat._id}>
+                          Under - {cat.categoryName}
+                        </option>
+                      ))}
+                    </select>
 
+                    {!formik.values.categoryName ? (
+                      <p className="text-xs text-gray-400">
+                        Enter category name to choose placement.
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500">
+                        Choose a parent only if this is a subcategory.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
 
+              {/* HIERARCHY PREVIEW */}
+              {formik.values.parentCategory && (
+                <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200  px-3 py-2">
+                  <span className="font-medium">Preview:</span>
+                  <span>
+                    {data.parentCategoryName} →{" "}
+                    <strong>
+                      {formik.values.categoryName || "New Category"}
+                    </strong>
+                  </span>
+                </div>
+              )}
+            </div>
 
+            {/* Slug */}
+            <div className="form_group relative">
+              <label className="font-medium text-sm text-gray-700">
+                URL Slug
+              </label>
+              <input
+                type="text"
+                name="slug"
+                placeholder="electronics"
+                className={`w-full mt-1 border rounded-sm p-2 font-mono text-sm ${
+                  formik.touched.slug && formik.errors.slug
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+                {...formik.getFieldProps("slug")}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Used in website URL. Auto-generated but editable.
+              </p>
+              {formik.touched.slug && formik.errors.slug && (
+                <p className="text-xs text-red-500 mt-1 absolute bottom-1 right-2">
+                  {formik.errors.slug}
+                </p>
+              )}
+            </div>
 
-          ))}
-        </select>
-
-        {!formik.values.categoryName ? (
-          <p className="text-xs text-gray-400">
-            Enter category name to choose placement.
-          </p>
-        ) : (
-          <p className="text-xs text-gray-500">
-            Choose a parent only if this is a subcategory.
-          </p>
-        )}
-      </div>
-    )}
-  </div>
-
-  {/* HIERARCHY PREVIEW */}
-  {formik.values.parentCategory && (
-    <div className="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200  px-3 py-2">
-      <span className="font-medium">
-        Preview:
-      </span>
-      <span>
-        {data.parentCategoryName} →{" "}
-        <strong>{formik.values.categoryName || "New Category"}</strong>
-      </span>
-    </div>
-  )}
-</div>
-
-  {/* Slug */}
-  <div className="form_group relative">
-    <label className="font-medium text-sm text-gray-700">
-      URL Slug
-    </label>
-    <input
-      type="text"
-      name="slug"
-      placeholder="electronics"
-      className={`w-full mt-1 border rounded-sm p-2 font-mono text-sm ${
-        formik.touched.slug && formik.errors.slug
-          ? "border-red-500"
-          : "border-gray-300"
-      }`}
-      {...formik.getFieldProps("slug")}
-    />
-    <p className="text-xs text-gray-500 mt-1">
-      Used in website URL. Auto-generated but editable.
-    </p>
-    {formik.touched.slug && formik.errors.slug && (
-      <p  className="text-xs text-red-500 mt-1 absolute bottom-1 right-2">
-        {formik.errors.slug}
-      </p>
-    )}
-  </div>
-   
-  {/* Description */}
-  <div className="form_group relative">
-    <label className="font-medium text-sm text-gray-700">
-      Category Description
-    </label>
-    <textarea
-      name="description"
-      rows="4"
-      placeholder="Briefly describe what products are included in this category..."
-      className={`w-full mt-1 border border-gray-400 rounded-sm p-2 resize-none  focus:border-indigo-500 ${
-        formik.touched.description && formik.errors.description
-          ? "border-red-500"
-          : "border-gray-300"
-      }`}
-      {...formik.getFieldProps("description")}
-    />
-    <p className="text-xs text-gray-500 mt-1">
-      Helps customers and improves search visibility.
-    </p>
-    {formik.touched.description && formik.errors.description && (
-      <p  className="text-xs text-red-500 mt-1 absolute bottom-1 right-2">
-        {formik.errors.description}
-      </p>
-    )}
-  </div>
-
-</div>   
- <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-6">
-                {/* 🖼️ CATEGORY IMAGE SECTION
+            {/* Description */}
+            <div className="form_group relative">
+              <label className="font-medium text-sm text-gray-700">
+                Category Description
+              </label>
+              <textarea
+                name="description"
+                rows="4"
+                placeholder="Briefly describe what products are included in this category..."
+                className={`w-full mt-1 border border-gray-400 rounded-sm p-2 resize-none  focus:border-indigo-500 ${
+                  formik.touched.description && formik.errors.description
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+                {...formik.getFieldProps("description")}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Helps customers and improves search visibility.
+              </p>
+              {formik.touched.description && formik.errors.description && (
+                <p className="text-xs text-red-500 mt-1 absolute bottom-1 right-2">
+                  {formik.errors.description}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 sm:gap-6">
+            {/* 🖼️ CATEGORY IMAGE SECTION
   =============================== */}
-                <div className="w-full">
-                 {/* Header */}
-  <div className="mb-3">
-    <h3 className="text-md font-semibold text-gray-800 flex items-center gap-2">
-      <ImagePlus size={18} /> Category Image
-    </h3>
-    <p className="text-xs text-gray-500">
-      Shown in category cards and listings.
-    </p>
-  </div>
-  {/* Image Type Selector */}
-{/* ===============================
+            <div className="w-full">
+              {/* Header */}
+              <div className="mb-3">
+                <h3 className="text-md font-semibold text-gray-800 flex items-center gap-2">
+                  <ImagePlus size={18} /> Category Image
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Shown in category cards and listings.
+                </p>
+              </div>
+              {/* Image Type Selector */}
+              {/* ===============================
  🖼️ IMAGE SOURCE
  =============================== */}
-<div className="space-y-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700 mb-2">
+                  Image Source
+                </label>
 
-  <label className="text-sm font-medium text-gray-700 mb-2">
-    Image Source
-  </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+                  {/* UPLOAD IMAGE */}
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() =>
+                      formik.setFieldValue("ImageType", "Upload_Image")
+                    }
+                    className={`border rounded-sm p-4 text-left transition-all ${
+                      formik.values.ImageType === "Upload_Image"
+                        ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                        : "border-gray-300 bg-white hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <UploadCloud
+                        size={24}
+                        className={
+                          formik.values.ImageType === "Upload_Image"
+                            ? "text-indigo-600"
+                            : "text-gray-400"
+                        }
+                      />
 
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
-
-    {/* UPLOAD IMAGE */}
-    <motion.button
-      type="button"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.96 }}
-      onClick={() => formik.setFieldValue("ImageType", "Upload_Image")}
-      className={`border rounded-sm p-4 text-left transition-all ${
-        formik.values.ImageType === "Upload_Image"
-          ? "border-indigo-500 bg-indigo-50 shadow-sm"
-          : "border-gray-300 bg-white hover:bg-gray-50"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <UploadCloud
-          size={24}
-          className={
-            formik.values.ImageType === "Upload_Image"
-              ? "text-indigo-600"
-              : "text-gray-400"
-          }
-        />
-
-        <div>
-          <p className="text-sm font-semibold text-gray-800">
-            Upload Image
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Best choice. Upload from your device for reliability.
-          </p>
-        </div>
-      </div>
-    </motion.button>
-
-    {/* PASTE URL */}
-    <motion.button
-      type="button"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.96 }}
-      onClick={() => formik.setFieldValue("ImageType", "Paste_Image_Address")}
-      className={`border rounded-sm p-4 text-left transition-all ${
-        formik.values.ImageType === "Paste_Image_Address"
-          ? "border-indigo-500 bg-indigo-50 shadow-sm"
-          : "border-gray-300 bg-white hover:bg-gray-50"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <Link2
-          size={24}
-          className={
-            formik.values.ImageType === "Paste_Image_Address"
-              ? "text-indigo-600"
-              : "text-gray-400"
-          }
-        />
-
-        <div>
-          <p className="text-sm font-semibold text-gray-800">
-            Paste Image Link
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Use only if image is hosted online.
-          </p>
-        </div>
-      </div>
-    </motion.button>
-
-  </div>
-
-  {/* Helper Note */}
-  <div className="flex items-start gap-2 text-xs text-gray-500 mt-2">
-    <Info size={14} className="mt-0.5" />
-    <p>
-      Uploaded images are more stable. External image links may break if the source is removed.
-    </p>
-  </div>
-</div>
-                  {/* Upload Image */}
-                  {formik.values.ImageType === "Upload_Image" && (
-                    <div className="my-4 flex flex-col items-center justify-center border-1 border-dashed border-gray-400 p-1 sm:p-1 sm:px-4 rounded-none bg-gray-50 relative sm:max-h-[150px] h-[150px]">
-                      <div className="relative flex flex-row sm:flex-row w-full h-full items-center justify-between gap-4">
-                        {/* Upload Button */}
-                 
-                               {/* UPLOAD TILE */}
-                       
-                                    <label
-                                      htmlFor="image"
-                                      className="flex flex-col gap-3 items-center justify-center h-24 w-[40%]  border-2 border-gray-300 border-dashed rounded-sm cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
-                                    >
-                                      <ImagePlus className="w-7 h-7 text-gray-400" />
-                                      <span className="text-xs text-gray-500">Upload Image</span>
-                                      <input
-                                        id="image"
-                                        type="file"
-                                        accept="image/*"
-                                        hidden
-                                        onChange={handleFileChange}
-                                      />
-                                                                  {/* ⚠️ Error */}
-                       
-{formik.touched.image && formik.errors.image?.url && (
-  <p className="text-red-500 text-xs text-center mt-1">
-    {typeof formik.errors.image.url === "string"
-      ? formik.errors.image.url
-      : formik.errors.image.url.message || "Invalid image"}
-  </p>
-)}
-                                    </label>
-                            
-
-                        {/* Preview */}
-                        <div className="flex flex-col justify-center items-center gap-2 sm:w-[60%] h-[100%] w-full relative ">
-                          {formik.values?.image?.url &&    <img
-                            src={
-                              formik.values?.image?.url
-                          
-                            }
-                            alt="item preview"
-                            className={`w-auto h-28 object-cover ${
-                              uploading ? "filter blur-sm brightness-90" : ""
-                            }`}
-                          />}
-                       
-                           {!formik.values?.image?.url && (
-            <div className="col-span-full text-center absolute left-1/2 top-1/2 -translate-1/2 text-sm text-gray-400 py-6 w-full">
-              No Category Image uploaded yet!
-            </div>
-          )}
-                          {uploading && (
-                            <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
-                              <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
-                            </div>
-                          )}
-                          <p className="text-xs text-orange-500 text-center absolute bottom-0 right-4">
-                            <strong>Note : </strong>Only files up
-                            to 2MB are allowed.
-                          </p>
-
-                        
-                        </div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">
+                          Upload Image
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Best choice. Upload from your device for reliability.
+                        </p>
                       </div>
                     </div>
-                  )}
+                  </motion.button>
 
-                  {/* Paste Image Address */}
-                  {formik.values.ImageType === "Paste_Image_Address" && (
-                    <div className="flex flex-col gap-4 w-full relative ">
-                      <div className="flex flex-col sm:flex-col gap-4 w-full ">
-                        <div className=" w-full flex flex-col sm:flex-row justify-center place-items-center sm:justify-start gap-4">
-                          <img
-                            src={
-                              formik.values.ImageAddress?.length > 0
-                                ? formik.values.ImageAddress
-                                : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
-                            }
-                            alt="Preview"
-                            className="w-40 h-auto object-cover shadow rounded-sm"
-                          />
+                  {/* PASTE URL */}
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() =>
+                      formik.setFieldValue("ImageType", "Paste_Image_Address")
+                    }
+                    className={`border rounded-sm p-4 text-left transition-all ${
+                      formik.values.ImageType === "Paste_Image_Address"
+                        ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                        : "border-gray-300 bg-white hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <Link2
+                        size={24}
+                        className={
+                          formik.values.ImageType === "Paste_Image_Address"
+                            ? "text-indigo-600"
+                            : "text-gray-400"
+                        }
+                      />
 
-                          {/* Search Input */}
-                          <div className="flex-1 relative sm:flex-1/2  flex flex-col gap-2">
-                            <label
-                              htmlFor="categoryImageName"
-                              className="text-sm font-medium text-gray-700"
-                            >
-                              Enter Image Name to Search
-                            </label>
-                            <input
-                              type="text"
-                              name="categoryImageName"
-                              id="categoryImageName"
-                              placeholder="e.g., Apple image png"
-                              onBlur={formik.handleBlur}
-                              onChange={formik.handleChange}
-                              value={formik.values.categoryImageName}
-                              className={`border rounded-sm p-2 py-3 w-full sm:w-90 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
-                                formik.errors.categoryImageName &&
-                                formik.touched.categoryImageName
-                                  ? "border-red-400 focus:ring-red-400"
-                                  : "border-gray-400 focus:ring-indigo-400"
-                              }`}
-                            />
-                            <p className="text-xs text-gray-500">
-                              🔍 Try searching for{" "}
-                              <span className="font-medium">“Banana png”</span>,{" "}
-                              <span className="font-medium">
-                                “Apple transparent”
-                              </span>
-                              , or{" "}
-                              <span className="font-medium">
-                                “Vegetable icon”
-                              </span>
-                              .
-                            </p>
-
-                            {/* Auto Search Result Tooltip / Component */}
-                            <div className="absolute sm:right-[5%] right-[5%] top-8 sm:top-8 z-10">
-                              <AutoImage
-                                backendUrl={backendUrl}
-                                formik={formik}
-                                images={images}
-                                setImages={setImages}
-                                loading={loading}
-                                setLoading={setLoading}
-                                page={page}
-                                setPage={setPage}
-                                showTooltip={showTooltip}
-                                setShowTooltip={setShowTooltip}
-                                tooltipText={tooltipText}
-                                setTooltipText={setTooltipText}
-                                hasMore={hasMore}
-                                setHasMore={setHasMore}
-                                loaderRef={loaderRef}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        {/* Image Gallery */}
-                        {images.length > 0 && (
-                          <div className="w-full">
-                            <h4 className="text-gray-800 font-semibold text-sm mb-2">
-                              Select Your Perfect Image
-                            </h4>
-
-                            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
-                              {images.map((url, idx) => (
-                                <img
-                                  key={idx}
-                                  src={url}
-                                  alt={`option-${idx}`}
-                                  className="w-full h-full object-contain border border-gray-300 rounded-sm cursor-pointer hover:ring-1 hover:ring-gray-400 transition-all"
-                                  onClick={() => {
-                                    formik.setFieldValue("ImageAddress", url);
-                                    toast.success("Image selected ✅");
-                                  }}
-                                />
-                              ))}
-
-                              <div
-                                ref={loaderRef}
-                                className="col-span-full flex justify-center py-0"
-                              >
-                                {loading && (
-                                  <span className="text-gray-500 text-xs">
-                                    Loading...
-                                  </span>
-                                )}
-                                {!hasMore && !loading && (
-                                  <span className="text-gray-400 text-xs">
-                                    No more results!
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                   <div className="flex flex-col gap-2">
-  <label className="text-sm font-medium text-gray-700">
-    Paste Image Address
-  </label>
-  <input
-    type="text"
-    name="ImageAddress"
-    id="ImageAddress"
-    placeholder="https://img.asistostech.com/free-photo/..."
-    onBlur={formik.handleBlur}
-    onChange={formik.handleChange}
-    value={formik.values.ImageAddress}
-    className={`mt-1 border rounded-sm p-2 text-sm focus:outline-none focus:ring-2 ${
-      formik.errors.ImageAddress && formik.touched.ImageAddress
-        ? "border-red-400 focus:ring-red-400"
-        : "border-gray-400 focus:ring-indigo-400"
-    }`}
-  />
-  {/* ⚠️ Error Message */}
-  {formik.touched.ImageAddress && formik.errors.ImageAddress && (
-    <p className="text-red-500 text-xs mt-0">{formik.errors.ImageAddress}</p>
-  )}
-</div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">
+                          Paste Image Link
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Use only if image is hosted online.
+                        </p>
                       </div>
                     </div>
-                  )}
-
-
+                  </motion.button>
                 </div>
-                {/* ==============================
-      🏞️ CATEGORY BANNER SECTION
-  =============================== */}
-                <div className="w-full">
-                                {/* Header */}
-    <div className="mb-3">
-    <h3 className="text-md font-semibold text-gray-800 flex items-center gap-2">
-      🏞️ Category Banner
-    </h3>
-    <p className="text-xs text-gray-500">
-      Optional. Used as a header image on category pages.
-    </p>
-  </div>
-{/* ===============================
- 🏞️ BANNER IMAGE SOURCE
- =============================== */}
-<div className="space-y-2">
 
-  <label className="text-sm font-medium text-gray-700 my-2">
-    Banner Image Source
-  </label>
+                {/* Helper Note */}
+                <div className="flex items-start gap-2 text-xs text-gray-500 mt-2">
+                  <Info size={14} className="mt-0.5" />
+                  <p>
+                    Uploaded images are more stable. External image links may
+                    break if the source is removed.
+                  </p>
+                </div>
+              </div>
+              {/* Upload Image */}
+              {formik.values.ImageType === "Upload_Image" && (
+                <div className="my-4 flex flex-col items-center justify-center border-1 border-dashed border-gray-400 p-1 sm:p-1 sm:px-4 rounded-none bg-gray-50 relative sm:max-h-[150px] h-[150px]">
+                  <div className="relative flex flex-row sm:flex-row w-full h-full items-center justify-between gap-4">
+                    {/* Upload Button */}
 
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+                    {/* UPLOAD TILE */}
 
-    {/* UPLOAD BANNER */}
-    <motion.button
-      type="button"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.96 }}
-      onClick={() =>
-        formik.setFieldValue("BannerImageType", "Upload_Image")
-      }
-      className={`border rounded-sm p-4 text-left transition-all ${
-        formik.values.BannerImageType === "Upload_Image"
-          ? "border-indigo-500 bg-indigo-50 shadow-sm"
-          : "border-gray-300 bg-white hover:bg-gray-50"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <UploadCloud
-          size={24}
-          className={
-            formik.values.BannerImageType === "Upload_Image"
-              ? "text-indigo-600"
-              : "text-gray-400"
-          }
-        />
+                    <label
+                      htmlFor="image"
+                      className="flex flex-col gap-3 items-center justify-center h-24 w-[40%]  border-2 border-gray-300 border-dashed rounded-sm cursor-pointer hover:border-indigo-400 hover:bg-indigo-50"
+                    >
+                      <ImagePlus className="w-7 h-7 text-gray-400" />
+                      <span className="text-xs text-gray-500">
+                        Upload Image
+                      </span>
+                      <input
+                        id="image"
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={handleFileChange}
+                      />
+                      {/* ⚠️ Error */}
 
-        <div>
-          <p className="text-sm font-semibold text-gray-800">
-            Upload Banner Image
-          </p>
-          <p className="text-xs text-gray-500 mt-2">
-            Recommended. Best for full-width category banners.
-          </p>
-        </div>
-      </div>
-    </motion.button>
+                      {formik.touched.image && formik.errors.image?.url && (
+                        <p className="text-red-500 text-xs text-center mt-1">
+                          {typeof formik.errors.image.url === "string"
+                            ? formik.errors.image.url
+                            : formik.errors.image.url.message ||
+                              "Invalid image"}
+                        </p>
+                      )}
+                    </label>
 
-    {/* PASTE BANNER URL */}
-    <motion.button
-      type="button"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.96 }}
-      onClick={() =>
-        formik.setFieldValue("BannerImageType", "Paste_Image_Address")
-      }
-      className={`border rounded-sm p-4 text-left transition-all ${
-        formik.values.BannerImageType === "Paste_Image_Address"
-          ? "border-indigo-500 bg-indigo-50 shadow-sm"
-          : "border-gray-300 bg-white hover:bg-gray-50"
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <Link2
-          size={24}
-          className={
-            formik.values.BannerImageType === "Paste_Image_Address"
-              ? "text-indigo-600"
-              : "text-gray-400"
-          }
-        />
-
-        <div>
-          <p className="text-sm font-semibold text-gray-800">
-            Paste Banner Image Link
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Use only if banner is already hosted online.
-          </p>
-        </div>
-      </div>
-    </motion.button>
-
-  </div>
-
-  {/* Helper Note */}
-  <div className="flex items-start gap-2 text-xs text-gray-500 mt-2">
-    <Info size={14} className="mt-0.5" />
-    <p>
-      Banner images are usually wide (landscape). Recommended size:
-      <strong> 1200×400</strong> or larger.
-    </p>
-  </div>
-</div>
-
-
-                  {/* Banner Upload */}
-                  {formik.values.BannerImageType === "Upload_Image" && (
-                    
-                    <UpdateCategoryBanners formik={formik}/>
-                  )}
-
-                  {/* Banner URL */}
-                  {formik.values.BannerImageType === "Paste_Image_Address" && (
-                    <div className="form_group serviceImage">
-                      <label htmlFor="BannerImageType">
+                    {/* Preview */}
+                    <div className="flex flex-col justify-center items-center gap-2 sm:w-[60%] h-[100%] w-full relative ">
+                      {formik.values?.image?.url && (
                         <img
-                          src={
-                            formik.values.BannerImageAddress?.length > 0
-                              ? formik.values.BannerImageAddress
-                              : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
-                          }
-                          alt="banner preview"
-                          className="w-auto h-30 object-cover shadow rounded-sm"
+                          src={formik.values?.image?.url}
+                          alt="item preview"
+                          className={`w-auto h-28 object-cover ${
+                            uploading ? "filter blur-sm brightness-90" : ""
+                          }`}
                         />
-                      </label>
-                      <label
-                        htmlFor="BannerImageAddress"
-                        className="text-sm font-medium text-gray-800"
-                      >
+                      )}
+
+                      {!formik.values?.image?.url && (
+                        <div className="col-span-full text-center absolute left-1/2 top-1/2 -translate-1/2 text-sm text-gray-400 py-6 w-full">
+                          No Category Image uploaded yet!
+                        </div>
+                      )}
+                      {uploading && (
+                        <div className="absolute w-28 h-28 top-0 left-1/2 -translate-x-1/2 flex items-center justify-center bg-gray-200 bg-opacity-30 rounded">
+                          <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
+                        </div>
+                      )}
+                      <p className="text-xs text-orange-500 text-center absolute bottom-0 right-4">
+                        <strong>Note : </strong>Only files up to 2MB are
+                        allowed.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Paste Image Address */}
+              {formik.values.ImageType === "Paste_Image_Address" && (
+                <div className="flex flex-col gap-4 w-full relative ">
+                  <div className="flex flex-col sm:flex-col gap-4 w-full ">
+                    <div className=" w-full flex flex-col sm:flex-row justify-center place-items-center sm:justify-start gap-4">
+                      <img
+                        src={
+                          formik.values.ImageAddress?.length > 0
+                            ? formik.values.ImageAddress
+                            : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
+                        }
+                        alt="Preview"
+                        className="w-40 h-auto object-cover shadow rounded-sm"
+                      />
+
+                      {/* Search Input */}
+                      <div className="flex-1 relative sm:flex-1/2  flex flex-col gap-2">
+                        <label
+                          htmlFor="categoryImageName"
+                          className="text-sm font-medium text-gray-700"
+                        >
+                          Enter Image Name to Search
+                        </label>
+                        <input
+                          type="text"
+                          name="categoryImageName"
+                          id="categoryImageName"
+                          placeholder="e.g., Apple image png"
+                          onBlur={formik.handleBlur}
+                          onChange={formik.handleChange}
+                          value={formik.values.categoryImageName}
+                          className={`border rounded-sm p-2 py-3 w-full sm:w-90 text-gray-700 text-sm focus:outline-none focus:ring-2 ${
+                            formik.errors.categoryImageName &&
+                            formik.touched.categoryImageName
+                              ? "border-red-400 focus:ring-red-400"
+                              : "border-gray-400 focus:ring-indigo-400"
+                          }`}
+                        />
+                        <p className="text-xs text-gray-500">
+                          🔍 Try searching for{" "}
+                          <span className="font-medium">“Banana png”</span>,{" "}
+                          <span className="font-medium">
+                            “Apple transparent”
+                          </span>
+                          , or{" "}
+                          <span className="font-medium">“Vegetable icon”</span>.
+                        </p>
+
+                        {/* Auto Search Result Tooltip / Component */}
+                        <div className="absolute sm:right-[5%] right-[5%] top-8 sm:top-8 z-10">
+                          <AutoImage
+                            backendUrl={backendUrl}
+                            formik={formik}
+                            images={images}
+                            setImages={setImages}
+                            loading={loading}
+                            setLoading={setLoading}
+                            page={page}
+                            setPage={setPage}
+                            showTooltip={showTooltip}
+                            setShowTooltip={setShowTooltip}
+                            tooltipText={tooltipText}
+                            setTooltipText={setTooltipText}
+                            hasMore={hasMore}
+                            setHasMore={setHasMore}
+                            loaderRef={loaderRef}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    {/* Image Gallery */}
+                    {images.length > 0 && (
+                      <div className="w-full">
+                        <h4 className="text-gray-800 font-semibold text-sm mb-2">
+                          Select Your Perfect Image
+                        </h4>
+
+                        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 border border-gray-200 rounded-lg p-2 bg-white shadow max-h-40 overflow-y-auto">
+                          {images.map((url, idx) => (
+                            <img
+                              key={idx}
+                              src={url}
+                              alt={`option-${idx}`}
+                              className="w-full h-full object-contain border border-gray-300 rounded-sm cursor-pointer hover:ring-1 hover:ring-gray-400 transition-all"
+                              onClick={() => {
+                                formik.setFieldValue("ImageAddress", url);
+                                toast.success("Image selected ✅");
+                              }}
+                            />
+                          ))}
+
+                          <div
+                            ref={loaderRef}
+                            className="col-span-full flex justify-center py-0"
+                          >
+                            {loading && (
+                              <span className="text-gray-500 text-xs">
+                                Loading...
+                              </span>
+                            )}
+                            {!hasMore && !loading && (
+                              <span className="text-gray-400 text-xs">
+                                No more results!
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col gap-2">
+                      <label className="text-sm font-medium text-gray-700">
                         Paste Image Address
                       </label>
                       <input
                         type="text"
-                        placeholder="https://img.asistostech.com/free-photo/"
-                        name="BannerImageAddress"
-                        id="BannerImageAddress"
+                        name="ImageAddress"
+                        id="ImageAddress"
+                        placeholder="https://img.asistostech.com/free-photo/..."
                         onBlur={formik.handleBlur}
                         onChange={formik.handleChange}
-                        value={formik.values.BannerImageAddress}
-                        className={`border mt-1 rounded-sm p-1 w-full ${
-                          formik.errors.BannerImageAddress &&
-                          formik.touched.BannerImageAddress
-                            ? "border-red-400"
-                            : "border-gray-300"
+                        value={formik.values.ImageAddress}
+                        className={`mt-1 border rounded-sm p-2 text-sm focus:outline-none focus:ring-2 ${
+                          formik.errors.ImageAddress &&
+                          formik.touched.ImageAddress
+                            ? "border-red-400 focus:ring-red-400"
+                            : "border-gray-400 focus:ring-indigo-400"
                         }`}
                       />
-                      {formik.errors.BannerImageAddress && (
-                        <p className="text-red-500 text-xs mt-1">
-                          {formik.errors.BannerImageAddress}
-                        </p>
-                      )}
+                      {/* ⚠️ Error Message */}
+                      {formik.touched.ImageAddress &&
+                        formik.errors.ImageAddress && (
+                          <p className="text-red-500 text-xs mt-0">
+                            {formik.errors.ImageAddress}
+                          </p>
+                        )}
                     </div>
-                  )}
+                  </div>
+                </div>
+              )}
+            </div>
+            {/* ==============================
+      🏞️ CATEGORY BANNER SECTION
+  =============================== */}
+            <div className="w-full">
+              {/* Header */}
+              <div className="mb-3">
+                <h3 className="text-md font-semibold text-gray-800 flex items-center gap-2">
+                  🏞️ Category Banner
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Optional. Used as a header image on category pages.
+                </p>
+              </div>
+              {/* ===============================
+ 🏞️ BANNER IMAGE SOURCE
+ =============================== */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700 my-2">
+                  Banner Image Source
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+                  {/* UPLOAD BANNER */}
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() =>
+                      formik.setFieldValue("BannerImageType", "Upload_Image")
+                    }
+                    className={`border rounded-sm p-4 text-left transition-all ${
+                      formik.values.BannerImageType === "Upload_Image"
+                        ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                        : "border-gray-300 bg-white hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <UploadCloud
+                        size={24}
+                        className={
+                          formik.values.BannerImageType === "Upload_Image"
+                            ? "text-indigo-600"
+                            : "text-gray-400"
+                        }
+                      />
+
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">
+                          Upload Banner Image
+                        </p>
+                        <p className="text-xs text-gray-500 mt-2">
+                          Recommended. Best for full-width category banners.
+                        </p>
+                      </div>
+                    </div>
+                  </motion.button>
+
+                  {/* PASTE BANNER URL */}
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() =>
+                      formik.setFieldValue(
+                        "BannerImageType",
+                        "Paste_Image_Address",
+                      )
+                    }
+                    className={`border rounded-sm p-4 text-left transition-all ${
+                      formik.values.BannerImageType === "Paste_Image_Address"
+                        ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                        : "border-gray-300 bg-white hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <Link2
+                        size={24}
+                        className={
+                          formik.values.BannerImageType ===
+                          "Paste_Image_Address"
+                            ? "text-indigo-600"
+                            : "text-gray-400"
+                        }
+                      />
+
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">
+                          Paste Banner Image Link
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Use only if banner is already hosted online.
+                        </p>
+                      </div>
+                    </div>
+                  </motion.button>
+                </div>
+
+                {/* Helper Note */}
+                <div className="flex items-start gap-2 text-xs text-gray-500 mt-2">
+                  <Info size={14} className="mt-0.5" />
+                  <p>
+                    Banner images are usually wide (landscape). Recommended
+                    size:
+                    <strong> 1200×400</strong> or larger.
+                  </p>
                 </div>
               </div>
 
+              {/* Banner Upload */}
+              {formik.values.BannerImageType === "Upload_Image" && (
+                <UpdateCategoryBanners formik={formik} />
+              )}
 
+              {/* Banner URL */}
+              {formik.values.BannerImageType === "Paste_Image_Address" && (
+                <div className="form_group serviceImage">
+                  <label htmlFor="BannerImageType">
+                    <img
+                      src={
+                        formik.values.BannerImageAddress?.length > 0
+                          ? formik.values.BannerImageAddress
+                          : "https://img.freepik.com/free-vector/illustration-cloud-storage_53876-37579.jpg?w=996"
+                      }
+                      alt="banner preview"
+                      className="w-auto h-30 object-cover shadow rounded-sm"
+                    />
+                  </label>
+                  <label
+                    htmlFor="BannerImageAddress"
+                    className="text-sm font-medium text-gray-800"
+                  >
+                    Paste Image Address
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="https://img.asistostech.com/free-photo/"
+                    name="BannerImageAddress"
+                    id="BannerImageAddress"
+                    onBlur={formik.handleBlur}
+                    onChange={formik.handleChange}
+                    value={formik.values.BannerImageAddress}
+                    className={`border mt-1 rounded-sm p-1 w-full ${
+                      formik.errors.BannerImageAddress &&
+                      formik.touched.BannerImageAddress
+                        ? "border-red-400"
+                        : "border-gray-300"
+                    }`}
+                  />
+                  {formik.errors.BannerImageAddress && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {formik.errors.BannerImageAddress}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
 
-
-{/* ===============================
+          {/* ===============================
  🔍 SEO SETTINGS
  =============================== */}
-<div className="bg-white  space-y-2 ">
+          <div className="bg-white  space-y-2 ">
+            {/* Header */}
+            <div>
+              <h3 className="text-lg font-semibold text-violet-500">
+                Search Engine Visibility (SEO)
+              </h3>
+              <p className="text-sm text-gray-500">
+                This helps your category appear on Google search results.
+              </p>
+            </div>
 
-  {/* Header */}
-  <div>
-    <h3 className="text-lg font-semibold text-violet-500">
-      Search Engine Visibility (SEO)
-    </h3>
-    <p className="text-sm text-gray-500">
-      This helps your category appear on Google search results.
-    </p>
-  </div>
+            {/* Google Preview */}
+            <div className="border border-gray-300 rounded-sm p-3 bg-gray-50">
+              <p className="text-xs text-gray-500 mb-1">Google Preview</p>
+              <p className="text-blue-600 text-sm font-medium truncate">
+                {formik.values.metaTitle || "Category title will appear here"}
+              </p>
+              <p className="text-green-700 text-xs">
+                {`${shop[0]?.shopUsername || "yourshop.com"}/${formik.values.slug || "category"}`}
+              </p>
+              <p className="text-xs text-gray-700 line-clamp-2">
+                {formik.values.metaDescription ||
+                  "Category description will appear here in search results."}
+              </p>
+            </div>
 
-  {/* Google Preview */}
-  <div className="border border-gray-300 rounded-sm p-3 bg-gray-50">
-    <p className="text-xs text-gray-500 mb-1">Google Preview</p>
-    <p className="text-blue-600 text-sm font-medium truncate">
-      {formik.values.metaTitle || "Category title will appear here"}
-    </p>
-    <p className="text-green-700 text-xs">
-      {`${shop[0]?.shopUsername || 'yourshop.com'}/${formik.values.slug || "category"}`}
-    </p>
-    <p className="text-xs text-gray-700 line-clamp-2">
-      {formik.values.metaDescription ||
-        "Category description will appear here in search results."}
-    </p>
-  </div>
+            {/* Meta Title */}
+            <div className="form_group">
+              <label className="font-medium text-sm text-gray-700">
+                Meta Title
+              </label>
+              <input
+                type="text"
+                name="metaTitle"
+                placeholder="e.g. Buy Electronics Online at Best Price"
+                className={`w-full mt-1 border rounded-sm p-2 ${
+                  formik.values.metaTitle?.length > 60
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+                {...formik.getFieldProps("metaTitle")}
+              />
+              <div className="flex justify-between text-xs mt-1">
+                <span className="text-gray-500">
+                  Recommended: 50–60 characters
+                </span>
+                <span
+                  className={
+                    formik.values.metaTitle?.length > 60
+                      ? "text-red-500"
+                      : "text-gray-500"
+                  }
+                >
+                  {formik.values.metaTitle?.length || 0}/60
+                </span>
+              </div>
+              {formik.touched.metaTitle && formik.errors.metaTitle && (
+                <p className="text-xs text-red-500 mt-1">
+                  {formik.errors.metaTitle}
+                </p>
+              )}
+            </div>
 
-  {/* Meta Title */}
-  <div className="form_group">
-    <label className="font-medium text-sm text-gray-700">
-      Meta Title
-    </label>
-    <input
-      type="text"
-      name="metaTitle"
-      placeholder="e.g. Buy Electronics Online at Best Price"
-      className={`w-full mt-1 border rounded-sm p-2 ${
-        formik.values.metaTitle?.length > 60
-          ? "border-red-500"
-          : "border-gray-300"
-      }`}
-      {...formik.getFieldProps("metaTitle")}
-    />
-    <div className="flex justify-between text-xs mt-1">
-      <span className="text-gray-500">
-        Recommended: 50–60 characters
-      </span>
-      <span
-        className={
-          formik.values.metaTitle?.length > 60
-            ? "text-red-500"
-            : "text-gray-500"
-        }
-      >
-        {formik.values.metaTitle?.length || 0}/60
-      </span>
-    </div>
-    {formik.touched.metaTitle && formik.errors.metaTitle && (
-      <p className="text-xs text-red-500 mt-1">
-        {formik.errors.metaTitle}
-      </p>
-    )}
-  </div>
+            {/* Meta Description */}
+            <div className="form_group">
+              <label className="font-medium text-sm text-gray-700">
+                Meta Description
+              </label>
+              <textarea
+                rows="3"
+                name="metaDescription"
+                placeholder="Describe this category to attract customers from Google search"
+                className={`w-full mt-1 border rounded-sm p-2 resize-none ${
+                  formik.values.metaDescription?.length > 160
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+                {...formik.getFieldProps("metaDescription")}
+              />
+              <div className="flex justify-between text-xs mt-1">
+                <span className="text-gray-500">
+                  Recommended: up to 160 characters
+                </span>
+                <span
+                  className={
+                    formik.values.metaDescription?.length > 160
+                      ? "text-red-500"
+                      : "text-gray-500"
+                  }
+                >
+                  {formik.values.metaDescription?.length || 0}/160
+                </span>
+              </div>
+              {formik.touched.metaDescription &&
+                formik.errors.metaDescription && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {formik.errors.metaDescription}
+                  </p>
+                )}
+            </div>
 
-  {/* Meta Description */}
-  <div className="form_group">
-    <label className="font-medium text-sm text-gray-700">
-      Meta Description
-    </label>
-    <textarea
-      rows="3"
-      name="metaDescription"
-      placeholder="Describe this category to attract customers from Google search"
-      className={`w-full mt-1 border rounded-sm p-2 resize-none ${
-        formik.values.metaDescription?.length > 160
-          ? "border-red-500"
-          : "border-gray-300"
-      }`}
-      {...formik.getFieldProps("metaDescription")}
-    />
-    <div className="flex justify-between text-xs mt-1">
-      <span className="text-gray-500">
-        Recommended: up to 160 characters
-      </span>
-      <span
-        className={
-          formik.values.metaDescription?.length > 160
-            ? "text-red-500"
-            : "text-gray-500"
-        }
-      >
-        {formik.values.metaDescription?.length || 0}/160
-      </span>
-    </div>
-    {formik.touched.metaDescription && formik.errors.metaDescription && (
-      <p className="text-xs text-red-500 mt-1">
-        {formik.errors.metaDescription}
-      </p>
-    )}
-  </div>
+            {/* Meta Keywords (Optional / Advanced) */}
+            <div className="form_group">
+              <label className="font-medium text-sm text-gray-700">
+                Search Keywords{" "}
+                <span className="text-gray-400">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                name="metaKeywords"
+                placeholder="electronics, mobile phones, gadgets"
+                className="w-full mt-1 border border-gray-300 rounded-sm p-2"
+                {...formik.getFieldProps("metaKeywords")}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Optional. Separate keywords with commas.
+              </p>
+            </div>
+          </div>
 
-  {/* Meta Keywords (Optional / Advanced) */}
-  <div className="form_group">
-    <label className="font-medium text-sm text-gray-700">
-      Search Keywords <span className="text-gray-400">(Optional)</span>
-    </label>
-    <input
-      type="text"
-      name="metaKeywords"
-      placeholder="electronics, mobile phones, gadgets"
-      className="w-full mt-1 border border-gray-300 rounded-sm p-2"
-      {...formik.getFieldProps("metaKeywords")}
-    />
-    <p className="text-xs text-gray-500 mt-1">
-      Optional. Separate keywords with commas.
-    </p>
-  </div>
-
-</div>
-
-
-{/* ===============================
+          {/* ===============================
  📊 VISIBILITY & ORDERING
  =============================== */}
-<div className="bg-white space-y-2">
+          <div className="bg-white space-y-2">
+            {/* Header */}
+            <div>
+              <h3 className="text-lg font-semibold text-violet-500">
+                Visibility & Ordering
+              </h3>
+              <p className="text-sm text-gray-500">
+                Control where this category appears and who can see it.
+              </p>
+            </div>
 
-  {/* Header */}
-  <div>
-    <h3 className="text-lg font-semibold text-violet-500">
-      Visibility & Ordering
-    </h3>
-    <p className="text-sm text-gray-500">
-      Control where this category appears and who can see it.
-    </p>
-  </div>
+            {/* SORT ORDER */}
+            <div className="space-y-1">
+              <label className="text-sm font-medium text-gray-700">
+                Display Order
+              </label>
 
-  {/* SORT ORDER */}
-  <div className="space-y-1">
-    <label className="text-sm font-medium text-gray-700">
-      Display Order
-    </label>
+              <div className="flex items-center gap-3 my-2">
+                {/* Decrease */}
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() =>
+                    formik.setFieldValue(
+                      "sortOrder",
+                      Math.max((formik.values.sortOrder || 0) - 1, 0),
+                    )
+                  }
+                  className="w-9 h-9 rounded-sm border text-red-500 border-red-300 bg-gray-50 hover:bg-gray-100 flex items-center justify-center"
+                >
+                  <Minus size={16} />
+                </motion.button>
 
-    <div className="flex items-center gap-3 my-2">
-      {/* Decrease */}
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.9 }}
-        onClick={() =>
-          formik.setFieldValue(
-            "sortOrder",
-            Math.max((formik.values.sortOrder || 0) - 1, 0)
-          )
-        }
-        className="w-9 h-9 rounded-sm border text-red-500 border-red-300 bg-gray-50 hover:bg-gray-100 flex items-center justify-center"
-      >
-        <Minus size={16} />
-      </motion.button>
+                {/* Value */}
+                <input
+                  disabled
+                  type="number"
+                  min="0"
+                  name="sortOrder"
+                  value={formik.values.sortOrder || 0}
+                  onChange={formik.handleChange}
+                  className="max-w-20 text-center flex text-gray-500 place-items-center  border border-gray-300 rounded-md p-2 font-semibold   outline-none cursor-none "
+                />
 
-      {/* Value */}
-      <input
-      disabled
-        type="number"
-        min="0"
-        name="sortOrder"
-        value={formik.values.sortOrder || 0}
-        onChange={formik.handleChange}
-        className="max-w-20 text-center flex text-gray-500 place-items-center  border border-gray-300 rounded-md p-2 font-semibold   outline-none cursor-none "
-      />
+                {/* Increase */}
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() =>
+                    formik.setFieldValue(
+                      "sortOrder",
+                      (formik.values.sortOrder || 0) + 1,
+                    )
+                  }
+                  className="w-9 h-9 rounded-sm border text-green-500 border-green-300 bg-gray-50 hover:bg-gray-100 flex items-center justify-center"
+                >
+                  <Plus size={16} />
+                </motion.button>
 
-      {/* Increase */}
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.9 }}
-        onClick={() =>
-          formik.setFieldValue(
-            "sortOrder",
-            (formik.values.sortOrder || 0) + 1
-          )
-        }
-      className="w-9 h-9 rounded-sm border text-green-500 border-green-300 bg-gray-50 hover:bg-gray-100 flex items-center justify-center"
-      >
-        <Plus size={16} />
-      </motion.button>
+                {/* Reset */}
+                <motion.button
+                  type="button"
+                  whileTap={{ rotate: -90, scale: 0.9 }}
+                  onClick={() => formik.setFieldValue("sortOrder", 0)}
+                  className="text-sm text-red-500 hover:text-gray-800 ml-2"
+                >
+                  Reset
+                </motion.button>
+              </div>
 
-      {/* Reset */}
-      <motion.button
-        type="button"
-        whileTap={{ rotate: -90, scale: 0.9 }}
-        onClick={() => formik.setFieldValue("sortOrder", 0)}
-        className="text-sm text-red-500 hover:text-gray-800 ml-2"
-      >
-        Reset
-      </motion.button>
-    </div>
+              <p className="text-xs text-gray-500">
+                Lower number = shown earlier in category list.
+              </p>
+            </div>
 
-    <p className="text-xs text-gray-500">
-      Lower number = shown earlier in category list.
-    </p>
-  </div>
-
-
-{/* ===============================
+            {/* ===============================
  🔘 CATEGORY STATUS
  =============================== */}
-<div className="space-y-3">
-  <label className="text-sm font-medium text-gray-700 mb-3">
-    Category Status
-  </label>
+            <div className="space-y-3">
+              <label className="text-sm font-medium text-gray-700 mb-3">
+                Category Status
+              </label>
 
-  <div className="flex gap-4 mt-3">
-    {/* ACTIVE */}
-    <motion.label
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
-      className={`flex-1 border rounded-md p-4 cursor-pointer transition-all ${
-        formik.values.status === "active"
-          ? "border-green-500 bg-green-50 shadow-sm"
-          : "border-gray-300 bg-white"
-      }`}
-    >
-      <input
-        type="radio"
-        name="status"
-        value="active"
-        checked={formik.values.status === "active"}
-        onChange={formik.handleChange}
-        className="hidden"
-      />
+              <div className="flex gap-4 mt-3">
+                {/* ACTIVE */}
+                <motion.label
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  className={`flex-1 border rounded-md p-4 cursor-pointer transition-all ${
+                    formik.values.status === "active"
+                      ? "border-green-500 bg-green-50 shadow-sm"
+                      : "border-gray-300 bg-white"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="status"
+                    value="active"
+                    checked={formik.values.status === "active"}
+                    onChange={formik.handleChange}
+                    className="hidden"
+                  />
 
-      <div className="flex items-start gap-3">
-        <CheckCircle
-          size={22}
-          className={`${
-            formik.values.status === "active"
-              ? "text-green-600"
-              : "text-gray-400"
-          }`}
-        />
+                  <div className="flex items-start gap-3">
+                    <CheckCircle
+                      size={22}
+                      className={`${
+                        formik.values.status === "active"
+                          ? "text-green-600"
+                          : "text-gray-400"
+                      }`}
+                    />
 
-        <div>
-          <p className="font-semibold text-sm text-gray-800">
-            Active
-          </p>
-          <p className="text-xs text-gray-500">
-            Category is live and can be used for products
-          </p>
-        </div>
-      </div>
-    </motion.label>
+                    <div>
+                      <p className="font-semibold text-sm text-gray-800">
+                        Active
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        Category is live and can be used for products
+                      </p>
+                    </div>
+                  </div>
+                </motion.label>
 
-    {/* INACTIVE */}
-    <motion.label
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
-      className={`flex-1 border rounded-md p-4 cursor-pointer transition-all ${
-        formik.values.status === "inactive"
-          ? "border-red-500 bg-red-50 shadow-sm"
-          : "border-gray-300 bg-white"
-      }`}
-    >
-      <input
-        type="radio"
-        name="status"
-        value="inactive"
-        checked={formik.values.status === "inactive"}
-        onChange={formik.handleChange}
-        className="hidden"
-      />
+                {/* INACTIVE */}
+                <motion.label
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  className={`flex-1 border rounded-md p-4 cursor-pointer transition-all ${
+                    formik.values.status === "inactive"
+                      ? "border-red-500 bg-red-50 shadow-sm"
+                      : "border-gray-300 bg-white"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="status"
+                    value="inactive"
+                    checked={formik.values.status === "inactive"}
+                    onChange={formik.handleChange}
+                    className="hidden"
+                  />
 
-      <div className="flex items-start gap-3">
-        <XCircle
-          size={22}
-          className={`${
-            formik.values.status === "inactive"
-              ? "text-red-600"
-              : "text-gray-400"
-          }`}
-        />
+                  <div className="flex items-start gap-3">
+                    <XCircle
+                      size={22}
+                      className={`${
+                        formik.values.status === "inactive"
+                          ? "text-red-600"
+                          : "text-gray-400"
+                      }`}
+                    />
 
-        <div>
-          <p className="font-semibold text-sm text-gray-800">
-            Inactive
-          </p>
-          <p className="text-xs text-gray-500">
-            Products cannot be added or shown
-          </p>
-        </div>
-      </div>
-    </motion.label>
-  </div>
+                    <div>
+                      <p className="font-semibold text-sm text-gray-800">
+                        Inactive
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        Products cannot be added or shown
+                      </p>
+                    </div>
+                  </div>
+                </motion.label>
+              </div>
 
-  {/* WARNING NOTE */}
-  {formik.values.status === "inactive" && (
-    <motion.div
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-start gap-2 bg-yellow-50 border border-yellow-300 rounded-lg p-3"
-    >
-      <AlertTriangle size={16} className="text-yellow-600 mt-0.5" />
-      <p className="text-xs text-yellow-800">
-        This category will be hidden from customers and cannot be used for new products.
-      </p>
-    </motion.div>
-  )}
-</div>
+              {/* WARNING NOTE */}
+              {formik.values.status === "inactive" && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-start gap-2 bg-yellow-50 border border-yellow-300 rounded-lg p-3"
+                >
+                  <AlertTriangle size={16} className="text-yellow-600 mt-0.5" />
+                  <p className="text-xs text-yellow-800">
+                    This category will be hidden from customers and cannot be
+                    used for new products.
+                  </p>
+                </motion.div>
+              )}
+            </div>
 
-{/* ===============================
+            {/* ===============================
  👁 CATEGORY VISIBILITY
  =============================== */}
-<div className="space-y-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                Category Visibility
+              </label>
 
-  <label className="text-sm font-medium text-gray-700">
-    Category Visibility
-  </label>
+              {/* Toggle Card */}
+              <div className="flex items-center justify-between bg-white mt-3 border border-gray-300 p-3">
+                <div className="flex items-start gap-3">
+                  {formik.values.showCategory ? (
+                    <Eye size={22} className="text-green-600 mt-0.5" />
+                  ) : (
+                    <EyeOff size={22} className="text-gray-500 mt-0.5" />
+                  )}
 
-  {/* Toggle Card */}
-  <div className="flex items-center justify-between bg-white mt-3 border border-gray-300 p-3">
-    <div className="flex items-start gap-3">
-      {formik.values.showCategory ? (
-        <Eye size={22} className="text-green-600 mt-0.5" />
-      ) : (
-        <EyeOff size={22} className="text-gray-500 mt-0.5" />
-      )}
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      Show category to customers
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Control whether customers can see this category on your
+                      store.
+                    </p>
+                  </div>
+                </div>
 
-      <div>
-        <p className="text-sm font-semibold text-gray-800">
-          Show category to customers
-        </p>
-        <p className="text-xs text-gray-500">
-          Control whether customers can see this category on your store.
-        </p>
-      </div>
-    </div>
+                {/* Toggle Switch */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    formik.setFieldValue(
+                      "showCategory",
+                      !formik.values.showCategory,
+                    )
+                  }
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+                    formik.values.showCategory ? "bg-green-500" : "bg-gray-300"
+                  }`}
+                >
+                  <motion.span
+                    layout
+                    className="inline-block h-5 w-5 transform rounded-full bg-white shadow"
+                    animate={{
+                      x: formik.values.showCategory ? 20 : 2,
+                    }}
+                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                  />
+                </button>
+              </div>
 
-    {/* Toggle Switch */}
-    <button
-      type="button"
-      onClick={() =>
-        formik.setFieldValue(
-          "showCategory",
-          !formik.values.showCategory
-        )
-      }
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-        formik.values.showCategory
-          ? "bg-green-500"
-          : "bg-gray-300"
-      }`}
-    >
-      <motion.span
-        layout
-        className="inline-block h-5 w-5 transform rounded-full bg-white shadow"
-        animate={{
-          x: formik.values.showCategory ? 20 : 2,
-        }}
-        transition={{ type: "spring", stiffness: 500, damping: 30 }}
-      />
-    </button>
-  </div>
-
-  {/* Consequence Note */}
-  {!formik.values.showCategory && (
-    <motion.div
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-start gap-2 bg-yellow-50 border border-yellow-300 rounded-lg p-3"
-    >
-      <AlertTriangle size={16} className="text-yellow-600 mt-0.5" />
-      <p className="text-xs text-yellow-800">
-        Customers will not see this category on your store.
-        Products under this category will also be hidden from browsing,
-        but you can still manage them internally.
-      </p>
-    </motion.div>
-  )}
-</div>
-
-</div>
-
+              {/* Consequence Note */}
+              {!formik.values.showCategory && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-start gap-2 bg-yellow-50 border border-yellow-300 rounded-lg p-3"
+                >
+                  <AlertTriangle size={16} className="text-yellow-600 mt-0.5" />
+                  <p className="text-xs text-yellow-800">
+                    Customers will not see this category on your store. Products
+                    under this category will also be hidden from browsing, but
+                    you can still manage them internally.
+                  </p>
+                </motion.div>
+              )}
+            </div>
+          </div>
 
           {/* Actions */}
           <div className="actions flex place-items-center justify-end gap-4 w-full pb-15">
@@ -1550,25 +1542,25 @@ const availableParentCategories = categories?.filter(
               Cancel
             </button>
             <button
-                        disabled={uploading}
-                type="submit"
-            className={`flex justify-center items-center gap-3 px-4 py-1 h-10 rounded-sm shadow-lg text-white transition 
+              disabled={uploading}
+              type="submit"
+              className={`flex justify-center items-center gap-3 px-4 py-1 h-10 rounded-sm shadow-lg text-white transition 
         ${
           uploading
             ? "bg-gray-400 cursor-not-allowed"
             : "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
         }`}
             >
-                   {uploading ? (
-                                                  <>
-                                                    <FaSpinner className="animate-spin text-white" />
-                                                    Uploading...
-                                                  </>
-                                                ) : (
-                                                  <>
-                                                      Update <RxUpdate />
-                                                  </>
-                                                )}
+              {uploading ? (
+                <>
+                  <FaSpinner className="animate-spin text-white" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  Update <RxUpdate />
+                </>
+              )}
             </button>
           </div>
         </form>

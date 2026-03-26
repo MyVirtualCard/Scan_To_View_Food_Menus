@@ -17,37 +17,67 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
   const MAX_IMAGES = 5;
 
   /* ---------------- ADD / REMOVE VARIANT ---------------- */
-  const handleAddVariant = () => {
-    const newVariant = {
-      label: "",
-      qty: "",
-      unit: "",
-      price: "",
-      offerPrice: "",
-      discount: 0,
-      gst: 0,
-      gstType: "exclusive",
-      stock: "",
-      sku: "",
-      skuMode: "auto",
-      barcode: "",
-      productLabel: "none",
+const handleAddVariant = () => {
+  const variants = formik.values.variants || [];
 
-      ImageType: "Upload_Image",
+  // 👉 check last variant (same logic as your first function)
+  if (variants.length > 0) {
+    const lastIndex = variants.length - 1;
+    const lastVariant = variants[lastIndex];
 
-      images: [],
-      ImageAddress: [],
-      // 🔥 MISSING FIELDS (FIX)
-      newImages: [],
-      deletedImages: [],
-      _tempImageUrl: "",
-    };
+    const isIncomplete =
+      !lastVariant.qty ||
+      !lastVariant.unit ||
+      !lastVariant.price ||
+      lastVariant.stock === "" ||
+      (lastVariant.ImageType === "Upload_Image"
+        ? !lastVariant.images?.length
+        : !lastVariant.ImageAddress?.length);
 
-    formik.setFieldValue("variants", [
-      newVariant,
-      ...(formik.values.variants || []),
-    ]);
+    if (isIncomplete) {
+      toast.error("Complete the current variant before adding a new one");
+
+      // 👉 focus last variant
+      setActiveEditIndex(lastIndex);
+      return;
+    }
+  }
+
+  // ✅ create new variant (merged structure)
+  const newVariant = {
+    label: "",
+    qty: "",
+    unit: "",
+    price: "",
+    offerPrice: "",
+    discount: 0,
+    gst: 0,
+    gstType: "exclusive",
+    stock: "",
+    sku: "",
+    skuMode: "auto",
+    barcode: "",
+    productLabel: "none",
+
+    ImageType: "Upload_Image",
+
+    images: [],
+    ImageAddress: [],
+
+    // 🔥 keep your extra fields
+    newImages: [],
+    deletedImages: [],
+    _tempImageUrl: "",
   };
+
+  // ✅ append at bottom (correct UX)
+  const updated = [...variants, newVariant];
+
+  formik.setFieldValue("variants", updated);
+
+  // 👉 open newly added variant
+  setActiveEditIndex(updated.length - 1);
+};
 
 
   /* ---------------- IMAGE UPLOAD (UPDATE MODE) ---------------- */

@@ -1976,6 +1976,7 @@ const ProductCard = ({
 
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
+import { OffersProductCard } from "../ProductCardDesigns/OffersProductCard";
 
 
 /* ---------- Main Component ---------- */
@@ -2057,7 +2058,7 @@ if (!randomProducts.length) return null;
         gap-4
       ">
         {randomProducts?.map((item) => (
-          <ProductCard
+          <OffersProductCard
             key={item._id}
             item={item}
             navbarStyling={navbarStyling}
