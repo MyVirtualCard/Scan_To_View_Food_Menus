@@ -142,6 +142,7 @@ const GroceryVariantSchema = new mongoose.Schema({
     type: String,
     enum: [
       "Piece",
+      "Bunch ",
       "Pack",
       "Set",
       "Pair",

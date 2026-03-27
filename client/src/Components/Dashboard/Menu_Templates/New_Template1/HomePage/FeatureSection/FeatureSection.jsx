@@ -58,10 +58,24 @@ const itemVariants = {
     transition: { duration: 0.5, ease: "easeOut" },
   },
 };
+const hexToRGBA = (hex, alpha = 0.5) => {
+  if (!hex) return `rgba(0,0,0,${alpha})`;
 
-export default function FeatureSection() {
+  const clean = hex.replace("#", "");
+  const bigint = parseInt(clean, 16);
+
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+export default function FeatureSection({mobileNavbarStyle}) {
   return (
-    <div className="w-full px-2 pt-10 pb-15  bg-gradient-to-br from-[#a4e764] via-[#ffffff] to-[#a4e764] mx-auto flex flex-col place-items-center justify-center">
+    <div className="w-full px-2 pt-10 pb-15  bg-gradient-to-br from-[#c6c9c4] via-[#ffffff] to-[#c6c9c4] mx-auto flex flex-col place-items-center justify-center"   style={{
+    background: `${hexToRGBA(mobileNavbarStyle?.iconColor, 0.5) || "#ffffff"}`,
+    color:`${mobileNavbarStyle?.color || '#000'}`
+  }}>
       <div className="text-center mb-5 sm:mb-10 sm:px-4 px-2">
   <h3 className="text-2xl font-bold text-gray-900">
     Why Shop With Us

@@ -13,7 +13,13 @@ import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import TemplateLoader from "./Loader/TemplateLoader";
 import { Helmet } from "react-helmet-async";
-import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import signinImage from "../../../../assets/undraw/signin.svg";
 import {
   Search,
@@ -64,8 +70,16 @@ const New_Template1 = ({
   isShopBasePage,
   isLoading,
 }) => {
-  const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle,isVariantSheetOpen, setIsVariantSheetOpen } =
-    useContext(AppContext);
+  const {
+    backendUrl,
+    setClient,
+    cart,
+    client,
+    signUpToggle,
+    setSignUpToggle,
+    isVariantSheetOpen,
+    setIsVariantSheetOpen,
+  } = useContext(AppContext);
   let navigate = useNavigate();
 
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
@@ -85,7 +99,7 @@ const New_Template1 = ({
           withCredentials: true,
         });
         if (res.data.success) {
-          console.log(res.data)
+          console.log(res.data);
           setClient(res.data.client);
         } else {
           setClient(null);
@@ -221,36 +235,49 @@ const New_Template1 = ({
     }
   }, [loading]);
 
-const location = useLocation();
-const { shopUsername } = useParams();
+  const location = useLocation();
+  const { shopUsername } = useParams();
 
-const pathname = location.pathname.replace(/\/+$/, "") || "/";
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
 
-const isShopHomePage =
-  pathname === "/" || (shopUsername && pathname === `/${shopUsername}`);
+  const isShopHomePage =
+    pathname === "/" || (shopUsername && pathname === `/${shopUsername}`);
 
+  const navbarTheme = Shop?.theme?.navbar || {};
+  const coreTheme = Shop?.theme?.core || {};
 
-const navbarTheme = Shop?.theme?.navbar || {};
-const coreTheme = Shop?.theme?.core || {};
+  const themeColors = {
+    background: navbarTheme.background || "#0b5d5b",
+    text: navbarTheme.text || "#ffffff",
+    hoverText: navbarTheme.hoverText || coreTheme.primary || "#f97316",
+    iconColor: navbarTheme.iconColor || "#ffffff",
+    searchBg: "#ffffff",
+    searchText: "#1f2937",
+    searchPlaceholder: "#9ca3af",
+    badgeBg: coreTheme.primary || "#ef4444",
+    badgeText: coreTheme.buttonText || "#ffffff",
+  };
 
-const themeColors = {
-  background: navbarTheme.background || "#0b5d5b",
-  text: navbarTheme.text || "#ffffff",
-  hoverText: navbarTheme.hoverText || coreTheme.primary || "#f97316",
-  iconColor: navbarTheme.iconColor || navbarTheme.text || "#ffffff",
-  searchBg: "#ffffff",
-  searchText: "#1f2937",
-  searchPlaceholder: "#9ca3af",
-  badgeBg: coreTheme.primary || "#ef4444",
-  badgeText: coreTheme.buttonText || "#ffffff",
-};
+  const mobileNavbarStyle = {
+    backgroundColor: themeColors.background,
+    color: themeColors.text,
+    iconColor: themeColors.iconColor,
+    borderBottomLeftRadius: isShopHomePage ? "20px" : "0px",
+    borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
+  };
 
-const mobileNavbarStyle = {
-  backgroundColor: themeColors.background,
-  color: themeColors.text,
-  borderBottomLeftRadius: isShopHomePage ? "20px" : "0px",
-  borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
-};
+const path = location.pathname;
+
+// normalize
+const shopBasePath = `/${Shop?.shopUsername}`;
+
+const isHome =
+  path === "/" || path === shopBasePath;
+
+const isAllowedPage =
+  isHome ||
+  path.includes("/categories") ||
+  path.includes("/top-picks");
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
@@ -535,7 +562,9 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
           </>
         )}
         {/* Scroll To Top */}
-        <ScrollToTopButton />
+        <ScrollToTopButton    mobileNavbarStyle={mobileNavbarStyle}
+            themeColors={themeColors}
+            coreTheme={coreTheme} />
 
         {/* Navbar */}
 
@@ -554,30 +583,30 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
         </div>
 
         <div
-  className="block md:hidden sticky top-0 z-50 overflow-hidden shadow-md"
-  style={mobileNavbarStyle}
->
-  <MobileTopNavbar
-    Shop={Shop}
-    open={open}
-    setOpen={setOpen}
-    sideMenuToggle={sideMenuToggle}
-    setSideMenuToggle={setSideMenuToggle}
-    Categories={Categories}
-    isShopBasePage={isShopBasePage}
-    cartOpen={cartOpen}
-    setCartOpen={setCartOpen}
-    Items={Items}
-    mobileNavbarStyle={mobileNavbarStyle}
-    themeColors={themeColors}
-    coreTheme={coreTheme}
-  />
-</div>
+          className="block md:hidden sticky top-0 z-50 overflow-hidden shadow-md"
+          style={mobileNavbarStyle}
+        >
+          <MobileTopNavbar
+            Shop={Shop}
+            open={open}
+            setOpen={setOpen}
+            sideMenuToggle={sideMenuToggle}
+            setSideMenuToggle={setSideMenuToggle}
+            Categories={Categories}
+            isShopBasePage={isShopBasePage}
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+            Items={Items}
+            mobileNavbarStyle={mobileNavbarStyle}
+            themeColors={themeColors}
+            coreTheme={coreTheme}
+          />
+        </div>
         {isShopBasePage && (
           <>
             {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
             {Categories.length > 0 && (
-              <MobileCategoryStrip Categories={Categories} Shop={Shop}/>
+              <MobileCategoryStrip Categories={Categories} Shop={Shop} />
             )}
 
             <CategoryList Categories={Categories} Shop={Shop} />
@@ -595,7 +624,13 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
             )}
 
             {Categories?.some((cat) => cat.banner?.length > 0) && (
-              <CategoryBanner Categories={Categories} Shop={Shop} />
+              <CategoryBanner
+                Categories={Categories}
+                Shop={Shop}
+                mobileNavbarStyle={mobileNavbarStyle}
+                themeColors={themeColors}
+                coreTheme={coreTheme}
+              />
             )}
 
             {Items.length === 0 ? (
@@ -608,34 +643,41 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
               />
             )}
 
-            <FeatureSection />
-            <NewsletterSection />
+            <FeatureSection  mobileNavbarStyle={mobileNavbarStyle}
+            themeColors={themeColors}
+            coreTheme={coreTheme}/>
+            <NewsletterSection  mobileNavbarStyle={mobileNavbarStyle}
+            themeColors={themeColors}
+            coreTheme={coreTheme}/>
 
             <div className="block sm:hidden">
-              <BottomNavbar
+              {isAllowedPage &&    <BottomNavbar
                 shopUsername={Shop?.shopUsername}
                 customDomain={Shop?.customDomain}
                 isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
-                    mobileNavbarStyle={mobileNavbarStyle}
-    themeColors={themeColors}
-    coreTheme={coreTheme}
-              />
+                mobileNavbarStyle={mobileNavbarStyle}
+                themeColors={themeColors}
+                coreTheme={coreTheme}
+              />}
+           
             </div>
           </>
         )}
-          <div className="block sm:hidden">
-              <BottomNavbar
+        <div className="block sm:hidden">
+            {isAllowedPage &&    <BottomNavbar
                 shopUsername={Shop?.shopUsername}
                 customDomain={Shop?.customDomain}
                 isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
-                    mobileNavbarStyle={mobileNavbarStyle}
-    themeColors={themeColors}
-    coreTheme={coreTheme}
-              />
-            </div>
+                mobileNavbarStyle={mobileNavbarStyle}
+                themeColors={themeColors}
+                coreTheme={coreTheme}
+              />}
+        </div>
         {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
         <main className="flex-1 sm:p-2">{children}</main>
-        <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage} />
+        <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage}   mobileNavbarStyle={mobileNavbarStyle}
+                themeColors={themeColors}
+                coreTheme={coreTheme} />
 
         {/* Order Success */}
 

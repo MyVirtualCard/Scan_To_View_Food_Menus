@@ -1019,6 +1019,7 @@ import Slider from "react-slick";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import MobileProductCard from "../../ProductCardDesigns/MobileProductCard";
 import { CompactRailProductCard } from "../../ProductCardDesigns/CompactRailProductCard";
+import { OffersProductCard } from "../../ProductCardDesigns/OffersProductCard";
 
 const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
 
@@ -1220,11 +1221,12 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
               Shop={Shop}
             /> */}
             <div className="block sm:hidden">
-  <CompactRailProductCard
+  <OffersProductCard
     item={item}
     Categories={Categories}
     Shop={Shop}
     addToCart={addToCart}
+    
   />
   
 </div>

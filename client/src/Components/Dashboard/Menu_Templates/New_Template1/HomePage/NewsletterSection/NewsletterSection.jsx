@@ -13,7 +13,7 @@ const DUMMY_NEWSLETTER_CONFIG = {
   ctaText: "Subscribe",
 };
 
-export default function NewsletterSection({ config }) {
+export default function NewsletterSection({ config,mobileNavbarStyle }) {
   // 🔑 Decide final config
   const finalConfig =
     config === undefined || config === null
@@ -56,7 +56,9 @@ export default function NewsletterSection({ config }) {
                 key={i}
                 className="flex items-center gap-2 text-sm text-gray-700"
               >
-                <CheckCircle size={16} className="text-emerald-600" />
+                <CheckCircle size={16}  style={{
+    color:`${mobileNavbarStyle?.backgroundColor || '#000'}`
+  }}/>
                 {perk}
               </li>
             ))}
@@ -97,6 +99,10 @@ export default function NewsletterSection({ config }) {
                 hover:bg-black
                 transition
               "
+                style={{
+    background:`${mobileNavbarStyle?.backgroundColor || '#000'}`,
+        color:`${mobileNavbarStyle?.color || '#000'}`,
+  }}
             >
               {finalConfig.ctaText} Now
             </button>

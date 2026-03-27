@@ -273,7 +273,7 @@ const UpdateItemForm = ({
     "Set",
     "Pair",
     "Combo",
-
+   "Bunch ",
     // Weight
     "Kg",
     "Gram",

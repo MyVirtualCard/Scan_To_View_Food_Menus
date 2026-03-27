@@ -101,6 +101,7 @@ const AddItemForm = ({
     "Set",
     "Pair",
     "Combo",
+    "Bunch ",
 
     // Weight
     "Kg",

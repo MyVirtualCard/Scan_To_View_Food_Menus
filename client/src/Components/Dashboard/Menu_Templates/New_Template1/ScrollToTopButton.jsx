@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function ScrollToTopButton() {
+export default function ScrollToTopButton({mobileNavbarStyle}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -32,9 +32,9 @@ export default function ScrollToTopButton() {
           onClick={scrollToTop}
           aria-label="Scroll to top"
           className="
-            fixed bottom-2 right-2 sm:right-2 z-[999]
+            fixed bottom-2 right-2 sm:right-2 z-[800]
             sm:w-11 sm:h-11 w-9 h-9
-            rounded-sm
+            rounded-full
             bg-gray-800 text-white
             flex items-center justify-center
             shadow-lg
@@ -43,6 +43,10 @@ export default function ScrollToTopButton() {
             active:scale-95
             transition-all
           "
+        style={{
+    background: `${mobileNavbarStyle?.backgroundColor || "#ffffff"}`,
+    color:`${mobileNavbarStyle?.color || '#000'}`
+  }}
         >
           <ChevronUp size={20} />
         </motion.button>

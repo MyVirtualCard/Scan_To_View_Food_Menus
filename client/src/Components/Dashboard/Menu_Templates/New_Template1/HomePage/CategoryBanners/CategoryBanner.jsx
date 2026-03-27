@@ -12,7 +12,9 @@ const shuffleArray = (arr) => {
   return copy;
 };
 
-const CategoryBanner = ({ Categories = [],Shop }) => {
+const CategoryBanner = ({ Categories = [],Shop,  mobileNavbarStyle,
+  themeColors,
+  coreTheme }) => {
 let navigate=useNavigate();
 
 const allBanners = useMemo(() => {
@@ -68,7 +70,7 @@ const manualChange = (direction) => {
   });
 };
 
-const Description = ({ text }) => {
+const Description = ({ text,mobileNavbarStyle }) => {
   const ref = useRef(null);
   const [expanded, setExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -95,7 +97,10 @@ const Description = ({ text }) => {
       {isOverflowing && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="mt-2 flex items-end justify-end w-full gap-1 text-sm font-semibold text-[#476F00] hover:gap-2 transition-all"
+          className="mt-2 flex items-end justify-end w-full gap-1 text-sm font-semibold  hover:gap-2 transition-all"
+            style={{
+    color:`${mobileNavbarStyle?.backgroundColor || '#000'}`
+  }}
         >
           {expanded ? "Show less" : "Read more"}
           {expanded ? (
@@ -113,7 +118,7 @@ const Description = ({ text }) => {
   return (
 
 
-<div className="w-full mb-10 bg-gradient-to-br from-[#bbf189] via-[#ffffff] to-[#bbf189] py-8 md:py-0 sm:px-3 md:px-0 sm:my-5">
+<div className={`w-full mb-10 bg-gradient-to-br from-[#dcdfd7] via-[#ffffff] to-[#e4e4e4] py-8 md:py-0 sm:px-3 md:px-0 sm:my-5`}>
 <div
   className="
     relative max-w-8xl mx-auto
@@ -130,7 +135,10 @@ const Description = ({ text }) => {
 
     {/* LEFT – SMALL CONTENT PANEL */}
     <div className="relative z-20 flex flex-col justify-center px-3 md:px-8 py-2 sm:py-4  backdrop-blur-sm">
-      <span className="uppercase tracking-widest text-[13px] text-[#476F00] font-semibold mb-2">
+      <span className="uppercase tracking-widest text-[13px] font-semibold mb-2"   style={{
+
+    color:`${mobileNavbarStyle?.backgroundColor || '#000'}`
+  }}>
         Explore Category
       </span>
 
@@ -139,7 +147,7 @@ const Description = ({ text }) => {
       </h2>
 
       <div className="text-md text-gray-600 mb-5 line-clamp-6 sm:line-clamp-8">
-  <Description text={current.description} />
+  <Description text={current.description} mobileNavbarStyle={mobileNavbarStyle} />
 </div>
 
       <div className="flex flex-row justify-center md:justify-start gap-5 w-full">
@@ -149,11 +157,15 @@ const Description = ({ text }) => {
   className="
     group relative inline-flex items-center justify-center
     px-8 py-2.5
-    bg-[#476F00] text-white text-sm font-semibold
+    text-sm font-semibold
     overflow-hidden
     transition-all duration-300
     hover:bg-white hover:text-gray-700 hover:border hover:border-gray-400
   "
+    style={{
+    background: `${mobileNavbarStyle?.backgroundColor || "#ffffff"}`,
+    color:`${mobileNavbarStyle?.color || '#000'}`
+  }}
 >
 
   {/* TEXT */}

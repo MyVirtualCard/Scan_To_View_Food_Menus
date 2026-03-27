@@ -722,7 +722,7 @@ console.log(
     color: hexToRGBA(cardTheme.savedPrice,1),
   }}
 >
-            You save ₹{Math.max(0, originalPrice - displayPrice)}
+       You save ₹{Math.max(0, originalPrice - displayPrice).toFixed(2)}
           </div>
         )}
       </div>
@@ -756,7 +756,9 @@ console.log(
                 </p>
 
                 {!!activePopupSelection.label && (
-                  <p className="mt-0.5 text-[12px] font-medium text-[#0b8f43]">
+                  <p className="mt-0.5 text-[12px] font-medium text-[#0b8f43]"      style={{
+  color: cardTheme.badgeBg,
+}}>
                     {activePopupSelection.label}
                   </p>
                 )}
@@ -853,7 +855,11 @@ console.log(
                             )}
 
                             {rowDiscount > 0 && (
-                              <span className="rounded bg-[#8ab84f] px-1.5 py-[1px] text-[9px] font-bold text-white">
+                              <span className="rounded bg-[#8ab84f] px-1.5 py-[1px] text-[9px] font-bold text-white"   style={{
+    borderColor: hexToRGBA(cardTheme.savedPrice,0.40),
+    backgroundColor: hexToRGBA(cardTheme.savedPrice, 0.12), // light shade
+    color: hexToRGBA(cardTheme.savedPrice,1),
+  }}>
                                 {rowDiscount}% OFF
                               </span>
                             )}
@@ -900,6 +906,11 @@ console.log(
                               addToCart?.(item, selection, 1);
                             }}
                             className="h-8 min-w-[70px] rounded-[2px] bg-[#0b8f43] px-3 text-[13px] font-semibold text-white"
+                              style={{
+    borderColor: hexToRGBA(cardTheme.btnBg,0.90),
+    backgroundColor: hexToRGBA(cardTheme.btnBg, 0.82), // light shade
+    color: hexToRGBA(cardTheme.btnText,1),
+  }}
                           >
                             Add
                           </button>

@@ -1523,7 +1523,7 @@ const handleOpenVariantSheet = (e) => {
 
         {discount > 0 && (
           <div className="mt-1.5 border border-dashed border-[#8ab765] bg-[#e5f3c8] px-1.5 py-1 text-[10px] font-medium leading-none text-[#5c8122]">
-            You save ₹{Math.max(0, originalPrice - displayPrice)}
+            You save ₹{Math.max(0, originalPrice - displayPrice).toFixed(2)}
           </div>
         )}
       </div>
