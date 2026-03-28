@@ -545,7 +545,7 @@ const MyWishList = () => {
               </button>
             </nav>
 
-            <div className="flex justify-start flex-col md:flex-row gap-4 w-full  min-h-[100vh] relative ">
+            <div className="flex justify-start flex-col md:flex-row gap-4 w-full  min-h-[30vh] relative border border-b-gray-300 ">
               <div className="left flex-6 bg-white sm:p-1 sm:pb-4  w-full h-full relative ">
                 <WishList Categories={Categories} />
               </div>

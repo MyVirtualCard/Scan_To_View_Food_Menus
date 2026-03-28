@@ -749,6 +749,7 @@ style={{ WebkitTapHighlightColor: "transparent" }}
 
 import { Link } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
+import { OffersProductCard } from "../ProductCardDesigns/OffersProductCard";
 
 
 /* ---------- Main Component ---------- */
@@ -840,11 +841,12 @@ if (!randomProducts.length) return null;
         gap-4
       ">
         {randomProducts?.map((item) => (
-          <ProductCard
-            key={item._id}
+          <OffersProductCard
+          key={item._id}
             item={item}
             navbarStyling={navbarStyling}
             Categories={Categories}
+            Shop={Shop}
           />
         ))}
       </div>

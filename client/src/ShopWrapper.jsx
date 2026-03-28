@@ -166,6 +166,34 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
   const SelectedComponent =
     templateMap[SelectedTemplate] || templateMap[1];
 
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
+
+  const isShopHomePage =
+    pathname === "/" || (shopData?.Shop?.shopUsername && pathname === `/${shopData?.Shop?.shopUsername}`);
+
+  const navbarTheme = shopData?.Shop?.theme?.navbar || {};
+  const coreTheme = shopData?.Shop?.theme?.core || {};
+
+  const themeColors = {
+    background: navbarTheme.background || "#0b5d5b",
+    text: navbarTheme.text || "#ffffff",
+    hoverText: navbarTheme.hoverText || coreTheme.primary || "#f97316",
+    iconColor: navbarTheme.iconColor || "#ffffff",
+    searchBg: "#ffffff",
+    searchText: "#1f2937",
+    searchPlaceholder: "#9ca3af",
+    badgeBg: coreTheme.primary || "#ef4444",
+    badgeText: coreTheme.buttonText || "#ffffff",
+  };
+
+  const mobileNavbarStyle = {
+    backgroundColor: themeColors.background,
+    color: themeColors.text,
+    iconColor: themeColors.iconColor,
+    borderBottomLeftRadius: isShopHomePage ? "20px" : "0px",
+    borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
+  };
+
   return (
     <SelectedComponent
       Shop={shopData.Shop}
@@ -183,6 +211,7 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
           isShopBasePage,
           cartOpen,
           setCartOpen,
+          mobileNavbarStyle
         }}
       />
     </SelectedComponent>

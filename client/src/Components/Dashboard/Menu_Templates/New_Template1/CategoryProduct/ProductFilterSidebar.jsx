@@ -354,7 +354,12 @@ const productTypes = useMemo(() => {
         <div className="flex flex-col gap-2 max-h-150 overflow-y-auto pr-1">
    {filteredCategories.map((cat) => {
   const isActive = slug === cat.slug;
-
+const image =
+  cat?.ImageType === "Upload_Image"
+    ? cat?.image?.url
+    : cat?.ImageType === "Paste_Image_Address"
+    ? cat?.ImageAddress
+    : cat?.IconLink || "/placeholder.png";
   return (
     <Link
       key={cat._id}
@@ -381,7 +386,7 @@ const productTypes = useMemo(() => {
         `}
       >
         <img
-          src={cat?.image?.url}
+          src={image}
           alt={cat.categoryName}
           className="w-full h-full object-cover"
         />

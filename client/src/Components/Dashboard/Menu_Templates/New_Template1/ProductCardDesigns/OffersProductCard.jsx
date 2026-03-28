@@ -167,6 +167,52 @@ const cardTheme = {
     return "/placeholder.png";
   }, [activeSource, item]);
 
+  const images = useMemo(() => {
+  const source = activeSource || item;
+
+  if (!source) return ["/placeholder.png"];
+
+  // 🔥 Handle Paste Image Address
+  if (source.ImageType === "Paste_Image_Address") {
+    if (Array.isArray(source.ImageAddress)) {
+      return source.ImageAddress;
+    }
+    return [source.ImageAddress];
+  }
+
+  // 🔥 Handle uploaded images array
+  if (Array.isArray(source.images) && source.images.length > 0) {
+    return source.images.map((img) => img?.url || img);
+  }
+
+  // 🔥 Single image fallback
+  if (source?.image?.url) return [source.image.url];
+
+  return ["/placeholder.png"];
+}, [activeSource, item]);
+const [isHovered, setIsHovered] = useState(false);
+const [hoverIndex, setHoverIndex] = useState(0);
+
+const hasMultipleImages = images.length > 1;
+useEffect(() => {
+  if (!isHovered || !hasMultipleImages) return;
+
+  let interval = setInterval(() => {
+    setHoverIndex((prev) => (prev + 1) % images.length);
+  }, 1500);
+
+  return () => clearInterval(interval);
+}, [isHovered, images, hasMultipleImages]);
+const handleMouseEnter = () => {
+  if (!hasMultipleImages) return;
+  setIsHovered(true);
+  setHoverIndex(1); // start from 2nd image
+};
+
+const handleMouseLeave = () => {
+  setIsHovered(false);
+  setHoverIndex(0); // 🔥 reset to first image
+};
   const selectedLabel = useMemo(() => {
     if (isFootwear) {
       const sizeLabel = selectedFootwearSize?.size || "";
@@ -521,6 +567,49 @@ useEffect(() => {
 
   setIsSingleLine(lines === 1);
 }, [item?.itemName, selectedLabel]);
+
+const normalizedVariants = useMemo(() => {
+  if (isGrocery) {
+    return item.variants.map((v) => ({
+      id: v._id,
+      label: v.label || v.size,
+      price: v.offerPrice ?? v.price,
+      originalPrice: v.price,
+      discount:
+        v.discount ||
+        (v.price && v.offerPrice
+          ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+          : 0),
+      stock: v.stock,
+      type: "Grocery",
+      raw: v,
+    }));
+  }
+
+  if (isClothing) {
+    return item.sizes.map((s) => ({
+      id: s._id,
+      label: s.size || s.label,
+      price: s.offerPrice ?? s.price,
+      originalPrice: s.price,
+      discount:
+        s.discount ||
+        (s.price && s.offerPrice
+          ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
+          : 0),
+      stock: s.stock,
+      type: "Clothing",
+      raw: s,
+    }));
+  }
+
+  return [];
+}, [item, isGrocery, isClothing]);
+const activeItem = useMemo(() => {
+  if (isFootwear) return selectedFootwearColor || selectedFootwearSize;
+  if (isClothing) return selectedSize;
+  return selectedVariant;
+}, [isFootwear, isClothing, selectedVariant, selectedSize, selectedFootwearSize, selectedFootwearColor]);
   return (
     <div
       onClick={handleOpenProduct}
@@ -558,19 +647,10 @@ useEffect(() => {
   onClick={(e) => {
     e.stopPropagation();
     toggleWishlist(item, resolvedSelection);
-    console.log("BUTTON identity", buildWishlistIdentity(item, resolvedSelection));
-console.log(
-  "MATCHED?",
-  isInWishlist(item, resolvedSelection),
-  wishlist
-);
   }}
   className="absolute top-0 right-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-transparent shadow"
 >
-{/* <Heart
-  size={18}
-  className={isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"}
-/> */}
+
 <Heart
   size={18}
   style={{
@@ -579,16 +659,36 @@ console.log(
   }}
 />
 </button>
-        <div className="flex h-[100px] items-center justify-center">
-          <img
-            src={image}
-            alt={item?.itemName}
-            className={`h-[100px] w-full object-contain ${
-              isOutOfStock ? "opacity-50" : ""
-            }`}
-            loading="lazy"
-          />
-        </div>
+<div
+  className="relative flex h-[100px] items-center justify-center overflow-hidden"
+  onMouseEnter={handleMouseEnter}
+  onMouseLeave={handleMouseLeave}
+>
+  {hasMultipleImages ? (
+    images.map((img, index) => (
+      <img
+        key={index}
+        src={img}
+        alt={item?.itemName}
+        className={`absolute h-[100px] w-full object-contain transition-opacity duration-500 ${
+          index === hoverIndex ? "opacity-100" : "opacity-0"
+        } ${isOutOfStock ? "opacity-50" : ""}`}
+        loading="lazy"
+        onError={(e) => (e.target.src = "/placeholder.png")}
+      />
+    ))
+  ) : (
+    <img
+      src={images[0]}
+      alt={item?.itemName}
+      className={`h-[100px] w-full object-contain ${
+        isOutOfStock ? "opacity-50" : ""
+      }`}
+      loading="lazy"
+      onError={(e) => (e.target.src = "/placeholder.png")}
+    />
+  )}
+</div>
 
         <div className="absolute -bottom-4 right-1.5 z-10">
           {cartQty > 0 ? (
@@ -1157,6 +1257,7 @@ console.log(
                   </div>
                 ))}
             </div>
+
           </div>
         </div>
       )}

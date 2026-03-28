@@ -74,7 +74,41 @@ const UpdateCategoryForm = ({
     );
     return res.data?.success ? res.data.allCategories : [];
   };
+  const [items, setItems] = useState([]);
+  // 🔹 Fetch items (all, parent, or sub)
+  const fetchItems = async (username, controller) => {
+    if (!username) return;
+    setLoading(true);
+    try {
+      const res = await axios.get(`${backendUrl}/api/item/shop/${username}`, {
+        withCredentials: true,
+        signal: controller?.signal,
+      });
 
+      if (res.data.success) {
+        setItems(res.data.data || []);
+      } else {
+        toast.error(res.data.message || "Something went wrong.");
+      }
+    } catch (err) {
+      if (!axios.isCancel(err)) {
+        toast.error(err.response?.data?.message || err.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const username = shop?.[0]?.shopUsername;
+    if (!username) return;
+
+    const controller = new AbortController();
+    fetchItems(username, controller);
+
+    return () => controller.abort();
+  }, [shop?.[0]?.shopUsername, backendUrl]);
+console.log(items)
   useEffect(() => {
     if (!shop?.[0]?.shopUsername || !SingleCategoryId) return;
 
@@ -519,7 +553,7 @@ const UpdateCategoryForm = ({
  =============================== */}
           <div className="bg-white  p-0 space-y-2 shadow-sm">
             {/* Category Type */}
-            <CategoryTypeUpdateSelector formik={formik} />
+            <CategoryTypeUpdateSelector formik={formik} items={items}/>
             {/* Header */}
             <div>
               <h3 className="text-lg font-semibold text-violet-500">

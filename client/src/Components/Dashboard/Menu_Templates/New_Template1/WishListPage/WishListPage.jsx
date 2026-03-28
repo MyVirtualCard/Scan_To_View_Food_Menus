@@ -115,53 +115,11 @@ const WishListPage = () => {
         {/* Cart Items */}
         {wishlist.length > 0 ? (
           <>
-                {/* ================= BREADCRUMB ================= */}
-        {/* <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full py-4 p-1">
-
-      <button
-        onClick={() => navigate(productsPath)}
-        className="text-gray-800 hover:text-gray-700 transition flex place-items-center justify-start gap-1"
-      >
-        <Home size={window.innerWidth>776 ? 15: 12}/>
-        Home
-      </button>
-
-      <span className="text-gray-400"><FaArrowRight/></span>
-      <button
-        onClick={() =>
-          navigate(
-            isMainDomain
-              ? `/${Shop?.shopUsername}/categories`
-              : `/categories`
-          )
-        }
-        className="text-gray-800 hover:text-gray-700 transition capitalize"
-      >
-        
-               Categories
-      </button>
-
-      <span className="text-gray-400"><FaArrowRight/></span>
-
-        <button
-        onClick={() =>
-          navigate(
-            isMainDomain
-              ? `/${Shop?.shopUsername}/products`
-              : `/products`
-          )
-        }
-        className="text-gray-800 hover:text-gray-700 transition capitalize"
-      >
-        
-               All Products
-      </button>
-
-    </nav> */}
+      
          
-          <div className="flex justify-start flex-col md:flex-row gap-4 w-full  min-h-[100vh] relative ">
-            <div className="left flex-6 bg-white sm:p-1 sm:pb-4  w-full h-full relative ">
-              {/* <WishList Categories={Categories} /> */}
+          <div className="flex justify-start flex-col md:flex-row gap-4 w-full  relative ">
+            <div className="left flex-6 bg-white sm:p-1 sm:pb-4  w-full  relative ">
+              
           <MyWishList/>
             </div>
             <div className="right flex-6">
