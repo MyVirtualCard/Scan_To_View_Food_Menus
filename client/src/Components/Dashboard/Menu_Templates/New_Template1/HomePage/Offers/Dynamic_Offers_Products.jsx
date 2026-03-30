@@ -1157,8 +1157,8 @@ const Dynamic_Offers_Products = ({
     hostname === "onlineshop4u.in" || hostname === "localhost";
 
   const productsPath = isMainDomain
-    ? `/${Shop?.shopUsername}/products`
-    : `/products`;
+    ? `/${Shop?.shopUsername}/top-picks`
+    : `/top-picks`;
   return (
     <div
       className="
@@ -1223,7 +1223,7 @@ const Dynamic_Offers_Products = ({
         {/* MOBILE VIEW → 3 ROW GRID */}
         {isMobile ? (
           <div className="grid grid-cols-2 gap-3 gap-y-6">
-            {offerProducts.slice(0, 10).map((item, index) => (
+            {offerProducts.slice(0, 16).map((item, index) => (
               <motion.div
                 key={item._id}
                 initial={{ opacity: 0, y: 20 }}

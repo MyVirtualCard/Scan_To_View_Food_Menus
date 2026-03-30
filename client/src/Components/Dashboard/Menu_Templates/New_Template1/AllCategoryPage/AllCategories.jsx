@@ -1,7 +1,7 @@
 
 
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 const getImage = (cat) =>
   cat?.ImageType === "Upload_Image"
@@ -15,13 +15,55 @@ const getMeta = (meta = "") => {
   return `${a.trim()} | ${b.trim()}`;
 };
 
-export default function AllCategories({ Categories = [],Shop }) {
+export default function AllCategories({ Categories = [],Shop ,Items, }) {
 
-  const sorted = useMemo(() => {
-    return [...Categories].sort(
-      (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+  let{mobileNavbarStyle}=useOutletContext();
+const validCategories = useMemo(() => {
+  if (!Categories?.length || !Items?.length) return [];
+
+  return Categories.filter((cat) => {
+    // ✅ Direct products in category
+    const hasDirectProducts = Items.some(
+      (item) =>
+        String(item?.parentCategory) === String(cat._id)
     );
-  }, [Categories]);
+
+    // ✅ Products inside subcategories
+    const hasSubProducts = cat.subCategories?.some((sub) =>
+      Items.some(
+        (item) =>
+          String(item?.subCategory) === String(sub._id)
+      )
+    );
+
+    return hasDirectProducts || hasSubProducts;
+  });
+}, [Categories, Items]);
+const sorted = useMemo(() => {
+  return [...validCategories].sort(
+    (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+  );
+}, [validCategories]);
+const getProductCount = (cat) => {
+  const uniqueIds = new Set();
+
+  Items.forEach((item) => {
+    const isDirect =
+      String(item.parentCategory) === String(cat._id);
+
+    const isSub =
+      cat.subCategories?.some(
+        (sub) =>
+          String(item.subCategory) === String(sub._id)
+      );
+
+    if (isDirect || isSub) {
+      uniqueIds.add(String(item._id)); // 🔥 avoid duplicates
+    }
+  });
+
+  return uniqueIds.size;
+};
 
   if (!sorted.length) return null;
 
@@ -52,93 +94,82 @@ export default function AllCategories({ Categories = [],Shop }) {
             sm:gap-6
           "
         >
-          {sorted.map((cat) => (
-            <Link
-              key={cat._id}
-              
-                to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-              className="group"
-            >
-       <div
-  className="
-    group
-    bg-white
-    rounded-sm
-    border border-gray-300
-    flex flex-col
-    justify-between
-    h-full
-    min-h-[200px]
-    transition-all duration-300 ease-out
-    hover:shadow-lg
-    hover:-translate-y-1
-  "
->
-  {/* IMAGE AREA */}
-  <div className="relative w-full h-[150px] bg-gray-50 rounded-t-xl overflow-hidden flex items-center justify-center">
+          
+ {sorted.map((cat) => {
+  const count = getProductCount(cat);
 
-    {/* Product Count Badge */}
-    {cat.productCount && (
-      <span className="absolute top-2 right-2 bg-black/70 text-white text-[10px] px-2 py-1 rounded-full">
-        {cat.productCount} Items
-      </span>
-    )}
+  if (!count) return null;
 
-    <img
-      src={getImage(cat)}
-      alt={cat.categoryName}
-      className="
-        max-h-[100%]
-        object-contain
-        transition-transform duration-500
-        sm:group-hover:scale-102
-      "
-      loading="lazy"
-    />
+  const validSubs = cat.subCategories?.filter((sub) =>
+    Items.some(
+      (item) => String(item.subCategory) === String(sub._id)
+    )
+  );
 
-    {/* Hover Overlay */}
-    <div className="
-      absolute inset-0
-      bg-black/0
-      group-hover:bg-black/5
-      transition duration-300
-    " />
-  </div>
-
-  {/* CONTENT AREA */}
-  <div className="flex flex-col flex-grow justify-between p-2 sm:p-4 text-center">
-
-    <div>
-      <h4 className="text-md font-semibold text-gray-900 line-clamp-1">
-        {cat.categoryName}
-      </h4>
-
-      {cat.metaKeywords && (
-        <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-          {getMeta(cat.metaKeywords)}
-        </p>
-      )}
-    </div>
-
-    {/* CTA */}
-    <span
-      className="
-        mt-4
-        text-xs
-        font-medium
-        text-green-700
-        sm:opacity-0 opacity-100
-        group-hover:opacity-100
-        transition duration-300
-      "
+  return (
+    <Link
+      key={cat._id}
+      to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+      className="group"
     >
-      View Collection →
-    </span>
-  </div>
-</div>
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
 
-            </Link>
-          ))}
+        {/* IMAGE */}
+        <div className="relative h-[140px] bg-gray-50 flex items-center justify-center">
+          
+          {/* COUNT BADGE */}
+          <span className="absolute top-2 right-2 bg-black/70 text-white text-[10px] px-2 py-1 rounded-full z-[50]">
+            {count} items
+          </span>
+
+          <img
+            src={getImage(cat)}
+            alt={cat.categoryName}
+            className="max-h-full object-contain transition duration-500 group-hover:scale-105"
+          />
+        </div>
+
+        {/* CONTENT */}
+        <div className="p-3 space-y-2">
+
+          {/* TITLE */}
+          <h4 className="text-sm font-semibold text-gray-900 line-clamp-1">
+            {cat.categoryName}
+          </h4>
+
+          {/* META */}
+          {cat.metaKeywords && (
+            <p className="text-[11px] text-gray-500 line-clamp-1">
+              {getMeta(cat.metaKeywords)}
+            </p>
+          )}
+
+          {/* 🔥 SUBCATEGORY PREVIEW (KEY UPGRADE) */}
+          {validSubs?.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {validSubs.slice(0, 3).map((sub) => (
+                <span
+                  key={sub._id}
+                  className="text-[10px] bg-gray-100 px-2 py-[2px] rounded"
+                >
+                  {sub.categoryName}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* CTA */}
+          <div
+            className="text-[11px] font-medium pt-2 opacity-80 group-hover:opacity-100"
+            style={{ color: mobileNavbarStyle?.backgroundColor }}
+          >
+            Explore →
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+})}
         </div>
 
       </div>

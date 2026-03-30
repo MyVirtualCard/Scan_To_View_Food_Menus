@@ -3,6 +3,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { ChevronDown, Heart, Minus, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
+import { motion,AnimatePresence } from "framer-motion";
 
 export const OffersProductCard = ({Shop, item, Categories = [] }) => {
   let {
@@ -690,46 +691,75 @@ const activeItem = useMemo(() => {
   )}
 </div>
 
-        <div className="absolute -bottom-4 right-1.5 z-10">
-          {cartQty > 0 ? (
-            <div className="flex h-7 items-center rounded-[7px] border border-[#bfe5cf] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
-              <button
-                type="button"
-                onClick={handleDecrease}
-                className="flex h-7 w-6 items-center justify-center rounded-l-[7px]  transition active:scale-95"
-                style={{ color: cardTheme.btnBg }}
-              >
-                <Minus size={11} strokeWidth={2.7} />
-              </button>
 
-              <span className="flex h-7 min-w-[20px] items-center justify-center px-1 text-[11px] font-semibold " style={{ color: cardTheme.btnBg }}>
-                {cartQty}
-              </span>
 
-              <button
-                type="button"
-                onClick={handleIncrease}
-                className="flex h-7 w-6 items-center justify-center rounded-r-[7px] transition active:scale-95"
-                style={{ color: cardTheme.btnBg }}
-              >
-                <Plus size={11} strokeWidth={2.7} />
-              </button>
-            </div>
-          ) : (
-       <button
-  type="button"
-  onClick={handleAdd}
-  disabled={isOutOfStock}
-  className="flex h-8 w-8 items-center justify-center rounded-[6px] shadow-sm disabled:opacity-50"
-  style={{
-    border: `1px solid ${cardTheme.btnBg}`,
-    color: cardTheme.btnBg,
-  }}
->
-  <Plus size={16} strokeWidth={2.4} />
-</button>
-          )}
-        </div>
+<div className="absolute -bottom-4 right-1.5 z-10">
+
+  <AnimatePresence mode="wait">
+    {cartQty > 0 ? (
+      <motion.div
+        key="counter"
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.8, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className="flex items-center rounded-full bg-white border border-gray-200 shadow-md overflow-hidden"
+      >
+
+        {/* DECREASE */}
+        <button
+          onClick={handleDecrease}
+          className="flex items-center justify-center w-7 h-7 active:scale-90 transition"
+          style={{ color: cardTheme.btnBg }}
+        >
+          <Minus size={14} strokeWidth={2.5} />
+        </button>
+
+        {/* COUNT */}
+        <motion.span
+          key={cartQty}
+          initial={{ scale: 0.7 }}
+          animate={{ scale: 1 }}
+          className="flex items-center justify-center min-w-[28px] px-1 text-[12px] font-bold"
+          style={{ color: cardTheme.btnBg }}
+        >
+          {cartQty}
+        </motion.span>
+
+        {/* INCREASE */}
+        <button
+          onClick={handleIncrease}
+          className="flex items-center justify-center w-7 h-7 active:scale-90 transition"
+          style={{
+            background: cardTheme.btnBg,
+            color: "#fff",
+          }}
+        >
+          <Plus size={14} strokeWidth={2.5} />
+        </button>
+      </motion.div>
+    ) : (
+      <motion.button
+        key="add"
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.8, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        type="button"
+        onClick={handleAdd}
+        disabled={isOutOfStock}
+        className="flex h-8 w-8 items-center justify-center bg-white rounded-md shadow-md active:scale-90 transition"
+        style={{
+          border: `1px solid ${cardTheme.btnBg}`,
+          color: cardTheme.btnBg,
+        }}
+      >
+        <Plus size={16} strokeWidth={2.4} />
+      </motion.button>
+    )}
+  </AnimatePresence>
+
+</div>
 
         {isFootwear && !!selectedFootwearSize?.colors?.length && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar absolute left-1 bottom-1">

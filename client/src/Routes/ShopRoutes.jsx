@@ -12,6 +12,7 @@ import MyProfile from "../Components/Dashboard/Menu_Templates/New_Template1/MyAc
 import MyOrders from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyOrders.jsx";
 import MyWishList from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyWishList.jsx";
 import MyAddress from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyAddress.jsx";
+import Top_Picks from "../Components/Dashboard/Menu_Templates/New_Template1/TopPicks/Top_Picks.jsx";
 // Lazy pages
 const AllCategoryPage = React.lazy(
   () =>
@@ -27,6 +28,7 @@ const ShopRoutes = () => {
       {/* MAIN DOMAIN: /:shopUsername/* */}
       <Route path=":shopUsername/*" element={<ShopWrapper />}>
         <Route path="categories" element={<AllCategoryPage />} />
+        <Route path="top-picks" element={<Top_Picks />} />
         <Route path="products" element={<AllProductsPage />} />
         <Route path="category/:slug" element={<CategoryProductPage />} />
         <Route
@@ -47,7 +49,7 @@ const ShopRoutes = () => {
           <Route path="profile" element={<MyProfile />} />
           <Route path="orders" element={<MyOrders />} />
           <Route path="wishlist" element={<MyWishList />} />
-                  <Route path="address" element={<MyAddress />} />
+          <Route path="address" element={<MyAddress />} />
         </Route>
       </Route>
 
@@ -75,7 +77,7 @@ const ShopRoutes = () => {
           <Route path="profile" element={<MyProfile />} />
           <Route path="orders" element={<MyOrders />} />
           <Route path="wishlist" element={<MyWishList />} />
-                 <Route path="address" element={<MyAddress />} />
+          <Route path="address" element={<MyAddress />} />
         </Route>
       </Route>
     </Routes>
@@ -84,12 +86,7 @@ const ShopRoutes = () => {
 
 export default ShopRoutes;
 
-
 ///...........................................................................................
-
-
-
-
 
 // import React, { lazy, Suspense } from "react";
 // import { Routes, Route } from "react-router-dom";
