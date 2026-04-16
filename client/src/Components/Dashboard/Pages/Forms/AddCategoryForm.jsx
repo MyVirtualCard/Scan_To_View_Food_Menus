@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useRef } from "react";
+import React, { useContext, useState, useEffect, useRef, useMemo } from "react";
 import TimePicker from "react-time-picker";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -84,7 +84,7 @@ const AddCategoryForm = ({
           if (res.data?.success) {
             console.log(res.data);
             // setCategories(res.data?.allCategories);
-            setCategories(res.data.categories); // {_id, categoryName}
+            setCategories(res.data?.categoryTree); // {_id, categoryName}
           } else {
             setCategories([]);
           }
@@ -473,16 +473,23 @@ const AddCategoryForm = ({
     }
   }, [formik.values.categoryName, formik.values.description]);
 
-  const availableParentCategories = categories?.filter(
-    (cat) =>
-      cat &&
-      cat.categoryName?.toLowerCase() !==
-        formik.values.categoryName?.trim().toLowerCase(),
-  );
+  // const availableParentCategories = categories?.filter(
+  //   (cat) =>
+  //     cat &&
+  //     cat.categoryName?.toLowerCase() !==
+  //       formik.values.categoryName?.trim().toLowerCase(),
+  // );
+  const availableParentCategories = useMemo(() => {
+  if (!categories?.length) return [];
+
+  return categories.filter((cat) => !cat.parentCategory); 
+  // OR just return all if API already gives only parents
+}, [categories]);
   const selectedParentCategory = categories?.find(
     (cat) => cat._id === formik.values.parentCategory,
   );
 
+  console.log(categories)
   return (
     <>
       {CategoryFormToggle && (
@@ -581,26 +588,25 @@ const AddCategoryForm = ({
                         <label className="font-medium text-sm text-gray-700">
                           Category Placement
                         </label>
+<select
+  name="parentCategory"
+  value={formik.values.parentCategory}
+  onChange={formik.handleChange}
+  disabled={!formik.values.categoryName}
+  className={`w-full border rounded-md outline-none p-2 transition ${
+    !formik.values.categoryName
+      ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+      : "border-gray-300 text-gray-700 focus:border-indigo-500"
+  }`}
+>
+  <option value="">Top Level Category</option>
 
-                        <select
-                          name="parentCategory"
-                          value={formik.values.parentCategory}
-                          onChange={formik.handleChange}
-                          disabled={!formik.values.categoryName}
-                          className={`w-full border rounded-md outline-none p-2 transition ${
-                            !formik.values.categoryName
-                              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-                              : "border-gray-300 text-gray-700 focus:border-indigo-500"
-                          }`}
-                        >
-                          <option value="">Top Level Category</option>
-
-                          {categories.map((cat) => (
-                            <option key={cat._id} value={cat._id}>
-                              {cat.categoryName}
-                            </option>
-                          ))}
-                        </select>
+  {categories.map((cat) => (
+    <option key={cat._id} value={cat._id}>
+      {cat.name}   {/* ✅ FIXED */}
+    </option>
+  ))}
+</select>
 
                         {!formik.values.categoryName ? (
                           <p className="text-xs text-gray-400">

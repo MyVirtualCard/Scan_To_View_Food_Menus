@@ -357,8 +357,8 @@ export const GetCategoryNamesByShop = async (req, res) => {
     const categories = await CategoryModel.find(filter, {
       categoryName: 1,
       parentCategory: 1,
-      imageType: 1,
-      images: 1,
+      ImageType: 1,
+      image: 1,
       ImageAddress: 1,
       categoryType: 1,
     }).lean();
@@ -388,8 +388,9 @@ categories.forEach((cat) => {
 });
     // 4️⃣ Image helper
     const getImage = (cat) => {
-      if (cat.imageType === "Upload_Image") {
-        return cat.images?.[0]?.url || null;
+   console.log(cat.image)
+      if (cat.ImageType === "Upload_Image") {
+        return cat.image?.url || null;
       }
       return Array.isArray(cat.ImageAddress)
         ? cat.ImageAddress[0]

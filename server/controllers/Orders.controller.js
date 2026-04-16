@@ -370,7 +370,7 @@ export const createOrder = async (req, res) => {
     if (!items || items.length === 0) {
       return res.status(400).json({
         success: false,
-        message: "Cart is empty",
+        message: "Cart is empty!",
       });
     }
 
@@ -566,8 +566,9 @@ const resolveVariantAndPrice = (product, rawItem, quantity) => {
   const variantIdStr = rawItem?.variantId?.toString() || null;
 
   let variant = null;
-
+  console.log(product)
   switch (product.productType) {
+  
     /* ==============================
        GROCERY → variants[]
     =============================== */
@@ -625,19 +626,21 @@ const resolveVariantAndPrice = (product, rawItem, quantity) => {
     /* ==============================
        ELECTRONICS → electronicVariants[]
     =============================== */
-    case "Electronics": {
-      if (!product.electronicVariants?.length)
-        throw new Error(`No variants configured for ${product.itemName}`);
+case "Electronics": {
+  const variants = product.electronicsVariants;
 
-      if (!variantIdStr)
-        throw new Error(`Variant required for ${product.itemName}`);
+  if (!Array.isArray(variants) || variants.length === 0)
+    throw new Error(`No variants configured for ${product.itemName}`);
 
-      variant = product.electronicVariants.find(
-        (v) => v._id.toString() === variantIdStr,
-      );
+  if (!variantIdStr)
+    throw new Error(`Variant required for ${product.itemName}`);
 
-      break;
-    }
+  variant = variants.find(
+    (v) => String(v._id) === String(variantIdStr)
+  );
+
+  break;
+}
 
     /* ==============================
        SIMPLE PRODUCT
@@ -1031,7 +1034,7 @@ export const verifyRazorpayPayment = async (req, res) => {
       await product.save();
     }
 
-    order.status = "paid";
+    order.status = "pending";
     order.paymentInfo.razorpay_payment_id = razorpay_payment_id;
     order.paymentInfo.razorpay_signature = razorpay_signature;
 
@@ -1662,7 +1665,7 @@ export const updateOrderStatus = async (req, res) => {
     console.log("Normalized status:", normalizedStatus);
 
     const STATUS_FLOW = [
-      "paid",
+      "pending",
       "confirmed",
       "shipped",
       "out_for_delivery",

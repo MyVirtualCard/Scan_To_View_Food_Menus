@@ -57,7 +57,7 @@ const AccountSidebar = ({ Shop, sidebarOpen, setSidebarOpen,menuItems }) => {
 
   <div
     className={`
-      fixed md:static top-0 left-0 z-50
+      fixed md:static top-0 left-0 z-5
       h-full md:h-auto
       w-72 md:w-64
       bg-white border-r border-gray-200 shadow-lg md:shadow-sm

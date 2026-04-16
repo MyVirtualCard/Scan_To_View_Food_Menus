@@ -1250,7 +1250,7 @@ const CategoryTree = ({ categories = [], formik }) => {
             {categories.map((cat) => {
               const isActive =
                 formik.values.parentCategoryId === cat._id;
-
+console.log(cat)
               return (
                 <div
                   key={cat._id}
@@ -1265,7 +1265,7 @@ const CategoryTree = ({ categories = [], formik }) => {
                   }`}
                 >
                   <img
-                    src={cat.image || "/placeholder.png"}
+                    src={cat.image || cat.image?.url}
                     className="w-auto h-14 rounded-lg object-cover mb-2"
                   />
                   <span className="text-xs text-center font-medium">

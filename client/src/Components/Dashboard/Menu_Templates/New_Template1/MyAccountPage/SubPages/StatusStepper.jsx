@@ -10,7 +10,7 @@ import {
 const StatusStepper = ({ status }) => {
 
   const steps = [
-    { key: "paid", label: "Pending", icon: <FaClipboardList /> },
+    { key: "pending", label: "Pending", icon: <FaClipboardList /> },
     { key: "confirmed", label: "Confirmed", icon: <FaClipboardCheck /> },
     { key: "shipped", label: "Shipped", icon: <FaTruck /> },
     { key: "out_for_delivery", label: "Out for Delivery", icon: <FaShippingFast /> },

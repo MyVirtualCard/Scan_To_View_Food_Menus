@@ -76,7 +76,7 @@ const buildPath = (path = "") => {
                 <img
                   src={Shop?.logo?.url || ""}
                   alt={Shop?.shopName || "Store Logo"}
-                  className="w-40 sm:w-50 h-auto object-contain cursor-pointer"
+                  className="w-40 sm:w-auto h-30 object-contain cursor-pointer overflow-hidden"
                  onClick={() => navigate(buildPath())}
                   onError={(e) => {
                     e.currentTarget.src = "";

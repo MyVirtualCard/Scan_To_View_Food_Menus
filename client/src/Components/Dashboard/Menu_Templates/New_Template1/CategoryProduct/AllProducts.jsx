@@ -3,7 +3,7 @@ import { motion, AnimatePresence, color } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
-import { ShoppingCart, Heart, Star, ShoppingBag, Check } from "lucide-react";
+import { ShoppingCart, Heart, Star, ShoppingBag, Check, MoveRight } from "lucide-react";
 import { MdAddShoppingCart } from "react-icons/md";
 import { FaRegEye } from "react-icons/fa";
 import { Eye } from "lucide-react";
@@ -1981,7 +1981,7 @@ import { OffersProductCard } from "../ProductCardDesigns/OffersProductCard";
 
 const AllProducts = ({ items = [], Shop, isMainDomain,filters,viewType,setViewType,title,subtitle,selectedCategory ,Categories }) => {
   const [sortType, setSortType] = useState("latest");
-
+let navigate=useNavigate();
 
 
   const productsPath = isMainDomain
@@ -2014,7 +2014,34 @@ const AllProducts = ({ items = [], Shop, isMainDomain,filters,viewType,setViewTy
 
   const [openVariantId, setOpenVariantId] = useState(null);
 
-  if (!sortedProducts.length) return null;
+if (!sortedProducts.length) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+
+      {/* ICON */}
+      <div className="text-5xl mb-4">🛍️</div>
+
+      {/* TITLE */}
+      <h2 className="text-lg font-semibold text-gray-800">
+        No Products Found!
+      </h2>
+
+      {/* DESCRIPTION */}
+      <p className="text-sm text-gray-500 mt-1 max-w-xs">
+        This category doesn’t have any products yet.  
+        Please check back later or explore other categories.
+      </p>
+
+      {/* ACTION */}
+      <button
+        onClick={() => navigate(`/${Shop?.shopUsername}/categories`)}
+        className="flex justify-center place-items-center gap-2 mt-5 px-5 py-2 text-sm font-semibold rounded-sm bg-black text-white hover:opacity-90 transition"
+      >
+        Explore Categories <MoveRight/>
+      </button>
+    </div>
+  );
+}
 
   return (
     <section className="px-0 sm:px-1 sm:py-2 max-w-9xl mx-auto">

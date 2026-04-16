@@ -59,6 +59,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 import BottomNavbar from "./HomePage/NavBar/BottomNavbar";
 import MobileTopNavbar from "./HomePage/NavBar/MobileNavbar";
 import MobileCategoryStrip from "./HomePage/Category/MobileCategoryStrip";
+import DesktopNavbar from "./HomePage/NavBar/DesktopNavbar";
 
 const New_Template1 = ({
   Shop,
@@ -99,7 +100,6 @@ const New_Template1 = ({
           withCredentials: true,
         });
         if (res.data.success) {
-          console.log(res.data);
           setClient(res.data.client);
         } else {
           setClient(null);
@@ -262,8 +262,8 @@ const New_Template1 = ({
     backgroundColor: themeColors.background,
     color: themeColors.text,
     iconColor: themeColors.iconColor,
-    borderBottomLeftRadius: isShopHomePage ? "20px" : "0px",
-    borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
+    // borderBottomLeftRadius: isShopHomePage ? "20px" : "0px",
+    // borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
   };
 
 const path = location.pathname;
@@ -280,7 +280,7 @@ const isAllowedPage =
   path.includes("/top-picks");
   return (
     <>
-      <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">
+      <div className="new_template1_container flex flex-col w-full   h-auto max-w-9xl mx-auto relative">
         <ShopSEO Shop={Shop} />
 
         {open && (
@@ -568,8 +568,8 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
 
         {/* Navbar */}
 
-        <div className="hidden md:block">
-          <Navbar
+        <div className="hidden md:block relative">
+          {/* <Navbar
             Shop={Shop}
             open={open}
             setOpen={setOpen}
@@ -579,6 +579,25 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
             isShopBasePage={isShopBasePage}
             cartOpen={cartOpen}
             setCartOpen={setCartOpen}
+                   Items={Items}
+            mobileNavbarStyle={mobileNavbarStyle}
+            themeColors={themeColors}
+            coreTheme={coreTheme}
+          /> */}
+            <DesktopNavbar
+            Shop={Shop}
+            open={open}
+            setOpen={setOpen}
+            sideMenuToggle={sideMenuToggle}
+            setSideMenuToggle={setSideMenuToggle}
+            Categories={Categories}
+            isShopBasePage={isShopBasePage}
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+            Items={Items}
+            mobileNavbarStyle={mobileNavbarStyle}
+            themeColors={themeColors}
+            coreTheme={coreTheme}
           />
         </div>
 
@@ -606,12 +625,21 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
           <>
             {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
             {Categories.length > 0 && (
+               <div className="sm:hidden">
               <MobileCategoryStrip Categories={Categories} Shop={Shop} />
+              </div>
             )}
 
-            <CategoryList Categories={Categories} Shop={Shop} />
+            {/* <CategoryList Categories={Categories} Shop={Shop} /> */}
             <Banner Shop={Shop} />
-            <CategoriesRow Categories={Categories} Shop={Shop} />
+             {Categories.length > 0 && (
+              <div className="hidden sm:block">
+
+       <MobileCategoryStrip Categories={Categories} Shop={Shop} />
+              </div>
+       
+            )}
+            {/* <CategoriesRow Categories={Categories} Shop={Shop} /> */}
 
             {Items.length === 0 ? (
               <Static_LatestProducts />

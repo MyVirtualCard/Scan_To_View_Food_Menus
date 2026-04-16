@@ -27,10 +27,10 @@ const allBanners = useMemo(() => {
         slug: c.slug,
         description: c.description,
       }))
-    );
+    )
+    .filter(b => b.url);
 }, [Categories]);
-
-
+console.log(allBanners)
   const banners = useMemo(() => shuffleArray(allBanners), [allBanners]);
 
   const [index, setIndex] = useState(0);

@@ -1,88 +1,5 @@
-// import React from "react";
-// import { Link } from "react-router-dom";
 
-// const MobileCategoryStrip = ({ Categories = [], Shop }) => {
-//   const basePath =
-//     Shop?.customDomain && Shop?.isCustomDomainEnabled
-//       ? ""
-//       : `/${Shop?.shopUsername}`;
-
-//   return (
-//     <section className="sm:hidden bg-white">
-//       <div className="px-3 pt-3 pb-3">
-//         <div
-//           className="
-//             overflow-x-auto no-scrollbar
-//             scroll-smooth
-//             [-webkit-overflow-scrolling:touch]
-//           "
-//         >
-//           <div className="flex gap-3.5 snap-x snap-mandatory min-w-max pr-2">
-//             {Categories.map((cat) => {
-//               const image =
-//                 cat?.ImageType === "Upload_Image"
-//                   ? cat?.image?.url
-//                   : cat?.ImageType === "Paste_Image_Address"
-//                   ? cat?.ImageAddress
-//                   : cat?.IconLink || "/placeholder.png";
-
-//               return (
-//                 <Link
-//                   key={cat._id}
-//                   to={`${basePath}/category/${cat.slug}?view=collection`}
-//                   className="snap-start shrink-0 w-[92px]"
-//                 >
-//                   <div className="flex flex-col items-center text-center">
-//                     <div
-//                       className="
-//                         w-[74px] h-[74px]
-//                         rounded-[18px]
-//                         bg-[#D8EEFD]
-//                         border border-[#D8EEFD]
-//                         shadow-[0_2px_10px_rgba(15,23,42,0.05)]
-//                         flex items-center justify-center
-//                         overflow-hidden
-//                         transition-all duration-200
-//                         active:scale-95
-//                       "
-//                     >
-//                       <img
-//                         src={image}
-//                         alt={cat.categoryName}
-//                         className="w-[58px] h-[58px] object-contain"
-//                         loading="lazy"
-//                       />
-//                     </div>
-
-//                     <p
-//                       className="
-//                         mt-2 px-1
-//                         text-[10px] font-semibold text-[#1f2937]
-//                         leading-[1.2]
-//                         text-center
-//                         break-words
-//                         line-clamp-2
-//                         min-h-[32px]
-//                         max-h-[32px]
-//                         overflow-hidden
-//                       "
-//                       title={cat.categoryName}
-//                     >
-//                       {cat.categoryName}
-//                     </p>
-//                   </div>
-//                 </Link>
-//               );
-//             })}
-//           </div>
-//         </div>
-//       </div>
-//     </section>
-//   );
-// };
-
-// export default MobileCategoryStrip;
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const MobileCategoryStrip = ({ Categories = [], Shop }) => {
@@ -94,75 +11,112 @@ const MobileCategoryStrip = ({ Categories = [], Shop }) => {
     Shop?.customDomain && Shop?.isCustomDomainEnabled
       ? ""
       : `/${Shop?.shopUsername}`;
+const flatCategories = useMemo(() => {
+  if (!Categories?.length) return [];
 
-  // 🔥 ensure enough content for smooth loop
-  const loopCategories =
-    Categories.length < 6
-      ? Array(6).fill(Categories).flat()
-      : [...Categories, ...Categories];
+  let list = [];
 
+  Categories.forEach((cat) => {
+    // 🔹 push parent
+    list.push({
+      ...cat,
+      isSub: false,
+    });
+
+    // 🔹 push subcategories
+    if (Array.isArray(cat.subCategories)) {
+      cat.subCategories.forEach((sub) => {
+        list.push({
+          ...sub,
+          parentSlug: cat.slug,
+          isSub: true,
+        });
+      });
+    }
+  });
+
+  return list;
+}, [Categories]);
+const uniqueCategories = useMemo(() => {
+  const map = new Map();
+
+  flatCategories.forEach((cat) => {
+    const key = cat.slug; // unique identity
+    if (!map.has(key)) {
+      map.set(key, cat);
+    }
+  });
+
+  return Array.from(map.values());
+}, [flatCategories]);
+const displayCategories = uniqueCategories.slice(0, 12);
+
+
+const shouldScroll = flatCategories.length >= 4;
+
+const loopCategories = shouldScroll
+  ? [...flatCategories, ...flatCategories]
+  : flatCategories;
   useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
+  if (!shouldScroll) return; // ❌ STOP everything
 
-    let animationFrame;
-    let currentSpeed = 0.5;
-    const maxSpeed = 0.5;
+  const container = scrollRef.current;
+  if (!container) return;
 
-    // 🔥 wait for layout to stabilize
-    const init = () => {
-      const halfWidth = container.scrollWidth / 2;
+  let animationFrame;
+  let currentSpeed = 0;
+  const maxSpeed = 0.4;
 
-      // start from middle (CRITICAL)
-      container.scrollLeft = halfWidth;
+  const init = () => {
+    const halfWidth = container.scrollWidth / 2;
 
-      const autoScroll = () => {
-        const halfWidth = container.scrollWidth / 2;
+    container.scrollLeft = halfWidth;
 
-        if (!isPaused) {
-          currentSpeed = Math.min(currentSpeed + 0.002, maxSpeed);
-          container.scrollLeft += currentSpeed;
+    const autoScroll = () => {
+      if (!isPaused) {
+        currentSpeed = Math.min(currentSpeed + 0.002, maxSpeed);
+        container.scrollLeft += currentSpeed;
 
-          // 🔥 seamless loop
-          if (container.scrollLeft >= halfWidth * 1.5) {
-            container.scrollLeft -= halfWidth;
-          }
-        } else {
-          currentSpeed = 0;
+        if (container.scrollLeft >= halfWidth * 1.5) {
+          container.scrollLeft -= halfWidth;
         }
-
-        animationFrame = requestAnimationFrame(autoScroll);
-      };
+      } else {
+        currentSpeed = 0;
+      }
 
       animationFrame = requestAnimationFrame(autoScroll);
     };
 
-    // slight delay ensures images/layout ready
-    const timeout = setTimeout(init, 100);
-
-    return () => {
-      clearTimeout(timeout);
-      cancelAnimationFrame(animationFrame);
-    };
-  }, [isPaused, Categories.length]);
-
-  // 🔥 interaction handlers
-  const handleInteractionStart = () => {
-    setIsPaused(true);
-    if (pauseTimeout.current) clearTimeout(pauseTimeout.current);
+    animationFrame = requestAnimationFrame(autoScroll);
   };
 
-  const handleInteractionEnd = () => {
-    if (pauseTimeout.current) clearTimeout(pauseTimeout.current);
+  const timeout = setTimeout(init, 100);
 
-    pauseTimeout.current = setTimeout(() => {
-      setIsPaused(false);
-    }, 1200);
+  return () => {
+    clearTimeout(timeout);
+    cancelAnimationFrame(animationFrame);
   };
+}, [isPaused, shouldScroll]);
+const handleInteractionStart = () => {
+  if (!shouldScroll) return;
+  setIsPaused(true);
+  if (pauseTimeout.current) clearTimeout(pauseTimeout.current);
+};
+
+const handleInteractionEnd = () => {
+  if (!shouldScroll) return;
+
+  if (pauseTimeout.current) clearTimeout(pauseTimeout.current);
+
+  pauseTimeout.current = setTimeout(() => {
+    setIsPaused(false);
+  }, 1200);
+};
 
   return (
-    <section className="sm:hidden bg-white">
-      <div className="px-3 py-3">
+    <>
+        <section className="sm:hidden bg-white">
+      <div className="px-0 py-2">
         <div
           ref={scrollRef}
           className="overflow-x-auto no-scrollbar"
@@ -171,7 +125,7 @@ const MobileCategoryStrip = ({ Categories = [], Shop }) => {
           onMouseDown={handleInteractionStart}
           onMouseUp={handleInteractionEnd}
         >
-          <div className="flex gap-3.5 min-w-max pr-2 will-change-transform">
+          <div className="flex  min-w-max pr-0 will-change-transform">
             {loopCategories.map((cat, index) => {
               const image =
                 cat?.ImageType === "Upload_Image"
@@ -179,31 +133,37 @@ const MobileCategoryStrip = ({ Categories = [], Shop }) => {
                   : cat?.ImageType === "Paste_Image_Address"
                   ? cat?.ImageAddress
                   : cat?.IconLink || "/placeholder.png";
-
               return (
                 <Link
                   key={index}
-                  to={`${basePath}/category/${cat.slug}?view=collection`}
+                 
+                  to={
+  cat.isSub
+    ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
+    : `${basePath}/category/${cat.slug}?view=collection`
+}
                   className="shrink-0 w-[92px]"
                 >
                   <div className="flex flex-col items-center text-center">
                     <div
-                      className="
+                      className={`
                         w-[74px] h-[74px]
-                        rounded-[18px]
-                        bg-[#D8EEFD]
+                        rounded-[14px]
+                        
                         border border-[#D8EEFD]
                         shadow-[0_2px_10px_rgba(15,23,42,0.05)]
                         flex items-center justify-center
                         overflow-hidden
                         transition-all duration-200
+                    
                         active:scale-95
-                      "
+                            ${cat.isSub ? "bg-[#d8fde0]" : "bg-[#D8EEFD]"}
+                      `}
                     >
                       <img
                         src={image}
                         alt={cat.categoryName}
-                        className="w-[58px] h-[58px] object-contain shrink-0"
+                        className="w-[58px] h-[58px] object-contain shrink-0 rounded-md"
                         loading="lazy"
                       />
                     </div>
@@ -227,6 +187,79 @@ const MobileCategoryStrip = ({ Categories = [], Shop }) => {
         </div>
       </div>
     </section>
+
+
+    {/* DESKTOP CATEGORY SECTION */}
+<section className="hidden sm:block w-full bg-gray-50 mt-2">
+  <div className="max-w-8xl mx-auto px-6">
+
+    {/* HEADER */}
+    <div className="flex items-end justify-between mb-0">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+          Explore Categories
+        </h2>
+        <p className="text-sm text-gray-500 mt-1">
+          Find products faster with curated collections
+        </p>
+        {/* <div className="w-16 h-1 bg-green-600 mt-3 rounded-full"></div> */}
+      </div>
+
+      <Link
+        to="categories"
+        className="text-sm font-semibold text-green-700 hover:text-green-900 transition"
+      >
+        View All →
+      </Link>
+    </div>
+
+    {/* GRID */}
+    <div className="grid grid-cols-4 xl:grid-cols-6 gap-6 my-5">
+      {displayCategories.map((cat, index) => {
+        const image =
+          cat?.ImageType === "Upload_Image"
+            ? cat?.image?.url
+            : cat?.ImageType === "Paste_Image_Address"
+            ? cat?.ImageAddress
+            : cat?.IconLink || "/placeholder.png";
+
+        return (
+          <Link
+            key={cat.slug || index}
+            to={
+              cat.isSub
+                ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
+                : `${basePath}/category/${cat.slug}?view=collection`
+            }
+            className="group"
+          >
+            <div className="relative bg-white rounded-lg p-4 border border-gray-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+
+              {/* IMAGE */}
+              <div className="h-24 flex items-center justify-center mb-3">
+                <img
+                  src={image}
+                  alt={cat.categoryName}
+                  className="h-full object-contain transition-transform duration-300 group-hover:scale-110"
+                />
+              </div>
+
+              {/* TITLE */}
+              <p className="text-sm font-semibold text-gray-800 text-center group-hover:text-green-600 transition">
+                {cat.categoryName}
+              </p>
+
+              {/* HOVER EFFECT */}
+              <div className="absolute inset-0 rounded-lg border-1 border-transparent group-hover:border-green-500 transition-all duration-300" />
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  </div>
+</section>
+    </>
+
   );
 };
 

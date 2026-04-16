@@ -104,11 +104,10 @@ const CategoryProductPage = () => {
   const subtitle = `${filteredProducts.length} ${
     filteredProducts.length === 1 ? "product" : "products"
   } available`;
-
   return (
     <>
       <div className="w-full max-w-9xl  h-full relative">
-        <div className="flex sm:flex-row flex-col gap-6">
+        <div className="flex sm:flex-row flex-col gap-3">
           {/* LEFT SIDENAV */}
           <div className="hidden lg:block w-70 min-h-screen">
             <ProductFilterSidebar
@@ -273,7 +272,7 @@ const CategoryProductPage = () => {
           )}
 
           {/* PRODUCTS */}
-          <div className="flex-1 flex-col p-2 sm:p-0">
+          <div className="flex-1 flex-col p-1 sm:pt-[10vh]">
             <AllProducts
               items={filteredProducts}
               filters={filters}

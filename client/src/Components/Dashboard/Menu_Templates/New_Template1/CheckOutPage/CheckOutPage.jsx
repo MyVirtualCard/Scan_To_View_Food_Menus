@@ -396,7 +396,7 @@ const CheckOutPage = () => {
     if (isPlacingOrder) return;
 
     if (!cart?.length) {
-      toast.error("Cart is empty.");
+      toast.error("Cart is empty!");
       return;
     }
 

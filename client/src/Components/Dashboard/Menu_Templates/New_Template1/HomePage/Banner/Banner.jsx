@@ -79,7 +79,7 @@ const [progressKey, setProgressKey] = useState(0);
 const banners = Shop?.banner || [];
 const autoplayDelay = 4000
   return (
-    <section className="w-full relative">
+    <section className="w-full relative sm:pt-[10vh]">
       {!Shop ?  
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}

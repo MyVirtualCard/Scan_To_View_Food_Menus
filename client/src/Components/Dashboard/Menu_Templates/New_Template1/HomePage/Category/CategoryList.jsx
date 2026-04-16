@@ -130,114 +130,95 @@ export default function CategoriesRow({ Categories,Shop }) {
         </section>
       ) : (
 
-<section className="w-full bg-gray-50 py-6 sm:py-10 sm:my-0 my-4 sm:block hidden">
-  <div className="max-w-9xl mx-auto px-4">
+<section className="w-full bg-gray-50 py-6 sm:py-4 sm:my-0 my-4 sm:block hidden px-3">
+  <div className="max-w-8xl mx-auto px-4">
 
-    {/* HEADER */}
-<div className="flex items-end justify-between mb-8">
+   
+{/* HEADER */}
+<div className="flex items-end justify-between mb-6">
   <div>
-    <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 tracking-tight">
-      Shop by Category
+    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
+      Explore Our Categories
     </h2>
-    <div className="w-16 h-1 bg-green-600 mt-2 rounded-full"></div>
+
+    <p className="mt-2 text-sm sm:text-sm text-gray-500 max-w-md">
+      Discover handpicked collections tailored for your needs. 
+      Find what you love faster and shop smarter.
+    </p>
+
+    {/* Accent Line */}
+    {/* <div className="w-20 h-1 bg-gradient-to-r from-green-500 to-green-700 mt-4 rounded-full"></div> */}
   </div>
 
   <Link
     to="categories"
-    className="hidden sm:inline-block text-sm font-semibold text-green-700 hover:text-green-900 transition"
+    className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-green-900 transition group"
   >
-    View All →
+    View All
+    <span className="transform transition group-hover:translate-x-1">
+      →
+    </span>
   </Link>
 </div>
-    <Swiper
-      modules={[Navigation, Pagination, Autoplay]}
-      spaceBetween={16}
-      slidesPerView={2}
-      autoplay={{
-        delay: 3500,
-        disableOnInteraction: false,
-      }}
-      breakpoints={{
-        640: { slidesPerView: 2 },
-        768: { slidesPerView: 3 },
-        1024: { slidesPerView: 4 },
-        1280: { slidesPerView: 5 },
-      }}
-      className="pb-10"
-    >
-      {sorted.map((cat, index) => (
-<SwiperSlide key={cat._id || index}>
-  <Link
-    to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
-    className="group block"
-  >
-    <div className="
-      relative
-      bg-white
-      rounded-lg
-      overflow-hidden
-      border border-gray-200
-      shadow-sm
-      hover:shadow-xl
-      transition-all duration-500
-      hover:scale-98
-    ">
+ 
+<Swiper
+  modules={[Navigation]}
+  spaceBetween={20}
+  slidesPerView={6}
+  breakpoints={{
+    1024: { slidesPerView: 4 },
+    1280: { slidesPerView: 5 },
+    1536: { slidesPerView: 6 },
+  }}
+  className="pb-12"
+>
+  {sorted.map((cat, index) => (
+    <SwiperSlide key={cat._id || index}>
+      <Link
+        to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+        className="group block"
+      >
+        <div className="relative rounded-md overflow-hidden bg-white/70 backdrop-blur-md border border-gray-200 shadow-md transition-all duration-500 hover:shadow-2xl ">
 
-      {/* IMAGE */}
-      <div className="relative h-36 sm:h-48 bg-gray-50 flex items-center justify-center overflow-hidden">
-        <img
-          src={getImage(cat)}
-          alt={cat.categoryName}
-          className="
-            object-contain
-            h-full
-            transition-transform duration-500
-            group-hover:scale-95
-          "
-        />
+          {/* IMAGE */}
+          <div className="relative h-34 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
+            <img
+              src={getImage(cat)}
+              alt={cat.categoryName}
+              className="h-full object-contain transition-transform duration-500 group-hover:scale-95"
+            />
 
-        {/* Dark Hover Overlay */}
-        <div className="
-          absolute inset-0
-          bg-black/40
-          opacity-0
-          group-hover:opacity-100
-          transition-all duration-500
-          flex items-center justify-center
-        ">
-          <span className="
-            text-white
-            text-sm
-            font-semibold
-            border border-white
-            px-5 py-2
-            rounded-full
-            backdrop-blur-sm
-          ">
-            Shop Now →
-          </span>
+            {/* GLOW EFFECT */}
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+          </div>
+
+          {/* CONTENT */}
+          <div className="px-4 py-4 text-center">
+            <h4 className="text-lg font-semibold text-gray-900 group-hover:text-gray-600 transition">
+              {cat.categoryName}
+            </h4>
+
+            {cat.productCount && (
+              <p className="text-xs text-gray-500 mt-1">
+                {cat.productCount}+ Products
+              </p>
+            )}
+
+            {/* CTA */}
+            <div className="mt-3 opacity-100 translate-y-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+              <span className="text-xs font-semibold text-white bg-gray-600 px-4 py-1.5 rounded-full shadow-md">
+                Explore →
+              </span>
+            </div>
+          </div>
+
+          {/* BORDER HOVER EFFECT */}
+          <div className="absolute inset-0 rounded-lg border border-gray-300 group-hover:border-gray-500 transition-all duration-500" />
         </div>
-      </div>
-
-      {/* CONTENT */}
-      <div className="px-4 py-4 text-center">
-        <h4 className="text-base sm:text-lg font-semibold text-gray-900">
-          {cat.categoryName}
-        </h4>
-
-        {/* Optional Product Count */}
-        {cat.productCount && (
-          <p className="text-xs text-gray-500 mt-1">
-            {cat.productCount}+ Products
-          </p>
-        )}
-      </div>
-    </div>
-  </Link>
-</SwiperSlide>
-      ))}
-    </Swiper>
-
+      </Link>
+    </SwiperSlide>
+  ))}
+</Swiper>
     {/* Mobile View All */}
     <div className="flex justify-center sm:hidden mt-6">
       <Link

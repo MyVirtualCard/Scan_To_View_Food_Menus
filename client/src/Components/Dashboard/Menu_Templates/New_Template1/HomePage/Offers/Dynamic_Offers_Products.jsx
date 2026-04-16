@@ -1162,7 +1162,7 @@ const Dynamic_Offers_Products = ({
   return (
     <div
       className="
-  sm:px-4 sm:py-5 py-5 px-0
+  sm:px-4 sm:py-5 py-5 px-0 max-w-8xl mx-auto
 
 
 "
@@ -1263,101 +1263,66 @@ const Dynamic_Offers_Products = ({
         ) : (
           <>
             {/* SWIPER */}
+{/* MOBILE → SWIPER */}
+<div className="block lg:hidden custom-swiper-wrapper">
+  <Swiper
+    modules={[Navigation, Pagination, Autoplay]}
+    onSwiper={(swiper) => {
+      swiperRef.current = swiper;
+    }}
+    pagination={{ clickable: true }}
+    autoplay={{
+      delay: 5000,
+      disableOnInteraction: false,
+    }}
+    spaceBetween={10}
+    slidesPerView={2.2}
+    breakpoints={{
+      480: { slidesPerView: 2.2 },
+      640: { slidesPerView: 2.5 },
+    }}
+    className="offer-swiper"
+  >
+    {offerProducts.map((item, index) => (
+      <SwiperSlide key={item._id}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.04 }}
+        >
+          <OffersProductCard
+            item={item}
+            Categories={Categories}
+            Shop={Shop}
+            addToCart={addToCart}
+          />
+        </motion.div>
+      </SwiperSlide>
+    ))}
+  </Swiper>
+</div>
 
-            <div className="custom-swiper-wrapper">
-              <Swiper
-                modules={[Navigation, Pagination, Autoplay]}
-                onSwiper={(swiper) => {
-                  swiperRef.current = swiper;
-                }}
-                navigation={{
-                  nextEl: ".custom-next",
-                  prevEl: ".custom-prev",
-                }}
-                pagination={{ clickable: true }}
-                autoplay={{
-                  delay: 7000,
-                  disableOnInteraction: false,
-                }}
-                spaceBetween={window.innerWidth > 767 ? 5 : 2}
-                slidesPerView={2}
-                breakpoints={{
-                  640: { slidesPerView: 2 },
-                  768: { slidesPerView: 3 },
-                  1024: { slidesPerView: 5 },
-                }}
-                className="offer-swiper"
-              >
-                {offerProducts.map((item, index) => (
-                  <SwiperSlide key={item._id}>
-                    <motion.div
-                      className="slide-box"
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.04 }}
-                      onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
-                      onMouseLeave={() => swiperRef.current?.autoplay?.start()}
-                    >
-                      <ProductCard
-                        item={item}
-                        Categories={Categories}
-                        openVariantId={openVariantId}
-                        setOpenVariantId={setOpenVariantId}
-                        Shop={Shop}
-                      />
-                   
-                    </motion.div>
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-
-              {/* CUSTOM ARROWS */}
-              <button
-                className="
-    custom-prev
-    absolute top-1/2 -left-3 z-20
-    -translate-y-1/2
-    w-10 h-10
-    rounded-full
-    hidden items-center justify-center
-    backdrop-blur-md
-    bg-white/70
-    shadow-lg
-    transition-all duration-300
-    hover:scale-110 hover:shadow-xl
-    active:scale-95 sm:flex
-  "
-                style={{
-                  backgroundColor: navbarStyling?.backgroundColor + "cc",
-                  color: navbarStyling?.textColor,
-                }}
-              >
-                <ChevronLeft size={18} />
-              </button>
-
-              <button
-                className="
-    custom-next
-    absolute top-1/2 -right-3 z-20
-    -translate-y-1/2
-    w-10 h-10
-    rounded-full
-    hidden items-center justify-center
-    backdrop-blur-md
-    bg-white/70
-    shadow-lg
-    transition-all duration-300
-    hover:scale-110 hover:shadow-xl
-    active:scale-95 sm:flex
-  "
-                style={{
-                  backgroundColor: navbarStyling?.backgroundColor + "cc",
-                  color: navbarStyling?.textColor,
-                }}
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
+{/* DESKTOP → GRID */}
+<div className="hidden lg:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+  {offerProducts.slice(0, 20).map((item, index) => (
+    <motion.div
+      key={item._id}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+    >
+      <OffersProductCard
+        item={item}
+        navbarStyling={navbarStyling}
+        Categories={Categories}
+        openVariantId={openVariantId}
+        setOpenVariantId={setOpenVariantId}
+        Shop={Shop}
+         addToCart={addToCart}
+      />
+    </motion.div>
+  ))}
+</div>
           </>
         )}
       </div>

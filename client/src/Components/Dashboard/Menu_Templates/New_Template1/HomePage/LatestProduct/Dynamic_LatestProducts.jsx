@@ -1134,7 +1134,7 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
     });
   };
   return (
-    <div className="w-full px-2 sm:px-6 py-8 bg-[#f7f7f7] relative">
+    <div className="w-full px-2 sm:px-6 py-8 bg-[#f7f7f7] relative max-w-8xl mx-auto">
       {/* HEADER WITH ARROWS */}
       <div className="flex items-center justify-between mb-6 px-2">
         <div>
@@ -1210,16 +1210,9 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
         {latest10.map((item) => (
           <div
             key={item._id}
-            className="min-w-[150px] sm:min-w-[250px] md:min-w-[300px]"
+            className="min-w-[180px] sm:min-w-[250px] md:min-w-[250px]"
           >
-            {/* <ProductCard
-              item={item}
-              navbarStyling={navbarStyling}
-              Categories={Categories}
-              openVariantId={openVariantId}
-              setOpenVariantId={setOpenVariantId}
-              Shop={Shop}
-            /> */}
+
             <div className="block sm:hidden">
   <OffersProductCard
     item={item}
@@ -1232,13 +1225,14 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
 </div>
 
 <div className="hidden sm:block">
-  <ProductCard
+  <OffersProductCard
     item={item}
     navbarStyling={navbarStyling}
     Categories={Categories}
     openVariantId={openVariantId}
     setOpenVariantId={setOpenVariantId}
     Shop={Shop}
+    addToCart={addToCart}
   />
 </div>
           </div>

@@ -164,12 +164,13 @@ const socket = socketContext?.socket;
   };
   const [otpInputs, setOtpInputs] = useState({});
   const STATUS_FLOW = [
-    "paid",
+    "pending",
     "confirmed",
     "shipped",
     "out_for_delivery",
     "delivered",
   ];
+  
   const getNextStatus = (status) => {
     const index = STATUS_FLOW.indexOf(status);
     return index !== -1 && index < STATUS_FLOW.length - 1

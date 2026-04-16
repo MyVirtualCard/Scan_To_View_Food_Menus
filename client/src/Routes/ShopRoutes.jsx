@@ -13,6 +13,7 @@ import MyOrders from "../Components/Dashboard/Menu_Templates/New_Template1/MyAcc
 import MyWishList from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyWishList.jsx";
 import MyAddress from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyAddress.jsx";
 import Top_Picks from "../Components/Dashboard/Menu_Templates/New_Template1/TopPicks/Top_Picks.jsx";
+import SubCategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/Sub_CategoryProduct/SubCategoryProductPage.jsx";
 // Lazy pages
 const AllCategoryPage = React.lazy(
   () =>
@@ -30,7 +31,8 @@ const ShopRoutes = () => {
         <Route path="categories" element={<AllCategoryPage />} />
         <Route path="top-picks" element={<Top_Picks />} />
         <Route path="products" element={<AllProductsPage />} />
-        <Route path="category/:slug" element={<CategoryProductPage />} />
+   <Route path="category/:slug" element={<CategoryProductPage />} />
+<Route path="category/:parentSlug/:subSlug" element={<SubCategoryProductPage />} />
         <Route
           path="collections/:categorySlug/products/:productSlug"
           element={<ProductPage />}
@@ -58,6 +60,7 @@ const ShopRoutes = () => {
         <Route path="categories" element={<AllCategoryPage />} />
         <Route path="products" element={<AllProductsPage />} />
         <Route path="category/:slug" element={<CategoryProductPage />} />
+<Route path="category/:parentSlug/:subSlug" element={<SubCategoryProductPage />} />
         <Route
           path="collections/:categorySlug/products/:productSlug"
           element={<ProductPage />}

@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   MapPin,
   ChevronDown,
@@ -79,9 +79,30 @@ const addressSubtitle = defaultAddress
   ? [defaultAddress.line2, defaultAddress.city].filter(Boolean).join(", ")
   : "Location helps us show availability";
 
-  
+  const [showSearch, setShowSearch] = useState(true);
+const [lastScrollY, setLastScrollY] = useState(0);
+
+useEffect(() => {
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY;
+
+    if (currentScrollY > lastScrollY && currentScrollY > 50) {
+      // scrolling DOWN → hide
+      setShowSearch(false);
+    } else {
+      // scrolling UP → show
+      setShowSearch(true);
+    }
+
+    setLastScrollY(currentScrollY);
+  };
+
+  window.addEventListener("scroll", handleScroll);
+
+  return () => window.removeEventListener("scroll", handleScroll);
+}, [lastScrollY]);
   return (
-  <div className="w-full max-w-sm mx-auto">
+  <div className="w-full max-w-sm  mx-auto">
   <header
     style={mobileNavbarStyle}
     className="sticky top-0 z-50 min-h-[10vh] overflow-hidden shadow-md"
@@ -108,6 +129,7 @@ const addressSubtitle = defaultAddress
               type="button"
               onClick={() => navigate(`/${Shop?.shopUsername}/my-account/address`)}
               className="mt-2 flex min-w-0 flex-col items-start text-left"
+              
             >
               <div
                 className="flex min-w-0 items-center gap-1 text-[12px] font-medium"
@@ -236,23 +258,29 @@ const addressSubtitle = defaultAddress
       </div>
 
       {isShopHomePage && (
-        <div className="mt-3">
-          <div className="relative">
-            <Search
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-              style={{ color: themeColors.searchPlaceholder }}
-            />
-            <input
-              type="text"
-              placeholder={`Search ${Items.length}+ products`}
-              className="h-11 w-full rounded-full border-0 pl-10 pr-4 text-sm outline-none"
-              style={{
-                backgroundColor: themeColors.searchBg,
-                color: themeColors.searchText,
-              }}
-            />
-          </div>
-        </div>
+  <div
+  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+    showSearch
+      ? "max-h-20 opacity-100 translate-y-0 mt-3"
+      : "max-h-0 opacity-0 -translate-y-2 mt-0"
+  }`}
+>
+  <div className="relative">
+    <Search
+      className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+      style={{ color: themeColors.searchPlaceholder }}
+    />
+    <input
+      type="text"
+      placeholder={`Search ${Items.length}+ products`}
+      className="h-11 w-full rounded-full border-0 pl-10 pr-4 text-sm outline-none"
+      style={{
+        backgroundColor: themeColors.searchBg,
+        color: themeColors.searchText,
+      }}
+    />
+  </div>
+</div>
       )}
     </div>
   </header>
