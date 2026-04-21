@@ -133,7 +133,7 @@ const autoplayDelay = 4000
     {banners.map((banner) => (
       <SwiperSlide key={banner._id}>
         <div className="relative mx-3 sm:mx-0 mt-3 sm:mt-0 rounded-2xl sm:rounded-none overflow-hidden shadow-md">
-          <div className="relative w-full h-[180px] sm:h-[350px] lg:h-[75vh]">
+          <div className="relative w-full h-[200px] sm:h-[350px] lg:h-[90vh]">
             <img
               src={banner.url}
               alt="banner"

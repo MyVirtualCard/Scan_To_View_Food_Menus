@@ -1134,7 +1134,7 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
     });
   };
   return (
-    <div className="w-full px-2 sm:px-6 py-8 bg-[#f7f7f7] relative max-w-8xl mx-auto">
+    <div className="w-full px-2 sm:px-6 py-2 bg-[#f7f7f7] relative max-w-8xl mx-auto">
       {/* HEADER WITH ARROWS */}
       <div className="flex items-center justify-between mb-6 px-2">
         <div>

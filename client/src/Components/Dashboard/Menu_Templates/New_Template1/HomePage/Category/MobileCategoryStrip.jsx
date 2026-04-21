@@ -1,7 +1,10 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-
+import { Swiper, SwiperSlide } from "swiper/react";
+import { FreeMode,Autoplay } from "swiper/modules";
+import "swiper/css";
+import {MoveRight } from 'lucide-react'
 const MobileCategoryStrip = ({ Categories = [], Shop }) => {
   const scrollRef = useRef(null);
   const pauseTimeout = useRef(null);
@@ -115,8 +118,11 @@ const handleInteractionEnd = () => {
 
   return (
     <>
-        <section className="sm:hidden bg-white">
+        {/* <section className="sm:hidden bg-white">
       <div className="px-0 py-2">
+        <div className="title flex justify-center place-items-center my-4">
+          <h2 className="text-2xl font-semibold font-stretch-ultra-expanded">Explore Our Categories</h2>
+        </div>
         <div
           ref={scrollRef}
           className="overflow-x-auto no-scrollbar"
@@ -147,7 +153,7 @@ const handleInteractionEnd = () => {
                   <div className="flex flex-col items-center text-center">
                     <div
                       className={`
-                        w-[74px] h-[74px]
+                        w-[84px] h-[84px]
                         rounded-[14px]
                         
                         border border-[#D8EEFD]
@@ -163,7 +169,7 @@ const handleInteractionEnd = () => {
                       <img
                         src={image}
                         alt={cat.categoryName}
-                        className="w-[58px] h-[58px] object-contain shrink-0 rounded-md"
+                        className="w-[68px] h-[68px] object-contain shrink-0 rounded-md"
                         loading="lazy"
                       />
                     </div>
@@ -186,9 +192,93 @@ const handleInteractionEnd = () => {
           </div>
         </div>
       </div>
-    </section>
+    </section> */}
 
+<section className="sm:hidden bg-white py-4">
 
+  {/* HEADER */}
+  <div className="px-4 mb-3">
+    <h2 className="text-xl font-bold text-gray-900 tracking-tight">
+      Explore Categories
+    </h2>
+    <p className="text-xs text-gray-500 mt-1">
+      Find what you need faster
+    </p>
+  </div>
+
+  {/* SLIDER */}
+<Swiper
+  modules={[FreeMode, Autoplay]}
+  freeMode={true}
+  slidesPerView={3}
+  spaceBetween={12}
+  className="px-4"
+  autoplay={{
+    delay: 2500, // speed of movement
+    disableOnInteraction: false, // keep sliding after touch
+    pauseOnMouseEnter: true, // pause on hover (desktop safety)
+  }}
+  speed={800} // smooth transition
+  loop={true} // continuous loop
+>
+    {loopCategories.map((cat, index) => {
+      const image =
+        cat?.ImageType === "Upload_Image"
+          ? cat?.image?.url
+          : cat?.ImageType === "Paste_Image_Address"
+          ? cat?.ImageAddress
+          : cat?.IconLink || "/placeholder.png";
+
+      return (
+        <SwiperSlide key={cat.slug || index}>
+          <Link
+            to={
+              cat.isSub
+                ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
+                : `${basePath}/category/${cat.slug}?view=collection`
+            }
+            className="group"
+          >
+            <div className="flex flex-col items-center text-center mt-4">
+
+              {/* CARD */}
+              <div
+                className={`
+                  w-[94px] h-[94px]
+                  rounded-2xl
+                  flex items-center justify-center
+                  shadow-md
+                  border border-gray-100
+                  transition-all duration-300
+                  group-active:scale-95
+                  group-hover:shadow-lg
+                  ${cat.isSub ? "bg-green-50" : "bg-blue-50"}
+                `}
+              >
+                <img
+                  src={image}
+                  alt={cat.categoryName}
+                  className="w-[100%] h-[100%] object-contain transition-transform duration-300 group-hover:scale-110"
+                  loading="lazy"
+                />
+              </div>
+
+              {/* TITLE */}
+              <div className="flex min-h-[32px] justify-center place-items-center gap-1 mt-2">
+      <p className=" text-[13px]  text-gray-800 leading-tight line-clamp-2">
+                {cat.categoryName}
+              </p>
+   
+
+              </div>
+        
+            </div>
+          </Link>
+        </SwiperSlide>
+      );
+    })}
+  </Swiper>
+</section>
     {/* DESKTOP CATEGORY SECTION */}
 <section className="hidden sm:block w-full bg-gray-50 mt-2">
   <div className="max-w-8xl mx-auto px-6">

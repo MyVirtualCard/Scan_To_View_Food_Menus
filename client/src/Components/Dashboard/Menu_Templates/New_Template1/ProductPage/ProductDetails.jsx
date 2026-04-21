@@ -779,7 +779,7 @@ const selectedLabel = useMemo(() => {
   };
   const [expanded, setExpanded] = useState(false);
 
-  const visibleVariants = expanded ? flatVariants : flatVariants.slice(0, 2);
+  const visibleVariants = expanded ? flatVariants : window.innerWidth < 767 ?flatVariants.slice(0, 2) :flatVariants.slice(0, 4) ;
 
   const handleVariantSelect = (variant, image) => {
     if (variant.stock <= 0) return;
@@ -986,7 +986,7 @@ const selectedLabel = useMemo(() => {
                 <img
                   key={index}
                   src={img}
-                  className="w-full h-[250px] sm:h-[300px] object-contain flex-shrink-0"
+                  className="w-full h-[250px] sm:h-[350px] object-contain flex-shrink-0"
                 />
               ))}
             </div>
@@ -1650,7 +1650,7 @@ const selectedLabel = useMemo(() => {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {visibleVariants.map((variant) => {
                       const isSelected =
                         String(activeItem?._id) === String(variant._id);
@@ -1748,7 +1748,8 @@ const selectedLabel = useMemo(() => {
                       );
                     })}
                   </div>
-                  {flatVariants.length > 2 && (
+                  {window.innerWidth < 767 && <>
+                       {flatVariants.length > 2 && (
                     <button
                       onClick={() => setExpanded((prev) => !prev)}
                       className="text-sm text-green-600 mt-3 font-semibold hover:underline"
@@ -1758,6 +1759,8 @@ const selectedLabel = useMemo(() => {
                         : `View ${flatVariants.length} Options`}
                     </button>
                   )}
+                  </>}
+             
                 </>
               )}
             </div>

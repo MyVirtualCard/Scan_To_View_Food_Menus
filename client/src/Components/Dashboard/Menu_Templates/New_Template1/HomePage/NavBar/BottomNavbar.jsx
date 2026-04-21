@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Home, Grid2x2, BadgePercent } from "lucide-react";
+import { Home, Grid2x2, BadgePercent, User, CarTaxiFrontIcon, ShoppingBag, Store, } from "lucide-react";
+import { MdAccountTree } from "react-icons/md";
+import { AppContext } from "../../../../../../../Context/Global_Context";
 
 const BottomNavbar = ({
   shopUsername,
@@ -10,6 +12,7 @@ const BottomNavbar = ({
   themeColors,
   coreTheme,
 }) => {
+  let{totalItems}=useContext(AppContext)
   const isCustomDomainActive = Boolean(customDomain) && isCustomDomainEnabled;
 
   const basePath = isCustomDomainActive ? "/" : `/${shopUsername}`;
@@ -23,14 +26,24 @@ const BottomNavbar = ({
       end: true,
     },
     {
-      label: "Categories",
-      to: `${cleanBasePath}/categories`,
-      icon: Grid2x2,
+      label: "Shop",
+      to: `${cleanBasePath}/products`,
+      icon: Store,
     },
-    {
-      label: "Top picks",
-      to: `${cleanBasePath}/top-picks`,
-      icon: BadgePercent,
+    // {
+    //   label: "Top picks",
+    //   to: `${cleanBasePath}/top-picks`,
+    //   icon: BadgePercent,
+    // },
+       {
+      label: "My Account",
+      to: `${cleanBasePath}/my-account/profile`,
+      icon: User,
+    },
+         {
+      label: "Cart",
+      to: `${cleanBasePath}/view-cart`,
+      icon: ShoppingBag,
     },
   ];
 
@@ -83,11 +96,11 @@ const hexToRGBA = (hex, alpha = 0.5) => {
           : "translate-y-24 opacity-0 pointer-events-none"
       }`}
     >
-      <div className="rounded-none bg-white/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.14)] px-2 z-[899]  rounded-t-4xl py-2"   style={{
+      <div className="rounded-none bg-white/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.14)] px-2 z-[899]  py-2"   style={{
     background: `${mobileNavbarStyle?.backgroundColor || "#ffffff"}`,
     // color:`${mobileNavbarStyle?.color || '#000'}`
   }}>
-        <div className="grid grid-cols-3 items-center gap-2">
+        <div className="grid grid-cols-4 items-center gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -97,7 +110,7 @@ const hexToRGBA = (hex, alpha = 0.5) => {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center rounded-sm py-1 transition-all duration-200 ${
+                  `flex flex-col items-center justify-center rounded-sm relative py-1 transition-all duration-200 ${
                     isActive ? "shadow-sm" : ""
                   }`
                 }
@@ -115,17 +128,18 @@ const hexToRGBA = (hex, alpha = 0.5) => {
                 {({ isActive }) => (
                   <>
                     <Icon
-                      size={18}
+                      size={24}
                       strokeWidth={2.1}
                       className={  isActive ?  `${mobileNavbarStyle?.iconColor}` : `${ mobileNavbarStyle?.color} || "text-[#4b5563]"`}
                     />
                     <span
-                      className={`mt-1 text-[11px] leading-none font-medium ${
+                      className={`mt-1 text-[12px] leading-none  ${
                         isActive ?  `${mobileNavbarStyle?.iconColor}` : `${ mobileNavbarStyle?.color} || "text-[#4b5563]"`
                       }`}
                     >
                       {item.label}
                     </span>
+            
                   </>
                 )}
               </NavLink>

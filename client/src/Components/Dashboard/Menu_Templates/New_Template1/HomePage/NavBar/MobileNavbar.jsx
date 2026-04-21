@@ -101,6 +101,7 @@ useEffect(() => {
 
   return () => window.removeEventListener("scroll", handleScroll);
 }, [lastScrollY]);
+console.log(mobileNavbarStyle)
   return (
   <div className="w-full max-w-sm  mx-auto">
   <header
@@ -190,10 +191,10 @@ useEffect(() => {
                   <span className="hidden sm:block text-sm"></span>
 
                   <span
-                    className="absolute -top-1 -right-1 text-[10px] rounded-full px-1 w-4 h-4 flex place-items-center justify-center"
+                    className="absolute -top-1 -right-2 text-[10px] rounded-full px-1 w-4 h-4 flex place-items-center justify-center"
                     style={{
-                      backgroundColor: themeColors.hoverText,
-                      color: themeColors.badgeText,
+                      backgroundColor: themeColors.iconColor,
+                   color:mobileNavbarStyle?.backgroundColor
                     }}
                   >
                     {totalItems || 0}

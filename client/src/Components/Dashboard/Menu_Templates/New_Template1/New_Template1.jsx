@@ -623,12 +623,7 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
         </div>
         {isShopBasePage && (
           <>
-            {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
-            {Categories.length > 0 && (
-               <div className="sm:hidden">
-              <MobileCategoryStrip Categories={Categories} Shop={Shop} />
-              </div>
-            )}
+        
 
             {/* <CategoryList Categories={Categories} Shop={Shop} /> */}
             <Banner Shop={Shop} />
@@ -638,6 +633,12 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
        <MobileCategoryStrip Categories={Categories} Shop={Shop} />
               </div>
        
+            )}
+                {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
+            {Categories.length > 0 && (
+               <div className="sm:hidden">
+              <MobileCategoryStrip Categories={Categories} Shop={Shop} />
+              </div>
             )}
             {/* <CategoriesRow Categories={Categories} Shop={Shop} /> */}
 

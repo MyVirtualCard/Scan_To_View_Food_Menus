@@ -710,28 +710,30 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
       )}
     </div>
   );
+
+  
   return (
     <div
       onClick={handleOpenProduct}
-      className="shrink-0 border border-gray-300 sm:pb-4"
+      className="shrink-0 border border-gray-300 sm:pb-4 rounded-lg"
       style={{
         backgroundColor: cardTheme.bg,
-        borderRadius: '5px',
+        // borderRadius: '5px',
         boxShadow: cardTheme.shadow,
       }}
     >
       <div
-        className="relative p-2"
+        className="relative p-0 rounded-lg"
         style={{
-          borderRadius: cardTheme.radius,
-          backgroundColor: "#fafafa",
+          // borderRadius: cardTheme.radius,
+          // backgroundColor: "#fafafa",
           border: "1px solid #e8e8e8",
         }}
       >
         {/* DISCOUNT BADGE */}
         {discount > 0 && (
           <div
-            className="absolute top-1 left-1 z-10  text-[8px] px-2 py-0.5 rounded-none rounded-br-lg rounded-tl-lg"
+            className="absolute top-0 left-0 z-10  text-[11px] px-2 py-0.5 rounded-none rounded-br-lg rounded-tl-lg font-semibold "
             style={{
               backgroundColor: cardTheme.badgeBg,
               color: cardTheme.badgeText,
@@ -748,10 +750,10 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
             e.stopPropagation();
             toggleWishlist(item, resolvedSelection);
           }}
-          className="absolute top-0 right-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-transparent shadow"
+          className="absolute top-0 right-1 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white"
         >
           <Heart
-            size={18}
+            size={20}
             style={{
               color: isWishlisted ? cardTheme.btnBg : "#9ca3af",
               fill: isWishlisted ? cardTheme.btnBg : "none",
@@ -759,7 +761,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           />
         </button>
         <div
-          className="relative flex h-[100px] sm:h-[150px] items-center justify-center overflow-hidden"
+          className="relative flex h-[200px] sm:h-[200px] items-center justify-center overflow-hidden p-0"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
@@ -769,7 +771,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
                 key={index}
                 src={img}
                 alt={item?.itemName}
-                className={`absolute h-[100px] sm:h-[150px] w-full object-contain transition-opacity duration-500 ${
+                className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500 ${
                   index === hoverIndex ? "opacity-100" : "opacity-0"
                 } ${isOutOfStock ? "opacity-50" : ""}`}
                 loading="lazy"
@@ -780,16 +782,15 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
             <img
               src={images[0]}
               alt={item?.itemName}
-              className={`h-[100px] w-full object-contain ${
-                isOutOfStock ? "opacity-50" : ""
-              }`}
+                 className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500"
+                } ${isOutOfStock ? "opacity-50" : ""}`}
               loading="lazy"
               onError={(e) => (e.target.src = "/placeholder.png")}
             />
           )}
         </div>
 
-        <div className="absolute -bottom-4 right-1.5 z-10">
+    <div className="absolute bottom-2 right-2 z-10">
           <AnimatePresence mode="wait">
             {cartQty > 0 ? (
               <motion.div
@@ -842,7 +843,13 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
                 type="button"
                 onClick={handleAdd}
                 disabled={isOutOfStock}
-                className="flex h-8 w-8 items-center justify-center bg-white rounded-md shadow-md active:scale-90 transition"
+                // className="flex h-8 w-8 items-center justify-center bg-white rounded-md shadow-md active:scale-90 transition"
+                className="
+  flex h-9 w-9 items-center justify-center
+  rounded-full
+  bg-white shadow-lg
+  active:scale-90 transition
+"
                 style={{
                   border: `1px solid ${cardTheme.btnBg}`,
                   color: cardTheme.btnBg,
@@ -855,7 +862,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         </div>
 
         {isFootwear && !!selectedFootwearSize?.colors?.length && (
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar absolute left-1 bottom-1">
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar absolute left-1 bottom-0">
             {selectedFootwearSize.colors.map((color) => {
               const isSelected =
                 String(selectedFootwearColor?._id) === String(color._id);
@@ -870,7 +877,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
                     if (color.stock <= 0) return;
                     setSelectedFootwearColor(color);
                   }}
-                  className={`h-4 w-4 rounded-full border ${
+                  className={`h-5 w-5 rounded-md border ${
                     isSelected ? "border border-gray-400" : "border-gray-300"
                   } ${color.stock <= 0 ? "opacity-30" : ""}`}
                   style={{ backgroundColor: color.colorCode || "#ccc" }}
@@ -881,16 +888,17 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         )}
       </div>
 
-      <div className="p-1">
+   <div className="px-2 py-1.5 space-y-1">
         <div
-          className={`inline-flex items-center gap-1.5 rounded-md px-0 py-[5px] text-[10px] font-semibold ${typeStyle.bg} ${typeStyle.text}`}
+          className={`inline-flex items-center gap-1.5 rounded-md px-0 py-[5px] text-[11px] font-semibold ${typeStyle.bg} ${typeStyle.text}`}
         >
           <span className={`h-2 w-2 rounded-full ${typeStyle.dot}`} />
           <span className="truncate">{item?.productType || "Product"}</span>
         </div>
         <h3
           ref={titleRef}
-          className="mt-1 line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.2]"
+          className="mt-1 line-clamp-2 min-h-[30px] leading-[1.2] text-[13px] font-semibold text-gray-900"
+          
           style={{ color: cardTheme.title }}
         >
           {item?.itemName}
@@ -903,38 +911,105 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
             ))}
         </h3>
 
-        <div className="mt-1 flex items-end gap-1">
+        {/* <div className="mt-1 flex place-items-center gap-2">
           <span
-            className="text-[16px] font-bold leading-none"
+            className="text-[1.2rem] font-bold leading-none"
             style={{ color: cardTheme.price }}
           >
             ₹{displayPrice}
           </span>
 
           {originalPrice > displayPrice && (
-            <sup className="text-[10px] leading-none text-[#8a8a8a] line-through">
+            <span className="text-[0.9rem] leading-none text-[#8a8a8a] line-through">
               ₹{originalPrice}
-            </sup>
+            </span>
           )}
-        </div>
+        </div> */}
+        <div className="mt-1 flex items-end gap-2">
+  <span
+    className="text-[16px] font-extrabold"
+    style={{ color: cardTheme.price }}
+  >
+    ₹{displayPrice}
+  </span>
 
-        {hasVariants ? (
-          <div className="mt-1 relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={handleOpenVariantSheet}
-              className="flex h-6 w-full items-center justify-between rounded-md text-left text-[11px] font-semibold text-[#424242]"
-            >
-              <span className="truncate">{selectedLabel}</span>
-              <ChevronDown className="h-3 w-3 shrink-0 text-[#424242]" />
-            </button>
-          </div>
-        ) : (
-          <p className="mt-1.5 text-[11px] font-semibold text-[#0a8a4b]">
-            {selectedLabel}
-          </p>
-        )}
+  {originalPrice > displayPrice && (
+    <span className="text-[11px] text-gray-400 line-through">
+      ₹{originalPrice}
+    </span>
+  )}
+</div>
 
+{hasVariants ? (
+  <div
+    className="mt-0"
+    onClick={(e) => e.stopPropagation()}
+  >
+    <button
+      type="button"
+      onClick={handleOpenVariantSheet}
+      // className={`
+      //   w-full flex items-center justify-between
+      //   px-2 py-1.5
+      //   rounded-md
+      //   border border-gray-200
+      //   bg-gray-50
+      //   text-[12px] font-medium text-gray-800
+      //   transition-all duration-200
+      // hover:bg-green-50
+      //   active:scale-[0.98]
+      // `}
+      className="
+  w-full flex items-center justify-between
+  px-1 py-1.5
+  rounded-md
+  border border-gray-200
+  bg-white
+  text-[12px] font-semibold
+  transition
+  hover:border-green-500
+  active:scale-[0.98]
+"
+style={{
+  borderColor: "#e5e7eb",
+  backgroundColor: "#f9fafb",
+  color: "#1f2937",
+}}
+onMouseEnter={(e) => {
+  e.currentTarget.style.borderColor = cardTheme?.price || "#16a34a";
+  e.currentTarget.style.backgroundColor = "#ecfdf5";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.borderColor = "#e5e7eb";
+  e.currentTarget.style.backgroundColor = "#f9fafb";
+}}
+    >
+      {/* <span className="truncate">
+        {selectedLabel || "Select Variant"}
+      </span> */}
+<span className="truncate">
+  {selectedLabel}
+  <span className="ml-2 text-[10px] text-gray-400">(change)</span>
+</span>
+      <ChevronDown className="h-3.5 w-3.5 text-gray-500 shrink-0" />
+    </button>
+  </div>
+) : (
+  <div className="mt-2">
+    <span
+      className="
+        inline-block
+        px-2 py-[3px]
+        rounded-md
+        bg-green-50
+        text-green-700
+        text-[11px] font-semibold
+      "
+    >
+      {selectedLabel}
+    </span>
+  </div>
+)}
         {discount > 0 && (
           <div
             className="mt-1.5 border border-dashed px-1.5 py-1 text-[10px] font-medium leading-none"
@@ -944,8 +1019,14 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
               color: hexToRGBA(cardTheme.savedPrice, 1),
             }}
           >
-            You save ₹{Math.max(0, originalPrice - displayPrice).toFixed(2)}
+            <p
+  className="text-[11px] font-medium mt-0.5"
+  style={{ color: cardTheme.savedPrice }}
+>
+  Save ₹{Math.max(0, originalPrice - displayPrice).toFixed(0)}
+</p>
           </div>
+          
         )}
       </div>
 
