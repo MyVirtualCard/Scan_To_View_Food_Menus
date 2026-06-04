@@ -7,18 +7,18 @@ import { FaArrowLeft } from "react-icons/fa6";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 // import { SiGooglepay, SiPhonepe, SiPaytm, SiAmazonpay } from "react-icons/si";
-import {
-  SiGooglepay,
-  SiPhonepe,
-  SiPaytm,
-  SiAmazon
-} from "react-icons/si";
-const icons = [
-  <SiGooglepay key="gpay" className="text-blue-700" size={35} />,
-  <SiPhonepe key="phonepe" className="text-green-800" size={25} />,
-  <SiPaytm key="paytm" className="text-purple-800" size={35} />,
-  <SiAmazon key="amazonpay" className="text-orange-600" size={25} />,
-];
+// import {
+//   SiGooglepay,
+//   SiPhonepe,
+//   SiPaytm,
+//   SiAmazon
+// } from "react-icons/si";
+// const icons = [
+//   <SiGooglepay key="gpay" className="text-blue-700" size={35} />,
+//   <SiPhonepe key="phonepe" className="text-green-800" size={25} />,
+//   <SiPaytm key="paytm" className="text-purple-800" size={35} />,
+//   <SiAmazon key="amazonpay" className="text-orange-600" size={25} />,
+// ];
 
 export default function CheckoutPage() {
   let navigate = useNavigate();
@@ -446,7 +446,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Sliding Icons */}
-          <motion.div
+          {/* <motion.div
             className="relative right-0 flex gap-8 justify-center items-center opacity-100 mx-5 mt-6"
             animate={{ x: ["100%", "-100%"] }}
             transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
@@ -454,7 +454,7 @@ export default function CheckoutPage() {
             {[...icons, ...icons].map((icon, i) => (
               <div key={i}>{icon}</div>
             ))}
-          </motion.div>
+          </motion.div> */}
 
           {/* Payment Button */}
           <div className="mt-4 relative">
