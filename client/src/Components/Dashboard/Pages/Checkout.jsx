@@ -6,13 +6,18 @@ import { RiSecurePaymentLine } from "react-icons/ri";
 import { FaArrowLeft } from "react-icons/fa6";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { SiGooglepay, SiPhonepe, SiPaytm, SiAmazonpay } from "react-icons/si";
-
+// import { SiGooglepay, SiPhonepe, SiPaytm, SiAmazonpay } from "react-icons/si";
+import {
+  SiGooglepay,
+  SiPhonepe,
+  SiPaytm,
+  SiAmazon
+} from "react-icons/si";
 const icons = [
   <SiGooglepay key="gpay" className="text-blue-700" size={35} />,
   <SiPhonepe key="phonepe" className="text-green-800" size={25} />,
   <SiPaytm key="paytm" className="text-purple-800" size={35} />,
-  <SiAmazonpay key="amazonpay" className="text-orange-600" size={25} />,
+  <SiAmazon key="amazonpay" className="text-orange-600" size={25} />,
 ];
 
 export default function CheckoutPage() {
