@@ -33,7 +33,13 @@ import Unisex from "../../../../assets/ItemForm/unisex.png";
 import ElectronicsFieldsUpdate from "./ElectronicsFieldsUpdate";
 import { FaProductHunt, FaSpinner } from "react-icons/fa";
 import { RxUpdate } from "react-icons/rx";
-      import { ShoppingBasket, Cpu, Shirt, Package,FootprintsIcon } from "lucide-react";
+import {
+  ShoppingBasket,
+  Cpu,
+  Shirt,
+  Package,
+  FootprintsIcon,
+} from "lucide-react";
 const UpdateItemForm = ({
   onSuccess,
   setItemFormToggle,
@@ -96,7 +102,10 @@ const UpdateItemForm = ({
       images: Array.isArray(s.images) ? s.images : [],
       ImageAddress: Array.isArray(s.ImageAddress) ? s.ImageAddress : [],
       outOfStock: s.outOfStock ?? false,
-
+      // 🚚 DELIVERY (NEW FEATURE)
+      deliveryType: s.deliveryType,
+      deliveryCharge: s.deliveryCharge,
+      deliveryNote: s.deliveryNote,
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
@@ -125,9 +134,15 @@ const UpdateItemForm = ({
 
       outOfStock: v.outOfStock,
 
+      // 🚚 DELIVERY (NEW FEATURE)
+      deliveryType: v.deliveryType,
+      deliveryCharge: v.deliveryCharge,
+      deliveryNote: v.deliveryNote,
+      // 🔥 UX HELPERS (IMPORTANT – don’t skip)
+      _lastStock: "", // restore stock when toggling
+      _tempImageUrl: "", // for paste image input
       newImages: [],
       deletedImages: [],
-      _tempImageUrl: "",
       _id: v._id,
     })),
     footwearVariants: (item.footwearVariants ?? []).map((variant) => ({
@@ -168,7 +183,10 @@ const UpdateItemForm = ({
           : [],
 
         outOfStock: color.outOfStock ?? false,
-
+      // 🚚 DELIVERY (NEW FEATURE)
+      deliveryType: color.deliveryType,
+      deliveryCharge: color.deliveryCharge,
+      deliveryNote: color.deliveryNote,
         _tempImageUrl: "",
       })),
     })),
@@ -195,7 +213,10 @@ const UpdateItemForm = ({
       ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
 
       outOfStock: v.outOfStock,
-
+      // 🚚 DELIVERY (NEW FEATURE)
+      deliveryType: v.deliveryType,
+      deliveryCharge: v.deliveryCharge,
+      deliveryNote: v.deliveryNote,
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
@@ -273,7 +294,7 @@ const UpdateItemForm = ({
     "Set",
     "Pair",
     "Combo",
-   "Bunch ",
+    "Bunch ",
     // Weight
     "Kg",
     "Gram",
@@ -713,6 +734,9 @@ const UpdateItemForm = ({
                   : undefined, // 👈 DO NOT FORCE EMPTY ARRAY
 
                 outOfStock: s.outOfStock ?? false,
+                               deliveryType: s.deliveryType,
+            deliveryCharge: s.deliveryCharge,
+            deliveryNote: s.deliveryNote,
               })),
           };
           break;
@@ -753,6 +777,9 @@ const UpdateItemForm = ({
                 : [],
 
               outOfStock: Boolean(v.outOfStock),
+                   deliveryType: v.deliveryType,
+            deliveryCharge: v.deliveryCharge,
+            deliveryNote: v.deliveryNote,
             })),
 
             brand: values.brand || "",
@@ -762,6 +789,7 @@ const UpdateItemForm = ({
             outOfStock: (values.variants || []).every(
               (v) => Number(v.stock) <= 0,
             ),
+       
           };
           break;
         case "Footwear":
@@ -808,6 +836,9 @@ const UpdateItemForm = ({
                   : undefined,
 
                 outOfStock: c.outOfStock ?? false,
+                               deliveryType: c.deliveryType,
+            deliveryCharge: c.deliveryCharge,
+            deliveryNote: c.deliveryNote,
               })),
             })),
           };
@@ -868,6 +899,9 @@ const UpdateItemForm = ({
                   : [],
 
                 outOfStock: Boolean(v.outOfStock),
+                               deliveryType: v.deliveryType,
+            deliveryCharge: v.deliveryCharge,
+            deliveryNote: v.deliveryNote,
               })),
           };
           break;
@@ -1048,31 +1082,31 @@ const UpdateItemForm = ({
     },
   ];
   const GENDERS = [
-  {
-    value: "Kids",
-    label: "Kids",
-    img: kids,
-    sizeGroup: "KIDS",
-  },
-  {
-    value: "Men",
-    label: "Men",
-    img: men,
-    sizeGroup: "MEN",
-  },
-  {
-    value: "Women",
-    label: "Women",
-    img: women,
-    sizeGroup: "WOMEN",
-  },
-  {
-    value: "Unisex",
-    label: "Unisex",
-    img: Unisex,
-    sizeGroup: "MEN_WOMEN",
-  },
-];
+    {
+      value: "Kids",
+      label: "Kids",
+      img: kids,
+      sizeGroup: "KIDS",
+    },
+    {
+      value: "Men",
+      label: "Men",
+      img: men,
+      sizeGroup: "MEN",
+    },
+    {
+      value: "Women",
+      label: "Women",
+      img: women,
+      sizeGroup: "WOMEN",
+    },
+    {
+      value: "Unisex",
+      label: "Unisex",
+      img: Unisex,
+      sizeGroup: "MEN_WOMEN",
+    },
+  ];
   const handleRemoveElectronicsVariant = async (index, variantId) => {
     // 🛑 UI SAFETY: prevent deleting last variant
     if (formik.values.electronicsVariants.length <= 1) {
@@ -1156,384 +1190,374 @@ const UpdateItemForm = ({
       ? formik.values.electronicsVariants[confirm.index].brand || "this"
       : "this";
 
-
-const PRODUCT_TYPE_META = {
-  Grocery: {
-    icon: ShoppingBasket,
-    label: "Grocery",
-    className: "bg-green-100 text-green-700 border-green-200",
-    hint: "Quantity, expiry, and stock based",
-  },
-  Electronics: {
-    icon: Cpu,
-    label: "Electronics",
-    className: "bg-purple-100 text-purple-700 border-purple-200",
-    hint: "Brand, model, warranty based",
-  },
-  Clothing: {
-    icon: Shirt,
-    label: "Clothing",
-    className: "bg-pink-100 text-pink-700 border-pink-200",
-    hint: "Size and color variants",
-  },
+  const PRODUCT_TYPE_META = {
+    Grocery: {
+      icon: ShoppingBasket,
+      label: "Grocery",
+      className: "bg-green-100 text-green-700 border-green-200",
+      hint: "Quantity, expiry, and stock based",
+    },
+    Electronics: {
+      icon: Cpu,
+      label: "Electronics",
+      className: "bg-purple-100 text-purple-700 border-purple-200",
+      hint: "Brand, model, warranty based",
+    },
+    Clothing: {
+      icon: Shirt,
+      label: "Clothing",
+      className: "bg-pink-100 text-pink-700 border-pink-200",
+      hint: "Size and color variants",
+    },
     Footwear: {
-    icon: FootprintsIcon,
-    label: "FootWear",
-    className: "bg-violet-100 text-violet-700 border-violet-200",
-    hint: "Size and color variants",
-  },
-};
+      icon: FootprintsIcon,
+      label: "FootWear",
+      className: "bg-violet-100 text-violet-700 border-violet-200",
+      hint: "Size and color variants",
+    },
+  };
 
+  const type = initialValues?.productType;
+  console.log(PRODUCT_TYPE_META);
+  const meta = PRODUCT_TYPE_META[type] || {
+    icon: Package,
+    label: type || "Product",
+    className: "bg-gray-100 text-gray-700 border-gray-200",
+    hint: "Product configuration depends on this type",
+  };
 
-const type = initialValues?.productType;
-console.log(PRODUCT_TYPE_META)
-const meta = PRODUCT_TYPE_META[type] || {
-  icon: Package,
-  label: type || "Product",
-  className: "bg-gray-100 text-gray-700 border-gray-200",
-  hint: "Product configuration depends on this type",
-};
+  const Icon = meta.icon;
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const [productTypeAvailability, setProductTypeAvailability] = useState({});
+  const fetchCategories = async (categoryType = null) => {
+    if (!shop?.[0]?.shopUsername) return;
 
-const Icon = meta.icon;
-const [loadingCategories, setLoadingCategories] = useState(false);
-const [productTypeAvailability, setProductTypeAvailability] = useState({});
-const fetchCategories = async (categoryType = null) => {
-  if (!shop?.[0]?.shopUsername) return;
+    setLoadingCategories(true);
 
-  setLoadingCategories(true);
+    try {
+      const url = `${backendUrl}/api/category/AllCategoryNames/${shop[0].shopUsername}${
+        categoryType ? `?categoryType=${categoryType}` : ""
+      }`;
 
-  try {
-    const url = `${backendUrl}/api/category/AllCategoryNames/${shop[0].shopUsername}${
-      categoryType ? `?categoryType=${categoryType}` : ""
-    }`;
+      const { data } = await axios.get(url, {
+        withCredentials: true,
+      });
 
-    const { data } = await axios.get(url, {
-      withCredentials: true,
-    });
+      if (data?.success) {
+        setCategories(data.categoryTree || []);
 
-    if (data?.success) {
-      setCategories(data.categoryTree || []);
-
-      // ✅ ONLY set availability on first load
-      if (!categoryType) {
-        setProductTypeAvailability(
-          data.productTypeAvailability || {}
-        );
+        // ✅ ONLY set availability on first load
+        if (!categoryType) {
+          setProductTypeAvailability(data.productTypeAvailability || {});
+        }
+      } else {
+        setCategories([]);
       }
-    } else {
+    } catch (error) {
+      console.error("Error fetching categories:", error);
       setCategories([]);
+    } finally {
+      setLoadingCategories(false);
     }
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-    setCategories([]);
-  } finally {
-    setLoadingCategories(false);
-  }
-};
-const isInitialLoad = useRef(true);
-
-useEffect(() => {
-  if (!shop?.[0]?.shopUsername) return;
-
-  if (isInitialLoad.current) {
-    fetchCategories(); // full data
-    isInitialLoad.current = false;
-  } else if (formik.values.productType) {
-    fetchCategories(formik.values.productType); // filtered
-  }
-}, [shop?.[0]?.shopUsername, formik.values.productType]);
-
-// const CategoryTree = ({ categories = [], formik }) => {
-
-//   // ✅ SINGLE SOURCE OF TRUTH
-//   const activeParentId = formik.values.parentCategoryId;
-
-//   const activeCategory = categories.find(
-//     (c) => c._id === activeParentId
-//   );
-
-//   const hasChildren = activeCategory?.children?.length > 0;
-// console.log(hasChildren)
-//   // ✅ initialize ONLY if empty
-//   useEffect(() => {
-//     if (!formik.values.parentCategoryId && categories.length > 0) {
-//       const first = categories[0];
-
-//       formik.setFieldValue("parentCategory", first.name);
-//       formik.setFieldValue("parentCategoryId", first._id);
-//     }
-//   }, [categories]);
-
-//   return (
-//     <div className="border border-gray-300 rounded-md overflow-hidden bg-white w-full relative">
-      
-//       <div
-//         className={`flex flex-col md:flex-row ${
-//           hasChildren ? "h-[320px]" : "h-auto"
-//         }`}
-//       >
-        
-//         {/* LEFT → Parent */}
-//         <div
-//           className={`${
-//             hasChildren ? "md:w-1/3" : "w-full"
-//           } border-r border-gray-300 overflow-y-auto custom-scroll p-2`}
-//         >
-//           <div className="title my-2 flex justify-between place-items-center">
-//             <h4 className="font-semibold">
-//               Parent Category <sup className="text-red-600">*</sup> 
-//               </h4>
-//               <div className="count w-5 h-5 bg-green-700 text-white flex justify-center place-items-center rounded-full text-xs">
-//                 {categories?.length}
-//               </div>
-//           </div>
-//           {categories.map((cat) => {
-//             const isActive =
-//               formik.values.parentCategoryId === cat._id;
-
-//             return (
-//               <div
-//                 key={cat._id}
-//                 onClick={() => {
-//                   formik.setFieldValue("parentCategory", cat.name);
-//                   formik.setFieldValue("parentCategoryId", cat._id);
-
-//                   formik.setFieldValue("subCategory", "");
-//                   formik.setFieldValue("subCategoryId", "");
-//                 }}
-//                 className={`flex items-center gap-3 px-3 py-2.5  rounded-lg cursor-pointer transition-all ${
-//                   isActive
-//                     ? "bg-green-50 border-l-4 border-green-500 mb-2 border "
-//                     : "hover:bg-gray-50 border border-gray-300 mb-2"
-//                 }`}
-//               >
-//                 <img
-//                   src={cat.image || "/placeholder.png"}
-//                   className="w-9 h-9 rounded-md object-cover border border-gray-200"
-//                 />
-
-//                 <span
-//                   className={`text-sm font-medium ${
-//                     isActive ? "text-green-700" : "text-gray-700"
-//                   }`}
-//                 >
-//                   {cat.name}
-//                 </span>
-//               </div>
-//             );
-//           })}
-//         </div>
-
-//         {/* RIGHT → Sub */}
-//         {hasChildren && (
-//           <div className="md:w-2/3 w-full p-3 overflow-y-auto custom-scroll bg-gray-50/40">
-     
-//              <div className="title my-2 flex justify-between place-items-center">
-//              <h4 className="font-semibold">
-//               Sub-Category of {formik.values.parentCategory}
-//               </h4>
-//               <div className="count w-5 h-5 bg-green-700 text-white flex justify-center place-items-center rounded-full text-xs">
-//                 {activeCategory?.children?.length}
-//               </div>
-//           </div>
-//             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-//               {activeCategory.children.map((sub) => {
-//                 const isSelected =
-//                   formik.values.subCategory === sub.name;
-//                   console.log(sub.name)
-
-//                 return (
-//                   <div
-//                     key={sub._id}
-//                     onClick={() => {
-//                       formik.setFieldValue("subCategory", sub.name);
-//                       formik.setFieldValue("subCategoryId", sub._id);
-//                     }}
-//                     className={`flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer transition-all ${
-//                   isSelected
-//                     ? "bg-green-50 border-l-4 border-green-500 mb-2 border "
-//                     : "hover:bg-gray-50 border border-gray-300 mb-2"
-//                 }`}
-//                   >
-//                     <img
-//                       src={sub.image || "/placeholder.png"}
-//                       className="w-10 h-10 rounded-md object-cover border border-gray-200"
-//                     />
-
-//                     <span className="text-sm text-gray-700 truncate">
-//                       {sub.name}
-//                     </span>
-//                   </div>
-//                 );
-//               })}
-//             </div>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* Selected Path */}
-//       <div className="px-3 py-2 border-t border-gray-300 text-xs text-gray-500 bg-gray-50 flex justify-start w-full place-items-center">
-//         Selected:{" "}
-//         <span className="font-medium text-gray-700">
-//           {formik.values.parentCategory || "—"}
-//         </span>{" "}
-//         →
-//         <span className="font-medium text-gray-700">
-//           {formik.values.subCategory || "—"}
-//         </span>
-//       </div>
-//     </div>
-//   );
-// };
-
-const CategoryTree = ({ categories = [], formik }) => {
-  const activeParentId = formik.values.parentCategoryId;
-
-  const activeCategory = categories.find(
-    (c) => c._id === activeParentId
-  );
-
-  const hasChildren = activeCategory?.children?.length > 0;
+  };
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
-    if (!formik.values.parentCategoryId && categories.length > 0) {
-      const first = categories[0];
+    if (!shop?.[0]?.shopUsername) return;
 
-      formik.setFieldValue("parentCategory", first.name);
-      formik.setFieldValue("parentCategoryId", first._id);
+    if (isInitialLoad.current) {
+      fetchCategories(); // full data
+      isInitialLoad.current = false;
+    } else if (formik.values.productType) {
+      fetchCategories(formik.values.productType); // filtered
     }
-  }, [categories]);
+  }, [shop?.[0]?.shopUsername, formik.values.productType]);
 
-  return (
-    <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
+  // const CategoryTree = ({ categories = [], formik }) => {
 
-      {/* 🔥 CASE 1: NO SUBCATEGORY → FULL GRID */}
-      {!hasChildren && (
-        <div className="p-0">
-          <h4 className="font-semibold mb-3">
-            Select Category <sup className="text-red-500">*</sup>
-          </h4>
+  //   // ✅ SINGLE SOURCE OF TRUTH
+  //   const activeParentId = formik.values.parentCategoryId;
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-            {categories.map((cat) => {
-              const isActive =
-                formik.values.parentCategoryId === cat._id;
+  //   const activeCategory = categories.find(
+  //     (c) => c._id === activeParentId
+  //   );
 
-              return (
-                <div
-                  key={cat._id}
-                  onClick={() => {
-                    formik.setFieldValue("parentCategory", cat.name);
-                    formik.setFieldValue("parentCategoryId", cat._id);
-                  }}
-                  className={`flex flex-col items-center p-3 rounded-xl border cursor-pointer transition-all ${
-                    isActive
-                      ? "border-green-500 bg-green-50 shadow-sm"
-                      : "border-gray-300 hover:shadow-sm"
-                  }`}
-                >
-                  <img
-                    src={cat.image || "/placeholder.png"}
-                    className="w-auto h-14 rounded-lg object-cover mb-2"
-                  />
-                  <span className="text-xs text-center font-medium">
-                    {cat.name}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+  //   const hasChildren = activeCategory?.children?.length > 0;
+  // console.log(hasChildren)
+  //   // ✅ initialize ONLY if empty
+  //   useEffect(() => {
+  //     if (!formik.values.parentCategoryId && categories.length > 0) {
+  //       const first = categories[0];
 
-      {/* 🔥 CASE 2: HAS SUBCATEGORY → SPLIT */}
-      {hasChildren && (
-        <div className="flex flex-col md:flex-row h-[320px]">
+  //       formik.setFieldValue("parentCategory", first.name);
+  //       formik.setFieldValue("parentCategoryId", first._id);
+  //     }
+  //   }, [categories]);
 
-          {/* LEFT → Parent */}
-          <div className="md:w-1/2 border-r border-gray-300 overflow-y-auto custom-scroll p-2 grid grid-cols-2 gap-3">
-            {categories.map((cat) => {
-              const isActive =
-                formik.values.parentCategoryId === cat._id;
+  //   return (
+  //     <div className="border border-gray-300 rounded-md overflow-hidden bg-white w-full relative">
 
-              return (
-                <div
-                  key={cat._id}
-                  onClick={() => {
-                    formik.setFieldValue("parentCategory", cat.name);
-                    formik.setFieldValue("parentCategoryId", cat._id);
-                    formik.setFieldValue("subCategory", "");
-                    formik.setFieldValue("subCategoryId", "");
-                  }}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
-                    isActive
-                      ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
-                      : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
-                  }`}
-                >
-                  <img
-                    src={cat.image || "/placeholder.png"}
-                    className="w-9 h-9 rounded-md"
-                  />
-                  <span className="text-sm">{cat.name}</span>
-                </div>
-              );
-            })}
-          </div>
+  //       <div
+  //         className={`flex flex-col md:flex-row ${
+  //           hasChildren ? "h-[320px]" : "h-auto"
+  //         }`}
+  //       >
 
-          {/* RIGHT → Subcategory GRID */}
-          <div className="md:w-1/2 p-3 overflow-y-auto custom-scroll">
-            <h4 className="font-semibold mb-3 text-sm">
-             Sub-Category of <span className="text-violet-600">{formik.values.parentCategory}</span>
+  //         {/* LEFT → Parent */}
+  //         <div
+  //           className={`${
+  //             hasChildren ? "md:w-1/3" : "w-full"
+  //           } border-r border-gray-300 overflow-y-auto custom-scroll p-2`}
+  //         >
+  //           <div className="title my-2 flex justify-between place-items-center">
+  //             <h4 className="font-semibold">
+  //               Parent Category <sup className="text-red-600">*</sup>
+  //               </h4>
+  //               <div className="count w-5 h-5 bg-green-700 text-white flex justify-center place-items-center rounded-full text-xs">
+  //                 {categories?.length}
+  //               </div>
+  //           </div>
+  //           {categories.map((cat) => {
+  //             const isActive =
+  //               formik.values.parentCategoryId === cat._id;
+
+  //             return (
+  //               <div
+  //                 key={cat._id}
+  //                 onClick={() => {
+  //                   formik.setFieldValue("parentCategory", cat.name);
+  //                   formik.setFieldValue("parentCategoryId", cat._id);
+
+  //                   formik.setFieldValue("subCategory", "");
+  //                   formik.setFieldValue("subCategoryId", "");
+  //                 }}
+  //                 className={`flex items-center gap-3 px-3 py-2.5  rounded-lg cursor-pointer transition-all ${
+  //                   isActive
+  //                     ? "bg-green-50 border-l-4 border-green-500 mb-2 border "
+  //                     : "hover:bg-gray-50 border border-gray-300 mb-2"
+  //                 }`}
+  //               >
+  //                 <img
+  //                   src={cat.image || "/placeholder.png"}
+  //                   className="w-9 h-9 rounded-md object-cover border border-gray-200"
+  //                 />
+
+  //                 <span
+  //                   className={`text-sm font-medium ${
+  //                     isActive ? "text-green-700" : "text-gray-700"
+  //                   }`}
+  //                 >
+  //                   {cat.name}
+  //                 </span>
+  //               </div>
+  //             );
+  //           })}
+  //         </div>
+
+  //         {/* RIGHT → Sub */}
+  //         {hasChildren && (
+  //           <div className="md:w-2/3 w-full p-3 overflow-y-auto custom-scroll bg-gray-50/40">
+
+  //              <div className="title my-2 flex justify-between place-items-center">
+  //              <h4 className="font-semibold">
+  //               Sub-Category of {formik.values.parentCategory}
+  //               </h4>
+  //               <div className="count w-5 h-5 bg-green-700 text-white flex justify-center place-items-center rounded-full text-xs">
+  //                 {activeCategory?.children?.length}
+  //               </div>
+  //           </div>
+  //             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+  //               {activeCategory.children.map((sub) => {
+  //                 const isSelected =
+  //                   formik.values.subCategory === sub.name;
+  //                   console.log(sub.name)
+
+  //                 return (
+  //                   <div
+  //                     key={sub._id}
+  //                     onClick={() => {
+  //                       formik.setFieldValue("subCategory", sub.name);
+  //                       formik.setFieldValue("subCategoryId", sub._id);
+  //                     }}
+  //                     className={`flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer transition-all ${
+  //                   isSelected
+  //                     ? "bg-green-50 border-l-4 border-green-500 mb-2 border "
+  //                     : "hover:bg-gray-50 border border-gray-300 mb-2"
+  //                 }`}
+  //                   >
+  //                     <img
+  //                       src={sub.image || "/placeholder.png"}
+  //                       className="w-10 h-10 rounded-md object-cover border border-gray-200"
+  //                     />
+
+  //                     <span className="text-sm text-gray-700 truncate">
+  //                       {sub.name}
+  //                     </span>
+  //                   </div>
+  //                 );
+  //               })}
+  //             </div>
+  //           </div>
+  //         )}
+  //       </div>
+
+  //       {/* Selected Path */}
+  //       <div className="px-3 py-2 border-t border-gray-300 text-xs text-gray-500 bg-gray-50 flex justify-start w-full place-items-center">
+  //         Selected:{" "}
+  //         <span className="font-medium text-gray-700">
+  //           {formik.values.parentCategory || "—"}
+  //         </span>{" "}
+  //         →
+  //         <span className="font-medium text-gray-700">
+  //           {formik.values.subCategory || "—"}
+  //         </span>
+  //       </div>
+  //     </div>
+  //   );
+  // };
+
+  const CategoryTree = ({ categories = [], formik }) => {
+    const activeParentId = formik.values.parentCategoryId;
+
+    const activeCategory = categories.find((c) => c._id === activeParentId);
+
+    const hasChildren = activeCategory?.children?.length > 0;
+
+    useEffect(() => {
+      if (!formik.values.parentCategoryId && categories.length > 0) {
+        const first = categories[0];
+
+        formik.setFieldValue("parentCategory", first.name);
+        formik.setFieldValue("parentCategoryId", first._id);
+      }
+    }, [categories]);
+
+    return (
+      <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
+        {/* 🔥 CASE 1: NO SUBCATEGORY → FULL GRID */}
+        {!hasChildren && (
+          <div className="p-0">
+            <h4 className="font-semibold mb-3">
+              Select Category <sup className="text-red-500">*</sup>
             </h4>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {activeCategory.children.map((sub) => {
-                const isSelected =
-           formik.values.subCategory === sub.name;
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+              {categories.map((cat) => {
+                const isActive = formik.values.parentCategoryId === cat._id;
 
                 return (
                   <div
-                    key={sub._id}
+                    key={cat._id}
                     onClick={() => {
-                      formik.setFieldValue("subCategory", sub.name);
-                      formik.setFieldValue("subCategoryId", sub._id);
+                      formik.setFieldValue("parentCategory", cat.name);
+                      formik.setFieldValue("parentCategoryId", cat._id);
                     }}
-                   className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
-                    isSelected
-                      ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
-                      : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
-                  }`}
+                    className={`flex flex-col items-center p-3 rounded-xl border cursor-pointer transition-all ${
+                      isActive
+                        ? "border-green-500 bg-green-50 shadow-sm"
+                        : "border-gray-300 hover:shadow-sm"
+                    }`}
                   >
                     <img
-                      src={sub.image || "/placeholder.png"}
-                      className="w-12 h-12 rounded-md mb-2"
+                      src={cat.image || "/placeholder.png"}
+                      className="w-auto h-14 rounded-lg object-cover mb-2"
                     />
-                    <span className="text-xs text-center">
-                      {sub.name}
+                    <span className="text-xs text-center font-medium">
+                      {cat.name}
                     </span>
                   </div>
                 );
               })}
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Selected Path */}
-      <div className="px-3 py-2  text-xs text-gray-500 bg-gray-50">
-        Selected:{" "}
-        <span className="font-medium">
-          {formik.values.parentCategory || "—"}
-        </span>{" "}
-        →
-        <span className="font-medium">
-          {formik.values.subCategory || "—"}
-        </span>
+        {/* 🔥 CASE 2: HAS SUBCATEGORY → SPLIT */}
+        {hasChildren && (
+          <div className="flex flex-col md:flex-row h-[320px]">
+            {/* LEFT → Parent */}
+            <div className="md:w-1/2 border-r border-gray-300 overflow-y-auto custom-scroll p-2 grid grid-cols-2 gap-3">
+              {categories.map((cat) => {
+                const isActive = formik.values.parentCategoryId === cat._id;
+
+                return (
+                  <div
+                    key={cat._id}
+                    onClick={() => {
+                      formik.setFieldValue("parentCategory", cat.name);
+                      formik.setFieldValue("parentCategoryId", cat._id);
+                      formik.setFieldValue("subCategory", "");
+                      formik.setFieldValue("subCategoryId", "");
+                    }}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
+                      isActive
+                        ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
+                        : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
+                    }`}
+                  >
+                    <img
+                      src={cat.image || "/placeholder.png"}
+                      className="w-9 h-9 rounded-md"
+                    />
+                    <span className="text-sm">{cat.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* RIGHT → Subcategory GRID */}
+            <div className="md:w-1/2 p-3 overflow-y-auto custom-scroll">
+              <h4 className="font-semibold mb-3 text-sm">
+                Sub-Category of{" "}
+                <span className="text-violet-600">
+                  {formik.values.parentCategory}
+                </span>
+              </h4>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {activeCategory.children.map((sub) => {
+                  const isSelected = formik.values.subCategory === sub.name;
+
+                  return (
+                    <div
+                      key={sub._id}
+                      onClick={() => {
+                        formik.setFieldValue("subCategory", sub.name);
+                        formik.setFieldValue("subCategoryId", sub._id);
+                      }}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
+                        isSelected
+                          ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
+                          : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
+                      }`}
+                    >
+                      <img
+                        src={sub.image || "/placeholder.png"}
+                        className="w-12 h-12 rounded-md mb-2"
+                      />
+                      <span className="text-xs text-center">{sub.name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Selected Path */}
+        <div className="px-3 py-2  text-xs text-gray-500 bg-gray-50">
+          Selected:{" "}
+          <span className="font-medium">
+            {formik.values.parentCategory || "—"}
+          </span>{" "}
+          →
+          <span className="font-medium">
+            {formik.values.subCategory || "—"}
+          </span>
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
   return (
     <>
       <div className="relative itemform_container z-[1000]">
@@ -1564,50 +1588,50 @@ const CategoryTree = ({ categories = [], formik }) => {
           className="p-1 space-y-3 Item_form_container max-w-9xl "
         >
           {/* Title */}
-     <div className="flex items-start gap-3 mb-6">
-  <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-    <RxUpdate className="text-indigo-600" size={22} />
-  </div>
+          <div className="flex items-start gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
+              <RxUpdate className="text-indigo-600" size={22} />
+            </div>
 
-  <div>
-    <h2 className="text-xl font-semibold text-gray-900">
-      Update Your <span className="text-green-700 border-b border-dashed">
-        {initialValues?.itemName?.charAt(0).toUpperCase()+initialValues?.itemName?.slice(1,50)}  
-        </span> Product
-    </h2>
-<p className="text-sm text-gray-500">
-  Modify product data, variants, and availability. Review changes before saving to avoid mistakes.
-</p>
-
-
-  </div>
-</div>
-<div className="mt-3 flex flex-wrap items-center gap-3">
-  {/* PRODUCT TYPE BADGE */}
-  <span
-    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full 
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">
+                Update Your{" "}
+                <span className="text-green-700 border-b border-dashed">
+                  {initialValues?.itemName?.charAt(0).toUpperCase() +
+                    initialValues?.itemName?.slice(1, 50)}
+                </span>{" "}
+                Product
+              </h2>
+              <p className="text-sm text-gray-500">
+                Modify product data, variants, and availability. Review changes
+                before saving to avoid mistakes.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            {/* PRODUCT TYPE BADGE */}
+            <span
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full 
     text-xs font-semibold border shadow-sm ${meta.className}`}
-    title="Product type cannot be changed"
-  >
-    <Icon size={14} className="opacity-80" />
-    {meta.label}
-  </span>
+              title="Product type cannot be changed"
+            >
+              <Icon size={14} className="opacity-80" />
+              {meta.label}
+            </span>
 
-  {/* EXPLANATION */}
-  <div className="flex items-center gap-1 text-xs text-gray-500">
-    <span className="w-1 h-1 rounded-full bg-gray-400" />
-    <span>{meta.hint}</span>
-  </div>
-</div>
+            {/* EXPLANATION */}
+            <div className="flex items-center gap-1 text-xs text-gray-500">
+              <span className="w-1 h-1 rounded-full bg-gray-400" />
+              <span>{meta.hint}</span>
+            </div>
+          </div>
 
           {/* category */}
           <div className="category flex time_group justify-between w-full mx:flex-col">
- 
-
-                    <CategoryTree categories={categories} formik={formik}/>
+            <CategoryTree categories={categories} formik={formik} />
           </div>
-     
-                            {formik.values.productType === "Clothing" && (
+
+          {formik.values.productType === "Clothing" && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1618,17 +1642,17 @@ const CategoryTree = ({ categories = [], formik }) => {
               <label className="block text-sm font-semibold text-gray-800 mb-1">
                 Who is this product for? <span className="text-red-500">*</span>
               </label>
-          
+
               {/* NOTE */}
               <p className="text-xs text-gray-500 mb-4">
                 This helps customers find the right size faster.
               </p>
-          
+
               {/* OPTIONS */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {GENDERS.map((g) => {
                   const isActive = formik.values.gender === g.value;
-          
+
                   return (
                     <button
                       key={g.value}
@@ -1651,32 +1675,32 @@ const CategoryTree = ({ categories = [], formik }) => {
                         draggable={false}
                       />
                       {g.label}
-                             {/* ACTIVE CHECK */}
-                                        <AnimatePresence>
-                                          {isActive && (
-                                            <motion.span
-                                              initial={{ scale: 0, opacity: 0 }}
-                                              animate={{ scale: 1, opacity: 1 }}
-                                              exit={{ scale: 0, opacity: 0 }}
-                                              transition={{
-                                                type: "spring",
-                                                stiffness: 300,
-                                              }}
-                                              className="absolute top-2 right-2
+                      {/* ACTIVE CHECK */}
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.span
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0, opacity: 0 }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 300,
+                            }}
+                            className="absolute top-2 right-2
                                        w-6 h-6 rounded-full
                                        bg-green-600 text-white
                                        flex items-center justify-center
                                        text-xs font-bold z-20"
-                                            >
-                                              ✓
-                                            </motion.span>
-                                          )}
-                                        </AnimatePresence>
+                          >
+                            ✓
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </button>
                   );
                 })}
               </div>
-          
+
               {/* ERROR */}
               {formik.touched.gender && formik.errors.gender && (
                 <p className="text-red-500 text-xs mt-2">
@@ -1685,8 +1709,7 @@ const CategoryTree = ({ categories = [], formik }) => {
               )}
             </motion.div>
           )}
-          
-                       
+
           {formik.values.productType === "Footwear" && (
             <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -1696,19 +1719,20 @@ const CategoryTree = ({ categories = [], formik }) => {
             >
               {/* TITLE */}
               <label className="block text-sm font-semibold text-gray-800 mb-1">
-                Who will wear these footwear? <span className="text-red-500">*</span>
+                Who will wear these footwear?{" "}
+                <span className="text-red-500">*</span>
               </label>
-          
+
               {/* NOTE */}
               <p className="text-xs text-gray-500 mb-4">
                 Used to show correct footwear sizes to customers.
               </p>
-          
+
               {/* OPTIONS */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {GENDERS.map((g) => {
                   const isActive = formik.values.gender === g.value;
-          
+
                   return (
                     <button
                       key={g.value}
@@ -1731,32 +1755,32 @@ const CategoryTree = ({ categories = [], formik }) => {
                         draggable={false}
                       />
                       {g.label}
-                                 {/* ACTIVE CHECK */}
-                                        <AnimatePresence>
-                                          {isActive && (
-                                            <motion.span
-                                              initial={{ scale: 0, opacity: 0 }}
-                                              animate={{ scale: 1, opacity: 1 }}
-                                              exit={{ scale: 0, opacity: 0 }}
-                                              transition={{
-                                                type: "spring",
-                                                stiffness: 300,
-                                              }}
-                                              className="absolute top-2 right-2
+                      {/* ACTIVE CHECK */}
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.span
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0, opacity: 0 }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 300,
+                            }}
+                            className="absolute top-2 right-2
                                        w-6 h-6 rounded-full
                                        bg-green-600 text-white
                                        flex items-center justify-center
                                        text-xs font-bold z-20"
-                                            >
-                                              ✓
-                                            </motion.span>
-                                          )}
-                                        </AnimatePresence>
+                          >
+                            ✓
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </button>
                   );
                 })}
               </div>
-          
+
               {/* ERROR */}
               {formik.touched.gender && formik.errors.gender && (
                 <p className="text-red-500 text-xs mt-2">
@@ -1808,15 +1832,16 @@ const CategoryTree = ({ categories = [], formik }) => {
               formik={formik}
               allSizes={["XS", "S", "M", "L", "XL", "2XL", "3XL"]}
               Id={Id}
+              shop={shop}
             />
           )}
           {/* Grocery Section */}
 
           {formik.values.productType === "Grocery" && (
-            <GroceryVariantsUpdate formik={formik} units={units} Id={Id} />
+            <GroceryVariantsUpdate formik={formik} units={units} Id={Id} shop={shop} />
           )}
           {formik.values.productType === "Footwear" && (
-            <FootwearFieldsUpdate formik={formik} Id={Id} />
+            <FootwearFieldsUpdate formik={formik} Id={Id} shop={shop} />
           )}
 
           {/* Electronics */}
@@ -1826,6 +1851,7 @@ const CategoryTree = ({ categories = [], formik }) => {
               Id={Id}
               confirm={confirm}
               setConfirm={setConfirm}
+              shop={shop}
             />
           )}
 
@@ -2079,7 +2105,7 @@ const CategoryTree = ({ categories = [], formik }) => {
             >
               Cancel
             </button>
-            
+
             <button
               disabled={uploading}
               type="submit"

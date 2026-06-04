@@ -108,7 +108,7 @@ console.log(mobileNavbarStyle)
     style={mobileNavbarStyle}
     className="sticky top-0 z-50 min-h-[10vh] overflow-hidden shadow-md"
   >
-    <div className="px-1 pt-2 pb-3">
+    <div className="px-0 pt-2 pb-3">
       <div className={`flex ${isShopHomePage ? "items-start" : "items-center"} justify-between gap-3`}>
         <div className="min-w-0">
           <h1

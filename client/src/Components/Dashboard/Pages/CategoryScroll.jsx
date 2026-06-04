@@ -70,7 +70,7 @@ const CategoryScroll = ({ products, setProducts }) => {
           <img
             src={data.image}
             alt={data.label}
-            className="w-10 rounded-sm object-cover hover:w-20"
+            className="w-12 rounded-sm object-cover hover:w-20"
           />
         ) : (
           <span className="w-6 h-6 flex items-center justify-center text-gray-400 text-xs border rounded-full">
@@ -151,8 +151,8 @@ const CategoryScroll = ({ products, setProducts }) => {
   );
 
   return (
-    <div className="w-full mb-4">
-      <div className="flex sm:flex-row flex-col gap-4 w-full mb-2">
+    <div className="w-full mb-0">
+      <div className="flex sm:flex-row flex-col gap-4 w-full mb-0">
         {/* Parent Dropdown */}
         <div className="w-full sm:w-1/2">
           <label className="block text-sm font-medium mb-1">

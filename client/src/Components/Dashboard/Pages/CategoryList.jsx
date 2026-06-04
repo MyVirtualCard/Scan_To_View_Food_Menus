@@ -18,6 +18,7 @@ const CategoryList = ({
     shop[0]?.type === "Non-Veg Specials" ||
     shop[0]?.type === "Both";
 
+    console.log(category)
   return (
     <>
       {category?.length > 0 ? (
@@ -42,10 +43,10 @@ const CategoryList = ({
                 </tr>
               </thead>
 
-              <tbody className="bg-gray-100 divide-y divide-gray-200 ">
+              <tbody className="bg-gray-100 divide-y divide-dashed divide-gray-300 ">
                 <AnimatePresence>
                   {category.map((data, index) => {
-                    console.log(data.ImageType);
+             
                     return (
                       <motion.tr
                         key={data._id}
@@ -58,7 +59,7 @@ const CategoryList = ({
                         <td className="px-2 py-3 text-center">{index + 1}</td>
 
                         {/* Image */}
-                        <td className="px-2 py-3 text-center">
+                        <td className="px-2 py-3 text-center relative">
                           {data.ImageType === "Upload_Image" && (
                             <img
                               src={
@@ -89,9 +90,15 @@ const CategoryList = ({
                               }}
                             />
                           )}
+                          {data.parentCategory != null && data.parentCategory !== "" && (
+  <span className="px-2 py-0.5 text-[0.6rem] rounded-full bg-gray-200 text-blue-700 font-medium absolute bottom-1 right-1">
+    Sub-Cat
+  </span>
+)}
                         </td>
 
-                        <td className="px-4 py-3">{data.categoryName}</td>
+                        <td className="px-4 py-3 font-semibold text-gray-800">{data.categoryName}</td>
+ 
                         <td className="px-4 py-3 text-gray-600">
                           {data?.description?.length > 90
                             ? data.description.slice(0, 90) + "..."
@@ -163,7 +170,7 @@ const CategoryList = ({
                                   Cancel
                                 </button>
                                 <button
-                                  className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
+                                  className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-800"
                                   onClick={() => {
                                     HandleCategoryDelete(data._id);
                                     setDeleteCategoryId(null);
@@ -202,7 +209,7 @@ const CategoryList = ({
 
                   {/* Header Section */}
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0">
+                    <div className="flex-shrink-0 relative">
                       <img
                         src={
                           data.ImageType === "Upload_Image" && data?.image?.url
@@ -222,6 +229,11 @@ const CategoryList = ({
                           setSingleCategoryId(data._id);
                         }}
                       />
+                                                {data.parentCategory != null && data.parentCategory !== "" && (
+  <span className="px-2 py-0.5 text-[0.6rem] rounded-full bg-gray-200 text-blue-700 font-medium absolute -bottom-2 right-1">
+    Sub-Cat
+  </span>
+)}
                     </div>
 
                     <div className="flex-1">

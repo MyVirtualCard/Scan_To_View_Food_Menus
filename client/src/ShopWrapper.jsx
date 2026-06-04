@@ -196,18 +196,18 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
 
   return (
     <SelectedComponent
-      Shop={shopData.Shop}
-      Items={shopData.Items}
-      Categories={shopData.Categories}
+      Shop={shopData?.Shop}
+      Items={shopData?.Items}
+      Categories={shopData?.Categories}
       isShopBasePage={isShopBasePage}
       cartOpen={cartOpen}
       setCartOpen={setCartOpen}
     >
       <Outlet
         context={{
-          Shop: shopData.Shop,
-          Items: shopData.Items,
-          Categories: shopData.Categories,
+          Shop: shopData?.Shop,
+          Items: shopData?.Items,
+          Categories: shopData?.Categories,
           isShopBasePage,
           cartOpen,
           setCartOpen,

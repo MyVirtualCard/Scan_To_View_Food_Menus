@@ -390,7 +390,7 @@ const CheckOutPage = () => {
   //     setIsPlacingOrder(false);
   //   }
   // };
-  console.log(cart);
+
 
   const onRazorpay = async ({ addressId, contact }) => {
     if (isPlacingOrder) return;
@@ -533,23 +533,59 @@ const CheckOutPage = () => {
     }
   };
 
-  const deliveryCharge =
-    !FREE_LIMIT || FREE_LIMIT <= 0
-      ? DELIVERY_CHARGE
-      : cartTotals.grandTotal >= FREE_LIMIT
-        ? 0
-        : DELIVERY_CHARGE;
+  // const deliveryCharge =
+  //   !FREE_LIMIT || FREE_LIMIT <= 0
+  //     ? DELIVERY_CHARGE
+  //     : cartTotals.grandTotal >= FREE_LIMIT
+  //       ? 0
+  //       : DELIVERY_CHARGE;
 
-  const finalGrandTotal =
-    cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
+  // const finalGrandTotal =
+  //   cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
   const isMainDomain =
     hostname === "onlineshop4u.in" || hostname === "localhost";
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
+
+  const calculateDeliveryCharge = (cartItems, shop) => {
+  let hasFree = false;
+  let maxCharge = 0;
+
+  for (const item of cartItems) {
+    const v = item;
+console.log(v)
+    // 🔹 VARIANT OVERRIDE
+    if (v.deliveryType === "free") {
+      hasFree = true;
+      continue;
+    }
+
+    if (v.deliveryType === "custom") {
+      maxCharge = Math.max(maxCharge, v.deliveryCharge || 0);
+      continue;
+    }
+
+    // 🔹 SHOP RULE
+    if (shop.deliveryType === "free") {
+      hasFree = true;
+    } else if (shop.deliveryType === "custom") {
+      maxCharge = Math.max(maxCharge, shop.deliveryPrice || 0);
+    }
+  }
+
+  // 🔥 FINAL DECISION
+  return hasFree ? 0 : maxCharge;
+};
+const deliveryCharge = calculateDeliveryCharge(cart, Shop);
+
+const finalGrandTotal =
+  cartTotals.subTotal +
+  cartTotals.totalGST +
+  deliveryCharge;
   return (
     <>
       <div
-        className="cart_product w-full max-w-7xl mx-auto sm:my-5
+        className="cart_product w-full max-w-7xl mx-auto sm:my-5 sm:pt-[10vh]
      "
       >
         {/* Cart Items */}

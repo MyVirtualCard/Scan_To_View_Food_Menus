@@ -1,14 +1,22 @@
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { CiSquarePlus } from "react-icons/ci";
-import { Upload, Image as ImageIcon, Trash2, Info, Link2, UploadCloud, Plus } from "lucide-react";
+import {
+  Upload,
+  Image as ImageIcon,
+  Trash2,
+  Info,
+  Link2,
+  UploadCloud,
+  Plus,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AppContext } from "../../../../../Context/Global_Context";
 
 import { GripVertical, X } from "lucide-react";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
-export default function GroceryVariantsUpdate({ formik, units, Id }) {
+export default function GroceryVariantsUpdate({ formik, units, Id, shop }) {
   let { backendUrl } = useContext(AppContext);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -17,68 +25,70 @@ export default function GroceryVariantsUpdate({ formik, units, Id }) {
   const MAX_IMAGES = 5;
 
   /* ---------------- ADD / REMOVE VARIANT ---------------- */
-const handleAddVariant = () => {
-  const variants = formik.values.variants || [];
+  const handleAddVariant = () => {
+    const variants = formik.values.variants || [];
 
-  // 👉 check last variant (same logic as your first function)
-  if (variants.length > 0) {
-    const lastIndex = variants.length - 1;
-    const lastVariant = variants[lastIndex];
+    // 👉 check last variant (same logic as your first function)
+    if (variants.length > 0) {
+      const lastIndex = variants.length - 1;
+      const lastVariant = variants[lastIndex];
 
-    const isIncomplete =
-      !lastVariant.qty ||
-      !lastVariant.unit ||
-      !lastVariant.price ||
-      lastVariant.stock === "" ||
-      (lastVariant.ImageType === "Upload_Image"
-        ? !lastVariant.images?.length
-        : !lastVariant.ImageAddress?.length);
+      const isIncomplete =
+        !lastVariant.qty ||
+        !lastVariant.unit ||
+        !lastVariant.price ||
+        lastVariant.stock === "" ||
+        (lastVariant.ImageType === "Upload_Image"
+          ? !lastVariant.images?.length
+          : !lastVariant.ImageAddress?.length);
 
-    if (isIncomplete) {
-      toast.error("Complete the current variant before adding a new one");
+      if (isIncomplete) {
+        toast.error("Complete the current variant before adding a new one");
 
-      // 👉 focus last variant
-      setActiveEditIndex(lastIndex);
-      return;
+        // 👉 focus last variant
+        setActiveEditIndex(lastIndex);
+        return;
+      }
     }
-  }
 
-  // ✅ create new variant (merged structure)
-  const newVariant = {
-    label: "",
-    qty: "",
-    unit: "",
-    price: "",
-    offerPrice: "",
-    discount: 0,
-    gst: 0,
-    gstType: "exclusive",
-    stock: "",
-    sku: "",
-    skuMode: "auto",
-    barcode: "",
-    productLabel: "none",
+    // ✅ create new variant (merged structure)
+    const newVariant = {
+      label: "",
+      qty: "",
+      unit: "",
+      price: "",
+      offerPrice: "",
+      discount: 0,
+      gst: 0,
+      gstType: "exclusive",
+      stock: "",
+      sku: "",
+      skuMode: "auto",
+      barcode: "",
+      productLabel: "none",
 
-    ImageType: "Upload_Image",
+      ImageType: "Upload_Image",
 
-    images: [],
-    ImageAddress: [],
+      images: [],
+      ImageAddress: [],
 
-    // 🔥 keep your extra fields
-    newImages: [],
-    deletedImages: [],
-    _tempImageUrl: "",
+      // 🔥 keep your extra fields
+      newImages: [],
+      deletedImages: [],
+      _tempImageUrl: "",
+      deliveryType: "default",
+      deliveryCharge: 0,
+      deliveryNote: "",
+    };
+
+    // ✅ append at bottom (correct UX)
+    const updated = [...variants, newVariant];
+
+    formik.setFieldValue("variants", updated);
+
+    // 👉 open newly added variant
+    setActiveEditIndex(updated.length - 1);
   };
-
-  // ✅ append at bottom (correct UX)
-  const updated = [...variants, newVariant];
-
-  formik.setFieldValue("variants", updated);
-
-  // 👉 open newly added variant
-  setActiveEditIndex(updated.length - 1);
-};
-
 
   /* ---------------- IMAGE UPLOAD (UPDATE MODE) ---------------- */
   const handleVariantFileUpload = async (index, files) => {
@@ -101,7 +111,7 @@ const handleAddVariant = () => {
 
     if (files.length > remainingSlots) {
       toast.error(
-        `Only ${remainingSlots} more image(s) allowed. Extra files ignored.`
+        `Only ${remainingSlots} more image(s) allowed. Extra files ignored.`,
       );
     }
 
@@ -144,11 +154,11 @@ const handleAddVariant = () => {
                 uploadedBytes += e.loaded;
                 const percent = Math.min(
                   100,
-                  Math.round((uploadedBytes / totalBytes) * 100)
+                  Math.round((uploadedBytes / totalBytes) * 100),
                 );
                 setUploadProgress(percent);
               },
-            }
+            },
           );
         })
         .filter(Boolean);
@@ -223,37 +233,37 @@ const handleAddVariant = () => {
     formik.setFieldValue("variants", updatedVariants);
   };
 
-const handleRemove = async (index, variantId) => {
-  // 🚫 NOT SAVED → frontend only
-  if (!variantId) {
-    const updated = [...formik.values.variants];
-    updated.splice(index, 1);
-    formik.setFieldValue("variants", updated);
-    toast.success("Variant removed");
-    return;
-  }
+  const handleRemove = async (index, variantId) => {
+    // 🚫 NOT SAVED → frontend only
+    if (!variantId) {
+      const updated = [...formik.values.variants];
+      updated.splice(index, 1);
+      formik.setFieldValue("variants", updated);
+      toast.success("Variant removed");
+      return;
+    }
 
-  // ✅ SAVED → backend delete
-  const toastId = toast.loading("Deleting variant...");
+    // ✅ SAVED → backend delete
+    const toastId = toast.loading("Deleting variant...");
 
-  try {
-    await axios.delete(`${backendUrl}/api/item/grocery/${Id}/variant`, {
-      data: { variantId },
-      withCredentials: true,
-    });
+    try {
+      await axios.delete(`${backendUrl}/api/item/grocery/${Id}/variant`, {
+        data: { variantId },
+        withCredentials: true,
+      });
 
-    const updated = [...formik.values.variants];
-    updated.splice(index, 1);
-    formik.setFieldValue("variants", updated);
+      const updated = [...formik.values.variants];
+      updated.splice(index, 1);
+      formik.setFieldValue("variants", updated);
 
-    toast.dismiss(toastId);
-    toast.success("Variant deleted!");
-  } catch (err) {
-    console.error(err);
-    toast.dismiss(toastId);
-    toast.error("Failed to delete variant!");
-  }
-};
+      toast.dismiss(toastId);
+      toast.success("Variant deleted!");
+    } catch (err) {
+      console.error(err);
+      toast.dismiss(toastId);
+      toast.error("Failed to delete variant!");
+    }
+  };
 
   const confirmDeleteVariant = (index, variantId, label) => {
     toast(
@@ -293,7 +303,7 @@ const handleRemove = async (index, variantId) => {
       {
         duration: Infinity,
         position: "top-center", // fallback safety
-      }
+      },
     );
   };
 
@@ -316,11 +326,14 @@ const handleRemove = async (index, variantId) => {
       ImageType: v.ImageType ?? "Upload_Image",
       images: v.images ?? [],
       ImageAddress: v.ImageAddress ?? [],
-      showItem:v.showItem,
-      outOfStock:v.outOfStock,
+      showItem: v.showItem,
+      outOfStock: v.outOfStock,
       newImages: [],
       deletedImages: [],
       _tempImageUrl: "",
+      deliveryType: v.deliveryType,
+      deliveryCharge: v.deliveryCharge,
+      deliveryNote: v.deliveryNote,
     }));
 
     formik.setFieldValue("variants", normalized, false);
@@ -354,7 +367,7 @@ const handleRemove = async (index, variantId) => {
           data: { variantId, public_id },
           withCredentials: true,
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
 
       // ✅ Update UI after backend success
@@ -386,9 +399,9 @@ const handleRemove = async (index, variantId) => {
 
     formik.setFieldValue(`variants[${index}].outOfStock`, isOut);
   };
-useEffect(() => {
-  console.log("showItem =", formik.values.showItem);
-}, [formik.values.showItem]);
+  useEffect(() => {
+    console.log("showItem =", formik.values.showItem);
+  }, [formik.values.showItem]);
 
   /* ---------------- UI ---------------- */
   return (
@@ -450,8 +463,8 @@ useEffect(() => {
                       isEditing
                         ? { borderColor: "#22c55e" } // green
                         : invalid
-                        ? { borderColor: "#ef4444" } // red
-                        : { borderColor: "#e5e7eb" } // gray
+                          ? { borderColor: "#ef4444" } // red
+                          : { borderColor: "#e5e7eb" } // gray
                     }
                     transition={{ duration: 0.3 }}
                     className={`flex items-center justify-between bg-white border rounded-md px-3 py-2 shadow-sm transition
@@ -468,9 +481,9 @@ useEffect(() => {
                             variant?.images?.length > 0
                               ? variant.images[0].url
                               : variant.ImageType === "Paste_Image_Address" &&
-                                variant?.ImageAddress?.length > 0
-                              ? variant.ImageAddress[0]
-                              : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s"
+                                  variant?.ImageAddress?.length > 0
+                                ? variant.ImageAddress[0]
+                                : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s"
                           }
                           alt={variant.label || "Variant image"}
                           className={`w-full h-full object-contain ${
@@ -484,7 +497,6 @@ useEffect(() => {
                               "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRq-WudczOAWTf9JrCEBdPTZcRlii_HIqG8Q&s")
                           }
                         />
-   
                       </div>
 
                       {/* INFO */}
@@ -560,8 +572,8 @@ useEffect(() => {
       isEditing
         ? "bg-green-100 text-green-700"
         : invalid
-        ? "bg-red-600 text-white hover:bg-red-700"
-        : "bg-blue-600 text-white hover:bg-blue-700"
+          ? "bg-red-600 text-white hover:bg-red-700"
+          : "bg-blue-600 text-white hover:bg-blue-700"
     }
   `}
                       >
@@ -581,27 +593,28 @@ useEffect(() => {
                       </motion.button>
 
                       {/* DELETE */}
-                      {formik.values.variants.length >1 && <>
-                            {!isEditing && (
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.85 }}
-                          whileHover={{ scale: 1.1 }}
-                          onClick={() =>
-                            confirmDeleteVariant(
-                              index,
-                              variant._id,
-                              variant.label
-                            )
-                          }
-                          className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
-                          title="Delete Variant"
-                        >
-                          🗑️
-                        </motion.button>
+                      {formik.values.variants.length > 1 && (
+                        <>
+                          {!isEditing && (
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.85 }}
+                              whileHover={{ scale: 1.1 }}
+                              onClick={() =>
+                                confirmDeleteVariant(
+                                  index,
+                                  variant._id,
+                                  variant.label,
+                                )
+                              }
+                              className="w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
+                              title="Delete Variant"
+                            >
+                              🗑️
+                            </motion.button>
+                          )}
+                        </>
                       )}
-                      </>}
-                
                     </div>
                   </motion.div>
 
@@ -706,18 +719,18 @@ useEffect(() => {
                               const price = Number(e.target.value);
                               formik.setFieldValue(
                                 `variants[${index}].price`,
-                                price
+                                price,
                               );
                               if (variant.offerPrice) {
                                 const discount = price
                                   ? Math.round(
                                       ((price - variant.offerPrice) / price) *
-                                        100
+                                        100,
                                     )
                                   : 0;
                                 formik.setFieldValue(
                                   `variants[${index}].discount`,
-                                  discount
+                                  discount,
                                 );
                               }
                             }}
@@ -745,19 +758,19 @@ useEffect(() => {
                               const offerPrice = Number(e.target.value);
                               formik.setFieldValue(
                                 `variants[${index}].offerPrice`,
-                                offerPrice
+                                offerPrice,
                               );
                               if (variant.price) {
                                 const discount = variant.price
                                   ? Math.round(
                                       ((variant.price - offerPrice) /
                                         variant.price) *
-                                        100
+                                        100,
                                     )
                                   : 0;
                                 formik.setFieldValue(
                                   `variants[${index}].discount`,
-                                  discount
+                                  discount,
                                 );
                               }
                             }}
@@ -788,7 +801,7 @@ useEffect(() => {
                             onChange={(e) =>
                               formik.setFieldValue(
                                 `variants[${index}].gst`,
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                             className="border rounded-md p-2 w-full text-sm bg-white focus:ring-2 focus:ring-green-400 outline-none"
@@ -864,7 +877,7 @@ useEffect(() => {
                               ? `Current: ${variant.sku}`
                               : `Auto: ${generateSku(
                                   formik.values.itemName,
-                                  variant.label
+                                  variant.label,
                                 )}`}
                           </p>
 
@@ -888,7 +901,7 @@ useEffect(() => {
                             onChange={(e) =>
                               formik.setFieldValue(
                                 `variants[${index}].barcode`,
-                                e.target.value
+                                e.target.value,
                               )
                             }
                             className="border rounded-md p-2 w-full text-sm focus:ring-2 focus:ring-green-400 outline-none"
@@ -903,113 +916,106 @@ useEffect(() => {
                           <sup className="text-red-500">*</sup>
                         </h4>
 
-{/* ===============================
+                        {/* ===============================
  🖼️ VARIANT IMAGE SOURCE
  =============================== */}
-<div className="space-y-2 mb-4">
+                        <div className="space-y-2 mb-4">
+                          <label className="text-sm font-medium text-gray-700">
+                            Image Source
+                          </label>
 
-  <label className="text-sm font-medium text-gray-700">
-    Image Source
-  </label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                            {/* UPLOAD IMAGE */}
+                            {/* UPLOAD IMAGE */}
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.96 }}
+                              onClick={() => {
+                                formik.setFieldValue(
+                                  `variants[${index}].ImageType`,
+                                  "Upload_Image",
+                                );
+                              }}
+                              className={`border rounded-sm p-4 text-left transition-all ${
+                                variant.ImageType === "Upload_Image"
+                                  ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                                  : "border-gray-300 bg-white hover:bg-gray-50"
+                              }`}
+                            >
+                              <div className="flex items-start gap-3">
+                                <UploadCloud
+                                  size={22}
+                                  className={
+                                    variant.ImageType === "Upload_Image"
+                                      ? "text-indigo-600"
+                                      : "text-gray-400"
+                                  }
+                                />
 
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                                <div>
+                                  <p className="text-sm font-semibold text-gray-800">
+                                    Upload Images
+                                  </p>
+                                  <p className="text-xs text-gray-500 mt-0.5">
+                                    Recommended. Upload from your device.
+                                  </p>
+                                </div>
+                              </div>
+                            </motion.button>
 
-    {/* UPLOAD IMAGE */}
- {/* UPLOAD IMAGE */}
-<motion.button
-  type="button"
-  whileHover={{ scale: 1.02 }}
-  whileTap={{ scale: 0.96 }}
-  onClick={() => {
-    formik.setFieldValue(
-      `variants[${index}].ImageType`,
-      "Upload_Image"
-    );
-  }}
-  className={`border rounded-sm p-4 text-left transition-all ${
-    variant.ImageType === "Upload_Image"
-      ? "border-indigo-500 bg-indigo-50 shadow-sm"
-      : "border-gray-300 bg-white hover:bg-gray-50"
-  }`}
->
+                            {/* PASTE IMAGE LINKS */}
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.96 }}
+                              onClick={() => {
+                                formik.setFieldValue(
+                                  `variants[${index}].ImageType`,
+                                  "Paste_Image_Address",
+                                );
+                              }}
+                              className={`border rounded-sm p-4 text-left transition-all ${
+                                variant.ImageType === "Paste_Image_Address"
+                                  ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                                  : "border-gray-300 bg-white hover:bg-gray-50"
+                              }`}
+                            >
+                              <div className="flex items-start gap-3">
+                                <Link2
+                                  size={22}
+                                  className={
+                                    variant.ImageType === "Paste_Image_Address"
+                                      ? "text-indigo-600"
+                                      : "text-gray-400"
+                                  }
+                                />
 
-      <div className="flex items-start gap-3">
-        <UploadCloud
-          size={22}
-          className={
-            variant.ImageType === "Upload_Image"
-              ? "text-indigo-600"
-              : "text-gray-400"
-          }
-        />
+                                <div>
+                                  <p className="text-sm font-semibold text-gray-800">
+                                    Paste Image Links
+                                  </p>
+                                  <p className="text-xs text-gray-500 mt-0.5">
+                                    Use only if images are hosted online.
+                                  </p>
+                                </div>
+                              </div>
+                            </motion.button>
+                          </div>
 
-        <div>
-          <p className="text-sm font-semibold text-gray-800">
-            Upload Images
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Recommended. Upload from your device.
-          </p>
-        </div>
-      </div>
-    </motion.button>
+                          {/* Helper Note */}
+                          <div className="flex items-start gap-2 text-xs text-gray-500">
+                            <Info size={14} className="mt-0.5" />
+                            <p>
+                              Uploaded images are more reliable. External links
+                              may stop working if the source is removed.
+                            </p>
+                          </div>
+                        </div>
 
-
-{/* PASTE IMAGE LINKS */}
-<motion.button
-  type="button"
-  whileHover={{ scale: 1.02 }}
-  whileTap={{ scale: 0.96 }}
-  onClick={() => {
-    formik.setFieldValue(
-      `variants[${index}].ImageType`,
-      "Paste_Image_Address"
-    );
-  }}
-  className={`border rounded-sm p-4 text-left transition-all ${
-    variant.ImageType === "Paste_Image_Address"
-      ? "border-indigo-500 bg-indigo-50 shadow-sm"
-      : "border-gray-300 bg-white hover:bg-gray-50"
-  }`}
->
-
-      <div className="flex items-start gap-3">
-        <Link2
-          size={22}
-          className={
-            variant.ImageType === "Paste_Image_Address"
-              ? "text-indigo-600"
-              : "text-gray-400"
-          }
-        />
-
-        <div>
-          <p className="text-sm font-semibold text-gray-800">
-            Paste Image Links
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Use only if images are hosted online.
-          </p>
-        </div>
-      </div>
-    </motion.button>
-
-  </div>
-
-  {/* Helper Note */}
-  <div className="flex items-start gap-2 text-xs text-gray-500">
-    <Info size={14} className="mt-0.5" />
-    <p>
-      Uploaded images are more reliable. External links may stop working
-      if the source is removed.
-    </p>
-  </div>
-</div>
-                      
                         {/* ================= UPLOAD MODE ================= */}
                         {variant.ImageType === "Upload_Image" && (
                           <div className="space-y-4">
-                            
                             {/* Upload Zone */}
                             {variant.images?.length < 5 && (
                               <>
@@ -1019,41 +1025,43 @@ useEffect(() => {
       imageError
         ? "border-red-500 bg-red-50"
         : uploading
-        ? "border-violet-400 bg-green-50 cursor-not-allowed"
-        : "border-gray-400 hover:border-violet-400 hover:bg-green-50"
+          ? "border-violet-400 bg-green-50 cursor-not-allowed"
+          : "border-gray-400 hover:border-violet-400 hover:bg-green-50"
     }`}
                                 >
                                   {/* ❌ Image Validation Error */}
                                   {formik.touched.variants?.[index] &&
-                                    (formik.errors.variants?.[index]
-                                      ?.images ||
+                                    (formik.errors.variants?.[index]?.images ||
                                       formik.errors.variants?.[index]
                                         ?.ImageAddress) && (
                                       <p className="text-xs text-red-600 absolute bottom-1 right-2 text-start">
-                                        {formik.errors.variants[index]
-                                          .images ||
+                                        {formik.errors.variants[index].images ||
                                           formik.errors.variants[index]
                                             .ImageAddress}
                                       </p>
                                     )}
-                               
-      {/* Icon */}
-      <div className="mb-2">
-        {uploading ? (
-          <span className="text-2xl animate-pulse">⏳</span>
-        ) : (
-          <span className="text-3xl">📸</span>
-        )}
-      </div>
 
-      {/* Text */}
-      <p className="text-sm font-semibold text-gray-600 group-hover:text-gray-700">
-        {uploading ? "Uploading images…" : "Click to upload product images"}
-      </p>
+                                  {/* Icon */}
+                                  <div className="mb-2">
+                                    {uploading ? (
+                                      <span className="text-2xl animate-pulse">
+                                        ⏳
+                                      </span>
+                                    ) : (
+                                      <span className="text-3xl">📸</span>
+                                    )}
+                                  </div>
 
-      <p className="text-xs text-gray-500 mt-1 group-hover:text-green-600">
-        JPG, PNG, WEBP • Max 2MB per image
-      </p>
+                                  {/* Text */}
+                                  <p className="text-sm font-semibold text-gray-600 group-hover:text-gray-700">
+                                    {uploading
+                                      ? "Uploading images…"
+                                      : "Click to upload product images"}
+                                  </p>
+
+                                  <p className="text-xs text-gray-500 mt-1 group-hover:text-green-600">
+                                    JPG, PNG, WEBP • Max 2MB per image
+                                  </p>
                                   <input
                                     type="file"
                                     accept="image/*"
@@ -1063,29 +1071,29 @@ useEffect(() => {
                                     onChange={(e) =>
                                       handleVariantFileUpload(
                                         index,
-                                        e.target.files
+                                        e.target.files,
                                       )
                                     }
                                   />
 
-                             
-                           
-                                       {/* Progress Bar */}
-      {uploading && (
-        <div className="absolute -bottom-2 left-0 w-full px-4 pb-3 ">
-          <div className="flex justify-between text-[11px] text-gray-600 mb-1">
-            <span>Uploading…</span>
-            <span>{uploadProgress}%</span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600
+                                  {/* Progress Bar */}
+                                  {uploading && (
+                                    <div className="absolute -bottom-2 left-0 w-full px-4 pb-3 ">
+                                      <div className="flex justify-between text-[11px] text-gray-600 mb-1">
+                                        <span>Uploading…</span>
+                                        <span>{uploadProgress}%</span>
+                                      </div>
+                                      <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+                                        <div
+                                          className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600
               transition-all duration-300"
-              style={{ width: `${uploadProgress}%` }}
-            />
-          </div>
-        </div>
-      )}
+                                          style={{
+                                            width: `${uploadProgress}%`,
+                                          }}
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
                                   {!uploading && uploadProgress === 100 && (
                                     <div className="absolute bottom-0 left-0 w-full px-4 pb-3">
                                       <div className="flex items-center gap-2 text-xs text-green-700">
@@ -1097,129 +1105,130 @@ useEffect(() => {
                                     </div>
                                   )}
                                 </label>
-  {/* Instructions */}
-  <div className="flex items-start gap-2 text-xs text-gray-600">
-    <Info size={14} className="mt-0.5" />
-    <p>
-      Upload up to <strong>5 images</strong>. First image becomes the
-      <strong> cover photo</strong>.
-    </p>
-  </div>
+                                {/* Instructions */}
+                                <div className="flex items-start gap-2 text-xs text-gray-600">
+                                  <Info size={14} className="mt-0.5" />
+                                  <p>
+                                    Upload up to <strong>5 images</strong>.
+                                    First image becomes the
+                                    <strong> cover photo</strong>.
+                                  </p>
+                                </div>
                               </>
                             )}
 
                             {/* Preview Grid */}
 
                             <div>
-                                 {/* Preview Grid */}
-                            {variant.images?.length > 0 && (
-                              <div>
-                                {/* Preview Grid with Drag & Drop (Upload Mode) */}
-                                {variant.images?.length > 0 && (
-                                  <Reorder.Group
-                                    axis="x"
-                                    values={variant.images}
-                                    onReorder={(newOrder) => {
-                                      // ✅ Persist order in Formik (create + update safe)
-                                      formik.setFieldValue(
-                                        `variants[${index}].images`,
-                                        newOrder
-                                      );
-                                    }}
-                                    className="grid grid-cols-3 sm:grid-cols-7 gap-3 my-4"
-                                  >
-                                    {variant.images.map((img, i) => (
-                                      <Reorder.Item
-                                        key={img.public_id || img.url} // ✅ stable key
-                                        value={img}
-                                        whileHover={{ scale: 1.02 }}
-                                        className="group relative rounded-md overflow-hidden
+                              {/* Preview Grid */}
+                              {variant.images?.length > 0 && (
+                                <div>
+                                  {/* Preview Grid with Drag & Drop (Upload Mode) */}
+                                  {variant.images?.length > 0 && (
+                                    <Reorder.Group
+                                      axis="x"
+                                      values={variant.images}
+                                      onReorder={(newOrder) => {
+                                        // ✅ Persist order in Formik (create + update safe)
+                                        formik.setFieldValue(
+                                          `variants[${index}].images`,
+                                          newOrder,
+                                        );
+                                      }}
+                                      className="grid grid-cols-3 sm:grid-cols-7 gap-3 my-4"
+                                    >
+                                      {variant.images.map((img, i) => (
+                                        <Reorder.Item
+                                          key={img.public_id || img.url} // ✅ stable key
+                                          value={img}
+                                          whileHover={{ scale: 1.02 }}
+                                          className="group relative rounded-md overflow-hidden
         border border-gray-300 bg-white shadow-sm hover:border-green-800"
-                                      >
-                                        {/* IMAGE */}
-                                        <img
-                                          src={img.url}
-                                          className="w-auto h-24 object-cover mx-auto"
-                                        />
-                                        <div className="count absolute -top-1 font-semibold left-0">
-                                          <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
-                                            #{i + 1}
-                                          </small>
-                                        </div>
+                                        >
+                                          {/* IMAGE */}
+                                          <img
+                                            src={img.url}
+                                            className="w-auto h-24 object-cover mx-auto"
+                                          />
+                                          <div className="count absolute -top-1 font-semibold left-0">
+                                            <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                                              #{i + 1}
+                                            </small>
+                                          </div>
 
-                                        {/* DRAG HANDLE */}
-                                        {!uploading && (
-                                          <div
-                                            className="absolute inset-0 flex items-center justify-center
+                                          {/* DRAG HANDLE */}
+                                          {!uploading && (
+                                            <div
+                                              className="absolute inset-0 flex items-center justify-center
     bg-black/0 group-hover:bg-black/10
     opacity-0 group-hover:opacity-100
     transition cursor-grab"
-                                          >
-                                            <div className="bg-blue-500 text-white p-1 rounded-sm">
-                                              <GripVertical size={16} />
+                                            >
+                                              <div className="bg-blue-500 text-white p-1 rounded-sm">
+                                                <GripVertical size={16} />
+                                              </div>
                                             </div>
-                                          </div>
-                                        )}
+                                          )}
 
-                                        {/* REMOVE */}
-                                        {!uploading && (
-                                          <button
-                                            type="button"
-                                            disabled={uploading}
-                                            onClick={() => {
-                                              const current = variant.images[i];
+                                          {/* REMOVE */}
+                                          {!uploading && (
+                                            <button
+                                              type="button"
+                                              disabled={uploading}
+                                              onClick={() => {
+                                                const current =
+                                                  variant.images[i];
 
-                                              // 🟢 New image (not saved yet)
-                                              if (!current.public_id) {
-                                                const updated =
-                                                  variant.images.filter(
-                                                    (_, idx) => idx !== i
+                                                // 🟢 New image (not saved yet)
+                                                if (!current.public_id) {
+                                                  const updated =
+                                                    variant.images.filter(
+                                                      (_, idx) => idx !== i,
+                                                    );
+                                                  formik.setFieldValue(
+                                                    `variants[${index}].images`,
+                                                    updated,
                                                   );
-                                                formik.setFieldValue(
-                                                  `variants[${index}].images`,
-                                                  updated
-                                                );
-                                                return;
-                                              }
+                                                  return;
+                                                }
 
-                                              // 🔴 Existing image (update session → backend delete)
-                                              deleteVariantImage({
-                                                itemId: Id,
-                                                variantId: variant._id,
-                                                public_id: current.public_id,
-                                                index,
-                                                imageIndex: i,
-                                              });
-                                            }}
-                                            className="absolute top-1 right-1 bg-red-500 text-white
+                                                // 🔴 Existing image (update session → backend delete)
+                                                deleteVariantImage({
+                                                  itemId: Id,
+                                                  variantId: variant._id,
+                                                  public_id: current.public_id,
+                                                  index,
+                                                  imageIndex: i,
+                                                });
+                                              }}
+                                              className="absolute top-1 right-1 bg-red-500 text-white
             p-1 rounded-full opacity-0 group-hover:opacity-100
             hover:bg-red-600 transition"
-                                          >
-                                            <X size={14} />
-                                          </button>
-                                        )}
+                                            >
+                                              <X size={14} />
+                                            </button>
+                                          )}
 
-                                        {/* COVER BADGE */}
-                                        {i === 0 && (
-                                          <span
-                                            className="absolute bottom-1 left-1 bg-green-600
+                                          {/* COVER BADGE */}
+                                          {i === 0 && (
+                                            <span
+                                              className="absolute bottom-1 left-1 bg-green-600
           text-white text-[10px] px-2 py-0.5 rounded"
-                                          >
-                                            Cover
-                                          </span>
-                                        )}
-                                      </Reorder.Item>
-                                    ))}
-                                  </Reorder.Group>
-                                )}
+                                            >
+                                              Cover
+                                            </span>
+                                          )}
+                                        </Reorder.Item>
+                                      ))}
+                                    </Reorder.Group>
+                                  )}
                                   <p className="text-xs text-gray-600">
-      Drag images to reorder. First image is used as cover.
-    </p>
-                              </div>
-                            )}
-
+                                    Drag images to reorder. First image is used
+                                    as cover.
+                                  </p>
+                                </div>
+                              )}
                             </div>
-  
 
                             {/* Uploading Skeletons */}
                             {uploading && variant?.images?.length === 0 && (
@@ -1250,7 +1259,7 @@ useEffect(() => {
                                 onChange={(e) =>
                                   formik.setFieldValue(
                                     `variants[${index}]._tempImageUrl`,
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 className="flex-1 border rounded-md px-3 py-2 text-sm
@@ -1279,19 +1288,19 @@ useEffect(() => {
 
                                   if (existing.length >= MAX_IMAGES) {
                                     toast.error(
-                                      `Maximum ${MAX_IMAGES} images allowed`
+                                      `Maximum ${MAX_IMAGES} images allowed`,
                                     );
                                     return;
                                   }
 
                                   formik.setFieldValue(
                                     `variants[${index}].ImageAddress`,
-                                    [...existing, url]
+                                    [...existing, url],
                                   );
 
                                   formik.setFieldValue(
                                     `variants[${index}]._tempImageUrl`,
-                                    ""
+                                    "",
                                   );
                                 }}
                                 className="px-4 py-2 text-sm rounded-sm font-semibold
@@ -1299,7 +1308,7 @@ useEffect(() => {
         hover:bg-green-700 transition
         disabled:opacity-40 disabled:cursor-not-allowed"
                               >
-                           <Plus/> Add
+                                <Plus /> Add
                               </motion.button>
                             </div>
 
@@ -1319,88 +1328,88 @@ useEffect(() => {
                             {/* PREVIEW + DRAG */}
                             {variant.ImageAddress?.length > 0 && (
                               <>
-                          
-                              <Reorder.Group
-                                axis="x"
-                                values={variant.ImageAddress}
-                                onReorder={(newOrder) =>
-                                  formik.setFieldValue(
-                                    `variants[${index}].ImageAddress`,
-                                    newOrder
-                                  )
-                                }
-                                className="grid grid-cols-3 sm:grid-cols-7 gap-3 my-4"
-                              >
-                                {variant.ImageAddress.map((url, i) => (
-                                  <Reorder.Item
-                                    key={url} // ✅ stable key (URL is unique here)
-                                    value={url}
-                                    whileHover={{ scale: 1.03 }}
-                                    className="group relative rounded-md overflow-hidden
+                                <Reorder.Group
+                                  axis="x"
+                                  values={variant.ImageAddress}
+                                  onReorder={(newOrder) =>
+                                    formik.setFieldValue(
+                                      `variants[${index}].ImageAddress`,
+                                      newOrder,
+                                    )
+                                  }
+                                  className="grid grid-cols-3 sm:grid-cols-7 gap-3 my-4"
+                                >
+                                  {variant.ImageAddress.map((url, i) => (
+                                    <Reorder.Item
+                                      key={url} // ✅ stable key (URL is unique here)
+                                      value={url}
+                                      whileHover={{ scale: 1.03 }}
+                                      className="group relative rounded-md overflow-hidden
             border border-gray-300 bg-white shadow-sm  hover:border-green-800"
-                                  >
-                                    <img
-                                      src={url}
-                                      onError={(e) =>
-                                        (e.currentTarget.src =
-                                          "https://via.placeholder.com/150?text=Invalid+Image")
-                                      }
-                                      className="w-auto h-24 object-cover mx-auto "
-                                    />
+                                    >
+                                      <img
+                                        src={url}
+                                        onError={(e) =>
+                                          (e.currentTarget.src =
+                                            "https://via.placeholder.com/150?text=Invalid+Image")
+                                        }
+                                        className="w-auto h-24 object-cover mx-auto "
+                                      />
 
-                                    <div className="count absolute -top-1 font-semibold left-0">
-                                      <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
-                                        #{i + 1}
-                                      </small>
-                                    </div>
-                                    {/* DRAG HANDLE */}
-                                    <div
-                                      className="absolute inset-0 flex items-center justify-center
+                                      <div className="count absolute -top-1 font-semibold left-0">
+                                        <small className="text-[0.7rem] text-gray-700 p-1 font-bold">
+                                          #{i + 1}
+                                        </small>
+                                      </div>
+                                      {/* DRAG HANDLE */}
+                                      <div
+                                        className="absolute inset-0 flex items-center justify-center
     bg-black/0 group-hover:bg-black/10
     opacity-0 group-hover:opacity-100
     transition cursor-grab"
-                                    >
-                                      <div className="bg-blue-500 text-white p-1 rounded-sm">
-                                        <GripVertical size={16} />
+                                      >
+                                        <div className="bg-blue-500 text-white p-1 rounded-sm">
+                                          <GripVertical size={16} />
+                                        </div>
                                       </div>
-                                    </div>
 
-                                    {/* REMOVE */}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const updated =
-                                          variant.ImageAddress.filter(
-                                            (_, idx) => idx !== i
+                                      {/* REMOVE */}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const updated =
+                                            variant.ImageAddress.filter(
+                                              (_, idx) => idx !== i,
+                                            );
+                                          formik.setFieldValue(
+                                            `variants[${index}].ImageAddress`,
+                                            updated,
                                           );
-                                        formik.setFieldValue(
-                                          `variants[${index}].ImageAddress`,
-                                          updated
-                                        );
-                                      }}
-                                      className="absolute top-1 right-1 bg-red-500 text-white
+                                        }}
+                                        className="absolute top-1 right-1 bg-red-500 text-white
               p-1 rounded-full opacity-0 group-hover:opacity-100
               hover:bg-red-600 transition"
-                                    >
-                                      <X size={14} />
-                                    </button>
-
-                                    {/* COVER */}
-                                    {i === 0 && (
-                                      <span
-                                        className="absolute bottom-0 left-0 bg-green-600
-              text-white text-[10px] px-2 py-0.5 rounded"
                                       >
-                                        Cover Image
-                                      </span>
-                                    )}
-                                  </Reorder.Item>
-                                ))}
-                              </Reorder.Group>
+                                        <X size={14} />
+                                      </button>
+
+                                      {/* COVER */}
+                                      {i === 0 && (
+                                        <span
+                                          className="absolute bottom-0 left-0 bg-green-600
+              text-white text-[10px] px-2 py-0.5 rounded"
+                                        >
+                                          Cover Image
+                                        </span>
+                                      )}
+                                    </Reorder.Item>
+                                  ))}
+                                </Reorder.Group>
                                 <p className="text-xs text-gray-600">
-      Drag images to reorder. First image is used as cover.
-    </p>
-    </>
+                                  Drag images to reorder. First image is used as
+                                  cover.
+                                </p>
+                              </>
                             )}
                           </div>
                         )}
@@ -1482,7 +1491,7 @@ useEffect(() => {
                                   onChange={() =>
                                     formik.setFieldValue(
                                       `variants[${index}].productLabel`,
-                                      item.value
+                                      item.value,
                                     )
                                   }
                                   className="absolute opacity-0 w-0 h-0"
@@ -1527,20 +1536,18 @@ useEffect(() => {
                       </div>
                       <div className=" py-3 bg-white space-y-3">
                         <div className="flex items-center justify-between">
-                        {/* TITLE */}
-  <div>
-    <h3 className="text-sm font-semibold text-gray-800">
-      Variant Availability
-    </h3>
-    <p className="text-xs text-gray-500">
-      Control whether this specific pack can be ordered by customers
-    </p>
-  </div>
+                          {/* TITLE */}
+                          <div>
+                            <h3 className="text-sm font-semibold text-gray-800">
+                              Variant Availability
+                            </h3>
+                            <p className="text-xs text-gray-500">
+                              Control whether this specific pack can be ordered
+                              by customers
+                            </p>
+                          </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
-
-
-
                           {/* VARIANT STOCK TOGGLE */}
                           <motion.div
                             whileTap={{ scale: 0.96 }}
@@ -1549,12 +1556,12 @@ useEffect(() => {
                               if (!variant.outOfStock) {
                                 formik.setFieldValue(
                                   `variants[${index}]._lastStock`,
-                                  variant.stock
+                                  variant.stock,
                                 );
 
                                 formik.setFieldValue(
                                   `variants[${index}].stock`,
-                                  0
+                                  0,
                                 );
 
                                 syncOutOfStockFromStock(index, 0);
@@ -1569,7 +1576,7 @@ useEffect(() => {
 
                               formik.setFieldValue(
                                 `variants[${index}].stock`,
-                                restoredStock
+                                restoredStock,
                               );
 
                               syncOutOfStockFromStock(index, restoredStock);
@@ -1616,6 +1623,181 @@ useEffect(() => {
                               />
                             </motion.div>
                           </motion.div>
+                        </div>
+                      </div>
+
+                      <div className="py-3 bg-white space-y-4 border-t border-gray-200">
+                        {/* HEADER */}
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="text-sm font-semibold text-gray-800">
+                              🚚 Delivery Settings
+                            </h3>
+                            <p className="text-[11px] text-gray-500">
+                              How delivery will be charged for this variant
+                            </p>
+                          </div>
+
+                          {/* LIVE BADGE */}
+                          <span className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-700">
+                            {variant.deliveryType === "free"
+                              ? "Free Delivery"
+                              : variant.deliveryType === "custom"
+                                ? `₹${variant.deliveryCharge || 0}`
+                                : shop[0]?.deliveryType === "custom"
+                                  ? `₹${shop[0]?.deliveryPrice}`
+                                  : "Shop Rule"}
+                          </span>
+                        </div>
+
+                        {/* DELIVERY MODE CARDS */}
+                        <div className="grid grid-cols-3 gap-3">
+                          {[
+                            {
+                              value: "default",
+                              title: "Shop Rule",
+                              desc: "Use shop delivery settings",
+                            },
+                            {
+                              value: "free",
+                              title: "Free",
+                              desc: "No delivery charge",
+                            },
+                            {
+                              value: "custom",
+                              title: "Custom",
+                              desc: "Set your own charge",
+                            },
+                          ].map((type) => {
+                            const active = variant.deliveryType === type.value;
+
+                            return (
+                              <div
+                                key={type.value}
+                                onClick={() => {
+                                  const typeValue = type.value;
+
+                                  formik.setFieldValue(
+                                    `variants[${index}].deliveryType`,
+                                    typeValue,
+                                  );
+
+                                  // 🔥 HARD RESET LOGIC (IMPORTANT)
+                                  if (typeValue === "free") {
+                                    formik.setFieldValue(
+                                      `variants[${index}].deliveryCharge`,
+                                      0,
+                                    );
+                                  }
+
+                                  if (typeValue === "default") {
+                                    formik.setFieldValue(
+                                      `variants[${index}].deliveryCharge`,
+                                      0,
+                                    );
+                                  }
+
+                                  if (typeValue === "custom") {
+                                    // optional: preload shop value
+                                    formik.setFieldValue(
+                                      `variants[${index}].deliveryCharge`,
+                                      shop[0]?.deliveryPrice || 0,
+                                    );
+                                  }
+                                }}
+                                className={`cursor-pointer border rounded-md p-3 text-center transition
+            ${
+              active
+                ? "border-green-500 bg-green-50 shadow-sm"
+                : "border-gray-300 hover:border-gray-400"
+            }`}
+                              >
+                                <p className="text-xs font-semibold text-gray-800">
+                                  {type.title}
+                                </p>
+                                <p className="text-[10px] text-gray-500 mt-1">
+                                  {type.desc}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* 🔥 LIVE PREVIEW (IMPORTANT UX) */}
+                        <div className="text-xs bg-gray-50 border border-gray-300 text-gray-700 rounded-md p-3">
+                          {variant.deliveryType === "free" && (
+                            <span className="text-green-700 font-medium">
+                              🚚 Free delivery will be shown to customers
+                            </span>
+                          )}
+
+                          {variant.deliveryType === "custom" && (
+                            <span className="text-gray-700">
+                              💰 Delivery Charge: ₹{variant.deliveryCharge || 0}
+                            </span>
+                          )}
+
+                          {variant.deliveryType === "default" && (
+                            <>
+                              {shop[0]?.deliveryType === "custom" ? (
+                                <span>
+                                  ₹{shop[0]?.deliveryPrice} delivery <br />
+                                  Free above ₹{shop[0]?.freeDeliveryLimit}
+                                </span>
+                              ) : shop[0]?.deliveryType === "free" ? (
+                                <span className="text-green-700">
+                                  Free delivery
+                                </span>
+                              ) : (
+                                <span>No delivery configured</span>
+                              )}
+                            </>
+                          )}
+                        </div>
+
+                        {/* CUSTOM INPUT */}
+                        {variant.deliveryType === "custom" && (
+                          <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                              Delivery Charge (₹)
+                            </label>
+
+                            <input
+                              type="number"
+                              placeholder="e.g. 40"
+                              value={variant.deliveryCharge || ""}
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value < 0) return;
+
+                                formik.setFieldValue(
+                                  `variants[${index}].deliveryCharge`,
+                                  value,
+                                );
+                              }}
+                              className="border rounded-md p-2 w-full text-sm focus:border-green-400 outline-none"
+                            />
+                          </div>
+                        )}
+
+                        {/* NOTE */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            Delivery Note
+                          </label>
+
+                          <input
+                            type="text"
+                            placeholder="e.g. Free delivery today"
+                            value={variant.deliveryNote || ""}
+                            onChange={(e) =>
+                              formik.setFieldValue(
+                                `variants[${index}].deliveryNote`,
+                                e.target.value,
+                              )
+                            }
+                            className="border rounded-md p-2 w-full text-sm focus:border-green-400 outline-none"
+                          />
                         </div>
                       </div>
                     </motion.div>

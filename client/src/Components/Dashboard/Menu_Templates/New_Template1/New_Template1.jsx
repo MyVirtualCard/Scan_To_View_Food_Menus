@@ -627,7 +627,7 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
 
             {/* <CategoryList Categories={Categories} Shop={Shop} /> */}
             <Banner Shop={Shop} />
-             {Categories.length > 0 && (
+             {Categories?.length > 0 && (
               <div className="hidden sm:block">
 
        <MobileCategoryStrip Categories={Categories} Shop={Shop} />
@@ -635,14 +635,14 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
        
             )}
                 {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
-            {Categories.length > 0 && (
+            {Categories?.length > 0 && (
                <div className="sm:hidden">
               <MobileCategoryStrip Categories={Categories} Shop={Shop} />
               </div>
             )}
             {/* <CategoriesRow Categories={Categories} Shop={Shop} /> */}
 
-            {Items.length === 0 ? (
+            {Items?.length === 0 ? (
               <Static_LatestProducts />
             ) : (
               <Dynamic_LatestProducts
@@ -662,7 +662,7 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
               />
             )}
 
-            {Items.length === 0 ? (
+            {Items?.length === 0 ? (
               <Static_Offers_Products />
             ) : (
               <Dynamic_Offers_Products

@@ -34,7 +34,16 @@ const Items = () => {
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
+const [productType, setProductType] = useState("all");
 
+const filteredProducts =
+  productType === "all"
+    ? products
+    : products.filter((cat) => cat.productType === productType);
+    const getCount = (type) => {
+  if (type === "all") return products.length;
+  return products.filter((p) => p.productType === type).length;
+};
   // Show loader minimum for UX
   useEffect(() => {
     const timer = setTimeout(() => setMinLoadingDone(true), 500);
@@ -251,7 +260,7 @@ const HandleDelete = async (itemId) => {
               {/* 🔹 Parent Categories */}
               <div className="category_section mx-auto w-full px-2">
                 <h4 className="text-lg font-semibold mb-3">
-                  Filter Your Products
+                  Filter Your Products 
                 </h4>
                 <CategoryScroll
                   category={category}
@@ -260,8 +269,60 @@ const HandleDelete = async (itemId) => {
                   products={products}
                   setProducts={setProducts}
                 />
+                
               </div>
+<div className="w-full mt-2 px-2 sm:px-0">
+  <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
 
+    {["all", "Grocery", "Clothing", "Footwear", "Electronics"].map((type) => {
+      const isActive = productType === type;
+      const count = getCount(type);
+
+      return (
+        <button
+          key={type}
+          onClick={() => setProductType(type)}
+          className={`
+            flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2
+            rounded-full text-sm font-medium whitespace-nowrap
+            transition-all duration-200 shrink-0
+            ${
+              isActive
+                ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md"
+                : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
+            }
+          `}
+        >
+          {/* Icon */}
+          <span className="text-base">
+            {type === "Grocery" && "🥦"}
+            {type === "Clothing" && "👕"}
+            {type === "Footwear" && "👟"}
+            {type === "Electronics" && "📱"}
+            {type === "all" && "✨"}
+          </span>
+
+          {/* Label */}
+          <span className="capitalize">{type}</span>
+
+          {/* 🔥 Count Badge */}
+          <span
+            className={`
+              text-xs px-2 py-0.5 rounded-full font-semibold
+              ${
+                isActive
+                  ? "bg-white text-violet-600"
+                  : "bg-gray-200 text-gray-700"
+              }
+            `}
+          >
+            {count}
+          </span>
+        </button>
+      );
+    })}
+  </div>
+</div>
               {/* 🔹 Sub-Categories */}
               {selectedCategory?.children?.length > 0 && (
                 <div className="subcategory_section my-2 p-2 sm:p-4">
@@ -307,7 +368,7 @@ const HandleDelete = async (itemId) => {
                 </div>
 
                 <ProductTable
-                  products={products}
+                  products={filteredProducts}
                   setItemFormToggle={setItemEditFormToggle}
                   setItemEditFormToggle={setItemEditFormToggle}
                   setSingleItemId={setSingleItemId}

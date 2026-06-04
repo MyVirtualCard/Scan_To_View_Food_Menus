@@ -285,6 +285,13 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedFootwearColor.ImageType,
         ImageAddress: selectedFootwearColor.ImageAddress ?? [],
         images: selectedFootwearColor.images ?? [],
+        // 🔥 OPTIONAL (SMART MOVE)
+        deliveryType: selectedFootwearColor?.deliveryType ?? "default",
+        deliveryCharge:
+          selectedFootwearColor?.deliveryType === "custom"
+            ? Number(selectedFootwearColor?.deliveryCharge || 0)
+            : 0,
+        deliveryNote: selectedFootwearColor?.deliveryNote ?? "",
       };
     }
 
@@ -304,6 +311,13 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedSize.ImageType,
         ImageAddress: selectedSize.ImageAddress ?? [],
         images: selectedSize.images ?? [],
+        // 🔥 OPTIONAL (SMART MOVE)
+        deliveryType: selectedSize?.deliveryType ?? "default",
+        deliveryCharge:
+          selectedSize?.deliveryType === "custom"
+            ? Number(selectedSize?.deliveryCharge || 0)
+            : 0,
+        deliveryNote: selectedSize?.deliveryNote ?? "",
       };
     }
 
@@ -323,6 +337,14 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedVariant.ImageType,
         ImageAddress: selectedVariant.ImageAddress ?? [],
         images: selectedVariant.images ?? [],
+
+        // 🔥 OPTIONAL (SMART MOVE)
+        deliveryType: selectedVariant?.deliveryType ?? "default",
+        deliveryCharge:
+          selectedVariant?.deliveryType === "custom"
+            ? Number(selectedVariant?.deliveryCharge || 0)
+            : 0,
+        deliveryNote: selectedVariant?.deliveryNote ?? "",
       };
     }
 
@@ -342,6 +364,14 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedElectronics.ImageType,
         ImageAddress: selectedElectronics.ImageAddress ?? [],
         images: selectedElectronics.images ?? [],
+
+        // 🔥 OPTIONAL (SMART MOVE)
+        deliveryType: selectedElectronics?.deliveryType ?? "default",
+        deliveryCharge:
+          selectedElectronics?.deliveryType === "custom"
+            ? Number(selectedElectronics?.deliveryCharge || 0)
+            : 0,
+        deliveryNote: selectedElectronics?.deliveryNote ?? "",
       };
     }
     return null;
@@ -472,12 +502,11 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         item?.electronicsVariants?.find((v) => !v.outOfStock && v.stock > 0) ||
         item?.electronicsVariants?.[0] ||
         null;
-  setSelectedElectronics(nextVariant)
+      setSelectedElectronics(nextVariant);
       setSelectedVariant(null);
       setSelectedSize(null);
       setSelectedFootwearSize(null);
       setSelectedFootwearColor(null);
-    
     }
     setIsVariantSheetOpen(true);
   };
@@ -560,7 +589,8 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         title: item?.brand || item?.shopName || "Product",
         subtitle: item?.itemName,
         label: selectedElectronics?.label || selectedElectronics?.size || "",
-        price: selectedElectronics?.offerPrice ?? selectedElectronics?.price ?? 0,
+        price:
+          selectedElectronics?.offerPrice ?? selectedElectronics?.price ?? 0,
         originalPrice: selectedElectronics?.price ?? 0,
         image:
           selectedElectronics?.ImageAddress?.[0] ||
@@ -711,7 +741,6 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
     </div>
   );
 
-  
   return (
     <div
       onClick={handleOpenProduct}
@@ -782,7 +811,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
             <img
               src={images[0]}
               alt={item?.itemName}
-                 className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500"
+              className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500"
                 } ${isOutOfStock ? "opacity-50" : ""}`}
               loading="lazy"
               onError={(e) => (e.target.src = "/placeholder.png")}
@@ -790,7 +819,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           )}
         </div>
 
-    <div className="absolute bottom-2 right-2 z-10">
+        <div className="absolute bottom-2 right-2 z-10">
           <AnimatePresence mode="wait">
             {cartQty > 0 ? (
               <motion.div
@@ -888,7 +917,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         )}
       </div>
 
-   <div className="px-2 py-1.5 space-y-1">
+      <div className="px-2 py-1.5 space-y-1">
         <div
           className={`inline-flex items-center gap-1.5 rounded-md px-0 py-[5px] text-[11px] font-semibold ${typeStyle.bg} ${typeStyle.text}`}
         >
@@ -898,7 +927,6 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         <h3
           ref={titleRef}
           className="mt-1 line-clamp-2 min-h-[30px] leading-[1.2] text-[13px] font-semibold text-gray-900"
-          
           style={{ color: cardTheme.title }}
         >
           {item?.itemName}
@@ -926,40 +954,37 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           )}
         </div> */}
         <div className="mt-1 flex items-end gap-2">
-  <span
-    className="text-[16px] font-extrabold"
-    style={{ color: cardTheme.price }}
-  >
-    ₹{displayPrice}
-  </span>
+          <span
+            className="text-[16px] font-extrabold"
+            style={{ color: cardTheme.price }}
+          >
+            ₹{displayPrice}
+          </span>
 
-  {originalPrice > displayPrice && (
-    <span className="text-[11px] text-gray-400 line-through">
-      ₹{originalPrice}
-    </span>
-  )}
-</div>
+          {originalPrice > displayPrice && (
+            <span className="text-[11px] text-gray-400 line-through">
+              ₹{originalPrice}
+            </span>
+          )}
+        </div>
 
-{hasVariants ? (
-  <div
-    className="mt-0"
-    onClick={(e) => e.stopPropagation()}
-  >
-    <button
-      type="button"
-      onClick={handleOpenVariantSheet}
-      // className={`
-      //   w-full flex items-center justify-between
-      //   px-2 py-1.5
-      //   rounded-md
-      //   border border-gray-200
-      //   bg-gray-50
-      //   text-[12px] font-medium text-gray-800
-      //   transition-all duration-200
-      // hover:bg-green-50
-      //   active:scale-[0.98]
-      // `}
-      className="
+        {hasVariants ? (
+          <div className="mt-0" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={handleOpenVariantSheet}
+              // className={`
+              //   w-full flex items-center justify-between
+              //   px-2 py-1.5
+              //   rounded-md
+              //   border border-gray-200
+              //   bg-gray-50
+              //   text-[12px] font-medium text-gray-800
+              //   transition-all duration-200
+              // hover:bg-green-50
+              //   active:scale-[0.98]
+              // `}
+              className="
   w-full flex items-center justify-between
   px-1 py-1.5
   rounded-md
@@ -970,34 +995,35 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
   hover:border-green-500
   active:scale-[0.98]
 "
-style={{
-  borderColor: "#e5e7eb",
-  backgroundColor: "#f9fafb",
-  color: "#1f2937",
-}}
-onMouseEnter={(e) => {
-  e.currentTarget.style.borderColor = cardTheme?.price || "#16a34a";
-  e.currentTarget.style.backgroundColor = "#ecfdf5";
-}}
-onMouseLeave={(e) => {
-  e.currentTarget.style.borderColor = "#e5e7eb";
-  e.currentTarget.style.backgroundColor = "#f9fafb";
-}}
-    >
-      {/* <span className="truncate">
+              style={{
+                borderColor: "#e5e7eb",
+                backgroundColor: "#f9fafb",
+                color: "#1f2937",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor =
+                  cardTheme?.price || "#16a34a";
+                e.currentTarget.style.backgroundColor = "#ecfdf5";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "#e5e7eb";
+                e.currentTarget.style.backgroundColor = "#f9fafb";
+              }}
+            >
+              {/* <span className="truncate">
         {selectedLabel || "Select Variant"}
       </span> */}
-<span className="truncate">
-  {selectedLabel}
-  <span className="ml-2 text-[10px] text-gray-400">(change)</span>
-</span>
-      <ChevronDown className="h-3.5 w-3.5 text-gray-500 shrink-0" />
-    </button>
-  </div>
-) : (
-  <div className="mt-2">
-    <span
-      className="
+              <span className="truncate">
+                {selectedLabel}
+                <span className="ml-2 text-[10px] text-gray-400">(change)</span>
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 text-gray-500 shrink-0" />
+            </button>
+          </div>
+        ) : (
+          <div className="mt-2">
+            <span
+              className="
         inline-block
         px-2 py-[3px]
         rounded-md
@@ -1005,11 +1031,11 @@ onMouseLeave={(e) => {
         text-green-700
         text-[11px] font-semibold
       "
-    >
-      {selectedLabel}
-    </span>
-  </div>
-)}
+            >
+              {selectedLabel}
+            </span>
+          </div>
+        )}
         {discount > 0 && (
           <div
             className="mt-1.5 border border-dashed px-1.5 py-1 text-[10px] font-medium leading-none"
@@ -1020,13 +1046,12 @@ onMouseLeave={(e) => {
             }}
           >
             <p
-  className="text-[11px] font-medium mt-0.5"
-  style={{ color: cardTheme.savedPrice }}
->
-  Save ₹{Math.max(0, originalPrice - displayPrice).toFixed(0)}
-</p>
+              className="text-[11px] font-medium mt-0.5"
+              style={{ color: cardTheme.savedPrice }}
+            >
+              Save ₹{Math.max(0, originalPrice - displayPrice).toFixed(0)}
+            </p>
           </div>
-          
         )}
       </div>
 
@@ -1615,7 +1640,7 @@ onMouseLeave={(e) => {
                     </div>
                   ))}
 
-                           {isElectronics &&
+                {isElectronics &&
                   item.electronicsVariants.map((variant) => {
                     const selection = {
                       type: "Electronics",
@@ -1650,7 +1675,8 @@ onMouseLeave={(e) => {
                         key={variant._id}
                         onClick={() => setSelectedElectronics(variant)}
                         className={`mb-3 cursor-pointer rounded-[10px] border p-3 ${
-                          String(selectedElectronics?._id) === String(variant._id)
+                          String(selectedElectronics?._id) ===
+                          String(variant._id)
                             ? "border-[#b7d98b] bg-[#f5faec]"
                             : "border-[#ececec] bg-white"
                         }`}

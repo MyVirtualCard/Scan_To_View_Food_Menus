@@ -7,7 +7,7 @@ import axios from "axios";
 import { Eye, EyeOff, PackageX, PackageCheck, Link2, Info, UploadCloud } from "lucide-react";
 import { X, GripVertical } from "lucide-react";
 import FeaturesEditor from "./FeatureEditor";
-export default function ElectronicsVariants({ formik }) {
+export default function ElectronicsVariants({ formik,shop }) {
 
     const [uploading, setUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -51,6 +51,9 @@ const newVariant = {
 
   // UI
   productLabel: "none",
+               deliveryType: "default",
+          deliveryCharge: 0,
+          deliveryNote: "",
 
 };
 
@@ -1374,6 +1377,183 @@ const syncOutOfStockFromStock = (index, stock) => {
     stock. Turning it back on restores the last quantity.
   </p>
 </div>
+ 
+<div className="py-3 bg-white space-y-4 border-t border-gray-200">
+
+  {/* HEADER */}
+  <div className="flex items-center justify-between">
+    <div>
+      <h3 className="text-sm font-semibold text-gray-800">
+        🚚 Delivery Settings
+      </h3>
+      <p className="text-[11px] text-gray-500">
+        How delivery will be charged for this variant
+      </p>
+    </div>
+
+    {/* LIVE BADGE */}
+    <span className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-700">
+      {v.deliveryType === "free"
+        ? "Free Delivery"
+        : v.deliveryType === "custom"
+        ? `₹${v.deliveryCharge || 0}`
+        : shop[0]?.deliveryType === "custom"
+        ? `₹${shop[0]?.deliveryPrice}`
+        : "Shop Rule"}
+    </span>
+  </div>
+
+  {/* DELIVERY MODE CARDS */}
+  <div className="grid grid-cols-3 gap-3">
+
+    {[
+      {
+        value: "default",
+        title: "Shop Rule",
+        desc: "Use shop delivery settings",
+      },
+      {
+        value: "free",
+        title: "Free",
+        desc: "No delivery charge",
+      },
+      {
+        value: "custom",
+        title: "Custom",
+        desc: "Set your own charge",
+      },
+    ].map((type) => {
+      const active = v.deliveryType === type.value;
+
+      return (
+        <div
+          key={type.value}
+     
+          onClick={() => {
+  const typeValue = type.value;
+
+  formik.setFieldValue(
+    `electronicsVariants[${index}].deliveryType`,
+    typeValue
+  );
+
+  // 🔥 HARD RESET LOGIC (IMPORTANT)
+  if (typeValue === "free") {
+    formik.setFieldValue(
+      `electronicsVariants[${index}].deliveryCharge`,
+      0
+    );
+  }
+
+  if (typeValue === "default") {
+    formik.setFieldValue(
+      `electronicsVariants[${index}].deliveryCharge`,
+      0
+    );
+  }
+
+  if (typeValue === "custom") {
+    // optional: preload shop value
+    formik.setFieldValue(
+      `electronicsVariants[${index}].deliveryCharge`,
+      shop[0]?.deliveryPrice || 0
+    );
+  }
+}}
+          className={`cursor-pointer border rounded-md p-3 text-center transition
+            ${
+              active
+                ? "border-green-500 bg-green-50 shadow-sm"
+                : "border-gray-300 hover:border-gray-400"
+            }`}
+        >
+          <p className="text-xs font-semibold text-gray-800">
+            {type.title}
+          </p>
+          <p className="text-[10px] text-gray-500 mt-1">
+            {type.desc}
+          </p>
+        </div>
+      );
+    })}
+  </div>
+
+  {/* 🔥 LIVE PREVIEW (IMPORTANT UX) */}
+  <div className="text-xs bg-gray-50 border border-gray-300 text-gray-700 rounded-md p-3">
+    {v.deliveryType === "free" && (
+      <span className="text-green-700 font-medium">
+        🚚 Free delivery will be shown to customers
+      </span>
+    )}
+
+    {v.deliveryType === "custom" && (
+      <span className="text-gray-700">
+        💰 Delivery Charge: ₹{v.deliveryCharge || 0}
+      </span>
+    )}
+
+    {v.deliveryType === "default" && (
+      <>
+        {shop[0]?.deliveryType === "custom" ? (
+          <span>
+            ₹{shop[0]?.deliveryPrice} delivery <br />
+            Free above ₹{shop[0]?.freeDeliveryLimit}
+          </span>
+        ) : shop[0]?.deliveryType === "free" ? (
+          <span className="text-green-700">Free delivery</span>
+        ) : (
+          <span>No delivery configured</span>
+        )}
+      </>
+    )}
+  </div>
+
+  {/* CUSTOM INPUT */}
+  {v.deliveryType === "custom" && (
+    <div>
+      <label className="block text-xs font-medium text-gray-600 mb-1">
+        Delivery Charge (₹)
+      </label>
+
+      <input
+        type="number"
+        placeholder="e.g. 40"
+        value={v.deliveryCharge || ""}
+        onChange={(e) => {
+          const value = Number(e.target.value);
+          if (value < 0) return;
+
+          formik.setFieldValue(
+            `electronicsVariants[${index}].deliveryCharge`,
+            value
+          );
+        }}
+        className="border rounded-md p-2 w-full text-sm focus:border-green-400 outline-none"
+      />
+    </div>
+  )}
+
+  {/* NOTE */}
+  <div>
+    <label className="block text-xs font-medium text-gray-600 mb-1">
+      Delivery Note
+    </label>
+
+    <input
+      type="text"
+      placeholder="e.g. Free delivery today"
+      value={v.deliveryNote || ""}
+      onChange={(e) =>
+        formik.setFieldValue(
+          `electronicsVariants[${index}].deliveryNote`,
+          e.target.value
+        )
+      }
+      className="border rounded-md p-2 w-full text-sm focus:border-green-400 outline-none"
+    />
+  </div>
+
+</div>
                 </motion.div>
               );
             })}
@@ -1426,173 +1606,3 @@ const Select = ({ label, options, icon: Icon, ...props }) => (
 
 
 
-
-
-// const FeaturesEditor = ({ value = [], onChange }) => {
-//   // 🔒 Ensure at least one feature
-//   const safeValue =
-//     value.length === 0 ? [{ title: "", description: "" }] : value;
-
-//   const [activeIndex, setActiveIndex] = useState(0);
-
-//   const addFeature = () => {
-//     const updated = [...safeValue, { title: "", description: "" }];
-//     onChange(updated);
-//     setActiveIndex(updated.length - 1);
-//   };
-
-//   const update = (i, key, val) => {
-//     const copy = [...safeValue];
-//     copy[i][key] = val;
-//     onChange(copy);
-//   };
-
-//   const remove = (i) => {
-//     if (safeValue.length === 1) return;
-
-//     const copy = [...safeValue];
-//     copy.splice(i, 1);
-//     onChange(copy);
-
-//     if (activeIndex === i) {
-//       setActiveIndex(0);
-//     }
-//   };
-
-//   return (
-//     <div className="mt-2 bg-gray-50 rounded-xl p-3 border border-gray-200">
-//       {/* HEADER */}
-//       <div className="flex justify-between items-center mb-4">
-//         <span className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-//           ⚙️ Key Features
-//         </span>
-
-//         <button
-//           type="button"
-//           onClick={addFeature}
-//           className="text-xs px-3 py-1.5 rounded-md
-//                      border border-indigo-400
-//                      bg-indigo-50 text-indigo-700
-//                      hover:bg-indigo-100 transition"
-//         >
-//           + Add Feature
-//         </button>
-//       </div>
-
-//       {/* FEATURES */}
-//       <div className="space-y-2">
-//         {safeValue.map((f, i) => {
-//           const isActive = i === activeIndex;
-
-//           return (
-//             <div
-//               key={i}
-//               className={`rounded-lg border transition
-//                 ${isActive ? "border-indigo-400 bg-white" : "border-gray-300 bg-white"}
-//               `}
-//             >
-//               {/* HEADER ROW */}
-//               <button
-//                 type="button"
-//                 onClick={() => setActiveIndex(i)}
-//                 className="w-full flex items-center justify-between px-4 py-3 text-left"
-//               >
-//                 <div className="flex items-center gap-4 justify-start w-[90%]">
-//                   <span
-//                     className={`text-xs font-semibold px-2 flex-1 py-0.5 rounded-full
-//                       ${
-//                         i === 0
-//                           ? "bg-green-100 text-green-700"
-//                           : "bg-gray-100 text-gray-600"
-//                       }`}
-//                   >
-//                     {i === 0 ? "Primary" : `Feature ${i + 1}`}
-//                   </span>
-
-//                   <span className="text-sm font-medium flex-11 text-gray-800 truncate">
-//                     {f.title || "Untitled feature"}
-//                   </span>
-//                 </div>
-
-//                 <span className="text-xs text-white font-semibold 
-//                 border border-gray-300 py-1 px-2 rounded-sm bg-gray-600 hover:bg-gray-400">
-//                   {isActive ? "Editing" : "✏️ Edit"}
-//                 </span>
-//               </button>
-
-//               {/* EDIT PANEL */}
-//               <AnimatePresence initial={false}>
-//                 {isActive && (
-//                   <motion.div
-//                     initial={{ opacity: 0, height: 0 }}
-//                     animate={{ opacity: 1, height: "auto" }}
-//                     exit={{ opacity: 0, height: 0 }}
-//                     transition={{ duration: 0.2 }}
-//                     className="px-4 pb-4 space-y-3"
-//                   >
-//                     {/* TITLE */}
-//                     <input
-//                       placeholder="Feature title (e.g. Bluetooth 5.3)"
-//                       value={f.title}
-//                       onChange={(e) =>
-//                         update(i, "title", e.target.value)
-//                       }
-//                       className="w-full text-sm font-medium
-//                                  border border-gray-300 rounded-md
-//                                  px-3 py-2
-//                                  focus:ring-2 focus:ring-indigo-400
-//                                  outline-none"
-//                     />
-
-//                     {/* DESCRIPTION */}
-//                     <textarea
-//                       placeholder="Explain the benefit in one short sentence"
-//                       value={f.description}
-//                       onChange={(e) =>
-//                         update(i, "description", e.target.value)
-//                       }
-//                       rows={3}
-//                       className="w-full text-sm text-gray-700
-//                                  border border-gray-300 rounded-md
-//                                  px-3 py-2 resize-none
-//                                  focus:ring-2 focus:ring-indigo-400
-//                                  outline-none"
-//                     />
-
-//                     {/* ACTIONS */}
-//                     <div className={`flex  items-center ${safeValue.length > 1 ? 'justify-between':"justify-end"}`}>
-//                       {safeValue.length > 1 && (
-//                         <button
-//                           type="button"
-//                           onClick={() => remove(i)}
-//                           className="text-xs text-red-600 hover:underline"
-//                         >
-//                           Remove
-//                         </button>
-//                       )}
-
-//                       <button
-//                         type="button"
-//                         onClick={() => setActiveIndex(null)}
-//                         className="text-xs px-3 py-1.5 rounded-sm
-//                                    bg-green-600 text-white
-//                                    hover:bg-green-700 transition"
-//                       >
-//                         Done
-//                       </button>
-//                     </div>
-//                   </motion.div>
-//                 )}
-//               </AnimatePresence>
-//             </div>
-//           );
-//         })}
-//       </div>
-
-//       {/* HELPER */}
-//       <p className="mt-3 text-[11px] text-gray-500">
-//         Tip: Only one feature is edited at a time. The first feature is highlighted on the product page.
-//       </p>
-//     </div>
-//   );
-// };

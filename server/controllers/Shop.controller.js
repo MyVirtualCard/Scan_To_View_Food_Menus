@@ -288,7 +288,18 @@ export const createShop = async (req, res) => {
     shop.logo = finalizedLogo;
     shop.banner = finalizedBanners;
     await shop.save();
+// 4️⃣ Auto assign default template
+const existingTemplate = await Template_Model.findOne({
+  shopUsername: shop.shopUsername,
+});
 
+if (!existingTemplate) {
+  await Template_Model.create({
+    userId,
+    shopUsername: shop.shopUsername,
+    SelectedTemplate: 1,
+  });
+}
     return res.status(201).json({
       success: true,
       message: "Shop created successfully",

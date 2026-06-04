@@ -26,14 +26,21 @@ const ItemBaseSchema = new mongoose.Schema(
     slug: { type: String, required: true, trim: true, lowercase: true },
     productType: {
       type: String,
-  enum: ["Clothing", "Grocery", "Electronics", "Furniture", "Footwear", "Other"],
+      enum: [
+        "Clothing",
+        "Grocery",
+        "Electronics",
+        "Furniture",
+        "Footwear",
+        "Other",
+      ],
       required: true,
     },
     showItem: { type: Boolean, default: true },
-   gender: {
-    type: String,
-    // enum: ["Men", "Women", "Unisex", "Kids"],
-  },
+    gender: {
+      type: String,
+      // enum: ["Men", "Women", "Unisex", "Kids"],
+    },
     // 🔹 Product Codes
     sku: { type: String, unique: true }, // Stock Keeping Unit
     barcode: { type: String }, // EAN/UPC/QR if needed
@@ -46,7 +53,7 @@ const ItemBaseSchema = new mongoose.Schema(
     tags: [{ type: String }], // user-defined tags for search/filter
   },
 
-  { timestamps: true, discriminatorKey: "productType" }
+  { timestamps: true, discriminatorKey: "productType" },
 );
 
 // ================= Virtual Final Price =================
@@ -215,6 +222,23 @@ const GroceryVariantSchema = new mongoose.Schema({
   ],
 
   outOfStock: { type: Boolean, default: false },
+  // 🔹 Delivery Settings (CLEAN)
+  deliveryType: {
+    type: String,
+    enum: ["default", "free", "custom"],
+    default: "default",
+  },
+
+  deliveryCharge: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
+  deliveryNote: {
+    type: String,
+    trim: true,
+  },
 });
 
 const GrocerySchema = new mongoose.Schema({
@@ -276,6 +300,23 @@ const ClothingVariantSchema = new mongoose.Schema({
   ],
 
   outOfStock: { type: Boolean, default: false },
+  // 🔹 Delivery Settings (CLEAN)
+  deliveryType: {
+    type: String,
+    enum: ["default", "free", "custom"],
+    default: "default",
+  },
+
+  deliveryCharge: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
+  deliveryNote: {
+    type: String,
+    trim: true,
+  },
 });
 // ================= Clothing =================
 const ClothingSchema = new mongoose.Schema({
@@ -283,7 +324,7 @@ const ClothingSchema = new mongoose.Schema({
     type: [ClothingVariantSchema],
     validate: (v) => Array.isArray(v) && v.length > 0,
   },
- 
+
   // 🔹 Shared clothing-level fields
   material: { type: String },
   fit: { type: String }, // Slim, Regular, Oversized
@@ -360,8 +401,25 @@ const FootwearColorSchema = new mongoose.Schema(
     ],
 
     outOfStock: { type: Boolean, default: false },
+    // 🔹 Delivery Settings (CLEAN)
+    deliveryType: {
+      type: String,
+      enum: ["default", "free", "custom"],
+      default: "default",
+    },
+
+    deliveryCharge: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    deliveryNote: {
+      type: String,
+      trim: true,
+    },
   },
-  { _id: true }
+  { _id: true },
 );
 
 // ================= Footwear =================
@@ -383,7 +441,7 @@ const FootwearSizeSchema = new mongoose.Schema(
       validate: (v) => Array.isArray(v) && v.length > 0,
     },
   },
-  { _id: true }
+  { _id: true },
 );
 const FootwearSchema = new mongoose.Schema(
   {
@@ -396,7 +454,7 @@ const FootwearSchema = new mongoose.Schema(
     totalStock: { type: Number, default: 0 },
     outOfStock: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 GrocerySchema.virtual("variantsWithGST").get(function () {
@@ -505,8 +563,25 @@ const ElectronicsVariantSchema = new mongoose.Schema(
         public_id: { type: String, required: true },
       },
     ],
+    // 🔹 Delivery Settings (CLEAN)
+    deliveryType: {
+      type: String,
+      enum: ["default", "free", "custom"],
+      default: "default",
+    },
+
+    deliveryCharge: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    deliveryNote: {
+      type: String,
+      trim: true,
+    },
   },
-  { _id: true }
+  { _id: true },
 );
 const ElectronicsSchema = new mongoose.Schema(
   {
@@ -519,9 +594,8 @@ const ElectronicsSchema = new mongoose.Schema(
     totalStock: { type: Number, default: 0 },
     outOfStock: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
-
 
 // ================= Furniture =================
 const FurnitureSchema = new mongoose.Schema({
@@ -560,7 +634,7 @@ export const Clothing = ItemModel.discriminator("Clothing", ClothingSchema);
 export const Grocery = ItemModel.discriminator("Grocery", GrocerySchema);
 export const Electronics = ItemModel.discriminator(
   "Electronics",
-  ElectronicsSchema
+  ElectronicsSchema,
 );
 export const Furniture = ItemModel.discriminator("Furniture", FurnitureSchema);
 export const Footwear = ItemModel.discriminator("Footwear", FootwearSchema);

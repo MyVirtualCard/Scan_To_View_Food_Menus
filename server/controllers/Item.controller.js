@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 import path from "path";
 import DataUriParser from "datauri/parser.js";
@@ -8,14 +7,14 @@ import ShopModel from "../models/Shop.model.js";
 import CategoryModel from "../models/Category.model.js";
 import SubscriptionModel from "../models/Subscription.model.js";
 import { PLAN_ITEM_LIMITS } from "../config/planLimits.js";
-import slugify from "slugify"; 
+import slugify from "slugify";
 import {
   ItemModel,
   Clothing,
   Grocery,
   Electronics,
   Furniture,
-  Footwear
+  Footwear,
 } from "../models/Item.model.js";
 import { features } from "process";
 
@@ -33,12 +32,12 @@ const finalizeGroceryImages = async (variants, shopId) => {
 
         const newPublicId = img.public_id.replace(
           "temp/items/grocery",
-          `items/grocery/${shopId}`
+          `items/grocery/${shopId}`,
         );
 
         const result = await cloudinary.uploader.rename(
           img.public_id,
-          newPublicId
+          newPublicId,
         );
 
         finalizedImages.push({
@@ -56,7 +55,7 @@ const finalizeGroceryImages = async (variants, shopId) => {
 
   return finalizedVariants;
 };
-  // 🔥 Promote temp images → permanent (same infra as grocery)
+// 🔥 Promote temp images → permanent (same infra as grocery)
 
 export const finalizeClothingImages = async (sizes, shopId) => {
   for (const size of sizes) {
@@ -66,15 +65,12 @@ export const finalizeClothingImages = async (sizes, shopId) => {
       // rename only temp images
       const newId = img.public_id.replace(
         "temp/items/clothing",
-        `items/${shopId}/clothing`
+        `items/${shopId}/clothing`,
       );
 
       if (newId === img.public_id) continue;
 
-      const res = await cloudinary.uploader.rename(
-        img.public_id,
-        newId
-      );
+      const res = await cloudinary.uploader.rename(img.public_id, newId);
 
       img.public_id = res.public_id;
       img.url = res.secure_url;
@@ -108,7 +104,7 @@ export const finalizeFootwearImages = async (variants, shopId) => {
 
         const newPublicId = img.public_id.replace(
           "temp/items/footwear",
-          `shops/${shopId}/footwear/items`
+          `shops/${shopId}/footwear/items`,
         );
 
         try {
@@ -119,7 +115,7 @@ export const finalizeFootwearImages = async (variants, shopId) => {
             finalizedImages.push({
               url: img.url.replace(
                 "temp/items/footwear",
-                `shops/${shopId}/footwear/items`
+                `shops/${shopId}/footwear/items`,
               ),
               public_id: newPublicId,
             });
@@ -131,7 +127,7 @@ export const finalizeFootwearImages = async (variants, shopId) => {
         finalizedImages.push({
           url: img.url.replace(
             "temp/items/footwear",
-            `shops/${shopId}/footwear/items`
+            `shops/${shopId}/footwear/items`,
           ),
           public_id: newPublicId,
         });
@@ -162,12 +158,12 @@ export const finalizeElectricalImages = async (variants, shopId) => {
         // promote temp → permanent
         const newPublicId = img.public_id.replace(
           "temp/items/electronics",
-          `items/electronics/${shopId}`
+          `items/electronics/${shopId}`,
         );
 
         const result = await cloudinary.uploader.rename(
           img.public_id,
-          newPublicId
+          newPublicId,
         );
 
         finalizedImages.push({
@@ -193,7 +189,7 @@ export const finalizeElectricalImages = async (variants, shopId) => {
     // 🛑 HARD SAFETY
     if (finalizedImages.length === 0) {
       throw new Error(
-        `Electronics SKU ${v.sku}: image finalization resulted in 0 images`
+        `Electronics SKU ${v.sku}: image finalization resulted in 0 images`,
       );
     }
 
@@ -205,7 +201,6 @@ export const finalizeElectricalImages = async (variants, shopId) => {
 
   return finalizedVariants;
 };
-
 
 const normalizeSize = (raw, context = "size") => {
   if (raw === null || raw === undefined) return null;
@@ -338,29 +333,32 @@ export const CreateItem = async (req, res) => {
       });
     }
 
-
     // ✅ Generate slug (auto-unique)
-let baseSlug = slug
-  ? slugify(slug, { lower: true, strict: true })
-  : slugify(itemName, { lower: true, strict: true });
+    let baseSlug = slug
+      ? slugify(slug, { lower: true, strict: true })
+      : slugify(itemName, { lower: true, strict: true });
 
-let finalSlug = baseSlug;
-let counter = 1;
+    let finalSlug = baseSlug;
+    let counter = 1;
 
-while (
-  await ItemModel.findOne({
-    shopId: shop._id,
-    slug: finalSlug,
-  })
-) {
-  finalSlug = `${baseSlug}-${counter}`;
-  counter++;
-}
-
+    while (
+      await ItemModel.findOne({
+        shopId: shop._id,
+        slug: finalSlug,
+      })
+    ) {
+      finalSlug = `${baseSlug}-${counter}`;
+      counter++;
+    }
 
     // ✅ Discount (for simple or variant-less products)
     let discount = 0;
-    if (price && offerPrice && productType !== "Clothing" && productType !== "Grocery") {
+    if (
+      price &&
+      offerPrice &&
+      productType !== "Clothing" &&
+      productType !== "Grocery"
+    ) {
       discount = Math.round(((price - offerPrice) / price) * 100);
     }
 
@@ -379,8 +377,8 @@ while (
       gst,
       gstType,
       discount,
-showItem,
-gender,
+      showItem,
+      gender,
       sku,
       barcode,
       hsnCode,
@@ -396,419 +394,553 @@ gender,
     // ✅ Product-type-specific creation
     switch (productType) {
       // ---------------- GROCERY ----------------
-case "Grocery": {
-  if (
-    !grocery?.variants ||
-    !Array.isArray(grocery.variants) ||
-    grocery.variants.length === 0
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
-    });
-  }
+      // case "Grocery": {
+      //   if (
+      //     !grocery?.variants ||
+      //     !Array.isArray(grocery.variants) ||
+      //     grocery.variants.length === 0
+      //   ) {
+      //     return res.status(400).json({
+      //       success: false,
+      //       message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
+      //     });
+      //   }
 
-  const variants = grocery.variants.map((v, index) => {
-    // 🛑 HARD validation (fail fast)
-    if (!v.label || !v.qty || !v.unit || !v.price) {
-      throw new Error(
-        `Invalid grocery variant at index ${index}. label, qty, unit, price required`
-      );
-    }
+      //   const variants = grocery.variants.map((v, index) => {
+      //     // 🛑 HARD validation (fail fast)
+      //     if (!v.label || !v.qty || !v.unit || !v.price) {
+      //       throw new Error(
+      //         `Invalid grocery variant at index ${index}. label, qty, unit, price required`
+      //       );
+      //     }
 
-    return {
-      label: v.label.trim(),
-      qty: Number(v.qty),
-      unit: v.unit,
+      //     return {
+      //       label: v.label.trim(),
+      //       qty: Number(v.qty),
+      //       unit: v.unit,
 
-      // 💰 Pricing
-      price: Number(v.price),
-      offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
-      discount:
-        v.price && v.offerPrice && v.offerPrice < v.price
-          ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-          : 0,
-      gst: v.gst ? Number(v.gst) : 0,
-      gstType: v.gstType || "exclusive",
-      stock: v.stock ? Number(v.stock) : 0,
+      //       // 💰 Pricing
+      //       price: Number(v.price),
+      //       offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+      //       discount:
+      //         v.price && v.offerPrice && v.offerPrice < v.price
+      //           ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+      //           : 0,
+      //       gst: v.gst ? Number(v.gst) : 0,
+      //       gstType: v.gstType || "exclusive",
+      //       stock: v.stock ? Number(v.stock) : 0,
 
-      // 🔢 Codes
-      sku: v.sku || null,
-      barcode: v.barcode || null,
-      productLabel:v.productLabel || 'None',
-      // 🖼️ IMAGE HANDLING (NEW – REQUIRED)
-      ImageType: v.ImageType || "Upload_Image",
+      //       // 🔢 Codes
+      //       sku: v.sku || null,
+      //       barcode: v.barcode || null,
+      //       productLabel:v.productLabel || 'None',
+      //       // 🖼️ IMAGE HANDLING (NEW – REQUIRED)
+      //       ImageType: v.ImageType || "Upload_Image",
 
-      // ✅ MULTIPLE pasted URLs
-      ImageAddress: Array.isArray(v.ImageAddress)
-        ? v.ImageAddress.filter(Boolean)
-        : [],
+      //       // ✅ MULTIPLE pasted URLs
+      //       ImageAddress: Array.isArray(v.ImageAddress)
+      //         ? v.ImageAddress.filter(Boolean)
+      //         : [],
 
-      // ✅ MULTIPLE uploaded images
-      images: Array.isArray(v.images)
-        ? v.images.map(img => ({
-            url: img.url,
-            public_id: img.public_id,
-          }))
-        : [],
+      //       // ✅ MULTIPLE uploaded images
+      //       images: Array.isArray(v.images)
+      //         ? v.images.map(img => ({
+      //             url: img.url,
+      //             public_id: img.public_id,
+      //           }))
+      //         : [],
 
-              outOfStock:v.outOfStock,
-    };
-  });
-// 🔥 Promote temp images → permanent
-const finalizedVariants = await finalizeGroceryImages(
-  variants,
-  shop._id
-);
+      //               outOfStock:v.outOfStock,
+      //     };
+      //   });
+      // // 🔥 Promote temp images → permanent
+      // const finalizedVariants = await finalizeGroceryImages(
+      //   variants,
+      //   shop._id
+      // );
 
-item = await Grocery.create({
-  ...basePayload,
+      // item = await Grocery.create({
+      //   ...basePayload,
 
-  // 🚫 no item-level image fields
-  image: undefined,
-  ImageType: undefined,
-  ImageAddress: undefined,
-  IconLink: undefined,
+      //   // 🚫 no item-level image fields
+      //   image: undefined,
+      //   ImageType: undefined,
+      //   ImageAddress: undefined,
+      //   IconLink: undefined,
 
-  variants: finalizedVariants,
+      //   variants: finalizedVariants,
 
-  brand: grocery.brand || "",
-  organic: Boolean(grocery.organic),
-  expiryDate: grocery.expiryDate || null,
-  manufactureDate: grocery.manufactureDate || null,
+      //   brand: grocery.brand || "",
+      //   organic: Boolean(grocery.organic),
+      //   expiryDate: grocery.expiryDate || null,
+      //   manufactureDate: grocery.manufactureDate || null,
 
-  outOfStock: finalizedVariants.every(v => v.stock <= 0),
-});
+      //   outOfStock: finalizedVariants.every(v => v.stock <= 0),
+      // });
 
+      //   break;
+      // }
+      case "Grocery": {
+        if (
+          !grocery?.variants ||
+          !Array.isArray(grocery.variants) ||
+          grocery.variants.length === 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Grocery variants are required (e.g. 500g, 1kg, etc.)",
+          });
+        }
 
-  break;
-}
-// ---------------- CLOTHING ----------------
-case "Clothing": {
-  const rawSizes = clothing?.sizes || req.body.sizes;
+        const variants = grocery.variants.map((v, index) => {
+          // 🛑 HARD validation
+          if (!v.label || !v.qty || !v.unit || !v.price) {
+            throw new Error(
+              `Invalid grocery variant at index ${index}. label, qty, unit, price required`,
+            );
+          }
 
-  if (!Array.isArray(rawSizes) || rawSizes.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "At least one clothing size variant is required",
-    });
-  }
+          // 🚨 DELIVERY VALIDATION (NEW)
+          if (v.freeDelivery && v.deliveryCharge > 0) {
+            throw new Error(
+              `Variant ${index}: Cannot have deliveryCharge when freeDelivery is enabled`,
+            );
+          }
 
-  // 🛑 HARD VALIDATION + NORMALIZATION
-  const variants = rawSizes.map((s, index) => {
-    if (!s.size) {
-      throw new Error(`Clothing variant ${index}: size is required`);
-    }
+          return {
+            label: v.label.trim(),
+            qty: Number(v.qty),
+            unit: v.unit,
 
-    if (!s.price && !s.offerPrice) {
-      throw new Error(
-        `Clothing variant ${index}: price or offerPrice is required`
-      );
-    }
+            // 💰 Pricing
+            price: Number(v.price),
+            offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+            discount:
+              v.price && v.offerPrice && v.offerPrice < v.price
+                ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+                : 0,
+            gst: v.gst ? Number(v.gst) : 0,
+            gstType: v.gstType || "exclusive",
+            stock: v.stock ? Number(v.stock) : 0,
 
-    const price = s.price ? Number(s.price) : null;
-    const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
+            // 🔢 Codes
+            sku: v.sku || null,
+            barcode: v.barcode || null,
+            productLabel: v.productLabel || "None",
 
-const normalizedSize = normalizeSize(s.size, `Clothing size at index ${index}`);
-if (!normalizedSize) {
-  throw new Error(`Clothing variant ${index}: size is required`);
-}
+            // 🖼️ Images
+            ImageType: v.ImageType || "Upload_Image",
 
-    return {
-      // 🔹 Identity
-      size: normalizedSize,
-      brand: s.brand?.trim() || "",
-      // 🔹 Pricing
-      price,
-      offerPrice,
-      discount:
-        price && offerPrice && offerPrice < price
-          ? Math.round(((price - offerPrice) / price) * 100)
-          : 0,
+            ImageAddress: Array.isArray(v.ImageAddress)
+              ? v.ImageAddress.filter(Boolean)
+              : [],
 
-      gst: Number(s.gst) || 0,
-      gstType: s.gstType || "exclusive",
+            images: Array.isArray(v.images)
+              ? v.images.map((img) => ({
+                  url: img.url,
+                  public_id: img.public_id,
+                }))
+              : [],
 
-      // 🔹 Inventory
-      stock: Number(s.stock) || 0,
+            outOfStock: Boolean(v.outOfStock),
 
-      // 🔹 Codes
-      sku: s.sku || null,
-      barcode: s.barcode || null,
-      productLabel: s.productLabel || "",
+            // 🚚 DELIVERY (NEW FEATURE)
+            deliveryType: ["default", "free", "custom"].includes(v.deliveryType)
+              ? v.deliveryType
+              : "default",
+            deliveryCharge:
+              v.deliveryType === "custom" ? Number(v.deliveryCharge) || 0 : 0,
 
-      // 🔹 Image Handling (MATCHES GROCERY)
-      ImageType: s.ImageType || "Upload_Image",
+            deliveryNote: v.deliveryNote?.trim() || "",
+          };
+        });
 
-      ImageAddress: Array.isArray(s.ImageAddress)
-        ? s.ImageAddress.filter(Boolean)
-        : [],
+        // 🔥 Promote temp images → permanent
+        const finalizedVariants = await finalizeGroceryImages(
+          variants,
+          shop._id,
+        );
 
-      images: Array.isArray(s.images)
-        ? s.images.map(img => ({
-            url: img.url,
-            public_id: img.public_id,
-          }))
-        : [],
+        item = await Grocery.create({
+          ...basePayload,
+
+          // 🚫 remove item-level image junk
+          image: undefined,
+          ImageType: undefined,
+          ImageAddress: undefined,
+          IconLink: undefined,
+
+          variants: finalizedVariants,
+
+          brand: grocery.brand || "",
+          organic: Boolean(grocery.organic),
+          expiryDate: grocery.expiryDate || null,
+          manufactureDate: grocery.manufactureDate || null,
+
+          // 🔥 Global stock logic
+          outOfStock: finalizedVariants.every((v) => v.stock <= 0),
+        });
+
+        break;
+      }
+      // ---------------- CLOTHING ----------------
+      case "Clothing": {
+        const rawSizes = clothing?.sizes || req.body.sizes;
+
+        if (!Array.isArray(rawSizes) || rawSizes.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "At least one clothing size variant is required",
+          });
+        }
+
+        // 🛑 HARD VALIDATION + NORMALIZATION
+        const variants = rawSizes.map((s, index) => {
+          if (!s.size) {
+            throw new Error(`Clothing variant ${index}: size is required`);
+          }
+
+          if (!s.price && !s.offerPrice) {
+            throw new Error(
+              `Clothing variant ${index}: price or offerPrice is required`,
+            );
+          }
+
+          const price = s.price ? Number(s.price) : null;
+          const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
+
+          const normalizedSize = normalizeSize(
+            s.size,
+            `Clothing size at index ${index}`,
+          );
+          if (!normalizedSize) {
+            throw new Error(`Clothing variant ${index}: size is required`);
+          }
+
+          return {
+            // 🔹 Identity
+            size: normalizedSize,
+            brand: s.brand?.trim() || "",
+            // 🔹 Pricing
+            price,
+            offerPrice,
+            discount:
+              price && offerPrice && offerPrice < price
+                ? Math.round(((price - offerPrice) / price) * 100)
+                : 0,
+
+            gst: Number(s.gst) || 0,
+            gstType: s.gstType || "exclusive",
+
+            // 🔹 Inventory
+            stock: Number(s.stock) || 0,
+
+            // 🔹 Codes
+            sku: s.sku || null,
+            barcode: s.barcode || null,
+            productLabel: s.productLabel || "",
+
+            // 🔹 Image Handling (MATCHES GROCERY)
+            ImageType: s.ImageType || "Upload_Image",
+
+            ImageAddress: Array.isArray(s.ImageAddress)
+              ? s.ImageAddress.filter(Boolean)
+              : [],
+
+            images: Array.isArray(s.images)
+              ? s.images.map((img) => ({
+                  url: img.url,
+                  public_id: img.public_id,
+                }))
+              : [],
+
+            outOfStock: s.outOfStock,
+            
+            // 🚚 DELIVERY (NEW FEATURE)
+            deliveryType: ["default", "free", "custom"].includes(s.deliveryType)
+              ? s.deliveryType
+              : "default",
+            deliveryCharge:
+              s.deliveryType === "custom" ? Number(s.deliveryCharge) || 0 : 0,
+
+            deliveryNote: s.deliveryNote?.trim() || "",
+          };
+        });
+
+        // 🔥 Promote temp images → permanent
+        const finalizedVariants = await finalizeClothingImages(
+          variants,
+          shop._id,
+        );
+
+        item = await Clothing.create({
+          ...basePayload,
+          sizes: finalizedVariants,
+
+          outOfStock: finalizedVariants.every((v) => v.stock <= 0),
+        });
+
+        break;
+      }
+
+      // ---------------- FOOTWEAR ----------------
+      case "Footwear": {
+        if (
+          !footwear?.variants ||
+          !Array.isArray(footwear.variants) ||
+          footwear.variants.length === 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "At least one footwear size variant is required",
+          });
+        }
+
+        let totalStock = 0;
+
+        const sizeVariants = [];
+
+        for (let i = 0; i < footwear.variants.length; i++) {
+          const sizeBlock = footwear.variants[i];
+
+          const normalizedSize = normalizeSize(
+            sizeBlock.size,
+            `Footwear size at index ${i}`,
+          );
+
+          if (!normalizedSize) {
+            throw new Error(`Footwear size variant ${i}: size is required`);
+          }
+
+          if (
+            !Array.isArray(sizeBlock.colors) ||
+            sizeBlock.colors.length === 0
+          ) {
+            throw new Error(
+              `Footwear size ${normalizedSize}: at least one color is required`,
+            );
+          }
+
+          const colors = [];
+
+          for (let j = 0; j < sizeBlock.colors.length; j++) {
+            const c = sizeBlock.colors[j];
+
+            if (!c.colorName || !c.price || c.stock === undefined) {
+              throw new Error(
+                `Footwear size ${normalizedSize}, color ${j}: colorName, price, stock required`,
+              );
+            }
+
+            // if (!Array.isArray(c.images) || c.images.length === 0) {
+            //   throw new Error(
+            //     `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`
+            //   );
+            // }
+            const hasUploadImages =
+              Array.isArray(c.images) && c.images.length > 0;
+
+            const hasPasteImages =
+              Array.isArray(c.ImageAddress) && c.ImageAddress.length > 0;
+
+            if (!hasUploadImages && !hasPasteImages) {
+              throw new Error(
+                `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`,
+              );
+            }
+
+            // const finalizedImages = await finalizeFootwearImages(c.images, shop._id);
+            let finalizedImages = [];
+
+            if (Array.isArray(c.images) && c.images.length > 0) {
+              finalizedImages = await finalizeFootwearImages(
+                c.images,
+                shop._id,
+              );
+            }
+
+            const price = Number(c.price);
+            const offerPrice = c.offerPrice ? Number(c.offerPrice) : null;
+
+            colors.push({
+              colorName: c.colorName.trim(),
+              colorCode: c.colorCode || "",
+
+              price,
+              offerPrice,
+              discount:
+                price && offerPrice && offerPrice < price
+                  ? Math.round(((price - offerPrice) / price) * 100)
+                  : 0,
+
+              stock: Number(c.stock),
+              gst: Number(c.gst) || 0,
+              gstType: c.gstType || "exclusive",
+
+              sku: c.sku || null,
+              barcode: c.barcode || null,
+              productLabel: c.productLabel || "none",
+
+              ImageType: c.ImageType || "Upload_Image",
+              ImageAddress: Array.isArray(c.ImageAddress)
+                ? c.ImageAddress.filter(Boolean)
+                : [],
+
+              images: finalizedImages,
+
+              outOfStock: Boolean(c.outOfStock),
               
-              outOfStock:s.outOfStock,
-    };
-  });
+            // 🚚 DELIVERY (NEW FEATURE)
+            deliveryType: ["default", "free", "custom"].includes(c.deliveryType)
+              ? c.deliveryType
+              : "default",
+            deliveryCharge:
+              c.deliveryType === "custom" ? Number(c.deliveryCharge) || 0 : 0,
 
+            deliveryNote: c.deliveryNote?.trim() || "",
+            });
 
-// 🔥 Promote temp images → permanent
-const finalizedVariants = await finalizeClothingImages(
-  variants,
-  shop._id
-);
+            totalStock += Number(c.stock);
+          }
 
-  item = await Clothing.create({
-    ...basePayload,
-    sizes: finalizedVariants,
-    
+          sizeVariants.push({
+            size: normalizedSize,
+            skuBase: `${itemName}-${normalizedSize}`
+              .toUpperCase()
+              .replace(/\s+/g, "-")
+              .replace(/[^A-Z0-9-]/g, ""),
+            colors,
+          });
+        }
 
-    outOfStock: finalizedVariants.every(v => v.stock <= 0),
-  });
+        item = await Footwear.create({
+          ...basePayload,
+          footwearVariants: sizeVariants,
+          totalStock,
+          outOfStock: totalStock === 0,
+        });
 
-  break;
-}
+        break;
+      }
 
-// ---------------- FOOTWEAR ----------------
-case "Footwear": {
-  if (
-    !footwear?.variants ||
-    !Array.isArray(footwear.variants) ||
-    footwear.variants.length === 0
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "At least one footwear size variant is required",
-    });
-  }
+      // ---------------- ELECTRONICS ----------------
+      case "Electronics": {
+        if (
+          !electronics?.variants ||
+          !Array.isArray(electronics.variants) ||
+          electronics.variants.length === 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "At least one electronics variant is required!",
+          });
+        }
 
-  let totalStock = 0;
+        // 🔥 FINALIZE IMAGES ONCE
+        const finalizedVariants = await finalizeElectricalImages(
+          electronics.variants,
+          shop._id,
+        );
 
-  const sizeVariants = [];
+        let totalStock = 0;
+        const variants = [];
 
-for (let i = 0; i < footwear.variants.length; i++) {
-  const sizeBlock = footwear.variants[i];
+        for (let i = 0; i < finalizedVariants.length; i++) {
+          const v = finalizedVariants[i];
 
-  const normalizedSize = normalizeSize(
-    sizeBlock.size,
-    `Footwear size at index ${i}`
-  );
+          // 🛑 HARD VALIDATION (POST-FINALIZATION)
+          if (!v.brand || !v.model) {
+            throw new Error(
+              `Electronics variant ${i}: brand and model are required!`,
+            );
+          }
 
-  if (!normalizedSize) {
-    throw new Error(`Footwear size variant ${i}: size is required`);
-  }
+          if (!v.price) {
+            throw new Error(
+              `Electronics ${v.brand} ${v.model}: price is required!`,
+            );
+          }
 
-  if (!Array.isArray(sizeBlock.colors) || sizeBlock.colors.length === 0) {
-    throw new Error(
-      `Footwear size ${normalizedSize}: at least one color is required`
-    );
-  }
+          if (!v.sku) {
+            throw new Error(
+              `Electronics ${v.brand} ${v.model}: SKU is required!`,
+            );
+          }
 
-  const colors = [];
+          if (!Array.isArray(v.images) || v.images.length === 0) {
+            throw new Error(
+              `Electronics SKU ${v.sku}: at least one image is required!`,
+            );
+          }
 
-  for (let j = 0; j < sizeBlock.colors.length; j++) {
-    const c = sizeBlock.colors[j];
+          const price = Number(v.price);
+          const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
+          const stock = Number(v.stock) || 0;
 
-    if (!c.colorName || !c.price || c.stock === undefined) {
-      throw new Error(
-        `Footwear size ${normalizedSize}, color ${j}: colorName, price, stock required`
-      );
-    }
+          variants.push({
+            // 🔹 DOMAIN
+            brand: v.brand.trim(),
+            model: v.model.trim(),
+            colorName: v.colorName || "",
+            colorCode: v.colorCode || "#000000",
+            warranty: v.warranty || "",
 
-    // if (!Array.isArray(c.images) || c.images.length === 0) {
-    //   throw new Error(
-    //     `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`
-    //   );
-    // }
-    const hasUploadImages =
-  Array.isArray(c.images) && c.images.length > 0;
+            features: Array.isArray(v.features) ? v.features : [],
 
-const hasPasteImages =
-  Array.isArray(c.ImageAddress) && c.ImageAddress.length > 0;
+            // 🔹 PRICING
+            price,
+            offerPrice,
+            discount:
+              price && offerPrice && offerPrice < price
+                ? Math.round(((price - offerPrice) / price) * 100)
+                : 0,
 
-if (!hasUploadImages && !hasPasteImages) {
-  throw new Error(
-    `Footwear size ${normalizedSize}, color ${c.colorName}: at least one image required`
-  );
-}
+            // 🔹 TAX
+            gst: Number(v.gst) || 0,
+            gstType: v.gstType || "exclusive",
 
+            // 🔹 INVENTORY
+            stock,
+            outOfStock: stock <= 0,
+            _lastStock: stock > 0 ? stock : null,
 
-    // const finalizedImages = await finalizeFootwearImages(c.images, shop._id);
-let finalizedImages = [];
+            // 🔹 IDENTIFIERS
+            skuMode: v.skuMode || "auto",
+            sku: v.sku.toUpperCase(),
+            barcode: v.barcode || null,
 
-if (Array.isArray(c.images) && c.images.length > 0) {
-  finalizedImages = await finalizeFootwearImages(c.images, shop._id);
-}
+            // 🔹 UI
+            productLabel: v.productLabel || "none",
 
-    const price = Number(c.price);
-    const offerPrice = c.offerPrice ? Number(c.offerPrice) : null;
+            // 🔹 IMAGES (CORRECT)
+            ImageType: v.ImageType || "Upload_Image",
+            ImageAddress: Array.isArray(v.ImageAddress)
+              ? v.ImageAddress.filter(Boolean)
+              : [],
+            images: v.images,
+            
+            // 🚚 DELIVERY (NEW FEATURE)
+            deliveryType: ["default", "free", "custom"].includes(v.deliveryType)
+              ? v.deliveryType
+              : "default",
+            deliveryCharge:
+              v.deliveryType === "custom" ? Number(v.deliveryCharge) || 0 : 0,
 
-    colors.push({
-      colorName: c.colorName.trim(),
-      colorCode: c.colorCode || "",
+            deliveryNote: v.deliveryNote?.trim() || "",
+          });
 
-      price,
-      offerPrice,
-      discount:
-        price && offerPrice && offerPrice < price
-          ? Math.round(((price - offerPrice) / price) * 100)
-          : 0,
+          totalStock += stock;
+        }
 
-      stock: Number(c.stock),
-      gst: Number(c.gst) || 0,
-      gstType: c.gstType || "exclusive",
+        item = await Electronics.create({
+          ...basePayload,
+          electronicsVariants: variants,
+          totalStock,
+          outOfStock: totalStock === 0,
+        });
 
-      sku: c.sku || null,
-      barcode: c.barcode || null,
-      productLabel: c.productLabel || "none",
-
-      ImageType: c.ImageType || "Upload_Image",
-      ImageAddress: Array.isArray(c.ImageAddress)
-        ? c.ImageAddress.filter(Boolean)
-        : [],
-
-
-      images: finalizedImages,
-
-      outOfStock: Boolean(c.outOfStock),
-    });
-
-    totalStock += Number(c.stock);
-  }
-
-  sizeVariants.push({
-    size: normalizedSize,
-    skuBase: `${itemName}-${normalizedSize}`
-      .toUpperCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^A-Z0-9-]/g, ""),
-    colors,
-  });
-}
-
-  item = await Footwear.create({
-    ...basePayload,
-    footwearVariants: sizeVariants,
-    totalStock,
-    outOfStock: totalStock === 0,
-  });
-
-  break;
-}
-
-// ---------------- ELECTRONICS ----------------
-case "Electronics": {
-  if (
-    !electronics?.variants ||
-    !Array.isArray(electronics.variants) ||
-    electronics.variants.length === 0
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "At least one electronics variant is required!",
-    });
-  }
-
-  // 🔥 FINALIZE IMAGES ONCE
-  const finalizedVariants = await finalizeElectricalImages(
-    electronics.variants,
-    shop._id
-  );
-
-  let totalStock = 0;
-  const variants = [];
-
-  for (let i = 0; i < finalizedVariants.length; i++) {
-    const v = finalizedVariants[i];
-
-    // 🛑 HARD VALIDATION (POST-FINALIZATION)
-    if (!v.brand || !v.model) {
-      throw new Error(
-        `Electronics variant ${i}: brand and model are required!`
-      );
-    }
-
-    if (!v.price) {
-      throw new Error(
-        `Electronics ${v.brand} ${v.model}: price is required!`
-      );
-    }
-
-    if (!v.sku) {
-      throw new Error(
-        `Electronics ${v.brand} ${v.model}: SKU is required!`
-      );
-    }
-
-    if (!Array.isArray(v.images) || v.images.length === 0) {
-      throw new Error(
-        `Electronics SKU ${v.sku}: at least one image is required!`
-      );
-    }
-
-    const price = Number(v.price);
-    const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
-    const stock = Number(v.stock) || 0;
-
-    variants.push({
-      // 🔹 DOMAIN
-      brand: v.brand.trim(),
-      model: v.model.trim(),
-      colorName: v.colorName || "",
-      colorCode: v.colorCode || "#000000",
-      warranty: v.warranty || "",
-
-      features: Array.isArray(v.features) ? v.features : [],
-
-      // 🔹 PRICING
-      price,
-      offerPrice,
-      discount:
-        price && offerPrice && offerPrice < price
-          ? Math.round(((price - offerPrice) / price) * 100)
-          : 0,
-
-      // 🔹 TAX
-      gst: Number(v.gst) || 0,
-      gstType: v.gstType || "exclusive",
-
-      // 🔹 INVENTORY
-      stock,
-      outOfStock: stock <= 0,
-      _lastStock: stock > 0 ? stock : null,
-
-      // 🔹 IDENTIFIERS
-      skuMode: v.skuMode || "auto",
-      sku: v.sku.toUpperCase(),
-      barcode: v.barcode || null,
-
-      // 🔹 UI
-      productLabel: v.productLabel || "none",
-
-      // 🔹 IMAGES (CORRECT)
-      ImageType: v.ImageType || "Upload_Image",
-      ImageAddress: Array.isArray(v.ImageAddress)
-        ? v.ImageAddress.filter(Boolean)
-        : [],
-      images: v.images,
-    });
-
-    totalStock += stock;
-  }
-
-  item = await Electronics.create({
-    ...basePayload,
-    electronicsVariants: variants,
-    totalStock,
-    outOfStock: totalStock === 0,
-  });
-
-  break;
-}
+        break;
+      }
 
       // ---------------- FURNITURE ----------------
       case "Furniture": {
@@ -827,7 +959,6 @@ case "Electronics": {
         break;
       }
 
-
       // ---------------- DEFAULT ----------------
       default: {
         item = await ItemModel.create({
@@ -843,37 +974,31 @@ case "Electronics": {
       message: "Item created successfully!",
       item,
     });
-  }  catch (err) {
-  console.error("CreateItem Error:", err);
+  } catch (err) {
+    console.error("CreateItem Error:", err);
 
-  // 🧹 CLEANUP TEMP IMAGES ON FAILURE
-  try {
-    const variants =
-      req.body?.grocery?.variants || [];
+    // 🧹 CLEANUP TEMP IMAGES ON FAILURE
+    try {
+      const variants = req.body?.grocery?.variants || [];
 
-    for (const v of variants) {
-      for (const img of v.images || []) {
-        if (img.public_id?.startsWith("temp/")) {
-          await cloudinary.uploader.destroy(img.public_id);
+      for (const v of variants) {
+        for (const img of v.images || []) {
+          if (img.public_id?.startsWith("temp/")) {
+            await cloudinary.uploader.destroy(img.public_id);
+          }
         }
       }
+    } catch (cleanupErr) {
+      console.error("Temp image cleanup failed:", cleanupErr.message);
     }
-  } catch (cleanupErr) {
-    console.error("Temp image cleanup failed:", cleanupErr.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server Error",
+      error: err.message,
+    });
   }
-
-  return res.status(500).json({
-    success: false,
-    message: "Server Error",
-    error: err.message,
-  });
-}
 };
-
-
-
-
-
 
 export const GetItemByShop = async (req, res) => {
   try {
@@ -935,10 +1060,8 @@ export const GetItemBySlug = async (req, res) => {
 
     const results = await Promise.all(
       collections.map((col) =>
-        isValidShopId
-          ? col.findOne({ slug, shopId })
-          : col.findOne({ slug })
-      )
+        isValidShopId ? col.findOne({ slug, shopId }) : col.findOne({ slug }),
+      ),
     );
 
     const item = results.find((i) => i !== null);
@@ -954,9 +1077,11 @@ export const GetItemBySlug = async (req, res) => {
     const categories = await CategoryModel.find({ _id: { $in: categoryIds } });
 
     const parentCategoryName =
-      categories.find((c) => c._id.equals(item.parentCategory))?.categoryName || "";
+      categories.find((c) => c._id.equals(item.parentCategory))?.categoryName ||
+      "";
     const subCategoryName =
-      categories.find((c) => c._id.equals(item.subCategory))?.categoryName || "";
+      categories.find((c) => c._id.equals(item.subCategory))?.categoryName ||
+      "";
 
     const itemData = item.toObject();
     itemData.parentCategoryName = parentCategoryName;
@@ -976,21 +1101,20 @@ async function deleteRemovedClothingImages(oldSizes, newSizes) {
   const oldIds = [];
   const newIds = [];
 
-  oldSizes.forEach(s =>
-    s.images?.forEach(i => i.public_id && oldIds.push(i.public_id))
+  oldSizes.forEach((s) =>
+    s.images?.forEach((i) => i.public_id && oldIds.push(i.public_id)),
   );
 
-  newSizes.forEach(s =>
-    s.images?.forEach(i => i.public_id && newIds.push(i.public_id))
+  newSizes.forEach((s) =>
+    s.images?.forEach((i) => i.public_id && newIds.push(i.public_id)),
   );
 
-  const toDelete = oldIds.filter(id => !newIds.includes(id));
+  const toDelete = oldIds.filter((id) => !newIds.includes(id));
 
   await Promise.allSettled(
-    toDelete.map(id => cloudinary.uploader.destroy(id))
+    toDelete.map((id) => cloudinary.uploader.destroy(id)),
   );
 }
-
 
 export const UpdateItemById = async (req, res) => {
   try {
@@ -1025,16 +1149,19 @@ export const UpdateItemById = async (req, res) => {
     } = req.body || {};
 
     const userId = req.user.id;
-    
 
     if (!mongoose.Types.ObjectId.isValid(id))
-      return res.status(400).json({ success: false, message: "Invalid item ID" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid item ID" });
 
     // ✅ Find shop
     const shop = await ShopModel.findOne({ userId, shopUsername });
-    
+
     if (!shop)
-      return res.status(404).json({ success: false, message: "Shop not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Shop not found" });
 
     // ✅ Convert category names → ObjectIds
     let parentCategoryId = parentCategory;
@@ -1058,14 +1185,17 @@ export const UpdateItemById = async (req, res) => {
     // ✅ Fetch existing item
     const existingItem = await ItemModel.findById(id);
     if (!existingItem)
-      return res.status(404).json({ success: false, message: "Item not found" });
-
-    
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found" });
 
     // ✅ Slug handling
     let finalSlug = slug
       ? slugify(slug, { lower: true, strict: true })
-      : slugify(itemName || existingItem.itemName, { lower: true, strict: true });
+      : slugify(itemName || existingItem.itemName, {
+          lower: true,
+          strict: true,
+        });
 
     const slugExists = await ItemModel.findOne({
       shopId: shop._id,
@@ -1082,18 +1212,30 @@ export const UpdateItemById = async (req, res) => {
     // ✅ SKU handling
     let finalSku = sku || existingItem.sku;
     if (finalSku) {
-      const skuExists = await ItemModel.findOne({ sku: finalSku, _id: { $ne: id } });
+      const skuExists = await ItemModel.findOne({
+        sku: finalSku,
+        _id: { $ne: id },
+      });
       if (skuExists)
-        return res.status(400).json({ success: false, message: "SKU already exists!" });
+        return res
+          .status(400)
+          .json({ success: false, message: "SKU already exists!" });
     } else {
       // Generate SKU if missing
       let unique = false;
       while (!unique) {
-        const shortId = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const shortId = Math.random()
+          .toString(36)
+          .substring(2, 8)
+          .toUpperCase();
         const prefix =
-          shop._id?.toString().slice(-4) || itemName.substring(0, 4).toUpperCase();
+          shop._id?.toString().slice(-4) ||
+          itemName.substring(0, 4).toUpperCase();
         const newSku = `${prefix}-${shortId}`;
-        const existing = await ItemModel.findOne({ sku: newSku, _id: { $ne: id } });
+        const existing = await ItemModel.findOne({
+          sku: newSku,
+          _id: { $ne: id },
+        });
         if (!existing) {
           finalSku = newSku;
           unique = true;
@@ -1103,7 +1245,10 @@ export const UpdateItemById = async (req, res) => {
 
     // ✅ Discount
     const discount =
-      price && offerPrice && productType !== "Clothing" && productType !== "Grocery"
+      price &&
+      offerPrice &&
+      productType !== "Clothing" &&
+      productType !== "Grocery"
         ? Math.round(((price - offerPrice) / price) * 100)
         : 0;
 
@@ -1137,455 +1282,496 @@ export const UpdateItemById = async (req, res) => {
 
     // ✅ Product-type-specific updates
     switch (productType) {
+      // ---------------- GROCERY ----------------
+      case "Grocery": {
+        if (!grocery?.variants || grocery.variants.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Grocery variants are required!",
+          });
+        }
 
-// ---------------- GROCERY ----------------
-case "Grocery": {
-  if (!grocery?.variants || grocery.variants.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Grocery variants are required!",
-    });
-  }
+        // 🔥 Existing item (important)
+        const existingGrocery = await Grocery.findById(id);
+        if (!existingGrocery) {
+          return res.status(404).json({
+            success: false,
+            message: "Grocery item not found",
+          });
+        }
 
-  // 🔥 Existing item (important)
-  const existingGrocery = await Grocery.findById(id);
-  if (!existingGrocery) {
-    return res.status(404).json({
-      success: false,
-      message: "Grocery item not found",
-    });
-  }
+        // ✅ Map variants cleanly
+        const variants = grocery.variants.map((v) => ({
+          _id: v._id, // 🔥 REQUIRED
 
-  // ✅ Map variants cleanly
-const variants = grocery.variants.map(v => ({
-  _id: v._id, // 🔥 REQUIRED
+          label: v.label,
+          qty: Number(v.qty),
+          unit: v.unit,
 
-  label: v.label,
-  qty: Number(v.qty),
-  unit: v.unit,
+          price: Number(v.price),
+          offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
 
-  price: Number(v.price),
-  offerPrice: v.offerPrice ? Number(v.offerPrice) : null,
+          discount:
+            v.price && v.offerPrice
+              ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
+              : 0,
 
-  discount:
-    v.price && v.offerPrice
-      ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-      : 0,
+          gst: v.gst || 0,
+          gstType: v.gstType || "exclusive",
 
-  gst: v.gst || 0,
-  gstType: v.gstType || "exclusive",
+          stock: v.stock || 0,
 
-  stock: v.stock || 0,
+          sku: v.sku || null,
+          barcode: v.barcode || null,
+          productLabel: v.productLabel || "none",
+          ImageType: v.ImageType || "Upload_Image",
+          ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
 
-  sku: v.sku || null,
-  barcode: v.barcode || null,
-   productLabel:v.productLabel || 'none',
-  ImageType: v.ImageType || "Upload_Image",
-  ImageAddress: Array.isArray(v.ImageAddress) ? v.ImageAddress : [],
+          images: Array.isArray(v.images)
+            ? v.images.map((img) => ({
+                url: img.url,
+                public_id: img.public_id,
+              }))
+            : [],
 
-  images: Array.isArray(v.images)
-    ? v.images.map(img => ({
-        url: img.url,
-        public_id: img.public_id,
-      }))
-    : [],
+          outOfStock: v.outOfStock,
 
-              outOfStock:v.outOfStock,
-}));
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: ["default", "free", "custom"].includes(v.deliveryType)
+            ? v.deliveryType
+            : "default",
+          deliveryCharge:
+            v.deliveryType === "custom" ? Number(v.deliveryCharge) || 0 : 0,
 
+          deliveryNote: v.deliveryNote?.trim() || "",
+        }));
 
-  updatedItem = await Grocery.findByIdAndUpdate(
-    id,
-    {
-      ...basePayload,
-      variants,
-      brand: grocery.brand || "",
-      organic: Boolean(grocery.organic),
-      expiryDate: grocery.expiryDate || null,
-      manufactureDate: grocery.manufactureDate || null,
-      outOfStock: variants.every(v => v.stock <= 0),
-    },
-    { new: true }
-  );
-
-  break;
-}
-// ---------------- CLOTHING ----------------
-case "Clothing": {
-  if (!clothing?.sizes || clothing.sizes.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Clothing sizes are required!",
-    });
-  }
-
-  // 🔥 Existing item check
-  const existingClothing = await Clothing.findById(id);
-  if (!existingClothing) {
-    return res.status(404).json({
-      success: false,
-      message: "Clothing item not found!",
-    });
-  }
-  const existingSizeMap = new Map(
-  existingClothing.sizes.map(s => [s._id.toString(), s])
-);
-const oldPublicIds = [];
-
-existingClothing.sizes.forEach(size => {
-  size.images?.forEach(img => {
-    if (img.public_id) oldPublicIds.push(img.public_id);
-  });
-});
-
-  // ✅ Normalize sizes (safe + stable)
-const sizes = clothing.sizes.map((s, index) => {
-
-  const existing = s._id
-    ? existingSizeMap.get(s._id.toString())
-    : null;
-
-  const price = s.price ? Number(s.price) : null;
-  const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
-
-  return {
-    _id: s._id || undefined,
-
-    size: s.size.trim(),
-    brand: s.brand?.trim() || "",
-
-    price,
-    offerPrice,
-
-    discount:
-      price && offerPrice && offerPrice < price
-        ? Math.round(((price - offerPrice) / price) * 100)
-        : 0,
-
-    gst: Number(s.gst) || 0,
-    gstType: s.gstType || "exclusive",
-
-    stock: Number(s.stock) || 0,
-
-    sku: s.sku || null,
-    barcode: s.barcode || null,
-
-    productLabel: s.productLabel || "none",
-
-    ImageType: s.ImageType || existing?.ImageType || "Upload_Image",
-
-    // ✅ MERGE, NOT REPLACE
-    ImageAddress:
-      s.ImageAddress?.length
-        ? s.ImageAddress.filter(Boolean)
-        : existing?.ImageAddress || [],
-
-    images:
-      s.images?.length
-        ? s.images
-        : existing?.images || [],
-          showItem:s.showItem,
-              outOfStock:s.outOfStock,
-        
-  };
-});
-
-
-  // 🔥 Promote temp images → permanent (SAFE)
-  const finalizedSizes = await finalizeClothingImages(
-    sizes,
-    existingClothing.shopId
-  );
-const newPublicIds = [];
-
-sizes.forEach(size => {
-  size.images?.forEach(img => {
-    if (img.public_id) newPublicIds.push(img.public_id);
-  });
-});
-const imagesToDelete = oldPublicIds.filter(
-  pid => !newPublicIds.includes(pid)
-);
-// 🔥 CLOUDINARY CLEANUP (CRITICAL)
-await deleteRemovedClothingImages(existingClothing.sizes, finalizedSizes);
-
-  updatedItem = await Clothing.findByIdAndUpdate(
-    id,
-    {
-      ...basePayload,
-      sizes: finalizedSizes,
-      outOfStock: finalizedSizes.every(s => s.stock <= 0),
-    },
-    { new: true }
-  );
-
-  break;
-}
-
-  // ---------------- Footwear ----------------
-case "Footwear": {
-  if (!Array.isArray(footwear?.variants) || footwear.variants.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Footwear variants are required!",
-    });
-  }
-
-  const existingFootwear = await Footwear.findById(id);
-  if (!existingFootwear) {
-    return res.status(404).json({
-      success: false,
-      message: "Footwear item not found",
-    });
-  }
-
-  /* ---------------- EXISTING IMAGE SNAPSHOT ---------------- */
-  const oldPublicIds = [];
-  existingFootwear.footwearVariants.forEach(size => {
-    size.colors?.forEach(color => {
-      color.images?.forEach(img => {
-        if (img.public_id) oldPublicIds.push(img.public_id);
-      });
-    });
-  });
-
-  /* ---------------- NORMALIZE VARIANTS ---------------- */
-  const normalizedVariants = footwear.variants.map((sizeBlock, sizeIndex) => {
-    const normalizedSize = normalizeSize(sizeBlock.size);
-
-    if (!normalizedSize) {
-      throw new Error(`Footwear size missing at index ${sizeIndex}`);
-    }
-
-    if (!Array.isArray(sizeBlock.colors) || sizeBlock.colors.length === 0) {
-      throw new Error(`Footwear size ${normalizedSize}: colors required`);
-    }
-
-    const colors = sizeBlock.colors.map((c, colorIndex) => {
-      if (!c.colorName || c.price === undefined || c.stock === undefined) {
-        throw new Error(
-          `Footwear size ${normalizedSize}, color ${colorIndex}: invalid data`
+        updatedItem = await Grocery.findByIdAndUpdate(
+          id,
+          {
+            ...basePayload,
+            variants,
+            brand: grocery.brand || "",
+            organic: Boolean(grocery.organic),
+            expiryDate: grocery.expiryDate || null,
+            manufactureDate: grocery.manufactureDate || null,
+            outOfStock: variants.every((v) => v.stock <= 0),
+          },
+          { new: true },
         );
-      };
-      const hasUploadedImages =
-  Array.isArray(c.images) && c.images.length > 0;
 
-const hasPasteImages =
-  Array.isArray(c.ImageAddress) && c.ImageAddress.length > 0;
+        break;
+      }
+      // ---------------- CLOTHING ----------------
+      case "Clothing": {
+        if (!clothing?.sizes || clothing.sizes.length === 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Clothing sizes are required!",
+          });
+        }
 
-if (!hasUploadedImages && !hasPasteImages) {
-  throw new Error(
-    `Footwear size ${normalizedSize}, color ${c.colorName || colorIndex}: at least one image is required`
-  );
-}
+        // 🔥 Existing item check
+        const existingClothing = await Clothing.findById(id);
+        if (!existingClothing) {
+          return res.status(404).json({
+            success: false,
+            message: "Clothing item not found!",
+          });
+        }
+        const existingSizeMap = new Map(
+          existingClothing.sizes.map((s) => [s._id.toString(), s]),
+        );
+        const oldPublicIds = [];
 
+        existingClothing.sizes.forEach((size) => {
+          size.images?.forEach((img) => {
+            if (img.public_id) oldPublicIds.push(img.public_id);
+          });
+        });
 
-      return {
-        _id: c._id || undefined,
+        // ✅ Normalize sizes (safe + stable)
+        const sizes = clothing.sizes.map((s, index) => {
+          const existing = s._id ? existingSizeMap.get(s._id.toString()) : null;
 
-        colorName: c.colorName.trim(),
-        colorCode: c.colorCode || null,
+          const price = s.price ? Number(s.price) : null;
+          const offerPrice = s.offerPrice ? Number(s.offerPrice) : null;
 
-        price: Number(c.price),
-        offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
+          return {
+            _id: s._id || undefined,
 
-        discount:
-          c.price && c.offerPrice && c.offerPrice < c.price
-            ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
-            : 0,
+            size: s.size.trim(),
+            brand: s.brand?.trim() || "",
 
-        gst: Number(c.gst) || 0,
-        gstType: c.gstType || "exclusive",
+            price,
+            offerPrice,
 
-        stock: Number(c.stock) || 0,
+            discount:
+              price && offerPrice && offerPrice < price
+                ? Math.round(((price - offerPrice) / price) * 100)
+                : 0,
 
-        sku: c.sku || null,
-        barcode: c.barcode || null,
-        productLabel: c.productLabel || "none",
+            gst: Number(s.gst) || 0,
+            gstType: s.gstType || "exclusive",
 
-        ImageType: c.ImageType || "Upload_Image",
+            stock: Number(s.stock) || 0,
 
-        ImageAddress: Array.isArray(c.ImageAddress)
-          ? c.ImageAddress.filter(Boolean)
-          : [],
+            sku: s.sku || null,
+            barcode: s.barcode || null,
 
-   
-          images: Array.isArray(c.images) && c.images.length > 0
-  ? c.images.map(img => ({
-      url: img.url,
-      public_id: img.public_id,
-    }))
-  : [],
+            productLabel: s.productLabel || "none",
 
-      };
-    });
+            ImageType: s.ImageType || existing?.ImageType || "Upload_Image",
 
-    return {
-      _id: sizeBlock._id || undefined,
-      size: normalizedSize,
-      colors,
-    };
-  });
+            // ✅ MERGE, NOT REPLACE
+            ImageAddress: s.ImageAddress?.length
+              ? s.ImageAddress.filter(Boolean)
+              : existing?.ImageAddress || [],
 
-  /* ---------------- FINALIZE TEMP IMAGES ---------------- */
-  const finalizedVariants = await finalizeFootwearImages(
-    normalizedVariants,
-    existingFootwear.shopId
-  );
+            images: s.images?.length ? s.images : existing?.images || [],
+            showItem: s.showItem,
+            outOfStock: s.outOfStock,
+            
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: ["default", "free", "custom"].includes(s.deliveryType)
+            ? s.deliveryType
+            : "default",
+          deliveryCharge:
+            s.deliveryType === "custom" ? Number(s.deliveryCharge) || 0 : 0,
 
-  /* ---------------- DELETE REMOVED IMAGES ---------------- */
-  const newPublicIds = [];
-  finalizedVariants.forEach(size => {
-    size.colors.forEach(color => {
-      color.images.forEach(img => {
-        if (img.public_id) newPublicIds.push(img.public_id);
-      });
-    });
-  });
+          deliveryNote: s.deliveryNote?.trim() || "",
+          };
+        });
 
-  const removedPublicIds = oldPublicIds.filter(
-    pid => !newPublicIds.includes(pid)
-  );
+        // 🔥 Promote temp images → permanent (SAFE)
+        const finalizedSizes = await finalizeClothingImages(
+          sizes,
+          existingClothing.shopId,
+        );
+        const newPublicIds = [];
 
-  if (removedPublicIds.length) {
-    await cloudinary.api.delete_resources(removedPublicIds);
-  }
+        sizes.forEach((size) => {
+          size.images?.forEach((img) => {
+            if (img.public_id) newPublicIds.push(img.public_id);
+          });
+        });
+        const imagesToDelete = oldPublicIds.filter(
+          (pid) => !newPublicIds.includes(pid),
+        );
+        // 🔥 CLOUDINARY CLEANUP (CRITICAL)
+        await deleteRemovedClothingImages(
+          existingClothing.sizes,
+          finalizedSizes,
+        );
 
-  /* ---------------- STOCK STATUS ---------------- */
-  const outOfStock =
-    finalizedVariants.length === 0 ||
-    finalizedVariants.every(size =>
-      size.colors.length === 0 ||
-      size.colors.every(c => c.stock <= 0)
-    );
+        updatedItem = await Clothing.findByIdAndUpdate(
+          id,
+          {
+            ...basePayload,
+            sizes: finalizedSizes,
+            outOfStock: finalizedSizes.every((s) => s.stock <= 0),
+          },
+          { new: true },
+        );
 
-  updatedItem = await Footwear.findByIdAndUpdate(
-    id,
-    {
-      ...basePayload,
-      footwearVariants: finalizedVariants,
-      outOfStock,
-    },
-    { new: true }
-  );
+        break;
+      }
 
-  break;
-}
-// ---------------- ELECTRONICS ----------------
-case "Electronics": {
-  if (
-    !electronics?.variants ||
-    !Array.isArray(electronics.variants) ||
-    electronics.variants.length === 0
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "At least one electronics variant is required!",
-    });
-  }
+      // ---------------- Footwear ----------------
+      case "Footwear": {
+        if (
+          !Array.isArray(footwear?.variants) ||
+          footwear.variants.length === 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Footwear variants are required!",
+          });
+        }
 
-  // 🔥 FINALIZE IMAGES ONCE (same as CREATE)
-  const finalizedVariants = await finalizeElectricalImages(
-    electronics.variants,
-    shop._id
-  );
+        const existingFootwear = await Footwear.findById(id);
+        if (!existingFootwear) {
+          return res.status(404).json({
+            success: false,
+            message: "Footwear item not found",
+          });
+        }
 
-  let totalStock = 0;
-  const variants = [];
+        /* ---------------- EXISTING IMAGE SNAPSHOT ---------------- */
+        const oldPublicIds = [];
+        existingFootwear.footwearVariants.forEach((size) => {
+          size.colors?.forEach((color) => {
+            color.images?.forEach((img) => {
+              if (img.public_id) oldPublicIds.push(img.public_id);
+            });
+          });
+        });
 
-  for (let i = 0; i < finalizedVariants.length; i++) {
-    const v = finalizedVariants[i];
+        /* ---------------- NORMALIZE VARIANTS ---------------- */
+        const normalizedVariants = footwear.variants.map(
+          (sizeBlock, sizeIndex) => {
+            const normalizedSize = normalizeSize(sizeBlock.size);
 
-    // 🛑 HARD VALIDATION (SAME AS CREATE)
-    if (!v.brand || !v.model) {
-      throw new Error(
-        `Electronics variant ${i}: brand and model are required`
-      );
-    }
+            if (!normalizedSize) {
+              throw new Error(`Footwear size missing at index ${sizeIndex}`);
+            }
 
-    if (!v.price) {
-      throw new Error(
-        `Electronics ${v.brand} ${v.model}: price is required`
-      );
-    }
+            if (
+              !Array.isArray(sizeBlock.colors) ||
+              sizeBlock.colors.length === 0
+            ) {
+              throw new Error(
+                `Footwear size ${normalizedSize}: colors required`,
+              );
+            }
 
-    if (!v.sku) {
-      throw new Error(
-        `Electronics ${v.brand} ${v.model}: SKU is required`
-      );
-    }
+            const colors = sizeBlock.colors.map((c, colorIndex) => {
+              if (
+                !c.colorName ||
+                c.price === undefined ||
+                c.stock === undefined
+              ) {
+                throw new Error(
+                  `Footwear size ${normalizedSize}, color ${colorIndex}: invalid data`,
+                );
+              }
+              const hasUploadedImages =
+                Array.isArray(c.images) && c.images.length > 0;
 
-    if (!Array.isArray(v.images) || v.images.length === 0) {
-      throw new Error(
-        `Electronics SKU ${v.sku}: at least one image is required`
-      );
-    }
+              const hasPasteImages =
+                Array.isArray(c.ImageAddress) && c.ImageAddress.length > 0;
 
-    const price = Number(v.price);
-    const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
-    const stock = Number(v.stock) || 0;
+              if (!hasUploadedImages && !hasPasteImages) {
+                throw new Error(
+                  `Footwear size ${normalizedSize}, color ${c.colorName || colorIndex}: at least one image is required`,
+                );
+              }
 
-    variants.push({
-      // 🔹 DOMAIN
-      brand: v.brand.trim(),
-      model: v.model.trim(),
-      colorName: v.colorName || "",
-      colorCode: v.colorCode || "#000000",
-      warranty: v.warranty || "",
+              return {
+                _id: c._id || undefined,
 
-      features: Array.isArray(v.features) ? v.features : [],
+                colorName: c.colorName.trim(),
+                colorCode: c.colorCode || null,
 
-      // 🔹 PRICING
-      price,
-      offerPrice,
-      discount:
-        price && offerPrice && offerPrice < price
-          ? Math.round(((price - offerPrice) / price) * 100)
-          : 0,
+                price: Number(c.price),
+                offerPrice: c.offerPrice ? Number(c.offerPrice) : null,
 
-      // 🔹 TAX
-      gst: Number(v.gst) || 0,
-      gstType: v.gstType || "exclusive",
+                discount:
+                  c.price && c.offerPrice && c.offerPrice < c.price
+                    ? Math.round(((c.price - c.offerPrice) / c.price) * 100)
+                    : 0,
 
-      // 🔹 INVENTORY
-      stock,
-      outOfStock: stock <= 0,
-      _lastStock: stock > 0 ? stock : null,
+                gst: Number(c.gst) || 0,
+                gstType: c.gstType || "exclusive",
 
-      // 🔹 IDENTIFIERS
-      skuMode: v.skuMode || "auto",
-      sku: v.sku.toUpperCase(),
-      barcode: v.barcode || null,
+                stock: Number(c.stock) || 0,
 
-      // 🔹 UI
-      productLabel: v.productLabel || "none",
+                sku: c.sku || null,
+                barcode: c.barcode || null,
+                productLabel: c.productLabel || "none",
 
-      // 🔹 IMAGES
-      ImageType: v.ImageType || "Upload_Image",
-      ImageAddress: Array.isArray(v.ImageAddress)
-        ? v.ImageAddress.filter(Boolean)
-        : [],
-      images: v.images,
-    });
+                ImageType: c.ImageType || "Upload_Image",
 
-    totalStock += stock;
-  }
+                ImageAddress: Array.isArray(c.ImageAddress)
+                  ? c.ImageAddress.filter(Boolean)
+                  : [],
 
-  const outOfStock = totalStock === 0;
+                images:
+                  Array.isArray(c.images) && c.images.length > 0
+                    ? c.images.map((img) => ({
+                        url: img.url,
+                        public_id: img.public_id,
+                      }))
+                    : [],
+                    
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: ["default", "free", "custom"].includes(c.deliveryType)
+            ? c.deliveryType
+            : "default",
+          deliveryCharge:
+            c.deliveryType === "custom" ? Number(c.deliveryCharge) || 0 : 0,
 
-  updatedItem = await Electronics.findByIdAndUpdate(
-    id,
-    {
-      ...basePayload,
-      electronicsVariants: variants,
-      totalStock,
-      outOfStock,
-    },
-    { new: true }
-  );
+          deliveryNote: c.deliveryNote?.trim() || "",
+              };
+            });
 
-  break;
-}
+            return {
+              _id: sizeBlock._id || undefined,
+              size: normalizedSize,
+              colors,
+            };
+          },
+        );
+
+        /* ---------------- FINALIZE TEMP IMAGES ---------------- */
+        const finalizedVariants = await finalizeFootwearImages(
+          normalizedVariants,
+          existingFootwear.shopId,
+        );
+
+        /* ---------------- DELETE REMOVED IMAGES ---------------- */
+        const newPublicIds = [];
+        finalizedVariants.forEach((size) => {
+          size.colors.forEach((color) => {
+            color.images.forEach((img) => {
+              if (img.public_id) newPublicIds.push(img.public_id);
+            });
+          });
+        });
+
+        const removedPublicIds = oldPublicIds.filter(
+          (pid) => !newPublicIds.includes(pid),
+        );
+
+        if (removedPublicIds.length) {
+          await cloudinary.api.delete_resources(removedPublicIds);
+        }
+
+        /* ---------------- STOCK STATUS ---------------- */
+        const outOfStock =
+          finalizedVariants.length === 0 ||
+          finalizedVariants.every(
+            (size) =>
+              size.colors.length === 0 ||
+              size.colors.every((c) => c.stock <= 0),
+          );
+
+        updatedItem = await Footwear.findByIdAndUpdate(
+          id,
+          {
+            ...basePayload,
+            footwearVariants: finalizedVariants,
+            outOfStock,
+          },
+          { new: true },
+        );
+
+        break;
+      }
+      // ---------------- ELECTRONICS ----------------
+      case "Electronics": {
+        if (
+          !electronics?.variants ||
+          !Array.isArray(electronics.variants) ||
+          electronics.variants.length === 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "At least one electronics variant is required!",
+          });
+        }
+
+        // 🔥 FINALIZE IMAGES ONCE (same as CREATE)
+        const finalizedVariants = await finalizeElectricalImages(
+          electronics.variants,
+          shop._id,
+        );
+
+        let totalStock = 0;
+        const variants = [];
+
+        for (let i = 0; i < finalizedVariants.length; i++) {
+          const v = finalizedVariants[i];
+
+          // 🛑 HARD VALIDATION (SAME AS CREATE)
+          if (!v.brand || !v.model) {
+            throw new Error(
+              `Electronics variant ${i}: brand and model are required`,
+            );
+          }
+
+          if (!v.price) {
+            throw new Error(
+              `Electronics ${v.brand} ${v.model}: price is required`,
+            );
+          }
+
+          if (!v.sku) {
+            throw new Error(
+              `Electronics ${v.brand} ${v.model}: SKU is required`,
+            );
+          }
+
+          if (!Array.isArray(v.images) || v.images.length === 0) {
+            throw new Error(
+              `Electronics SKU ${v.sku}: at least one image is required`,
+            );
+          }
+
+          const price = Number(v.price);
+          const offerPrice = v.offerPrice ? Number(v.offerPrice) : null;
+          const stock = Number(v.stock) || 0;
+
+          variants.push({
+            // 🔹 DOMAIN
+            brand: v.brand.trim(),
+            model: v.model.trim(),
+            colorName: v.colorName || "",
+            colorCode: v.colorCode || "#000000",
+            warranty: v.warranty || "",
+
+            features: Array.isArray(v.features) ? v.features : [],
+
+            // 🔹 PRICING
+            price,
+            offerPrice,
+            discount:
+              price && offerPrice && offerPrice < price
+                ? Math.round(((price - offerPrice) / price) * 100)
+                : 0,
+
+            // 🔹 TAX
+            gst: Number(v.gst) || 0,
+            gstType: v.gstType || "exclusive",
+
+            // 🔹 INVENTORY
+            stock,
+            outOfStock: stock <= 0,
+            _lastStock: stock > 0 ? stock : null,
+
+            // 🔹 IDENTIFIERS
+            skuMode: v.skuMode || "auto",
+            sku: v.sku.toUpperCase(),
+            barcode: v.barcode || null,
+
+            // 🔹 UI
+            productLabel: v.productLabel || "none",
+
+            // 🔹 IMAGES
+            ImageType: v.ImageType || "Upload_Image",
+            ImageAddress: Array.isArray(v.ImageAddress)
+              ? v.ImageAddress.filter(Boolean)
+              : [],
+            images: v.images,
+            
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: ["default", "free", "custom"].includes(v.deliveryType)
+            ? v.deliveryType
+            : "default",
+          deliveryCharge:
+            v.deliveryType === "custom" ? Number(v.deliveryCharge) || 0 : 0,
+
+          deliveryNote: v.deliveryNote?.trim() || "",
+          });
+
+          totalStock += stock;
+        }
+
+        const outOfStock = totalStock === 0;
+
+        updatedItem = await Electronics.findByIdAndUpdate(
+          id,
+          {
+            ...basePayload,
+            electronicsVariants: variants,
+            totalStock,
+            outOfStock,
+          },
+          { new: true },
+        );
+
+        break;
+      }
 
       // ---------------- FURNITURE ----------------
       case "Furniture": {
@@ -1602,7 +1788,7 @@ case "Electronics": {
             ...furniture,
             outOfStock: furniture.stock <= 0,
           },
-          { new: true }
+          { new: true },
         );
         break;
       }
@@ -1612,7 +1798,7 @@ case "Electronics": {
         updatedItem = await ItemModel.findByIdAndUpdate(
           id,
           { ...basePayload, outOfStock: price && price > 0 ? false : true },
-          { new: true }
+          { new: true },
         );
         break;
       }
@@ -1641,7 +1827,7 @@ case "Electronics": {
 
 export const deleteGroceryVariant = async (req, res) => {
   try {
-    const { id } = req.params;      // Item ID
+    const { id } = req.params; // Item ID
     const { variantId } = req.body; // Variant ID
 
     if (!variantId) {
@@ -1669,7 +1855,7 @@ export const deleteGroceryVariant = async (req, res) => {
 
     // 🔥 DELETE ALL VARIANT IMAGES
     const publicIds = (variant.images || [])
-      .map(img => img?.public_id)
+      .map((img) => img?.public_id)
       .filter(Boolean);
 
     if (publicIds.length > 0) {
@@ -1687,7 +1873,6 @@ export const deleteGroceryVariant = async (req, res) => {
       success: true,
       message: "Variant and images deleted successfully",
     });
-
   } catch (err) {
     console.error("deleteGroceryVariant Error:", err);
     res.status(500).json({
@@ -1703,7 +1888,9 @@ export const deleteClothingSizeVariant = async (req, res) => {
 
     const item = await Clothing.findById(id);
     if (!item) {
-      return res.status(404).json({ success: false, message: "Item not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found!" });
     }
 
     if (item.sizes.length === 1) {
@@ -1715,11 +1902,13 @@ export const deleteClothingSizeVariant = async (req, res) => {
 
     const sizeVariant = item.sizes.id(sizeId);
     if (!sizeVariant) {
-      return res.status(404).json({ success: false, message: "Size not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Size not found!" });
     }
 
     const publicIds = (sizeVariant.images || [])
-      .map(i => i.public_id)
+      .map((i) => i.public_id)
       .filter(Boolean);
 
     if (publicIds.length) {
@@ -1741,7 +1930,9 @@ export const deleteFootwearColor = async (req, res) => {
     const { sizeId, colorId } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ success: false, message: "Invalid item id" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid item id" });
     }
 
     if (!sizeId || !colorId) {
@@ -1794,7 +1985,7 @@ export const deleteFootwearColor = async (req, res) => {
 
     // 🔥 COLLECT ALL IMAGE PUBLIC IDs
     const publicIds = (color.images || [])
-      .map(img => img.public_id)
+      .map((img) => img.public_id)
       .filter(Boolean);
 
     // ☁️ DELETE FROM CLOUDINARY
@@ -1850,8 +2041,8 @@ export const deleteFootwearSizeVariant = async (req, res) => {
     // 🔥 COLLECT ALL COLOR IMAGES
     const publicIds = [];
 
-    sizeVariant.colors.forEach(color => {
-      color.images?.forEach(img => {
+    sizeVariant.colors.forEach((color) => {
+      color.images?.forEach((img) => {
         if (img.public_id) publicIds.push(img.public_id);
       });
     });
@@ -1880,8 +2071,8 @@ export const deleteFootwearSizeVariant = async (req, res) => {
 
 export const deleteElectronicsVariant = async (req, res) => {
   try {
-    const { id } = req.params;        // Item ID
-    const { variantId } = req.body;   // Electronics Variant ID
+    const { id } = req.params; // Item ID
+    const { variantId } = req.body; // Electronics Variant ID
 
     if (!variantId) {
       return res.status(400).json({
@@ -1908,7 +2099,7 @@ export const deleteElectronicsVariant = async (req, res) => {
 
     /* 🔥 DELETE ALL VARIANT IMAGES FROM CLOUDINARY */
     const publicIds = (variant.images || [])
-      .map(img => img?.public_id)
+      .map((img) => img?.public_id)
       .filter(Boolean);
 
     if (publicIds.length > 0) {
@@ -1923,7 +2114,7 @@ export const deleteElectronicsVariant = async (req, res) => {
     /* 🔄 RECALCULATE TOTAL STOCK */
     item.totalStock = item.electronicsVariants.reduce(
       (sum, v) => sum + (Number(v.stock) || 0),
-      0
+      0,
     );
 
     item.outOfStock = item.totalStock <= 0;
@@ -1934,7 +2125,6 @@ export const deleteElectronicsVariant = async (req, res) => {
       success: true,
       message: "Electronics variant and images deleted successfully",
     });
-
   } catch (err) {
     console.error("deleteElectronicsVariant Error:", err);
     res.status(500).json({
@@ -2031,7 +2221,6 @@ export const getItemsByProductType = async (req, res) => {
   }
 };
 
-
 export const filterProductsByCategories = async (req, res) => {
   try {
     const { categories, shopId } = req.body;
@@ -2044,13 +2233,13 @@ export const filterProductsByCategories = async (req, res) => {
     }
 
     // ✅ Convert string IDs to ObjectId
-    const categoryObjectIds = categories.map((id) =>
-      new mongoose.Types.ObjectId(id)
+    const categoryObjectIds = categories.map(
+      (id) => new mongoose.Types.ObjectId(id),
     );
 
     const products = await ItemModel.find({
       shopId,
-      parentCategory: { $in: categoryObjectIds },  // ✅ match ObjectIds
+      parentCategory: { $in: categoryObjectIds }, // ✅ match ObjectIds
     }).lean();
 
     return res.status(200).json({
@@ -2164,9 +2353,7 @@ export const DeleteItemById = async (req, res) => {
 
       for (const img of images) {
         if (img?.public_id) {
-          deletions.push(
-            cloudinary.uploader.destroy(img.public_id)
-          );
+          deletions.push(cloudinary.uploader.destroy(img.public_id));
         }
       }
     };

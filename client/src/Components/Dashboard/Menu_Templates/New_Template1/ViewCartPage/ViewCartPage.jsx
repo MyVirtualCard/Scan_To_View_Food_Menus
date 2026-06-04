@@ -91,26 +91,97 @@ const ViewCartPage = () => {
   );
 
   // 🚚 Delivery Charge Calculation
-  const deliveryCharge =
-    !FREE_LIMIT || FREE_LIMIT <= 0
-      ? DELIVERY_CHARGE
-      : cartTotals.grandTotal >= FREE_LIMIT
-        ? 0
-        : DELIVERY_CHARGE;
+  // const deliveryCharge =
+  //   !FREE_LIMIT || FREE_LIMIT <= 0
+  //     ? DELIVERY_CHARGE
+  //     : cartTotals.grandTotal >= FREE_LIMIT
+  //       ? 0
+  //       : DELIVERY_CHARGE;
 
-  const finalGrandTotal =
-    cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
+  // const finalGrandTotal =
+  //   cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
 
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
   const isMainDomain =
     hostname === "onlineshop4u.in" || hostname === "localhost";
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
+// const calculateDeliveryCharge = (cartItems, shop) => {
+//   let hasFree = false;
+//   let maxCharge = 0;
+
+//   for (const item of cartItems) {
+//     const v = item;
+
+//     // 🔹 VARIANT OVERRIDE
+//     if (v.deliveryType === "free") {
+//       hasFree = true;
+//       continue;
+//     }
+
+//     if (v.deliveryType === "custom") {
+//       maxCharge = Math.max(maxCharge, v.deliveryCharge || 0);
+//       continue;
+//     }
+
+//     // 🔹 SHOP RULE
+//     if (shop.deliveryType === "free") {
+//       hasFree = true;
+//     } else if (shop.deliveryType === "custom") {
+//       maxCharge = Math.max(maxCharge, shop.deliveryPrice || 0);
+//     }
+//   }
+
+//   // 🔥 FINAL DECISION
+//   return hasFree ? 0 : maxCharge;
+// };
+const calculateDeliveryCharge = (cartItems, shop) => {
+  let hasFree = false;
+  let maxCustomCharge = 0;
+  let hasCustom = false;
+
+  // 🔹 STEP 1: CHECK VARIANTS ONLY
+  for (const item of cartItems) {
+    const v = item;
+
+    if (v.deliveryType === "custom") {
+      hasCustom = true;
+      maxCustomCharge = Math.max(maxCustomCharge, v.deliveryCharge || 0);
+    }
+
+    if (v.deliveryType === "free") {
+      hasFree = true;
+    }
+  }
+
+  // 🔥 STEP 2: APPLY PRIORITY
+
+  // ✅ 1. CUSTOM (strongest)
+  if (hasCustom) return maxCustomCharge;
+
+  // ✅ 2. FREE
+  if (hasFree) return 0;
+
+  // ✅ 3. SHOP RULE (only if no variant override)
+  if (shop?.deliveryType === "free") return 0;
+
+  if (shop?.deliveryType === "custom") {
+    return shop.deliveryPrice || 0;
+  }
+
+  // ✅ fallback
+  return 0;
+};
+const deliveryCharge = calculateDeliveryCharge(cart, Shop);
 console.log(cart)
+const finalGrandTotal =
+  cartTotals.subTotal +
+  cartTotals.totalGST +
+  deliveryCharge;
   return (
     <>
       <div
-        className="cart_product w-full max-w-7xl mx-auto sm:mb-5 relative
+        className="cart_product w-full max-w-7xl mx-auto sm:mb-5 relative sm:pt-[10vh]
      "
       >
         {/* Signup  popup */}
@@ -333,38 +404,7 @@ console.log(cart)
                               </div>
 
                               <div className="flex gap-5 font-semibold mt-3">
-{/* <button
-  type="button"
-  onClick={async (e) => {
-    e.stopPropagation();
-console.log(item)
-    try {
-      const wishlistPayload = {
-        productId: item.productId,
-        variantId: item.variantId || null,
-        shopId: item.shopId,
-      };
 
-      const added = await toggleWishlist(wishlistPayload);
-
-      if (!added) {
-        toast.error("Failed to save item");
-        return;
-      }
-
-      // Remove from cart AFTER wishlist success
-      removeFromCart(item.cartKey);
-
-      toast.success("Saved for later");
-    } catch (err) {
-      console.error("Save for later error:", err);
-      toast.error("Something went wrong");
-    }
-  }}
-  className="text-green-600 hover:text-green-700 transition"
->
-  SAVE FOR LATER
-</button> */}
 <button
   type="button"
   onClick={async (e) => {
@@ -433,7 +473,7 @@ console.log(item)
                       )}
 
                       {/* Delivery */}
-                      <div className="flex justify-between text-gray-700">
+                      {/* <div className="flex justify-between text-gray-700">
                         <span>Delivery Charges</span>
                         <span>
                           {deliveryCharge === 0 ? (
@@ -444,8 +484,32 @@ console.log(item)
                             `₹${deliveryCharge}`
                           )}
                         </span>
-                      </div>
+                      </div> */}
+<div className="flex justify-between text-gray-700">
+  <span>Delivery Charges</span>
 
+  <span>
+    {deliveryCharge === 0 ? (
+      <span className="text-green-600 font-medium">
+        Free
+      </span>
+    ) : (
+      <>
+        ₹{deliveryCharge}
+
+        {Shop?.freeDeliveryLimit > 0 &&
+          cartTotals.subTotal < Shop?.freeDeliveryLimit && (
+            <div className="text-[10px] text-gray-500">
+              Add ₹
+              {(
+                Shop.freeDeliveryLimit - cartTotals.subTotal
+              ).toFixed(0)} more for free delivery
+            </div>
+          )}
+      </>
+    )}
+  </span>
+</div>
                       <div className="border-t border-gray-400 pt-3 flex justify-between font-bold text-gray-900 text-lg">
                         <span>Total Payable</span>
                         <span className="text-green-700">

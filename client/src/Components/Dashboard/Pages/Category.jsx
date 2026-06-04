@@ -50,7 +50,12 @@ const Category = () => {
   let [CategoryCount, setCategoryCount] = useState(0);
   let [loading, setLoading] = useState(false);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
+const [categoryType, setCategoryType] = useState("all");
 
+const filteredCategories =
+  categoryType === "all"
+    ? category
+    : category.filter((cat) => cat.categoryType === categoryType);
   // Ensure loader shows for at least 3s
   useEffect(() => {
     const timer = setTimeout(() => setMinLoadingDone(true), 500);
@@ -246,8 +251,47 @@ const Category = () => {
                       </button>
                     )}
                   </div>
+<div className="w-full mt-4 px-2 sm:px-3">
 
-                  <CategoryList
+  <div className="
+    flex gap-2 overflow-x-auto pb-2
+    sm:flex-wrap sm:overflow-visible
+  ">
+    
+    {["all", "Grocery", "Clothing", "Footwear", "Electronics"].map((type) => {
+      const isActive = categoryType === type;
+
+      return (
+        <button
+          key={type}
+          onClick={() => setCategoryType(type)}
+          className={`
+            flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2
+            rounded-full text-sm font-medium whitespace-nowrap
+            transition-all duration-200 shrink-0
+            ${
+              isActive
+                ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md"
+                : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
+            }
+          `}
+        >
+          {/* Icons */}
+          <span className="text-base">
+            {type === "Grocery" && "🥦"}
+            {type === "Clothing" && "👕"}
+            {type === "Footwear" && "👟"}
+            {type === "Electronics" && "📱"}
+            {type === "all" && "✨"}
+          </span>
+
+          <span className="capitalize">{type}</span>
+        </button>
+      );
+    })}
+  </div>
+</div>
+                  {/* <CategoryList
                     category={category}
                     shop={shop}
                     setSeletedCategory={setSeletedCategory}
@@ -256,7 +300,17 @@ const Category = () => {
                     setSingleCategoryId={setSingleCategoryId}
                     DeleteCategoryId={DeleteCategoryId}
                     HandleCategoryDelete={HandleCategoryDelete}
-                  />
+                  /> */}
+                  <CategoryList
+  category={filteredCategories}
+  shop={shop}
+  setSeletedCategory={setSeletedCategory}
+  setDeleteCategoryId={setDeleteCategoryId}
+  setCategoryEditFormToggle={setCategoryEditFormToggle}
+  setSingleCategoryId={setSingleCategoryId}
+  DeleteCategoryId={DeleteCategoryId}
+  HandleCategoryDelete={HandleCategoryDelete}
+/>
                 </div>
               </>
             ) : (

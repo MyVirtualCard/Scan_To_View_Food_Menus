@@ -30,11 +30,7 @@ const BottomNavbar = ({
       to: `${cleanBasePath}/products`,
       icon: Store,
     },
-    // {
-    //   label: "Top picks",
-    //   to: `${cleanBasePath}/top-picks`,
-    //   icon: BadgePercent,
-    // },
+
        {
       label: "My Account",
       to: `${cleanBasePath}/my-account/profile`,

@@ -72,7 +72,7 @@ const AddItemForm = ({
         `${backendUrl}/api/item/slug/${SingleItemSlug}/${shop[0]?._id}`,
         {
           withCredentials: true,
-        }
+        },
       );
       toast.dismiss(toastId);
 
@@ -155,7 +155,7 @@ const AddItemForm = ({
   //         { withCredentials: true }
   //       );
   //       if (data.success) {
-          
+
   //         setCategories(data?.categoryTree);
   //       }
   //     } catch (error) {
@@ -165,43 +165,43 @@ const AddItemForm = ({
   //   fetchCategories();
   // }, [shop[0]?.shopUsername]);
   const imageValidation = {
-   // 🔥 IMAGE VALIDATION (PER VARIANT)
-              ImageType: Yup.string()
-                .oneOf(["Upload_Image", "Paste_Image_Address"])
-                .required("Please select an image type!"),
+    // 🔥 IMAGE VALIDATION (PER VARIANT)
+    ImageType: Yup.string()
+      .oneOf(["Upload_Image", "Paste_Image_Address"])
+      .required("Please select an image type!"),
 
-              images: Yup.array().when("ImageType", {
-                is: "Upload_Image",
-                then: (schema) =>
-                  schema
-                    .of(
-                      Yup.object().shape({
-                        url: Yup.string().url("Invalid image URL").required(),
-                        public_id: Yup.string().nullable(),
-                      })
-                    )
-                    .min(1, "At least one image is required!"),
-                otherwise: (schema) => schema.notRequired(),
-              }),
-              // 🔥 PASTE IMAGE MODE
-              ImageAddress: Yup.array().when("ImageType", {
-                is: "Paste_Image_Address",
-                then: (schema) =>
-                  schema
-                    .of(
-                      Yup.string().test(
-                        "image-url-or-base64",
-                        "Invalid image format",
-                        (value) =>
-                          typeof value === "string" &&
-                          (value.startsWith("http://") ||
-                            value.startsWith("https://") ||
-                            value.startsWith("data:image/"))
-                      )
-                    )
-                    .min(1, "At least one image is required!"),
-                otherwise: (schema) => schema.strip(),
-              }),
+    images: Yup.array().when("ImageType", {
+      is: "Upload_Image",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.object().shape({
+              url: Yup.string().url("Invalid image URL").required(),
+              public_id: Yup.string().nullable(),
+            }),
+          )
+          .min(1, "At least one image is required!"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    // 🔥 PASTE IMAGE MODE
+    ImageAddress: Yup.array().when("ImageType", {
+      is: "Paste_Image_Address",
+      then: (schema) =>
+        schema
+          .of(
+            Yup.string().test(
+              "image-url-or-base64",
+              "Invalid image format",
+              (value) =>
+                typeof value === "string" &&
+                (value.startsWith("http://") ||
+                  value.startsWith("https://") ||
+                  value.startsWith("data:image/")),
+            ),
+          )
+          .min(1, "At least one image is required!"),
+      otherwise: (schema) => schema.strip(),
+    }),
     productLabel: Yup.string()
       .oneOf([
         "none",
@@ -246,7 +246,7 @@ const AddItemForm = ({
               offerPrice: Yup.number()
                 .nullable()
                 .transform((value, originalValue) =>
-                  String(originalValue).trim() === "" ? null : value
+                  String(originalValue).trim() === "" ? null : value,
                 )
                 .min(0, "Offer price cannot be negative")
                 .max(Yup.ref("price"), "Offer price cannot exceed price"),
@@ -283,7 +283,7 @@ const AddItemForm = ({
                       Yup.object().shape({
                         url: Yup.string().url("Invalid image URL").required(),
                         public_id: Yup.string().nullable(),
-                      })
+                      }),
                     )
                     .min(1, "At least one image is required!"),
                 otherwise: (schema) => schema.notRequired(),
@@ -301,13 +301,13 @@ const AddItemForm = ({
                           typeof value === "string" &&
                           (value.startsWith("http://") ||
                             value.startsWith("https://") ||
-                            value.startsWith("data:image/"))
-                      )
+                            value.startsWith("data:image/")),
+                      ),
                     )
                     .min(1, "At least one image is required!"),
                 otherwise: (schema) => schema.strip(),
               }),
-            })
+            }),
           )
           .min(1, "At least one grocery variant is required!"),
     }),
@@ -348,47 +348,49 @@ const AddItemForm = ({
                       .required(),
 
                     sku: Yup.string().required("SKU is required!"),
-              // 🔥 IMAGE VALIDATION (PER VARIANT)
-              ImageType: Yup.string()
-                .oneOf(["Upload_Image", "Paste_Image_Address"])
-                .required("Please select an image type!"),
+                    // 🔥 IMAGE VALIDATION (PER VARIANT)
+                    ImageType: Yup.string()
+                      .oneOf(["Upload_Image", "Paste_Image_Address"])
+                      .required("Please select an image type!"),
 
-              images: Yup.array().when("ImageType", {
-                is: "Upload_Image",
-                then: (schema) =>
-                  schema
-                    .of(
-                      Yup.object().shape({
-                        url: Yup.string().url("Invalid image URL").required(),
-                        public_id: Yup.string().nullable(),
-                      })
-                    )
-                    .min(1, "At least one image is required!"),
-                otherwise: (schema) => schema.notRequired(),
-              }),
-              // 🔥 PASTE IMAGE MODE
-              ImageAddress: Yup.array().when("ImageType", {
-                is: "Paste_Image_Address",
-                then: (schema) =>
-                  schema
-                    .of(
-                      Yup.string().test(
-                        "image-url-or-base64",
-                        "Invalid image format",
-                        (value) =>
-                          typeof value === "string" &&
-                          (value.startsWith("http://") ||
-                            value.startsWith("https://") ||
-                            value.startsWith("data:image/"))
-                      )
-                    )
-                    .min(1, "At least one image is required!"),
-                otherwise: (schema) => schema.strip(),
-              }),
-                  })
+                    images: Yup.array().when("ImageType", {
+                      is: "Upload_Image",
+                      then: (schema) =>
+                        schema
+                          .of(
+                            Yup.object().shape({
+                              url: Yup.string()
+                                .url("Invalid image URL")
+                                .required(),
+                              public_id: Yup.string().nullable(),
+                            }),
+                          )
+                          .min(1, "At least one image is required!"),
+                      otherwise: (schema) => schema.notRequired(),
+                    }),
+                    // 🔥 PASTE IMAGE MODE
+                    ImageAddress: Yup.array().when("ImageType", {
+                      is: "Paste_Image_Address",
+                      then: (schema) =>
+                        schema
+                          .of(
+                            Yup.string().test(
+                              "image-url-or-base64",
+                              "Invalid image format",
+                              (value) =>
+                                typeof value === "string" &&
+                                (value.startsWith("http://") ||
+                                  value.startsWith("https://") ||
+                                  value.startsWith("data:image/")),
+                            ),
+                          )
+                          .min(1, "At least one image is required!"),
+                      otherwise: (schema) => schema.strip(),
+                    }),
+                  }),
                 )
                 .min(1, "At least one color is required!"),
-            })
+            }),
           )
           .min(1, "At least one size variant is required!"),
     }),
@@ -421,7 +423,7 @@ const AddItemForm = ({
               discount: Yup.number().nullable(),
 
               ...imageValidation,
-            })
+            }),
           )
           .min(1, "At least one size is required"),
       otherwise: (schema) => schema.notRequired(),
@@ -449,7 +451,7 @@ const AddItemForm = ({
                 then: (schema) => schema.required("Warranty info is required"),
                 otherwise: (schema) => schema.notRequired(),
               }),
-            })
+            }),
           )
           .min(1, "At least one Electrical variant is required!"),
     }),
@@ -463,9 +465,9 @@ const AddItemForm = ({
       parentCategory: "",
       subCategory: "",
       productType: "", // default
-   
-  parentCategoryId: "",
-  subCategoryId: "",
+
+      parentCategoryId: "",
+      subCategoryId: "",
       // Common
       itemName: "",
       description: "",
@@ -513,8 +515,53 @@ const AddItemForm = ({
           ],
 
           outOfStock: false,
+
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: "default",
+          deliveryCharge: 0,
+          deliveryNote: "",
+          // 🔥 UX HELPERS (IMPORTANT – don’t skip)
+          _lastStock: "", // restore stock when toggling
+          _tempImageUrl: "", // for paste image input
         },
       ],
+      // groceryVariants: [
+      //   {
+      //     // 🔹 Variant identity
+      //     label: "1Kg",
+      //     qty: "",
+      //     unit: "Kg",
+
+      //     // 🔹 Pricing
+      //     price: "",
+      //     offerPrice: "",
+      //     discount: 0,
+      //     gst: 0,
+      //     gstType: "exclusive",
+      //     stock: "",
+
+      //     // 🔹 Codes
+      //     sku: "",
+      //     skuMode: "auto",
+      //     barcode: "",
+      //     productLabel: "",
+
+      //     // 🔹 Image handling (NEW)
+      //     ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
+
+      //     // ✅ Multiple pasted URLs
+      //     ImageAddress: [
+      //       // "https://example.com/front.jpg"
+      //     ],
+
+      //     // ✅ Multiple uploaded images
+      //     images: [
+      //       // { url: "", public_id: "" }
+      //     ],
+
+      //     outOfStock: false,
+      //   },
+      // ],
       groceryVariants: [
         {
           // 🔹 Variant identity
@@ -536,23 +583,24 @@ const AddItemForm = ({
           barcode: "",
           productLabel: "",
 
-          // 🔹 Image handling (NEW)
-          ImageType: "Upload_Image", // Upload_Image | Paste_Link | Both
+          // 🔹 Image handling
+          ImageType: "Upload_Image",
 
-          // ✅ Multiple pasted URLs
-          ImageAddress: [
-            // "https://example.com/front.jpg"
-          ],
+          ImageAddress: [],
+          images: [],
 
-          // ✅ Multiple uploaded images
-          images: [
-            // { url: "", public_id: "" }
-          ],
-
+          // 🔹 Availability
           outOfStock: false,
+
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: "default",
+          deliveryCharge: 0,
+          deliveryNote: "",
+          // 🔥 UX HELPERS (IMPORTANT – don’t skip)
+          _lastStock: "", // restore stock when toggling
+          _tempImageUrl: "", // for paste image input
         },
       ],
-
       footwearVariants: [
         {
           size: "",
@@ -580,44 +628,58 @@ const AddItemForm = ({
               images: [], // uploaded images only
 
               outOfStock: false,
+
+              // 🚚 DELIVERY (NEW FEATURE)
+              deliveryType: "default",
+              deliveryCharge: 0,
+              deliveryNote: "",
+              // 🔥 UX HELPERS (IMPORTANT – don’t skip)
+              _lastStock: "", // restore stock when toggling
+              _tempImageUrl: "", // for paste image input
             },
           ],
         },
       ],
 
-electronicsVariants: [
-  {
-    brand: "",
-    model: "",
-        colorName: "",
-    colorCode: "#000000",
-    warranty: "No Warranty",
+      electronicsVariants: [
+        {
+          brand: "",
+          model: "",
+          colorName: "",
+          colorCode: "#000000",
+          warranty: "No Warranty",
 
-    features: [],
+          features: [],
 
-    price: "",
-    offerPrice: "",
-    discount: 0,
+          price: "",
+          offerPrice: "",
+          discount: 0,
 
-    gst: 0,
-    gstType: "exclusive",
+          gst: 0,
+          gstType: "exclusive",
 
-    stock: 0,
-    outOfStock: false,
+          stock: 0,
+          outOfStock: false,
 
-    sku: "",
-    barcode: "",
-    showItem: true,
+          sku: "",
+          barcode: "",
+          showItem: true,
 
-    ImageType: "Upload_Image",
-    ImageAddress: [],
-    images: [],
-    _tempImageUrl: "",
-      // UI
-  productLabel: "none",
-  },
-],
+          ImageType: "Upload_Image",
+          ImageAddress: [],
+          images: [],
+          // UI
+          productLabel: "none",
 
+          // 🚚 DELIVERY (NEW FEATURE)
+          deliveryType: "default",
+          deliveryCharge: 0,
+          deliveryNote: "",
+          // 🔥 UX HELPERS (IMPORTANT – don’t skip)
+          _lastStock: "", // restore stock when toggling
+          _tempImageUrl: "", // for paste image input
+        },
+      ],
 
       expiryDate: "",
       manufactureDate: "",
@@ -712,6 +774,9 @@ electronicsVariants: [
                   : [],
 
                 outOfStock: s.outOfStock,
+                deliveryType: s.deliveryType,
+                deliveryCharge: s.deliveryCharge,
+                deliveryNote: s.deliveryNote,
               })),
           };
 
@@ -734,7 +799,7 @@ electronicsVariants: [
                   ? Math.round(
                       ((Number(v.price) - Number(v.offerPrice)) /
                         Number(v.price)) *
-                        100
+                        100,
                     )
                   : Number(v.discount) || 0,
 
@@ -764,6 +829,9 @@ electronicsVariants: [
                 : [],
 
               outOfStock: v.outOfStock,
+              deliveryType: v.deliveryType,
+              deliveryCharge: v.deliveryCharge,
+              deliveryNote: v.deliveryNote,
             })),
           };
           break;
@@ -800,6 +868,9 @@ electronicsVariants: [
                 })),
 
                 outOfStock: c.outOfStock,
+                deliveryType: c.deliveryType,
+                deliveryCharge: c.deliveryCharge,
+                deliveryNote: c.deliveryNote,
               })),
             })),
           };
@@ -815,7 +886,7 @@ electronicsVariants: [
                 model: v.model,
                 warranty: v.warranty || "",
                 colorName: v.colorName || "",
-                colorCode:v.colorCode,
+                colorCode: v.colorCode,
 
                 // ✅ CORRECT FEATURES HANDLING
                 features: Array.isArray(v.features)
@@ -840,30 +911,31 @@ electronicsVariants: [
 
                 stock: Number(v.stock) || 0,
 
-                
-                
-              // 🔹 Codes
-              sku: v.sku || null,
-              barcode: v.barcode || null,
-              productLabel: v.productLabel || "none",
+                // 🔹 Codes
+                sku: v.sku || null,
+                barcode: v.barcode || null,
+                productLabel: v.productLabel || "none",
 
-              // 🔹 Image handling (CRITICAL)
-              ImageType: v.ImageType || "Upload_Image",
+                // 🔹 Image handling (CRITICAL)
+                ImageType: v.ImageType || "Upload_Image",
 
-              // ✅ multiple pasted image URLs
-              ImageAddress: Array.isArray(v.ImageAddress)
-                ? v.ImageAddress.filter(Boolean)
-                : [],
+                // ✅ multiple pasted image URLs
+                ImageAddress: Array.isArray(v.ImageAddress)
+                  ? v.ImageAddress.filter(Boolean)
+                  : [],
 
-              // ✅ multiple uploaded images
-              images: Array.isArray(v.images)
-                ? v.images.map((img) => ({
-                    url: img.url,
-                    public_id: img.public_id,
-                  }))
-                : [],
+                // ✅ multiple uploaded images
+                images: Array.isArray(v.images)
+                  ? v.images.map((img) => ({
+                      url: img.url,
+                      public_id: img.public_id,
+                    }))
+                  : [],
 
-              outOfStock: v.outOfStock,
+                outOfStock: v.outOfStock,
+                deliveryType: v.deliveryType,
+                deliveryCharge: v.deliveryCharge,
+                deliveryNote: v.deliveryNote,
               })),
           };
           break;
@@ -888,11 +960,11 @@ electronicsVariants: [
             finalPrice: values.offerPriceFurniture
               ? Number(values.offerPriceFurniture)
               : values.priceFurniture
-              ? Number(values.priceFurniture) -
-                (Number(values.priceFurniture) *
-                  (values.discountFurniture || 0)) /
-                  100
-              : 0,
+                ? Number(values.priceFurniture) -
+                  (Number(values.priceFurniture) *
+                    (values.discountFurniture || 0)) /
+                    100
+                : 0,
           };
           break;
 
@@ -901,9 +973,9 @@ electronicsVariants: [
           payload.offerPrice = values.offerPrice
             ? Number(values.offerPrice)
             : null;
-          (payload.gst = values.gst ? Number(values.gst) : 0),
+          ((payload.gst = values.gst ? Number(values.gst) : 0),
             (payload.gstType = values.gstType),
-            (payload.discount = values.discount ? Number(values.discount) : 0);
+            (payload.discount = values.discount ? Number(values.discount) : 0));
           break;
       }
 
@@ -946,7 +1018,7 @@ electronicsVariants: [
         touched[key] = markAllTouched(value);
       } else if (Array.isArray(value)) {
         touched[key] = value.map((v) =>
-          typeof v === "object" ? markAllTouched(v) : true
+          typeof v === "object" ? markAllTouched(v) : true,
         );
       } else {
         touched[key] = true;
@@ -989,7 +1061,7 @@ electronicsVariants: [
             errorElement.classList.add("ring-1", "ring-red-400");
             setTimeout(
               () => errorElement.classList.remove("ring-1", "ring-red-400"),
-              500
+              500,
             );
           } else {
             // If field not in DOM (like hidden section), show a toast
@@ -1166,253 +1238,245 @@ electronicsVariants: [
   };
 
   const GENDERS = [
-  {
-    value: "Kids",
-    label: "Kids",
-    img: kids,
-    sizeGroup: "KIDS",
-  },
-  {
-    value: "Men",
-    label: "Men",
-    img: men,
-    sizeGroup: "MEN",
-  },
-  {
-    value: "Women",
-    label: "Women",
-    img: women,
-    sizeGroup: "WOMEN",
-  },
-  {
-    value: "Unisex",
-    label: "Unisex",
-    img: Unisex,
-    sizeGroup: "MEN_WOMEN",
-  },
-];
+    {
+      value: "Kids",
+      label: "Kids",
+      img: kids,
+      sizeGroup: "KIDS",
+    },
+    {
+      value: "Men",
+      label: "Men",
+      img: men,
+      sizeGroup: "MEN",
+    },
+    {
+      value: "Women",
+      label: "Women",
+      img: women,
+      sizeGroup: "WOMEN",
+    },
+    {
+      value: "Unisex",
+      label: "Unisex",
+      img: Unisex,
+      sizeGroup: "MEN_WOMEN",
+    },
+  ];
   const CLOTHING_GENDERS = [
-  {
-    value: "KIDS",
-    label: "Kids",
-    img: baby,
-    sizeGroup: "KIDS",
-  },
-  {
-    value: "MEN",
-    label: "Men",
-    img: men,
-    sizeGroup: "MEN",
-  },
-  {
-    value: "WOMEN",
-    label: "Women",
-    img: women,
-    sizeGroup: "WOMEN",
-  },
-  {
-    value: "UNISEX",
-    label: "Unisex",
-    img: Unisex,
-    sizeGroup: "MEN_WOMEN",
-  },
-];
+    {
+      value: "KIDS",
+      label: "Kids",
+      img: baby,
+      sizeGroup: "KIDS",
+    },
+    {
+      value: "MEN",
+      label: "Men",
+      img: men,
+      sizeGroup: "MEN",
+    },
+    {
+      value: "WOMEN",
+      label: "Women",
+      img: women,
+      sizeGroup: "WOMEN",
+    },
+    {
+      value: "UNISEX",
+      label: "Unisex",
+      img: Unisex,
+      sizeGroup: "MEN_WOMEN",
+    },
+  ];
 
-const CategoryTree = ({ categories = [], formik }) => {
-  const activeParentId = formik.values.parentCategoryId;
+  const CategoryTree = ({ categories = [], formik }) => {
+    const activeParentId = formik.values.parentCategoryId;
 
-  const activeCategory = categories.find(
-    (c) => c._id === activeParentId
-  );
+    const activeCategory = categories.find((c) => c._id === activeParentId);
 
-  const hasChildren = activeCategory?.children?.length > 0;
+    const hasChildren = activeCategory?.children?.length > 0;
 
-  useEffect(() => {
-    if (!formik.values.parentCategoryId && categories.length > 0) {
-      const first = categories[0];
+    useEffect(() => {
+      if (!formik.values.parentCategoryId && categories.length > 0) {
+        const first = categories[0];
 
-      formik.setFieldValue("parentCategory", first.name);
-      formik.setFieldValue("parentCategoryId", first._id);
-    }
-  }, [categories]);
+        formik.setFieldValue("parentCategory", first.name);
+        formik.setFieldValue("parentCategoryId", first._id);
+      }
+    }, [categories]);
 
-  return (
-    <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
-
-      {/* 🔥 CASE 1: NO SUBCATEGORY → FULL GRID */}
-      {!hasChildren && (
-        <div className="p-0">
-          <h4 className="font-semibold mb-3">
-            Select Category <sup className="text-red-500">*</sup>
-          </h4>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-            {categories.map((cat) => {
-              const isActive =
-                formik.values.parentCategoryId === cat._id;
-console.log(cat)
-              return (
-                <div
-                  key={cat._id}
-                  onClick={() => {
-                    formik.setFieldValue("parentCategory", cat.name);
-                    formik.setFieldValue("parentCategoryId", cat._id);
-                  }}
-                  className={`flex flex-col items-center p-3 rounded-xl border cursor-pointer transition-all ${
-                    isActive
-                      ? "border-green-500 bg-green-50 shadow-sm"
-                      : "border-gray-300 hover:shadow-sm"
-                  }`}
-                >
-                  <img
-                    src={cat.image || cat.image?.url}
-                    className="w-auto h-14 rounded-lg object-cover mb-2"
-                  />
-                  <span className="text-xs text-center font-medium">
-                    {cat.name}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 🔥 CASE 2: HAS SUBCATEGORY → SPLIT */}
-      {hasChildren && (
-        <div className="flex flex-col md:flex-row h-[320px]">
-
-          {/* LEFT → Parent */}
-          <div className="md:w-1/2 border-r border-gray-300 overflow-y-auto custom-scroll p-2 grid grid-cols-2 gap-3">
-            {categories.map((cat) => {
-              const isActive =
-                formik.values.parentCategoryId === cat._id;
-
-              return (
-                <div
-                  key={cat._id}
-                  onClick={() => {
-                    formik.setFieldValue("parentCategory", cat.name);
-                    formik.setFieldValue("parentCategoryId", cat._id);
-                    formik.setFieldValue("subCategory", "");
-                    formik.setFieldValue("subCategoryId", "");
-                  }}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
-                    isActive
-                      ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
-                      : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
-                  }`}
-                >
-                  <img
-                    src={cat.image || "/placeholder.png"}
-                    className="w-9 h-9 rounded-md"
-                  />
-                  <span className="text-sm">{cat.name}</span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* RIGHT → Subcategory GRID */}
-          <div className="md:w-1/2 p-3 overflow-y-auto custom-scroll">
-            <h4 className="font-semibold mb-3 text-sm">
-             Sub-Category of <span className="text-violet-600">{formik.values.parentCategory}</span>
+    return (
+      <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
+        {/* 🔥 CASE 1: NO SUBCATEGORY → FULL GRID */}
+        {!hasChildren && (
+          <div className="p-0">
+            <h4 className="font-semibold mb-3">
+              Select Category <sup className="text-red-500">*</sup>
             </h4>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {activeCategory.children.map((sub) => {
-                const isSelected =
-                  formik.values.subCategoryId === sub._id;
-
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+              {categories.map((cat) => {
+                const isActive = formik.values.parentCategoryId === cat._id;
+                console.log(cat);
                 return (
                   <div
-                    key={sub._id}
+                    key={cat._id}
                     onClick={() => {
-                      formik.setFieldValue("subCategory", sub.name);
-                      formik.setFieldValue("subCategoryId", sub._id);
+                      formik.setFieldValue("parentCategory", cat.name);
+                      formik.setFieldValue("parentCategoryId", cat._id);
                     }}
-                   className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
-                    isSelected
-                      ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
-                      : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
-                  }`}
+                    className={`flex flex-col items-center p-3 rounded-xl border cursor-pointer transition-all ${
+                      isActive
+                        ? "border-green-500 bg-green-50 shadow-sm"
+                        : "border-gray-300 hover:shadow-sm"
+                    }`}
                   >
                     <img
-                      src={sub.image || "/placeholder.png"}
-                      className="w-12 h-12 rounded-md mb-2"
+                      src={cat.image || cat.image?.url}
+                      className="w-auto h-14 rounded-lg object-cover mb-2"
                     />
-                    <span className="text-xs text-center">
-                      {sub.name}
+                    <span className="text-xs text-center font-medium">
+                      {cat.name}
                     </span>
                   </div>
                 );
               })}
             </div>
           </div>
+        )}
+
+        {/* 🔥 CASE 2: HAS SUBCATEGORY → SPLIT */}
+        {hasChildren && (
+          <div className="flex flex-col md:flex-row h-[320px]">
+            {/* LEFT → Parent */}
+            <div className="md:w-1/2 border-r border-gray-300 overflow-y-auto custom-scroll p-2 grid grid-cols-2 gap-3">
+              {categories.map((cat) => {
+                const isActive = formik.values.parentCategoryId === cat._id;
+
+                return (
+                  <div
+                    key={cat._id}
+                    onClick={() => {
+                      formik.setFieldValue("parentCategory", cat.name);
+                      formik.setFieldValue("parentCategoryId", cat._id);
+                      formik.setFieldValue("subCategory", "");
+                      formik.setFieldValue("subCategoryId", "");
+                    }}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
+                      isActive
+                        ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
+                        : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
+                    }`}
+                  >
+                    <img
+                      src={cat.image || "/placeholder.png"}
+                      className="w-9 h-9 rounded-md"
+                    />
+                    <span className="text-sm">{cat.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* RIGHT → Subcategory GRID */}
+            <div className="md:w-1/2 p-3 overflow-y-auto custom-scroll">
+              <h4 className="font-semibold mb-3 text-sm">
+                Sub-Category of{" "}
+                <span className="text-violet-600">
+                  {formik.values.parentCategory}
+                </span>
+              </h4>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {activeCategory.children.map((sub) => {
+                  const isSelected = formik.values.subCategoryId === sub._id;
+
+                  return (
+                    <div
+                      key={sub._id}
+                      onClick={() => {
+                        formik.setFieldValue("subCategory", sub.name);
+                        formik.setFieldValue("subCategoryId", sub._id);
+                      }}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
+                        isSelected
+                          ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
+                          : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
+                      }`}
+                    >
+                      <img
+                        src={sub.image || "/placeholder.png"}
+                        className="w-12 h-12 rounded-md mb-2"
+                      />
+                      <span className="text-xs text-center">{sub.name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Selected Path */}
+        <div className="px-3 py-2  text-xs text-gray-500 bg-gray-50">
+          Selected:{" "}
+          <span className="font-medium">
+            {formik.values.parentCategory || "—"}
+          </span>{" "}
+          →
+          <span className="font-medium">
+            {formik.values.subCategory || "—"}
+          </span>
         </div>
-      )}
-
-      {/* Selected Path */}
-      <div className="px-3 py-2  text-xs text-gray-500 bg-gray-50">
-        Selected:{" "}
-        <span className="font-medium">
-          {formik.values.parentCategory || "—"}
-        </span>{" "}
-        →
-        <span className="font-medium">
-          {formik.values.subCategory || "—"}
-        </span>
       </div>
-    </div>
-  );
-};
-const [loadingCategories, setLoadingCategories] = useState(false);
-const [productTypeAvailability, setProductTypeAvailability] = useState({});
-const fetchCategories = async (categoryType = null) => {
-  if (!shop?.[0]?.shopUsername) return;
+    );
+  };
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const [productTypeAvailability, setProductTypeAvailability] = useState({});
+  const fetchCategories = async (categoryType = null) => {
+    if (!shop?.[0]?.shopUsername) return;
 
-  setLoadingCategories(true);
+    setLoadingCategories(true);
 
-  try {
-    const url = `${backendUrl}/api/category/AllCategoryNames/${shop[0].shopUsername}${
-      categoryType ? `?categoryType=${categoryType}` : ""
-    }`;
+    try {
+      const url = `${backendUrl}/api/category/AllCategoryNames/${shop[0].shopUsername}${
+        categoryType ? `?categoryType=${categoryType}` : ""
+      }`;
 
-    const { data } = await axios.get(url, {
-      withCredentials: true,
-    });
+      const { data } = await axios.get(url, {
+        withCredentials: true,
+      });
 
-    if (data?.success) {
-      setCategories(data.categoryTree || []);
+      if (data?.success) {
+        setCategories(data.categoryTree || []);
 
-      // ✅ ONLY set availability on first load
-      if (!categoryType) {
-        setProductTypeAvailability(
-          data.productTypeAvailability || {}
-        );
+        // ✅ ONLY set availability on first load
+        if (!categoryType) {
+          setProductTypeAvailability(data.productTypeAvailability || {});
+        }
+      } else {
+        setCategories([]);
       }
-    } else {
+    } catch (error) {
+      console.error("Error fetching categories:", error);
       setCategories([]);
+    } finally {
+      setLoadingCategories(false);
     }
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-    setCategories([]);
-  } finally {
-    setLoadingCategories(false);
-  }
-};
-const isInitialLoad = useRef(true);
+  };
+  const isInitialLoad = useRef(true);
 
-useEffect(() => {
-  if (!shop?.[0]?.shopUsername) return;
+  useEffect(() => {
+    if (!shop?.[0]?.shopUsername) return;
 
-  if (isInitialLoad.current) {
-    fetchCategories(); // full data
-    isInitialLoad.current = false;
-  } else if (formik.values.productType) {
-    fetchCategories(formik.values.productType); // filtered
-  }
-}, [shop?.[0]?.shopUsername, formik.values.productType]);
+    if (isInitialLoad.current) {
+      fetchCategories(); // full data
+      isInitialLoad.current = false;
+    } else if (formik.values.productType) {
+      fetchCategories(formik.values.productType); // filtered
+    }
+  }, [shop?.[0]?.shopUsername, formik.values.productType]);
   return (
     <>
       {ItemFormToggle && (
@@ -1452,7 +1516,10 @@ useEffect(() => {
               </AnimatePresence>
 
               {/* Product Type */}
-              <ProductTypeSelector formik={formik} productTypeAvailability={productTypeAvailability}/>
+              <ProductTypeSelector
+                formik={formik}
+                productTypeAvailability={productTypeAvailability}
+              />
 
               {formik.values.productType && (
                 <>
@@ -1517,7 +1584,7 @@ useEffect(() => {
                   </AnimatePresence>
 
                   {/* ================= CATEGORY SELECTION ================= */}
-                  
+
                   <div className="mt-0   p-0 space-y-1">
                     {/* Section Header */}
                     <div className=" pb-1">
@@ -1530,38 +1597,41 @@ useEffect(() => {
                     </div>
 
                     {/* Category Fields */}
-            
-      <CategoryTree categories={categories} formik={formik}/>
+
+                    <CategoryTree categories={categories} formik={formik} />
                   </div>
-        
+
                   {formik.values.productType === "Clothing" && (
-  <motion.div
-    initial={{ opacity: 0, y: 10 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.25 }}
-    className="mt-8"
-  >
-    {/* TITLE */}
-    <label className="block text-sm font-semibold text-gray-800 mb-1">
-      Who is this product for? <span className="text-red-500">*</span>
-    </label>
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="mt-8"
+                    >
+                      {/* TITLE */}
+                      <label className="block text-sm font-semibold text-gray-800 mb-1">
+                        Who is this product for?{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
 
-    {/* NOTE */}
-    <p className="text-xs text-gray-500 mb-4">
-      This helps customers find the right size faster.
-    </p>
+                      {/* NOTE */}
+                      <p className="text-xs text-gray-500 mb-4">
+                        This helps customers find the right size faster.
+                      </p>
 
-    {/* OPTIONS */}
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {GENDERS.map((g) => {
-        const isActive = formik.values.gender === g.value;
+                      {/* OPTIONS */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {GENDERS.map((g) => {
+                          const isActive = formik.values.gender === g.value;
 
-        return (
-          <button
-            key={g.value}
-            type="button"
-            onClick={() => formik.setFieldValue("gender", g.value)}
-            className={`flex flex-col items-center justify-center gap-2
+                          return (
+                            <button
+                              key={g.value}
+                              type="button"
+                              onClick={() =>
+                                formik.setFieldValue("gender", g.value)
+                              }
+                              className={`flex flex-col items-center justify-center gap-2
               rounded-lg border px-3 py-4 text-sm font-medium relative
               transition-all
               ${
@@ -1570,15 +1640,15 @@ useEffect(() => {
                   : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
               }
             `}
-          >
-            <img
-              src={g.img}
-              alt={g.label}
-              className="w-14 h-14 object-contain"
-              draggable={false}
-            />
-            {g.label}
-                   {/* ACTIVE CHECK */}
+                            >
+                              <img
+                                src={g.img}
+                                alt={g.label}
+                                className="w-14 h-14 object-contain"
+                                draggable={false}
+                              />
+                              {g.label}
+                              {/* ACTIVE CHECK */}
                               <AnimatePresence>
                                 {isActive && (
                                   <motion.span
@@ -1599,49 +1669,51 @@ useEffect(() => {
                                   </motion.span>
                                 )}
                               </AnimatePresence>
-          </button>
-        );
-      })}
-    </div>
+                            </button>
+                          );
+                        })}
+                      </div>
 
-    {/* ERROR */}
-    {formik.touched.gender && formik.errors.gender && (
-      <p className="text-red-500 text-xs mt-2">
-        {formik.errors.gender}
-      </p>
-    )}
-  </motion.div>
-)}
+                      {/* ERROR */}
+                      {formik.touched.gender && formik.errors.gender && (
+                        <p className="text-red-500 text-xs mt-2">
+                          {formik.errors.gender}
+                        </p>
+                      )}
+                    </motion.div>
+                  )}
 
-             
-{formik.values.productType === "Footwear" && (
-  <motion.div
-    initial={{ opacity: 0, y: 8 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.2 }}
-    className="mt-6"
-  >
-    {/* TITLE */}
-    <label className="block text-sm font-semibold text-gray-800 mb-1">
-      Who will wear these footwear? <span className="text-red-500">*</span>
-    </label>
+                  {formik.values.productType === "Footwear" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="mt-6"
+                    >
+                      {/* TITLE */}
+                      <label className="block text-sm font-semibold text-gray-800 mb-1">
+                        Who will wear these footwear?{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
 
-    {/* NOTE */}
-    <p className="text-xs text-gray-500 mb-4">
-      Used to show correct footwear sizes to customers.
-    </p>
+                      {/* NOTE */}
+                      <p className="text-xs text-gray-500 mb-4">
+                        Used to show correct footwear sizes to customers.
+                      </p>
 
-    {/* OPTIONS */}
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {GENDERS.map((g) => {
-        const isActive = formik.values.gender === g.value;
+                      {/* OPTIONS */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {GENDERS.map((g) => {
+                          const isActive = formik.values.gender === g.value;
 
-        return (
-          <button
-            key={g.value}
-            type="button"
-            onClick={() => formik.setFieldValue("gender", g.value)}
-            className={`flex flex-col items-center justify-center gap-2
+                          return (
+                            <button
+                              key={g.value}
+                              type="button"
+                              onClick={() =>
+                                formik.setFieldValue("gender", g.value)
+                              }
+                              className={`flex flex-col items-center justify-center gap-2
               rounded-lg border px-3 py-4 text-sm font-medium relative
               transition
               ${
@@ -1650,15 +1722,15 @@ useEffect(() => {
                   : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
               }
             `}
-          >
-            <img
-              src={g.img}
-              alt={g.label}
-              className="w-14 h-14 object-contain"
-              draggable={false}
-            />
-            {g.label}
-                       {/* ACTIVE CHECK */}
+                            >
+                              <img
+                                src={g.img}
+                                alt={g.label}
+                                className="w-14 h-14 object-contain"
+                                draggable={false}
+                              />
+                              {g.label}
+                              {/* ACTIVE CHECK */}
                               <AnimatePresence>
                                 {isActive && (
                                   <motion.span
@@ -1679,19 +1751,19 @@ useEffect(() => {
                                   </motion.span>
                                 )}
                               </AnimatePresence>
-          </button>
-        );
-      })}
-    </div>
+                            </button>
+                          );
+                        })}
+                      </div>
 
-    {/* ERROR */}
-    {formik.touched.gender && formik.errors.gender && (
-      <p className="text-red-500 text-xs mt-2">
-        {formik.errors.gender}
-      </p>
-    )}
-  </motion.div>
-)}
+                      {/* ERROR */}
+                      {formik.touched.gender && formik.errors.gender && (
+                        <p className="text-red-500 text-xs mt-2">
+                          {formik.errors.gender}
+                        </p>
+                      )}
+                    </motion.div>
+                  )}
 
                   {/* productName */}
                   <div className="form_group relative mb-4">
@@ -1723,7 +1795,7 @@ useEffect(() => {
                             formik.values.itemName,
                           ]
                             .filter(Boolean) // remove empty/null values
-                            .join("/")
+                            .join("/"),
                         )}
                       </small>
                     </div>
@@ -1738,22 +1810,26 @@ useEffect(() => {
                     <ClothingVariants
                       formik={formik}
                       allSizes={["XS", "S", "M", "L", "XL", "2XL", "3XL"]}
+                            shop={shop}
                     />
                   )}
 
                   {/* 🧺 Grocery Section */}
                   {formik.values.productType === "Grocery" && (
-                    <GroceryVariants formik={formik} units={units} />
+                    <GroceryVariants
+                      formik={formik}
+                      units={units}
+                      shop={shop}
+                    />
                   )}
-            
 
                   {/* Electronics */}
                   {formik.values.productType === "Electronics" && (
-                    <ElectronicsVariants formik={formik} />
+                    <ElectronicsVariants formik={formik}       shop={shop} />
                   )}
 
                   {formik.values.productType === "Footwear" && (
-                    <FootwearFields formik={formik} />
+                    <FootwearFields formik={formik}       shop={shop} />
                   )}
 
                   {/* ===== Product Codes & SEO Details ===== */}

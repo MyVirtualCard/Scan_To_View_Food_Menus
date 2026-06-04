@@ -12,7 +12,7 @@ import { useContext } from "react";
 import { AppContext } from "../../../../../Context/Global_Context";
 
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
-export default function ClothingVariantUpdate({ formik, allSizes,Id }) {
+export default function ClothingVariantUpdate({ formik, allSizes,Id,shop }) {
   let { backendUrl } = useContext(AppContext);
 const createEmptyClothingVariant = (size) => ({
   size,
@@ -37,6 +37,9 @@ const createEmptyClothingVariant = (size) => ({
   images: formik.values?.sizes?.images || [],
 
   _tempImageUrl: "", // ✅ REQUIRED
+                 deliveryType: "default",
+          deliveryCharge: 0,
+          deliveryNote: "",
 });
 
 
@@ -1441,7 +1444,183 @@ const confirmDeleteClothingSize = (index, sizeId, sizeLabel) => {
     Tip: Stock <b>0</b> automatically disables this size. Turning it back on restores the last quantity.
   </p>
 </div>
+ 
+<div className="py-3 bg-white space-y-4 border-t border-gray-200">
 
+  {/* HEADER */}
+  <div className="flex items-center justify-between">
+    <div>
+      <h3 className="text-sm font-semibold text-gray-800">
+        🚚 Delivery Settings
+      </h3>
+      <p className="text-[11px] text-gray-500">
+        How delivery will be charged for this variant
+      </p>
+    </div>
+
+    {/* LIVE BADGE */}
+    <span className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-700">
+      {activeSize.deliveryType === "free"
+        ? "Free Delivery"
+        : activeSize.deliveryType === "custom"
+        ? `₹${activeSize.deliveryCharge || 0}`
+        : shop[0]?.deliveryType === "custom"
+        ? `₹${shop[0]?.deliveryPrice}`
+        : "Shop Rule"}
+    </span>
+  </div>
+
+  {/* DELIVERY MODE CARDS */}
+  <div className="grid grid-cols-3 gap-3">
+
+    {[
+      {
+        value: "default",
+        title: "Shop Rule",
+        desc: "Use shop delivery settings",
+      },
+      {
+        value: "free",
+        title: "Free",
+        desc: "No delivery charge",
+      },
+      {
+        value: "custom",
+        title: "Custom",
+        desc: "Set your own charge",
+      },
+    ].map((type) => {
+      const active = activeSize.deliveryType === type.value;
+
+      return (
+        <div
+          key={type.value}
+     
+          onClick={() => {
+  const typeValue = type.value;
+
+  formik.setFieldValue(
+    `sizes[${activeIndex}].deliveryType`,
+    typeValue
+  );
+
+  // 🔥 HARD RESET LOGIC (IMPORTANT)
+  if (typeValue === "free") {
+    formik.setFieldValue(
+      `sizes[${activeIndex}].deliveryCharge`,
+      0
+    );
+  }
+
+  if (typeValue === "default") {
+    formik.setFieldValue(
+      `sizes[${activeIndex}].deliveryCharge`,
+      0
+    );
+  }
+
+  if (typeValue === "custom") {
+    // optional: preload shop value
+    formik.setFieldValue(
+      `sizes[${activeIndex}].deliveryCharge`,
+      shop[0]?.deliveryPrice || 0
+    );
+  }
+}}
+          className={`cursor-pointer border rounded-md p-3 text-center transition
+            ${
+              active
+                ? "border-green-500 bg-green-50 shadow-sm"
+                : "border-gray-300 hover:border-gray-400"
+            }`}
+        >
+          <p className="text-xs font-semibold text-gray-800">
+            {type.title}
+          </p>
+          <p className="text-[10px] text-gray-500 mt-1">
+            {type.desc}
+          </p>
+        </div>
+      );
+    })}
+  </div>
+
+  {/* 🔥 LIVE PREVIEW (IMPORTANT UX) */}
+  <div className="text-xs bg-gray-50 border border-gray-300 text-gray-700 rounded-md p-3">
+    {activeSize.deliveryType === "free" && (
+      <span className="text-green-700 font-medium">
+        🚚 Free delivery will be shown to customers
+      </span>
+    )}
+
+    {activeSize.deliveryType === "custom" && (
+      <span className="text-gray-700">
+        💰 Delivery Charge: ₹{activeSize.deliveryCharge || 0}
+      </span>
+    )}
+
+    {activeSize.deliveryType === "default" && (
+      <>
+        {shop[0]?.deliveryType === "custom" ? (
+          <span>
+            ₹{shop[0]?.deliveryPrice} delivery <br />
+            Free above ₹{shop[0]?.freeDeliveryLimit}
+          </span>
+        ) : shop[0]?.deliveryType === "free" ? (
+          <span className="text-green-700">Free delivery</span>
+        ) : (
+          <span>No delivery configured</span>
+        )}
+      </>
+    )}
+  </div>
+
+  {/* CUSTOM INPUT */}
+  {activeSize.deliveryType === "custom" && (
+    <div>
+      <label className="block text-xs font-medium text-gray-600 mb-1">
+        Delivery Charge (₹)
+      </label>
+
+      <input
+        type="number"
+        placeholder="e.g. 40"
+        value={activeSize.deliveryCharge || ""}
+        onChange={(e) => {
+          const value = Number(e.target.value);
+          if (value < 0) return;
+
+          formik.setFieldValue(
+            `sizes[${activeIndex}].deliveryCharge`,
+            value
+          );
+        }}
+        className="border rounded-md p-2 w-full text-sm focus:border-green-400 outline-none"
+      />
+    </div>
+  )}
+
+  {/* NOTE */}
+  <div>
+    <label className="block text-xs font-medium text-gray-600 mb-1">
+      Delivery Note
+    </label>
+
+    <input
+      type="text"
+      placeholder="e.g. Free delivery today"
+      value={activeSize.deliveryNote || ""}
+      onChange={(e) =>
+        formik.setFieldValue(
+          `sizes[${activeIndex}].deliveryNote`,
+          e.target.value
+        )
+      }
+      className="border rounded-md p-2 w-full text-sm focus:border-green-400 outline-none"
+    />
+  </div>
+
+</div>
         </motion.div>
       )}
     </div>
