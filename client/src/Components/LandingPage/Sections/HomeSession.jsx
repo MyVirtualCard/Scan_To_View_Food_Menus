@@ -51,45 +51,72 @@ const featureItem = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
+;
 
-// 🔹 Offers list for ticker
-const offers = [
-  "🎉 Limited Time: 50% OFF on First Year!",
-  "🚀 Launch Your Store in Minutes",
-  "💳 Accept Payments Globally",
-  "📦 Manage Products Easily",
-];
+
 
 const Ticker = () => {
   const items = [
-    "🚀 Launch Your Store in Minutes",
-    "💳 Accept Payments Globally",
-    "📦 Manage Products Easily",
-    "🎉 50% OFF on First Year!",
-    "🌎 Custom Domain Support",
+    "🚀 Create Your Online Store in 2 Minutes",
+    "💳 Accept UPI, Cards & Online Payments",
+    "📦 Unlimited Products & Categories",
+    "🌐 Custom Domain Support",
+    "📈 Real-Time Order Management",
+    "🎉 Start Free Today",
+    "🔥 Grow Your Business Online",
   ];
 
   return (
-    <div className="relative w-full overflow-hidden bg-gradient-to-r from-blue-400 via-purple-700 to-blue-400 text-white py-2 shadow-md">
-      {/* Gradient Fade Edges */}
-      <div className="absolute left-0 top-0 h-full w-16 bg-gradient-to-r from-blue-400  to-transparent pointer-events-none z-10"></div>
-      <div className="absolute right-0 top-0 h-full w-16 bg-gradient-to-l from-blue-400 to-transparent pointer-events-none z-10"></div>
+    <div
+      className="
+      relative
+      w-full
+      overflow-hidden
+      bg-gradient-to-r
+      from-violet-700
+      via-indigo-700
+      to-violet-700
+      border-b
+      border-white/10
+      "
+    >
+      
+      {/* Top Shine */}
+      <div className="absolute top-0 left-0 w-full h-[1px] bg-white/30" />
 
-      {/* Motion Scroller */}
+      {/* Left Fade */}
+      <div className="absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-violet-700 to-transparent z-10" />
+
+      {/* Right Fade */}
+      <div className="absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-violet-700 to-transparent z-10" />
+
       <motion.div
-        className="flex whitespace-nowrap gap-10"
-        initial={{ x: "0%" }}
-        animate={{ x: "-50%" }}
+        className="flex whitespace-nowrap py-3"
+        animate={{ x: ["0%", "-50%"] }}
         transition={{
-          repeat: Infinity,
           duration: 15,
+          repeat: Infinity,
           ease: "linear",
         }}
       >
-        {[...items, ...items].map((item, i) => (
-          <span key={i} className="font-medium text-sm sm:text-base">
-            {item}
-          </span>
+        {[...items, ...items].map((item, index) => (
+          <div
+            key={index}
+            className="
+            flex
+            items-center
+            gap-4
+            mx-8
+            text-white
+            font-medium
+            text-sm
+            md:text-base
+            "
+          >
+            <span>{item}</span>
+
+            <span className="text-white/40">•</span>
+          </div>
         ))}
       </motion.div>
     </div>
@@ -121,7 +148,7 @@ export default function HomeSection({
 
       {/* 🔹 Background */}
       {window.innerWidth > 767 && 
-      <div className="absolute right-0 top-10 w-[100vw] min-w-[100vw] h-full   z-1 ">
+      <div className="absolute right-0 top-12 w-[100vw] min-w-[100vw] h-full   z-1 ">
          <Lottie
               animationData={backAnime}
               background="transparent"
@@ -270,14 +297,7 @@ export default function HomeSection({
           <div className="absolute -inset-20 bg-gradient-to-r from-purple-300/30 to-blue-300/30 blur-3xl animate-pulse"></div>
 
           <div className="aspect-square w-full relative flex justify-center place-items-center h-full">
-            {/* <Lottie
-              animationData={ShoopingAnime}
-              background="transparent"
-              speed={1}
-              style={{ width: "100%", height: "100%" }}
-              loop
-              autoplay
-            /> */}
+        
             <img src={session1_right} alt="image" className="w-[100%] h-auto" />
           </div>
         </motion.div>

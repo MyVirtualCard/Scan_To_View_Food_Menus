@@ -58,7 +58,7 @@ import toast from "react-hot-toast";
 import { Helmet } from "react-helmet-async";
 import WelcomeLottie from "../../assets/Lottie_Animation/Welcome.json"; // 👈 your animation
 import WelcomeLottie2 from "../../assets/Lottie_Animation/Welcome plants.json"; // 👈 your animation
-import {LogOut, LayoutDashboard } from "lucide-react";
+import { LogOut, LayoutDashboard } from "lucide-react";
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -76,8 +76,73 @@ function Reveal({ children, delay = 0 }) {
 }
 
 export default function LandingPage() {
-  let { user, setUser, backendUrl, setLoading, loading } =
-    useContext(AppContext);
+  let {
+    user,
+    setUser,
+    backendUrl,
+    setLoading,
+    loading,
+    shop,
+    category,
+    items,
+    plan,
+    orders,
+    setOrders,
+    SelectedTemplate,
+  } = useContext(AppContext);
+
+  let [clients, setClients] = useState([]);
+  let [revenue, setRevenue] = useState(0);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Run both requests at the same time
+        const [usersRes, ordersRes] = await Promise.all([
+          axios.get(
+            `${backendUrl}/api/clientAuth/${shop[0]?.shopUsername}/clients`,
+            {
+              withCredentials: true,
+            },
+          ),
+          shop?.[0]?._id
+            ? axios.get(`${backendUrl}/api/orders/shop/${shop[0]._id}`, {
+                withCredentials: true,
+              })
+            : Promise.resolve(null), // if shop is not ready, skip orders
+        ]);
+
+        // Handle users response
+        if (usersRes.data.success) {
+          setClients(usersRes.data.clients);
+        } else {
+          setClients([]);
+        }
+
+        // Handle orders response (only if shop exists)
+        if (ordersRes && ordersRes.data.success) {
+          setOrders(ordersRes.data.orders);
+          // Calculate total revenue from orders array
+          const totalRevenue = ordersRes.data.orders.reduce(
+            (sum, order) => sum + (order.totalAmount || 0),
+            0,
+          );
+
+          setRevenue(totalRevenue); // <-- create a revenue state
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error.response?.data?.message);
+      }
+    };
+
+    fetchData();
+  }, [shop]); // re-run when shop changes
+
+  const TotalShop = shop?.length || 0;
+  const TotalCategory = category?.length || 0;
+  const TotalItems = items?.length || 0;
+  const TotalClients = clients?.length || 0;
+  const TotalOrders = orders.length || 0;
+
   const navigate = useNavigate();
   const checkAuth = async () => {
     try {
@@ -243,51 +308,33 @@ export default function LandingPage() {
 
     return () => clearTimeout(timer);
   }, []);
-useEffect(() => {
-  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+  useEffect(() => {
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
 
-  if (showPopup) {
-    document.body.style.overflow = "hidden";
-    document.body.style.paddingRight = `${scrollbarWidth}px`; // prevents layout shift
-  } else {
-    document.body.style.overflow = "auto";
-    document.body.style.paddingRight = "0px";
-  }
-
-  return () => {
-    document.body.style.overflow = "auto";
-    document.body.style.paddingRight = "0px";
-  };
-}, [showPopup]);
-
-
-  const logout = async () => {
-    const toastId = toast.loading("Logging Out...");
-    try {
-      await axios.get(`${backendUrl}/api/auth/logout`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-        withCredentials: true, // ✅ Sends cookie if your backend sets one
-      });
-
-      // ✅ Clear global auth state
-      setUser(null);
-      localStorage.clear(); // removes all stored keys
-      // ✅ Dismiss loading toast
-      toast.dismiss(toastId);
-      toast.success("Logout Successfully!");
-
-      // ✅ Optional: redirect to login/home
-      // navigate("/login"); // if using react-router
-    } catch (error) {
-      toast.dismiss(toastId);
-      toast.error(
-        error?.response?.data?.message || "Logout failed. Try again!"
-      );
+    if (showPopup) {
+      document.body.style.overflow = "hidden";
+      document.body.style.paddingRight = `${scrollbarWidth}px`; // prevents layout shift
+    } else {
+      document.body.style.overflow = "auto";
+      document.body.style.paddingRight = "0px";
     }
-  };
+
+    return () => {
+      document.body.style.overflow = "auto";
+      document.body.style.paddingRight = "0px";
+    };
+  }, [showPopup]);
+
+  useEffect(() => {
+  if (showPopup) {
+    const timer = setTimeout(() => {
+      setShowPopup(false);
+    }, user ? 5000 : 8000);
+    
+    return () => clearTimeout(timer);
+  }
+}, [showPopup, user]);
   return (
     <>
       <Helmet>
@@ -339,7 +386,7 @@ useEffect(() => {
         <link rel="apple-touch-icon" href="/shop4ufav.png" />
       </Helmet>
       <div
-        className={`min-h-screen bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden relative ${
+        className={`min-h-screen w-full scrollbar-thin bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden relative ${
           showPopup ? "overflow-hidden" : "overflow-y-scroll scrollbar-thin"
         }`}
       >
@@ -351,118 +398,324 @@ useEffect(() => {
           handleDashboard={handleDashboard}
           loading={loading}
         />
+
+        {/* 🌟 Animated Welcome Popup */}
+        {showPopup && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          >
+<motion.div
+  initial={{ width: "100%" }}
+  animate={{ width: "0%" }}
+  transition={{
+    duration: user ? 5 : 8,
+    ease: "linear",
+  }}
+  className="
+    absolute
+    top-0
+    left-0
+    h-1
+    bg-gradient-to-r
+    from-yellow-300
+    via-green-600
+    to-white
+  "
+/>
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0, y: 50 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 120, damping: 12 }}
+              className="relative bg-white rounded-xl shadow-2xl max-w-md w-[95%] p-6 text-center overflow-hidden"
+            >
+              {/* 🎞️ Animation */}
+              <div className="w-52 mx-auto">
+                {user == null ? (
+                  <Lottie
+                    animationData={WelcomeLottie}
+                    loop
+                    autoplay
+                    background="transparent"
+                    speed="1"
+                    style={{ width: "100%" }}
+                  />
+                ) : (
+                  <Lottie
+                    animationData={WelcomeLottie2}
+                    loop
+                    autoplay
+                    background="transparent"
+                    speed="1"
+                    style={{ width: "100%" }}
+                  />
+                )}
+              </div>
+
+              {/* ✨ Conditional Quote */}
+              {user == null ? (
+               <>
+  <h2 className="text-3xl font-bold text-gray-900">
+    Launch Your Online Store in Minutes 🚀
+  </h2>
+
+  <p className="mt-3 text-gray-600 leading-relaxed">
+    Create your professional online store, manage products,
+    accept online payments, and grow your business without
+    any coding knowledge.
+  </p>
+
+  {/* FEATURES */}
+  <div className="mt-5 flex flex-wrap justify-center gap-2">
+    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
+      ✓ Free Setup
+    </span>
+
+    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+      ✓ UPI Payments
+    </span>
+
+    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">
+      ✓ Unlimited Products
+    </span>
+
+    <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-medium">
+      ✓ Custom Domain
+    </span>
+  </div>
+<div className="mt-6 flex justify-center">
+  <div className="px-4 py-2 rounded-full bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-100">
+    <span className="text-sm font-medium text-violet-700">
+      🎉 Start selling online today
+    </span>
+  </div>
+</div>
+  {/* CTA BUTTONS */}
+  <div className="mt-8 flex flex-row sm:flex-row gap-3 justify-center w-full">
     
-   
-    {/* 🌟 Animated Welcome Popup */}
-{showPopup && (
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    exit={{ opacity: 0 }}
-    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
-  >
-    <motion.div
-      initial={{ scale: 0.8, opacity: 0, y: 50 }}
-      animate={{ scale: 1, opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 120, damping: 12 }}
-      className="relative bg-white rounded-2xl shadow-2xl max-w-md w-[90%] p-6 text-center overflow-hidden"
+    <Link
+      to="/register"
+      onClick={() => setShowPopup(false)}
+      className="
+      group
+      flex
+      items-center
+      justify-center
+      gap-2
+      px-4
+      sm:px-6
+      py-3
+      rounded-sm
+      bg-gradient-to-r
+      from-violet-600
+      to-indigo-600
+      text-white
+      font-semibold
+      shadow-lg
+      hover:shadow-xl
+      hover:scale-105
+      transition-all
+      duration-300
+      "
     >
-      {/* 🎞️ Animation */}
-      <div className="w-52 mx-auto">
-        {user == null ? (
-          <Lottie
-            animationData={WelcomeLottie}
-            loop
-            autoplay
-            background="transparent"
-            speed="1"
-            style={{ width: "100%" }}
-          />
-        ) : (
-          <Lottie
-            animationData={WelcomeLottie2}
-            loop
-            autoplay
-            background="transparent"
-            speed="1"
-            style={{ width: "100%" }}
-          />
-        )}
-      </div>
-
-      {/* ✨ Conditional Quote */}
-      {user == null ? (
-        <>
-          <h2 className="text-2xl font-bold mt-2 text-purple-700">
-            Build Your Dream Store 🌟
-          </h2>
-          <p className="text-gray-600 text-sm mt-2">
-            "Turn your passion into profit. Launch your online store today — no coding, no hassle!"
-          </p>
-
-          {/* 🔘 Buttons for guest */}
-          <div className="mt-5 flex items-center justify-center gap-4">
-            <Link
-              to="/register"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600 text-white font-medium hover:bg-purple-700 transition-all duration-200"
-            >
-              <UserPlus size={18} /> Get Started
-            </Link>
-            <Link
-              to="/login"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-purple-600 text-purple-600 font-medium hover:bg-purple-50 transition-all duration-200"
-            >
-              <LogIn size={18} /> Login
-            </Link>
-          </div>
-        </>
-      ) : (
-        <>
-          <h2 className="text-2xl font-bold mt-2 text-purple-700">
-            Hello,{user?.firstname || "Shop Owner"} 👋
-          </h2>
-          <p className="text-gray-600 text-sm mt-2">
-            "Manage your store, view orders, and grow your business — all in one place."
-          </p>
-
-          {/* 🔘 Buttons for logged-in user */}
-          <div className="mt-5 flex items-center justify-center gap-2 md:gap-10">
-            <button
-              onClick={() => {
-                logout(); // 🔹 Call your logout function here
-                setShowPopup(false);
-              }}
-              className="hidden items-center sm:flex gap-2 px-5 py-2.5 rounded-full border border-red-500 text-red-500 font-medium hover:bg-red-50 transition-all duration-200"
-            >
-              <LogOut size={18} /> Logout
-            </button>
-            <button
-             onClick={handleDashboard}
-              className="flex items-center gap-2 px-6 sm:px-5 py-2.5 rounded-full bg-green-600 text-white font-medium hover:bg-green-700 transition-all duration-200"
-            >
-              <LayoutDashboard size={18} /> Go to Dashboard
-            </button>
-          </div>
-        </>
-      )}
-
-      {/* ❌ Close Button */}
-      <button
-        onClick={() => setShowPopup(false)}
-        className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
-      >
-        <X size={20} />
-      </button>
-
-      {/* 🌈 Floating gradient background */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-        className="absolute -bottom-10 -right-10 w-36 h-36 bg-gradient-to-tr from-purple-300 to-pink-300 rounded-full opacity-30 blur-xl"
+      <UserPlus
+        size={20}
+        className="group-hover:rotate-12 transition-transform"
       />
-    </motion.div>
-  </motion.div>
-)}
+      Create Store Free
+    </Link>
+
+    <Link
+      to="/login"
+      onClick={() => setShowPopup(false)}
+      className="
+      group
+      flex
+      items-center
+      justify-center
+      gap-2
+      px-4
+      sm:px-6
+      py-3
+      rounded-sm
+      border
+      border-gray-300
+      bg-white
+      text-gray-700
+      font-semibold
+      hover:bg-gray-50
+      hover:border-violet-400
+      hover:text-violet-600
+      transition-all
+      duration-300
+      "
+    >
+      <LogIn
+        size={20}
+        className="group-hover:translate-x-1 transition-transform"
+      />
+      Login
+    </Link>
+  </div>
+
+  {/* TRUST TEXT */}
+  <div className="mt-5 text-center">
+    <p className="text-xs text-gray-500">
+      Trusted by sellers to create stores, manage orders,
+      and grow online businesses.
+    </p>
+  </div>
+</>
+              ) : (
+                <>
+  {/* USER INFO */}
+  <div className="flex flex-col items-center text-center">
+    <div
+      className="
+      w-16 h-16
+      rounded-full
+      bg-gradient-to-r
+      from-violet-600
+      to-indigo-600
+      flex items-center justify-center
+      text-white
+      text-2xl
+      font-bold
+      shadow-lg
+      "
+    >
+      {user?.firstname?.charAt(0)?.toUpperCase()}
+    </div>
+
+<div className="flex justify-center place-items-center gap-2">
+    <h2 className="text-xl sm:text-xl font-bold text-gray-900">
+      Welcome Back
+    </h2>
+
+    <p className="text-lg font-semibold text-violet-600 mt-1">
+      {user?.firstname} 👋
+    </p>
+
+</div>
+
+    <p className="mt-2 text-gray-500 text-sm max-w-sm">
+      Manage your products, categories, orders and revenue
+      from your seller dashboard.
+    </p>
+  </div>
+
+  {/* STATS */}
+  <div className="grid grid-cols-2 gap-3 mt-6">
+    <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
+      <p className="text-xs text-blue-600 font-medium">
+        Categories
+      </p>
+      <h3 className="text-2xl font-bold text-blue-700 mt-1">
+        {TotalCategory || 0}
+      </h3>
+    </div>
+
+    <div className="bg-green-50 border border-green-100 rounded-xl p-4">
+      <p className="text-xs text-green-600 font-medium">
+        Products
+      </p>
+      <h3 className="text-2xl font-bold text-green-700 mt-1">
+        {TotalItems || 0}
+      </h3>
+    </div>
+
+    <div className="bg-orange-50 border border-orange-100 rounded-xl p-4">
+      <p className="text-xs text-orange-600 font-medium">
+        Orders
+      </p>
+      <h3 className="text-2xl font-bold text-orange-700 mt-1">
+        {TotalOrders || 0}
+      </h3>
+    </div>
+
+    <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
+      <p className="text-xs text-purple-600 font-medium">
+        Revenue
+      </p>
+      <h3 className="text-2xl font-bold text-purple-700 mt-1">
+        ₹{revenue || 0}
+      </h3>
+    </div>
+  </div>
+
+  {/* STATUS */}
+  <div className="mt-4 flex justify-center">
+    <span
+      className="
+      inline-flex
+      items-center
+      gap-2
+      px-4
+      py-2
+      rounded-full
+      bg-green-100
+      text-green-700
+      text-sm
+      font-medium
+      "
+    >
+      🟢 Store Active
+    </span>
+  </div>
+
+  {/* ACTION BUTTON */}
+  <div className="mt-6">
+    <button
+      onClick={() => {
+        handleDashboard();
+        setShowPopup(false);
+      }}
+      className="
+      w-full
+      flex
+      items-center
+      justify-center
+      gap-2
+      py-3
+      rounded-sm
+      bg-gradient-to-r
+      from-violet-600
+      to-indigo-600
+      text-white
+      font-semibold
+      shadow-lg
+      hover:shadow-xl
+      hover:scale-[1.02]
+      transition-all
+      duration-300
+      "
+    >
+      <LayoutDashboard size={20} />
+      Open Seller Dashboard
+    </button>
+  </div>
+</>
+              )}
+
+              {/* ❌ Close Button */}
+              <button
+                onClick={() => setShowPopup(false)}
+                className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
+              >
+                <X size={20} />
+              </button>
+
+              {/* 🌈 Floating gradient background */}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                className="absolute -bottom-10 -right-10 w-36 h-36 bg-gradient-to-tr from-purple-300 to-pink-300 rounded-full opacity-30 blur-xl"
+              />
+            </motion.div>
+          </motion.div>
+        )}
 
         {/* Hero */}
         <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">
