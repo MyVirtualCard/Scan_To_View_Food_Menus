@@ -1217,78 +1217,18 @@ const Dynamic_Offers_Products = ({
             </span>
           </Link>
         </div>
-      </div>
 
-      <div className="custom-swiper-wrapper relative px-2">
-        {/* MOBILE VIEW → 3 ROW GRID */}
-        {isMobile ? (
-          <div className="grid grid-cols-2 gap-3 gap-y-6">
-            {offerProducts.slice(0, 16).map((item, index) => (
-              <motion.div
-                key={item._id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                {/* <ProductCard
-                  item={item}
-                  Categories={Categories}
-                  openVariantId={openVariantId}
-                  setOpenVariantId={setOpenVariantId}
-                  Shop={Shop}
-                /> */}
-                               <div className="block sm:hidden">
-                        <OffersProductCard
-                          item={item}
-                          Categories={Categories}
-                          Shop={Shop}
-                          addToCart={addToCart}
-                        />
-                        
-                      </div>
-                      
-                      <div className="hidden sm:block">
-                        <ProductCard
-                          item={item}
-                          navbarStyling={navbarStyling}
-                          Categories={Categories}
-                          openVariantId={openVariantId}
-                          setOpenVariantId={setOpenVariantId}
-                          Shop={Shop}
-                        />
-                      </div>
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          <>
-            {/* SWIPER */}
-{/* MOBILE → SWIPER */}
-<div className="block lg:hidden custom-swiper-wrapper">
-  <Swiper
-    modules={[Navigation, Pagination, Autoplay]}
-    onSwiper={(swiper) => {
-      swiperRef.current = swiper;
-    }}
-    pagination={{ clickable: true }}
-    autoplay={{
-      delay: 5000,
-      disableOnInteraction: false,
-    }}
-    spaceBetween={10}
-    slidesPerView={2.2}
-    breakpoints={{
-      480: { slidesPerView: 2.2 },
-      640: { slidesPerView: 2.5 },
-    }}
-    className="offer-swiper"
-  >
-    {offerProducts.map((item, index) => (
-      <SwiperSlide key={item._id}>
+        <div className="custom-swiper-wrapper relative px-0">
+
+  {/* MOBILE */}
+  {isMobile ? (
+    <div className="grid grid-cols-2 gap-3 gap-y-6">
+      {offerProducts.slice(0, 16).map((item, index) => (
         <motion.div
+          key={item._id}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.04 }}
+          transition={{ delay: index * 0.05 }}
         >
           <OffersProductCard
             item={item}
@@ -1297,35 +1237,38 @@ const Dynamic_Offers_Products = ({
             addToCart={addToCart}
           />
         </motion.div>
-      </SwiperSlide>
-    ))}
-  </Swiper>
-</div>
+      ))}
+    </div>
+  ) : (
 
-{/* DESKTOP → GRID */}
-<div className="hidden lg:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-  {offerProducts.slice(0, 20).map((item, index) => (
-    <motion.div
-      key={item._id}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-    >
-      <OffersProductCard
-        item={item}
-        navbarStyling={navbarStyling}
-        Categories={Categories}
-        openVariantId={openVariantId}
-        setOpenVariantId={setOpenVariantId}
-        Shop={Shop}
-         addToCart={addToCart}
-      />
-    </motion.div>
-  ))}
+    /* DESKTOP */
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+      {offerProducts.slice(0, 20).map((item, index) => (
+        <motion.div
+          key={item._id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.05 }}
+        >
+          <ProductCard
+            item={item}
+            navbarStyling={navbarStyling}
+            Categories={Categories}
+            openVariantId={openVariantId}
+            setOpenVariantId={setOpenVariantId}
+            Shop={Shop}
+            addToCart={addToCart}
+          />
+        </motion.div>
+      ))}
+    </div>
+
+  )}
+
 </div>
-          </>
-        )}
       </div>
+
+
     </div>
   );
 };
