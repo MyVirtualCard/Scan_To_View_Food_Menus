@@ -113,7 +113,8 @@ app.use(
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
-app.set("trust proxy", 1);
+// app.set("trust proxy", 1);
+app.set("trust proxy", true);
 app.use(referralCapture);
 // === API Routes ===
 app.use("/api/auth", UserRouter);
@@ -154,11 +155,14 @@ app.use(async (req, res, next) => {
     if (req.path.includes(".")) return next();
 
     const userAgent = req.get("User-Agent") || "";
-    const isCrawler =
-      /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot/i.test(
-        userAgent,
-      );
-
+    // const isCrawler =
+    //   /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot/i.test(
+    //     userAgent,
+    //   );
+const isCrawler =
+  /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|MetaExternalAgent|MetaInspector/i.test(
+    userAgent
+  );
     if (!isCrawler) return next();
 
     const hostname = req.hostname.toLowerCase();
