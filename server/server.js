@@ -89,14 +89,30 @@ function isAllowedOrigin(origin) {
   }
 }
 // const shopCache = new Map(); // key = hostname or username
-const shopCache = new NodeCache();
+const shopCache = new NodeCache({
+  stdTTL: 600, // 10 minutes
+  checkperiod: 120,
+});
+ 
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
+// setInterval(() => {
+//   const now = Date.now();
+//   for (const [key, value] of shopCache.entries()) {
+//     if (value.expires < now) {
+//       shopCache.delete(key);
+//     }
+//   }
+// }, CACHE_TTL);
+
 setInterval(() => {
-  const now = Date.now();
-  for (const [key, value] of shopCache.entries()) {
-    if (value.expires < now) {
-      shopCache.delete(key);
+  const keys = shopCache.keys();
+
+  for (const key of keys) {
+    const value = shopCache.get(key);
+
+    if (value?.expires && value.expires < Date.now()) {
+      shopCache.del(key);
     }
   }
 }, CACHE_TTL);
@@ -295,28 +311,24 @@ app.use(async (req, res, next) => {
 
     const cacheKey = `${hostname}-${pathAlias || "root"}`;
 
-    let shop = shopCache.get(cacheKey);
+  let shop = shopCache.get(cacheKey);
 
-    if (!shop) {
-      // 1. Check custom domain
-      shop = await ShopModel.findOne({
-        customDomain: hostname,
-        isCustomDomainEnabled: true,
-      }).lean();
+if (!shop) {
+  shop = await ShopModel.findOne({
+    customDomain: hostname,
+    isCustomDomainEnabled: true,
+  }).lean();
 
-      // 2. Check username route
-      if (!shop && pathAlias) {
-        shop = await ShopModel.findOne({
-          shopUsername: pathAlias,
-        }).lean();
-      }
+  if (!shop && pathAlias) {
+    shop = await ShopModel.findOne({
+      shopUsername: pathAlias,
+    }).lean();
+  }
 
-      if (shop) {
-        shopCache.set(cacheKey, shop, 600);
-      }
-    }
-
-    if (!shop) return next();
+  if (shop) {
+    shopCache.set(cacheKey, shop);
+  }
+}
 
     const protocol =
       req.headers["x-forwarded-proto"]?.split(",")[0] || req.protocol;
