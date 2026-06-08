@@ -509,8 +509,8 @@ export default function LandingPage() {
       py-3
       rounded-sm
       bg-gradient-to-r
-      from-violet-600
-      to-indigo-600
+      from-[#559e83]
+      to-[#386655]
       text-white
       font-semibold
       shadow-lg
@@ -546,8 +546,8 @@ export default function LandingPage() {
       text-gray-700
       font-semibold
       hover:bg-gray-50
-      hover:border-violet-400
-      hover:text-violet-600
+      hover:border-[#559e83]
+      hover:text-[#366b58]
       transition-all
       duration-300
       "
@@ -577,8 +577,8 @@ export default function LandingPage() {
       w-16 h-16
       rounded-full
       bg-gradient-to-r
-      from-violet-600
-      to-indigo-600
+      from-[#559e83]
+      to-[#3b6d5b]
       flex items-center justify-center
       text-white
       text-2xl
@@ -594,7 +594,7 @@ export default function LandingPage() {
       Welcome Back
     </h2>
 
-    <p className="text-lg font-semibold text-violet-600 mt-1">
+    <p className="text-lg font-semibold text-[#559e83] mt-1">
       {user?.firstname} 👋
     </p>
 
@@ -681,8 +681,8 @@ export default function LandingPage() {
       py-3
       rounded-sm
       bg-gradient-to-r
-      from-violet-600
-      to-indigo-600
+      from-[#559e83]
+      to-[#58a589]
       text-white
       font-semibold
       shadow-lg
@@ -738,12 +738,12 @@ export default function LandingPage() {
         >
           <div className="max-w-7xl mx-auto px-4 text-center">
             <Reveal>
-              <p className="text-md font-semibold text-emerald-400">
+              <p className="text-md font-semibold text-[#59b191]">
                 Why Choose Us
               </p>
               <h2 className="text-2xl md:text-4xl font-bold mt-2">
                 Professional, User‑Friendly and{" "}
-                <span className="text-purple-600">Affordable</span>
+                <span className="text-[#559e83]">Affordable</span>
               </h2>
             </Reveal>
             <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -774,7 +774,7 @@ export default function LandingPage() {
                     whileHover={{ y: -6 }}
                     className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
                   >
-                    <f.icon className="w-9 h-9 text-purple-600" />
+                    <f.icon className="w-9 h-9 text-[#559e83]" />
                     <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
                     <p className="mt-2 text-sm text-gray-600">{f.desc}</p>
                   </motion.div>
@@ -861,7 +861,7 @@ export default function LandingPage() {
               </p>
               <h2 className="mt-1 text-xl md:text-4xl font-bold">
                 Start Selling Online in{" "}
-                <span className="text-pink-600">Just 3 Steps</span>
+                <span className="text-green-600">Just 3 Steps</span>
               </h2>
             </Reveal>
             <div className="mt-10 grid md:grid-cols-3 gap-6">
@@ -887,7 +887,7 @@ export default function LandingPage() {
                     whileHover={{ y: -6 }}
                     className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 text-left border border-gray-300 min-h-[150px] max-h-[150px]"
                   >
-                    <s.icon className="w-8 h-8 text-purple-600" />
+                    <s.icon className="w-8 h-8 text-[#559e83]" />
                     <div className="mt-3 font-semibold">{s.title}</div>
                     <div className="mt-1 text-sm text-gray-600">{s.desc}</div>
                   </motion.div>
@@ -902,7 +902,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-4">
             <Reveal>
               <h2 className="text-2xl md:text-4xl font-bold text-center">
-                Our Premium <span className="text-purple-600">Templates</span>
+                Our Premium <span className="text-[#559e83]">Templates</span>
               </h2>
             </Reveal>
 
@@ -974,7 +974,7 @@ export default function LandingPage() {
                 </p>
                 <h2 className="text-2xl md:text-4xl font-bold">
                   Built for All Types of{" "}
-                  <span className="text-purple-600">Businesses</span>
+                  <span className="text-[#559e83]">Businesses</span>
                 </h2>
                 <p className="mt-3 text-gray-600">
                   The easiest way to bring your business online. Ready to launch
@@ -1010,7 +1010,7 @@ export default function LandingPage() {
                 </div>
                 <a
                   href="#"
-                  className="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded-2xl bg-purple-600 text-white shadow-lg"
+                  className="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded-md bg-[#559e83] text-white shadow-lg"
                 >
                   Get started for free
                 </a>
@@ -1032,13 +1032,13 @@ export default function LandingPage() {
               </h2>
               <div className="mt-5 flex items-center justify-center gap-3">
                 <span
-                  className={!yearly ? "font-semibold text-purple-600" : ""}
+                  className={!yearly ? "font-semibold text-[#4f994f]" : ""}
                 >
                   Monthly
                 </span>
                 <button
                   onClick={() => setYearly(!yearly)}
-                  className="relative w-14 h-7 rounded-full bg-gray-300"
+                  className="relative w-14 h-7 rounded-full bg-green-300"
                 >
                   <span
                     className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform ${
@@ -1046,7 +1046,7 @@ export default function LandingPage() {
                     }`}
                   />
                 </button>
-                <span className={yearly ? "font-semibold text-purple-600" : ""}>
+                <span className={yearly ? "font-semibold text-[#4f994f]" : ""}>
                   Annually
                 </span>
               </div>
@@ -1063,7 +1063,7 @@ export default function LandingPage() {
                     className={`relative flex flex-col p-6 rounded-2xl bg-gradient-to-br ${p.color} border border-gray-300 ring-1 ring-gray-100 text-left h-full `}
                   >
                     {p.tag && (
-                      <span className="absolute -top-3 right-4 text-xs font-semibold bg-purple-600 text-white px-3 py-1 rounded-full shadow">
+                      <span className="absolute -top-3 right-4 text-xs font-semibold bg-[#559e83] text-white px-3 py-1 rounded-full shadow">
                         {p.tag}
                       </span>
                     )}
@@ -1090,7 +1090,7 @@ export default function LandingPage() {
                     {/* Button fixed bottom */}
                     <Link
                       to={"/login"}
-                      className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-purple-600 text-white hover:bg-purple-700"
+                      className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-[#559e83] text-white hover:bg-purple-700"
                     >
                       Get Started
                     </Link>

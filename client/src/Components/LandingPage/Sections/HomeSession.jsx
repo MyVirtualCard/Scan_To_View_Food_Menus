@@ -73,22 +73,22 @@ const Ticker = () => {
       w-full
       overflow-hidden
       bg-gradient-to-r
-      from-violet-700
-      via-indigo-700
-      to-violet-700
+      from-[#559e83]
+      via-[#559e83]
+      to-[#559e83]
       border-b
       border-white/10
       "
     >
       
       {/* Top Shine */}
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-white/30" />
+      <div className="absolute top-0 left-0 w-full h-[1px] bg-white/80" />
 
       {/* Left Fade */}
-      <div className="absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-violet-700 to-transparent z-10" />
+      <div className="absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-[#559e83] to-transparent z-10" />
 
       {/* Right Fade */}
-      <div className="absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-violet-700 to-transparent z-10" />
+      <div className="absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-[#559e83] to-transparent z-10" />
 
       <motion.div
         className="flex whitespace-nowrap py-3"
@@ -179,7 +179,7 @@ export default function HomeSection({
         >
           <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
             <AnimatedText text="Your Ecom Store" />
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#559e83] to-[#427a66]">
               <AnimatedText text="All in One Platform" />
             </span>
           </h1>
@@ -212,14 +212,14 @@ export default function HomeSection({
             {!user ? (
               <Link
                 to="/register"
-                className="px-4 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-4 py-2 md:px-6 md:py-3 rounded-sm bg-[#559e83] text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Get Started
               </Link>
             ) : (
               <button
                 onClick={() => handleScrollTo(refs.pricing)}
-                className="px-4 py-2 md:px-6 md:py-3 rounded-sm bg-purple-600 text-white shadow-lg hover:scale-105 transition-transform"
+                className="px-4 py-2 md:px-6 md:py-3 rounded-sm bg-[#559e83] text-white shadow-lg hover:scale-105 transition-transform"
               >
                 Explore Plans
               </button>

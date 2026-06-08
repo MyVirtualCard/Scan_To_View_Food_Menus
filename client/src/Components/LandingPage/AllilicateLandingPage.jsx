@@ -50,7 +50,7 @@ export default function AffiliateLanding() {
                       </Link>
                       <Link
                         to={"/register"}
-                        className="flex items-center gap-1 px-4 py-2 rounded-sm bg-purple-600 text-white hover:bg-purple-700 text-sm"
+                        className="flex items-center gap-1 px-4 py-2 rounded-sm bg-[#559e83] text-white hover:bg-purple-700 text-sm"
                       >
                         <UserPlus size={16} /> Register
                       </Link>
@@ -70,7 +70,7 @@ export default function AffiliateLanding() {
                     <button className="flex items-center gap-2 px-4 py-2 rounded-xl border border-purple-300 text-purple-700 hover:bg-purple-50 text-sm w-full justify-center">
                       <LogIn size={18} /> Login
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 text-white hover:bg-purple-700 text-sm w-full justify-center">
+                    <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#559e83] text-white hover:bg-purple-700 text-sm w-full justify-center">
                       <UserPlus size={18} /> Register
                     </button>
                   </div>

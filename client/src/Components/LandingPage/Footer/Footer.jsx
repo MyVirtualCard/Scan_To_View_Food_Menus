@@ -43,12 +43,12 @@ export default function Footer({ refs, handleScrollTo }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   return (
-    <footer className="relative mt-10 bg-gradient-to-r from-violet-600 to-fuchsia-500 text-gray-100 dark:from-gray-900 dark:to-gray-800 dark:text-gray-300">
+    <footer className="relative mt-10 bg-gradient-to-r  text-gray-100 dark:from-[#29463b] dark:to-[#559e83] dark:text-gray-300">
       {/* Main Grid */}
       <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-10">
         {/* Logo & About */}
         <div>
-          <div className="flex items-center gap-2 bg-white  rounded-lg p-2 max-w-fit shadow-md">
+          <div className="flex items-center gap-2 bg-white  rounded-sm p-2 max-w-fit shadow-md">
             <img src={logo} alt="logo" className="w-28" />
           </div>
           <p className="mt-4 text-sm leading-relaxed">
@@ -145,7 +145,7 @@ export default function Footer({ refs, handleScrollTo }) {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-white/20 dark:border-gray-700">
+      <div className="border-t border-white/80 dark:border-white">
         <div className="max-w-7xl mx-auto px-4 py-6 text-xs flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-2 place-items-start justify-start">
 
@@ -153,32 +153,32 @@ export default function Footer({ refs, handleScrollTo }) {
    © 2025 OnlineShop4U. All rights reserved.
             </p>
             <a href="
-            https://carrotadworks.com/" target="_blank" className="cursor-pointer hover:underline">
-              Designed by Carrot Ad Works
+        https://aristostechindia.com/" target="_blank" className="cursor-pointer hover:underline">
+              Designed by Aristostech India Private Limited
             </a>
          
             </div>
           <div className="flex flex-wrap gap-4">
-            <a href="#" className="hover:text-white dark:hover:text-violet-400">
+            <a href="#" className="hover:text-white  dark:hover:text-yellow-300">
               Terms & Conditions
             </a>
-            <a href="#" className="hover:text-white dark:hover:text-violet-400">
+            <a href="#" className="hover:text-white  dark:hover:text-yellow-300">
               Privacy Policy
             </a>
-            <a href="#" className="hover:text-white dark:hover:text-violet-400">
+            <a href="#" className="hover:text-white  dark:hover:text-yellow-3000">
               Shipping Policy
             </a>
-            <a href="#" className="hover:text-white dark:hover:text-violet-400">
+            <a href="#" className="hover:text-white dark:hover:text-yellow-300">
               Return/Refund Policy
             </a>
                  {/* 🌞/🌙 Theme Toggle */}
-            <button
+            {/* <button
               onClick={() => setDarkMode(!darkMode)}
               className="ml-4 flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 text-violet-600 dark:text-gray-100 rounded-md shadow hover:scale-105 transition"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               <span className="text-xs">{darkMode ? "Light Mode" : "Dark Mode"}</span>
-            </button>
+            </button> */}
           </div>
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function Footer({ refs, handleScrollTo }) {
       {showTopBtn && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-3 right-2 bg-white dark:bg-violet-600 text-violet-600 dark:text-white shadow-lg p-3 rounded-full hover:scale-110 transition"
+          className="fixed bottom-3 right-2 bg-white dark:bg-[#559e83] text-[#3a6857] dark:text-white shadow-lg p-3 rounded-full hover:scale-110 transition"
         >
           <ArrowUp className="w-5 h-5" />
         </button>

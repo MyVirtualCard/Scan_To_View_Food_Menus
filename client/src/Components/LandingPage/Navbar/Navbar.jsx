@@ -238,8 +238,8 @@ export default function Navbar({
                 border
                 border-gray-300
                 text-gray-700
-                hover:border-violet-500
-                hover:text-violet-600
+                hover:border-[#559e83]
+                hover:text-[#39725d]
                 transition
                 "
               >
@@ -254,8 +254,8 @@ export default function Navbar({
                 px-6 py-2.5
                 rounded-sm
                 bg-gradient-to-r
-                from-violet-600
-                to-indigo-600
+                from-[#559e83]
+                to-[#3c705d]
                 text-white
                 shadow-lg
                 hover:scale-105
@@ -274,8 +274,8 @@ export default function Navbar({
               px-5 py-2.5
               rounded-sm
               bg-gradient-to-r
-              from-violet-600
-              to-indigo-600
+              from-[#559e83]
+              to-[#3c725e]
               text-white
               font-semibold
               shadow-lg
@@ -383,7 +383,7 @@ export default function Navbar({
                 className="
                 py-3
                 rounded-sm
-                bg-violet-600
+                bg-[#559e83]
                 text-white
                 flex
                 justify-center
