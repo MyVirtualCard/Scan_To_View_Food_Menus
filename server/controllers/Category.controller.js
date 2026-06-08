@@ -191,7 +191,17 @@ export const CreateCategory = async (req, res) => {
       shop._id,
       baseSlug
     );
+const existingCategory = await CategoryModel.findOne({
+  shopId: shop._id,
+  categoryName: categoryName.trim()
+});
 
+if (existingCategory) {
+  return res.status(400).json({
+    success: false,
+    message: "Category already exists in this shop"
+  });
+}
     /* ---------------- CREATE CATEGORY (NO ASSETS) ---------------- */
     const category = await CategoryModel.create({
       userId,
@@ -246,12 +256,21 @@ export const CreateCategory = async (req, res) => {
       category,
     });
   } catch (err) {
-    console.error("CreateCategory Error:", err);
-    return res.status(500).json({
+
+  if (err.code === 11000) {
+    return res.status(400).json({
       success: false,
-      message: "Server Error while creating category",
+      message: "Category already exists in this shop"
     });
   }
+
+  console.error("CreateCategory Error:", err);
+
+  return res.status(500).json({
+    success: false,
+    message: "Server Error while creating category"
+  });
+}
 };
 
 
