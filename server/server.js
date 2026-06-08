@@ -93,7 +93,7 @@ const shopCache = new NodeCache({
   stdTTL: 600, // 10 minutes
   checkperiod: 120,
 });
- 
+
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
 // setInterval(() => {
@@ -285,8 +285,6 @@ app.get("/api/protected", ValidateToken, (req, res) => {
 //   }
 // });
 
-
-
 app.use(async (req, res, next) => {
   try {
     // Skip APIs and static files
@@ -297,7 +295,7 @@ app.use(async (req, res, next) => {
 
     const isCrawler =
       /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|MetaExternalAgent|MetaInspector/i.test(
-        userAgent
+        userAgent,
       );
 
     if (!isCrawler) return next();
@@ -311,24 +309,24 @@ app.use(async (req, res, next) => {
 
     const cacheKey = `${hostname}-${pathAlias || "root"}`;
 
-  let shop = shopCache.get(cacheKey);
+    let shop = shopCache.get(cacheKey);
 
-if (!shop) {
-  shop = await ShopModel.findOne({
-    customDomain: hostname,
-    isCustomDomainEnabled: true,
-  }).lean();
+    if (!shop) {
+      shop = await ShopModel.findOne({
+        customDomain: hostname,
+        isCustomDomainEnabled: true,
+      }).lean();
 
-  if (!shop && pathAlias) {
-    shop = await ShopModel.findOne({
-      shopUsername: pathAlias,
-    }).lean();
-  }
+      if (!shop && pathAlias) {
+        shop = await ShopModel.findOne({
+          shopUsername: pathAlias,
+        }).lean();
+      }
 
-  if (shop) {
-    shopCache.set(cacheKey, shop);
-  }
-}
+      if (shop) {
+        shopCache.set(cacheKey, shop);
+      }
+    }
 
     const protocol =
       req.headers["x-forwarded-proto"]?.split(",")[0] || req.protocol;
@@ -344,8 +342,7 @@ if (!shop) {
     // Image
     let image =
       // shop.banner?.[0]?.url ||
-      shop.logo?.url ||
-      "https://onlineshop4u.in/default-preview.png";
+      shop.logo?.url || "https://onlineshop4u.in/default-preview.png";
 
     if (!image.startsWith("http")) {
       image = `${protocol}://${hostname}${image}`;
@@ -353,27 +350,16 @@ if (!shop) {
 
     // Description
     const descriptionParts = [];
-
-    if (shop.type)
-      descriptionParts.push(shop.type);
-
-    if (shop.city)
-      descriptionParts.push(`Location: ${shop.city}`);
-
-    if (shop.deliveryPrice)
-      descriptionParts.push(`Delivery ₹${shop.deliveryPrice}`);
-
+    const parts = [];
+    if (shop.type) parts.push(`🛒 ${shop.type}`);
+    if (shop.city) parts.push(`📍 ${shop.city}`);
+    if (shop.deliveryPrice) parts.push(`🚚 ₹${shop.deliveryPrice} Delivery`);
     if (shop.freeDeliveryLimit)
-      descriptionParts.push(
-        `Free Delivery Above ₹${shop.freeDeliveryLimit}`
-      );
+      parts.push(`🎁 Free Above ₹${shop.freeDeliveryLimit}`);
 
     const description =
-      descriptionParts.join(" | ") ||
-      "Shop online with ease.";
-
-    const title =
-      `${shop.shopName} - ${shop.city || "Online Store"}`;
+      parts.join("  •  ") || "🛍️ Fast Delivery • Best Prices • Easy Ordering";
+    const title = `${shop.shopName} - ${shop.city || "Online Store"}`;
 
     const fullUrl =
       shop.isCustomDomainEnabled &&
@@ -389,10 +375,7 @@ if (!shop) {
     });
 
     res.setHeader("Content-Type", "text/html");
-    res.setHeader(
-      "Cache-Control",
-      "public, max-age=600, s-maxage=600"
-    );
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=600");
 
     return res.send(`
 <!DOCTYPE html>
