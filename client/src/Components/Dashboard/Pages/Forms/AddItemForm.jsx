@@ -1027,59 +1027,143 @@ const AddItemForm = ({
     return touched;
   }
 
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
+  // const handleFormSubmit = async (e) => {
+  //   e.preventDefault();
 
-    try {
-      // 🔹 Step 1: Recursively mark all fields (including nested) as touched
-      const allTouched = markAllTouched(formik.values);
-      await formik.setTouched(allTouched);
+  //   try {
+  //     // 🔹 Step 1: Recursively mark all fields (including nested) as touched
+  //     const allTouched = markAllTouched(formik.values);
+  //     await formik.setTouched(allTouched);
 
-      // 🔹 Step 2: Validate entire form
-      const errors = await formik.validateForm();
+  //     // 🔹 Step 2: Validate entire form
+  //     const errors = await formik.validateForm();
 
-      if (Object.keys(errors).length > 0) {
-        // Find the first invalid field key (even nested)
-        const firstErrorKey = findFirstErrorKey(errors);
+  //     if (Object.keys(errors).length > 0) {
+  //       // Find the first invalid field key (even nested)
+  //       const firstErrorKey = findFirstErrorKey(errors);
 
-        if (firstErrorKey) {
-          const selector = `[name="${firstErrorKey
-            .replace(/\./g, "\\.")
-            .replace(/\[/g, "\\[")
-            .replace(/\]/g, "\\]")}"]`;
+  //       if (firstErrorKey) {
+  //         const selector = `[name="${firstErrorKey
+  //           .replace(/\./g, "\\.")
+  //           .replace(/\[/g, "\\[")
+  //           .replace(/\]/g, "\\]")}"]`;
 
-          const errorElement = document.querySelector(selector);
+  //         const errorElement = document.querySelector(selector);
 
-          if (errorElement) {
-            errorElement.scrollIntoView({
-              behavior: "smooth",
-              block: "center",
-            });
-            errorElement.focus({ preventScroll: true });
+  //         if (errorElement) {
+  //           errorElement.scrollIntoView({
+  //             behavior: "smooth",
+  //             block: "center",
+  //           });
+  //           errorElement.focus({ preventScroll: true });
 
-            // Highlight the field visually
-            errorElement.classList.add("ring-1", "ring-red-400");
-            setTimeout(
-              () => errorElement.classList.remove("ring-1", "ring-red-400"),
-              500,
-            );
-          } else {
-            // If field not in DOM (like hidden section), show a toast
-            toast.error("Please fill all required fields!");
-          }
-        }
+  //           // Highlight the field visually
+  //           errorElement.classList.add("ring-1", "ring-red-400");
+  //           setTimeout(
+  //             () => errorElement.classList.remove("ring-1", "ring-red-400"),
+  //             500,
+  //           );
+  //         } else {
 
-        return; // Stop submission
-      }
+  //           // If field not in DOM (like hidden section), show a toast
+  //           toast.error("Please fill all required fields!");
+  //         }
+  //       }
 
-      // 🔹 Step 3: Submit form if valid
-      await formik.submitForm();
-    } catch (err) {
-      console.error("Validation error:", err);
-    }
-  };
+  //       return; // Stop submission
+  //     }
+
+  //     // 🔹 Step 3: Submit form if valid
+  //     await formik.submitForm();
+  //   } catch (err) {
+  //     console.error("Validation error:", err);
+  //   }
+  // };
 
   // 🧩 Helper function to get first nested error key
+  const getFirstErrorMessage = (errors) => {
+  const findMessage = (obj) => {
+    for (const key in obj) {
+      if (typeof obj[key] === "string") return obj[key];
+      if (typeof obj[key] === "object" && obj[key] !== null) {
+        const nested = findMessage(obj[key]);
+        if (nested) return nested;
+      }
+    }
+    return null;
+  };
+
+  return findMessage(errors);
+};
+
+const handleFormSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    // Mark all fields as touched
+    const allTouched = markAllTouched(formik.values);
+    await formik.setTouched(allTouched);
+
+    // Validate form
+    const errors = await formik.validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      const firstErrorKey = findFirstErrorKey(errors);
+      const firstErrorMessage =
+        getFirstErrorMessage(errors) || "Please fill all required fields";
+
+      if (firstErrorKey) {
+        const selector = `[name="${firstErrorKey
+          .replace(/\./g, "\\.")
+          .replace(/\[/g, "\\[")
+          .replace(/\]/g, "\\]")}"]`;
+
+        const field = document.querySelector(selector);
+
+        if (field) {
+          field.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+
+          setTimeout(() => {
+            field.focus({ preventScroll: true });
+
+            field.classList.add(
+              "ring-2",
+              "ring-red-500",
+              "ring-offset-2"
+            );
+
+            setTimeout(() => {
+              field.classList.remove(
+                "ring-2",
+                "ring-red-500",
+                "ring-offset-2"
+              );
+            }, 1500);
+          }, 300);
+
+          // Show actual validation message
+          toast.error(firstErrorMessage);
+        } else {
+          // Hidden section / field not rendered
+          toast.error(firstErrorMessage);
+        }
+      } else {
+        toast.error(firstErrorMessage);
+      }
+
+      return;
+    }
+
+    // Submit if valid
+    await formik.submitForm();
+  } catch (err) {
+    console.error("Validation error:", err);
+    toast.error("Something went wrong. Please try again.");
+  }
+};
   function findFirstErrorKey(obj, prefix = "") {
     for (const key in obj) {
       const value = obj[key];
