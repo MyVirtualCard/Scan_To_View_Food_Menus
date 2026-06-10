@@ -43,155 +43,133 @@ export default function Footer({ refs, handleScrollTo }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   return (
-    <footer className="relative mt-10 bg-gradient-to-r  text-gray-100 dark:from-[#29463b] dark:to-[#559e83] dark:text-gray-300">
-      {/* Main Grid */}
-      <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-3 gap-10">
-        {/* Logo & About */}
-        <div>
-          <div className="flex items-center gap-2 bg-white  rounded-sm p-2 max-w-fit shadow-md">
-            <img src={logo} alt="logo" className="w-28" />
-          </div>
-          <p className="mt-4 text-sm leading-relaxed">
-            Ecom-Store is a user-friendly, feature-rich eCommerce platform that
-            lets you launch your online store in 10 minutes, manage sales, and
-            receive direct WhatsApp orders easily.
-          </p>
-          {/* Social Icons */}
-          <div className="flex gap-4 mt-5 text-xl">
-            <a href="#" className="hover:text-white dark:hover:text-violet-400">
-              <FaFacebookF />
-            </a>
-            <a href="#" className="hover:text-white dark:hover:text-pink-400">
-              <FaInstagram />
-            </a>
-            <a href="#" className="hover:text-white dark:hover:text-sky-400">
-              <FaTwitter />
-            </a>
-            <a href="#" className="hover:text-white dark:hover:text-blue-400">
-              <FaLinkedinIn />
-            </a>
-            <a href="#" className="hover:text-white dark:hover:text-red-500">
-              <FaYoutube />
-            </a>
-            <a
-              href="https://wa.me/919344482370"
-              className="hover:text-white dark:hover:text-green-400"
+ <footer className="relative mt-20 bg-gradient-to-r from-[#4B8972] to-[#315749] text-white overflow-hidden">
+  {/* Top Accent Line */}
+  {/* <div className="h-1 w-full bg-gradient-to-r from-[#8BD3B4] via-[#4B8972] to-[#8BD3B4]" /> */}
+
+  <div className="max-w-7xl mx-auto px-6 py-16">
+    <div className="grid lg:grid-cols-3 gap-12">
+      
+      {/* Brand */}
+      <div>
+        <div className="bg-white rounded-xl p-3 inline-block shadow-lg">
+          <img src={logo} alt="OnlineShop4U" className="w-32" />
+        </div>
+
+        <p className="mt-5 text-sm leading-7 text-white">
+          Launch your online store in minutes. Manage products,
+          orders, customers, and receive WhatsApp orders directly
+          from your own branded eCommerce website.
+        </p>
+
+        <div className="flex gap-3 mt-6">
+          {[
+            FaFacebookF,
+            FaInstagram,
+            FaTwitter,
+            FaLinkedinIn,
+            FaYoutube,
+            FaWhatsapp,
+          ].map((Icon, index) => (
+            <div
+              key={index}
+              className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-[#FF642E] hover:text-white hover:-translate-y-1"
             >
-              <FaWhatsapp />
-            </a>
-          </div>
-        </div>
-
-        {/* Quick Links */}
-        <div>
-          <h4 className="font-semibold text-white dark:text-gray-100 text-lg">
-            Quick Links
-          </h4>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li className="flex gap-2 items-center">
-              <FaRegHandPointRight />
-              <Link
-                onClick={() => handleScrollTo(refs.home)}
-                className="hover:text-white dark:hover:text-violet-400"
-              >
-                Home
-              </Link>
-            </li>
-            <li className="flex gap-2 items-center">
-              <FaRegHandPointRight />
-              <Link
-                onClick={() => handleScrollTo(refs.features)}
-                className="hover:text-white dark:hover:text-violet-400"
-              >
-                Features
-              </Link>
-            </li>
-            <li className="flex gap-2 items-center">
-              <FaRegHandPointRight />
-              <Link
-                onClick={() => handleScrollTo(refs.pricing)}
-                className="hover:text-white dark:hover:text-violet-400"
-              >
-                Pricing
-              </Link>
-            </li>
-            <li className="flex gap-2 items-center">
-              <FaRegHandPointRight />
-              <Link
-                onClick={() => handleScrollTo(refs.templates)}
-                className="hover:text-white dark:hover:text-violet-400"
-              >
-                Templates
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h4 className="font-semibold text-white dark:text-gray-100 text-lg">
-            Contact Us
-          </h4>
-          <ul className="mt-4 space-y-3 text-sm">
-            <li className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4" /> +91 9344482370
-            </li>
-            <li className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4" /> Support@onlineshop4u.in
-            </li>
-            <li>T. Nagar, Chennai - 600017</li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Bottom Bar */}
-      <div className="border-t border-white/80 dark:border-white">
-        <div className="max-w-7xl mx-auto px-4 py-6 text-xs flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-2 place-items-start justify-start">
-
-            <p>
-   © 2025 OnlineShop4U. All rights reserved.
-            </p>
-            <a href="
-        https://aristostechindia.com/" target="_blank" className="cursor-pointer hover:underline">
-              Designed by Aristostech India Private Limited
-            </a>
-         
+              <Icon />
             </div>
-          <div className="flex flex-wrap gap-4">
-            <a href="#" className="hover:text-white  dark:hover:text-yellow-300">
-              Terms & Conditions
-            </a>
-            <a href="#" className="hover:text-white  dark:hover:text-yellow-300">
-              Privacy Policy
-            </a>
-            <a href="#" className="hover:text-white  dark:hover:text-yellow-3000">
-              Shipping Policy
-            </a>
-            <a href="#" className="hover:text-white dark:hover:text-yellow-300">
-              Return/Refund Policy
-            </a>
-                 {/* 🌞/🌙 Theme Toggle */}
-            {/* <button
-              onClick={() => setDarkMode(!darkMode)}
-              className="ml-4 flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 text-violet-600 dark:text-gray-100 rounded-md shadow hover:scale-105 transition"
-            >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              <span className="text-xs">{darkMode ? "Light Mode" : "Dark Mode"}</span>
-            </button> */}
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Scroll to Top Button */}
-      {showTopBtn && (
-        <button
-          onClick={scrollToTop}
-          className="fixed bottom-3 right-2 bg-white dark:bg-[#559e83] text-[#3a6857] dark:text-white shadow-lg p-3 rounded-full hover:scale-110 transition"
+      {/* Quick Links */}
+      <div>
+        <h3 className="text-xl font-bold text-white mb-6">
+          Quick Links
+        </h3>
+
+        <div className="space-y-4">
+          {[
+            { name: "Home", ref: refs.home },
+            { name: "Features", ref: refs.features },
+            { name: "Pricing", ref: refs.pricing },
+            { name: "Templates", ref: refs.templates },
+          ].map((item) => (
+            <button
+              key={item.name}
+              onClick={() => handleScrollTo(item.ref)}
+              className="flex items-center gap-3 text-white hover:text-[#8BD3B4] transition"
+            >
+              <FaRegHandPointRight />
+              {item.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Contact */}
+      <div>
+        <h3 className="text-xl font-bold text-white mb-6">
+          Contact Us
+        </h3>
+
+        <div className="space-y-5 text-white">
+          <div className="flex gap-3">
+            <MessageSquare className="w-5 h-5 text-[#8BD3B4]" />
+            <span>+91 9344482370</span>
+          </div>
+
+          <div className="flex gap-3">
+            <MessageSquare className="w-5 h-5 text-[#8BD3B4]" />
+            <span>support@onlineshop4u.in</span>
+          </div>
+
+          <div>
+            T. Nagar,<br />
+            Chennai - 600017
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* Bottom Bar */}
+  <div className="border-t border-white/10">
+    <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col lg:flex-row justify-between items-center gap-4">
+
+      <div>
+        <p className="text-sm text-white">
+          © 2026 OnlineShop4U. All Rights Reserved.
+        </p>
+
+        <a
+          href="https://aristostechindia.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-white hover:text-[#8BD3B4]"
         >
-          <ArrowUp className="w-5 h-5" />
-        </button>
-      )}
-    </footer>
+          Designed by Aristostech India Private Limited
+        </a>
+      </div>
+
+      <div className="flex flex-wrap gap-6 text-sm">
+        <a href="#" className="hover:text-[#8BD3B4]">
+          Terms & Conditions
+        </a>
+
+        <a href="#" className="hover:text-[#8BD3B4]">
+          Privacy Policy
+        </a>
+
+        <a href="#" className="hover:text-[#8BD3B4]">
+          Shipping Policy
+        </a>
+
+        <a href="#" className="hover:text-[#8BD3B4]">
+          Return / Refund Policy
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
   );
 }

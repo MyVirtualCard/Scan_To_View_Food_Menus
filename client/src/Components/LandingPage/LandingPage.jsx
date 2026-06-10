@@ -1090,7 +1090,7 @@ export default function LandingPage() {
                     {/* Button fixed bottom */}
                     <Link
                       to={"/login"}
-                      className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-[#559e83] text-white hover:bg-purple-700"
+                      className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-[#559e83] text-white hover:bg-[#386152]"
                     >
                       Get Started
                     </Link>
