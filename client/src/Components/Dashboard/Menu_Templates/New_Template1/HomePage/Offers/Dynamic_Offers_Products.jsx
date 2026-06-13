@@ -1242,7 +1242,7 @@ const Dynamic_Offers_Products = ({
   ) : (
 
     /* DESKTOP */
-    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
       {offerProducts.slice(0, 20).map((item, index) => (
         <motion.div
           key={item._id}
@@ -1250,7 +1250,7 @@ const Dynamic_Offers_Products = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.05 }}
         >
-          <ProductCard
+          <OffersProductCard
             item={item}
             navbarStyling={navbarStyling}
             Categories={Categories}
