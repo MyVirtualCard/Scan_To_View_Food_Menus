@@ -247,7 +247,7 @@ const handleInteractionEnd = () => {
                   w-[94px] h-[94px]
                   rounded-2xl
                   flex items-center justify-center
-                  shadow-md
+                 
                   border border-gray-100
                   transition-all duration-300
                   group-active:scale-95
@@ -258,7 +258,7 @@ const handleInteractionEnd = () => {
                 <img
                   src={image}
                   alt={cat.categoryName}
-                  className="w-[100%] h-[100%] object-contain transition-transform duration-300 group-hover:scale-110"
+                  className="w-[100%] h-[100%] rounded-full object-contain transition-transform duration-300 group-hover:scale-110"
                   loading="lazy"
                 />
               </div>
@@ -323,24 +323,24 @@ const handleInteractionEnd = () => {
             }
             className="group"
           >
-            <div className="relative bg-white rounded-lg p-4 border border-gray-300 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+            <div className="relative bg-white rounded-lg p-4   transition-all duration-300 hover:-translate-y-1">
 
               {/* IMAGE */}
-              <div className="h-24 flex items-center justify-center mb-3">
+              <div className="h-35 flex items-center justify-center mb-3">
                 <img
                   src={image}
                   alt={cat.categoryName}
-                  className="h-full object-contain transition-transform duration-300 group-hover:scale-110"
+                  className="h-full object-contain transition-transform rounded-full border border-gray-100 duration-300 group-hover:scale-110"
                 />
               </div>
 
               {/* TITLE */}
-              <p className="text-sm font-semibold text-gray-800 text-center group-hover:text-green-600 transition">
+              <p className="text-md font-normal text-gray-800 text-center group-hover:text-gray-900 transition">
                 {cat.categoryName}
               </p>
 
               {/* HOVER EFFECT */}
-              <div className="absolute inset-0 rounded-lg border-1 border-transparent group-hover:border-green-500 transition-all duration-300" />
+              {/* <div className="absolute inset-0 rounded-lg border-1 border-transparent group-hover:border-green-500 transition-all duration-300" /> */}
             </div>
           </Link>
         );

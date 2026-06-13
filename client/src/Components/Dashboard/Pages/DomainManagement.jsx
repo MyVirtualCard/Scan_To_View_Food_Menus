@@ -35,31 +35,6 @@ export default function CustomDomainMappingSettings() {
     delete: null, // domainId
   });
 
-  // const validateDomain = (value) => {
-  //   const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/; // simple, robust
-  //   return domainRegex.test(value.trim());
-  // };
-
-  // const handleDomainChange = (value) => {
-  //   setDomainInput(value);
-
-  //   if (!value.trim()) {
-  //     setValidationMsg({ type: "", text: "" });
-  //     return;
-  //   }
-
-  //   if (validateDomain(value)) {
-  //     setValidationMsg({
-  //       type: "success",
-  //       text: "✅ Domain format looks good!",
-  //     });
-  //   } else {
-  //     setValidationMsg({
-  //       type: "error",
-  //       text: "❌ Invalid domain format (e.g., example.com)",
-  //     });
-  //   }
-  // };
 
   const normalizeToArray = (payload) => {
     // payload can be: null | domainDoc | {data: domainDoc}
@@ -91,49 +66,6 @@ export default function CustomDomainMappingSettings() {
     fetchDomainData();
   }, [fetchDomainData]);
 
-  // const addDomain = async (e) => {
-  //   e.preventDefault();
-
-  //   if (!domainInput) {
-  //     toast.error("Please enter a domain name");
-  //     return;
-  //   }
-  //   if (!validateDomain(domainInput)) {
-  //     toast.error("Please enter a valid domain name (e.g., example.com)");
-  //     return;
-  //   }
-
-  //   setLoading((p) => ({ ...p, add: true }));
-  //   try {
-  //     const res = await axios.post(
-  //       `${backendUrl}/api/custom-domain/add`,
-  //       {
-  //         shopId: shop[0]._id,
-  //         customDomain: domainInput.trim().toLowerCase(),
-  //         shopUsername: shop[0].shopUsername,
-  //       },
-  //       { withCredentials: true }
-  //     );
-
-  //     // backend returns created doc in res.data.data
-  //     const created = res?.data?.data || res?.data;
-  //     if (created?.customDomain) {
-  //       setDomains([created]);
-  //     } else {
-  //       // fallback: re-fetch if shape unknown
-  //       await fetchDomainData();
-  //     }
-
-  //     setDomainInput("");
-  //     setValidationMsg({ type: "", text: "" });
-  //     toast.success("Domain request submitted. Awaiting admin approval.");
-  //   } catch (err) {
-  //     console.error(err);
-  //     toast.error(err.response?.data?.message || "Failed to add domain");
-  //   } finally {
-  //     setLoading((p) => ({ ...p, add: false }));
-  //   }
-  // };
 
   const approveCustomDomain = async (domainId) => {
     setLoading((p) => ({ ...p, approve: domainId }));
@@ -812,13 +744,6 @@ const normalizedDomains = domains.map(d => ({
 </div>
 
       </div>
-      {/* {domains.length > 0 ? (
-        <>
-          <DomainSSLStatus domains={domains} />
-        </>
-      ) : (
-        ""
-      )} */}
     </>
   );
 }

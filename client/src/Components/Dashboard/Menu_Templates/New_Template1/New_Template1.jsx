@@ -569,21 +569,7 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
         {/* Navbar */}
 
         <div className="hidden md:block relative">
-          {/* <Navbar
-            Shop={Shop}
-            open={open}
-            setOpen={setOpen}
-            sideMenuToggle={sideMenuToggle}
-            setSideMenuToggle={setSideMenuToggle}
-            Categories={Categories}
-            isShopBasePage={isShopBasePage}
-            cartOpen={cartOpen}
-            setCartOpen={setCartOpen}
-                   Items={Items}
-            mobileNavbarStyle={mobileNavbarStyle}
-            themeColors={themeColors}
-            coreTheme={coreTheme}
-          /> */}
+        
             <DesktopNavbar
             Shop={Shop}
             open={open}
