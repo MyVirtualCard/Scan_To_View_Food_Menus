@@ -13,6 +13,7 @@ import {
   Heart,
   ShoppingBag,
   UserRound,
+  User2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../../Context/Global_Context";
@@ -249,10 +250,10 @@ const navBorder = themeColors?.borderColor || "#e5e7eb";
                 className="w-9 h-9 rounded-full flex items-center justify-center font-semibold"
                 style={{
                   background: `linear-gradient(135deg, ${navHover}, ${navText})`,
-                  color: "#fff",
+                  color: 'gray',
                 }}
               >
-                {client?.fullName?.charAt(0)}
+                {client?.fullName?.charAt(0) || <User2/>} 
               </div>
             )}
 
@@ -265,7 +266,7 @@ const navBorder = themeColors?.borderColor || "#e5e7eb";
               </p>
               <p
                 className="text-xs"
-                style={{ color: navText, opacity: 0.6 }}
+                style={{ color: navText, opacity: 0.9 }}
               >
                 My Account
               </p>

@@ -370,7 +370,7 @@ const isAllowedPage =
         href={Shop?.logo?.url || "/shop4ufav.png"}
       />
     </Helmet>
-      <div className="new_template1_container flex flex-col w-full   h-auto max-w-9xl mx-auto relative">
+      <div className="new_template1_container flex flex-col w-full   h-auto max-w-9xl mx-auto relative overflow-x-hidden">
         <ShopSEO Shop={Shop} />
 
         {open && (
