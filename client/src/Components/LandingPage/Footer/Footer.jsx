@@ -167,7 +167,7 @@ export default function Footer({ refs, handleScrollTo }) {
       {showTopBtn && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-3 right-2 bg-[#559e83] dark:bg-[#559e83] text-[#fff] dark:text-white shadow-lg p-3 rounded-full hover:scale-110 transition"
+          className="fixed bottom-22 right-2 bg-[#559e83] dark:bg-[#559e83] text-[#fff] dark:text-white shadow-lg p-3 rounded-full hover:scale-110 transition"
         >
           {" "}
           <ArrowUp className="w-5 h-5" />{" "}

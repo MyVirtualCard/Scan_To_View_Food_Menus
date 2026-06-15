@@ -1162,14 +1162,14 @@ const Dynamic_Offers_Products = ({
   return (
     <div
       className="
-  sm:px-4 sm:py-5 py-5 px-0 max-w-8xl mx-auto
+  sm:px-4 sm:py-5 py-5 px-0 max-w-8xl mx-auto min-w-screen
 
 
 "
     >
       <div className="absolute inset-0 bg-white/10 pointer-events-none" />
       {/* OFFERS HEADER */}
-      <div className="flex flex-wrap gap-4 justify-between items-center mb-6 px-3">
+      <div className="flex flex-wrap gap-4 justify-between items-center mb-6 px-3 w-full">
         <div>
           <h2 className="text-3xl font-extrabold text-gray-900 leading-tight">
             Today’s Hot Offers 🔥
@@ -1178,6 +1178,7 @@ const Dynamic_Offers_Products = ({
             {offerProducts.length} deals live · Limited time only
           </p>
         </div>
+
 
         {/* RIGHT SIDE */}
         <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
@@ -1218,12 +1219,15 @@ const Dynamic_Offers_Products = ({
           </Link>
         </div>
 
-        <div className="custom-swiper-wrapper relative px-0">
+
+
+      </div>
+        <div className="custom-swiper-wrapper relative p-3 mx-auto">
 
   {/* MOBILE */}
   {isMobile ? (
-    <div className="grid grid-cols-2 gap-3 gap-y-6">
-      {offerProducts.slice(0, 16).map((item, index) => (
+    <div className="grid grid-cols-2 gap-3 gap-y-4 sm:gap-y-6">
+      {offerProducts.slice(0, 30).map((item, index) => (
         <motion.div
           key={item._id}
           initial={{ opacity: 0, y: 20 }}
@@ -1242,8 +1246,8 @@ const Dynamic_Offers_Products = ({
   ) : (
 
     /* DESKTOP */
-    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
-      {offerProducts.slice(0, 20).map((item, index) => (
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
+      {offerProducts.slice(0, 2).map((item, index) => (
         <motion.div
           key={item._id}
           initial={{ opacity: 0, y: 20 }}
@@ -1266,8 +1270,6 @@ const Dynamic_Offers_Products = ({
   )}
 
 </div>
-      </div>
-
 
     </div>
   );

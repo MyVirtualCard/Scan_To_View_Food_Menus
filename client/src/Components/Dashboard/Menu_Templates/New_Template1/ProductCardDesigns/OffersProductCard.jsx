@@ -666,55 +666,6 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
     setIsSingleLine(lines === 1);
   }, [item?.itemName, selectedLabel]);
 
-  const normalizedVariants = useMemo(() => {
-    if (isGrocery) {
-      return item.variants.map((v) => ({
-        id: v._id,
-        label: v.label || v.size,
-        price: v.offerPrice ?? v.price,
-        originalPrice: v.price,
-        discount:
-          v.discount ||
-          (v.price && v.offerPrice
-            ? Math.round(((v.price - v.offerPrice) / v.price) * 100)
-            : 0),
-        stock: v.stock,
-        type: "Grocery",
-        raw: v,
-      }));
-    }
-
-    if (isClothing) {
-      return item.sizes.map((s) => ({
-        id: s._id,
-        label: s.size || s.label,
-        price: s.offerPrice ?? s.price,
-        originalPrice: s.price,
-        discount:
-          s.discount ||
-          (s.price && s.offerPrice
-            ? Math.round(((s.price - s.offerPrice) / s.price) * 100)
-            : 0),
-        stock: s.stock,
-        type: "Clothing",
-        raw: s,
-      }));
-    }
-
-    return [];
-  }, [item, isGrocery, isClothing]);
-  const activeItem = useMemo(() => {
-    if (isFootwear) return selectedFootwearColor || selectedFootwearSize;
-    if (isClothing) return selectedSize;
-    return selectedVariant;
-  }, [
-    isFootwear,
-    isClothing,
-    selectedVariant,
-    selectedSize,
-    selectedFootwearSize,
-    selectedFootwearColor,
-  ]);
 
   const PriceBlock = ({ price, original, discount }) => (
     <div className="mt-1 flex items-center gap-1.5 flex-wrap">
@@ -790,7 +741,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           />
         </button>
         <div
-          className="relative flex h-[200px] sm:h-[200px] items-center justify-center overflow-hidden p-0"
+          className="relative flex h-[200px] sm:h-[200px] w-full items-center justify-center overflow-hidden p-0"    
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
@@ -811,7 +762,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
             <img
               src={images[0]}
               alt={item?.itemName}
-              className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500"
+              className={`absolute top-0 left-0 h-[100%] sm:h-[200px]  w-full object-contain transition-opacity duration-500"
                 } ${isOutOfStock ? "opacity-50" : ""}`}
               loading="lazy"
               onError={(e) => (e.target.src = "/placeholder.png")}
@@ -819,7 +770,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           )}
         </div>
 
-        <div className="absolute bottom-2 right-2 z-10">
+        <div className="absolute bottom-1 right-1 z-10">
           <AnimatePresence mode="wait">
             {cartQty > 0 ? (
               <motion.div

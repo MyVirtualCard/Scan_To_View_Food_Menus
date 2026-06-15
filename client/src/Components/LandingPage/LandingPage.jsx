@@ -59,6 +59,7 @@ import { Helmet } from "react-helmet-async";
 import WelcomeLottie from "../../assets/Lottie_Animation/Welcome.json"; // 👈 your animation
 import WelcomeLottie2 from "../../assets/Lottie_Animation/Welcome plants.json"; // 👈 your animation
 import { LogOut, LayoutDashboard } from "lucide-react";
+import FloatingSupport from "./FloatingSupport";
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -255,13 +256,13 @@ export default function LandingPage() {
       yearly: 9999,
       color: "from-violet-50 to-purple-100",
       features: [
-        "Sub Domain",
+        "Custom Domain",
         "1 Online Store",
         "75 Products",
         "10 Categories",
         "Email / WhatsApp Enquiry",
         "Full Product Management",
-        // "Fixed Templates",
+      "Android App Integration"
       ],
     },
     {
@@ -276,10 +277,10 @@ export default function LandingPage() {
         "150 Products",
         "15 Categories",
         "Full Product Management",
-        // "WhatsApp Integration",
         "Easy to handle Orders",
         "Secure deliver With OTP for Out Of Delivery",
         "Razorpay Payment Gateway",
+        "Android App Integration"
       ],
     },
     {
@@ -296,8 +297,8 @@ export default function LandingPage() {
         "Full Product Management",
         "Easy to handle Orders",
         "Secure deliver With OTP for Out Of Delivery",
-        // "WhatsApp Integration",
         "Razorpay Payment Gateway",
+        "Android App Integration"
       ],
     },
   ];
@@ -386,7 +387,7 @@ export default function LandingPage() {
         <link rel="apple-touch-icon" href="/shop4ufav.png" />
       </Helmet>
       <div
-        className={`min-h-screen w-full scrollbar-thin bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden relative ${
+        className={`min-h-screen relative w-full scrollbar-thin bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden relative ${
           showPopup ? "overflow-hidden" : "overflow-y-scroll scrollbar-thin"
         }`}
       >
@@ -1103,6 +1104,8 @@ export default function LandingPage() {
 
         {/* Footer */}
         <Footer handleScrollTo={handleScrollTo} refs={refs} />
+
+        <FloatingSupport />
       </div>
     </>
   );
