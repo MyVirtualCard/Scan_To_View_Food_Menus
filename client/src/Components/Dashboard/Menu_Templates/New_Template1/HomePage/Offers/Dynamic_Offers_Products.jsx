@@ -1247,7 +1247,7 @@ const Dynamic_Offers_Products = ({
 
     /* DESKTOP */
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
-      {offerProducts.slice(0, 2).map((item, index) => (
+      {offerProducts.slice(0, 30).map((item, index) => (
         <motion.div
           key={item._id}
           initial={{ opacity: 0, y: 20 }}
