@@ -247,7 +247,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
 
               {/* ✅ Show Settings for Business or Premium plans */}
               {(plan?.subscription?.planName === "Business Plan" ||
-                plan?.subscription?.planName === "Premium Plan") && (
+                plan?.subscription?.planName === "Premium Plan" || plan?.subscription?.planName === "Free Plan") && (
                 <div
                   className="setting cursor-pointer"
                   onClick={() => navigate("setting")}
