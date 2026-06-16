@@ -154,7 +154,7 @@ const AddressModal = ({ open, onClose, title, children }) => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center">
+    <div className="fixed min-h-screen inset-0 z-[999] flex items-center justify-center">
       {/* Overlay */}
       <div
         onClick={onClose}

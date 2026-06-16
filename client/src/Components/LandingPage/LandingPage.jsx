@@ -747,7 +747,7 @@ export default function LandingPage() {
                 <span className="text-[#559e83]">Affordable</span>
               </h2>
             </Reveal>
-            <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-2 gap-y-5 sm:gap-5">
               {[
                 {
                   icon: ShoppingCart,
@@ -773,11 +773,18 @@ export default function LandingPage() {
                 <Reveal key={i} delay={i * 0.05}>
                   <motion.div
                     whileHover={{ y: -6 }}
-                    className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
+                    className="p-2 sm:p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
                   >
-                    <f.icon className="w-9 h-9 text-[#559e83]" />
-                    <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                    <p className="mt-2 text-sm text-gray-600">{f.desc}</p>
+                    <div className="flex justify-center w-full place-items-center">
+     <f.icon className="w-9 h-9 text-[#559e83]" />
+                    </div>
+               <div>
+    <h3 className="mt-4 text-sm sm:text-lg font-semibold">{f.title}</h3>
+               </div>
+                <div>
+          <p className="mt-2 text-sm text-gray-600 text-center">{f.desc}</p>
+                </div>
+          
                   </motion.div>
                 </Reveal>
               ))}

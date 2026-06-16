@@ -94,10 +94,10 @@ const MyAccountPage = () => {
     return null; // or loading skeleton
   }
   return (
-    <div className="max-w-8xl max-h-[90vh] relative py-[10vh]">
+    <div className="max-w-8xl max-h-[90vh] relative py-[0vh]">
       <div className="flex max-h-[90vh] gap-4 relative ">
 
-<div className="sticky top-10 left-0">
+<div className="sticky top-10 left-0 z-999">
         {/* Sidebar */}
         <AccountSidebar
           Shop={Shop}
@@ -122,7 +122,7 @@ const MyAccountPage = () => {
         </div>
 
         {/* Mobile Page Switcher */}
-        {mobileMenuOrder.length > 0 && (
+        {mobileMenuOrder.length >= 0 && (
           <div className="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 shadow-md z-50">
             <div className="flex items-center justify-between px-6 py-3">
 

@@ -495,7 +495,10 @@ const finalGrandTotal =
       </span>
     ) : (
       <>
-        ₹{deliveryCharge}
+         <span className="text-gray-600 font-medium flex justify-end">
+           ₹{deliveryCharge}
+      </span>
+   
 
         {Shop?.freeDeliveryLimit > 0 &&
           cartTotals.subTotal < Shop?.freeDeliveryLimit && (

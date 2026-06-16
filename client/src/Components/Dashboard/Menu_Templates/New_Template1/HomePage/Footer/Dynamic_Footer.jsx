@@ -33,7 +33,7 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
 
   return (
     <footer
-      className={`z-999 w-full ${isShopBasePage ? "pt-16" : "pt-10"}`}
+      className={`z-900 w-full ${isShopBasePage ? "pt-16" : "pt-10"}`}
       style={{
         background: `linear-gradient(to bottom, ${primary}, #111827)`,
       }}

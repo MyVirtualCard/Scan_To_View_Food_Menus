@@ -130,7 +130,9 @@ export default function Register() {
         <link rel="apple-touch-icon" href="/shop4ufav.png" />
       </Helmet>
       {/* Left Section */}
-      <div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
+      <div className="register_left hidden md:flex flex-col items-center justify-center text-white p-1 bg-gradient-to-br from-[#3b6d5b] via-[#559e83] to-[#3b6d5b] relative h-full overflow-hidden z-1
+
+      ">
               {/* Content */}
         <h1 className="text-4xl font-extrabold mb-0 text-center  relative z-10 ">
           Create Your Online Store 🚀
@@ -207,7 +209,7 @@ export default function Register() {
   transition={{ duration: 0.5 }}
 >
   <div className="flex items-center gap-2 sm:gap-3">
-    <div className="w-1 h-5 sm:h-6 bg-indigo-500 rounded-full"></div>
+    <div className="w-1 h-5 sm:h-6 bg-[#559e83] rounded-full"></div>
     <h4 className="text-lg sm:text-2xl font-semibold text-gray-800 leading-snug">
       Create Your New Account
     </h4>

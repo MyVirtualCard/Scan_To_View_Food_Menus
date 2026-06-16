@@ -487,7 +487,7 @@ const MyWishList = () => {
   return (
     <>
       <div
-        className="cart_product w-full max-w-7xl mx-auto sm:mb-5 relative
+        className="cart_product w-full max-w-7xl mx-auto sm:mb-5 relative z-9
      "
       >
         {/* Cart Items */}
@@ -553,7 +553,7 @@ const MyWishList = () => {
           </>
         ) : (
           <>
-            <div className="flex-1 mb-10">
+            <div className="flex-1 mb-10 z-9">
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

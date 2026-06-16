@@ -205,7 +205,9 @@ const formik = useFormik({
               <link rel="apple-touch-icon" href="/shop4ufav.png" />
             </Helmet>
       {/* Left Section */}
-      <div className="login_left hidden md:flex flex-col items-center justify-center text-white p-4 bg-gradient-to-br from-gray-900 via-indigo-800 to-purple-900 relative h-full overflow-hidden z-1">
+      <div className="login_left hidden md:flex flex-col items-center justify-center text-white p-4 bg-gradient-to-br from-[#3b6d5b] via-[#559e83] to-[#3b6d5b] relative h-full overflow-hidden z-1">
+
+        
         {/* 🌈 Animated Overlay Glow */}
         <motion.div
           className="absolute inset-0 bg-gradient-to-t from-transparent via-indigo-500/10 to-purple-400/10 blur-2xl"
@@ -299,7 +301,7 @@ const formik = useFormik({
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-          className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 opacity-30 blur-3xl rounded-full"
+          className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-gradient-to-r from-[#336854] via-[#559e83] to-[#336854] opacity-30 blur-3xl rounded-full"
         />
       </div>
 
@@ -370,7 +372,7 @@ const formik = useFormik({
             <div className="text-end mt-10 w-full flex justify-between items-center">
               <button
                 type="button"
-                className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+                className="flex items-center gap-2 text-sm text-[#559e83] hover:underline"
                 onClick={() => setForgotToggle(true)}
               >
                 Forgot Password?
@@ -378,7 +380,7 @@ const formik = useFormik({
 
               <button
                 type="button"
-                className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+                className="flex items-center gap-2 text-sm text-[#559e83] hover:underline"
                 onClick={() => setEmailToggle(true)}
               >
                 <SiMinutemailer className="text-lg" />

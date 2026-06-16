@@ -19,8 +19,8 @@ const EmptyWishList = ({ Shop }) => {
 
 
   return (
-    <div className="w-full min-h-[60vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white  border border-gray-100 p-8 text-center flex flex-col items-center">
+    <div className="w-full min-h-[60vh] flex items-center justify-center px-4 -z-1">
+      <div className="max-w-md w-full bg-white  border border-gray-100 -z-1 p-8 text-center flex flex-col items-center">
         {/* Animation */}
         <div className="w-48 sm:w-64 mb-6">
           <Lottie animationData={emptyWishlist} loop autoplay />
