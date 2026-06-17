@@ -54,13 +54,13 @@ export const addCustomDomain = async (req, res) => {
     // 2️⃣ Check shop exists
     const shop = await ShopModel.findById(shopId);
     if (!shop) {
-      return res.status(404).json({ message: "Shop not found" });
+      return res.status(404).json({ message: "Shop not found!" });
     }
 
     // 3️⃣ Check template exists
     const templateExists = await Template_Model.findOne({ shopUsername });
     if (!templateExists) {
-      return res.status(404).json({ message: "Template data not found" });
+      return res.status(404).json({ message: "Template data not found!" });
     }
 
     // 4️⃣ Check if domain already in use

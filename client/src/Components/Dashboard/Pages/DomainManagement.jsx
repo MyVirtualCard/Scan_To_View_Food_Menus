@@ -52,6 +52,7 @@ export default function CustomDomainMappingSettings() {
         `${backendUrl}/api/custom-domain/${shop[0]?._id}`,
         { withCredentials: true }
       );
+      console.log(res)
       setDomains(normalizeToArray(res.data));
     } catch (err) {
       console.error("Failed to fetch domain:", err);
@@ -201,11 +202,12 @@ export default function CustomDomainMappingSettings() {
     }
 
     if (
+       planName === "Free Plan" ||
       planName === "Welcome Plan" ||
       (planName === "Starter Plan" && !validateSubDomain(domainInput))
     ) {
       toast.error(
-        "Only subdomains are allowed in Welcome Plan (e.g., shop.onlineshop4u.in)"
+        "Only subdomains are allowed in Welcome,Starter,Free Plan (e.g., shop.onlineshop4u.in)"
       );
       return;
     }
@@ -213,6 +215,7 @@ export default function CustomDomainMappingSettings() {
     if (
       planName !== "Welcome Plan" &&
       planName === "Starter Plan" &&
+      
       !validateDomain(domainInput)
     ) {
       toast.error(
