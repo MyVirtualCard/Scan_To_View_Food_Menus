@@ -202,12 +202,11 @@ export default function CustomDomainMappingSettings() {
     }
 
     if (
-       planName === "Free Plan" ||
       planName === "Welcome Plan" ||
       (planName === "Starter Plan" && !validateSubDomain(domainInput))
     ) {
       toast.error(
-        "Only subdomains are allowed in Welcome,Starter,Free Plan (e.g., shop.onlineshop4u.in)"
+        "Only subdomains are allowed in Welcome (e.g., shop.onlineshop4u.in)"
       );
       return;
     }
@@ -215,7 +214,7 @@ export default function CustomDomainMappingSettings() {
     if (
       planName !== "Welcome Plan" &&
       planName === "Starter Plan" &&
-      
+
       !validateDomain(domainInput)
     ) {
       toast.error(
