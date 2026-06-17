@@ -128,6 +128,20 @@ app.use(
     credentials: true,
   }),
 );
+app.use(async (req, res, next) => {
+  const host = req.hostname.toLowerCase();
+
+  const domain = await CustomDomainModel.findOne({
+    customDomain: host,
+    status: "active",
+  });
+
+  if (domain) {
+    req.shopUsername = domain.shopUsername;
+  }
+
+  next();
+});
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
@@ -473,6 +487,7 @@ io.on("connection", (socket) => {
 });
 // === Start Cron ===
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
+import CustomDomainModel from "./models/CustomDomain.model.js";
 startCustomDomainCron(process.env.VPS_IPV4);
 app.use(express.static(path.join(__dirname, "..", "client", "dist")));
 app.get(/^\/(?!api).*/, (req, res) => {
