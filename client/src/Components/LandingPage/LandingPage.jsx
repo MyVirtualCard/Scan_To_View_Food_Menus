@@ -246,8 +246,24 @@ export default function LandingPage() {
         "30 Products",
         "5 Categories",
         "Email / WhatsApp Enquiry",
-        "Full Product Management",
-        // "Fixed Templates",
+        "Product Management",
+        "Categories & Filters",
+        "Shopping Cart",
+        "Customer Registration & Login",
+        "Wishlist",
+        // "Coupon Management",
+        // "Payment Gateway Integration",
+        // "Order Management & Tracking",
+        "SEO Features",
+        "Analytics & Reports",
+        "Mobile Responsive Design",
+        "Pre build templates",
+        // "With Android app",
+        "Seller panel",
+        "Whatapp chat integration",
+        // "App publishing support",
+        // "Dynamic Theme setup",
+
       ],
     },
     {
@@ -260,9 +276,28 @@ export default function LandingPage() {
         "1 Online Store",
         "75 Products",
         "10 Categories",
-        "Email / WhatsApp Enquiry",
-        "Full Product Management",
-      "Android App Integration"
+        "Product Management",
+        "Categories & Filters",
+        "Shopping Cart",
+        "Customer Registration & Login",
+        "Wishlist",
+        "Coupon Management",
+        "Payment Gateway Integration",
+        "Order Management & Tracking",
+        "SEO Features",
+        "Analytics & Reports",
+        "Mobile Responsive Design",
+        "Pre build templates",
+        "With Android app",
+        "Seller panel",
+        "Whatapp chat integration",
+        "App publishing support",
+        "Dynamic Theme setup",
+        "Custom Domain & Sub-Domain Management",
+             "Easy to handle Orders",
+        "Secure deliver With OTP for Out Of Delivery",
+        "Razorpay Payment Gateway",
+        "Android App Integration",
       ],
     },
     {
@@ -276,11 +311,28 @@ export default function LandingPage() {
         "1 Online Store",
         "150 Products",
         "15 Categories",
-        "Full Product Management",
+        "Product Management",
+        "Categories & Filters",
+        "Shopping Cart",
+        "Customer Registration & Login",
+        "Wishlist",
+        "Coupon Management",
+        "Payment Gateway Integration",
+        "Order Management & Tracking",
+        "SEO Features",
+        "Analytics & Reports",
+        "Mobile Responsive Design",
+        "Pre build templates",
+        "With Android app",
+        "Seller panel",
+        "Whatapp chat integration",
+        "App publishing support",
+        "Dynamic Theme setup",
+        "Custom Domain & Sub-Domain Management",
         "Easy to handle Orders",
         "Secure deliver With OTP for Out Of Delivery",
         "Razorpay Payment Gateway",
-        "Android App Integration"
+        "Android App Integration",
       ],
     },
     {
@@ -294,11 +346,28 @@ export default function LandingPage() {
         "1 Online Store",
         "300 Products",
         "25 Categories",
-        "Full Product Management",
+        "Product Management",
+        "Categories & Filters",
+        "Shopping Cart",
+        "Customer Registration & Login",
+        "Wishlist",
+        "Coupon Management",
+        "Payment Gateway Integration",
+        "Order Management & Tracking",
+        "SEO Features",
+        "Analytics & Reports",
+        "Mobile Responsive Design",
+        "Pre build templates",
+        "With Android app",
+        "Seller panel",
+        "Whatapp chat integration",
+        "App publishing support",
+        "Dynamic Theme setup",
+        "Custom Domain & Sub-Domain Management",
         "Easy to handle Orders",
         "Secure deliver With OTP for Out Of Delivery",
         "Razorpay Payment Gateway",
-        "Android App Integration"
+        "Android App Integration",
       ],
     },
   ];
@@ -328,14 +397,17 @@ export default function LandingPage() {
   }, [showPopup]);
 
   useEffect(() => {
-  if (showPopup) {
-    const timer = setTimeout(() => {
-      setShowPopup(false);
-    }, user ? 5000 : 8000);
-    
-    return () => clearTimeout(timer);
-  }
-}, [showPopup, user]);
+    if (showPopup) {
+      const timer = setTimeout(
+        () => {
+          setShowPopup(false);
+        },
+        user ? 5000 : 8000,
+      );
+
+      return () => clearTimeout(timer);
+    }
+  }, [showPopup, user]);
   return (
     <>
       <Helmet>
@@ -408,14 +480,14 @@ export default function LandingPage() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
           >
-<motion.div
-  initial={{ width: "100%" }}
-  animate={{ width: "0%" }}
-  transition={{
-    duration: user ? 5 : 8,
-    ease: "linear",
-  }}
-  className="
+            <motion.div
+              initial={{ width: "100%" }}
+              animate={{ width: "0%" }}
+              transition={{
+                duration: user ? 5 : 8,
+                ease: "linear",
+              }}
+              className="
     absolute
     top-0
     left-0
@@ -425,7 +497,7 @@ export default function LandingPage() {
     via-green-600
     to-white
   "
-/>
+            />
             <motion.div
               initial={{ scale: 0.8, opacity: 0, y: 50 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -457,49 +529,48 @@ export default function LandingPage() {
 
               {/* ✨ Conditional Quote */}
               {user == null ? (
-               <>
-  <h2 className="text-3xl font-bold text-gray-900">
-    Launch Your Online Store in Minutes 🚀
-  </h2>
+                <>
+                  <h2 className="text-3xl font-bold text-gray-900">
+                    Launch Your Online Store in Minutes 🚀
+                  </h2>
 
-  <p className="mt-3 text-gray-600 leading-relaxed">
-    Create your professional online store, manage products,
-    accept online payments, and grow your business without
-    any coding knowledge.
-  </p>
+                  <p className="mt-3 text-gray-600 leading-relaxed">
+                    Create your professional online store, manage products,
+                    accept online payments, and grow your business without any
+                    coding knowledge.
+                  </p>
 
-  {/* FEATURES */}
-  <div className="mt-5 flex flex-wrap justify-center gap-2">
-    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
-      ✓ Free Setup
-    </span>
+                  {/* FEATURES */}
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
+                      ✓ Free Setup
+                    </span>
 
-    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
-      ✓ UPI Payments
-    </span>
+                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+                      ✓ UPI Payments
+                    </span>
 
-    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">
-      ✓ Unlimited Products
-    </span>
+                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">
+                      ✓ Unlimited Products
+                    </span>
 
-    <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-medium">
-      ✓ Custom Domain
-    </span>
-  </div>
-<div className="mt-6 flex justify-center">
-  <div className="px-4 py-2 rounded-full bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-100">
-    <span className="text-sm font-medium text-violet-700">
-      🎉 Start selling online today
-    </span>
-  </div>
-</div>
-  {/* CTA BUTTONS */}
-  <div className="mt-8 flex flex-row sm:flex-row gap-3 justify-center w-full">
-    
-    <Link
-      to="/register"
-      onClick={() => setShowPopup(false)}
-      className="
+                    <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-medium">
+                      ✓ Custom Domain
+                    </span>
+                  </div>
+                  <div className="mt-6 flex justify-center">
+                    <div className="px-4 py-2 rounded-full bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-100">
+                      <span className="text-sm font-medium text-violet-700">
+                        🎉 Start selling online today
+                      </span>
+                    </div>
+                  </div>
+                  {/* CTA BUTTONS */}
+                  <div className="mt-8 flex flex-row sm:flex-row gap-3 justify-center w-full">
+                    <Link
+                      to="/register"
+                      onClick={() => setShowPopup(false)}
+                      className="
       group
       flex
       items-center
@@ -520,18 +591,18 @@ export default function LandingPage() {
       transition-all
       duration-300
       "
-    >
-      <UserPlus
-        size={20}
-        className="group-hover:rotate-12 transition-transform"
-      />
-      Create Store Free
-    </Link>
+                    >
+                      <UserPlus
+                        size={20}
+                        className="group-hover:rotate-12 transition-transform"
+                      />
+                      Create Store Free
+                    </Link>
 
-    <Link
-      to="/login"
-      onClick={() => setShowPopup(false)}
-      className="
+                    <Link
+                      to="/login"
+                      onClick={() => setShowPopup(false)}
+                      className="
       group
       flex
       items-center
@@ -552,29 +623,29 @@ export default function LandingPage() {
       transition-all
       duration-300
       "
-    >
-      <LogIn
-        size={20}
-        className="group-hover:translate-x-1 transition-transform"
-      />
-      Login
-    </Link>
-  </div>
+                    >
+                      <LogIn
+                        size={20}
+                        className="group-hover:translate-x-1 transition-transform"
+                      />
+                      Login
+                    </Link>
+                  </div>
 
-  {/* TRUST TEXT */}
-  <div className="mt-5 text-center">
-    <p className="text-xs text-gray-500">
-      Trusted by sellers to create stores, manage orders,
-      and grow online businesses.
-    </p>
-  </div>
-</>
+                  {/* TRUST TEXT */}
+                  <div className="mt-5 text-center">
+                    <p className="text-xs text-gray-500">
+                      Trusted by sellers to create stores, manage orders, and
+                      grow online businesses.
+                    </p>
+                  </div>
+                </>
               ) : (
                 <>
-  {/* USER INFO */}
-  <div className="flex flex-col items-center text-center">
-    <div
-      className="
+                  {/* USER INFO */}
+                  <div className="flex flex-col items-center text-center">
+                    <div
+                      className="
       w-16 h-16
       rounded-full
       bg-gradient-to-r
@@ -586,70 +657,69 @@ export default function LandingPage() {
       font-bold
       shadow-lg
       "
-    >
-      {user?.firstname?.charAt(0)?.toUpperCase()}
-    </div>
+                    >
+                      {user?.firstname?.charAt(0)?.toUpperCase()}
+                    </div>
 
-<div className="flex justify-center place-items-center gap-2">
-    <h2 className="text-xl sm:text-xl font-bold text-gray-900">
-      Welcome Back
-    </h2>
+                    <div className="flex justify-center place-items-center gap-2">
+                      <h2 className="text-xl sm:text-xl font-bold text-gray-900">
+                        Welcome Back
+                      </h2>
 
-    <p className="text-lg font-semibold text-[#559e83] mt-1">
-      {user?.firstname} 👋
-    </p>
+                      <p className="text-lg font-semibold text-[#559e83] mt-1">
+                        {user?.firstname} 👋
+                      </p>
+                    </div>
 
-</div>
+                    <p className="mt-2 text-gray-500 text-sm max-w-sm">
+                      Manage your products, categories, orders and revenue from
+                      your seller dashboard.
+                    </p>
+                  </div>
 
-    <p className="mt-2 text-gray-500 text-sm max-w-sm">
-      Manage your products, categories, orders and revenue
-      from your seller dashboard.
-    </p>
-  </div>
+                  {/* STATS */}
+                  <div className="grid grid-cols-2 gap-3 mt-6">
+                    <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
+                      <p className="text-xs text-blue-600 font-medium">
+                        Categories
+                      </p>
+                      <h3 className="text-2xl font-bold text-blue-700 mt-1">
+                        {TotalCategory || 0}
+                      </h3>
+                    </div>
 
-  {/* STATS */}
-  <div className="grid grid-cols-2 gap-3 mt-6">
-    <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-      <p className="text-xs text-blue-600 font-medium">
-        Categories
-      </p>
-      <h3 className="text-2xl font-bold text-blue-700 mt-1">
-        {TotalCategory || 0}
-      </h3>
-    </div>
+                    <div className="bg-green-50 border border-green-100 rounded-xl p-4">
+                      <p className="text-xs text-green-600 font-medium">
+                        Products
+                      </p>
+                      <h3 className="text-2xl font-bold text-green-700 mt-1">
+                        {TotalItems || 0}
+                      </h3>
+                    </div>
 
-    <div className="bg-green-50 border border-green-100 rounded-xl p-4">
-      <p className="text-xs text-green-600 font-medium">
-        Products
-      </p>
-      <h3 className="text-2xl font-bold text-green-700 mt-1">
-        {TotalItems || 0}
-      </h3>
-    </div>
+                    <div className="bg-orange-50 border border-orange-100 rounded-xl p-4">
+                      <p className="text-xs text-orange-600 font-medium">
+                        Orders
+                      </p>
+                      <h3 className="text-2xl font-bold text-orange-700 mt-1">
+                        {TotalOrders || 0}
+                      </h3>
+                    </div>
 
-    <div className="bg-orange-50 border border-orange-100 rounded-xl p-4">
-      <p className="text-xs text-orange-600 font-medium">
-        Orders
-      </p>
-      <h3 className="text-2xl font-bold text-orange-700 mt-1">
-        {TotalOrders || 0}
-      </h3>
-    </div>
+                    <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
+                      <p className="text-xs text-purple-600 font-medium">
+                        Revenue
+                      </p>
+                      <h3 className="text-2xl font-bold text-purple-700 mt-1">
+                        ₹{revenue || 0}
+                      </h3>
+                    </div>
+                  </div>
 
-    <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
-      <p className="text-xs text-purple-600 font-medium">
-        Revenue
-      </p>
-      <h3 className="text-2xl font-bold text-purple-700 mt-1">
-        ₹{revenue || 0}
-      </h3>
-    </div>
-  </div>
-
-  {/* STATUS */}
-  <div className="mt-4 flex justify-center">
-    <span
-      className="
+                  {/* STATUS */}
+                  <div className="mt-4 flex justify-center">
+                    <span
+                      className="
       inline-flex
       items-center
       gap-2
@@ -661,19 +731,19 @@ export default function LandingPage() {
       text-sm
       font-medium
       "
-    >
-      🟢 Store Active
-    </span>
-  </div>
+                    >
+                      🟢 Store Active
+                    </span>
+                  </div>
 
-  {/* ACTION BUTTON */}
-  <div className="mt-6">
-    <button
-      onClick={() => {
-        handleDashboard();
-        setShowPopup(false);
-      }}
-      className="
+                  {/* ACTION BUTTON */}
+                  <div className="mt-6">
+                    <button
+                      onClick={() => {
+                        handleDashboard();
+                        setShowPopup(false);
+                      }}
+                      className="
       w-full
       flex
       items-center
@@ -692,12 +762,12 @@ export default function LandingPage() {
       transition-all
       duration-300
       "
-    >
-      <LayoutDashboard size={20} />
-      Open Seller Dashboard
-    </button>
-  </div>
-</>
+                    >
+                      <LayoutDashboard size={20} />
+                      Open Seller Dashboard
+                    </button>
+                  </div>
+                </>
               )}
 
               {/* ❌ Close Button */}
@@ -776,15 +846,18 @@ export default function LandingPage() {
                     className="p-2 sm:p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
                   >
                     <div className="flex justify-center w-full place-items-center">
-     <f.icon className="w-9 h-9 text-[#559e83]" />
+                      <f.icon className="w-9 h-9 text-[#559e83]" />
                     </div>
-               <div>
-    <h3 className="mt-4 text-sm sm:text-lg font-semibold">{f.title}</h3>
-               </div>
-                <div>
-          <p className="mt-2 text-sm text-gray-600 text-center">{f.desc}</p>
-                </div>
-          
+                    <div>
+                      <h3 className="mt-4 text-sm sm:text-lg font-semibold">
+                        {f.title}
+                      </h3>
+                    </div>
+                    <div>
+                      <p className="mt-2 text-sm text-gray-600 text-center">
+                        {f.desc}
+                      </p>
+                    </div>
                   </motion.div>
                 </Reveal>
               ))}
@@ -1039,9 +1112,7 @@ export default function LandingPage() {
                 Choose the Right Plan
               </h2>
               <div className="mt-5 flex items-center justify-center gap-3">
-                <span
-                  className={!yearly ? "font-semibold text-[#4f994f]" : ""}
-                >
+                <span className={!yearly ? "font-semibold text-[#4f994f]" : ""}>
                   Monthly
                 </span>
                 <button
