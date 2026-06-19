@@ -1,5 +1,9 @@
 import fs from "fs";
 import { execSync } from "child_process";
+
+import { exec } from "child_process";
+import util from "util";
+
 export async function setupCustomDomain(domain, shopUsername, sslReady) {
   try {
     const configPath = `/etc/nginx/sites-available/${domain}`;
@@ -7,7 +11,19 @@ export async function setupCustomDomain(domain, shopUsername, sslReady) {
 
     const isSubdomain = domain.split(".").length > 2;
     const serverNames = isSubdomain ? domain : `${domain} www.${domain}`;
+const certPath =
+  `/etc/letsencrypt/live/${domain}/fullchain.pem`;
 
+const keyPath =
+  `/etc/letsencrypt/live/${domain}/privkey.pem`;
+
+if (
+  sslReady &&
+  (!fs.existsSync(certPath) ||
+   !fs.existsSync(keyPath))
+) {
+  throw new Error("SSL files missing");
+}
     // ----------------------
     // HTTP block
     // ----------------------
@@ -85,11 +101,20 @@ server {
 
     fs.writeFileSync(configPath, nginxConfig, "utf-8");
 
-    if (!fs.existsSync(enabledPath)) {
-      fs.symlinkSync(configPath, enabledPath);
-    }
+    // if (!fs.existsSync(enabledPath)) {
+    //   fs.symlinkSync(configPath, enabledPath);
+    // }
+if (fs.existsSync(enabledPath)) {
+  fs.unlinkSync(enabledPath);
+}
 
-    execSync("sudo nginx -t && sudo systemctl reload nginx");
+fs.symlinkSync(configPath, enabledPath);
+    // execSync("sudo nginx -t && sudo systemctl reload nginx");
+
+const execAsync = util.promisify(exec);
+
+await execAsync("sudo nginx -t");
+await execAsync("sudo systemctl reload nginx");
 
     return { success: true, message: `✅ Nginx config set for ${domain}` };
   } catch (err) {

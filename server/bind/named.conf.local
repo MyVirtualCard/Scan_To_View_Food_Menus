@@ -1,0 +1,5 @@
+
+zone "national-super-market.onlineshop4u.in" {
+    type master;
+    file "C:\Users\god\Videos\OnlineShop4u\server\bind\zones\db.national-super-market.onlineshop4u.in";
+};

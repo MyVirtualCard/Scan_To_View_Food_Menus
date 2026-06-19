@@ -21,8 +21,14 @@ export function startCustomDomainCron(serverIp = "YOUR_SERVER_PUBLIC_IP") {
 
     try {
       const domains = await CustomDomainModel.find({
-        $or: [{ status: "pending_verification" }, { status: "pending" }],
-      });
+  status: {
+    $in: [
+      "pending_verification",
+      "dns_pending",
+      "pending"
+    ]
+  }
+});
 
       for (const domainRecord of domains) {
         const { customDomain, status } = domainRecord;
