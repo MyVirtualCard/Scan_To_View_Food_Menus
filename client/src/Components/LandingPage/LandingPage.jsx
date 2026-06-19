@@ -46,6 +46,14 @@ import template5 from "../../assets/Template_Image/9.png";
 import template6 from "../../assets/Template_Image/10.png";
 import template7 from "../../assets/Template_Image/11.png";
 import template8 from "../../assets/Template_Image/12.png";
+import new_template1 from "../../assets/Template_Image/new1.png";
+import new_template2 from "../../assets/Template_Image/new2.png";
+import new_template3 from "../../assets/Template_Image/new3.png";
+import new_template4 from "../../assets/Template_Image/new4.png";
+import new_template5 from "../../assets/Template_Image/new5.png";
+import new_template6 from "../../assets/Template_Image/new6.png";
+
+
 import { FaRegHandPointRight } from "react-icons/fa6";
 import { AppContext } from "../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
@@ -60,6 +68,50 @@ import WelcomeLottie from "../../assets/Lottie_Animation/Welcome.json"; // 👈 
 import WelcomeLottie2 from "../../assets/Lottie_Animation/Welcome plants.json"; // 👈 your animation
 import { LogOut, LayoutDashboard } from "lucide-react";
 import FloatingSupport from "./FloatingSupport";
+
+const templates = [
+  {
+    image: new_template1,
+    title: "National Super Market",
+    category: "Grocery Store",
+    description: "Perfect for supermarkets and daily essentials",
+    link: "/national-super-market",
+    color: "#8EB27A",
+  },
+  {
+    image: new_template2,
+    title: "Happy Feet Hub",
+    category: "Footwear Store",
+    description: "Ideal for shoe and fashion retailers",
+    link: "/happy-feet-hub",
+    color: "#1E3A8A",
+  },
+  {
+    image: new_template3,
+    title: "National Super Market",
+    category: "General Store",
+    description: "Multi-purpose online store design",
+    link: "/national-fashion",
+    color: "#4e4e4e",
+  },
+  {
+    image: new_template4,
+    title: "Glamora",
+    category: "Fashion Store",
+    description: "Women's clothing and boutique stores",
+    link: "/glamora",
+    color: "#C084FC",
+  },
+  {
+    image: new_template5,
+    title: "Lingam Men's Wear",
+    category: "Men's Fashion",
+    description: "Men's clothing and apparel stores",
+    link: "/lingam-mens-wear",
+    color: "#1E3A8A",
+  },
+];
+
 // Small helper to reveal sections on scroll
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -92,6 +144,7 @@ export default function LandingPage() {
     SelectedTemplate,
   } = useContext(AppContext);
 
+const swiperRef = useRef(null);
   let [clients, setClients] = useState([]);
   let [revenue, setRevenue] = useState(0);
   useEffect(() => {
@@ -933,6 +986,7 @@ export default function LandingPage() {
           </div>
         </section>
 
+
         {/* 3 Steps */}
         <section className="md:pt-15">
           <div className="max-w-7xl mx-auto px-4 text-center">
@@ -979,7 +1033,7 @@ export default function LandingPage() {
         </section>
 
         {/* ✅ Templates Slider */}
-        <section ref={templatesRef} className="md:pt-8 bg-gray-50">
+        {/* <section ref={templatesRef} className="md:pt-8 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4">
             <Reveal>
               <h2 className="text-2xl md:text-4xl font-bold text-center">
@@ -1027,8 +1081,184 @@ export default function LandingPage() {
               </Swiper>
             </div>
           </div>
-        </section>
+        </section> */}
+        {/* ✅ Demo Templates Slider */}
+        <section ref={templatesRef} className="md:pt-8 bg-gray-50 relative">
+          <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-12">
+  <span className="inline-flex items-center px-4 py-2 rounded-full bg-[#559e83]/10 text-[#559e83] font-semibold">
+    ✨ Ready-Made Store Designs
+  </span>
 
+  <h2 className="mt-4 text-4xl md:text-5xl font-extrabold">
+    Launch Faster with
+    <span className="text-[#559e83]"> Professional Templates</span>
+  </h2>
+
+  <p className="max-w-2xl mx-auto mt-4 text-gray-600">
+    Choose from industry-specific templates for grocery,
+    fashion, electronics, footwear and more.
+  </p>
+</div>
+
+
+            <div className="my-10 mx-auto relative">
+           <Swiper
+  modules={[Autoplay, Navigation, Pagination]}
+  onSwiper={(swiper) => (swiperRef.current = swiper)}
+  spaceBetween={24}
+  slidesPerView={window.innerWidth > 756 ? 5 : 2}
+  navigation={{
+    prevEl: ".custom-prev",
+    nextEl: ".custom-next",
+  }}
+  pagination={{ clickable: true }}
+  autoplay={{
+    delay: 2500,
+    disableOnInteraction: false,
+    pauseOnMouseEnter: true,
+  }}
+  breakpoints={{
+    640: { slidesPerView: 2 },
+    1024: { slidesPerView: 5 },
+  }}
+>
+                
+                {templates.map((template, idx) => (
+       <SwiperSlide key={idx}>
+  <motion.div
+    onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
+    onMouseLeave={() => swiperRef.current?.autoplay?.start()}
+    whileHover={{
+      // y: -10,
+      scale:0.96,
+      transition: { duration: 0.3 },
+    }}
+    className="group relative overflow-hidden rounded-3xl bg-white border border-gray-100 shadow-md hover:shadow-2xl transition-all duration-500"
+  >
+    {/* Image */}
+    <div className="relative overflow-hidden">
+      <motion.img
+        src={template.image}
+        alt={template.title}
+        className="w-full"
+        whileHover={{ scale: 1.08 }}
+        transition={{ duration: 0.5 }}
+      />
+
+      {/* Dark Overlay */}
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-500" />
+
+      {/* Demo Button */}
+  <div className="absolute inset-0 flex items-center justify-center">
+  <a
+    href={`https://onlineshop4u.in${template.link}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="
+      opacity-0
+      scale-75
+      group-hover:opacity-100
+      group-hover:scale-100
+      transition-all
+      duration-500
+    "
+  >
+    <div className="relative flex items-center justify-center">
+      
+      {/* Pulse Rings */}
+      <span className="absolute h-24 w-24 rounded-full bg-white/20 animate-ping"></span>
+      <span className="absolute h-20 w-20 rounded-full bg-white/30"></span>
+
+      {/* Main Button */}
+      <div
+        className="
+          relative
+          h-16 w-16
+          rounded-full
+          bg-white
+          shadow-2xl
+          flex items-center justify-center
+          hover:scale-110
+          transition-all
+          duration-300
+        "
+      >
+        <svg
+          className="w-6 h-6 text-[#559e83] ml-1"
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          <path d="M6 4l10 6-10 6V4z" />
+        </svg>
+      </div>
+
+      {/* Label */}
+      <div className="absolute -bottom-14 whitespace-nowrap">
+        <span
+          className="
+            px-4 py-2
+            rounded-full
+            bg-white
+            text-gray-900
+            text-sm
+            font-bold
+            shadow-xl
+          "
+        >
+          View Live Demo
+        </span>
+      </div>
+    </div>
+  </a>
+</div>
+      {/* Category Badge */}
+      {/* <div
+        className="absolute top-4 left-15 px-3 py-1 rounded-full text-white text-xs font-semibold shadow-lg"
+        style={{ background: template.color }}
+      >
+        {template.category}
+      </div> */}
+    </div>
+
+    {/* Content */}
+    {/* <div className="p-5">
+      <h3 className="font-bold text-lg text-gray-900">
+        {template.title}
+      </h3>
+
+      <p className="text-sm text-gray-500 mt-2 line-clamp-2">
+        {template.description}
+      </p>
+    </div> */}
+  </motion.div>
+</SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+  <div className="bg-white p-5 rounded-2xl text-center shadow">
+    <h3 className="text-3xl font-bold text-[#559e83]">01</h3>
+    <p>Custom Template</p>
+  </div>
+
+  <div className="bg-white p-5 rounded-2xl text-center shadow">
+    <h3 className="text-3xl font-bold text-[#559e83]">10+</h3>
+    <p>Business Types</p>
+  </div>
+
+  <div className="bg-white p-5 rounded-2xl text-center shadow">
+    <h3 className="text-3xl font-bold text-[#559e83]">100%</h3>
+    <p>Mobile Friendly</p>
+  </div>
+
+  <div className="bg-white p-5 rounded-2xl text-center shadow">
+    <h3 className="text-3xl font-bold text-[#559e83]">24/7</h3>
+    <p>Support</p>
+  </div>
+</div>
+          </div>
+        </section>
         {/* Built for all types */}
         <section className="md:pt-1">
           <div className="max-w-7xl mx-start px-4 grid lg:grid-cols-2 gap-10 items-center">
