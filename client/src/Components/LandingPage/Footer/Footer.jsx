@@ -50,7 +50,7 @@ export default function Footer({ refs, handleScrollTo }) {
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Brand */}
           <div>
-            <div className="bg-white rounded-xl p-3 inline-block shadow-lg">
+            <div className="bg-[#ebf1ed] rounded-md p-3 inline-block shadow-lg">
               <img src={logo} alt="OnlineShop4U" className="w-32" />
             </div>
 

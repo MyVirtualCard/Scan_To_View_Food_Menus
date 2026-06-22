@@ -147,6 +147,8 @@ export default function LandingPage() {
 const swiperRef = useRef(null);
   let [clients, setClients] = useState([]);
   let [revenue, setRevenue] = useState(0);
+const [productType, setProductType] = useState("store");
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -424,6 +426,58 @@ const swiperRef = useRef(null);
       ],
     },
   ];
+  const storePlans = plans.map((plan) => ({
+  ...plan,
+  features: plan.features.filter(
+    (f) =>
+      ![
+        "With Android app",
+        "Android App Integration",
+        "App publishing support",
+      ].includes(f)
+  ),
+}));
+// const appPlans = plans.map((plan) => ({
+//   ...plan,
+
+//   // Change title
+//   name:
+//     plan.name === "Welcome Plan"
+//       ? "Welcome App Plan"
+//       : plan.name.replace("Plan", "App Plan"),
+
+//   // Increase pricing by ₹5000 yearly and ₹500 monthly
+//   yearly: plan.yearly + 5000,
+//   monthly: plan.monthly + 500,
+
+//   // Ensure app features exist
+//   features: [
+//     ...plan.features,
+//     ...(plan.features.includes("With Android app")
+//       ? []
+//       : ["With Android app"]),
+//     ...(plan.features.includes("Android App Integration")
+//       ? []
+//       : ["Android App Integration"]),
+//     ...(plan.features.includes("App publishing support")
+//       ? []
+//       : ["App publishing support"]),
+//   ],
+// }));
+const appPlans = plans
+  .filter((plan) => plan.name !== "Welcome Plan")
+  .map((plan) => ({
+    ...plan,
+    name: plan.name.replace("Plan", "App Plan"),
+    yearly: plan.yearly + 5000,
+    monthly: plan.monthly + 500,
+  }));
+const displayedPlans =
+  productType === "store"
+    ? storePlans
+    : appPlans.filter(
+        (plan) => plan.name !== "Welcome App Plan"
+      );
   const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
@@ -1295,7 +1349,7 @@ const swiperRef = useRef(null);
                   <ul className="space-y-2">
                     {[
                       "Grocery Store",
-                      "Food Vendors",
+                      
                       "Clothing & Boutique Shops",
                       "Fruit/Vegetable Vendors",
                     ].map((x) => (
@@ -1341,31 +1395,103 @@ const swiperRef = useRef(null);
               <h2 className="text-2xl md:text-4xl font-bold">
                 Choose the Right Plan
               </h2>
-              <div className="mt-5 flex items-center justify-center gap-3">
-                <span className={!yearly ? "font-semibold text-[#4f994f]" : ""}>
-                  Monthly
-                </span>
-                <button
-                  onClick={() => setYearly(!yearly)}
-                  className="relative w-14 h-7 rounded-full bg-green-300"
-                >
-                  <span
-                    className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform ${
-                      yearly ? "translate-x-7" : ""
-                    }`}
-                  />
-                </button>
-                <span className={yearly ? "font-semibold text-[#4f994f]" : ""}>
-                  Annually
-                </span>
-              </div>
-              <span className="ml-2 text-xs text-emerald-600">
-                Save more with annual billing!
-              </span>
-            </Reveal>
+            <div className="mt-6 flex flex-col items-center">
+  <div className="relative flex items-center gap-4">
 
-            <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-              {plans.map((p, i) => (
+    <span
+      className={`font-medium transition ${
+        !yearly ? "text-emerald-600" : "text-gray-500"
+      }`}
+    >
+      Monthly
+    </span>
+
+    <button
+      onClick={() => setYearly(!yearly)}
+      className="relative w-16 h-8 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 shadow-lg"
+    >
+      <motion.span
+        layout
+        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md ${
+          yearly ? "left-9" : "left-1"
+        }`}
+      />
+    </button>
+
+    <span
+      className={`font-medium transition ${
+        yearly ? "text-emerald-600" : "text-gray-500"
+      }`}
+    >
+      Annually
+    </span>
+
+    <span className="ml-2 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+      Save 30%
+    </span>
+  </div>
+
+  <p className="mt-2 text-sm text-emerald-600">
+    🚀 Save more with annual billing
+  </p>
+</div>
+            </Reveal>
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.5 }}
+  className="mt-8 flex justify-center"
+>
+  <div className="relative flex gap-10 items-center p-1 rounded-xl bg-white/80 backdrop-blur-lg border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+
+    {/* Sliding Background */}
+    <motion.div
+      layout
+      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-sm 
+      bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500
+      shadow-[0_0_25px_rgba(16,185,129,0.45)]
+      ${
+        productType === "app"
+          ? "translate-x-full"
+          : "translate-x-0"
+      }`}
+    />
+
+    <button
+      onClick={() => setProductType("store")}
+      className={`relative z-10 px-6 py-3 rounded-sm font-semibold transition-all duration-300 border border-gray-300 ${
+        productType === "store"
+          ? "text-white border-none"
+          : "text-slate-700 hover:text-emerald-600"
+      }`}
+    >
+      🛒 Ecommerce Store
+    </button>
+
+    <button
+      onClick={() => setProductType("app")}
+      className={`relative z-10 px-6 py-3 rounded-sm font-semibold transition-all duration-300 border border-gray-300 ${
+        productType === "app"
+          ? "text-white border-none"
+          : "text-slate-700 hover:text-cyan-600"
+      }`}
+    >
+      📱 Store + Android App
+    </button>
+  </div>
+</motion.div>
+
+   <div
+  className={`mt-10 grid gap-6 items-stretch ${
+    productType === "app"
+      ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-3 max-w-6xl mx-auto"
+      : "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
+  }`}
+>
+              {displayedPlans.map(
+  (p, i) => (
                 <Reveal key={i} delay={i * 0.05}>
                   <motion.div
                     whileHover={{ y: -6 }}
@@ -1404,6 +1530,7 @@ const swiperRef = useRef(null);
                       Get Started
                     </Link>
                   </motion.div>
+                  
                 </Reveal>
               ))}
             </div>

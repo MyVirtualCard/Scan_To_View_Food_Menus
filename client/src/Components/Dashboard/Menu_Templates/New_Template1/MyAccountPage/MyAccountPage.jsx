@@ -94,7 +94,7 @@ const MyAccountPage = () => {
     return null; // or loading skeleton
   }
   return (
-    <div className="max-w-8xl max-h-[90vh] relative py-[0vh]">
+    <div className="max-w-8xl max-h-[90vh] relative pt-[10vh]">
       <div className="flex max-h-[90vh] gap-4 relative ">
 
 <div className="sticky top-10 left-0 z-999">

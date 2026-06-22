@@ -181,7 +181,7 @@ const finalGrandTotal =
   return (
     <>
       <div
-        className="cart_product w-full max-w-7xl mx-auto sm:mb-5 relative sm:pt-[10vh]
+        className="cart_product w-full max-w-7xl mx-auto sm:mb-5 relative pt-[10vh]
      "
       >
         {/* Signup  popup */}

@@ -112,7 +112,7 @@ const AddressModal = ({ open, onClose, title, children }) => {
         }}
       >
         {({ isSubmitting }) => (
-          <Form className="space-y-6">
+          <Form className="space-y-6 py-3">
             {/* ---------------- Contact Section ---------------- */}
 
             <div className="bg-white rounded-xl p-2 sm:p-5 shadow-sm border border-gray-200">

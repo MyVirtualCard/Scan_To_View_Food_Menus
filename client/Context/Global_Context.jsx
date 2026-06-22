@@ -11,11 +11,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 import { motion } from "framer-motion";
+import { showCartToast } from "./showCartToast";
 export const AppContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
   const location = useLocation();
   const backendUrl = import.meta.env.VITE_APP_BACKEND_API_URL;
+  let navigate = useNavigate();
 
   // -----------------------------
   // Auth & User
@@ -266,152 +268,6 @@ export const AppContextProvider = ({ children }) => {
     sessionStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  // const addToCart = (
-  //   product,
-  //   selectedOption = null,
-  //   quantity = 1
-  // ) => {
-  //   if (!product?._id) return;
-
-  //   setCart((prev) => {
-  //     const productHasVariants =
-  //       product.variants?.length > 0 ||
-  //       product.sizes?.length > 0 ||
-  //       product.footwearVariants?.length > 0 ||
-  //       product.electronicVariants?.length > 0;
-
-  //     if (productHasVariants && !selectedOption) {
-  //       toast.error("Please select a variant");
-  //       return prev;
-  //     }
-
-  //     // Normalize variant ID
-  //     const variantId =
-  //       selectedOption?.variantId ||
-  //       selectedOption?.colorId ||
-  //       null;
-
-  //     const cartKey = variantId
-  //       ? `${product._id}_${variantId}`
-  //       : `${product._id}_base`;
-
-  //     const availableStock =
-  //       selectedOption?.stock ?? product.stock ?? 0;
-
-  //     if (availableStock <= 0) {
-  //       toast.error("Out of stock");
-  //       return prev;
-  //     }
-
-  //     const existingIndex = prev.findIndex(
-  //       (item) => item.cartKey === cartKey
-  //     );
-
-  //     // 🔥 If item already in cart
-  //     if (existingIndex !== -1) {
-  //       const updated = [...prev];
-  //       const existingItem = updated[existingIndex];
-
-  //       const newQuantity =
-  //         existingItem.quantity + quantity;
-
-  //       if (newQuantity > availableStock) {
-  //         toast.error(
-  //           `Only ${availableStock} item(s) available`
-  //         );
-  //         return prev;
-  //       }
-
-  //       updated[existingIndex] = {
-  //         ...existingItem,
-  //         quantity: newQuantity,
-  //       };
-
-  //       toast.success("Quantity updated in cart");
-  //       return updated;
-  //     }
-
-  //     // 🔥 New item
-  //     if (quantity > availableStock) {
-  //       toast.error(
-  //         `Only ${availableStock} item(s) available`
-  //       );
-  //       return prev;
-  //     }
-
-  //     const image =
-  //       selectedOption?.ImageAddress?.[0] ||
-  //       selectedOption?.images?.[0]?.url ||
-  //       product.ImageAddress?.[0] ||
-  //       product.images?.[0]?.url ||
-  //       null;
-
-  //     toast.success("Added to cart");
-
-  //     return [
-  //       ...prev,
-  //       {
-  //         cartKey,
-  //         productId: product._id,
-  //         variantId,
-  //         shopId: product.shopId,
-  //         productType: product.productType,
-  //         name: product.itemName,
-  //         slug: product.slug,
-  //         image,
-  //         price: Number(
-  //           selectedOption?.price ??
-  //             product.offerPrice ??
-  //             product.price
-  //         ),
-  //         originalPrice: Number(
-  //           selectedOption?.originalPrice ??
-  //             product.price
-  //         ),
-  //         quantity,
-  //         label: selectedOption?.label ?? null,
-  //         discount: selectedOption?.discount ?? 0,
-  //         gst: selectedOption?.gst ?? 0,
-  //         colorCode: selectedOption?.colorCode ?? null,
-  //         colorName: selectedOption?.colorName ?? null,
-  //         stock: availableStock,
-  //       },
-  //     ];
-  //   });
-  // };
-
-  //   const updateQuantity = (cartKey, newQty) => {
-  //   setCart((prev) => {
-  //     const item = prev.find((i) => i.cartKey === cartKey);
-  //     if (!item) return prev;
-
-  //     // Remove if 0
-  //     if (newQty <= 0) {
-  //       return prev.filter((i) => i.cartKey !== cartKey);
-  //     }
-
-  //     // Prevent stock overflow
-  //     if (newQty > item.stock) {
-  //       toast.error(`Only ${item.stock} available`);
-  //       return prev;
-  //     }
-
-  //     return prev.map((i) =>
-  //       i.cartKey === cartKey
-  //         ? { ...i, quantity: newQty }
-  //         : i
-  //     );
-  //   });
-  // };
-  //   const removeFromCart = (cartKey) => {
-  //   setCart((prev) =>
-  //     prev.filter((item) => item.cartKey !== cartKey)
-  //   );
-  // };
-  // const getItemQuantity = (cartKey) => {
-  //   const item = cart.find((i) => i.cartKey === cartKey);
-  //   return item ? item.quantity : 0;
-  // };
   const buildCartKey = (item, selectedOption = null) => {
     const itemId = item?._id || item?.id || item?.slug;
 
@@ -441,10 +297,49 @@ export const AppContextProvider = ({ children }) => {
     if (!cartKey || !Array.isArray(cart)) return 0;
     return cart.find((item) => item.cartKey === cartKey)?.quantity ?? 0;
   };
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
 
+  const cartDrawerTimer = useRef(null);
+
+  const openCartDrawerWithDelay = () => {
+    if (cartDrawerTimer.current) {
+      clearTimeout(cartDrawerTimer.current);
+    }
+
+    cartDrawerTimer.current = setTimeout(() => {
+      setIsCartDrawerOpen(true);
+    }, 1000); // 1 seconds
+  };
+  // let shopUsername = shop[0]?.shopUsername;
+  let customDomain = shop[0]?.customDomain;
+  let isCustomDomainEnabled = shop[0]?.isCustomDomainEnabled;
+  const isCustomDomainActive = Boolean(customDomain) && isCustomDomainEnabled;
+
+  const basePath = isCustomDomainActive ? "/" : `/${shopUsername}`;
+  const cleanBasePath = basePath === "/" ? "" : basePath;
+
+  const navbarTheme = shop[0]?.theme?.navbar || {};
+  const coreTheme = shop[0]?.theme?.core || {};
+
+  const themeColors = {
+    background: navbarTheme.background || "#0b5d5b",
+    text: navbarTheme.text || "#ffffff",
+    hoverText: navbarTheme.hoverText || coreTheme.primary || "#f97316",
+    iconColor: navbarTheme.iconColor || "#ffffff",
+    searchBg: "#ffffff",
+    searchText: "#1f2937",
+    searchPlaceholder: "#9ca3af",
+    badgeBg: coreTheme.primary || "#ef4444",
+    badgeText: coreTheme.buttonText || "#ffffff",
+  };
+
+  const mobileNavbarStyle = {
+    backgroundColor: themeColors.background,
+    color: themeColors.text,
+    iconColor: themeColors.iconColor,
+  };
   const addToCart = (product, selectedOption = null, quantity = 1) => {
     if (!product?._id) return;
-console.log(selectedOption)
     setCart((prev) => {
       const productHasVariants =
         product.variants?.length > 0 ||
@@ -488,6 +383,23 @@ console.log(selectedOption)
           quantity: newQuantity,
         };
 
+        const image =
+          selectedOption?.ImageAddress?.[0] ||
+          selectedOption?.images?.[0]?.url ||
+          product.ImageAddress?.[0] ||
+          product.images?.[0]?.url ||
+          product.image?.url ||
+          null;
+        showCartToast({
+          image,
+          name: product.itemName,
+          label: selectedOption?.label,
+          quantity,
+          navigate,
+          cleanBasePath,
+          mobileNavbarStyle,
+        });
+        openCartDrawerWithDelay();
         return updated;
       }
 
@@ -504,6 +416,16 @@ console.log(selectedOption)
         product.image?.url ||
         null;
 
+      showCartToast({
+        image,
+        name: product.itemName,
+        label: selectedOption?.label,
+        quantity,
+        navigate,
+        cleanBasePath,
+        mobileNavbarStyle,
+      });
+      openCartDrawerWithDelay();
       return [
         ...prev,
         {
@@ -549,6 +471,27 @@ console.log(selectedOption)
     });
   };
 
+  // const updateQuantity = (cartKey, newQty) => {
+  //   if (!cartKey) return;
+
+  //   setCart((prev) => {
+  //     const item = prev.find((i) => i.cartKey === cartKey);
+  //     if (!item) return prev;
+
+  //     if (newQty <= 0) {
+  //       return prev.filter((i) => i.cartKey !== cartKey);
+  //     }
+
+  //     if (newQty > item.stock) {
+  //       toast.error(`Only ${item.stock} available`);
+  //       return prev;
+  //     }
+
+  //     return prev.map((i) =>
+  //       i.cartKey === cartKey ? { ...i, quantity: newQty } : i,
+  //     );
+  //   });
+  // };
   const updateQuantity = (cartKey, newQty) => {
     if (!cartKey) return;
 
@@ -557,6 +500,10 @@ console.log(selectedOption)
       if (!item) return prev;
 
       if (newQty <= 0) {
+        toast.success(`${item.name} removed from cart!`, {
+          icon: "🗑️",
+        });
+
         return prev.filter((i) => i.cartKey !== cartKey);
       }
 
@@ -570,13 +517,23 @@ console.log(selectedOption)
       );
     });
   };
-
+  // const removeFromCart = (cartKey) => {
+  //   if (!cartKey) return;
+  //   setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
+  // };
   const removeFromCart = (cartKey) => {
     if (!cartKey) return;
-    setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
-  };
 
+    const item = cart.find((i) => i.cartKey === cartKey);
+
+    setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
+
+    toast.success(`${item?.name || "Item"} removed from cart!`, {
+      icon: "🗑️",
+    });
+  };
   // ✅ Check if Item is in Cart
+
   const isInCart = (id, selectedSize = null, selectedVariant = null) =>
     !!cart.find((i) => isSameItem(i, id, selectedSize, selectedVariant));
 
@@ -936,6 +893,29 @@ console.log(selectedOption)
       return [...prev, optimisticItem];
     });
 
+    // try {
+    //   const url = currentlyExists
+    //     ? `${backendUrl}/api/clientAuth/wishlist/remove`
+    //     : `${backendUrl}/api/clientAuth/wishlist/add`;
+
+    //   await axios.post(
+    //     url,
+    //     { productId, variantId },
+    //     { withCredentials: true },
+    //   );
+
+    //   // fetch only after successful server update
+    //   await fetchWishlist();
+
+    //   return true;
+    // } catch (error) {
+    //   await fetchWishlist(); // rollback from backend truth
+    //   toast.error(error?.response?.data?.message || "Wishlist update failed");
+    //   return false;
+    // } finally {
+    //   setWishlistLoadingKey(null);
+    // }
+
     try {
       const url = currentlyExists
         ? `${backendUrl}/api/clientAuth/wishlist/remove`
@@ -947,13 +927,24 @@ console.log(selectedOption)
         { withCredentials: true },
       );
 
-      // fetch only after successful server update
       await fetchWishlist();
+
+      if (currentlyExists) {
+        toast.success("Removed from wishlist", {
+          icon: "💔",
+        });
+      } else {
+        toast.success("Added to wishlist", {
+          icon: "❤️",
+        });
+      }
 
       return true;
     } catch (error) {
-      await fetchWishlist(); // rollback from backend truth
+      await fetchWishlist();
+
       toast.error(error?.response?.data?.message || "Wishlist update failed");
+
       return false;
     } finally {
       setWishlistLoadingKey(null);
@@ -1227,6 +1218,8 @@ console.log(selectedOption)
     setWishlistLoadingKey,
     saveCartItemToWishlist,
     isInWishlistBySelection,
+    isCartDrawerOpen,
+    setIsCartDrawerOpen,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

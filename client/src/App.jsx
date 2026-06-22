@@ -26,12 +26,12 @@ import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 import ScrollToTop from "./ScrollToTop.jsx";
 
 // Lazy-loaded route groups
-const DashboardRoutes = React.lazy(() =>
-  import("./Routes/DashboardRoutes.jsx")
+const DashboardRoutes = React.lazy(
+  () => import("./Routes/DashboardRoutes.jsx"),
 );
 const ShopRoutes = React.lazy(() => import("./Routes/ShopRoutes.jsx"));
-const SuperAdminRoutes = React.lazy(() =>
-  import("./Routes/SuperAdminRoutes.jsx")
+const SuperAdminRoutes = React.lazy(
+  () => import("./Routes/SuperAdminRoutes.jsx"),
 );
 
 // Preload heavy routes after app loads
@@ -92,17 +92,17 @@ const App = () => {
       const apiUrl =
         pathSegments.length > 0
           ? `${backendUrl}/api/menu_template/${encodeURIComponent(
-              pathSegments[0]
+              pathSegments[0],
             )}`
           : `${backendUrl}/api/menu_template/customTemp/${encodeURIComponent(
-              hostname
+              hostname,
             )}`;
 
       const source = axios.CancelToken.source();
       const timeoutMs = 8000;
       const timeout = setTimeout(
         () => source.cancel(`timeout:${timeoutMs}`),
-        timeoutMs
+        timeoutMs,
       );
 
       const res = await axios.get(apiUrl, {
@@ -140,57 +140,62 @@ const App = () => {
 
   return (
     <>
-<Toaster
-  position="top-center"
-  toastOptions={{
-    duration: 3000,
+      <Toaster
+        position="top-center"
+        gutter={12}
+        containerStyle={{
+          top: 20,
+          right: 20,
+        }}
+        toastOptions={{
+          duration: 3000,
 
-    style: {
-      borderRadius: "3px",
-      padding: "10px 12px",
-      fontSize: "13px",
-      fontWeight: 500,
-      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-      zIndex:99999
-    },
-    success: {
-      style: {
-        background: "#e6f9ed",
-        color: "#0a4d2c",
-        border: "1px solid #b5e1c2",
-      },
-      iconTheme: {
-        primary: "#22c55e",
-        secondary: "white",
-      },
-    },
-    error: {
-      style: {
-        background: "#fdeaea",
-        color: "#7a1e1e",
-        border: "1px solid #f5b5b5",
-      },
-      iconTheme: {
-        primary: "#ef4444",
-        secondary: "white",
-      },
-    },
-    loading: {
-      style: {
-        background: "#e8f2ff",
-        color: "#1d4ed8",
-        border: "1px solid #b3d1ff",
-      },
-      iconTheme: {
-        primary: "#3b82f6",
-        secondary: "white",
-      },
-    },
-  }}
-/>
+          style: {
+            borderRadius: "3px",
+            padding: "10px 12px",
+            fontSize: "13px",
+            fontWeight: 500,
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+            zIndex: 99999,
+          },
+          success: {
+            style: {
+              background: "#e6f9ed",
+              color: "#0a4d2c",
+              border: "1px solid #b5e1c2",
+            },
+            iconTheme: {
+              primary: "#22c55e",
+              secondary: "white",
+            },
+          },
+          error: {
+            style: {
+              background: "#fdeaea",
+              color: "#7a1e1e",
+              border: "1px solid #f5b5b5",
+            },
+            iconTheme: {
+              primary: "#ef4444",
+              secondary: "white",
+            },
+          },
+          loading: {
+            style: {
+              background: "#e8f2ff",
+              color: "#1d4ed8",
+              border: "1px solid #b3d1ff",
+            },
+            iconTheme: {
+              primary: "#3b82f6",
+              secondary: "white",
+            },
+          },
+        }}
+      />
 
-      <Suspense >
-      <ScrollToTop/>
+      <Suspense>
+        <ScrollToTop />
         <Routes>
           {/* Landing page only on main domain */}
           {isMainDomain && <Route path="/" element={<LandingPage />} />}
@@ -203,9 +208,14 @@ const App = () => {
           <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Client Dashboard */}
-          <Route path="/client/*" element={<Suspense fallback={<PageLoader/>}>
-            <DashboardRoutes plan={plan} />
-            </Suspense>} />
+          <Route
+            path="/client/*"
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <DashboardRoutes plan={plan} />
+              </Suspense>
+            }
+          />
 
           {/* Shop Routes */}
           {/* <Route
@@ -225,7 +235,7 @@ const App = () => {
               </>
             }
           /> */}
-<Route path="/*" element={<ShopRoutes />} />
+          <Route path="/*" element={<ShopRoutes />} />
 
           {/* Super Admin */}
           <Route

@@ -101,23 +101,23 @@ useEffect(() => {
 
   return () => window.removeEventListener("scroll", handleScroll);
 }, [lastScrollY]);
-console.log(mobileNavbarStyle)
+
   return (
-  <div className="w-full max-w-sm  mx-auto">
+  <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[998] min-h-[10vh] ">
   <header
     style={mobileNavbarStyle}
-    className="sticky top-0 z-50 min-h-[10vh] overflow-hidden shadow-md px-2"
+    className=" min-h-[10vh] px-2 "
   >
-    <div className="px-0 pt-2 pb-3">
-      <div className={`flex ${isShopHomePage ? "items-start" : "items-center"} justify-between gap-3`}>
+    <div className="px-0 min-h-[10vh] ">
+      <div className="flex items-center justify-between gap-2 place-items-center min-h-[10vh]">
         <div className="min-w-0">
-          <h1
-            onClick={() => navigate(buildPath())}
-            className="cursor-pointer truncate text-xl font-semibold"
-            style={{ color: themeColors.text }}
-          >
-            {Shop?.shopName}
-          </h1>
+      <h1
+  onClick={() => navigate(buildPath())}
+  className="truncate text-lg font-bold leading-tight cursor-pointer"
+  style={{ color: themeColors.text }}
+>
+  {Shop?.shopName}
+</h1>
 
           {!isShopHomePage && (
             <small style={{ color: themeColors.text, opacity: 0.8 }} className="text-[12px]">
@@ -126,28 +126,42 @@ console.log(mobileNavbarStyle)
           )}
 
           {isShopHomePage && (
-            <button
-              type="button"
-              onClick={() => navigate(`/${Shop?.shopUsername}/my-account/address`)}
-              className="mt-2 flex min-w-0 flex-col items-start text-left"
-              
-            >
-              <div
-                className="flex min-w-0 items-center gap-1 text-[12px] font-medium"
-                style={{ color: themeColors.text }}
-              >
-                <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: themeColors.iconColor }} />
-                <span className="truncate max-w-[180px]">{addressTitle}</span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: themeColors.iconColor }} />
-              </div>
+      <button
+  type="button"
+  onClick={() =>
+    navigate(`/${Shop?.shopUsername}/my-account/address`)
+  }
+  className="mt-1 flex flex-col items-start text-left w-full"
+>
+  <div
+    className="flex items-center gap-1 text-xs font-medium"
+    style={{ color: themeColors.text }}
+  >
+    <MapPin
+      className="w-3 h-3 flex-shrink-0"
+      style={{ color: themeColors.iconColor }}
+    />
 
-              <p
-                className="mt-1 max-w-[220px] truncate text-[10px] leading-tight"
-                style={{ color: themeColors.text, opacity: 0.75 }}
-              >
-                {addressSubtitle}
-              </p>
-            </button>
+    <span className="truncate max-w-[140px]">
+      {addressTitle}
+    </span>
+
+    <ChevronDown
+      className="w-3 h-3 flex-shrink-0"
+      style={{ color: themeColors.iconColor }}
+    />
+  </div>
+
+  <p
+    className="text-[10px] truncate max-w-[170px]"
+    style={{
+      color: themeColors.text,
+      opacity: 0.7,
+    }}
+  >
+    {addressSubtitle}
+  </p>
+</button>
           )}
         </div>
 
@@ -164,23 +178,25 @@ console.log(mobileNavbarStyle)
             )}
 
             {isLoggedIn && (
-              <div className="relative flex items-center gap-5">
-                <button
-                  onClick={() => navigate(buildPath("/view-wishlist"))}
-                  className="relative flex items-center transition-colors"
-                  style={{ color: themeColors.iconColor }}
-                >
-                  <Heart className="text-lg" />
-                  <span
-                    className="absolute -top-1 -right-2 text-[10px] rounded-full px-1 w-4 h-4 flex place-items-center justify-center"
-                    style={{
-                      backgroundColor: "red",
-                      color: "#fff",
-                    }}
-                  >
-                    {count || 0}
-                  </span>
-                </button>
+        <div className="flex items-center gap-4">
+             <button
+  onClick={() => navigate(buildPath("/view-wishlist"))}
+  className="relative"
+>
+  <Heart size={22} />
+
+  {count > 0 && (
+    <span
+      className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] flex items-center justify-center"
+      style={{
+        background: "#ef4444",
+        color: "#fff",
+      }}
+    >
+      {count}
+    </span>
+  )}
+</button>
 
                 <button
                   onClick={() => navigate(buildPath("/view-cart"))}
@@ -262,8 +278,8 @@ console.log(mobileNavbarStyle)
   <div
   className={`overflow-hidden transition-all duration-300 ease-in-out ${
     showSearch
-      ? "max-h-20 opacity-100 translate-y-0 mt-3"
-      : "max-h-0 opacity-0 -translate-y-2 mt-0"
+      ? "max-h-20 opacity-100 translate-y-0 pb-3"
+      : "max-h-0 opacity-0 -translate-y-2 pb-0"
   }`}
 >
   <div className="relative">

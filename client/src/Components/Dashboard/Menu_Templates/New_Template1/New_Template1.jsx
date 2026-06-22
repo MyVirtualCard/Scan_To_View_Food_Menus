@@ -60,6 +60,7 @@ import BottomNavbar from "./HomePage/NavBar/BottomNavbar";
 import MobileTopNavbar from "./HomePage/NavBar/MobileNavbar";
 import MobileCategoryStrip from "./HomePage/Category/MobileCategoryStrip";
 import DesktopNavbar from "./HomePage/NavBar/DesktopNavbar";
+import CartDrawer from "./CartDrawer";
 
 const New_Template1 = ({
   Shop,
@@ -266,110 +267,107 @@ const New_Template1 = ({
     // borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
   };
 
-const path = location.pathname;
+  const path = location.pathname;
 
-// normalize
-const shopBasePath = `/${Shop?.shopUsername}`;
+  // normalize
+  const shopBasePath = `/${Shop?.shopUsername}`;
 
-const isHome =
-  path === "/" || path === shopBasePath;
+  const isHome = path === "/" || path === shopBasePath;
 
-const isAllowedPage =
-  isHome ||
-  path.includes("/categories") ||
-  path.includes("/top-picks");
-  console.log(Shop?.shopName)
+  const isAllowedPage =
+    isHome || path.includes("/category") ||  path.includes(`${shopBasePath}/products`) || path.includes("/categories") || path.includes("/top-picks");
+
   return (
     <>
-             <Helmet>
-      {/* Basic Meta */}
-      <title>
-        {Shop?.shopName
-          ? `${Shop?.shopName} — Powered by OnlineShop4U`
-          : "OnlineShop4U — Create Your Store in Minutes"}
-      </title>
-    
-      <meta
-        name="description"
-        content={
-          Shop?.description ||
-          "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
-        }
-      />
-      <meta
-        name="keywords"
-        content="ecommerce, online shop builder, custom domain, shop, online store, business website"
-      />
-      <meta name="author" content={Shop?.shopName || "OnlineShop4U"} />
-    
-      {/* Open Graph */}
-      <meta
-        property="og:title"
-        content={
-          Shop?.shopName
-            ? `${Shop?.shopName} | OnlineShop4U`
-            : "Create Your Online Store in Minutes | OnlineShop4U"
-        }
-      />
-      <meta
-        property="og:description"
-        content={
-          Shop?.description ||
-          "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
-        }
-      />
-      <meta
-        property="og:image"
-        content={
-          Shop?.logo?.url
-            ? Shop?.logo.url
-            : "https://onlineshop4u.in/og-image.png"
-        }
-      />
-      <meta
-        property="og:url"
-        content={`https://onlineshop4u.in/${Shop?.alias || ""}`}
-      />
-      <meta property="og:type" content="website" />
-    
-      {/* Twitter Meta */}
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta
-        name="twitter:title"
-        content={
-          Shop?.shopName
-            ? `${Shop?.shopName} — OnlineShop4U`
-            : "OnlineShop4U — Launch Your Store Fast"
-        }
-      />
-      <meta
-        name="twitter:description"
-        content={
-          Shop?.description ||
-          "Create and manage your online store easily. Start selling today!"
-        }
-      />
-      <meta
-        name="twitter:image"
-        content={
-          Shop?.logo?.url
-            ? Shop?.logo.url
-            : "https://onlineshop4u.in/og-image.png"
-        }
-      />
-    
-      {/* ✅ Favicon — use shop logo if available */}
-      <link
-        rel="icon"
-        type="image/png"
-        href={Shop?.logo?.url || "/shop4ufav.png"}
-        sizes="32x32"
-      />
-      <link
-        rel="apple-touch-icon"
-        href={Shop?.logo?.url || "/shop4ufav.png"}
-      />
-    </Helmet>
+      <Helmet>
+        {/* Basic Meta */}
+        <title>
+          {Shop?.shopName
+            ? `${Shop?.shopName} — Powered by OnlineShop4U`
+            : "OnlineShop4U — Create Your Store in Minutes"}
+        </title>
+
+        <meta
+          name="description"
+          content={
+            Shop?.description ||
+            "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+          }
+        />
+        <meta
+          name="keywords"
+          content="ecommerce, online shop builder, custom domain, shop, online store, business website"
+        />
+        <meta name="author" content={Shop?.shopName || "OnlineShop4U"} />
+
+        {/* Open Graph */}
+        <meta
+          property="og:title"
+          content={
+            Shop?.shopName
+              ? `${Shop?.shopName} | OnlineShop4U`
+              : "Create Your Online Store in Minutes | OnlineShop4U"
+          }
+        />
+        <meta
+          property="og:description"
+          content={
+            Shop?.description ||
+            "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+          }
+        />
+        <meta
+          property="og:image"
+          content={
+            Shop?.logo?.url
+              ? Shop?.logo.url
+              : "https://onlineshop4u.in/og-image.png"
+          }
+        />
+        <meta
+          property="og:url"
+          content={`https://onlineshop4u.in/${Shop?.alias || ""}`}
+        />
+        <meta property="og:type" content="website" />
+
+        {/* Twitter Meta */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content={
+            Shop?.shopName
+              ? `${Shop?.shopName} — OnlineShop4U`
+              : "OnlineShop4U — Launch Your Store Fast"
+          }
+        />
+        <meta
+          name="twitter:description"
+          content={
+            Shop?.description ||
+            "Create and manage your online store easily. Start selling today!"
+          }
+        />
+        <meta
+          name="twitter:image"
+          content={
+            Shop?.logo?.url
+              ? Shop?.logo.url
+              : "https://onlineshop4u.in/og-image.png"
+          }
+        />
+
+        {/* ✅ Favicon — use shop logo if available */}
+        <link
+          rel="icon"
+          type="image/png"
+          href={Shop?.logo?.url || "/shop4ufav.png"}
+          sizes="32x32"
+        />
+        <link
+          rel="apple-touch-icon"
+          href={Shop?.logo?.url || "/shop4ufav.png"}
+        />
+      </Helmet>
       <div className="new_template1_container flex flex-col w-full   h-auto max-w-9xl mx-auto relative overflow-x-hidden">
         <ShopSEO Shop={Shop} />
 
@@ -652,15 +650,16 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
           </>
         )}
         {/* Scroll To Top */}
-        <ScrollToTopButton    mobileNavbarStyle={mobileNavbarStyle}
-            themeColors={themeColors}
-            coreTheme={coreTheme} />
+        <ScrollToTopButton
+          mobileNavbarStyle={mobileNavbarStyle}
+          themeColors={themeColors}
+          coreTheme={coreTheme}
+        />
 
         {/* Navbar */}
 
         <div className="hidden md:block relative">
-        
-            <DesktopNavbar
+          <DesktopNavbar
             Shop={Shop}
             open={open}
             setOpen={setOpen}
@@ -677,10 +676,10 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
           />
         </div>
 
-        <div
-          className="block md:hidden sticky top-0 z-50 overflow-hidden shadow-md"
-          style={mobileNavbarStyle}
-        >
+  <div
+  className="block md:hidden relative shadow-md"
+  style={mobileNavbarStyle}
+>
           <MobileTopNavbar
             Shop={Shop}
             open={open}
@@ -698,22 +697,18 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
           />
         </div>
         {isShopBasePage && (
-          <>
-        
-
+          <div className="pt-40 sm:pt-0">
             {/* <CategoryList Categories={Categories} Shop={Shop} /> */}
             <Banner Shop={Shop} />
-             {Categories?.length > 0 && (
-              <div className="hidden sm:block">
-
-       <MobileCategoryStrip Categories={Categories} Shop={Shop} />
-              </div>
-       
-            )}
-                {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
             {Categories?.length > 0 && (
-               <div className="sm:hidden">
-              <MobileCategoryStrip Categories={Categories} Shop={Shop} />
+              <div className="hidden sm:block">
+                <MobileCategoryStrip Categories={Categories} Shop={Shop} />
+              </div>
+            )}
+            {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
+            {Categories?.length > 0 && (
+              <div className="sm:hidden">
+                <MobileCategoryStrip Categories={Categories} Shop={Shop} />
               </div>
             )}
             {/* <CategoriesRow Categories={Categories} Shop={Shop} /> */}
@@ -748,41 +743,52 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
               />
             )}
 
-            <FeatureSection  mobileNavbarStyle={mobileNavbarStyle}
-            themeColors={themeColors}
-            coreTheme={coreTheme}/>
-            <NewsletterSection  mobileNavbarStyle={mobileNavbarStyle}
-            themeColors={themeColors}
-            coreTheme={coreTheme}/>
+            <FeatureSection
+              mobileNavbarStyle={mobileNavbarStyle}
+              themeColors={themeColors}
+              coreTheme={coreTheme}
+            />
+            <NewsletterSection
+              mobileNavbarStyle={mobileNavbarStyle}
+              themeColors={themeColors}
+              coreTheme={coreTheme}
+            />
 
             <div className="block sm:hidden">
-              {isAllowedPage &&    <BottomNavbar
-                shopUsername={Shop?.shopUsername}
-                customDomain={Shop?.customDomain}
-                isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
-                mobileNavbarStyle={mobileNavbarStyle}
-                themeColors={themeColors}
-                coreTheme={coreTheme}
-              />}
-           
+              {isAllowedPage && (
+                <BottomNavbar
+                  shopUsername={Shop?.shopUsername}
+                  customDomain={Shop?.customDomain}
+                  isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
+                  mobileNavbarStyle={mobileNavbarStyle}
+                  themeColors={themeColors}
+                  coreTheme={coreTheme}
+                />
+              )}
             </div>
-          </>
+          </div>
         )}
         <div className="block sm:hidden">
-            {isAllowedPage &&    <BottomNavbar
-                shopUsername={Shop?.shopUsername}
-                customDomain={Shop?.customDomain}
-                isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
-                mobileNavbarStyle={mobileNavbarStyle}
-                themeColors={themeColors}
-                coreTheme={coreTheme}
-              />}
+          {isAllowedPage && (
+            <BottomNavbar
+              shopUsername={Shop?.shopUsername}
+              customDomain={Shop?.customDomain}
+              isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
+              mobileNavbarStyle={mobileNavbarStyle}
+              themeColors={themeColors}
+              coreTheme={coreTheme}
+            />
+          )}
         </div>
         {/* 🔥 THIS IS WHAT YOU ARE MISSING */}
         <main className="flex-1 sm:p-2">{children}</main>
-        <Dynamic_Footer Shop={Shop} isShopBasePage={isShopBasePage}   mobileNavbarStyle={mobileNavbarStyle}
-                themeColors={themeColors}
-                coreTheme={coreTheme} />
+        <Dynamic_Footer
+          Shop={Shop}
+          isShopBasePage={isShopBasePage}
+          mobileNavbarStyle={mobileNavbarStyle}
+          themeColors={themeColors}
+          coreTheme={coreTheme}
+        />
 
         {/* Order Success */}
 
@@ -809,6 +815,11 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
             setLatestOrder={setLatestOrder}
           />
         </div>
+        <CartDrawer
+          mobileNavbarStyle={mobileNavbarStyle}
+          themeColors={themeColors}
+          coreTheme={coreTheme}
+        />
       </div>
     </>
   );
