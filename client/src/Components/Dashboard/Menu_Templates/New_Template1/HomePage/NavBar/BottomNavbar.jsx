@@ -16,32 +16,31 @@ const BottomNavbar = ({
   const isCustomDomainActive = Boolean(customDomain) && isCustomDomainEnabled;
 
   const basePath = isCustomDomainActive ? "/" : `/${shopUsername}`;
-  const cleanBasePath = basePath === "/" ? "" : basePath;
+ const cleanBasePath = isCustomDomainActive ? "" : `/${shopUsername}`;
 
   const navItems = [
-    {
-      label: "Home",
-      to: cleanBasePath || "/",
-      icon: Home,
-      end: true,
-    },
-    {
-      label: "Shop",
-      to: `${cleanBasePath}/products`,
-      icon: Store,
-    },
-
-       {
-      label: "My Account",
-      to: `${cleanBasePath}/my-account/profile`,
-      icon: User,
-    },
-         {
-      label: "Cart",
-      to: `${cleanBasePath}/view-cart`,
-      icon: ShoppingBag,
-    },
-  ];
+  {
+    label: "Home",
+    to: cleanBasePath || "/",
+    icon: Home,
+    end: true,
+  },
+  {
+    label: "Shop",
+    to: `${cleanBasePath}/products`,
+    icon: Store,
+  },
+  {
+    label: "My Account",
+    to: `${cleanBasePath}/my-account/profile`,
+    icon: User,
+  },
+  {
+    label: "Cart",
+    to: `${cleanBasePath}/view-cart`,
+    icon: ShoppingBag,
+  },
+];
 
   const [showNavbar, setShowNavbar] = useState(true);
   const lastScrollY = useRef(0);

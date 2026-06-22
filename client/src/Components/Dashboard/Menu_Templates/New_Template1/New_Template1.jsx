@@ -275,7 +275,7 @@ const New_Template1 = ({
   const isHome = path === "/" || path === shopBasePath;
 
   const isAllowedPage =
-    isHome || path.includes("/category") ||  path.includes(`${shopBasePath}/products`) || path.includes("/categories") || path.includes("/top-picks");
+    isHome || path.includes("/category")  ||  path.includes(`${shopBasePath}/products`) || path.includes("/categories") || path.includes("/top-picks");
 
   return (
     <>
