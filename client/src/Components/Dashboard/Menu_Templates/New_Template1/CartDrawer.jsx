@@ -3,7 +3,7 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
 
-export default function CartDrawer({  mobileNavbarStyle}) {
+export default function CartDrawer({  mobileNavbarStyle,Shop}) {
   const {totalItems, shop, cart, isCartDrawerOpen, setIsCartDrawerOpen } =
     useContext(AppContext);
   let navigate = useNavigate();
@@ -29,14 +29,21 @@ useEffect(() => {
 
     return () => clearTimeout(timer);
   }, [isCartDrawerOpen, cart]);
-  let shopUsername = shop[0]?.shopUsername;
-  let customDomain = shop[0]?.customDomain;
-  let isCustomDomainEnabled = shop[0]?.isCustomDomainEnabled;
-  const isCustomDomainActive = Boolean(customDomain) && isCustomDomainEnabled;
 
-  const basePath = isCustomDomainActive ? "/" : `/${shopUsername}`;
-  const cleanBasePath = basePath === "/" ? "" : basePath;
 
+  const buildPath = (path = "") => {
+    const hostname = window.location.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
+
+    const isMain = hostname === "localhost" || hostname === "onlineshop4u.in";
+
+    if (isMain) {
+      return `/${Shop?.shopUsername}${path}`;
+    }
+
+    return path || "/";
+  };
   return (
     <>
    <aside
@@ -62,7 +69,7 @@ useEffect(() => {
 
     {/* Floating Cart */}
     <button
-      onClick={() => navigate(`${cleanBasePath}/view-cart`)}
+     onClick={() => navigate(buildPath("/view-cart"))}
       className={`
         relative
         flex
