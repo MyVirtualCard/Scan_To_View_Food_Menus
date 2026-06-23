@@ -4,7 +4,10 @@ import ProductDetails from "./ProductDetails";
 import CategoryAllProducts from "./CategoryAllProducts";
 import { ArrowRightIcon, Home, MoveRight } from "lucide-react";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-
+import {
+    ChevronRight,
+  ChevronLeft,
+} from "lucide-react";
 const ProductPage = () => {
   let navigate=useNavigate()
   const { Shop, Items, Categories,setCartOpen } = useOutletContext();
@@ -87,97 +90,106 @@ const productsPath = isMainDomain
   return (
   <div className="relative pt-[10vh] sm:pt-[0vh]">
 {/* ================= PRODUCT TOP NAVIGATION ================= */}
-<div className="w-full mb-0 sm:mb-0 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2  sm:h-[7vh] sticky top-[10vh] z-10 py-2 sm:py-3 bg-white px-2">
+<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 pb-4 mb-4 px-2 py-2">
+  
+  {/* Breadcrumb */}
+  <nav
+    aria-label="Breadcrumb"
+    className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 overflow-hidden"
+  >
+    <button
+      onClick={() => navigate(productsPath)}
+      className="flex items-center gap-1 hover:text-green-700 transition shrink-0"
+    >
+      <Home size={14} />
+      <span>Home</span>
+    </button>
 
-  <div className="flex flex-col place-items-start sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:gap-2 ">
+    <ChevronRight size={14} className="text-gray-400 shrink-0" />
 
-    {/* ================= BREADCRUMB ================= */}
-    <nav className="text-[0.7rem] sm:text-sm text-gray-500 flex  items-center gap-1 sm:w-[80%] w-full">
+    <button
+      onClick={() =>
+        navigate(
+          isMainDomain
+            ? `/${Shop?.shopUsername}/category/${categorySlug}`
+            : `/category/${categorySlug}`
+        )
+      }
+      className="capitalize hover:text-green-700 transition truncate max-w-[100px] sm:max-w-[150px]"
+    >
+      {categorySlug}
+    </button>
 
-      <button
-        onClick={() => navigate(productsPath)}
-        className="text-gray-800 hover:text-gray-700 transition flex place-items-center justify-start gap-1"
-      >
-        <Home size={window.innerWidth>776 ? 15: 12}/>
-        Home
-      </button>
+    <ChevronRight size={14} className="text-gray-400 shrink-0" />
 
-      <span className="text-gray-400"><FaArrowRight/></span>
+    <span className="font-medium text-gray-800 truncate max-w-[150px] sm:max-w-[250px]">
+      {product?.itemName}
+    </span>
+  </nav>
+
+  {/* Product Navigation */}
+  <div className="flex items-center justify-between sm:justify-end gap-3">
+    
+    {prevProduct ? (
       <button
         onClick={() =>
           navigate(
             isMainDomain
-              ? `/${Shop?.shopUsername}/category/${categorySlug}`
-              : `/category/${categorySlug}`
+              ? `/${Shop?.shopUsername}/collections/${categorySlug}/products/${prevProduct.slug}`
+              : `/collections/${categorySlug}/products/${prevProduct.slug}`
           )
         }
-        className="text-gray-800 hover:text-gray-700 transition capitalize"
+        className="
+          flex items-center gap-1
+          px-3 py-1.5
+          rounded-full
+          border border-gray-200
+          hover:border-green-700
+          hover:text-green-700
+          transition
+        "
       >
-        
-               {categorySlug?.length>15 ? categorySlug?.slice(0,15):categorySlug }
+        <ChevronLeft size={16} />
+        <span className="hidden sm:block">Previous</span>
       </button>
+    ) : (
+      <div className="px-3 py-1.5 rounded-full border border-gray-100 text-gray-300">
+        <ChevronLeft size={16} />
+      </div>
+    )}
 
-      <span className="text-gray-400"><FaArrowRight/></span>
-
-      <span className="text-gray-700  truncate max-w-[180px] sm:max-w-none line-clamp-1">
-        {product?.itemName?.length>30 ? product?.itemName?.slice(0,30)+'...' :product?.itemName }
-      </span>
-
-    </nav>
-
-    {/* ================= PREV / NEXT ================= */}
-    <div className="flex sm:items-center justify-end w-full place-items-center gap-6 text-sm pr-2">
-
-      {/* PREVIOUS */}
-      {prevProduct ? (
-        <button
-          onClick={() =>
-            navigate(
-              isMainDomain
-                ? `/${Shop?.shopUsername}/collections/${categorySlug}/products/${prevProduct.slug}`
-                : `/collections/${categorySlug}/products/${prevProduct.slug}`
-            )
-          }
-          className="flex items-center gap-1 text-gray-600 hover:text-black transition"
-        >
-          <span className="text-lg">←</span>
-          <span className="hidden sm:inline">Previous</span>
-        </button>
-      ) : (
-        <span className="flex items-center gap-1 text-gray-300 cursor-not-allowed">
-          <span className="text-lg">←</span>
-          <span className="hidden sm:inline">Previous</span>
-        </span>
-      )}
-
-      {/* POSITION */}
-      <span className="text-gray-400 text-xs sm:text-sm">
-        {currentIndex + 1} of {totalProducts}
-      </span>
-
-      {/* NEXT */}
-      {nextProduct ? (
-        <button
-          onClick={() =>
-            navigate(
-              isMainDomain
-                ? `/${Shop?.shopUsername}/collections/${categorySlug}/products/${nextProduct.slug}`
-                : `/collections/${categorySlug}/products/${nextProduct.slug}`
-            )
-          }
-          className="flex items-center gap-1 text-gray-600 hover:text-black transition"
-        >
-          <span className="hidden sm:inline">Next</span>
-          <span className="text-lg">→</span>
-        </button>
-      ) : (
-        <span className="flex items-center gap-1 text-gray-300 cursor-not-allowed">
-          <span className="hidden sm:inline">Next</span>
-          <span className="text-lg">→</span>
-        </span>
-      )}
-
+    {/* Position */}
+    <div className="px-3 py-1 rounded-full bg-gray-100 text-xs font-medium text-gray-700">
+      {currentIndex + 1} / {totalProducts}
     </div>
+
+    {nextProduct ? (
+      <button
+        onClick={() =>
+          navigate(
+            isMainDomain
+              ? `/${Shop?.shopUsername}/collections/${categorySlug}/products/${nextProduct.slug}`
+              : `/collections/${categorySlug}/products/${nextProduct.slug}`
+          )
+        }
+        className="
+          flex items-center gap-1
+          px-3 py-1.5
+          rounded-full
+          border border-gray-200
+          hover:border-green-700
+          hover:text-green-700
+          transition
+        "
+      >
+        <span className="hidden sm:block">Next</span>
+        <ChevronRight size={16} />
+      </button>
+    ) : (
+      <div className="px-3 py-1.5 rounded-full border border-gray-100 text-gray-300">
+        <ChevronRight size={16} />
+      </div>
+    )}
   </div>
 </div>
 

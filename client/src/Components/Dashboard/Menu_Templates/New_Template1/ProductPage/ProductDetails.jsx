@@ -16,7 +16,7 @@ import { FaLink } from "react-icons/fa";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import { useNavigate, useOutletContext } from "react-router-dom";
-
+import { CheckCircle2, Headphones, RotateCcw, ShieldCheck, Star, StarHalf, Truck } from "lucide-react";
 const ProductDetails = ({ product, Shop, setCartOpen }) => {
   const {
     toggleWishlist,
@@ -220,7 +220,9 @@ const flatVariants = useMemo(() => {
 
   const [viewCount] = useState(() => Math.floor(Math.random() * 80) + 120);
 
-  const [soldCount] = useState(() => Math.floor(Math.random() * 50) + 30);
+  // const [soldCount] = useState(() => Math.floor(Math.random() * 50) + 30);
+  const soldCount =
+  ((product?._id?.charCodeAt(2) || 200) % 2000) + 100;
 
   //Social Media
 
@@ -455,41 +457,7 @@ const flatVariants = useMemo(() => {
     }
   };
 
-  // const addItemLogic = () => {
-  //   const resolvedOption = resolveSelectedOption();
-
-  //   // Variant-required product types
-  //   const variantRequiredTypes = [
-  //     "Clothing",
-  //     "Grocery",
-  //     "Footwear",
-  //     "Electronics",
-  //   ];
-
-  //   if (variantRequiredTypes.includes(product.productType) && !resolvedOption) {
-  //     switch (product.productType) {
-  //       case "Clothing":
-  //         toast.error("Select size");
-  //         break;
-  //       case "Grocery":
-  //         toast.error("Select variant");
-  //         break;
-  //       case "Footwear":
-  //         toast.error("Select size & color");
-  //         break;
-  //       case "Electronics":
-  //         toast.error("Select variant");
-  //         break;
-  //       default:
-  //         toast.error("Select variant");
-  //     }
-
-  //     return false;
-  //   }
-
-  //   addToCart(product, resolvedOption, qty);
-  //   return true;
-  // };
+  
   const addItemLogic = () => {
     // ❌ remove this line:
     // const resolvedOption = resolveSelectedOption();
@@ -726,18 +694,7 @@ const flatVariants = useMemo(() => {
 
     return [];
   };
-  // const selectedLabel = useMemo(() => {
-  //   if (isFootwear) {
-  //     if (selectedSize && selectedColor) {
-  //       return `${selectedSize.size} / ${
-  //         selectedColor.colorName || selectedColor.color
-  //       }`;
-  //     }
-  //     return "Choose your size & color";
-  //   }
 
-  //   return activeItem?.label || activeItem?.size || "Choose your option";
-  // }, [isFootwear, selectedSize, selectedColor, activeItem]);
 const selectedLabel = useMemo(() => {
   // FOOTWEAR
   if (isFootwear) {
@@ -793,6 +750,15 @@ const selectedLabel = useMemo(() => {
 
     setVariantSheetOpen(false);
   };
+  const rating =
+  ((product?._id?.charCodeAt(0) || 65) % 15) / 10 + 3.5;
+
+const ratingCount =
+  ((product?._id?.charCodeAt(1) || 100) % 500) + 25;
+
+// const soldCount =
+//   ((product?._id?.charCodeAt(2) || 200) % 2000) + 100;
+  
   if (!product) return null;
   /* ========================================
      UI
@@ -1034,357 +1000,432 @@ const selectedLabel = useMemo(() => {
           )}
         </div>
 
-        {/* ================= PRICE ================= */}
-        {/* {activeItem && (
-          <div className="flex flex-col gap-1 mt-2">
-            <div className="flex items-end gap-3">
-              <span className="text-3xl md:text-4xl font-bold text-gray-900">
-                ₹{price}
-              </span>
 
-              {originalPrice && (
-                <span className="line-through text-gray-400 text-lg">
-                  ₹{originalPrice}
-                </span>
-              )}
-            </div>
 
-            {discount > 0 && (
-              <span className="text-green-600 font-semibold text-sm">
-                You save ₹{Math.max(0, originalPrice - price).toFixed(2)}(
-                {discount}% OFF)
-              </span>
-            )}
-          </div>
-        )} */}
-        <div className="mt-3 flex items-center gap-3">
-          <span className="text-3xl font-extrabold text-black">₹{price}</span>
+<div className="border-b border-gray-100 pb-4">
+  {/* Rating Row */}
+  <div className="flex items-center flex-wrap gap-3 mb-3">
+    <div className="flex items-center gap-1">
+      {[1, 2, 3, 4, 5].map((star) => {
+        if (rating >= star) {
+          return (
+            <Star
+              key={star}
+              size={16}
+              fill="currentColor"
+              className="text-amber-400"
+            />
+          );
+        }
 
-          {originalPrice && (
-            <span className="text-lg line-through text-gray-400">
-              ₹{originalPrice}
-            </span>
-          )}
+        if (rating >= star - 0.5) {
+          return (
+            <StarHalf
+              key={star}
+              size={16}
+              fill="currentColor"
+              className="text-amber-400"
+            />
+          );
+        }
 
-          {discount > 0 && (
-            <span className="bg-green-100 text-green-700 px-2 py-0.5 text-xs font-semibold rounded">
-              {discount}% OFF
-            </span>
-          )}
-        </div>
+        return (
+          <Star
+            key={star}
+            size={18}
+            className="text-gray-300"
+          />
+        );
+      })}
+    </div>
 
-        <div
-          className="text-green-600 text-sm font-semibold"
-          style={{ color: mobileNavbarStyle?.backgroundColor }}
-        >
-          You save ₹{Math.min(originalPrice - price).toFixed(2)}
-        </div>
-        {/* ================= VARIANT DROPDOWN ================= */}
-        {/* {(isFootwear || flatVariants.length > 0) && (
-          <div className="mt-2">
-            <h3 className="font-medium mb-2">
-              {isFootwear ? "Select Size" : "Select Option"}
-            </h3>
+    <span className="font-semibold text-sm text-gray-800">
+      {rating.toFixed(1)}
+    </span>
 
-            <div className="relative w-full">
-              <button
-                type="button"
-                onClick={() => setVariantDropdownOpen((prev) => !prev)}
-                className="w-full border border-gray-300 bg-white px-4 py-3 text-sm flex items-center justify-between hover:border-gray-400 transition"
-              >
-                <span className="font-medium text-gray-800">
-                  {activeItem?.label ||
-                    activeItem?.size ||
-                    "Choose your option"}
-                </span>
+    <span className="text-gray-500">(</span>
+    <span className="text-sm text-gray-600">
+      {soldCount >= 1000
+        ? `${(soldCount / 1000).toFixed(1)}k Ratings`
+        : `${soldCount} Ratings`}
+    </span>
 
-                <span
-                  className={`transition ${
-                    variantDropdownOpen ? "rotate-180" : ""
-                  }`}
-                >
-                  ▾
-                </span>
-              </button>
+        <span className="text-gray-500">)</span>
+  </div>
 
-              {variantDropdownOpen && (
-                <div className="absolute z-40 top-full mt-1 w-full bg-white border border-gray-300 shadow-lg max-h-64 overflow-y-auto">
-                  {(isFootwear ? product.footwearVariants : flatVariants).map(
-                    (variant) => {
-                      const isSelected = activeItem?._id === variant._id;
+  {/* Price */}
+  <div className="flex items-end gap-3 flex-wrap">
+    <span className="text-5xl font-black text-gray-900">
+      ₹{price}
+    </span>
 
-                      const offer = variant.offerPrice ?? variant.price;
+    {originalPrice > price && (
+      <>
+        <span className="text-xl text-gray-400 line-through mb-1">
+          ₹{originalPrice}
+        </span>
 
-                      const original = variant.price;
+        <span className="mb-1 px-2.5 py-1 rounded-md bg-green-50 text-green-700 text-sm font-bold">
+          {discount}% OFF
+        </span>
+      </>
+    )}
+  </div>
 
-                      const discount =
-                        variant.discount ||
-                        (variant.price && variant.offerPrice
-                          ? Math.round(
-                              ((variant.price - variant.offerPrice) /
-                                variant.price) *
-                                100,
-                            )
-                          : 0);
+  {/* Savings */}
+  {originalPrice > price && (
+    <div className="mt-2 flex items-center gap-2">
+      <span className="text-sm font-semibold text-green-700">
+        You save ₹{(originalPrice - price).toFixed(0)}
+      </span>
 
-                      return (
-                        <button
-                          key={variant._id}
-                          type="button"
-                          disabled={variant.stock <= 0}
-                          onClick={() => {
-                            if (isFootwear) {
-                              setSelectedSize(variant);
-                              setSelectedColor(
-                                variant.colors?.find((c) => c.stock > 0) ||
-                                  variant.colors?.[0] ||
-                                  null,
-                              );
-                            } else {
-                              setSelectedVariant(variant);
-                            }
+      <span className="text-xs text-gray-500">
+        Inclusive of all taxes
+      </span>
+    </div>
+  )}
+</div>
+{flatVariants.length > 0 ? (
+  <div className="mt-0">
+    <div className="flex items-center justify-between mb-2">
+      <h3 className="font-semibold text-sm text-gray-900">
+        {isFootwear ? "Select Size" : "Choose Option"}
+      </h3>
 
-                            setVariantDropdownOpen(false);
-                          }}
-                          className={`w-full text-left px-4 py-3 flex flex-col gap-1 border-b last:border-none transition
-                  ${isSelected ? "bg-green-50" : "hover:bg-gray-50"}
-                  ${variant.stock <= 0 ? "opacity-40 cursor-not-allowed" : ""}
-                `}
-                        >
-                          <div className="flex justify-between items-center">
-                            <span className="font-medium text-sm bg-[#476F00] text-white px-2 py-1">
-                              {variant.label || variant.size}
-                            </span>
-
-                            {isSelected && (
-                              <span className="text-[#476F00] font-semibold">
-                                ✓
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-2 text-xs flex-wrap">
-                            <span className="font-semibold text-gray-900">
-                              ₹{offer}
-                            </span>
-
-                            {original > offer && (
-                              <span className="line-through text-gray-400">
-                                ₹{original}
-                              </span>
-                            )}
-
-                            {discount > 0 && (
-                              <span className="bg-green-100 text-[#476F00] px-2 py-[2px] text-[10px] font-semibold">
-                                {discount}% OFF
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    },
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        )} */}
-
-        {/* {isFootwear || flatVariants.length > 0 ? (
-          <div className="mt-2">
-            <h3 className="font-medium mb-2">
-              {isFootwear ? "Select Size" : "Select Option"}
-            </h3>
-
-            <button
-              onClick={() => setVariantSheetOpen(true)}
-              className="flex items-center justify-between w-full px-4 py-3 rounded-md border border-gray-300 bg-white text-sm font-medium"
-            >
-              <span className="truncate text-gray-800">{selectedLabel}</span>
-              <span className="text-xs">▾</span>
-            </button>
-          </div>
-        ) : (
-          <p className="mt-1 text-[11px] font-semibold text-[#0a8a4b]">
-            {activeItem?.label}
-          </p>
-        )} */}
-        {flatVariants.length > 0 ? (
-  <div className="mt-2">
-    <h3 className="font-medium mb-2">
-      {isFootwear ? "Select Size" : "Select Option"}
-    </h3>
+      {selectedLabel && (
+        <span className="text-xs text-green-800 font-medium">
+          Selected: {selectedLabel}
+        </span>
+      )}
+    </div>
 
     <button
       onClick={() => setVariantSheetOpen(true)}
-      className="flex items-center justify-between w-full px-4 py-3 rounded-md border border-gray-300 bg-white text-sm font-medium hover:border-green-500 transition"
+      className="
+        w-full
+        bg-white
+        border border-gray-300
+        rounded-md
+        px-4 py-4
+        flex items-center justify-between
+        hover:border-green-700
+        active:scale-[0.99]
+        transition-all
+      "
     >
-      <span className="truncate text-gray-800">
-        {selectedLabel || "Choose option"}
-      </span>
+      <div className="text-left">
+        <p className="text-sm font-semibold text-gray-900">
+          {selectedLabel || "Select an option"}
+        </p>
 
-      <span className="text-xs">▾</span>
+        <p className="text-xs text-gray-500 mt-1">
+          {flatVariants.length} options available
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {!selectedLabel && (
+          <span className="text-[11px] bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
+            Required
+          </span>
+        )}
+
+        <svg
+          className="w-5 h-5 text-gray-500"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
+        </svg>
+      </div>
     </button>
   </div>
 ) : (
-  <p className="mt-1 text-[11px] font-semibold text-[#0a8a4b]">
-    {activeItem?.label || "No options"}
-  </p>
+  <div className="mt-3 inline-flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full">
+    <span className="h-2 w-2 rounded-full bg-green-500"></span>
+    <span className="text-xs font-medium">
+      {activeItem?.label || "Standard Product"}
+    </span>
+  </div>
 )}
-        {/* Stock */}
-        {activeItem && (
-          <div className="mt-0 space-y-2">
-            {activeItem.stock > 0 ? (
-              <>
-                {/* 🔥 STOCK STATUS */}
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <span className="flex items-center gap-1 text-green-600">
-                    ● In Stock
-                  </span>
 
-                  {activeItem.stock <= 5 && (
-                    <span className="text-red-500 animate-pulse">
-                      Only {activeItem.stock} left
-                    </span>
-                  )}
-                </div>
 
-                {/* 🔥 STOCK PROGRESS BAR (VISUAL URGENCY) */}
-                {activeItem.stock <= 10 && (
-                  <div className="w-full h-1.5 bg-gray-200 rounded overflow-hidden">
-                    <div
-                      className="h-full bg-red-500 transition-all duration-500"
-                      style={{
-                        width: `${Math.max(
-                          (activeItem.stock / 10) * 100,
-                          10,
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                )}
 
-                {/* 🔥 SOCIAL PROOF (OPTIONAL BUT POWERFUL) */}
-                <div className="text-xs text-gray-500">
-                  🔥 Selling fast – grab yours now
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center justify-between">
-                <span className="text-red-600 font-semibold">
-                  ❌ Out of Stock
-                </span>
 
-                {/* 🔥 BACK IN STOCK CTA */}
-                <button className="text-xs font-semibold text-[#476F00] underline">
-                  Notify Me
-                </button>
-              </div>
-            )}
+
+
+        {/* Stock Status */}
+{activeItem && (
+  <div className="mt-3 space-y-3">
+    {activeItem.stock > 0 ? (
+      <>
+        {/* Status Row */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-3 w-3">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+            </span>
+
+            <span className="text-sm font-semibold text-green-700">
+              In Stock
+            </span>
           </div>
-        )}
 
-        {/* ================= SHIPPING ================= */}
-        {Shop?.freeDeliveryLimit && (
-          <div className="mt-2 p-0 rounded-xl border border-gray-200 bg-white shadow-sm space-y-2">
-            {/* 🔥 FREE SHIPPING STATUS */}
-            {price >= Shop.freeDeliveryLimit ? (
-              <div className="flex items-center gap-2 text-green-600 font-semibold text-sm">
-                <span>🚚</span>
-                <span>You unlocked FREE delivery</span>
-              </div>
-            ) : (
-              <>
-                <div className="text-sm font-medium text-gray-800">
-                  Add{" "}
-                  <span className="text-[#476F00] font-bold">
-                    ₹{Shop.freeDeliveryLimit - price}
-                  </span>{" "}
-                  more for FREE delivery
-                </div>
+          {activeItem.stock <= 5 && (
+            <span className="px-2 py-1 rounded-full bg-red-50 text-red-600 text-xs font-semibold">
+              Only {activeItem.stock} left
+            </span>
+          )}
+        </div>
 
-                {/* 🔥 PROGRESS BAR */}
-                <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#476F00] transition-all duration-500"
-                    style={{
-                      width: `${Math.min(
-                        (price / Shop.freeDeliveryLimit) * 100,
-                        100,
-                      )}%`,
-                    }}
-                  />
-                </div>
-              </>
-            )}
+        {/* Stock Meter */}
+        {activeItem.stock <= 20 && (
+          <div className="space-y-1">
+            <div className="flex justify-between text-[11px] text-gray-500">
+              <span>Stock Availability</span>
+              <span>{activeItem.stock} Remaining</span>
+            </div>
 
-            {/* 🚚 DELIVERY INFO */}
-            <div className="flex items-center justify-between text-xs text-gray-500">
-              <span>📦 Delivery in 3–5 days</span>
-              {/* <span>💰 COD Available</span> */}
+            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-all duration-700 rounded-full ${
+                  activeItem.stock <= 5
+                    ? "bg-red-500"
+                    : activeItem.stock <= 10
+                    ? "bg-orange-500"
+                    : "bg-green-500"
+                }`}
+                style={{
+                  width: `${Math.min(
+                    (activeItem.stock / 20) * 100,
+                    100
+                  )}%`,
+                }}
+              />
             </div>
           </div>
         )}
-        {/* QUANTITY */}
-        {resolvedOption && (
+
+        {/* Urgency Message */}
+        {activeItem.stock <= 10 && (
+          <div className="rounded-lg bg-amber-50 border border-amber-100 px-0 py-0">
+            <p className="text-xs font-medium text-amber-700">
+              🔥 High demand. This item may sell out soon.
+            </p>
+          </div>
+        )}
+      </>
+    ) : (
+      <div className="rounded-xl border border-red-100 bg-red-50 p-4">
+        <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-medium mb-2">Quantity</h3>
-
-            <div className="flex items-center border border-gray-300 w-max rounded-full px-3 py-1 text-sm">
-              {/* DECREASE */}
-              <button
-                onClick={() => {
-                  if (isInCart) {
-                    if (cartQty > 1) {
-                      // updateQuantity(
-                      //   product._id,
-                      //   cartQty - 1,
-                      //   resolvedOption
-                      // );
-                      updateQuantity(cartKey, cartQty - 1);
-                    } else {
-                      // removeFromCart(
-                      //   product._id,
-                      //   resolvedOption
-                      // );
-                      removeFromCart(cartKey);
-                    }
-                  } else {
-                    if (qty > 1) setQty((prev) => prev - 1);
-                  }
-                }}
-                className="px-3 text-lg"
-              >
-                −
-              </button>
-
-              {/* DISPLAY */}
-              <span className="px-4">{isInCart ? cartQty : qty}</span>
-
-              {/* INCREASE */}
-              <button
-                onClick={() => {
-                  const value = isInCart ? cartQty : qty;
-
-                  if (value >= currentStock) {
-                    toast.error(`Only ${currentStock} available`);
-                    return;
-                  }
-
-                  if (isInCart) {
-                    updateQuantity(cartKey, cartQty + 1);
-                  } else {
-                    setQty((prev) => prev + 1);
-                  }
-                }}
-                className="px-3 text-lg"
-              >
-                +
-              </button>
-            </div>
+            <p className="font-semibold text-red-600">
+              Out of Stock
+            </p>
+            <p className="text-xs text-red-500 mt-1">
+              Currently unavailable
+            </p>
           </div>
-        )}
 
+          <button
+            className="
+              px-4 py-2
+              rounded-lg
+              bg-white
+              border border-red-200
+              text-sm font-medium
+              text-red-600
+              hover:bg-red-50
+              transition
+            "
+          >
+            Notify Me
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+)}
+
+
+        {/* ================= FREE DELIVERY ================= */}
+{Shop?.freeDeliveryLimit > 0 && (
+  <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    {price >= Shop.freeDeliveryLimit ? (
+      <div className="p-0">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
+            <svg
+              className="h-5 w-5 text-green-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <p className="font-semibold text-green-700">
+              Free Delivery Unlocked
+            </p>
+            <p className="text-xs text-gray-500">
+              Your order qualifies for free shipping
+            </p>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div className="p-0 space-y-3">
+        <div>
+          <p className="text-sm text-gray-700">
+            Add
+            <span className="mx-1 font-bold text-[#476F00]">
+              ₹{Shop.freeDeliveryLimit - price}
+            </span>
+            more to get free delivery
+          </p>
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex justify-between text-[11px] text-gray-500">
+            <span>Progress</span>
+            <span>
+              {Math.round(
+                (price / Shop.freeDeliveryLimit) * 100
+              )}
+              %
+            </span>
+          </div>
+
+          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#476F00] transition-all duration-700"
+              style={{
+                width: `${Math.min(
+                  (price / Shop.freeDeliveryLimit) * 100,
+                  100
+                )}%`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* Bottom Info Bar */}
+    <div className="border-t border-gray-100 bg-gray-50 px-0 py-3">
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-gray-600">
+          Estimated delivery
+        </span>
+
+        <span className="font-medium text-gray-800">
+          3–5 business days
+        </span>
+      </div>
+    </div>
+  </div>
+)}
+  
+{/* ================= QUANTITY ================= */}
+{resolvedOption && (
+  <div className="mt-4">
+    <div className="flex items-center justify-between mb-3">
+      <h3 className="text-sm font-semibold text-gray-900">
+        Quantity
+      </h3>
+
+      <span className="text-xs text-gray-500">
+        Max {currentStock} available
+      </span>
+    </div>
+
+    <div className="inline-flex items-center rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+      {/* Minus */}
+      <button
+        onClick={() => {
+          if (isInCart) {
+            if (cartQty > 1) {
+              updateQuantity(cartKey, cartQty - 1);
+            } else {
+              removeFromCart(cartKey);
+            }
+          } else {
+            if (qty > 1) setQty((prev) => prev - 1);
+          }
+        }}
+        disabled={(isInCart ? cartQty : qty) <= 1}
+        className="
+          w-12 h-12
+          flex items-center justify-center
+          text-lg font-semibold
+          transition
+          disabled:opacity-40
+          hover:bg-gray-50
+        "
+      >
+        −
+      </button>
+
+      {/* Count */}
+      <div className="min-w-[60px] text-center">
+        <div className="text-lg font-bold text-gray-900">
+          {isInCart ? cartQty : qty}
+        </div>
+      </div>
+
+      {/* Plus */}
+      <button
+        onClick={() => {
+          const value = isInCart ? cartQty : qty;
+
+          if (value >= currentStock) {
+            toast.error(`Only ${currentStock} available`);
+            return;
+          }
+
+          if (isInCart) {
+            updateQuantity(cartKey, cartQty + 1);
+          } else {
+            setQty((prev) => prev + 1);
+          }
+        }}
+        disabled={(isInCart ? cartQty : qty) >= currentStock}
+        className="
+          w-12 h-12
+          flex items-center justify-center
+          text-lg font-semibold
+          transition
+          disabled:opacity-40
+          hover:bg-gray-50
+        "
+      >
+        +
+      </button>
+    </div>
+
+    {currentStock <= 5 && (
+      <div className="mt-2">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-medium">
+          Only {currentStock} left in stock
+        </span>
+      </div>
+    )}
+  </div>
+)}
         {/* ================= ACTION SECTION ================= */}
         <div className="mt-6 flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-2 sm:gap-4">
@@ -1458,6 +1499,76 @@ const selectedLabel = useMemo(() => {
           </div>
         </div>
 
+    
+
+        <div className="mt-2 grid grid-cols-2 gap-3">
+  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+    <ShieldCheck size={20} className="text-green-700" />
+    <div>
+      <p className="text-sm font-semibold">Secure Payment</p>
+      <p className="text-xs text-gray-500">100% Protected</p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+    <Truck size={20} className="text-green-700" />
+    <div>
+      <p className="text-sm font-semibold">Fast Delivery</p>
+      <p className="text-xs text-gray-500">3-5 Business Days</p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+    <RotateCcw size={20} className="text-green-700" />
+    <div>
+      <p className="text-sm font-semibold">Easy Returns</p>
+      <p className="text-xs text-gray-500">Hassle Free</p>
+    </div>
+  </div>
+
+  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+    <Headphones size={20} className="text-green-700" />
+    <div>
+      <p className="text-sm font-semibold">Support</p>
+      <p className="text-xs text-gray-500">24/7 Assistance</p>
+    </div>
+  </div>
+</div>
+    <div className="mt-2">
+  <h3 className="font-semibold mb-3">
+    Highlights
+  </h3>
+
+  <div className="grid grid-cols-2 gap-2">
+    {[
+      "Premium Quality",
+      "Fresh Product",
+      "Secure Checkout",
+      "Fast Delivery"
+    ].map((item) => (
+      <div
+        key={item}
+        className="flex items-center gap-2 text-sm"
+      >
+        <CheckCircle2
+          size={16}
+          className="text-green-700"
+        />
+        {item}
+      </div>
+    ))}
+  </div>
+</div>
+        {/* DESCRIPTION */}
+        <div className="mt-2">
+          <h3 className="font-semibold mb-2">Description</h3>
+          <div
+            className="text-gray-600 bg-transparent text-sm leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: product.description }}
+          />
+        </div>
+
+        
         {/* ================= SHARE SECTION ================= */}
         <div className="mt-4 sm:mt-6">
           {socialLinks.length > 0 && (
@@ -1485,62 +1596,6 @@ const selectedLabel = useMemo(() => {
           )}
         </div>
 
-        {/* ================= SOCIAL PROOF ================= */}
-        <div className="mt-2 flex flex-col gap-3 text-sm">
-          <div className="flex items-center gap-2 text-gray-700">
-            <span>👁</span>
-            <span>
-              <strong>{viewCount}</strong> People are viewing this right now
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 text-gray-700">
-            <span>🛒</span>
-            <span>
-              Sold <strong>{soldCount}</strong> Products in last{" "}
-              <strong>9 Hours</strong>
-            </span>
-          </div>
-        </div>
-        {/* ================= TRUST BADGES ================= */}
-        <div className="mt-2 sm:mt-8 border-t border-gray-200 sm:pt-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-lg">
-                🔒
-              </div>
-              <div>
-                <p className="font-semibold text-gray-800">Secure Payment</p>
-                <p className="text-xs text-gray-500">
-                  100% protected & encrypted checkout
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-lg">
-                💬
-              </div>
-              <div>
-                <p className="font-semibold text-gray-800">
-                  24/7 Customer Support
-                </p>
-                <p className="text-xs text-gray-500">
-                  We're here to help anytime
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* DESCRIPTION */}
-        <div className="mt-6">
-          <h3 className="font-semibold mb-2">Description</h3>
-          <div
-            className="text-gray-600 bg-transparent text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: product.description }}
-          />
-        </div>
       </div>
 
       {variantSheetOpen && (

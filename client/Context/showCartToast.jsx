@@ -162,7 +162,7 @@ export const showCartToast = ({
     ),
     {
       id: CART_TOAST_ID, // Important
-      duration: 2500,
+      duration: 1000,
       position: "top-right",
     }
   );
