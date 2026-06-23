@@ -25,7 +25,7 @@ useEffect(() => {
 
     const timer = setTimeout(() => {
       setIsCartDrawerOpen(false);
-    }, 15000);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [isCartDrawerOpen, cart]);
@@ -52,7 +52,7 @@ useEffect(() => {
   
   return (
     <>
-   <aside
+    {cart.length > 0 &&    <aside
   className={`fixed inset-0 pointer-events-none z-[999] ${
     isCartDrawerOpen ? "opacity-100" : "opacity-0"
   } transition-opacity duration-300`}
@@ -109,7 +109,7 @@ useEffect(() => {
       />
 
       {/* Count Badge */}
-      <div
+      {/* <div
         className="
           absolute
           top-2
@@ -131,7 +131,36 @@ useEffect(() => {
         "
       >
         {cart.length}
-      </div>
+      </div> */}
+      
+    <span
+      key={totalItems}
+      className={`
+        absolute
+        top-2
+        right-2
+        w-[20px]
+        h-[20px]
+      
+        flex
+        items-center
+        justify-center
+        rounded-full
+        text-[10px]
+        font-bold
+        text-white
+        border-2
+        border-white
+        shadow-lg
+        bg-gradient-to-r
+        from-orange-500
+        to-red-500
+
+      `}
+    >
+      {totalItems > 99 ? "99+" : totalItems}
+    </span>
+
     </button>
 
     {/* Cart Value */}
@@ -155,7 +184,8 @@ useEffect(() => {
       {totalItems} Items
     </div>
   </div>
-</aside>
+</aside>}
+
     </>
   );
 }

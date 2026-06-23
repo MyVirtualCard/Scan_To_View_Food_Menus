@@ -85,7 +85,7 @@ const productsPath = isMainDomain
   }
 
   return (
-  <div className="relative">
+  <div className="relative pt-[10vh] sm:pt-[0vh]">
 {/* ================= PRODUCT TOP NAVIGATION ================= */}
 <div className="w-full mb-0 sm:mb-0 sm:border-b sm:border-gray-200 sm:pb-4 sm:px-5 sm:pt-2  sm:h-[7vh] sticky top-[10vh] z-10 py-2 sm:py-3 bg-white px-2">
 

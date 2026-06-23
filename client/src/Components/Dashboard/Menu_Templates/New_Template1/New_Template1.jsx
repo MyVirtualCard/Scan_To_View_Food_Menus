@@ -815,6 +815,7 @@ bg-black/30 backdrop-blur-[1px] pt-[10vh] sm:pt-0
             setLatestOrder={setLatestOrder}
           />
         </div>
+        
         <CartDrawer
           mobileNavbarStyle={mobileNavbarStyle}
           themeColors={themeColors}

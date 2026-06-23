@@ -17,7 +17,24 @@ const BottomNavbar = ({
 
   const basePath = isCustomDomainActive ? "/" : `/${shopUsername}`;
  const cleanBasePath = isCustomDomainActive ? "" : `/${shopUsername}`;
+const [cartBounce, setCartBounce] = useState(false);
+const prevCount = useRef(totalItems);
 
+useEffect(() => {
+  if (totalItems > prevCount.current) {
+    setCartBounce(true);
+
+    const timer = setTimeout(() => {
+      setCartBounce(false);
+    }, 500);
+
+    prevCount.current = totalItems;
+
+    return () => clearTimeout(timer);
+  }
+
+  prevCount.current = totalItems;
+}, [totalItems]);
   const navItems = [
   {
     label: "Home",
@@ -85,52 +102,82 @@ const hexToRGBA = (hex, alpha = 0.5) => {
 };
 const ticking = useRef(false);
 
+
+
 // useEffect(() => {
-//   const updateNavbar = () => {
+//   let lastY = window.scrollY;
+
+//   const onScroll = () => {
 //     const currentY = window.scrollY;
 
-//     // Always show near top
-//     if (currentY < 20) {
+//     if (currentY < 50) {
 //       setShowNavbar(true);
-//     } else {
-//       const diff = currentY - lastScrollY.current;
-
-//       // Ignore tiny scroll movements
-//       if (Math.abs(diff) > 12) {
-//         if (diff > 0) {
-//           setShowNavbar(false);
-//         } else {
-//           setShowNavbar(true);
-//         }
-
-//         lastScrollY.current = currentY;
-//       }
+//       lastY = currentY;
+//       return;
 //     }
 
-//     ticking.current = false;
-//   };
-
-//   const handleScroll = () => {
-//     if (!ticking.current) {
-//       window.requestAnimationFrame(updateNavbar);
-//       ticking.current = true;
+//     if (currentY > lastY + 20) {
+//       setShowNavbar(false);
 //     }
+
+//     if (currentY < lastY - 20) {
+//       setShowNavbar(true);
+//     }
+
+//     lastY = currentY;
 //   };
 
-//   window.addEventListener("scroll", handleScroll, {
-//     passive: true,
-//   });
+//   window.addEventListener("scroll", onScroll, { passive: true });
 
 //   return () => {
-//     window.removeEventListener("scroll", handleScroll);
+//     window.removeEventListener("scroll", onScroll);
 //   };
 // }, []);
+const prevCartCount = useRef(totalItems);
 
+useEffect(() => {
+  if (totalItems > prevCartCount.current) {
+    // Show navbar immediately
+    setShowNavbar(true);
+
+    // Optional: keep visible for 3 seconds
+    const timer = setTimeout(() => {
+      // do nothing here
+      // scroll behavior will take over again
+    }, 3000);
+
+    prevCartCount.current = totalItems;
+
+    return () => clearTimeout(timer);
+  }
+
+  prevCartCount.current = totalItems;
+}, [totalItems]);
+const [forceShowNavbar, setForceShowNavbar] = useState(false);
+
+useEffect(() => {
+  if (totalItems > prevCartCount.current) {
+    setShowNavbar(true);
+    setForceShowNavbar(true);
+
+    const timer = setTimeout(() => {
+      setForceShowNavbar(false);
+    }, 3000);
+
+    prevCartCount.current = totalItems;
+
+    return () => clearTimeout(timer);
+  }
+
+  prevCartCount.current = totalItems;
+}, [totalItems]);
 
 useEffect(() => {
   let lastY = window.scrollY;
 
   const onScroll = () => {
+    if (forceShowNavbar) return;
+
     const currentY = window.scrollY;
 
     if (currentY < 50) {
@@ -150,13 +197,14 @@ useEffect(() => {
     lastY = currentY;
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("scroll", onScroll, {
+    passive: true,
+  });
 
   return () => {
     window.removeEventListener("scroll", onScroll);
   };
-}, []);
-
+}, [forceShowNavbar]);
   return (
  <div
   className={`
@@ -175,7 +223,7 @@ useEffect(() => {
         <div className="grid grid-cols-4 items-center gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
-console.log(item.to);
+
             return (
               <NavLink
                 key={item.to}
@@ -199,11 +247,47 @@ console.log(item.to);
               >
                 {({ isActive }) => (
                   <>
-                    <Icon
-                      size={24}
-                      strokeWidth={2.1}
-                      className={  isActive ?  `${mobileNavbarStyle?.iconColor}` : `${ mobileNavbarStyle?.color} || "text-[#4b5563]"`}
-                    />
+   <div className="relative">
+  <Icon
+    size={24}
+    strokeWidth={2.1}
+    className={
+      isActive
+        ? `${mobileNavbarStyle?.iconColor}`
+        : `${mobileNavbarStyle?.color}`
+    }
+  />
+
+  {item.label === "Cart" && totalItems > 0 && (
+    <span
+      key={totalItems}
+      className={`
+        absolute
+        -top-2.5
+        -right-3
+        w-[20px]
+        h-[20px]
+      
+        flex
+        items-center
+        justify-center
+        rounded-full
+        text-[10px]
+        font-bold
+        text-white
+        border-2
+        border-white
+        shadow-lg
+        bg-gradient-to-r
+        from-orange-500
+        to-red-500
+        ${cartBounce ? "cart-pop" : ""}
+      `}
+    >
+      {totalItems > 99 ? "99+" : totalItems}
+    </span>
+  )}
+</div>
                     <span
                       className={`mt-1 text-[12px] leading-none  ${
                         isActive ?  `${mobileNavbarStyle?.iconColor}` : `${ mobileNavbarStyle?.color} || "text-[#4b5563]"`
