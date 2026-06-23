@@ -1062,7 +1062,7 @@ const AllProducts = ({
   if (!sortedProducts.length) return null;
 
   return (
-    <section className="px-0 sm:px-1 sm:py-2 max-w-9xl mx-auto">
+    <section className="sm:px-1 sm:py-2 max-w-9xl mx-auto">
       {/* HEADER */}
       <div className="border-b border-gray-200 pb-0 mb-3">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">

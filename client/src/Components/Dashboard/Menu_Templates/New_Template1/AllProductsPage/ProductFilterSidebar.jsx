@@ -324,6 +324,7 @@ const productTypes = useMemo(() => {
     sm:p-2 p-1
     filter-scroll
     
+    
   "
     >
       <h3 className="sm:flex hidden text-lg font-semibold mb-4">Filters</h3>

@@ -106,7 +106,7 @@ const CategoryProductPage = () => {
   } available`;
   return (
     <>
-      <div className="w-full max-w-9xl  h-full relative">
+      <div className="w-full max-w-9xl  h-full relative pt-[10vh] sm:pt-[0vh]">
         <div className="flex sm:flex-row flex-col gap-3">
           {/* LEFT SIDENAV */}
           <div className="hidden lg:block w-70 min-h-screen">
@@ -210,10 +210,11 @@ const CategoryProductPage = () => {
                 className="
       fixed top-0 left-0
       h-full w-[70%] max-w-sm
-      bg-white z-50
+      bg-white
       shadow-xl
       overflow-y-auto
       transition-transform duration-300
+      z-999
     "
               >
                 {/* Header */}

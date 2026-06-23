@@ -8,7 +8,7 @@ const AllCategory = () => {
     const { Shop, Items, Categories } = useOutletContext();
     
   return (
- <div className='w-full max-w-9xl  h-full p-2 sm:p-0'>
+ <div className='w-full max-w-9xl  h-full p-2 pt-[10vh]'>
   {/* <Breadcrumbs
   Shop={Shop}
 /> */}

@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { Home, Grid2x2, BadgePercent, User, CarTaxiFrontIcon, ShoppingBag, Store, } from "lucide-react";
 import { MdAccountTree } from "react-icons/md";
 import { AppContext } from "../../../../../../../Context/Global_Context";
+import { BiCategory, BiCategoryAlt, BiSolidCategory, BiSolidCategoryAlt } from "react-icons/bi";
 
 const BottomNavbar = ({
   shopUsername,
@@ -48,9 +49,9 @@ useEffect(() => {
     icon: Store,
   },
   {
-    label: "My Account",
-    to: `${cleanBasePath}/my-account/profile`,
-    icon: User,
+    label: "Categories",
+    to: `${cleanBasePath}/categories`,
+    icon:BiCategoryAlt,
   },
   {
     label: "Cart",

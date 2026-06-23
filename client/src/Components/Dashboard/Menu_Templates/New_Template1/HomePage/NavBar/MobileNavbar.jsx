@@ -103,7 +103,7 @@ useEffect(() => {
 }, [lastScrollY]);
 
   return (
-  <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[998] min-h-[10vh] ">
+  <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[900] min-h-[10vh] ">
   <header
     style={mobileNavbarStyle}
     className=" min-h-[10vh] px-2 "
