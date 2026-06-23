@@ -2,7 +2,7 @@ import { X, ShoppingBag, ArrowRight, ShoppingBasket } from "lucide-react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { AppContext } from "../../../../../Context/Global_Context";
 import { useNavigate } from "react-router-dom";
-
+import { useLocation } from "react-router-dom";
 export default function CartDrawer({  mobileNavbarStyle,Shop}) {
   const {totalItems, shop, cart, isCartDrawerOpen, setIsCartDrawerOpen } =
     useContext(AppContext);
@@ -25,7 +25,7 @@ useEffect(() => {
 
     const timer = setTimeout(() => {
       setIsCartDrawerOpen(false);
-    }, 5000);
+    }, 15000);
 
     return () => clearTimeout(timer);
   }, [isCartDrawerOpen, cart]);
@@ -44,6 +44,12 @@ useEffect(() => {
 
     return path || "/";
   };
+
+    const location = useLocation();
+  const isCartPage = location.pathname.endsWith("/view-cart");
+
+  if (isCartPage) return null;
+  
   return (
     <>
    <aside

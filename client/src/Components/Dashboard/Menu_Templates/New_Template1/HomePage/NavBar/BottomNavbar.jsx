@@ -156,6 +156,7 @@ useEffect(() => {
     window.removeEventListener("scroll", onScroll);
   };
 }, []);
+
   return (
  <div
   className={`
@@ -174,7 +175,7 @@ useEffect(() => {
         <div className="grid grid-cols-4 items-center gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
-
+console.log(item.to);
             return (
               <NavLink
                 key={item.to}

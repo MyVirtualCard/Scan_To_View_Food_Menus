@@ -68,6 +68,7 @@ import WelcomeLottie from "../../assets/Lottie_Animation/Welcome.json"; // 👈 
 import WelcomeLottie2 from "../../assets/Lottie_Animation/Welcome plants.json"; // 👈 your animation
 import { LogOut, LayoutDashboard } from "lucide-react";
 import FloatingSupport from "./FloatingSupport";
+import { FaAndroid } from "react-icons/fa";
 
 const templates = [
   {
@@ -1291,10 +1292,7 @@ const displayedPlans =
               </Swiper>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-  <div className="bg-white p-5 rounded-2xl text-center shadow">
-    <h3 className="text-3xl font-bold text-[#559e83]">01</h3>
-    <p>Custom Template</p>
-  </div>
+
 
   <div className="bg-white p-5 rounded-2xl text-center shadow">
     <h3 className="text-3xl font-bold text-[#559e83]">10+</h3>
@@ -1305,7 +1303,10 @@ const displayedPlans =
     <h3 className="text-3xl font-bold text-[#559e83]">100%</h3>
     <p>Mobile Friendly</p>
   </div>
-
+  <div className="bg-white p-5 rounded-2xl text-center shadow flex flex-col place-items-center justify-center">
+    <h3 className="text-3xl font-bold text-[#559e83] mx-auto"><FaAndroid size={30}/></h3>
+    <p>Android App</p>
+  </div>
   <div className="bg-white p-5 rounded-2xl text-center shadow">
     <h3 className="text-3xl font-bold text-[#559e83]">24/7</h3>
     <p>Support</p>

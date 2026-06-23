@@ -308,7 +308,7 @@ export const AppContextProvider = ({ children }) => {
 
     cartDrawerTimer.current = setTimeout(() => {
       setIsCartDrawerOpen(true);
-    }, 1000); // 1 seconds
+    }, 500); // 0.5 seconds
   };
   // let shopUsername = shop[0]?.shopUsername;
   let customDomain = shop[0]?.customDomain;

@@ -148,7 +148,7 @@ const App = () => {
           right: 20,
         }}
         toastOptions={{
-          duration: 3000,
+          duration: 2000,
 
           style: {
             borderRadius: "3px",
@@ -156,7 +156,7 @@ const App = () => {
             fontSize: "13px",
             fontWeight: 500,
             boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-            zIndex: 99999,
+            zIndex: 999,
           },
           success: {
             style: {
