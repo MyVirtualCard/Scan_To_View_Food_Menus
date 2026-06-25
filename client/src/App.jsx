@@ -32,7 +32,7 @@ NProgress.configure({
   speed: 400,
   trickle: true,
   trickleSpeed: 120,
-  showSpinner: true,
+  showSpinner: false,
 });
 
 // Lazy-loaded route groups
