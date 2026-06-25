@@ -24,7 +24,8 @@ export const AppContextProvider = ({ children }) => {
   // -----------------------------
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
+// Context
+const [pageLoading, setPageLoading] = useState(false);
   const checkAuth = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -1220,6 +1221,7 @@ export const AppContextProvider = ({ children }) => {
     isInWishlistBySelection,
     isCartDrawerOpen,
     setIsCartDrawerOpen,
+    pageLoading, setPageLoading
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

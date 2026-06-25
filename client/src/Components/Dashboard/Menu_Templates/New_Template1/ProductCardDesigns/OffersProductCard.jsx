@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoAdd } from "react-icons/io5";
-
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
   let {
     addToCart,
@@ -444,16 +445,21 @@ const category = findCategory(
 );
   // const category = Categories.find((cat) => cat._id === item.parentCategory);
 
-  console.log(item)
+  
   const productUrl = category
     ? `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`
     : "#";
 
   
-  const handleOpenProduct = () => {
-    if (productUrl !== "#") navigate(productUrl);
-  };
+  // const handleOpenProduct = () => {
+  //   if (productUrl !== "#") navigate(productUrl);
+  // };
+const handleOpenProduct = () => {
+  if (productUrl === "#") return;
 
+  NProgress.start();      // Start loading bar
+  navigate(productUrl);
+};
   const handleOpenVariantSheet = (e) => {
     e.stopPropagation();
 

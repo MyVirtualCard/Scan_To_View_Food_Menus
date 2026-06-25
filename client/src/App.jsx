@@ -7,7 +7,7 @@ import React, {
   useCallback,
   useRef,
 } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import axios from "axios";
 // import './App.css'
@@ -25,6 +25,8 @@ import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 
 import ScrollToTop from "./ScrollToTop.jsx";
 import SearchProducts from "./Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(
@@ -138,7 +140,17 @@ const App = () => {
       if (fetchAbortRef.current) fetchAbortRef.current.abort();
     };
   }, [fetchMenuTemplate]);
+  const location = useLocation();
 
+  useEffect(() => {
+    NProgress.done();
+  }, [location]);
+  
+  NProgress.configure({
+  showSpinner: false,
+  minimum: 0.2,
+  trickleSpeed: 100,
+});
   return (
     <>
       <Toaster

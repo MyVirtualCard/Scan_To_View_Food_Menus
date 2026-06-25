@@ -18,6 +18,9 @@ import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { useLocation, useParams } from "react-router-dom";
 import { OffersProductCard } from "../../ProductCardDesigns/OffersProductCard";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
+
 const MobileTopNavbar = ({
   Shop,
   open,
@@ -33,7 +36,7 @@ const MobileTopNavbar = ({
   themeColors,
   coreTheme
 }) => {
-  let { totalItems, backendUrl, client, setClient, count } =
+  let { totalItems, backendUrl, client, setClient, count,setPageLoading,pageLoading } =
     useContext(AppContext);
  
       const isLoggedIn = true; 
@@ -112,6 +115,15 @@ const filteredItems = Items.filter((item) => {
     item.description?.toLowerCase().includes(search)
   );
 });
+
+
+
+const handleNavigate = () => {
+  NProgress.start();
+  navigate(buildPath());
+};
+
+
   return (
   <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[900] min-h-[10vh] ">
   <header
@@ -122,7 +134,7 @@ const filteredItems = Items.filter((item) => {
       <div className="flex items-center justify-between gap-2 place-items-center min-h-[10vh]">
         <div className="min-w-0">
       <h1
-  onClick={() => navigate(buildPath())}
+onClick={handleNavigate}
   className="truncate text-lg font-bold leading-tight cursor-pointer"
   style={{ color: themeColors.text }}
 >
@@ -139,7 +151,8 @@ const filteredItems = Items.filter((item) => {
       <button
   type="button"
   onClick={() =>
-    navigate(`/${Shop?.shopUsername}/my-account/address`)
+    navigate(`/${Shop?.shopUsername}/my-account/address`),
+    NProgress.start()
   }
   className="mt-1 flex flex-col items-start text-left w-full"
 >
@@ -190,7 +203,7 @@ const filteredItems = Items.filter((item) => {
             {isLoggedIn && (
         <div className="flex items-center gap-4">
              <button
-  onClick={() => navigate(buildPath("/view-wishlist"))}
+  onClick={() => {navigate(buildPath("/view-wishlist")),NProgress.start()}}
   className="relative"
 >
   <Heart size={22} />
@@ -209,7 +222,7 @@ const filteredItems = Items.filter((item) => {
 </button>
 
                 <button
-                  onClick={() => navigate(buildPath("/view-cart"))}
+                  onClick={() => {navigate(buildPath("/view-cart")),NProgress.start()}}
                   className="relative flex items-center gap-1 font-medium transition-colors"
                   style={{ color: themeColors.iconColor }}
                 >

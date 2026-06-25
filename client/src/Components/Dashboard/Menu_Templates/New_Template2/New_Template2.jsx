@@ -50,6 +50,8 @@ import { BiSolidCart } from "react-icons/bi";
 import ShopSEO from "./ShopSEO";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 
 const New_Template2 = ({
   Shop,
@@ -217,7 +219,9 @@ const New_Template2 = ({
       document.body.style.overflow = "auto";
     }
   }, [loading]);
-
+useEffect(() => {
+  NProgress.done();
+}, []);
   return (
     <>
       <div className="new_template1_container flex flex-col w-full min-h-screen  h-auto max-w-9xl mx-auto relative">

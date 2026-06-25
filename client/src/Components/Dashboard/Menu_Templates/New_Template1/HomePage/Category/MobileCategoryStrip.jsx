@@ -5,6 +5,8 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode,Autoplay } from "swiper/modules";
 import "swiper/css";
 import {MoveRight } from 'lucide-react'
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 const MobileCategoryStrip = ({ Categories = [], Shop }) => {
   const scrollRef = useRef(null);
   const pauseTimeout = useRef(null);
@@ -118,81 +120,7 @@ const handleInteractionEnd = () => {
 
   return (
     <>
-        {/* <section className="sm:hidden bg-white">
-      <div className="px-0 py-2">
-        <div className="title flex justify-center place-items-center my-4">
-          <h2 className="text-2xl font-semibold font-stretch-ultra-expanded">Explore Our Categories</h2>
-        </div>
-        <div
-          ref={scrollRef}
-          className="overflow-x-auto no-scrollbar"
-          onTouchStart={handleInteractionStart}
-          onTouchEnd={handleInteractionEnd}
-          onMouseDown={handleInteractionStart}
-          onMouseUp={handleInteractionEnd}
-        >
-          <div className="flex  min-w-max pr-0 will-change-transform">
-            {loopCategories.map((cat, index) => {
-              const image =
-                cat?.ImageType === "Upload_Image"
-                  ? cat?.image?.url
-                  : cat?.ImageType === "Paste_Image_Address"
-                  ? cat?.ImageAddress
-                  : cat?.IconLink || "/placeholder.png";
-              return (
-                <Link
-                  key={index}
-                 
-                  to={
-  cat.isSub
-    ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
-    : `${basePath}/category/${cat.slug}?view=collection`
-}
-                  className="shrink-0 w-[92px]"
-                >
-                  <div className="flex flex-col items-center text-center">
-                    <div
-                      className={`
-                        w-[84px] h-[84px]
-                        rounded-[14px]
-                        
-                        border border-[#D8EEFD]
-                        shadow-[0_2px_10px_rgba(15,23,42,0.05)]
-                        flex items-center justify-center
-                        overflow-hidden
-                        transition-all duration-200
-                    
-                        active:scale-95
-                            ${cat.isSub ? "bg-[#d8fde0]" : "bg-[#D8EEFD]"}
-                      `}
-                    >
-                      <img
-                        src={image}
-                        alt={cat.categoryName}
-                        className="w-[68px] h-[68px] object-contain shrink-0 rounded-md"
-                        loading="lazy"
-                      />
-                    </div>
 
-                    <p
-                      className="
-                        mt-2 px-1
-                        text-[10px] font-semibold text-[#1f2937]
-                        leading-[1.2]
-                        line-clamp-2
-                        min-h-[32px]
-                      "
-                    >
-                      {cat.categoryName}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </section> */}
 
 <section className="sm:hidden bg-white py-4">
 
@@ -231,14 +159,16 @@ const handleInteractionEnd = () => {
 
       return (
         <SwiperSlide key={cat.slug || index}>
-          <Link
-            to={
-              cat.isSub
-                ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
-                : `${basePath}/category/${cat.slug}?view=collection`
-            }
-            className="group"
-          >
+         
+            <Link
+  to={
+    cat.isSub
+      ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
+      : `${basePath}/category/${cat.slug}?view=collection`
+  }
+  onClick={() => NProgress.start()}
+  className="group"
+>
             <div className="flex flex-col items-center text-center mt-4">
 
               {/* CARD */}

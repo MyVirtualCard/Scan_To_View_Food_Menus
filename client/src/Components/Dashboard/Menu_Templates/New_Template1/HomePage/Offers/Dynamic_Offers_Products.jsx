@@ -8,7 +8,8 @@ import { MdAddShoppingCart } from "react-icons/md";
 import { FaRegEye } from "react-icons/fa";
 import { Eye } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 const ProductCard = ({
   item,
   navbarStyling,
@@ -1023,6 +1024,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { OffersProductCard } from "../../ProductCardDesigns/OffersProductCard";
+import nProgress from "nprogress";
 
 const Dynamic_Offers_Products = ({
   Items = [],
@@ -1205,6 +1207,7 @@ const Dynamic_Offers_Products = ({
           {/* CTA */}
           <Link
             to={productsPath}
+         onClick={() => NProgress.start()}
             className="
       group inline-flex items-center gap-2
       text-sm font-semibold

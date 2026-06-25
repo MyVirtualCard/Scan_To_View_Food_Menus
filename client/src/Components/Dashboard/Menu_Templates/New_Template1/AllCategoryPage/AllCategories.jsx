@@ -2,7 +2,8 @@
 
 import React, { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 const getImage = (cat) =>
   cat?.ImageType === "Upload_Image"
     ? cat?.image?.url
@@ -110,6 +111,7 @@ const getProductCount = (cat) => {
     <Link
       key={cat._id}
       to={`/${Shop?.shopUsername}/category/${cat.slug}?view=collection`}
+        onClick={() => NProgress.start()}
       className="group"
     >
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">

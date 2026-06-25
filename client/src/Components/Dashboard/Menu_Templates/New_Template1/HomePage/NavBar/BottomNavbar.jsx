@@ -4,7 +4,8 @@ import { Home, Grid2x2, BadgePercent, User, CarTaxiFrontIcon, ShoppingBag, Store
 import { MdAccountTree } from "react-icons/md";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { BiCategory, BiCategoryAlt, BiSolidCategory, BiSolidCategoryAlt } from "react-icons/bi";
-
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 const BottomNavbar = ({
   shopUsername,
   customDomain,
@@ -227,25 +228,29 @@ useEffect(() => {
 
             return (
               <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `flex flex-col items-center justify-center rounded-sm relative py-1 transition-all duration-200 ${
-                    isActive ? "shadow-sm" : ""
-                  }`
-                }
-                style={({ isActive }) =>
-                  isActive
-                    ? {
-              backgroundColor: hexToRGBA(themeColors?.background, 0.2) || "#d3ffea",
-                        color: mobileNavbarStyle?.iconColor || "#13814c",
-                      }
-                    : {
-                        color: mobileNavbarStyle?.color || "#2f3b35",
-                      }
-                }
-              >
+  key={item.to}
+  to={item.to}
+  end={item.end}
+  onClick={() => {
+    NProgress.start();
+  }}
+  className={({ isActive }) =>
+    `flex flex-col items-center justify-center rounded-sm relative py-1 transition-all duration-200 ${
+      isActive ? "shadow-sm" : ""
+    }`
+  }
+  style={({ isActive }) =>
+    isActive
+      ? {
+          backgroundColor:
+            hexToRGBA(themeColors?.background, 0.2) || "#d3ffea",
+          color: mobileNavbarStyle?.iconColor || "#13814c",
+        }
+      : {
+          color: mobileNavbarStyle?.color || "#2f3b35",
+        }
+  }
+>
                 {({ isActive }) => (
                   <>
    <div className="relative">
