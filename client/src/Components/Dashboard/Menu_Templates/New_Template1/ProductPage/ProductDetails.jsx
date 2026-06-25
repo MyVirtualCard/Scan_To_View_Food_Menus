@@ -838,7 +838,7 @@ const handleShare = async () => {
       navigator.canShare({ files: [] })
     ) {
       const response = await fetch(imageUrl);
-      console.log(response)
+
       const blob = await response.blob();
 
       const extension = blob.type.split("/")[1] || "jpg";
@@ -867,6 +867,7 @@ const handleShare = async () => {
     }
   }
 };
+console.log(images);
   if (!product) return null;
   /* ========================================
      UI
@@ -878,6 +879,7 @@ const handleShare = async () => {
         {/* THUMBNAILS */}
         <div className="md:flex md:flex-col grid grid-cols-5 gap-3">
           {images.map((img, index) => (
+            
             <button
               key={index}
               onClick={() => setActiveImage(index)}
@@ -890,10 +892,14 @@ const handleShare = async () => {
         `}
             >
               <img
-                src={img}
-                alt="thumb"
+                key={index}
+  src={img}
+  alt=""
+  loading={index === activeImage ? "eager" : "lazy"}
+  decoding="async"
                 className="w-16 h-16 sm:w-20 sm:h-20 object-cover"
               />
+   
             </button>
           ))}
         </div>
@@ -1050,26 +1056,23 @@ const handleShare = async () => {
           </div>
 
           {/* MAIN IMAGE */}
-          {images[activeImage] ? (
-            <div
-              className="flex transition-transform duration-500 ease-out"
-              style={{
-                transform: `translateX(-${activeImage * 100}%)`,
-              }}
-            >
-              {images.map((img, index) => (
-                <img
-                  key={index}
-                  src={img}
-                  className="w-full h-[250px] sm:h-[350px] object-contain flex-shrink-0"
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="h-[400px] flex items-center justify-center text-gray-400">
-              No Image
-            </div>
-          )}
+    <div
+  className="flex transition-transform duration-500 ease-out"
+  style={{
+    transform: `translateX(-${activeImage * 100}%)`,
+  }}
+>
+  {images.map((img, index) => (
+    <img
+      key={img}
+      src={img}
+      alt=""
+      draggable={false}
+      loading="eager"
+      className="w-full min-w-full h-[250px] sm:h-[350px] object-contain"
+    />
+  ))}
+</div>
         </div>
       </div>
       {/* ================= DETAILS ================= */}
