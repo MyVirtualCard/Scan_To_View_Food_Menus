@@ -86,9 +86,9 @@ export default function SearchProducts() {
     localStorage.setItem("recentSearches", JSON.stringify(updated));
   };
   return (
-    <div className="min-h-screen bg-gray-50 pt-[10vh]">
+    <div className="min-h-screen bg-gray-50 pt-[10vh] max-w-6xl mx-auto">
       {/* Search Header */}
-      <div className="sticky top-0 z-50 bg-white border-b border-gray-300 px-2 py-2 shadow-sm">
+      <div className="sticky top-0 z-50 bg-white border-b border-gray-300 px-2 py-2">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="px-0 pt-0 pb-2 flex flex-col justify-start place-items-start">
             <h1 className="text-lg font-bold text-gray-900">
@@ -102,7 +102,7 @@ export default function SearchProducts() {
 
           <button
             onClick={() => navigate(-1)}
-            className="p-2 rounded-full hover:bg-gray-100 cursor-pointer"
+            className="p-2 rounded-full hover:bg-gray-100 cursor-pointer sm:hidden"
           >
             <BiHomeAlt size={30} />
           </button>
@@ -206,7 +206,7 @@ export default function SearchProducts() {
                     }}
                     className="px-3 py-2 text-sm hover:bg-gray-300"
                   >
-                    {item}
+                    {item.slice(0,50)}
                   </button>
 
                   <button

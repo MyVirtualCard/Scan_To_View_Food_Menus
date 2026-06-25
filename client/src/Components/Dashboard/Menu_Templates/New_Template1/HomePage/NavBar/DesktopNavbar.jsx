@@ -44,6 +44,9 @@ const DesktopNavbar = ({
 const location = useLocation();
 const { shopUsername } = useParams();
 
+const isHomePage =
+  location.pathname === "/" ||
+  location.pathname === `/${shopUsername}`;
 const pathname = location.pathname.replace(/\/+$/, "") || "/";
 
 const isShopHomePage =
@@ -162,28 +165,30 @@ const navBorder = themeColors?.borderColor || "#e5e7eb";
     </div>
 
     {/* CENTER SEARCH */}
-    <div className="flex-1 max-w-xl mx-6">
-      <div className="relative">
-        <Search
-          className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
-          style={{ color: navIcon }}
-        />
-        <input
-            onFocus={() => navigate(`/${shopUsername}/search`)}
-    onClick={() => navigate(`/${shopUsername}/search`)}
-          type="text"
-          placeholder={`Search ${Items.length}+ products`}
-          className="w-full h-11 rounded-full pl-10 pr-4 text-sm outline-none transition-all duration-300"
-          style={{
-            backgroundColor: themeColors?.searchBg || "#f9fafb",
-            color: themeColors?.searchText || "#111",
-            border: `1px solid ${navBorder}`,
-          }}
-         
-          onBlur={(e) => (e.target.style.boxShadow = "none")}
-        />
-      </div>
+{isHomePage && (
+  <div className="flex-1 max-w-xl mx-6 relative">
+    <div className="relative">
+      <Search
+        className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+        style={{ color: navIcon }}
+      />
+
+      <input
+        type="text"
+        placeholder={`Search ${Items.length}+ products`}
+        onFocus={() => navigate(`/${shopUsername}/search`)}
+        onClick={() => navigate(`/${shopUsername}/search`)}
+        className="w-full h-11 rounded-full pl-10 pr-4 text-sm outline-none transition-all duration-300 relative"
+        style={{
+          backgroundColor: themeColors?.searchBg || "#f9fafb",
+          color: themeColors?.searchText || "#111",
+          border: `1px solid ${navBorder}`,
+        }}
+        onBlur={(e) => (e.target.style.boxShadow = "none")}
+      />
     </div>
+  </div>
+)}
 
     {/* RIGHT */}
     <div className="flex items-center gap-6">
