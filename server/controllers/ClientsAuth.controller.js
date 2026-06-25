@@ -105,7 +105,7 @@ export const registerClient = async (req, res) => {
     const hashedOtp = await bcrypt.hash(rawOtp, 8);
 
 
-    const otpExpiry = new Date(Date.now() + 90 * 1000);
+    const otpExpiry = new Date(Date.now() + 120 * 1000);
 
     /* ------------ PREPARE CLIENT DATA ------------ */
     if (client) {
@@ -206,7 +206,7 @@ html: `
         <!-- Expiry -->
         <tr>
           <td align="center" style="font-size:13px;color:#6b7280;">
-            Valid for <strong>90 seconds</strong>
+            Valid for <strong>120 seconds</strong>
           </td>
         </tr>
 
@@ -1095,7 +1095,7 @@ export const resendClientOtp = async (req, res) => {
     /* ------------ GENERATE OTP ------------ */
     const rawOtp = Math.floor(100000 + Math.random() * 900000).toString();
     const hashedOtp = await bcrypt.hash(rawOtp, 8);
-    const otpExpiry = new Date(Date.now() + 90 * 1000);
+    const otpExpiry = new Date(Date.now() + 120 * 1000);
 
     client.otp = hashedOtp;
     client.otpExpiry = otpExpiry;
@@ -1158,7 +1158,7 @@ ${rawOtp}
 
 <tr>
 <td align="center" style="font-size:13px;color:#6b7280;">
-Valid for <strong>90 seconds</strong>
+Valid for <strong>120 seconds</strong>
 </td>
 </tr>
 

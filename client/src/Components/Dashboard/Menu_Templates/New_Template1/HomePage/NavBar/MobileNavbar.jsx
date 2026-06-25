@@ -17,6 +17,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { useLocation, useParams } from "react-router-dom";
+import { OffersProductCard } from "../../ProductCardDesigns/OffersProductCard";
 const MobileTopNavbar = ({
   Shop,
   open,
@@ -38,7 +39,7 @@ const MobileTopNavbar = ({
       const isLoggedIn = true; 
 
   let navigate = useNavigate();
-
+const [searchTerm, setSearchTerm] = useState("");
 
 const location = useLocation();
 const { shopUsername } = useParams();
@@ -101,7 +102,16 @@ useEffect(() => {
 
   return () => window.removeEventListener("scroll", handleScroll);
 }, [lastScrollY]);
+const filteredItems = Items.filter((item) => {
+  const search = searchTerm.toLowerCase().trim();
 
+  return (
+    item.itemName?.toLowerCase().includes(search) ||
+    item.productName?.toLowerCase().includes(search) ||
+    item.categoryName?.toLowerCase().includes(search) ||
+    item.description?.toLowerCase().includes(search)
+  );
+});
   return (
   <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[900] min-h-[10vh] ">
   <header
@@ -282,21 +292,38 @@ useEffect(() => {
       : "max-h-0 opacity-0 -translate-y-2 pb-0"
   }`}
 >
-  <div className="relative">
-    <Search
-      className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-      style={{ color: themeColors.searchPlaceholder }}
-    />
-    <input
-      type="text"
-      placeholder={`Search ${Items.length}+ products`}
-      className="h-11 w-full rounded-full border-0 pl-10 pr-4 text-sm outline-none"
-      style={{
-        backgroundColor: themeColors.searchBg,
-        color: themeColors.searchText,
-      }}
-    />
-  </div>
+
+
+  {/* <div className="relative">
+  <Search
+    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+    style={{ color: themeColors.searchPlaceholder }}
+  />
+
+  <input
+    type="text"
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    placeholder={`Search ${Items.length}+ products`}
+    className="h-11 w-full rounded-full border-0 pl-10 pr-4 text-sm outline-none"
+    style={{
+      backgroundColor: themeColors.searchBg,
+      color: themeColors.searchText,
+    }}
+  />
+</div> */}
+<div className="relative">
+  <Search className="absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2" />
+
+  <input
+    type="text"
+    readOnly
+    onFocus={() => navigate(`/${shopUsername}/search`)}
+    onClick={() => navigate(`/${shopUsername}/search`)}
+    placeholder={`Search ${Items.length}+ products`}
+    className="h-11 w-full rounded-full border border-gray-200 pl-10 pr-4 text-sm outline-none cursor-pointer"
+  />
+</div>
 </div>
       )}
     </div>

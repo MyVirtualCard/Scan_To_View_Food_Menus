@@ -27,7 +27,7 @@ const ClientSignup = ({
   const [isLogin, setIsLogin] = useState(false);
 
   const [otpModal, setOtpModal] = useState(false);
-  const [resendTimer, setResendTimer] = useState(90);
+  const [resendTimer, setResendTimer] = useState(120);
   const [clientId, setClientId] = useState(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
@@ -150,7 +150,7 @@ const ClientSignup = ({
               setClientId(res.data.clientId);
               setClient(res.data.client);
               setOtp(Array(6).fill(""));
-              setResendTimer(90);
+              setResendTimer(120);
 
               setTimeout(() => setOtpModal(true), 300);
             } catch (err) {
@@ -558,7 +558,7 @@ const ClientSignup = ({
       setOtp(Array(6).fill(""));
 
       // restart timer
-      setResendTimer(90);
+      setResendTimer(120);
 
       // focus first input
       setTimeout(() => {

@@ -32,204 +32,27 @@ const getShopUsername = async (req) => {
   return shopUsername;
 };
 
-// 1️⃣ Get full shop data + dynamic settings (Navbar + Banner)
-
-// export const GetShopData = async (req, res) => {
-//   try {
-//     const shopUsername = await getShopUsername(req);
-//     if (!shopUsername) {
-//       return res.status(404).json({ success: false, message: "Shop not found" });
-//     }
-
-//     const shop = await ShopModel.findOne({ shopUsername }).lean();
-//     if (!shop) {
-//       return res.status(404).json({ success: false, message: "Shop not found" });
-//     }
-
-//     /* ───────── SETTINGS ───────── */
-//     const [topNavbar, banner] = await Promise.all([
-//       TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
-//       BannerSettingModel.findOne({ shopId: shop._id }).lean(),
-//     ]);
-
-//     /* ───────── FETCH DATA ───────── */
-//     const [categories, items] = await Promise.all([
-//       CategoryModel.find(
-//         { shopId: shop._id, status: "active" },
-//         {
-//           categoryName: 1,
-//           slug: 1,
-//           parentCategory: 1,
-//           ImageType: 1,
-//           image: 1,
-//           ImageAddress: 1,
-//           IconLink: 1,
-//           BannerImageType: 1,
-//           BannerImageAddress: 1,
-//           description: 1,
-//           banner: 1,
-//           sortOrder: 1,
-//           showCategory: 1,
-//           metaTitle: 1,
-//           metaDescription: 1,
-//           metaKeywords: 1,
-//         }
-//       ).lean(),
-
-//       ItemModel.find(
-//         { shopId: shop._id, status: "active" }
-//       ).lean(),
-//     ]);
-
-//     /* ───────── CATEGORY MAP ───────── */
-//     const categoryMap = {};
-//     categories.forEach(cat => {
-//       categoryMap[String(cat._id)] = {
-//         ...cat,
-//         subCategories: [],
-//         items: [],
-//       };
-//     });
-
-//     /* ───────── BUILD TREE ───────── */
-//     const categoryTree = [];
-
-//     categories.forEach(cat => {
-//       if (cat.parentCategory) {
-//         const parentId = String(cat.parentCategory);
-//         categoryMap[parentId]?.subCategories.push(
-//           categoryMap[String(cat._id)]
-//         );
-//       } else {
-//         categoryTree.push(categoryMap[String(cat._id)]);
-//       }
-//     });
-
-//     /* ───────── ATTACH ITEMS ───────── */
-//     items.forEach(item => {
-//       if (item.subCategory && categoryMap[String(item.subCategory)]) {
-//         categoryMap[String(item.subCategory)].items.push(item);
-//       } else if (item.parentCategory && categoryMap[String(item.parentCategory)]) {
-//         categoryMap[String(item.parentCategory)].items.push(item);
-//       }
-//     });
-
-//     /* ───────── VISIBILITY FILTER (IMPORTANT) ───────── */
-//     const visibleCategories = categoryTree
-//       .filter(cat => cat.showCategory)
-//       .map(cat => ({
-//         ...cat,
-//         subCategories: cat.subCategories
-//           .filter(sub => sub.showCategory),
-//       }));
-
-//     /* ───────── FILTER ITEMS SAFELY ───────── */
-//     const visibleCategoryIds = new Set();
-
-//     const collectIds = (cats) => {
-//       cats.forEach(c => {
-//         visibleCategoryIds.add(String(c._id));
-//         if (c.subCategories?.length) {
-//           collectIds(c.subCategories);
-//         }
-//       });
-//     };
-
-//     collectIds(visibleCategories);
-//         // 📌 Fetch categories & items
-//     const parentCategories = await CategoryModel.find({
-//       shopId: shop._id,
-//       parentCategory: null,
-//     }).lean();
-
-//     const subCategories = await CategoryModel.find({
-//       shopId: shop._id,
-//       parentCategory: { $ne: null },
-//     }).lean();
-
-//     const allItems = await ItemModel.find({ shopId: shop._id }).lean();
-
-//     // Map categoryId → name
-//     [...parentCategories, ...subCategories].forEach((cat) => {
-//       categoryMap[String(cat._id)] = cat.categoryName;
-//     });
-
-//     // Enrich items
-//     const enrichedItems = allItems.map((item) => ({
-//       ...item,
-//       parentCategoryName: item.parentCategory
-//         ? categoryMap[String(item.parentCategory)] || "Unknown"
-//         : null,
-//       subCategoryName: item.subCategory
-//         ? categoryMap[String(item.subCategory)] || "Unknown"
-//         : null,
-//     }));
-
-//     // Build Parent → Child → Items structure
-//     const categorizedData = parentCategories.map((parent) => {
-//       const children = subCategories.filter(
-//         (sub) => String(sub.parentCategory) === String(parent._id)
-//       );
-
-//       return {
-//         ...parent,
-//         subCategories: children
-//           .map((sub) => {
-//             const items = enrichedItems.filter(
-//               (item) => String(item.subCategory) === String(sub._id)
-//             );
-//             if (!items.length) return null;
-//             return { ...sub, items };
-//           })
-//           .filter(Boolean),
-//         items: enrichedItems.filter(
-//           (item) =>
-//             String(item.parentCategory) === String(parent._id) &&
-//             !item.subCategory
-//         ),
-//       };
-//     });
-//     const visibleItems = items.filter(item =>
-//       (item.parentCategory && visibleCategoryIds.has(String(item.parentCategory))) ||
-//       (item.subCategory && visibleCategoryIds.has(String(item.subCategory)))
-//     );
-
-//     /* ───────── RESPONSE ───────── */
-//     return res.status(200).json({
-//       success: true,
-//       shop,
-//       DynamicStyleArray: {
-//         topNavbar,
-//         banner,
-//       },
-//       categories: visibleCategories, // for nav / menus
-//       allItems: enrichedItems,         // for listing / search / cart
-//     });
-
-//   } catch (err) {
-//     console.error("GetShopData Error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Internal server error",
-//     });
-//   }
-// };
-
 export const GetShopData = async (req, res) => {
   try {
-    const shopUsername = await getShopUsername(req);
+    const shopUsername = req.shopUsername;
     if (!shopUsername) {
       return res.status(404).json({
         success: false,
-        message: "Shop not found",
+        message: "Shop not found!",
       });
     }
 
-    const shop = await ShopModel.findOne({ shopUsername }).lean();
+    // const shop = await ShopModel.findOne({ shopUsername }).lean();
+
+
+const shop = await ShopModel.findOne({
+  shopUsername,
+}).lean();
+
     if (!shop) {
       return res.status(404).json({
         success: false,
-        message: "Shop not found",
+        message: "Shop not found!",
       });
     }
 

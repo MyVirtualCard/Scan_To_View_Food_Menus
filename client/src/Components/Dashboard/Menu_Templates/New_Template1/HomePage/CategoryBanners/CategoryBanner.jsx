@@ -30,7 +30,6 @@ const allBanners = useMemo(() => {
     )
     .filter(b => b.url);
 }, [Categories]);
-console.log(allBanners)
   const banners = useMemo(() => shuffleArray(allBanners), [allBanners]);
 
   const [index, setIndex] = useState(0);

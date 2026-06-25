@@ -19,8 +19,8 @@ const EmptyWishList = ({ Shop }) => {
 
 
   return (
-    <div className="w-full min-h-[60vh] flex items-center justify-center px-4 -z-1">
-      <div className="max-w-md w-full bg-white  border border-gray-100 -z-1 p-8 text-center flex flex-col items-center">
+    <div className="w-full min-h-[60vh] flex items-center justify-center px-4 z-1 pt-[10vh] sm:pt-[0vh] overflow-hidden">
+      <div className="max-w-md w-full bg-white  border border-gray-100 z-1 p-8 text-center flex flex-col items-center">
         {/* Animation */}
         <div className="w-48 sm:w-64 mb-6">
           <Lottie animationData={emptyWishlist} loop autoplay />
@@ -42,7 +42,7 @@ const EmptyWishList = ({ Shop }) => {
           onClick={() => {
             navigate(buildPath("/products"));
           }}
-          className="flex place-items-center group justify-center gap-2 px-6 py-2.5 rounded-none bg-black text-white text-sm font-medium hover:bg-gray-800 transition-all duration-300"
+          className="flex cursor-pointer place-items-center group justify-center gap-2 px-6 py-2.5 rounded-none bg-black text-white text-sm font-medium hover:bg-gray-800 transition-all duration-300"
         >
           Continue Shopping{" "}
           <BiRightArrowCircle
@@ -50,6 +50,8 @@ const EmptyWishList = ({ Shop }) => {
             className="group-hover:translate-x-2 transition-all"
           />
         </button>
+
+        
       </div>
     </div>
   );

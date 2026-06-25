@@ -97,7 +97,7 @@ const MyAccountPage = () => {
     <div className="max-w-8xl max-h-[90vh] relative pt-[10vh]">
       <div className="flex max-h-[90vh] gap-4 relative ">
 
-<div className="sticky top-10 left-0 z-999">
+<div className="sticky top-10 left-0 z-900">
         {/* Sidebar */}
         <AccountSidebar
           Shop={Shop}
@@ -109,7 +109,7 @@ const MyAccountPage = () => {
 
 
         {/* Content */}
-        <div className="flex-1 max-h-[90vh] pb-16 md:pb-0 overflow-y-scroll">
+        <div className="flex-1 max-h-[90vh] pb-16 md:pb-0 overflow-y-scroll ">
           <Outlet
             context={{
               client,

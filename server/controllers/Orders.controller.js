@@ -412,51 +412,154 @@ export const createOrder = async (req, res) => {
       };
     } else {
       // Guest checkout
-      deliveryAddress = {
-        fullName: contact.fullName,
-        phone: contact.phone,
-        line1: contact.line1,
-        city: contact.city,
-        state: contact.state,
-        pincode: contact.pincode,
-      };
+deliveryAddress = {
+  fullName: contact.fullName,
+  phone: contact.phone,
+  email: contact.email || "",
+  line1: contact.line1,
+  line2: contact.line2 || "",
+  city: contact.city,
+  state: contact.state,
+  country: contact.country || "India",
+  pincode: contact.pincode,
+  landmark: contact.landmark || "",
+};
     }
 
     const otp = crypto.randomInt(100000, 999999).toString();
+    // const formattedItems = items.map((item) => {
+    //   const productId = item.productId || item._id;
+    //   if (!productId) throw new Error("Missing productId");
+
+    //   const option = item.selectedOption || null;
+    //   const quantity = Number(item.qty || item.quantity || 1);
+    //   if (quantity <= 0) throw new Error("Invalid quantity");
+
+    //   const unitPrice = option?.offerPrice || option?.price || item.price;
+
+    //   return {
+    //     productId,
+    //     productType: option?.type || item.productType || "general",
+    //     name: item.itemName || item.name,
+    //     image: option?.ImageAddress?.[0] || item.image || null,
+    //     quantity,
+    //     unitPrice,
+    //     finalPrice: unitPrice * quantity,
+
+    //     variant: option
+    //       ? {
+    //           sku: option.sku || null,
+    //           size: option.size || option.label || null,
+    //           colorName: option.colorName || null,
+    //           colorCode: option.colorCode || null,
+    //           label: option.productLabel || null,
+    //           originalPrice: option.price || null,
+    //           discount: option.discount || 0,
+    //           gst: option.gst || 0,
+    //           gstType: option.gstType || null,
+    //         }
+    //       : null,
+    //   };
+    // });
     const formattedItems = items.map((item) => {
-      const productId = item.productId || item._id;
-      if (!productId) throw new Error("Missing productId");
+  const productId = item.productId || item._id;
 
-      const option = item.selectedOption || null;
-      const quantity = Number(item.qty || item.quantity || 1);
-      if (quantity <= 0) throw new Error("Invalid quantity");
+  if (!productId) {
+    throw new Error("Product ID missing");
+  }
 
-      const unitPrice = option?.offerPrice || option?.price || item.price;
+  const variant = item.selectedOption || item.variant || {};
 
-      return {
-        productId,
-        productType: option?.type || item.productType || "general",
-        name: item.itemName || item.name,
-        image: option?.ImageAddress?.[0] || item.image || null,
-        quantity,
-        unitPrice,
-        finalPrice: unitPrice * quantity,
+  const quantity = Number(item.qty || item.quantity || 1);
 
-        variant: option
-          ? {
-              sku: option.sku || null,
-              size: option.size || option.label || null,
-              colorName: option.colorName || null,
-              colorCode: option.colorCode || null,
-              label: option.productLabel || null,
-              originalPrice: option.price || null,
-              discount: option.discount || 0,
-              gst: option.gst || 0,
-              gstType: option.gstType || null,
-            }
-          : null,
-      };
-    });
+  if (quantity <= 0) {
+    throw new Error("Invalid quantity");
+  }
+
+  const unitPrice =
+    variant.offerPrice ||
+    variant.price ||
+    item.offerPrice ||
+    item.price ||
+    0;
+
+  const mrp =
+    variant.price ||
+    item.mrp ||
+    item.price ||
+    unitPrice;
+
+  const gst = Number(
+    variant.gst ||
+    item.gst ||
+    0
+  );
+
+  const discount =
+    mrp > unitPrice
+      ? Math.round(((mrp - unitPrice) / mrp) * 100)
+      : 0;
+
+  const gstAmount =
+    gst > 0
+      ? Number(
+          ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2)
+        )
+      : 0;
+
+  return {
+    productId,
+
+    productName:
+      item.productName ||
+      item.itemName ||
+      item.name,
+
+    productSlug:
+      item.productSlug ||
+      "",
+
+    productType:
+      item.productType ||
+      "General",
+
+    variantId:
+      variant._id ||
+      item.variantId ||
+      null,
+
+    selectedVariant:
+      variant.size ||
+      variant.label ||
+      variant.productLabel ||
+      item.selectedVariant ||
+      null,
+
+    sku:
+      variant.sku ||
+      item.sku ||
+      null,
+
+    image:
+      variant.ImageAddress?.[0] ||
+      item.image ||
+      null,
+
+    quantity,
+
+    unitPrice,
+
+    mrp,
+
+    discount,
+
+    gst,
+
+    gstAmount,
+
+    finalPrice: unitPrice * quantity,
+  };
+});
     // 🔹 COD FLOW
     if (paymentMethod === "cod") {
       const order = new Order({
@@ -511,27 +614,29 @@ export const createOrder = async (req, res) => {
         currency: "INR",
         receipt: `rcpt_${Date.now()}`,
       });
+const orderId = `ORD-${Date.now()}-${crypto
+  .randomBytes(4)
+  .toString("hex")
+  .toUpperCase()}`;
 
       const order = new Order({
-        clientId,
-        shopId,
-        shopUsername,
-        items: formattedItems,
-        deliveryAddress,
-        subTotal,
-        discount,
-        deliveryCharge,
-        gst,
-        grandTotal,
-        totalAmount,
-        paymentMethod: "razorpay",
-        deliveryOtp: otp,
-        status: "pending",
-        paymentInfo: {
-          razorpay_order_id: razorpayOrder.id,
-        },
-        isGuest,
-      });
+  orderId,
+  clientId,
+  shopId,
+  shopUsername,
+  items: formattedItems,
+  deliveryAddress,
+  subTotal,
+  discount,
+  deliveryCharge,
+  gst,
+  grandTotal,
+  totalAmount,
+  paymentMethod,
+  deliveryOtp: otp,
+  status: paymentMethod === "cod" ? "confirmed" : "pending",
+  isGuest,
+});
 
       await order.save();
 

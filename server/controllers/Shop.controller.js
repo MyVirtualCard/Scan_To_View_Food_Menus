@@ -288,18 +288,18 @@ export const createShop = async (req, res) => {
     shop.logo = finalizedLogo;
     shop.banner = finalizedBanners;
     await shop.save();
-// 4️⃣ Auto assign default template
-const existingTemplate = await Template_Model.findOne({
-  shopUsername: shop.shopUsername,
-});
+    // 4️⃣ Auto assign default template
+    const existingTemplate = await Template_Model.findOne({
+      shopUsername: shop.shopUsername,
+    });
 
-if (!existingTemplate) {
-  await Template_Model.create({
-    userId,
-    shopUsername: shop.shopUsername,
-    SelectedTemplate: 1,
-  });
-}
+    if (!existingTemplate) {
+      await Template_Model.create({
+        userId,
+        shopUsername: shop.shopUsername,
+        SelectedTemplate: 1,
+      });
+    }
     return res.status(201).json({
       success: true,
       message: "Shop created successfully",
@@ -352,7 +352,49 @@ export const getSpecificShopData = async (req, res) => {
     res.status(500).json({ success: false, message: "Failed to fetch shop." });
   }
 };
+export const getPublicShopData = async (req, res) => {
+  try {
+    // const { identifier } = req.params;
 
+    const host = req.headers.host?.split(":")[0];
+    const identifier = req.params.identifier;
+
+    const shop = await ShopModel.findOne({
+      $or: [
+        { customDomain: host },
+        { shopUsername: identifier },
+        { customDomain: identifier },
+      ],
+    });
+
+    // const shop = await ShopModel.findOne({
+    //   $or: [
+    //     { shopUsername: identifier.toLowerCase() },
+    //     { customDomain: identifier.toLowerCase() },
+    //     { customDomain: host.toLowerCase() }, // supports custom domain
+    //   ],
+    // }).select("-__v");
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      shop,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
+};
 export const UpdateSpecificShopById = async (req, res) => {
   const { id } = req.params;
   const userId = req.user?.id || req.body.userId;
@@ -529,7 +571,7 @@ export const UpdateSpecificShopById = async (req, res) => {
         banner: finalizedBanners,
         logo,
 
-    theme: updatedTheme // ✅ ADD THIS
+        theme: updatedTheme, // ✅ ADD THIS
       },
       { new: true },
     );
@@ -609,22 +651,22 @@ export const updateNavbarTheme = async (req, res) => {
     }
 
     // Allowed navbar fields
-const allowedFields = [
-  "background",
-  "text",
-  "hoverText",
-  "iconColor",
-  "fontFamily",
-  "fontWeight",
-  "fontSize",
-  "paddingVertical",
-  "paddingHorizontal",
-  "logoWidth",
-  "logoHeight",
-  "logoRadius",
-  "logoRadiusUnit",
-  "showShopInfo",
-];
+    const allowedFields = [
+      "background",
+      "text",
+      "hoverText",
+      "iconColor",
+      "fontFamily",
+      "fontWeight",
+      "fontSize",
+      "paddingVertical",
+      "paddingHorizontal",
+      "logoWidth",
+      "logoHeight",
+      "logoRadius",
+      "logoRadiusUnit",
+      "showShopInfo",
+    ];
     // Safe merge
     for (const key of Object.keys(navbar)) {
       if (!allowedFields.includes(key)) continue;
@@ -662,8 +704,7 @@ export const updateProductCardTheme = async (req, res) => {
     }
 
     if (!shop.theme) shop.theme = {};
-    if (!shop.theme.productCard)
-      shop.theme.productCard = {};
+    if (!shop.theme.productCard) shop.theme.productCard = {};
 
     const allowedFields = [
       "background",
@@ -677,9 +718,9 @@ export const updateProductCardTheme = async (req, res) => {
       "shadow",
       "buttonBackground",
       "buttontextColor",
-"buttonHoverBackground",
-"buttonHovertextColor",
-"savedPriceColor",
+      "buttonHoverBackground",
+      "buttonHovertextColor",
+      "savedPriceColor",
     ];
 
     for (const key of Object.keys(productCard)) {
@@ -702,7 +743,6 @@ export const updateProductCardTheme = async (req, res) => {
     });
   }
 };
-
 
 export const deleteSpecificShopData = async (req, res) => {
   try {
@@ -759,21 +799,17 @@ export const deleteSpecificShopData = async (req, res) => {
       $or: [{ banners: { $size: 0 } }, { banners: { $exists: false } }],
     });
 
-    return res
-      .status(200)
-      .json({
-        success: true,
-        message: "Shop and related banners removed successfully!",
-      });
+    return res.status(200).json({
+      success: true,
+      message: "Shop and related banners removed successfully!",
+    });
   } catch (error) {
     console.error("Error deleting shop:", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: "Failed to delete shop.",
-        error: error.message,
-      });
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete shop.",
+      error: error.message,
+    });
   }
 };
 

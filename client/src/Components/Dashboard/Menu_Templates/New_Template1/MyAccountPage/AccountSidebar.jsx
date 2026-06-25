@@ -50,20 +50,21 @@ const AccountSidebar = ({ Shop, sidebarOpen, setSidebarOpen,menuItems }) => {
   {/* Overlay (Mobile) */}
   {sidebarOpen && (
     <div
-      className="fixed inset-0 bg-black/40 z-999 md:hidden"
+      className="fixed inset-0 bg-black/40 z-900 md:hidden"
       onClick={() => setSidebarOpen(false)}
     />
   )}
 
   <div
     className={`
-      fixed md:static top-0 left-0 z-999
+      fixed md:static top-0 left-0 z-900
       h-full md:h-auto
       w-72 md:w-64
       bg-white border-r border-gray-200 shadow-lg md:shadow-sm
       transform transition-transform duration-300 ease-in-out
       ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
       md:translate-x-0
+      
     `}
   >
       <div className="px-5 py-4 border-b border-gray-300 mb-3">

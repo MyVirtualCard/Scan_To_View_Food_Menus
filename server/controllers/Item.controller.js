@@ -1096,7 +1096,155 @@ export const GetItemBySlug = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+export const SearchProducts = async (req, res) => {
+  try {
+    const { shopUsername } = req.params;
+    const q = req.query.q?.trim();
 
+    if (!shopUsername) {
+      return res.status(400).json({
+        success: false,
+        message: "Shop username is required",
+      });
+    }
+
+    const shop = await ShopModel.findOne({ shopUsername })
+      .select("_id");
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
+
+    // Show popular products when search is empty
+    if (!q) {
+      const popularItems = await ItemModel.find({
+        shopId: shop._id,
+      })
+        .sort({ createdAt: -1 })
+        .limit(10);
+
+      return res.status(200).json({
+        success: true,
+        items: popularItems,
+        suggestions: [],
+      });
+    }
+
+    const regex = new RegExp(
+      q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+
+    const collections = [
+      ItemModel,
+      Grocery,
+      Clothing,
+      Electronics,
+      Furniture,
+    ];
+
+    const results = await Promise.all(
+      collections.map((Model) =>
+        Model.find({
+          shopId: shop._id,
+          $or: [
+            { itemName: regex },
+            { productName: regex },
+            { slug: regex },
+            { description: regex },
+            { brand: regex },
+            { sku: regex },
+          ],
+        })
+         .select(`
+  _id
+  shopUsername
+  itemName
+  productName
+  slug
+  image
+  images
+  ImageType
+  ImageAddress
+  itemImages
+  offerPrice
+  price
+  productType
+  parentCategory
+  subCategory
+  variants
+  sizes
+  footwearVariants
+  electronicsVariants
+`)
+          .limit(20)
+          .lean()
+      )
+    );
+
+    let items = results.flat();
+
+    // Remove duplicates
+    items = Array.from(
+      new Map(
+        items.map((item) => [
+          item._id.toString(),
+          item,
+        ])
+      ).values()
+    );
+
+    // Rank results
+    items.sort((a, b) => {
+      const aName = (
+        a.itemName ||
+        a.productName ||
+        ""
+      ).toLowerCase();
+
+      const bName = (
+        b.itemName ||
+        b.productName ||
+        ""
+      ).toLowerCase();
+
+      const search = q.toLowerCase();
+
+      const aExact = aName.startsWith(search);
+      const bExact = bName.startsWith(search);
+
+      if (aExact && !bExact) return -1;
+      if (!aExact && bExact) return 1;
+
+      return aName.localeCompare(bName);
+    });
+
+    const suggestions = items
+      .slice(0, 8)
+      .map(
+        (item) =>
+          item.itemName ||
+          item.productName
+      );
+
+    return res.status(200).json({
+      success: true,
+      count: items.length,
+      suggestions,
+      items,
+    });
+  } catch (error) {
+    console.error("SearchProducts Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
 async function deleteRemovedClothingImages(oldSizes, newSizes) {
   const oldIds = [];
   const newIds = [];

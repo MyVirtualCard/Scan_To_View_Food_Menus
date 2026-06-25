@@ -106,7 +106,7 @@ const ViewCartPage = () => {
   const isMainDomain =
     hostname === "onlineshop4u.in" || hostname === "localhost";
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
-console.log(cart)
+
   return (
     <>
       <div

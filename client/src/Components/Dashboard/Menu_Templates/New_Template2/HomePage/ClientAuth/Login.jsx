@@ -39,7 +39,7 @@ const ClientLogin = ({
   const navigate = useNavigate();
   const otpRefs = useRef([]);
   const [otp, setOtp] = useState(Array(6).fill(""));
-  const [resendTimer, setResendTimer] = useState(90);
+  const [resendTimer, setResendTimer] = useState(120);
   // ✅ Fetch shop data
   useEffect(() => {
     inputRef?.current?.focus();
@@ -494,7 +494,7 @@ const ClientLogin = ({
 
       // 🔥 IMPORTANT: always keep OTP as array
       setOtp(Array(6).fill(""));
-      setResendTimer(90);
+      setResendTimer(120);
 
       setOtpModal(true);
 

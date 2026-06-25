@@ -423,13 +423,33 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
   };
 
   const typeStyle = typeStyles[item?.productType] || typeStyles.default;
+const findCategory = (categories, id) => {
+  for (const cat of categories) {
+    if (String(cat._id) === String(id)) {
+      return cat;
+    }
 
-  const category = Categories.find((cat) => cat._id === item.parentCategory);
+    if (cat.subCategories?.length) {
+      const found = findCategory(cat.subCategories, id);
+      if (found) return found;
+    }
+  }
 
+  return null;
+};
+
+const category = findCategory(
+  Categories,
+  item.subCategory || item.parentCategory
+);
+  // const category = Categories.find((cat) => cat._id === item.parentCategory);
+
+  console.log(item)
   const productUrl = category
     ? `/${item.shopUsername}/collections/${category.slug}/products/${item.slug}`
     : "#";
 
+  
   const handleOpenProduct = () => {
     if (productUrl !== "#") navigate(productUrl);
   };
@@ -694,7 +714,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
 
   return (
     <div
-      onClick={handleOpenProduct}
+    
       className="shrink-0 border border-gray-300 sm:pb-4 rounded-lg"
       style={{
         backgroundColor: cardTheme.bg,
@@ -741,7 +761,8 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           />
         </button>
         <div
-          className="relative flex h-[200px] sm:h-[200px] w-full items-center justify-center overflow-hidden p-0"    
+          onClick={handleOpenProduct}
+          className="relative cursor-pointer flex h-[200px] sm:h-[200px] w-full items-center justify-center overflow-hidden p-0"    
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
@@ -875,20 +896,26 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
           <span className={`h-2 w-2 rounded-full ${typeStyle.dot}`} />
           <span className="truncate">{item?.productType || "Product"}</span>
         </div>
-        <h3
-          ref={titleRef}
-          className="mt-1 line-clamp-2 min-h-[30px] leading-[1.2] text-[13px] font-semibold text-gray-900"
-          style={{ color: cardTheme.title }}
-        >
-          {item?.itemName}
-          {isSingleLine ||
-            (selectedLabel && (
-              <span style={{ color: cardTheme.subtitle }}>
-                {" "}
-                - {selectedLabel}
-              </span>
-            ))}
-        </h3>
+
+
+<h3
+  ref={titleRef}
+  onClick={handleOpenProduct}
+  onMouseEnter={() => setIsHovered(true)}
+  onMouseLeave={() => setIsHovered(false)}
+  className="mt-1 line-clamp-2 min-h-[30px] leading-[1.2] text-[13px] font-semibold cursor-pointer transition-colors duration-200"
+  style={{
+    color: isHovered ? "#2563eb" : cardTheme.title, // blue-600
+  }}
+>
+  {item?.itemName}
+  {!isSingleLine && selectedLabel && (
+    <span style={{ color: cardTheme.subtitle }}>
+      {" "}
+      - {selectedLabel}
+    </span>
+  )}
+</h3>
 
         {/* <div className="mt-1 flex place-items-center gap-2">
           <span

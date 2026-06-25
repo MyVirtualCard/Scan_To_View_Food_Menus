@@ -24,6 +24,7 @@ import useNetworkToast from "./NetworkStatusPopup.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 
 import ScrollToTop from "./ScrollToTop.jsx";
+import SearchProducts from "./Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(
@@ -206,7 +207,7 @@ const App = () => {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/email_note" element={<EmailNote />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-
+          {/* <Route path="/:shopUsername/search" element={<SearchProducts />} /> */}
           {/* Client Dashboard */}
           <Route
             path="/client/*"

@@ -14,6 +14,7 @@ import MyWishList from "../Components/Dashboard/Menu_Templates/New_Template1/MyA
 import MyAddress from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyAddress.jsx";
 import Top_Picks from "../Components/Dashboard/Menu_Templates/New_Template1/TopPicks/Top_Picks.jsx";
 import SubCategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/Sub_CategoryProduct/SubCategoryProductPage.jsx";
+import SearchProducts from "../Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
 // Lazy pages
 const AllCategoryPage = React.lazy(
   () =>
@@ -28,6 +29,7 @@ const ShopRoutes = () => {
     <Routes>
       {/* MAIN DOMAIN: /:shopUsername/* */}
       <Route path=":shopUsername/*" element={<ShopWrapper />}>
+                <Route path="search" element={<SearchProducts />} />
         <Route path="categories" element={<AllCategoryPage />} />
         <Route path="top-picks" element={<Top_Picks />} />
         <Route path="products" element={<AllProductsPage />} />

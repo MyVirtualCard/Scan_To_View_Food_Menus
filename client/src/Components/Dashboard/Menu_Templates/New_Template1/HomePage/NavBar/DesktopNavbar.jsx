@@ -169,6 +169,8 @@ const navBorder = themeColors?.borderColor || "#e5e7eb";
           style={{ color: navIcon }}
         />
         <input
+            onFocus={() => navigate(`/${shopUsername}/search`)}
+    onClick={() => navigate(`/${shopUsername}/search`)}
           type="text"
           placeholder={`Search ${Items.length}+ products`}
           className="w-full h-11 rounded-full pl-10 pr-4 text-sm outline-none transition-all duration-300"
@@ -177,9 +179,7 @@ const navBorder = themeColors?.borderColor || "#e5e7eb";
             color: themeColors?.searchText || "#111",
             border: `1px solid ${navBorder}`,
           }}
-          onFocus={(e) =>
-            (e.target.style.boxShadow = `0 0 0 2px ${navHover}40`)
-          }
+         
           onBlur={(e) => (e.target.style.boxShadow = "none")}
         />
       </div>

@@ -20,7 +20,7 @@ const templateMap = {
 const MAIN_DOMAIN = "onlineshop4u.in";
 
 const ShopWrapper = ({ SelectedTemplate = 1 }) => {
-  const { backendUrl } = useContext(AppContext);
+  const { backendUrl,setShop } = useContext(AppContext);
   const location = useLocation();
 
   const [shopData, setShopData] = useState(null);
@@ -55,64 +55,174 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
 
   /* ---------------- FETCH STORE ---------------- */
 
-  useEffect(() => {
-    if (!shopIdentifier) {
-      setStatus("notfound");
-      return;
-    }
+//   useEffect(() => {
+// const shouldFetch = isCustomDomain || shopIdentifier;
 
-    // Prevent refetch if already loaded
-    if (currentShopRef.current === shopIdentifier) return;
+// if (!shouldFetch) {
+//   setStatus("notfound");
+//   return;
+// }
 
-    if (abortRef.current) abortRef.current.abort();
+//     // Prevent refetch if already loaded
+//     // if (currentShopRef.current === shopIdentifier) return;
+//     const currentKey = isCustomDomain ? window.location.hostname : shopIdentifier;
 
-    const controller = new AbortController();
-    abortRef.current = controller;
+// if (currentShopRef.current === currentKey) return;
 
-    const fetchStore = async () => {
-      try {
-        setStatus("loading");
+//     if (abortRef.current) abortRef.current.abort();
 
-        const apiUrl = isCustomDomain
-          ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
-          : `${backendUrl}/api/allData/${shopIdentifier}`;
+//     const controller = new AbortController();
+//     abortRef.current = controller;
 
-        const { data } = await axios.get(apiUrl, {
-          signal: controller.signal,
-          timeout: 10000,
-        });
+//     // const fetchStore = async () => {
+//     //   try {
+//     //     setStatus("loading");
 
-        if (!data?.shop) {
-          setStatus("notfound");
-          return;
-        }
+//     //     const apiUrl = isCustomDomain
+//     //       ? `${backendUrl}/api/allData/customShop/${shopIdentifier}`
+//     //       : `${backendUrl}/api/allData/${shopIdentifier}`;
 
-        currentShopRef.current = shopIdentifier;
+//     //     const { data } = await axios.get(apiUrl, {
+//     //       signal: controller.signal,
+//     //       timeout: 10000,
+//     //     });
 
-        setShopData({
-          Shop: data.shop,
-          Items: data.allItems || [],
-          Categories: data.categories || [],
-        });
+        
 
-        setStatus("ready");
-      } catch (err) {
-        if (axios.isCancel(err)) return;
+//     //     if (!data?.shop) {
+//     //       setStatus("notfound");
+//     //       return;
+//     //     }
 
-        if (err.response?.status === 404) {
-          setStatus("notfound");
-        } else {
-          console.error("Store fetch error:", err);
-          setStatus("error");
-        }
+//     //     currentShopRef.current = shopIdentifier;
+
+//     //     setShopData({
+//     //       Shop: data.shop,
+//     //       Items: data.allItems || [],
+//     //       Categories: data.categories || [],
+//     //     });
+//     //     setShop(data?.shop)
+   
+
+//     //     setStatus("ready");
+//     //   } catch (err) {
+//     //     if (axios.isCancel(err)) return;
+
+//     //     if (err.response?.status === 404) {
+//     //       setStatus("notfound");
+//     //     } else {
+//     //       console.error("Store fetch error:", err);
+//     //       setStatus("error");
+//     //     }
+//     //   }
+//     // };
+// const fetchStore = async () => {
+//   try {
+//     setStatus("loading");
+
+//     const apiUrl = isCustomDomain
+//       ? `${backendUrl}/api/allData`
+//       : `${backendUrl}/api/allData/${shopIdentifier}`;
+
+//     const { data } = await axios.get(apiUrl, {
+//       signal: controller.signal,
+//       timeout: 10000,
+//     });
+
+//     if (!data?.success || !data?.shop) {
+//       setStatus("notfound");
+//       return;
+//     }
+
+//     currentShopRef.current = data.shop.shopUsername;
+
+//     setShopData({
+//       Shop: data?.shop,
+//       Items: data.allItems ?? [],
+//       Categories: data.categories ?? [],
+//       DynamicStyleArray: data.DynamicStyleArray ?? {},
+//     });
+
+//     setShop(data?.shop);
+
+//     setStatus("ready");
+//   } catch (err) {
+//     if (axios.isCancel(err)) return;
+
+//     if (err.response?.status === 404) {
+//       setStatus("notfound");
+//     } else {
+//       console.error("Store fetch error:", err);
+//       setStatus("error");
+//     }
+//   }
+// };
+//     fetchStore();
+
+//     return () => controller.abort();
+//   }, [shopIdentifier, isCustomDomain, backendUrl]);
+useEffect(() => {
+  const currentKey = isCustomDomain
+    ? window.location.hostname
+    : shopIdentifier;
+
+  if (!currentKey) {
+    setStatus("notfound");
+    return;
+  }
+
+  if (currentShopRef.current === currentKey) return;
+
+  if (abortRef.current) abortRef.current.abort();
+
+  const controller = new AbortController();
+  abortRef.current = controller;
+
+  const fetchStore = async () => {
+    try {
+      setStatus("loading");
+
+      const apiUrl = isCustomDomain
+        ? `${backendUrl}/api/allData`
+        : `${backendUrl}/api/allData/${shopIdentifier}`;
+
+      const { data } = await axios.get(apiUrl, {
+        signal: controller.signal,
+        timeout: 10000,
+      });
+
+      if (!data?.success || !data?.shop) {
+        setStatus("notfound");
+        return;
       }
-    };
 
-    fetchStore();
+      currentShopRef.current = currentKey;
 
-    return () => controller.abort();
-  }, [shopIdentifier, isCustomDomain, backendUrl]);
+      setShopData({
+        Shop: data.shop,
+        Items: data.allItems ?? [],
+        Categories: data.categories ?? [],
+        DynamicStyleArray: data.DynamicStyleArray ?? {},
+      });
 
+      setShop(data.shop);
+      setStatus("ready");
+    } catch (err) {
+      if (axios.isCancel(err)) return;
+
+      if (err.response?.status === 404) {
+        setStatus("notfound");
+      } else {
+        console.error(err);
+        setStatus("error");
+      }
+    }
+  };
+
+  fetchStore();
+
+  return () => controller.abort();
+}, [shopIdentifier, isCustomDomain, backendUrl]);
   /* ---------------- ROUTE GUARD ---------------- */
 
   const hostname = window.location.hostname
@@ -212,6 +322,7 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
           cartOpen,
           setCartOpen,
           mobileNavbarStyle
+          
         }}
       />
     </SelectedComponent>

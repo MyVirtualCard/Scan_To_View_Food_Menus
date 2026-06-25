@@ -150,7 +150,7 @@ const ClientSignup = ({
               setClientId(res.data.clientId);
               setClient(res.data.client);
               setOtp(Array(6).fill(""));
-              setResendTimer(90);
+              setResendTimer(120);
 
               setTimeout(() => setOtpModal(true), 300);
             } catch (err) {
@@ -558,7 +558,7 @@ const ClientSignup = ({
       setOtp(Array(6).fill(""));
 
       // restart timer
-      setResendTimer(90);
+      setResendTimer(120);
 
       // focus first input
       setTimeout(() => {

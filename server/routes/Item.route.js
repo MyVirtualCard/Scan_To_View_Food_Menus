@@ -15,7 +15,8 @@ deleteGroceryVariant,
 deleteClothingSizeVariant,
 deleteFootwearSizeVariant,
 deleteFootwearColor,
-deleteElectronicsVariant
+deleteElectronicsVariant,
+SearchProducts
 } from "../controllers/Item.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 import { deleteFootwearColorImage,deleteGroceryVariantImage,deleteClothingSizeImage, deleteElectronicsVariantImage } from "../controllers/DeleteProductSingleImage.js";
@@ -93,4 +94,6 @@ router.delete(
   "/electronics/:id/variant",
   deleteElectronicsVariant
 );
+
+router.get("/search/:shopUsername", SearchProducts);
 export default router;
