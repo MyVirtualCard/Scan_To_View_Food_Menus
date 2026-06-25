@@ -405,3 +405,33 @@ html {
 .cart-pop {
   animation: cartPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Thicker loading bar */
+#nprogress .bar {
+  background: linear-gradient(90deg, #22c55e, #3b82f6);
+  height: 5px;
+  z-index: 999999;
+}
+
+/* Glow */
+#nprogress .peg {
+  box-shadow: 0 0 10px #22c55e, 0 0 20px #22c55e;
+}
+
+/* Spinner position */
+#nprogress .spinner {
+  display: block;
+  top: 20px;
+  right: 20px;
+  z-index: 999999;
+}
+
+/* Bigger spinner */
+#nprogress .spinner-icon {
+  width: 28px;
+  height: 28px;
+  border: solid 4px transparent;
+  border-top-color: #22c55e;
+  border-left-color: #22c55e;
+  border-radius: 50%;
+}

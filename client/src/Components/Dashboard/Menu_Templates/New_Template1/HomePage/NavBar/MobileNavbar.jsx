@@ -117,12 +117,19 @@ const filteredItems = Items.filter((item) => {
 });
 
 
+useEffect(() => {
+  NProgress.done();
+}, []);
 
 const handleNavigate = () => {
-  NProgress.start();
-  navigate(buildPath());
-};
+  const path = buildPath();
 
+  // Don't show loading if already on the same page
+  if (location.pathname === path) return;
+
+  NProgress.start();
+  navigate(path);
+};
 
   return (
   <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[900] min-h-[10vh] ">
@@ -134,7 +141,7 @@ const handleNavigate = () => {
       <div className="flex items-center justify-between gap-2 place-items-center min-h-[10vh]">
         <div className="min-w-0">
       <h1
-onClick={handleNavigate}
+  onClick={handleNavigate}
   className="truncate text-lg font-bold leading-tight cursor-pointer"
   style={{ color: themeColors.text }}
 >

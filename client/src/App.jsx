@@ -27,6 +27,13 @@ import ScrollToTop from "./ScrollToTop.jsx";
 import SearchProducts from "./Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+NProgress.configure({
+  minimum: 0.08,
+  speed: 400,
+  trickle: true,
+  trickleSpeed: 120,
+  showSpinner: true,
+});
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(
@@ -146,11 +153,7 @@ const App = () => {
     NProgress.done();
   }, [location]);
   
-  NProgress.configure({
-  showSpinner: false,
-  minimum: 0.2,
-  trickleSpeed: 100,
-});
+
   return (
     <>
       <Toaster

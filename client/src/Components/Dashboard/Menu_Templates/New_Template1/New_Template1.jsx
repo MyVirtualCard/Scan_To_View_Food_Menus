@@ -21,6 +21,8 @@ import {
   useParams,
 } from "react-router-dom";
 import signinImage from "../../../../assets/undraw/signin.svg";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 import {
   Search,
   UserRound,
@@ -276,7 +278,9 @@ const New_Template1 = ({
 
   const isAllowedPage =
     isHome || path.includes("/category")  ||  path.includes(`${shopBasePath}/products`) || path.includes("/categories") || path.includes("/top-picks");
-
+  useEffect(() => {
+    NProgress.done();
+  }, []);
   return (
     <>
       <Helmet>
