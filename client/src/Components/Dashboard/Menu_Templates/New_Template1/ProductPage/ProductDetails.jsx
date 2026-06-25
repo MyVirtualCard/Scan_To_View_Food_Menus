@@ -1064,12 +1064,24 @@ console.log(images);
 >
   {images.map((img, index) => (
     <img
-      key={img}
+      key={index}
       src={img}
+     onLoad={(e) => {
+    console.log(
+      index,
+      e.target.naturalWidth,
+      e.target.naturalHeight,
+      img
+    );
+  }}
       alt=""
       draggable={false}
-      loading="eager"
+  loading={index === activeImage ? "eager" : "lazy"}
+  decoding="async"
       className="w-full min-w-full h-[250px] sm:h-[350px] object-contain"
+        style={{
+    imageRendering: "auto",
+  }}
     />
   ))}
 </div>
