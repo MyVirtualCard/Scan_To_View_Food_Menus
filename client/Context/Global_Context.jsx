@@ -354,7 +354,7 @@ const [pageLoading, setPageLoading] = useState(false);
       }
 
       const cartKey = buildCartKey(product, selectedOption);
-
+console.log(selectedOption)
       if (!cartKey) {
         toast.error("Unable to add item");
         return prev;

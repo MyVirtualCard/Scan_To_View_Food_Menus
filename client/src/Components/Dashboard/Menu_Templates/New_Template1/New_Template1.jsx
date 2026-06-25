@@ -450,7 +450,7 @@ const New_Template1 = ({
 
             {/* FOOTER SECTION */}
             <div className="border-t border-gray-100 py-0">
-              <DropdownItem icon={<Phone size={18} />} text="Support" />
+              {/* <DropdownItem icon={<Phone size={18} />} text="Support" /> */}
 
               {client && (
                 <DropdownItem

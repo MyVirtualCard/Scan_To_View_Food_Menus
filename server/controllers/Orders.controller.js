@@ -427,118 +427,178 @@ deliveryAddress = {
     }
 
     const otp = crypto.randomInt(100000, 999999).toString();
-    // const formattedItems = items.map((item) => {
-    //   const productId = item.productId || item._id;
-    //   if (!productId) throw new Error("Missing productId");
 
-    //   const option = item.selectedOption || null;
-    //   const quantity = Number(item.qty || item.quantity || 1);
-    //   if (quantity <= 0) throw new Error("Invalid quantity");
+//     const formattedItems = items.map((item) => {
+//   const productId = item.productId || item._id;
 
-    //   const unitPrice = option?.offerPrice || option?.price || item.price;
+//   if (!productId) {
+//     throw new Error("Product ID missing");
+//   }
 
-    //   return {
-    //     productId,
-    //     productType: option?.type || item.productType || "general",
-    //     name: item.itemName || item.name,
-    //     image: option?.ImageAddress?.[0] || item.image || null,
-    //     quantity,
-    //     unitPrice,
-    //     finalPrice: unitPrice * quantity,
+//   const variant = item.selectedOption || item.variant || {};
 
-    //     variant: option
-    //       ? {
-    //           sku: option.sku || null,
-    //           size: option.size || option.label || null,
-    //           colorName: option.colorName || null,
-    //           colorCode: option.colorCode || null,
-    //           label: option.productLabel || null,
-    //           originalPrice: option.price || null,
-    //           discount: option.discount || 0,
-    //           gst: option.gst || 0,
-    //           gstType: option.gstType || null,
-    //         }
-    //       : null,
-    //   };
-    // });
-    const formattedItems = items.map((item) => {
+//   const quantity = Number(item.qty || item.quantity || 1);
+
+//   if (quantity <= 0) {
+//     throw new Error("Invalid quantity");
+//   }
+
+//   const unitPrice =
+//     variant.offerPrice ||
+//     variant.price ||
+//     item.offerPrice ||
+//     item.price ||
+//     0;
+
+//   const mrp =
+//     variant.price ||
+//     item.mrp ||
+//     item.price ||
+//     unitPrice;
+
+//   const gst = Number(
+//     variant.gst ||
+//     item.gst ||
+//     0
+//   );
+
+//   const discount =
+//     mrp > unitPrice
+//       ? Math.round(((mrp - unitPrice) / mrp) * 100)
+//       : 0;
+
+//   const gstAmount =
+//     gst > 0
+//       ? Number(
+//           ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2)
+//         )
+//       : 0;
+
+//   return {
+//     productId,
+
+//     productName:
+//       item.productName ||
+//       item.itemName ||
+//       item.name,
+
+//     productSlug:
+//       item.productSlug ||
+//       "",
+
+//     productType:
+//       item.productType ||
+//       "General",
+
+//     variantId:
+//       variant._id ||
+//       item.variantId ||
+//       null,
+
+//     selectedVariant:
+//       variant.size ||
+//       variant.label ||
+//       variant.productLabel ||
+//       item.selectedVariant ||
+//       null,
+
+//     sku:
+//       variant.sku ||
+//       item.sku ||
+//       null,
+
+//     image:
+//       variant.ImageAddress?.[0] ||
+//       item.image ||
+//       null,
+
+//     quantity,
+
+//     unitPrice,
+
+//     mrp,
+
+//     discount,
+
+//     gst,
+
+//     gstAmount,
+
+//     finalPrice: unitPrice * quantity,
+//   };
+// });
+
+const formattedItems = items.map((item) => {
   const productId = item.productId || item._id;
-
-  if (!productId) {
-    throw new Error("Product ID missing");
-  }
+  if (!productId) throw new Error("Product ID missing");
 
   const variant = item.selectedOption || item.variant || {};
 
   const quantity = Number(item.qty || item.quantity || 1);
 
-  if (quantity <= 0) {
-    throw new Error("Invalid quantity");
-  }
-
-  const unitPrice =
-    variant.offerPrice ||
-    variant.price ||
-    item.offerPrice ||
-    item.price ||
-    0;
-
-  const mrp =
-    variant.price ||
-    item.mrp ||
-    item.price ||
-    unitPrice;
-
-  const gst = Number(
-    variant.gst ||
-    item.gst ||
-    0
+  const mrp = Number(
+    variant.price ??
+      item.originalPrice ??
+      item.price ??
+      0
   );
 
-  const discount =
-    mrp > unitPrice
-      ? Math.round(((mrp - unitPrice) / mrp) * 100)
-      : 0;
+  const unitPrice = Number(
+    variant.offerPrice ??
+      item.offerPrice ??
+      variant.price ??
+      item.price ??
+      0
+  );
 
-  const gstAmount =
-    gst > 0
-      ? Number(
-          ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2)
-        )
-      : 0;
+  const gst = Number(
+    variant.gst ??
+      item.gst ??
+      0
+  );
+
+  const gstType = (
+    variant.gstType ??
+    item.gstType ??
+    "exclusive"
+  ).toLowerCase();
+
+  let gstAmount = 0;
+
+  if (gst > 0) {
+    if (gstType === "exclusive") {
+      gstAmount = Number(
+        ((unitPrice * quantity * gst) / 100).toFixed(2)
+      );
+    } else {
+      gstAmount = Number(
+        (
+          (unitPrice * quantity * gst) /
+          (100 + gst)
+        ).toFixed(2)
+      );
+    }
+  }
+
+  const finalPrice = Number(
+    (unitPrice * quantity).toFixed(2)
+  );
 
   return {
     productId,
+    productName: item.productName || item.name,
+    productSlug: item.productSlug || "",
+    productType: item.productType || "General",
 
-    productName:
-      item.productName ||
-      item.itemName ||
-      item.name,
-
-    productSlug:
-      item.productSlug ||
-      "",
-
-    productType:
-      item.productType ||
-      "General",
-
-    variantId:
-      variant._id ||
-      item.variantId ||
-      null,
+    variantId: variant._id || item.variantId || null,
 
     selectedVariant:
       variant.size ||
       variant.label ||
       variant.productLabel ||
-      item.selectedVariant ||
       null,
 
-    sku:
-      variant.sku ||
-      item.sku ||
-      null,
+    sku: variant.sku || null,
 
     image:
       variant.ImageAddress?.[0] ||
@@ -547,19 +607,23 @@ deliveryAddress = {
 
     quantity,
 
-    unitPrice,
-
     mrp,
 
-    discount,
+    unitPrice,
+
+    discount: Number(
+      ((mrp - unitPrice) * quantity).toFixed(2)
+    ),
 
     gst,
-
+    gstType,
     gstAmount,
 
-    finalPrice: unitPrice * quantity,
+    finalPrice,
   };
 });
+
+
     // 🔹 COD FLOW
     if (paymentMethod === "cod") {
       const order = new Order({
@@ -609,32 +673,42 @@ deliveryAddress = {
         key_secret: credentials.secretKey,
       });
 
+     
+
       const razorpayOrder = await razorpay.orders.create({
-        amount: Math.round(totalAmount * 100),
-        currency: "INR",
-        receipt: `rcpt_${Date.now()}`,
-      });
+  amount: Math.round(grandTotal * 100),
+  currency: "INR",
+  receipt: `rcpt_${Date.now()}`,
+});
 const orderId = `ORD-${Date.now()}-${crypto
   .randomBytes(4)
   .toString("hex")
   .toUpperCase()}`;
-
-      const order = new Order({
+const order = new Order({
   orderId,
   clientId,
   shopId,
   shopUsername,
   items: formattedItems,
+
   deliveryAddress,
+
   subTotal,
   discount,
-  deliveryCharge,
   gst,
+  deliveryCharge,
   grandTotal,
-  totalAmount,
+  totalAmount: grandTotal,
+
   paymentMethod,
+
   deliveryOtp: otp,
-  status: paymentMethod === "cod" ? "confirmed" : "pending",
+
+  status:
+    paymentMethod === "cod"
+      ? "confirmed"
+      : "pending",
+
   isGuest,
 });
 
@@ -897,8 +971,9 @@ if (shopUsername && shop.shopUsername !== shopUsername)
         });
     }
 
-    let subTotal = 0;
-    const formattedItems = [];
+let subTotal = 0;
+let totalGST = 0;
+const formattedItems = [];
 
     for (const rawItem of items) {
       if (!mongoose.Types.ObjectId.isValid(rawItem.productId))
@@ -933,18 +1008,71 @@ if (shopUsername && shop.shopUsername !== shopUsername)
       );
 
     
-      const finalPrice = unitPrice * quantity;
-      subTotal += finalPrice;
+      // const finalPrice = unitPrice * quantity;
+      // subTotal += finalPrice;
+
+      const finalPrice = Number((unitPrice * quantity).toFixed(2));
+
+const gstPercent = Number(
+  variant?.gst ??
+  product.gst ??
+  0
+);
+
+const gstType = (
+  variant?.gstType ??
+  product.gstType ??
+  "exclusive"
+).toLowerCase();
+
+let gstAmount = 0;
+
+if (gstPercent > 0) {
+  if (gstType === "exclusive") {
+    gstAmount = Number(
+      ((finalPrice * gstPercent) / 100).toFixed(2)
+    );
+  } else {
+    gstAmount = Number(
+      (
+        (finalPrice * gstPercent) /
+        (100 + gstPercent)
+      ).toFixed(2)
+    );
+  }
+}
+
+subTotal = Number((subTotal + finalPrice).toFixed(2));
+totalGST = Number((totalGST + gstAmount).toFixed(2));
 const selectedVariant = buildVariantLabel(product, variant);
-      // formattedItems.push({
-      //   productId: product._id,
-      //   productType: product.productType,
-      //   quantity,
-      //   unitPrice,
-      //   finalPrice,
-      //   variantId: variant?._id || null,
-      //   selectedVariant
-      // });
+   
+//     formattedItems.push({
+//   productId: product._id,
+//   productName: product.itemName,
+//   productSlug: product.slug,
+//   productType: product.productType,
+
+//   variantId: variant?._id || null,
+//   selectedVariant, // readable like "8 / Gray"
+
+//   sku: variant?.sku || product.sku || null,
+
+//   quantity,
+
+//   unitPrice,               // selling price at time of order
+//   mrp: variant?.price ?? product.price ?? 0,
+//   discount: variant?.discount ?? product.discount ?? 0,
+//   gst: variant?.gst ?? product.gst ?? 0,
+
+//   finalPrice,              // unitPrice × quantity
+
+//   image:
+//     variant?.ImageAddress?.[0] ||
+//     variant?.images?.[0] ||
+//     product.ImageAddress?.[0] ||
+//     product.images?.[0] ||
+//     null,
+// });
     formattedItems.push({
   productId: product._id,
   productName: product.itemName,
@@ -952,18 +1080,23 @@ const selectedVariant = buildVariantLabel(product, variant);
   productType: product.productType,
 
   variantId: variant?._id || null,
-  selectedVariant, // readable like "8 / Gray"
+  selectedVariant,
 
   sku: variant?.sku || product.sku || null,
 
   quantity,
 
-  unitPrice,               // selling price at time of order
-  mrp: variant?.price ?? product.price ?? 0,
-  discount: variant?.discount ?? product.discount ?? 0,
-  gst: variant?.gst ?? product.gst ?? 0,
+  unitPrice,
 
-  finalPrice,              // unitPrice × quantity
+  mrp: variant?.price ?? product.price ?? 0,
+
+  discount: variant?.discount ?? product.discount ?? 0,
+
+  gstPercent,
+  gstType,
+  gstAmount,
+
+  finalPrice,
 
   image:
     variant?.ImageAddress?.[0] ||
@@ -972,7 +1105,7 @@ const selectedVariant = buildVariantLabel(product, variant);
     product.images?.[0] ||
     null,
 });
-    }
+}
 
     const generateOrderId = () => {
   const random = crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -981,8 +1114,16 @@ const selectedVariant = buildVariantLabel(product, variant);
 
     const orderId = generateOrderId();
 const deliveryCharge = calculateDeliveryCharge(shop, subTotal);
-    const gst = Math.round(subTotal * 0.05);
-    const grandTotal = subTotal + deliveryCharge + gst;
+
+const gst = Number(totalGST.toFixed(2));
+
+const grandTotal = Number(
+  (
+    subTotal +
+    gst +
+    deliveryCharge
+  ).toFixed(2)
+);
 
     const paymentSettings = await PaymentSettingModel.findOne({ shopId });
     if (!paymentSettings)
@@ -1118,9 +1259,21 @@ export const verifyRazorpayPayment = async (req, res) => {
         case "Grocery":
           variant = product.variants?.id(item.variantId);
           break;
-        case "Footwear":
-          variant = product.footwearVariants?.id(item.variantId);
-          break;
+        // case "Footwear":
+        //   variant = product.footwearVariants?.id(item.variantId);
+        //   break;
+          case "Footwear": {
+  for (const size of product.footwearVariants) {
+    const found = size.colors?.id(item.variantId);
+
+    if (found) {
+      variant = found;
+      break;
+    }
+  }
+
+  break;
+}
         case "Electronics":
           variant = product.electronicVariants?.id(item.variantId);
           break;
@@ -1139,7 +1292,7 @@ export const verifyRazorpayPayment = async (req, res) => {
       await product.save();
     }
 
-    order.status = "pending";
+    order.status = "confirmed";
     order.paymentInfo.razorpay_payment_id = razorpay_payment_id;
     order.paymentInfo.razorpay_signature = razorpay_signature;
 

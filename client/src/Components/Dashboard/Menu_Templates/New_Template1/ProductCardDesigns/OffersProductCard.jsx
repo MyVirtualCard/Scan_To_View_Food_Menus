@@ -280,6 +280,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         price: selectedFootwearColor.offerPrice ?? selectedFootwearColor.price,
         originalPrice: selectedFootwearColor.price,
         offerPrice: selectedFootwearColor.offerPrice ?? null,
+           gst:selectedFootwearColor.gst,
         discount: selectedFootwearColor.discount ?? 0,
         stock: selectedFootwearColor.stock,
         sku: selectedFootwearColor.sku,
@@ -312,6 +313,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedSize.ImageType,
         ImageAddress: selectedSize.ImageAddress ?? [],
         images: selectedSize.images ?? [],
+          gst:selectedSize.gst,
         // 🔥 OPTIONAL (SMART MOVE)
         deliveryType: selectedSize?.deliveryType ?? "default",
         deliveryCharge:
@@ -324,7 +326,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
 
     if (isGrocery) {
       if (!selectedVariant) return null;
-
+console.log(selectedVariant)
       return {
         type: "Grocery",
         variantId: selectedVariant._id,
@@ -338,6 +340,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedVariant.ImageType,
         ImageAddress: selectedVariant.ImageAddress ?? [],
         images: selectedVariant.images ?? [],
+        gst:selectedVariant.gst,
 
         // 🔥 OPTIONAL (SMART MOVE)
         deliveryType: selectedVariant?.deliveryType ?? "default",
@@ -365,7 +368,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
         ImageType: selectedElectronics.ImageType,
         ImageAddress: selectedElectronics.ImageAddress ?? [],
         images: selectedElectronics.images ?? [],
-
+     gst:selectedElectronics.gst,
         // 🔥 OPTIONAL (SMART MOVE)
         deliveryType: selectedElectronics?.deliveryType ?? "default",
         deliveryCharge:
@@ -1429,81 +1432,7 @@ const handleOpenProduct = () => {
                           const qty = getItemQuantity?.(footwearCartKey) || 0;
 
                           return (
-                            //                           <div
-                            //                             key={color._id}
-                            //                             onClick={() => {
-                            //                               setSelectedFootwearSize(size);
-                            //                               setSelectedFootwearColor(color);
-                            //                             }}
-                            //                             className={`flex w-full cursor-pointer items-center justify-between rounded-[8px] border p-2 ${
-                            //                               isSelectedColor
-                            //                                 ? "border-[#c7c7c7] bg-[#f8fff0]"
-                            //                                 : "border-[#ededed] bg-white"
-                            //                             }`}
-                            //                           >
-
-                            //   <PriceBlock
-                            //     price={selection.price}
-                            //     original={selection.originalPrice}
-                            //     discount={selection.discount}
-                            //   />
-
-                            //                             {qty > 0 ? (
-                            //                               <div className="flex h-8 items-center overflow-hidden rounded-[2px] bg-[#0b8f43] px-1 text-white" style={{
-                            //   borderColor: hexToRGBA(cardTheme.btnBg, 0.9),
-                            //   backgroundColor: hexToRGBA(cardTheme.btnBg, 0.82),
-                            //   color: hexToRGBA(cardTheme.btnText, 1),
-                            // }}>
-                            //                                 <button
-                            //                                   type="button"
-                            //                                   onClick={(e) => {
-                            //                                     e.stopPropagation();
-                            //                                     setSelectedFootwearSize(size);
-                            //                                     setSelectedFootwearColor(color);
-                            //                                     updateQuantity?.(footwearCartKey, qty - 1);
-                            //                                   }}
-                            //                                   className="flex h-7 w-7 items-center justify-center"
-                            //                                 >
-                            //                                   -
-                            //                                 </button>
-
-                            //                                 <span className="min-w-[18px] text-center text-[12px] font-semibold">
-                            //                                   {qty}
-                            //                                 </span>
-
-                            //                                 <button
-                            //                                   type="button"
-                            //                                   onClick={(e) => {
-                            //                                     e.stopPropagation();
-                            //                                     setSelectedFootwearSize(size);
-                            //                                     setSelectedFootwearColor(color);
-                            //                                     addToCart?.(item, selection, 1);
-                            //                                   }}
-                            //                                   className="flex h-7 w-7 items-center justify-center"
-                            //                                 >
-                            //                                   +
-                            //                                 </button>
-                            //                               </div>
-                            //                             ) : (
-                            //                               <button
-                            //                                 type="button"
-                            //                                 onClick={(e) => {
-                            //                                   e.stopPropagation();
-                            //                                   setSelectedFootwearSize(size);
-                            //                                   setSelectedFootwearColor(color);
-                            //                                   addToCart?.(item, selection, 1);
-                            //                                 }}
-                            //                                 className="h-8 min-w-[70px] rounded-[2px] bg-[#0b8f43] px-3 text-[13px] font-semibold text-white"
-                            //                                 style={{
-                            //   borderColor: hexToRGBA(cardTheme.btnBg, 0.9),
-                            //   backgroundColor: hexToRGBA(cardTheme.btnBg, 0.82),
-                            //   color: hexToRGBA(cardTheme.btnText, 1),
-                            // }}
-                            //                               >
-                            //                                 Add
-                            //                               </button>
-                            //                             )}
-                            //                           </div>
+                           
                             <div
                               key={color._id}
                               onClick={() => {

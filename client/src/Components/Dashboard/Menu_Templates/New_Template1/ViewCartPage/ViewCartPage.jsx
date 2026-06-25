@@ -34,150 +34,242 @@ const ViewCartPage = () => {
   const DELIVERY_CHARGE = Shop?.deliveryPrice || 0;
   let [signUpToggle, setSignUpToggle] = useState(false);
   const [loading, setLoading] = useState(false);
-  const cartTotals = cart.reduce(
-    (acc, item) => {
-      const activeOption = item.selectedOption || null;
 
-      const mrp = Number(activeOption?.price ?? item.price ?? 0);
+  console.log(cart);
 
-      const offerPrice = Number(
-        activeOption?.offerPrice ?? item.offerPrice ?? mrp,
-      );
+  // const cartTotals = cart.reduce(
+  //   (acc, item) => {
+  //     const activeOption = item.selectedOption || null;
 
-      const gstPercent = Number(activeOption?.gst ?? item.gst ?? 0);
+  //     const mrp = Number(activeOption?.price ?? item.price ?? 0);
 
-      const gstType = activeOption?.gstType ?? item.gstType ?? "exclusive";
+  //     const offerPrice = Number(
+  //       activeOption?.offerPrice ?? item.offerPrice ?? mrp,
+  //     );
 
-      const qty = Number(item.quantity ?? 1);
+  //     const gstPercent = Number(activeOption?.gst ?? item.gst ?? 0);
 
-      const itemMRPTotal = mrp * qty;
-      const itemOfferTotal = offerPrice * qty;
-      const itemSavings = (mrp - offerPrice) * qty;
+  //     const gstType = activeOption?.gstType ?? item.gstType ?? "exclusive";
 
-      let gstAmount = 0;
-      let totalPrice = 0;
+  //     const qty = Number(item.quantity ?? 1);
 
+  //     const itemMRPTotal = mrp * qty;
+  //     const itemOfferTotal = offerPrice * qty;
+  //     const itemSavings = (mrp - offerPrice) * qty;
+
+  //     let gstAmount = 0;
+  //     let totalPrice = 0;
+
+  //     if (gstType === "exclusive") {
+  //       gstAmount = ((offerPrice * gstPercent) / 100) * qty;
+  //       totalPrice = itemOfferTotal + gstAmount;
+  //       acc.exclusiveGST += gstAmount;
+  //     } else if (gstType === "inclusive") {
+  //       gstAmount = ((offerPrice * gstPercent) / (100 + gstPercent)) * qty;
+  //       totalPrice = itemOfferTotal;
+  //       acc.inclusiveGST += gstAmount;
+  //     } else {
+  //       totalPrice = itemOfferTotal;
+  //     }
+
+  //     acc.totalMRP += itemMRPTotal;
+  //     acc.subTotal += itemOfferTotal;
+  //     acc.totalSavings += itemSavings;
+  //     acc.totalGST += gstAmount;
+  //     acc.totalItems += qty;
+  //     acc.grandTotal += totalPrice;
+
+  //     return acc;
+  //   },
+  //   {
+  //     totalMRP: 0,
+  //     subTotal: 0,
+  //     totalSavings: 0,
+  //     totalGST: 0,
+  //     grandTotal: 0,
+  //     totalItems: 0,
+  //     inclusiveGST: 0,
+  //     exclusiveGST: 0,
+  //   },
+  // );
+const cartTotals = cart.reduce(
+  (acc, item) => {
+    const activeOption = item.selectedOption || {};
+
+    const mrp = Number(
+      activeOption.originalPrice ??
+      item.originalPrice ??
+      activeOption.price ??
+      item.price ??
+      0
+    );
+
+    const offerPrice = Number(
+      activeOption.offerPrice ??
+      item.offerPrice ??
+      activeOption.price ??
+      item.price ??
+      0
+    );
+
+    const gstPercent = Number(
+      activeOption.gst ??
+      item.gst ??
+      0
+    );
+
+    const gstType = (
+      activeOption.gstType ??
+      item.gstType ??
+      "exclusive"
+    ).toLowerCase();
+
+    const qty = Number(item.quantity ?? 1);
+
+    const itemMRPTotal = mrp * qty;
+    const itemOfferTotal = offerPrice * qty;
+    const itemSavings = itemMRPTotal - itemOfferTotal;
+
+    let gstAmount = 0;
+    let totalPrice = itemOfferTotal;
+
+    if (gstPercent > 0) {
       if (gstType === "exclusive") {
-        gstAmount = ((offerPrice * gstPercent) / 100) * qty;
-        totalPrice = itemOfferTotal + gstAmount;
+        gstAmount = (itemOfferTotal * gstPercent) / 100;
+        totalPrice += gstAmount;
         acc.exclusiveGST += gstAmount;
       } else if (gstType === "inclusive") {
-        gstAmount = ((offerPrice * gstPercent) / (100 + gstPercent)) * qty;
-        totalPrice = itemOfferTotal;
+        gstAmount =
+          (itemOfferTotal * gstPercent) /
+          (100 + gstPercent);
         acc.inclusiveGST += gstAmount;
-      } else {
-        totalPrice = itemOfferTotal;
       }
+    }
 
-      acc.totalMRP += itemMRPTotal;
-      acc.subTotal += itemOfferTotal;
-      acc.totalSavings += itemSavings;
-      acc.totalGST += gstAmount;
-      acc.totalItems += qty;
-      acc.grandTotal += totalPrice;
+    acc.totalMRP += itemMRPTotal;
+    acc.subTotal += itemOfferTotal;
+    acc.totalSavings += itemSavings;
+    acc.totalGST += gstAmount;
+    acc.totalItems += qty;
+    acc.grandTotal += totalPrice;
 
-      return acc;
-    },
-    {
-      totalMRP: 0,
-      subTotal: 0,
-      totalSavings: 0,
-      totalGST: 0,
-      grandTotal: 0,
-      totalItems: 0,
-      inclusiveGST: 0,
-      exclusiveGST: 0,
-    },
-  );
-
-  // 🚚 Delivery Charge Calculation
-  // const deliveryCharge =
-  //   !FREE_LIMIT || FREE_LIMIT <= 0
-  //     ? DELIVERY_CHARGE
-  //     : cartTotals.grandTotal >= FREE_LIMIT
-  //       ? 0
-  //       : DELIVERY_CHARGE;
-
-  // const finalGrandTotal =
-  //   cartTotals.grandTotal + cartTotals.totalGST + deliveryCharge;
-
+    return acc;
+  },
+  {
+    totalMRP: 0,
+    subTotal: 0,
+    totalSavings: 0,
+    totalGST: 0,
+    grandTotal: 0,
+    totalItems: 0,
+    inclusiveGST: 0,
+    exclusiveGST: 0,
+  }
+);
   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
   const isMainDomain =
     hostname === "onlineshop4u.in" || hostname === "localhost";
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
+
 // const calculateDeliveryCharge = (cartItems, shop) => {
 //   let hasFree = false;
-//   let maxCharge = 0;
+//   let maxCustomCharge = 0;
+//   let hasCustom = false;
 
+//   // 🔹 STEP 1: CHECK VARIANTS ONLY
 //   for (const item of cartItems) {
 //     const v = item;
 
-//     // 🔹 VARIANT OVERRIDE
+//     if (v.deliveryType === "custom") {
+//       hasCustom = true;
+//       maxCustomCharge = Math.max(maxCustomCharge, v.deliveryCharge || 0);
+//     }
+
 //     if (v.deliveryType === "free") {
 //       hasFree = true;
-//       continue;
-//     }
-
-//     if (v.deliveryType === "custom") {
-//       maxCharge = Math.max(maxCharge, v.deliveryCharge || 0);
-//       continue;
-//     }
-
-//     // 🔹 SHOP RULE
-//     if (shop.deliveryType === "free") {
-//       hasFree = true;
-//     } else if (shop.deliveryType === "custom") {
-//       maxCharge = Math.max(maxCharge, shop.deliveryPrice || 0);
 //     }
 //   }
 
-//   // 🔥 FINAL DECISION
-//   return hasFree ? 0 : maxCharge;
+//   // 🔥 STEP 2: APPLY PRIORITY
+
+//   // ✅ 1. CUSTOM (strongest)
+//   if (hasCustom) return maxCustomCharge;
+
+//   // ✅ 2. FREE
+//   if (hasFree) return 0;
+
+//   // ✅ 3. SHOP RULE (only if no variant override)
+//   if (shop?.deliveryType === "free") return 0;
+
+//   if (shop?.deliveryType === "custom") {
+//     return shop.deliveryPrice || 0;
+//   }
+
+//   // ✅ fallback
+//   return 0;
 // };
-const calculateDeliveryCharge = (cartItems, shop) => {
+const calculateDeliveryCharge = (cartItems = [], shop = {}) => {
   let hasFree = false;
   let maxCustomCharge = 0;
   let hasCustom = false;
 
-  // 🔹 STEP 1: CHECK VARIANTS ONLY
   for (const item of cartItems) {
-    const v = item;
+    const deliveryType = item.deliveryType ?? "default";
+    const deliveryCharge = Number(item.deliveryCharge ?? 0);
 
-    if (v.deliveryType === "custom") {
+    if (deliveryType === "custom") {
       hasCustom = true;
-      maxCustomCharge = Math.max(maxCustomCharge, v.deliveryCharge || 0);
+      maxCustomCharge = Math.max(maxCustomCharge, deliveryCharge);
     }
 
-    if (v.deliveryType === "free") {
+    if (deliveryType === "free") {
       hasFree = true;
     }
   }
 
-  // 🔥 STEP 2: APPLY PRIORITY
-
-  // ✅ 1. CUSTOM (strongest)
+  // Product-level rules have highest priority
   if (hasCustom) return maxCustomCharge;
-
-  // ✅ 2. FREE
   if (hasFree) return 0;
 
-  // ✅ 3. SHOP RULE (only if no variant override)
-  if (shop?.deliveryType === "free") return 0;
+  // Shop-level rules
+  if (shop.deliveryType === "free") return 0;
 
-  if (shop?.deliveryType === "custom") {
-    return shop.deliveryPrice || 0;
+  if (shop.deliveryType === "custom") {
+    return Number(shop.deliveryPrice ?? 0);
   }
 
-  // ✅ fallback
+  // Default delivery
   return 0;
 };
-const deliveryCharge = calculateDeliveryCharge(cart, Shop);
-console.log(cart)
-const finalGrandTotal =
-  cartTotals.subTotal +
-  cartTotals.totalGST +
-  deliveryCharge;
+// const deliveryCharge = calculateDeliveryCharge(cart, Shop);
+
+// const finalGrandTotal = Number(
+//   (
+//     cartTotals.subTotal +
+//     cartTotals.totalGST +
+//     deliveryCharge
+//   ).toFixed(2)
+// );
+
+const isFreeDelivery =
+  Shop?.freeDeliveryLimit > 0 &&
+  cartTotals.subTotal >= Shop.freeDeliveryLimit;
+
+const deliveryCharge = isFreeDelivery
+  ? 0
+  : Number(Shop?.deliveryCharge || 0);
+
+const finalGrandTotal = Number(
+  (
+    cartTotals.subTotal +
+    cartTotals.totalGST +
+    deliveryCharge
+  ).toFixed(2)
+);
+const freeDeliveryEligible =
+  Shop?.freeDeliveryLimit > 0 &&
+  cartTotals.subTotal >= Shop.freeDeliveryLimit;
   return (
     <>
       <div
@@ -485,33 +577,43 @@ const finalGrandTotal =
                           )}
                         </span>
                       </div> */}
-<div className="flex justify-between text-gray-700">
+
+
+<div className="flex justify-between items-start text-gray-700">
   <span>Delivery Charges</span>
 
-  <span>
-    {deliveryCharge === 0 ? (
-      <span className="text-green-600 font-medium">
-        Free
-      </span>
+  <div className="text-right">
+    {freeDeliveryEligible || deliveryCharge === 0 ? (
+      <>
+        <span className="text-green-600 font-semibold">
+          Free
+        </span>
+
+        {Shop?.freeDeliveryLimit > 0 && (
+          <div className="text-[10px] text-green-600">
+            Free delivery unlocked 🎉
+          </div>
+        )}
+      </>
     ) : (
       <>
-         <span className="text-gray-600 font-medium flex justify-end">
-           ₹{deliveryCharge}
-      </span>
-   
+        <span className="font-medium">
+          ₹{deliveryCharge}
+        </span>
 
-        {Shop?.freeDeliveryLimit > 0 &&
-          cartTotals.subTotal < Shop?.freeDeliveryLimit && (
-            <div className="text-[10px] text-gray-500">
-              Add ₹
-              {(
-                Shop.freeDeliveryLimit - cartTotals.subTotal
-              ).toFixed(0)} more for free delivery
-            </div>
-          )}
+        {Shop?.freeDeliveryLimit > 0 && (
+          <div className="text-[10px] text-gray-500">
+            Add ₹
+            {Math.max(
+              0,
+              Shop.freeDeliveryLimit - cartTotals.subTotal
+            ).toFixed(0)}{" "}
+            more for free delivery
+          </div>
+        )}
       </>
     )}
-  </span>
+  </div>
 </div>
                       <div className="border-t border-gray-400 pt-3 flex justify-between font-bold text-gray-900 text-lg">
                         <span>Total Payable</span>
@@ -622,17 +724,43 @@ const finalGrandTotal =
                   )}
 
                   {/* Delivery */}
-                  <div className="flex justify-between text-gray-700">
-                    <span>Delivery Charges</span>
-                    <span>
-                      {deliveryCharge === 0 ? (
-                        <span className="text-green-600 font-medium">Free</span>
-                      ) : (
-                        `₹${deliveryCharge}`
-                      )}
-                    </span>
-                  </div>
+               
+<div className="flex justify-between items-start text-gray-700">
+  <span>Delivery Charges</span>
 
+  <div className="text-right">
+    {freeDeliveryEligible || deliveryCharge === 0 ? (
+      <>
+        <span className="text-green-600 font-semibold">
+          Free
+        </span>
+
+        {Shop?.freeDeliveryLimit > 0 && (
+          <div className="text-[10px] text-green-600">
+            Free delivery unlocked 🎉
+          </div>
+        )}
+      </>
+    ) : (
+      <>
+        <span className="font-medium">
+          ₹{deliveryCharge}
+        </span>
+
+        {Shop?.freeDeliveryLimit > 0 && (
+          <div className="text-[10px] text-gray-500">
+            Add ₹
+            {Math.max(
+              0,
+              Shop.freeDeliveryLimit - cartTotals.subTotal
+            ).toFixed(0)}{" "}
+            more for free delivery
+          </div>
+        )}
+      </>
+    )}
+  </div>
+</div>
                   <div className="border-t border-gray-400 pt-3 flex justify-between font-bold text-gray-900 text-lg">
                     <span>Total Payable</span>
                     <span className="text-green-700">
