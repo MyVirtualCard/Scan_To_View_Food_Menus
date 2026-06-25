@@ -17,6 +17,16 @@ import { AppContext } from "../../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { CheckCircle2, Headphones, RotateCcw, ShieldCheck, Star, StarHalf, Truck } from "lucide-react";
+
+import {
+  Facebook,
+  MessageCircle,
+  Send,
+  Copy,
+  Share2,
+} from "lucide-react";
+
+
 const ProductDetails = ({ product, Shop, setCartOpen }) => {
   const {
     toggleWishlist,
@@ -756,9 +766,107 @@ const selectedLabel = useMemo(() => {
 const ratingCount =
   ((product?._id?.charCodeAt(1) || 100) % 500) + 25;
 
-// const soldCount =
-//   ((product?._id?.charCodeAt(2) || 200) % 2000) + 100;
-  
+const productUrl = window.location.href;
+const productName = product?.itemName || "Check out this product";
+
+const shareLinks = [
+  {
+    icon: <MessageCircle size={16} />,
+    url: `https://wa.me/?text=${encodeURIComponent(
+      `${productName}\n${productUrl}`
+    )}`,
+  },
+  {
+    icon: <Send size={16} />,
+    url: `https://t.me/share/url?url=${encodeURIComponent(
+      productUrl
+    )}&text=${encodeURIComponent(productName)}`,
+  },
+  {
+    icon: <Facebook size={16} />,
+    url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      productUrl
+    )}`,
+  },
+];
+// const selectedVariant = selectedVariantData || product?.variants?.[0];
+const variant = selectedVariant || selectedOption;
+
+const shareLines = [
+  `🛍️ Product Name : ${product.itemName}`,
+  product.productType && `📂 Category: ${product.productType}`,
+
+  variant?.label && `📦 Variant: ${variant.label}`,
+  variant?.qty && variant?.unit && `⚖️ Quantity: ${variant.qty} ${variant.unit}`,
+
+  variant?.colorName && `🎨 Color: ${variant.colorName}`,
+  variant?.size && `👟 Size: ${variant.size}`,
+
+  variant?.sku && `🏷️ SKU: ${variant.sku}`,
+
+  variant?.price && `💵 MRP: ₹${variant.price}`,
+  variant?.offerPrice && `💰 Offer Price: ₹${variant.offerPrice}`,
+
+  variant?.discount > 0 && `🔥 Save ${variant.discount}%`,
+
+  "",
+  "🔗 View Product:",
+  window.location.href,
+];
+
+const shareWhatsappText = shareLines.filter(Boolean).join("\n");
+
+const imageUrl =
+  variant?.images?.[0]?.url ||
+  variant?.ImageAddress?.[0] ||
+  product?.images?.[0]?.url ||
+  product?.ImageAddress?.[0] ||
+  null;
+
+  console.log(imageUrl)
+const handleShare = async () => {
+  try {
+    const shareData = {
+      title: product.itemName,
+      text: shareWhatsappText,
+      // url: window.location.href,
+    };
+
+    if (
+      imageUrl &&
+      navigator.canShare &&
+      navigator.canShare({ files: [] })
+    ) {
+      const response = await fetch(imageUrl);
+      console.log(response)
+      const blob = await response.blob();
+
+      const extension = blob.type.split("/")[1] || "jpg";
+
+      const file = new File(
+        [blob],
+        `${product.itemName}.${extension}`,
+        {
+          type: blob.type,
+        }
+      );
+
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          ...shareData,
+          files: [file],
+        });
+        return;
+      }
+    }
+
+    await navigator.share(shareData);
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      console.error(err);
+    }
+  }
+};
   if (!product) return null;
   /* ========================================
      UI
@@ -862,6 +970,7 @@ const ratingCount =
             onMouseEnter={() => window.innerWidth > 1024 && setShareOpen(true)}
             // onMouseLeave={() => window.innerWidth > 1024 && setShareOpen(false)}
           >
+
             {/* Main Share Icon */}
             <button
               onClick={(e) => {
@@ -1560,42 +1669,58 @@ const ratingCount =
   </div>
 </div>
         {/* DESCRIPTION */}
-        <div className="mt-2">
-          <h3 className="font-semibold mb-2">Description</h3>
-          <div
-            className="text-gray-600 bg-transparent text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: product.description }}
-          />
-        </div>
+     <div className="mt-2">
+  <h3 className="font-semibold mb-2">Description</h3>
 
+  <div
+    className="
+      text-gray-600
+      text-sm
+      leading-relaxed
+      break-words
+      overflow-hidden
+      whitespace-pre-wrap
+      [&_*]:max-w-full
+      [&_img]:max-w-full
+      [&_img]:h-auto
+      [&_table]:w-full
+      [&_table]:table-auto
+      [&_pre]:whitespace-pre-wrap
+      [&_pre]:break-words
+      [&_code]:break-all
+    "
+    dangerouslySetInnerHTML={{ __html: product.description }}
+  />
+</div>
         
         {/* ================= SHARE SECTION ================= */}
-        <div className="mt-4 sm:mt-6">
-          {socialLinks.length > 0 && (
-            <div className="flex place-items-center justify-start gap-2">
-              <h3 className="font-medium">Share with us:</h3>
 
-              <div className="flex items-center gap-4">
-                {socialLinks.map((social, index) => (
-                  <a
-                    key={index}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-7 h-7 flex items-center justify-center rounded-full bg-black text-white hover:scale-110 hover:bg-gray-800 transition"
-                    style={{
-                      background: mobileNavbarStyle?.backgroundColor,
-                      color: mobileNavbarStyle?.color,
-                    }}
-                  >
-                    {social.icon}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+<div className="mt-4 sm:mt-6">
+  <div className="flex items-center gap-3 flex-wrap">
+    <h3 className="font-medium">Share Product:</h3>
+            <button onClick={handleShare}     className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition"
+      style={{
+        background: mobileNavbarStyle?.backgroundColor,
+        color: mobileNavbarStyle?.color,
+      }}>
+    <Share2 size={18}/>
+</button>
 
+    <button
+      onClick={() => {
+        navigator.clipboard.writeText(productUrl);
+        toast.success("Product link copied");
+      }}
+      className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition"
+      style={{
+        background: mobileNavbarStyle?.backgroundColor,
+        color: mobileNavbarStyle?.color,
+      }}
+    >
+      <Copy size={16} />
+    </button>
+  </div>
+</div>
       </div>
 
       {variantSheetOpen && (
