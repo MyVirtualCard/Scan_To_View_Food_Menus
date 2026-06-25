@@ -29,12 +29,12 @@ import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 NProgress.configure({
   minimum: 0.08,
-  speed: 400,
+  speed: 700,          // slower animation
   trickle: true,
-  trickleSpeed: 120,
+  trickleRate: 0.02,   // smaller increments
+  trickleSpeed: 250,   // update every 250 ms
   showSpinner: false,
 });
-
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(
   () => import("./Routes/DashboardRoutes.jsx"),
