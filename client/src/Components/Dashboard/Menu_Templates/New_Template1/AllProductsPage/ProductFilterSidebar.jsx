@@ -323,6 +323,7 @@ const productTypes = useMemo(() => {
     overflow-y-auto
     sm:p-2 p-1
     filter-scroll
+    z-999
     
     
   "
