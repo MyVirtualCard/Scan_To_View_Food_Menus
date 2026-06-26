@@ -345,7 +345,7 @@ const isFreeDelivery =
 
 const deliveryCharge = isFreeDelivery
   ? 0
-  : Number(Shop?.deliveryCharge || 0);
+  : Number(Shop?.deliveryPrice || 0);
 
 const finalGrandTotal = Number(
   (

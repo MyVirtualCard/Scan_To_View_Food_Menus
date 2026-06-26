@@ -256,9 +256,10 @@ const isFreeDelivery =
   Shop?.freeDeliveryLimit > 0 &&
   cartTotals.subTotal >= Shop.freeDeliveryLimit;
 
+  console.log(Shop?.deliveryPrice)
 const deliveryCharge = isFreeDelivery
   ? 0
-  : Number(Shop?.deliveryCharge || 0);
+  : Number(Shop?.deliveryPrice || 0);
 
 const finalGrandTotal = Number(
   (

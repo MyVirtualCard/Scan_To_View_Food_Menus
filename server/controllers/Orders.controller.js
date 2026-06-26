@@ -11,6 +11,9 @@ import axios from "axios";
 import ClientsAuthModel from "../models/ClientsAuth.model.js";
 import { ItemModel } from "../models/Item.model.js";
 import { sendDeliveryOtpMail } from "../services/mail.service.js";
+import UserModel from "../models/UserAuth.model.js";
+import shopNewOrderEmail from "../utils/mail/shopNewOrderEmail.js";
+import clientNewOrderEmail from "../utils/mail/clientNewOrderEmail.js";
 // 🔹 Create Order (COD or Razorpay)
 // export const createOrder = async (req, res) => {
 //   try {
@@ -412,217 +415,194 @@ export const createOrder = async (req, res) => {
       };
     } else {
       // Guest checkout
-deliveryAddress = {
-  fullName: contact.fullName,
-  phone: contact.phone,
-  email: contact.email || "",
-  line1: contact.line1,
-  line2: contact.line2 || "",
-  city: contact.city,
-  state: contact.state,
-  country: contact.country || "India",
-  pincode: contact.pincode,
-  landmark: contact.landmark || "",
-};
+      deliveryAddress = {
+        fullName: contact.fullName,
+        phone: contact.phone,
+        email: contact.email || "",
+        line1: contact.line1,
+        line2: contact.line2 || "",
+        city: contact.city,
+        state: contact.state,
+        country: contact.country || "India",
+        pincode: contact.pincode,
+        landmark: contact.landmark || "",
+      };
     }
 
     const otp = crypto.randomInt(100000, 999999).toString();
 
-//     const formattedItems = items.map((item) => {
-//   const productId = item.productId || item._id;
+    //     const formattedItems = items.map((item) => {
+    //   const productId = item.productId || item._id;
 
-//   if (!productId) {
-//     throw new Error("Product ID missing");
-//   }
+    //   if (!productId) {
+    //     throw new Error("Product ID missing");
+    //   }
 
-//   const variant = item.selectedOption || item.variant || {};
+    //   const variant = item.selectedOption || item.variant || {};
 
-//   const quantity = Number(item.qty || item.quantity || 1);
+    //   const quantity = Number(item.qty || item.quantity || 1);
 
-//   if (quantity <= 0) {
-//     throw new Error("Invalid quantity");
-//   }
+    //   if (quantity <= 0) {
+    //     throw new Error("Invalid quantity");
+    //   }
 
-//   const unitPrice =
-//     variant.offerPrice ||
-//     variant.price ||
-//     item.offerPrice ||
-//     item.price ||
-//     0;
+    //   const unitPrice =
+    //     variant.offerPrice ||
+    //     variant.price ||
+    //     item.offerPrice ||
+    //     item.price ||
+    //     0;
 
-//   const mrp =
-//     variant.price ||
-//     item.mrp ||
-//     item.price ||
-//     unitPrice;
+    //   const mrp =
+    //     variant.price ||
+    //     item.mrp ||
+    //     item.price ||
+    //     unitPrice;
 
-//   const gst = Number(
-//     variant.gst ||
-//     item.gst ||
-//     0
-//   );
+    //   const gst = Number(
+    //     variant.gst ||
+    //     item.gst ||
+    //     0
+    //   );
 
-//   const discount =
-//     mrp > unitPrice
-//       ? Math.round(((mrp - unitPrice) / mrp) * 100)
-//       : 0;
+    //   const discount =
+    //     mrp > unitPrice
+    //       ? Math.round(((mrp - unitPrice) / mrp) * 100)
+    //       : 0;
 
-//   const gstAmount =
-//     gst > 0
-//       ? Number(
-//           ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2)
-//         )
-//       : 0;
+    //   const gstAmount =
+    //     gst > 0
+    //       ? Number(
+    //           ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2)
+    //         )
+    //       : 0;
 
-//   return {
-//     productId,
+    //   return {
+    //     productId,
 
-//     productName:
-//       item.productName ||
-//       item.itemName ||
-//       item.name,
+    //     productName:
+    //       item.productName ||
+    //       item.itemName ||
+    //       item.name,
 
-//     productSlug:
-//       item.productSlug ||
-//       "",
+    //     productSlug:
+    //       item.productSlug ||
+    //       "",
 
-//     productType:
-//       item.productType ||
-//       "General",
+    //     productType:
+    //       item.productType ||
+    //       "General",
 
-//     variantId:
-//       variant._id ||
-//       item.variantId ||
-//       null,
+    //     variantId:
+    //       variant._id ||
+    //       item.variantId ||
+    //       null,
 
-//     selectedVariant:
-//       variant.size ||
-//       variant.label ||
-//       variant.productLabel ||
-//       item.selectedVariant ||
-//       null,
+    //     selectedVariant:
+    //       variant.size ||
+    //       variant.label ||
+    //       variant.productLabel ||
+    //       item.selectedVariant ||
+    //       null,
 
-//     sku:
-//       variant.sku ||
-//       item.sku ||
-//       null,
+    //     sku:
+    //       variant.sku ||
+    //       item.sku ||
+    //       null,
 
-//     image:
-//       variant.ImageAddress?.[0] ||
-//       item.image ||
-//       null,
+    //     image:
+    //       variant.ImageAddress?.[0] ||
+    //       item.image ||
+    //       null,
 
-//     quantity,
+    //     quantity,
 
-//     unitPrice,
+    //     unitPrice,
 
-//     mrp,
+    //     mrp,
 
-//     discount,
+    //     discount,
 
-//     gst,
+    //     gst,
 
-//     gstAmount,
+    //     gstAmount,
 
-//     finalPrice: unitPrice * quantity,
-//   };
-// });
+    //     finalPrice: unitPrice * quantity,
+    //   };
+    // });
 
-const formattedItems = items.map((item) => {
-  const productId = item.productId || item._id;
-  if (!productId) throw new Error("Product ID missing");
+    const formattedItems = items.map((item) => {
+      const productId = item.productId || item._id;
+      if (!productId) throw new Error("Product ID missing");
 
-  const variant = item.selectedOption || item.variant || {};
+      const variant = item.selectedOption || item.variant || {};
 
-  const quantity = Number(item.qty || item.quantity || 1);
+      const quantity = Number(item.qty || item.quantity || 1);
 
-  const mrp = Number(
-    variant.price ??
-      item.originalPrice ??
-      item.price ??
-      0
-  );
-
-  const unitPrice = Number(
-    variant.offerPrice ??
-      item.offerPrice ??
-      variant.price ??
-      item.price ??
-      0
-  );
-
-  const gst = Number(
-    variant.gst ??
-      item.gst ??
-      0
-  );
-
-  const gstType = (
-    variant.gstType ??
-    item.gstType ??
-    "exclusive"
-  ).toLowerCase();
-
-  let gstAmount = 0;
-
-  if (gst > 0) {
-    if (gstType === "exclusive") {
-      gstAmount = Number(
-        ((unitPrice * quantity * gst) / 100).toFixed(2)
+      const mrp = Number(
+        variant.price ?? item.originalPrice ?? item.price ?? 0,
       );
-    } else {
-      gstAmount = Number(
-        (
-          (unitPrice * quantity * gst) /
-          (100 + gst)
-        ).toFixed(2)
+
+      const unitPrice = Number(
+        variant.offerPrice ??
+          item.offerPrice ??
+          variant.price ??
+          item.price ??
+          0,
       );
-    }
-  }
 
-  const finalPrice = Number(
-    (unitPrice * quantity).toFixed(2)
-  );
+      const gst = Number(variant.gst ?? item.gst ?? 0);
 
-  return {
-    productId,
-    productName: item.productName || item.name,
-    productSlug: item.productSlug || "",
-    productType: item.productType || "General",
+      const gstType = (
+        variant.gstType ??
+        item.gstType ??
+        "exclusive"
+      ).toLowerCase();
 
-    variantId: variant._id || item.variantId || null,
+      let gstAmount = 0;
 
-    selectedVariant:
-      variant.size ||
-      variant.label ||
-      variant.productLabel ||
-      null,
+      if (gst > 0) {
+        if (gstType === "exclusive") {
+          gstAmount = Number(((unitPrice * quantity * gst) / 100).toFixed(2));
+        } else {
+          gstAmount = Number(
+            ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2),
+          );
+        }
+      }
 
-    sku: variant.sku || null,
+      const finalPrice = Number((unitPrice * quantity).toFixed(2));
 
-    image:
-      variant.ImageAddress?.[0] ||
-      item.image ||
-      null,
+      return {
+        productId,
+        productName: item.productName || item.name,
+        productSlug: item.productSlug || "",
+        productType: item.productType || "General",
 
-    quantity,
+        variantId: variant._id || item.variantId || null,
 
-    mrp,
+        selectedVariant:
+          variant.size || variant.label || variant.productLabel || null,
 
-    unitPrice,
+        sku: variant.sku || null,
 
-    discount: Number(
-      ((mrp - unitPrice) * quantity).toFixed(2)
-    ),
+        image: variant.ImageAddress?.[0] || item.image || null,
 
-    gst,
-    gstType,
-    gstAmount,
+        quantity,
 
-    finalPrice,
-  };
-});
+        mrp,
 
+        unitPrice,
+
+        discount: Number(((mrp - unitPrice) * quantity).toFixed(2)),
+
+        gst,
+        gstType,
+        gstAmount,
+
+        finalPrice,
+      };
+    });
 
     // 🔹 COD FLOW
     if (paymentMethod === "cod") {
@@ -673,44 +653,39 @@ const formattedItems = items.map((item) => {
         key_secret: credentials.secretKey,
       });
 
-     
-
       const razorpayOrder = await razorpay.orders.create({
-  amount: Math.round(grandTotal * 100),
-  currency: "INR",
-  receipt: `rcpt_${Date.now()}`,
-});
-const orderId = `ORD-${Date.now()}-${crypto
-  .randomBytes(4)
-  .toString("hex")
-  .toUpperCase()}`;
-const order = new Order({
-  orderId,
-  clientId,
-  shopId,
-  shopUsername,
-  items: formattedItems,
+        amount: Math.round(grandTotal * 100),
+        currency: "INR",
+        receipt: `rcpt_${Date.now()}`,
+      });
+      const orderId = `ORD-${Date.now()}-${crypto
+        .randomBytes(4)
+        .toString("hex")
+        .toUpperCase()}`;
+      const order = new Order({
+        orderId,
+        clientId,
+        shopId,
+        shopUsername,
+        items: formattedItems,
 
-  deliveryAddress,
+        deliveryAddress,
 
-  subTotal,
-  discount,
-  gst,
-  deliveryCharge,
-  grandTotal,
-  totalAmount: grandTotal,
+        subTotal,
+        discount,
+        gst,
+        deliveryCharge,
+        grandTotal,
+        totalAmount: grandTotal,
 
-  paymentMethod,
+        paymentMethod,
 
-  deliveryOtp: otp,
+        deliveryOtp: otp,
 
-  status:
-    paymentMethod === "cod"
-      ? "confirmed"
-      : "pending",
+        status: paymentMethod === "cod" ? "confirmed" : "pending",
 
-  isGuest,
-});
+        isGuest,
+      });
 
       await order.save();
 
@@ -745,9 +720,7 @@ const resolveVariantAndPrice = (product, rawItem, quantity) => {
   const variantIdStr = rawItem?.variantId?.toString() || null;
 
   let variant = null;
-  console.log(product)
   switch (product.productType) {
-  
     /* ==============================
        GROCERY → variants[]
     =============================== */
@@ -781,45 +754,43 @@ const resolveVariantAndPrice = (product, rawItem, quantity) => {
     /* ==============================
        FOOTWEAR → footwearVariants[]
     =============================== */
- case "Footwear": {
-  if (!product.footwearVariants?.length)
-    throw new Error(`No variants configured for ${product.itemName}`);
+    case "Footwear": {
+      if (!product.footwearVariants?.length)
+        throw new Error(`No variants configured for ${product.itemName}`);
 
-  if (!variantIdStr)
-    throw new Error(`Variant required for ${product.itemName}`);
+      if (!variantIdStr)
+        throw new Error(`Variant required for ${product.itemName}`);
 
-  for (const size of product.footwearVariants) {
-    const found = size.colors?.find(
-      c => c._id.toString() === variantIdStr
-    );
+      for (const size of product.footwearVariants) {
+        const found = size.colors?.find(
+          (c) => c._id.toString() === variantIdStr,
+        );
 
-    if (found) {
-      variant = found;
+        if (found) {
+          variant = found;
+          break;
+        }
+      }
+
       break;
     }
-  }
-
-  break;
-}
 
     /* ==============================
        ELECTRONICS → electronicVariants[]
     =============================== */
-case "Electronics": {
-  const variants = product.electronicsVariants;
+    case "Electronics": {
+      const variants = product.electronicsVariants;
 
-  if (!Array.isArray(variants) || variants.length === 0)
-    throw new Error(`No variants configured for ${product.itemName}`);
+      if (!Array.isArray(variants) || variants.length === 0)
+        throw new Error(`No variants configured for ${product.itemName}`);
 
-  if (!variantIdStr)
-    throw new Error(`Variant required for ${product.itemName}`);
+      if (!variantIdStr)
+        throw new Error(`Variant required for ${product.itemName}`);
 
-  variant = variants.find(
-    (v) => String(v._id) === String(variantIdStr)
-  );
+      variant = variants.find((v) => String(v._id) === String(variantIdStr));
 
-  break;
-}
+      break;
+    }
 
     /* ==============================
        SIMPLE PRODUCT
@@ -878,8 +849,8 @@ const buildVariantLabel = (product, variant) => {
 
     case "Footwear": {
       // Find parent size
-      const parentSize = product.footwearVariants.find(size =>
-        size.colors?.some(c => c._id.toString() === variant._id.toString())
+      const parentSize = product.footwearVariants.find((size) =>
+        size.colors?.some((c) => c._id.toString() === variant._id.toString()),
       );
 
       return parentSize
@@ -920,21 +891,20 @@ export const createRazorpayOrder = async (req, res) => {
       return res
         .status(400)
         .json({ success: false, message: "Invalid shop ID" });
-const shop = await ShopModel.findById({_id:shopId});
+    const shop = await ShopModel.findById({ _id: shopId });
 
+    if (!shop)
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
 
-if (!shop)
-  return res.status(404).json({
-    success: false,
-    message: "Shop not found",
-  });
-
-// Optional strict validation
-if (shopUsername && shop.shopUsername !== shopUsername)
-  return res.status(400).json({
-    success: false,
-    message: "Shop mismatch detected",
-  });
+    // Optional strict validation
+    if (shopUsername && shop.shopUsername !== shopUsername)
+      return res.status(400).json({
+        success: false,
+        message: "Shop mismatch detected",
+      });
     if (!mongoose.Types.ObjectId.isValid(addressId))
       return res
         .status(400)
@@ -971,9 +941,9 @@ if (shopUsername && shop.shopUsername !== shopUsername)
         });
     }
 
-let subTotal = 0;
-let totalGST = 0;
-const formattedItems = [];
+    let subTotal = 0;
+    let totalGST = 0;
+    const formattedItems = [];
 
     for (const rawItem of items) {
       if (!mongoose.Types.ObjectId.isValid(rawItem.productId))
@@ -1007,123 +977,107 @@ const formattedItems = [];
         quantity,
       );
 
-    
       // const finalPrice = unitPrice * quantity;
       // subTotal += finalPrice;
 
       const finalPrice = Number((unitPrice * quantity).toFixed(2));
 
-const gstPercent = Number(
-  variant?.gst ??
-  product.gst ??
-  0
-);
+      const gstPercent = Number(variant?.gst ?? product.gst ?? 0);
 
-const gstType = (
-  variant?.gstType ??
-  product.gstType ??
-  "exclusive"
-).toLowerCase();
+      const gstType = (
+        variant?.gstType ??
+        product.gstType ??
+        "exclusive"
+      ).toLowerCase();
 
-let gstAmount = 0;
+      let gstAmount = 0;
 
-if (gstPercent > 0) {
-  if (gstType === "exclusive") {
-    gstAmount = Number(
-      ((finalPrice * gstPercent) / 100).toFixed(2)
-    );
-  } else {
-    gstAmount = Number(
-      (
-        (finalPrice * gstPercent) /
-        (100 + gstPercent)
-      ).toFixed(2)
-    );
-  }
-}
+      if (gstPercent > 0) {
+        if (gstType === "exclusive") {
+          gstAmount = Number(((finalPrice * gstPercent) / 100).toFixed(2));
+        } else {
+          gstAmount = Number(
+            ((finalPrice * gstPercent) / (100 + gstPercent)).toFixed(2),
+          );
+        }
+      }
 
-subTotal = Number((subTotal + finalPrice).toFixed(2));
-totalGST = Number((totalGST + gstAmount).toFixed(2));
-const selectedVariant = buildVariantLabel(product, variant);
-   
-//     formattedItems.push({
-//   productId: product._id,
-//   productName: product.itemName,
-//   productSlug: product.slug,
-//   productType: product.productType,
+      subTotal = Number((subTotal + finalPrice).toFixed(2));
+      totalGST = Number((totalGST + gstAmount).toFixed(2));
+      const selectedVariant = buildVariantLabel(product, variant);
 
-//   variantId: variant?._id || null,
-//   selectedVariant, // readable like "8 / Gray"
+      //     formattedItems.push({
+      //   productId: product._id,
+      //   productName: product.itemName,
+      //   productSlug: product.slug,
+      //   productType: product.productType,
 
-//   sku: variant?.sku || product.sku || null,
+      //   variantId: variant?._id || null,
+      //   selectedVariant, // readable like "8 / Gray"
 
-//   quantity,
+      //   sku: variant?.sku || product.sku || null,
 
-//   unitPrice,               // selling price at time of order
-//   mrp: variant?.price ?? product.price ?? 0,
-//   discount: variant?.discount ?? product.discount ?? 0,
-//   gst: variant?.gst ?? product.gst ?? 0,
+      //   quantity,
 
-//   finalPrice,              // unitPrice × quantity
+      //   unitPrice,               // selling price at time of order
+      //   mrp: variant?.price ?? product.price ?? 0,
+      //   discount: variant?.discount ?? product.discount ?? 0,
+      //   gst: variant?.gst ?? product.gst ?? 0,
 
-//   image:
-//     variant?.ImageAddress?.[0] ||
-//     variant?.images?.[0] ||
-//     product.ImageAddress?.[0] ||
-//     product.images?.[0] ||
-//     null,
-// });
-    formattedItems.push({
-  productId: product._id,
-  productName: product.itemName,
-  productSlug: product.slug,
-  productType: product.productType,
+      //   finalPrice,              // unitPrice × quantity
 
-  variantId: variant?._id || null,
-  selectedVariant,
+      //   image:
+      //     variant?.ImageAddress?.[0] ||
+      //     variant?.images?.[0] ||
+      //     product.ImageAddress?.[0] ||
+      //     product.images?.[0] ||
+      //     null,
+      // });
+      formattedItems.push({
+        productId: product._id,
+        productName: product.itemName,
+        productSlug: product.slug,
+        productType: product.productType,
 
-  sku: variant?.sku || product.sku || null,
+        variantId: variant?._id || null,
+        selectedVariant,
 
-  quantity,
+        sku: variant?.sku || product.sku || null,
 
-  unitPrice,
+        quantity,
 
-  mrp: variant?.price ?? product.price ?? 0,
+        unitPrice,
 
-  discount: variant?.discount ?? product.discount ?? 0,
+        mrp: variant?.price ?? product.price ?? 0,
 
-  gstPercent,
-  gstType,
-  gstAmount,
+        discount: variant?.discount ?? product.discount ?? 0,
 
-  finalPrice,
+        gstPercent,
+        gstType,
+        gstAmount,
 
-  image:
-    variant?.ImageAddress?.[0] ||
-    variant?.images?.[0] ||
-    product.ImageAddress?.[0] ||
-    product.images?.[0] ||
-    null,
-});
-}
+        finalPrice,
+
+        image:
+          variant?.ImageAddress?.[0] ||
+          variant?.images?.[0] ||
+          product.ImageAddress?.[0] ||
+          product.images?.[0] ||
+          null,
+      });
+    }
 
     const generateOrderId = () => {
-  const random = crypto.randomBytes(4).toString("hex").toUpperCase();
-  return `ORD-${Date.now()}-${random}`;
-};
+      const random = crypto.randomBytes(4).toString("hex").toUpperCase();
+      return `ORD-${Date.now()}-${random}`;
+    };
 
     const orderId = generateOrderId();
-const deliveryCharge = calculateDeliveryCharge(shop, subTotal);
+    const deliveryCharge = calculateDeliveryCharge(shop, subTotal);
 
-const gst = Number(totalGST.toFixed(2));
+    const gst = Number(totalGST.toFixed(2));
 
-const grandTotal = Number(
-  (
-    subTotal +
-    gst +
-    deliveryCharge
-  ).toFixed(2)
-);
+    const grandTotal = Number((subTotal + gst + deliveryCharge).toFixed(2));
 
     const paymentSettings = await PaymentSettingModel.findOne({ shopId });
     if (!paymentSettings)
@@ -1164,7 +1118,7 @@ const grandTotal = Number(
         country: address.country || "India",
         pincode: address.pincode,
         landmark: address.landmark || "",
-        email:address.email || ''
+        email: address.email || "",
       },
       subTotal,
       discount: 0,
@@ -1262,18 +1216,18 @@ export const verifyRazorpayPayment = async (req, res) => {
         // case "Footwear":
         //   variant = product.footwearVariants?.id(item.variantId);
         //   break;
-          case "Footwear": {
-  for (const size of product.footwearVariants) {
-    const found = size.colors?.id(item.variantId);
+        case "Footwear": {
+          for (const size of product.footwearVariants) {
+            const found = size.colors?.id(item.variantId);
 
-    if (found) {
-      variant = found;
-      break;
-    }
-  }
+            if (found) {
+              variant = found;
+              break;
+            }
+          }
 
-  break;
-}
+          break;
+        }
         case "Electronics":
           variant = product.electronicVariants?.id(item.variantId);
           break;
@@ -1297,7 +1251,37 @@ export const verifyRazorpayPayment = async (req, res) => {
     order.paymentInfo.razorpay_signature = razorpay_signature;
 
     await order.save();
+    const shop = await ShopModel.findById(order.shopId);
 
+    if (!shop) {
+      throw new Error("Shop not found");
+    }
+
+    const shopOwner = await UserModel.findById(shop.userId);
+
+    if (!shopOwner) {
+      throw new Error("Shop owner not found");
+    }
+
+    if (!shopOwner.email) {
+      throw new Error("Shop owner email not found");
+    }
+
+    await Promise.allSettled([
+      transporter.sendMail({
+        from: `"${shop.shopName}" <${process.env.SMTP_USER}>`,
+        to: order.deliveryAddress.email,
+        subject: `🎉 Order Confirmed • ${shop.shopName} • #${order.orderId}`,
+        html: clientNewOrderEmail({ order, shop, shopOwner }),
+      }),
+
+      transporter.sendMail({
+        from: `"${shop.shopName}" <${process.env.SMTP_USER}>`,
+        to: shopOwner.email,
+        subject: `🛒 New Order Received • ${order.orderId}`,
+        html: shopNewOrderEmail({ order, shop, shopOwner }),
+      }),
+    ]);
     return res.status(200).json({
       success: true,
       order,
@@ -1688,7 +1672,6 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-
 export const verifyCodOtp = async (req, res) => {
   try {
     const { orderId, otp } = req.body;
@@ -1894,10 +1877,8 @@ export const getOrdersByShopId = async (req, res) => {
 //   }
 // };
 
-
 export const updateOrderStatus = async (req, res) => {
   try {
-
     console.log("updateOrderStatus called");
 
     const { status } = req.body;
@@ -1943,41 +1924,37 @@ export const updateOrderStatus = async (req, res) => {
         message: `Invalid transition from ${order.status} → ${normalizedStatus}`,
       });
     }
-if (normalizedStatus === "out_for_delivery") {
+    if (normalizedStatus === "out_for_delivery") {
+      console.log("OUT FOR DELIVERY TRIGGERED");
 
-  console.log("OUT FOR DELIVERY TRIGGERED");
+      const generatedOtp = crypto.randomInt(1000, 9999).toString();
 
+      order.deliveryOtp = generatedOtp;
 
-    const generatedOtp = crypto.randomInt(1000, 9999).toString();
+      console.log("Delivery Address:", order.deliveryAddress);
+      try {
+        await sendDeliveryOtpMail({
+          email: order.deliveryAddress.email,
+          name: order.deliveryAddress.fullName,
+          orderId: order.orderId,
+          otp: generatedOtp,
+          items: order.items,
+          shopUsername: order?.shopUsername,
+        });
 
-    order.deliveryOtp = generatedOtp;
-
-console.log("Delivery Address:", order.deliveryAddress);
-    try {
-      await sendDeliveryOtpMail({
-        email: order.deliveryAddress.email,
-        name: order.deliveryAddress.fullName,
-        orderId: order.orderId,
-        otp: generatedOtp,
-        items: order.items,
-        shopUsername:order?.shopUsername
-      });
-
-      console.log("Delivery OTP email sent");
-    } catch (err) {
-      console.error("Email OTP failed:", err.message);
+        console.log("Delivery OTP email sent");
+      } catch (err) {
+        console.error("Email OTP failed:", err.message);
+      }
     }
-  
-}
     order.status = normalizedStatus;
 
     await order.save();
 
     return res.json({
       success: true,
-      order
+      order,
     });
-
   } catch (error) {
     console.error("Order Status Error:", error);
   }
@@ -2106,7 +2083,6 @@ export const verifyDeliveryOtp = async (req, res) => {
       message: "Delivery verified successfully",
       order,
     });
-
   } catch (error) {
     console.error("OTP Verification Error:", error);
 
