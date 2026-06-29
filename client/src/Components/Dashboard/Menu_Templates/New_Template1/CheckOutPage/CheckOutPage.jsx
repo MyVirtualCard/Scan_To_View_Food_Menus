@@ -36,83 +36,74 @@ const CheckOutPage = () => {
   const FREE_LIMIT = Shop?.freeDeliveryLimit || 0;
   const DELIVERY_CHARGE = Shop?.deliveryPrice || 0;
 
-const cartTotals = cart.reduce(
-  (acc, item) => {
-    const activeOption = item.selectedOption || {};
+  const cartTotals = cart.reduce(
+    (acc, item) => {
+      const activeOption = item.selectedOption || {};
 
-    const mrp = Number(
-      activeOption.originalPrice ??
-      item.originalPrice ??
-      activeOption.price ??
-      item.price ??
-      0
-    );
+      const mrp = Number(
+        activeOption.originalPrice ??
+          item.originalPrice ??
+          activeOption.price ??
+          item.price ??
+          0,
+      );
 
-    const offerPrice = Number(
-      activeOption.offerPrice ??
-      item.offerPrice ??
-      activeOption.price ??
-      item.price ??
-      0
-    );
+      const offerPrice = Number(
+        activeOption.offerPrice ??
+          item.offerPrice ??
+          activeOption.price ??
+          item.price ??
+          0,
+      );
 
-    const gstPercent = Number(
-      activeOption.gst ??
-      item.gst ??
-      0
-    );
+      const gstPercent = Number(activeOption.gst ?? item.gst ?? 0);
 
-    const gstType = (
-      activeOption.gstType ??
-      item.gstType ??
-      "exclusive"
-    ).toLowerCase();
+      const gstType = (
+        activeOption.gstType ??
+        item.gstType ??
+        "exclusive"
+      ).toLowerCase();
 
-    const qty = Number(item.quantity ?? 1);
+      const qty = Number(item.quantity ?? 1);
 
-    const itemMRPTotal = mrp * qty;
-    const itemOfferTotal = offerPrice * qty;
-    const itemSavings = itemMRPTotal - itemOfferTotal;
+      const itemMRPTotal = mrp * qty;
+      const itemOfferTotal = offerPrice * qty;
+      const itemSavings = itemMRPTotal - itemOfferTotal;
 
-    let gstAmount = 0;
-    let totalPrice = itemOfferTotal;
+      let gstAmount = 0;
+      let totalPrice = itemOfferTotal;
 
-    if (gstPercent > 0) {
-      if (gstType === "exclusive") {
-        gstAmount =  Number(
-  ((itemOfferTotal * gstPercent) / 100).toFixed(2)
-);
-        totalPrice += gstAmount;
-        acc.exclusiveGST += gstAmount;
-      } else if (gstType === "inclusive") {
-        gstAmount =
-          (itemOfferTotal * gstPercent) /
-          (100 + gstPercent);
-        acc.inclusiveGST += gstAmount;
+      if (gstPercent > 0) {
+        if (gstType === "exclusive") {
+          gstAmount = Number(((itemOfferTotal * gstPercent) / 100).toFixed(2));
+          totalPrice += gstAmount;
+          acc.exclusiveGST += gstAmount;
+        } else if (gstType === "inclusive") {
+          gstAmount = (itemOfferTotal * gstPercent) / (100 + gstPercent);
+          acc.inclusiveGST += gstAmount;
+        }
       }
-    }
 
-    acc.totalMRP += itemMRPTotal;
-    acc.subTotal += itemOfferTotal;
-    acc.totalSavings += itemSavings;
-    acc.totalGST += gstAmount;
-    acc.totalItems += qty;
-    acc.grandTotal += totalPrice;
+      acc.totalMRP += itemMRPTotal;
+      acc.subTotal += itemOfferTotal;
+      acc.totalSavings += itemSavings;
+      acc.totalGST += gstAmount;
+      acc.totalItems += qty;
+      acc.grandTotal += totalPrice;
 
-    return acc;
-  },
-  {
-    totalMRP: 0,
-    subTotal: 0,
-    totalSavings: 0,
-    totalGST: 0,
-    grandTotal: 0,
-    totalItems: 0,
-    inclusiveGST: 0,
-    exclusiveGST: 0,
-  }
-);
-  
+      return acc;
+    },
+    {
+      totalMRP: 0,
+      subTotal: 0,
+      totalSavings: 0,
+      totalGST: 0,
+      grandTotal: 0,
+      totalItems: 0,
+      inclusiveGST: 0,
+      exclusiveGST: 0,
+    },
+  );
 
   // =========================
   // 🔑 FETCH RAZORPAY KEY
@@ -161,7 +152,6 @@ const cartTotals = cart.reduce(
     });
   };
 
-
   const onRazorpay = async ({ addressId, contact }) => {
     if (isPlacingOrder) return;
 
@@ -180,7 +170,7 @@ const cartTotals = cart.reduce(
       }
 
       const createToast = toast.loading("Creating secure payment...");
-
+      console.log(cart);
       // 🔥 STEP 1 — Create Razorpay Order
       const { data } = await axios.post(
         `${backendUrl}/api/orders/razorpay/create`,
@@ -189,8 +179,12 @@ const cartTotals = cart.reduce(
           shopUsername: Shop.shopUsername,
           items: cart.map((item) => ({
             productId: item.productId,
-            variantId: item.variantId ?? null,
+            variantId: item.variantId ?? item.colorId ?? null,
             quantity: item.quantity,
+
+            // optional
+            colorId: item.colorId,
+            sizeId: item.sizeId,
           })),
           addressId: addressId,
           isGuest: !client,
@@ -198,7 +192,6 @@ const cartTotals = cart.reduce(
         { withCredentials: true },
       );
 
-    
       toast.dismiss(createToast);
 
       if (!data?.success) {
@@ -207,7 +200,7 @@ const cartTotals = cart.reduce(
       }
 
       const { razorpayOrder, key } = data;
-console.log(data.razorpayOrder)
+      console.log(data.razorpayOrder);
       const rzp = new window.Razorpay({
         key,
         amount: razorpayOrder.amount,
@@ -310,53 +303,46 @@ console.log(data.razorpayOrder)
   const productsPath = isMainDomain ? `/${Shop?.shopUsername}` : `/`;
 
   const calculateDeliveryCharge = (cartItems, shop) => {
-  let hasFree = false;
-  let maxCharge = 0;
+    let hasFree = false;
+    let maxCharge = 0;
 
-  for (const item of cartItems) {
-    const v = item;
-    // 🔹 VARIANT OVERRIDE
-    if (v.deliveryType === "free") {
-      hasFree = true;
-      continue;
+    for (const item of cartItems) {
+      const v = item;
+      // 🔹 VARIANT OVERRIDE
+      if (v.deliveryType === "free") {
+        hasFree = true;
+        continue;
+      }
+
+      if (v.deliveryType === "custom") {
+        maxCharge = Math.max(maxCharge, v.deliveryCharge || 0);
+        continue;
+      }
+
+      // 🔹 SHOP RULE
+      if (shop.deliveryType === "free") {
+        hasFree = true;
+      } else if (shop.deliveryType === "custom") {
+        maxCharge = Math.max(maxCharge, shop.deliveryPrice || 0);
+      }
     }
 
-    if (v.deliveryType === "custom") {
-      maxCharge = Math.max(maxCharge, v.deliveryCharge || 0);
-      continue;
-    }
+    // 🔥 FINAL DECISION
+    return hasFree ? 0 : maxCharge;
+  };
 
-    // 🔹 SHOP RULE
-    if (shop.deliveryType === "free") {
-      hasFree = true;
-    } else if (shop.deliveryType === "custom") {
-      maxCharge = Math.max(maxCharge, shop.deliveryPrice || 0);
-    }
-  }
+  const isFreeDelivery =
+    Shop?.freeDeliveryLimit > 0 &&
+    cartTotals.subTotal >= Shop.freeDeliveryLimit;
 
-  // 🔥 FINAL DECISION
-  return hasFree ? 0 : maxCharge;
-};
+  const deliveryCharge = isFreeDelivery ? 0 : Number(Shop?.deliveryPrice || 0);
 
-
-const isFreeDelivery =
-  Shop?.freeDeliveryLimit > 0 &&
-  cartTotals.subTotal >= Shop.freeDeliveryLimit;
-
-const deliveryCharge = isFreeDelivery
-  ? 0
-  : Number(Shop?.deliveryPrice || 0);
-
-const finalGrandTotal = Number(
-  (
-    cartTotals.subTotal +
-    cartTotals.totalGST +
-    deliveryCharge
-  ).toFixed(2)
-);
-const freeDeliveryEligible =
-  Shop?.freeDeliveryLimit > 0 &&
-  cartTotals.subTotal >= Shop.freeDeliveryLimit;
+  const finalGrandTotal = Number(
+    (cartTotals.subTotal + cartTotals.totalGST + deliveryCharge).toFixed(2),
+  );
+  const freeDeliveryEligible =
+    Shop?.freeDeliveryLimit > 0 &&
+    cartTotals.subTotal >= Shop.freeDeliveryLimit;
 
   return (
     <>
@@ -430,42 +416,40 @@ const freeDeliveryEligible =
                   )}
 
                   {/* Delivery */}
-               <div className="flex justify-between items-start text-gray-700">
-  <span>Delivery Charges</span>
+                  <div className="flex justify-between items-start text-gray-700">
+                    <span>Delivery Charges</span>
 
-  <div className="text-right">
-    {freeDeliveryEligible || deliveryCharge === 0 ? (
-      <>
-        <span className="text-green-600 font-semibold">
-          Free
-        </span>
+                    <div className="text-right">
+                      {freeDeliveryEligible || deliveryCharge === 0 ? (
+                        <>
+                          <span className="text-green-600 font-semibold">
+                            Free
+                          </span>
 
-        {Shop?.freeDeliveryLimit > 0 && (
-          <div className="text-[10px] text-green-600">
-            Free delivery unlocked 🎉
-          </div>
-        )}
-      </>
-    ) : (
-      <>
-        <span className="font-medium">
-          ₹{deliveryCharge}
-        </span>
+                          {Shop?.freeDeliveryLimit > 0 && (
+                            <div className="text-[10px] text-green-600">
+                              Free delivery unlocked 🎉
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-medium">₹{deliveryCharge}</span>
 
-        {Shop?.freeDeliveryLimit > 0 && (
-          <div className="text-[10px] text-gray-500">
-            Add ₹
-            {Math.max(
-              0,
-              Shop.freeDeliveryLimit - cartTotals.subTotal
-            ).toFixed(0)}{" "}
-            more for free delivery
-          </div>
-        )}
-      </>
-    )}
-  </div>
-</div>
+                          {Shop?.freeDeliveryLimit > 0 && (
+                            <div className="text-[10px] text-gray-500">
+                              Add ₹
+                              {Math.max(
+                                0,
+                                Shop.freeDeliveryLimit - cartTotals.subTotal,
+                              ).toFixed(0)}{" "}
+                              more for free delivery
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
 
                   <div className="border-t border-gray-400 pt-3 flex justify-between font-bold text-gray-900 text-lg">
                     <span>Total Payable</span>

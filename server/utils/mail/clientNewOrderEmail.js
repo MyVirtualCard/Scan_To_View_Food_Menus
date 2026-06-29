@@ -224,7 +224,7 @@ box-shadow:
 
 <td
 style="
-background:linear-gradient(135deg,#16a34a,#22c55e,#4ade80);
+background:linear-gradient(135deg,#1e3a8a,#2563eb,#60a5fa);
 padding:20px 15px;
 text-align:center;
 ">
@@ -575,7 +575,7 @@ style="
 margin-top:8px;
 font-size:22px;
 font-weight:800;
-color:#16a34a;
+color:#2563eb;
 ">
 
 ${money(order.grandTotal)}
@@ -679,8 +679,9 @@ Delivered
 <div
 style="
 margin-top:30px;
-background:#f0fdf4;
-border-left:5px solid #22c55e;
+background:#eff6ff;
+border-left:5px solid #2563eb;
+color:#1e3a8a;
 padding:18px;
 border-radius:12px;
 font-size:15px;
@@ -848,8 +849,8 @@ Payment Method
 style="
 margin-top:8px;
 display:inline-block;
-background:#eff6ff;
-color:#2563eb;
+background:#dbeafe;
+color:#1d4ed8;
 padding:8px 18px;
 border-radius:30px;
 font-weight:bold;
@@ -1174,7 +1175,7 @@ overflow:hidden;
 <td
 style="
 padding:22px;
-background:#16a34a;
+background:#2563eb;
 color:#fff;
 font-size:22px;
 font-weight:700;
@@ -1341,7 +1342,7 @@ ${paymentStatus.toUpperCase()}
 <table
 width="100%"
 style="
-background:#111827;
+background:linear-gradient(145deg,#0f172a,#1e3a8a);
 color:white;
 border-radius:18px;
 ">
@@ -1453,7 +1454,7 @@ align="right"
 style="
 font-size:26px;
 font-weight:800;
-color:#4ade80;
+color:#93c5fd;
 ">
 
 ${money(order.grandTotal)}
@@ -1491,7 +1492,7 @@ href="${process.env.FRONTEND_URL}/${shop.shopUsername}/my-account/orders"
 
 style="
 display:inline-block;
-background:linear-gradient(90deg,#16a34a,#22c55e);
+background:linear-gradient(90deg,#2563eb,#3b82f6);
 color:white;
 padding:18px 36px;
 font-size:17px;
@@ -1519,7 +1520,7 @@ text-decoration:none;
 width="100%"
 style="
 margin-top:45px;
-background:linear-gradient(135deg,#0f172a,#1e293b);
+background:linear-gradient(135deg,#0f172a,#1d4ed8);
 color:white;
 border-radius:18px 18px 0 0;
 ">
@@ -1625,7 +1626,7 @@ ${shop?.phone || "-"}
 
 ✉️<br>
 
-<b style="color:white;">
+<b style="color:#fff;">
 ${shopOwner?.email || "support@onlineshop4u.in"}
 </b>
 

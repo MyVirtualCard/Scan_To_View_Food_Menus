@@ -14,168 +14,7 @@ import { sendDeliveryOtpMail } from "../services/mail.service.js";
 import UserModel from "../models/UserAuth.model.js";
 import shopNewOrderEmail from "../utils/mail/shopNewOrderEmail.js";
 import clientNewOrderEmail from "../utils/mail/clientNewOrderEmail.js";
-// 🔹 Create Order (COD or Razorpay)
-// export const createOrder = async (req, res) => {
-//   try {
-//     const {
-//       clientId,
-//       shopId,
-//       shopUsername,
-//       items,
-//       address,
-//       subTotal,
-//       discount,
-//       deliveryCharge,
-//       gst,
-//       grandTotal,
-//       totalAmount,
-//       paymentMethod,
-//       email,
-//       isGuest,
-//     } = req.body;
 
-//     if (!items || items.length === 0) {
-//       return res
-//         .status(400)
-//         .json({ success: false, message: "No items in order" });
-//     }
-
-//     const otp = crypto.randomInt(100000, 999999).toString();
-
-//     // COD flow
-//     if (paymentMethod === "cod") {
-//       const newOrder = new Order({
-//         clientId,
-//         shopId,
-//         shopUsername,
-//         items,
-//         address,
-//         subTotal,
-//         discount,
-//         deliveryCharge,
-//         gst,
-//         grandTotal,
-//         totalAmount,
-//         paymentMethod,
-//         deliveryOtp: otp,
-//         status: "pending",
-//         isGuest,
-//       });
-
-//       await newOrder.save(); // ✅ orderId auto-generated
-
-//       // Email OTP
-//       if (email || address?.email) {
-//         const shopUrl = `${process.env.FRONTEND_URL}/${shopUsername}`;
-//         const itemsHtml = items
-//           .map(
-//             (it) => `
-//           <tr>
-//             <td>${it.itemName}</td>
-//             <td>${it.qty}${it.unit}</td>
-//             <td>₹${it.price}</td>
-//           </tr>`
-//           )
-//           .join("");
-
-//         const mailHtml = `
-//           <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;">
-//             <h2>Thank you for your order 🎉</h2>
-//             <p>Hello <b>${address?.name || "Customer"}</b>,</p>
-//             <p>Use the OTP below for delivery confirmation:</p>
-//             <div style="font-size:24px;font-weight:bold;color:#e74c3c;">${otp}</div>
-//             <h3>Order Details</h3>
-//             <table style="border-collapse:collapse;width:100%">
-//               <thead><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
-//               <tbody>${itemsHtml}</tbody>
-//             </table>
-//             <p><b>Grand Total:</b> ₹${grandTotal || totalAmount}</p>
-//             <a href="${shopUrl}">Visit Shop</a>
-//           </div>`;
-
-//         await transporter.sendMail({
-//           from: `"${shopUsername}" <${process.env.SMTP_USER}>`,
-//           to: email || address?.email,
-//           subject: `Order Confirmation - ${shopUsername}`,
-//           html: mailHtml,
-//         });
-//       }
-
-//       return res.status(201).json({
-//         success: true,
-//         message: "Order placed (COD)",
-//         order: newOrder,
-//       });
-//     }
-
-//     // Razorpay flow
-//     if (paymentMethod === "razorpay") {
-//       const shopObjectId = new mongoose.Types.ObjectId(shopId);
-//       const paymentSettings = await PaymentSettingModel.findOne({
-//         shopId: shopObjectId,
-//       });
-//       if (!paymentSettings)
-//         return res
-//           .status(404)
-//           .json({ success: false, message: "Payment settings not found!" });
-
-//       const credentials =
-//         paymentSettings.mode === "live"
-//           ? paymentSettings.liveCredentials
-//           : paymentSettings.testCredentials;
-
-//       const razorpay = new Razorpay({
-//         key_id: credentials.apiKey,
-//         key_secret: credentials.secretKey,
-//       });
-
-//       const options = {
-//         amount: Math.round((grandTotal || totalAmount) * 100),
-//         currency: "INR",
-//         receipt: `rcpt_${Date.now()}`,
-//         notes: { clientId, shopId, shopUsername, email },
-//       };
-
-//       const razorpayOrder = await razorpay.orders.create(options);
-
-//       const newOrder = new Order({
-//         clientId,
-//         shopId,
-//         shopUsername,
-//         items,
-//         address,
-//         subTotal,
-//         discount,
-//         deliveryCharge,
-//         gst,
-//         grandTotal,
-//         totalAmount,
-//         deliveryOtp: otp,
-//         status: "pending",
-//         isGuest,
-//         paymentMethod: "razorpay",
-//         paymentInfo: { razorpay_order_id: razorpayOrder.id },
-//       });
-
-//       await newOrder.save();
-
-//       return res.status(201).json({
-//         success: true,
-//         message: "Razorpay order created",
-//         order: newOrder,
-//         razorpayOrder,
-//         key: credentials.apiKey,
-//       });
-//     }
-
-//     return res
-//       .status(400)
-//       .json({ success: false, message: "Invalid payment method" });
-//   } catch (error) {
-//     console.error("Create order error:", error);
-//     res.status(500).json({ success: false, message: error.message });
-//   }
-// };
 const resolveDeliveryAddress = async ({
   isGuest,
   clientId,
@@ -431,106 +270,6 @@ export const createOrder = async (req, res) => {
 
     const otp = crypto.randomInt(100000, 999999).toString();
 
-    //     const formattedItems = items.map((item) => {
-    //   const productId = item.productId || item._id;
-
-    //   if (!productId) {
-    //     throw new Error("Product ID missing");
-    //   }
-
-    //   const variant = item.selectedOption || item.variant || {};
-
-    //   const quantity = Number(item.qty || item.quantity || 1);
-
-    //   if (quantity <= 0) {
-    //     throw new Error("Invalid quantity");
-    //   }
-
-    //   const unitPrice =
-    //     variant.offerPrice ||
-    //     variant.price ||
-    //     item.offerPrice ||
-    //     item.price ||
-    //     0;
-
-    //   const mrp =
-    //     variant.price ||
-    //     item.mrp ||
-    //     item.price ||
-    //     unitPrice;
-
-    //   const gst = Number(
-    //     variant.gst ||
-    //     item.gst ||
-    //     0
-    //   );
-
-    //   const discount =
-    //     mrp > unitPrice
-    //       ? Math.round(((mrp - unitPrice) / mrp) * 100)
-    //       : 0;
-
-    //   const gstAmount =
-    //     gst > 0
-    //       ? Number(
-    //           ((unitPrice * quantity * gst) / (100 + gst)).toFixed(2)
-    //         )
-    //       : 0;
-
-    //   return {
-    //     productId,
-
-    //     productName:
-    //       item.productName ||
-    //       item.itemName ||
-    //       item.name,
-
-    //     productSlug:
-    //       item.productSlug ||
-    //       "",
-
-    //     productType:
-    //       item.productType ||
-    //       "General",
-
-    //     variantId:
-    //       variant._id ||
-    //       item.variantId ||
-    //       null,
-
-    //     selectedVariant:
-    //       variant.size ||
-    //       variant.label ||
-    //       variant.productLabel ||
-    //       item.selectedVariant ||
-    //       null,
-
-    //     sku:
-    //       variant.sku ||
-    //       item.sku ||
-    //       null,
-
-    //     image:
-    //       variant.ImageAddress?.[0] ||
-    //       item.image ||
-    //       null,
-
-    //     quantity,
-
-    //     unitPrice,
-
-    //     mrp,
-
-    //     discount,
-
-    //     gst,
-
-    //     gstAmount,
-
-    //     finalPrice: unitPrice * quantity,
-    //   };
-    // });
-
     const formattedItems = items.map((item) => {
       const productId = item.productId || item._id;
       if (!productId) throw new Error("Product ID missing");
@@ -716,10 +455,20 @@ const resolveVariantAndPrice = (product, rawItem, quantity) => {
 
   if (!Number.isFinite(quantity) || quantity <= 0)
     throw new Error("Invalid quantity");
+let variantIdStr = null;
 
-  const variantIdStr = rawItem?.variantId?.toString() || null;
+if (product.productType === "Footwear") {
+  variantIdStr =
+    rawItem.colorId?.toString() ||
+    rawItem.variantId?.toString() ||
+    null;
+} else {
+  variantIdStr = rawItem.variantId?.toString() || null;
+}
+  // const variantIdStr = rawItem?.variantId?.toString() || null;
 
   let variant = null;
+
   switch (product.productType) {
     /* ==============================
        GROCERY → variants[]
@@ -970,6 +719,7 @@ export const createRazorpayOrder = async (req, res) => {
           message: "Invalid quantity",
         });
 
+        console.log(rawItem)
       // 🔥 Strict DB-based price + stock resolution
       const { variant, unitPrice } = resolveVariantAndPrice(
         product,

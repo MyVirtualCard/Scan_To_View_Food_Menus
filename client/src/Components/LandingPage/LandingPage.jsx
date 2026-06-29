@@ -313,10 +313,10 @@ const [productType, setProductType] = useState("store");
         "SEO Features",
         "Analytics & Reports",
         "Mobile Responsive Design",
-        "Pre build templates",
+        "Pre-built templates",
         // "With Android app",
         "Seller panel",
-        "Whatapp chat integration",
+        "WhatsApp chat integration",
         // "App publishing support",
         // "Dynamic Theme setup",
 
@@ -343,10 +343,10 @@ const [productType, setProductType] = useState("store");
         "SEO Features",
         "Analytics & Reports",
         "Mobile Responsive Design",
-        "Pre build templates",
+        "Pre-built templates",
         "With Android app",
         "Seller panel",
-        "Whatapp chat integration",
+        "WhatsApp chat integration",
         "App publishing support",
         "Dynamic Theme setup",
         "Custom Domain & Sub-Domain Management",
@@ -378,10 +378,10 @@ const [productType, setProductType] = useState("store");
         "SEO Features",
         "Analytics & Reports",
         "Mobile Responsive Design",
-        "Pre build templates",
+        "Pre-built templates",
         "With Android app",
         "Seller panel",
-        "Whatapp chat integration",
+        "WhatsApp chat integration",
         "App publishing support",
         "Dynamic Theme setup",
         "Custom Domain & Sub-Domain Management",
@@ -413,10 +413,10 @@ const [productType, setProductType] = useState("store");
         "SEO Features",
         "Analytics & Reports",
         "Mobile Responsive Design",
-        "Pre build templates",
+        "Pre-built templates",
         "With Android app",
         "Seller panel",
-        "Whatapp chat integration",
+        "WhatsApp chat integration",
         "App publishing support",
         "Dynamic Theme setup",
         "Custom Domain & Sub-Domain Management",
@@ -1047,7 +1047,7 @@ const displayedPlans =
           <div className="max-w-7xl mx-auto px-4 text-center">
             <Reveal>
               <p className="text-xs uppercase tracking-wider text-emerald-400">
-                Create Your ECommerse Store with in a Minute!
+                Create Your Ecommerce Store with in a Minute!
               </p>
               <h2 className="mt-1 text-xl md:text-4xl font-bold">
                 Start Selling Online in{" "}
