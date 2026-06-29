@@ -769,12 +769,54 @@ const handleOpenProduct = () => {
             }}
           />
         </button>
-        <div
-          onClick={handleOpenProduct}
-          className="relative cursor-pointer flex h-[200px] sm:h-[200px] w-full items-center justify-center overflow-hidden p-0"    
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-        >
+      <div
+  onClick={!isOutOfStock ? handleOpenProduct : undefined}
+  className={`relative flex h-[200px] sm:h-[200px] w-full items-center justify-center overflow-hidden p-0 ${
+    isOutOfStock ? "cursor-default" : "cursor-pointer"
+  }`}
+  onMouseEnter={!isOutOfStock ? handleMouseEnter : undefined}
+  onMouseLeave={!isOutOfStock ? handleMouseLeave : undefined}
+>
+{isOutOfStock && (
+  <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
+    <div
+      className="
+        animate-[fadeIn_.25s_ease-out]
+        flex items-center gap-2
+        rounded-full
+        border border-white/30
+        bg-white/90
+        px-4 py-2
+        shadow-xl
+        backdrop-blur-md
+      "
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-4 w-4 text-red-600"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={2}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M18 11V8a6 6 0 10-12 0v3m-1 0h14v9H5v-9z"
+        />
+      </svg>
+
+      <span className="text-[11px] font-semibold tracking-[0.15em] uppercase text-gray-800">
+        Out of Stock
+      </span>
+    </div>
+  </div>
+)}
+<img
+  className={`absolute top-0 left-0 h-full w-full object-contain transition-all duration-300 ${
+    isOutOfStock ? "opacity-40 grayscale" : "opacity-100"
+  }`}
+/>
           {hasMultipleImages ? (
             images.map((img, index) => (
               <img
@@ -783,7 +825,7 @@ const handleOpenProduct = () => {
                 alt={item?.itemName}
                 className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500 ${
                   index === hoverIndex ? "opacity-100" : "opacity-0"
-                } ${isOutOfStock ? "opacity-50" : ""}`}
+                } ${isOutOfStock ? "opacity-50 grayscale" : ""}`}
                 loading="lazy"
                 onError={(e) => (e.target.src = "/placeholder.png")}
               />
@@ -793,7 +835,7 @@ const handleOpenProduct = () => {
               src={images[0]}
               alt={item?.itemName}
               className={`absolute top-0 left-0 h-[100%] sm:h-[200px]  w-full object-contain transition-opacity duration-500"
-                } ${isOutOfStock ? "opacity-50" : ""}`}
+                } ${isOutOfStock ? "opacity-50 grayscale" : ""}`}
               loading="lazy"
               onError={(e) => (e.target.src = "/placeholder.png")}
             />
@@ -909,12 +951,15 @@ const handleOpenProduct = () => {
 
 <h3
   ref={titleRef}
-  onClick={handleOpenProduct}
-  onMouseEnter={() => setIsHovered(true)}
-  onMouseLeave={() => setIsHovered(false)}
-  className="mt-1 line-clamp-2 min-h-[30px] leading-[1.2] text-[13px] font-semibold cursor-pointer transition-colors duration-200"
+  onClick={!isOutOfStock ? handleOpenProduct : undefined}
+  onMouseEnter={!isOutOfStock ? () => setIsHovered(true) : undefined}
+  onMouseLeave={!isOutOfStock ? () => setIsHovered(false) : undefined}
+  className={`mt-1 line-clamp-2 min-h-[30px] leading-[1.2] text-[13px] font-semibold ${
+    isOutOfStock ? "cursor-default" : "cursor-pointer"
+  } transition-colors duration-200`}
   style={{
-    color: isHovered ? "#2563eb" : cardTheme.title, // blue-600
+    color:
+      !isOutOfStock && isHovered ? "#2563eb" : cardTheme.title,
   }}
 >
   {item?.itemName}
