@@ -28,13 +28,13 @@ export const RegisterUser = async (req, res) => {
     }
 
     // 3. Check if mobile number already exists
-    const existingMobile = await UserModel.findOne({ mobilenumber });
-    if (existingMobile) {
-      return res.status(400).json({
-        success: false,
-        message: "Mobile number already exists!",
-      });
-    }
+    // const existingMobile = await UserModel.findOne({ mobilenumber });
+    // if (existingMobile) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Mobile number already exists!",
+    //   });
+    // }
 
     // 4. Hash password
     const hashedPassword = await bcryptjs.hash(password, 10);

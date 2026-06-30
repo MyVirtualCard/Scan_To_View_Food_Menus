@@ -271,6 +271,7 @@ export default function Register() {
                   type="email"
                   placeholder="Enter Your Email"
                   {...formik.getFieldProps("email")}
+                  className="lowercase"
                 />
               </div>
               {formik.touched.email && formik.errors.email && (

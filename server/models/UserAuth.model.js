@@ -23,7 +23,7 @@ let UserShema = new mongoose.Schema(
     mobilenumber: {
       type: Number,
       required: [true, "Please add the user Mobile Number"],
-      unique: [true, "Mobile Number already exists!"],
+      // unique: [true, "Mobile Number already exists!"],
 
       trim: true,
     },
