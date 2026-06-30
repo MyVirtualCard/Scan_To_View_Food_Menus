@@ -1090,7 +1090,14 @@ const Dynamic_Offers_Products = ({
         });
       });
     }
-
+   if (item?.electronicsVariants?.length) {
+      item.electronicsVariants.forEach((v) => {
+        if (v?.price && v?.offerPrice && v.offerPrice < v.price) {
+          const d = Math.round(((v.price - v.offerPrice) / v.price) * 100);
+          best = Math.max(best, d);
+        }
+      });
+    }
     // 🟢 Product-level fallback
     if (item?.price && item?.offerPrice && item.offerPrice < item.price) {
       const d = Math.round(((item.price - item.offerPrice) / item.price) * 100);

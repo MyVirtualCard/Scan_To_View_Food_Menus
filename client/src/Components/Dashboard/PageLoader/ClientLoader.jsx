@@ -30,7 +30,7 @@ const ClientLoader = () => {
         </div>
 
         <div className="loader-message">
-          Please wait while we load the latest data...
+          Please wait while we load the latest data.
         </div>
       </div>
     </div>
