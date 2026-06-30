@@ -172,7 +172,7 @@ useEffect(() => {
             </div>
           </div>
           <form className="bg-white px-1 sm:px-2 py-6 flex flex-col gap-10 pb-20 sm:pb-0">
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mx-auto sm:mx-0">
               {/* Colors */}
               <div className="flex flex-col gap-1">
                 <label className="text-gray-700 font-medium">

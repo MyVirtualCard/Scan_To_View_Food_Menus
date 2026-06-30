@@ -6,7 +6,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppContext } from '../../../../../Context/Global_Context';
 import axios from 'axios';
-
+import {
+  LayoutGrid,
+  Package,
+  Image,
+  PanelTop,
+  Footprints,
+  Palette,
+  Settings,
+} from "lucide-react";
 function TopMenuList() {
   const menuRef = useRef(null);
   const location = useLocation();
@@ -14,13 +22,39 @@ function TopMenuList() {
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(false);
 
-  const menuItems = [
-    { label: "Navbar", path: "/client/dynamic_theme/navbar" },
-    { label: "Offer Navbar", path: "/client/dynamic_theme/offer_navbar" },
-    { label: "Banner", path: "/client/dynamic_theme/banner" },
-    { label: "Footer", path: "/client/dynamic_theme/footer" },
-    { label: "Product", path: "/client/dynamic_theme/product" },
-  ];
+
+const menuItems = [
+  {
+    label: "Navbar",
+    icon: PanelTop,
+    path: "/client/dynamic_theme/navbar",
+  },
+  // {
+  //   label: "Banner",
+  //   icon: Image,
+  //   path: "/client/dynamic_theme/banner",
+  // },
+  {
+    label: "Products",
+    icon: Package,
+    path: "/client/dynamic_theme/product",
+  },
+  // {
+  //   label: "Footer",
+  //   icon: Footprints,
+  //   path: "/client/dynamic_theme/footer",
+  // },
+  // {
+  //   label: "Theme",
+  //   icon: Palette,
+  //   path: "/client/dynamic_theme/theme",
+  // },
+  // {
+  //   label: "Settings",
+  //   icon: Settings,
+  //   path: "/client/dynamic_theme/settings",
+  // },
+];
 
   const checkScroll = () => {
     const el = menuRef.current;
@@ -58,24 +92,42 @@ function TopMenuList() {
       <div
         ref={menuRef}
         onScroll={checkScroll}
-        className="overflow-x-auto scrollbar-hide scroll-smooth flex gap-6 px-10 py-3 whitespace-nowrap"
+        className="overflow-x-auto scrollbar-hide scroll-smooth flex gap-6 px-10 py-3 whitespace-nowrap relative justify-center mx-auto sm:mx-0"
       >
+
+        
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
+            <>
+            <div className='relative'>
+
+       
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className={`relative text-base font-medium pb-1 transition-all duration-300 ${
-                isActive
-                  ? "text-yellow-600 after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-yellow-600"
-                  : "text-gray-700 hover:text-yellow-600"
-              }`}
+         className={`group relative flex items-center gap-2 rounded-sm px-5 py-2 transition-all duration-300
+${
+isActive
+? "bg-[#69A25E] text-white shadow-md"
+: "text-gray-600 hover:bg-yellow-50 hover:text-yellow-600"
+}`}
             >
               {item.label}
             </button>
+            <div
+className={`absolute -bottom-0 left-0 h-[3px] rounded-full bg-[#e9e9e9] transition-all duration-300 ${
+isActive ? "w-full" : "w-0"
+}`}
+/>
+
+     </div>
+</>
+            
           );
         })}
+
+        
       </div>
 
       {showRight && (
@@ -180,7 +232,7 @@ const Dynamic_Theme_Setting = () => {
   }, [user, loading, location.pathname, reload]);
   return (
    <>
-   <div className="dynamic_theme_setting_container">
+   <div className="dynamic_theme_setting_container p-1 sm:p-2">
     <div className="heading">
         <h4 className='text-lg font-semibold'>
         Enhance Your Ecom-Theme

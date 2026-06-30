@@ -15,78 +15,7 @@ export default function UpdateBanner({ formik,uploadingFiles,setUploadingFiles }
   const [progressMap, setProgressMap] = useState({});
   const [deletingIndex, setDeletingIndex] = useState(null);
   const bannerList = formik.values.banner || [];
-  
-  const totalBanners = bannerList.length + uploadingFiles.length;
-// const handleFiles = async (event) => {
-//   const files = Array.from(event.target.files);
-//   if (!files.length) return;
 
-//   if (files.length + bannerList.length > MAX_BANNERS) {
-//     toast.error(`Max ${MAX_BANNERS} banners allowed`);
-//     return;
-//   }
-
-//   let uploaded = [...bannerList];
-//   let successCount = 0;
-//   let failCount = 0;
-
-//   for (const file of files) {
-//     if (file.size > 5 * 1024 * 1024) {
-//       toast.error(`${file.name} exceeds 5MB`);
-//       failCount++;
-//       continue;
-//     }
-
-//     setUploadingFiles((p) => [...p, file]);
-//     setProgressMap((p) => ({ ...p, [file.name]: 0 }));
-// const shopTempId = formik.values?._id || "draft";
-//     const formData = new FormData();
-//     formData.append("file", file);
-//     formData.append("upload_preset", "zap_dine");
-// formData.append("folder", `temp/banners/${shopTempId}`);
-// formData.append("tags", "temp");
-//     try {
-//       const res = await axios.post(
-//         "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-//         formData,
-//         {
-//           onUploadProgress: (e) => {
-//             const percent = Math.round((e.loaded * 100) / e.total);
-//             setProgressMap((p) => ({ ...p, [file.name]: percent }));
-//           },
-//         }
-//       );
-
-//       uploaded.push({
-//         url: res.data.secure_url,
-//         public_id: res.data.public_id, // temp/...
-//         size: file.size,
-//         _temp: true,
-//       });
-
-//       successCount++;
-//       formik.setFieldValue("banner", uploaded, false);
-//     } catch (err) {
-//       console.error(err);
-//       failCount++;
-//     } finally {
-//       setUploadingFiles((p) => p.filter((f) => f.name !== file.name));
-//       setProgressMap((p) => {
-//         const copy = { ...p };
-//         delete copy[file.name];
-//         return copy;
-//       });
-//     }
-//   }
-
-//   if (successCount && !failCount) {
-//     toast.success(`${successCount} banner(s) uploaded`);
-//   } else if (successCount && failCount) {
-//     toast.error(`${successCount} uploaded, ${failCount} failed`);
-//   } else {
-//     toast.error("Banner upload failed");
-//   }
-// };
 const handleFiles = async (event) => {
   const files = Array.from(event.target.files);
   if (!files.length) return;
@@ -245,7 +174,15 @@ const UploadingBanner = ({ progress = 0 }) => (
     </span>
   </label>
 
-  <div className="bg-gray-50 border border-gray-300 rounded-none p-4 relative h-[200px] place-items-start my-auto flex flex-col justify-center">
+  <div className="
+bg-white
+border
+rounded-xl
+p-4
+shadow-sm
+min-h-[180px]
+border-gray-300
+">
 
       <Reorder.Group
   axis="x"
@@ -254,7 +191,13 @@ const UploadingBanner = ({ progress = 0 }) => (
     uploadingFiles.length === 0 &&
     formik.setFieldValue("banner", newOrder, false)
   }
-  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 relative w-full"
+className="
+grid
+grid-cols-2
+sm:grid-cols-3
+lg:grid-cols-5
+gap-3
+"
 >
 
 
@@ -288,13 +231,21 @@ const UploadingBanner = ({ progress = 0 }) => (
     key={file.name}
     className="
       relative flex flex-col items-center justify-center
-      h-28 rounded-md border border-dashed border-indigo-300
+    h-36 sm:h-32 rounded-md border border-dashed border-indigo-300
       bg-indigo-50 text-indigo-600
     "
   >
     {/* Spinner */}
     <div className="w-6 h-6 border-2 border-indigo-300 border-t-indigo-600 rounded-full animate-spin mb-2" />
+<ImagePlus className="w-8 h-8" />
 
+<span className="text-sm font-semibold">
+Upload Banner
+</span>
+
+<span className="text-xs text-gray-400">
+PNG, JPG
+</span>
     {/* Filename */}
     <span className="text-[10px] truncate max-w-[90%] text-center">
       {file.name}
@@ -333,6 +284,7 @@ const UploadingBanner = ({ progress = 0 }) => (
                   : "bg-black/60 text-white"
               }
             `}
+            
           >
             {index === 0 ? "Cover banner" : `#${index + 1}`}
           </span>
@@ -389,11 +341,11 @@ const UploadingBanner = ({ progress = 0 }) => (
 {bannerList.length >1 &&      <p className=" mt-2 text-xs text-gray-500">
           Drag to reorder. First banner is used as cover.
         </p>}
-   
-        
-<p className="mt-3 text-xs text-orange-500 flex items-center gap-1 absolute bottom-2 left-4">
+   <p className="mt-3 text-xs text-orange-500 flex items-center gap-1 relative ">
   <span className="font-semibold">Note:</span> Banner images must be under 5 MB each
 </p>
+        
+
   </div>
 </div>
 

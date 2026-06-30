@@ -127,8 +127,8 @@
         font-size: 1.4rem;
 
         @media screen and (max-width:776px){
-          width: 45px;
-          height: 45px;
+          width: 35px;
+          height: 35px;
           font-size: 1.1rem;
         }
       }
@@ -141,9 +141,15 @@
 
         h5 {
           font-weight: 600;
+          font-size: 15px;
         }
         small {
           color: rgb(75, 75, 75);
+
+              @media screen and (max-width:776px){
+   
+          font-size: 0.7rem;
+        }
         }
       }
       .icon {

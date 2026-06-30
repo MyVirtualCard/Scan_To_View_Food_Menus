@@ -175,22 +175,46 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               </span>
             </h3>
           </div>
-          {/* 🔹 Mobile Top Bar (Hamburger) */}
-          <div className="md:hidden flex items-center justify-between gap-3 px-3 py-2 sticky left-0  top-3 z-10 ">
-            <button
-              onClick={() => setsideMenuclose(!sideMenuclose)}
-              className="text-gray-700 hover:text-black"
-            >
-              <MenuIcon className="" />
-            </button>
-            <div
-              className="support flex sm:hidden  justify-center gap-1 place-items-center px-2 py-1 "
-              onClick={() => setOpen(!open)}
-            >
-              <FcOnlineSupport className="text-[1.4rem]" />
-            
-            </div>
-          </div>
+
+      {/* Mobile Top Bar */}
+<div className="md:hidden sticky top-3 z-10 flex items-center justify-between px-3 py-2 rounded-xl bg-white/90 backdrop-blur-md shadow-sm border border-gray-100">
+  {/* Menu */}
+  <button
+    onClick={() => setsideMenuclose(!sideMenuclose)}
+    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 transition"
+  >
+    <MenuIcon />
+  </button>
+
+  {/* Right Actions */}
+  <div className="flex items-center gap-2">
+    {/* Support */}
+    <button
+      onClick={() => setOpen(!open)}
+      className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 hover:bg-green-100 transition"
+    >
+      <FcOnlineSupport className="text-2xl" />
+    </button>
+
+    {/* Visit Store */}
+    {shop?.length > 0 && SelectedTemplate != null && (
+      <a
+        href={
+          shop[0]?.customDomain
+            ? shop[0].customDomain.startsWith("http")
+              ? shop[0].customDomain
+              : `https://${shop[0].customDomain}`
+            : `${import.meta.env.VITE_APP_FRONTEND_API_URL}/${shop[0]?.shopUsername}`
+        }
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-blue-600 hover:text-blue-900 shadow transition"
+      >
+        <GiEarthAmerica size={25} className="text-lg" />
+      </a>
+    )}
+  </div>
+</div>
           <div className="right_side">
             {shop?.length > 0 && SelectedTemplate != null && (
               <>
