@@ -8,6 +8,7 @@ import {
   getReceipts,
   GetAllSubscribedUsers,
   applyCoupon,
+  createFreeDemoSubscription,
 } from "../controllers/Subscription.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 import { generateInvoice } from "../utils/invoiceHelper.js";
@@ -21,7 +22,11 @@ router.post("/offline", createOfflineSubscription);
 router.post("/free", createFreeSubscription);
 router.get("/check", ValidateToken, checkSubscription);
 router.get("/my-receipts", ValidateToken, getReceipts);
-
+router.post(
+  "/activate-free-demo",
+  ValidateToken,
+  createFreeDemoSubscription
+);
 router.get("/preview-invoice", async (req, res) => {
   try {
     // Dummy subscription data

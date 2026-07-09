@@ -237,11 +237,7 @@ gap-3
   >
     {/* Spinner */}
     <div className="w-6 h-6 border-2 border-indigo-300 border-t-indigo-600 rounded-full animate-spin mb-2" />
-<ImagePlus className="w-8 h-8" />
 
-<span className="text-sm font-semibold">
-Upload Banner
-</span>
 
 <span className="text-xs text-gray-400">
 PNG, JPG

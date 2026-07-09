@@ -183,80 +183,103 @@ const [pageLoading, setPageLoading] = useState(false);
   useEffect(() => {
     fetchClient();
   }, []);
-  useEffect(() => {
-    let isMounted = true;
-    const controller = new AbortController();
+  const [hasActivePlan, setHasActivePlan] = useState(false);
+const [hasActiveDemo, setHasActiveDemo] = useState(false);
+const [demoExpired, setDemoExpired] = useState(false);
+useEffect(() => {
+  let isMounted = true;
+  const controller = new AbortController();
 
-    const fetchData = async () => {
-      try {
-        // Fetch shop first
-        const shopRes = await axios.get(`${backendUrl}/api/shop`, {
-          withCredentials: true,
-          signal: controller.signal,
-        });
-
-        const shopData = shopRes?.data?.data?.[0];
-        if (!shopData) throw new Error("Shop data not yet Created!");
-
-        if (isMounted) {
-          setShop(shopRes.data.data);
-          setShopUsername(shopData.shopUsername);
-        }
-
-        // Safe fetch wrapper (returns [] if 404 or error)
-        const safeFetch = async (url) => {
-          try {
-            const res = await axios.get(url, {
-              withCredentials: true,
-              signal: controller.signal,
-            });
-            return res.data;
-          } catch (err) {
-            if (err.response?.status === 404) {
-              return {}; // fallback if not found
-            }
-            if (!axios.isCancel(err)) {
-              console.error("Error fetching:", url, err.message);
-            }
-            return {};
-          }
-        };
-
-        // Fetch in parallel
-        const [categoryRes, itemRes, orderRes, enquiryRes, planRes] =
-          await Promise.all([
-            safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
-            safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
-            safeFetch(`${backendUrl}/api/orders/shop/${shopData._id}`),
-            safeFetch(
-              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`,
-            ),
-            safeFetch(`${backendUrl}/api/subscription/check`),
-          ]);
-
-        if (isMounted) {
-          setCategory(categoryRes?.data || []);
-          setItems(itemRes?.data || []);
-          setOrders(orderRes?.order || []); // empty if 404
-          setEnquiries(enquiryRes?.data || []);
-          setPlan(planRes || []);
-        }
-      } catch (err) {
-        if (!axios.isCancel(err)) {
-          console.error(err.response?.data?.message || err.message);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
+  const safeFetch = async (url) => {
+    try {
+      const res = await axios.get(url, {
+        withCredentials: true,
+        signal: controller.signal,
+      });
+      return res.data;
+    } catch (err) {
+      if (err.response?.status === 404) return {};
+      if (!axios.isCancel(err)) {
+        console.error(`Error fetching ${url}:`, err.message);
       }
-    };
-    if (!loading && user?.role === "user") fetchData();
+      return {};
+    }
+  };
 
-    return () => {
-      isMounted = false;
-      controller.abort();
-    };
-  }, [user, loading, location.pathname, reload]);
+  const fetchData = async () => {
+    try {
+      // 1️⃣ Check subscription/demo first
+      const planRes = await safeFetch(`${backendUrl}/api/subscription/check`);
+console.log(planRes)
+      if (!isMounted) return;
 
+      setPlan(planRes || {});
+      setHasActivePlan(!!planRes?.hasActivePlan);
+      setHasActiveDemo(!!planRes?.hasActiveDemo);
+      setDemoExpired(!!planRes?.demoExpired);
+
+      const canAccessStore =
+        planRes?.hasActivePlan || planRes?.hasActiveDemo;
+
+      if (!canAccessStore) {
+        setShop([]);
+        setCurrentShopData(null);
+        setLoading(false);
+        return;
+      }
+
+      // 2️⃣ Fetch shop
+      const shopRes = await axios.get(`${backendUrl}/api/shop`, {
+        withCredentials: true,
+        signal: controller.signal,
+      });
+
+      const shopData = shopRes?.data?.data?.[0];
+
+      setShop(shopRes?.data?.data || []);
+
+      if (!shopData) {
+        setShopUsername("");
+        return;
+      }
+
+      setShopUsername(shopData.shopUsername);
+
+      // 3️⃣ Fetch remaining data in parallel
+      const [categoryRes, itemRes, orderRes, enquiryRes] =
+        await Promise.all([
+          safeFetch(`${backendUrl}/api/category/${shopData.shopUsername}`),
+          safeFetch(`${backendUrl}/api/item/shop/${shopData.shopUsername}`),
+          safeFetch(`${backendUrl}/api/orders/shop/${shopData._id}`),
+          safeFetch(
+            `${backendUrl}/api/enquiry/allEnquiryShop/${shopData.shopUsername}`
+          ),
+        ]);
+
+      if (!isMounted) return;
+
+      setCategory(categoryRes?.data || []);
+      setItems(itemRes?.data || []);
+      setOrders(orderRes?.order || []);
+      setEnquiries(enquiryRes?.data || []);
+    } catch (err) {
+      if (!axios.isCancel(err)) {
+        console.error(err.response?.data?.message || err.message);
+      }
+    } finally {
+      if (isMounted) setLoading(false);
+    }
+  };
+
+  if (!loading && user?.role === "user") {
+    fetchData();
+  }
+
+  return () => {
+    isMounted = false;
+    controller.abort();
+  };
+}, [user, loading, location.pathname, reload]);
   // -----------------------------
   // Cart
   // -----------------------------
@@ -1221,7 +1244,13 @@ console.log(selectedOption)
     isInWishlistBySelection,
     isCartDrawerOpen,
     setIsCartDrawerOpen,
-    pageLoading, setPageLoading
+    pageLoading, setPageLoading,
+    hasActivePlan,
+    setHasActiveDemo,
+    hasActiveDemo,
+    setHasActivePlan,
+    demoExpired,
+    setDemoExpired
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

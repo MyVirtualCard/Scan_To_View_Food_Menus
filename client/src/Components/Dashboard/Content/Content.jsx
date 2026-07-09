@@ -169,7 +169,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
             <h3>
               <Link to={"dashboard"}>Home</Link>{" "}
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
-              <span>
+              <span className="text-[#44995b]">
                 {location.pathname.split("/")[2].charAt(0).toUpperCase() +
                   location.pathname.split("/")[2].slice(1, 30)}
               </span>
@@ -284,8 +284,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
             <div
               className={`logo ${
                 shop.length <= 0 &&
-                "from-purple-500 to-indigo-500  bg-gradient-to-r"
-              }  from-purple-500 to-indigo-500  bg-gradient-to-r`}
+                "from-[#469e5e] to-[#64ce80]  bg-gradient-to-r"
+              }  from-[#469e5e] to-[#64ce80]  bg-gradient-to-r`}
               onClick={() => setShowLogout(!showLogout)}
             >
               {shop.length > 0 ? (

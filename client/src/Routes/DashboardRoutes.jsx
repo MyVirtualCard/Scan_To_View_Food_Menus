@@ -20,6 +20,9 @@ const Dashboard = React.lazy(() =>
 const Shop_Content = React.lazy(() =>
   import("../Components/Dashboard/Pages/Shop")
 );
+const Free_Demo = React.lazy(() =>
+  import("../Components/Dashboard/Pages/FreeDemo.jsx")
+);
 const Category = React.lazy(() =>
   import("../Components/Dashboard/Pages/Category.jsx")
 );
@@ -61,6 +64,7 @@ const DashboardRoutes = ({ plan }) => (
       <Route index element={<Navigate to="dashboard" />} />
       <Route path="dashboard" element={<Dashboard />} />
       <Route path="My-Shop" element={<Shop_Content />} />
+         <Route path="free-demo" element={<Free_Demo />} />
       <Route
         path="My-Category"
         element={

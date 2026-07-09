@@ -19,7 +19,7 @@ const subscriptionSchema = new mongoose.Schema(
 
     duration: {
       type: String,
-        enum: ["1M", "3M", "6M", "1Y", "UNLIMITED","Life_Time"], // 👈 add UNLIMITED
+        enum: ["30 Days","1M", "3M", "6M", "1Y", "UNLIMITED","Life_Time"], // 👈 add UNLIMITED
       required: true,
     },
 
@@ -33,7 +33,7 @@ const subscriptionSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["razorpay","online", "offline", "free"], // 👈 add free
+      enum: ["razorpay","online", "offline", "free","free-demo"], // 👈 add free
       required: true,
     },
 

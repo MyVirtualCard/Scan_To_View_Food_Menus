@@ -15,7 +15,7 @@ import {
   QrCode,
   Crown,
   Users,
-  
+  Gift,
 } from "lucide-react";
 import axios from "axios";
 import { AppContext } from "../../../../Context/Global_Context";
@@ -27,9 +27,8 @@ import { TbColorSwatch } from "react-icons/tb";
 
 const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   const location = useLocation();
-  let { backendUrl } = useContext(AppContext);
-
-  const [hasActivePlan, setHasActivePlan] = useState(false);
+  let { backendUrl, hasActiveDemo, hasActivePlan, setHasActivePlan } =
+    useContext(AppContext);
 
   const fetchSubs = async () => {
     try {
@@ -46,13 +45,39 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
   useEffect(() => {
     fetchSubs();
   }, [location.pathname]);
+  const canAccessStore = hasActivePlan || hasActiveDemo;
+  const isFreeDemoPage = location.pathname === "/client/free-demo";
 
   const menuItems = [
     { to: "/client/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    // {
+    //   to: canAccessStore
+    //     ? "/client/My-Shop"
+    //     : "/client/My-Shop",
+
+    //   label: canAccessStore
+    //     ? "My Store"
+    //     : "Subscription Plans",
+
+    //   icon: canAccessStore
+    //     ? Store
+    //     : Crown,
+    // },
+
     {
-      to: "/client/My-Shop",
-      label: hasActivePlan ? "My Store" : "Subscription Plans",
-      icon: hasActivePlan ? Store : Crown,
+      to: canAccessStore
+        ? "/client/My-Shop"
+        : isFreeDemoPage
+          ? "/client/free-demo"
+          : "/client/My-Shop",
+
+      label: canAccessStore
+        ? "My Store"
+        : isFreeDemoPage
+          ? "Free Demo"
+          : "Subscription Plans",
+
+      icon: canAccessStore ? Store : isFreeDemoPage ? Gift : Crown,
     },
     { to: "/client/My-Category", label: "Product Categories", icon: Layers },
     { to: "/client/My-Items", label: "Products / Items", icon: Package },
@@ -61,12 +86,16 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
     { to: "/client/My-Orders", label: "Orders", icon: FileText },
     // { to: "/client/My-Enquiry", label: "Enquiries", icon: ClipboardList },
     { to: "/client/Domain", label: "Domain Mapping", icon: Globe },
-    { to: "/client/dynamic_theme/navbar", label: "Theme Assets", icon: ClipboardList },
+    {
+      to: "/client/dynamic_theme/navbar",
+      label: "Theme Assets",
+      icon: ClipboardList,
+    },
   ];
 
   return (
     <div
-       className={`sidenav_container bg-white relative sm:shadow-sm h-screen flex flex-col transition-all duration-500 z-[1000]
+      className={`sidenav_container bg-white relative sm:shadow-sm h-screen flex flex-col transition-all duration-500 z-[1000]
     ${sideMenuclose ? "collapsed" : "expanded z-[1000]"}
     md:!expanded
   `}
@@ -97,41 +126,59 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
           </p>
         ) : (
           // <FaHandPointDown className="text-gray-400 text-center w-full justify-center flex mb-2" />
-          ''
+          ""
         )}
 
         <nav className="flex flex-col gap-2">
           {menuItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              onClick={() => {
-          
-                if (window.innerWidth < 768) {
-                  setsideMenuclose(true);
-                }
-              }}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-3 rounded-sm text-gray-500 font-medium text-sm transition-all duration-300 group relative
-        ${
-          isActive
-            ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
-            : "hover:bg-gray-100"
-        }`
-              }
-              title={sideMenuclose ? label : ""}
-            >
-              <Icon
-                size={22}
-                className="flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
-              />
-              {!sideMenuclose && <span>{label}</span>}
-            </NavLink>
+   <NavLink
+  key={to}
+  to={to}
+  onClick={() => {
+    if (window.innerWidth < 768) {
+      setsideMenuclose(true);
+    }
+  }}
+  className={({ isActive }) =>
+    `flex items-center gap-3 px-3 py-3 rounded-sm 
+     font-medium text-sm transition-all duration-300 
+     group relative
+     ${
+       isActive
+         ? "bg-gradient-to-r from-[#a2f5b8]/60 to-[#a3eeb7]/60 text-gray-700"
+         : "text-gray-500 hover:text-[#408552]"
+     }`
+  }
+  title={sideMenuclose ? label : ""}
+>
+  {({ isActive }) => (
+    <>
+      <Icon
+        size={22}
+        className={`
+          flex-shrink-0 
+          transition-transform 
+          duration-300 
+          group-hover:scale-110
+          group-hover:text-[#408552]
+          ${
+            isActive
+              ? "text-[#408552]"
+              : "text-gray-500"
+          }
+        `}
+      />
+
+      {!sideMenuclose && (
+        <span>
+          {label}
+        </span>
+      )}
+    </>
+  )}
+</NavLink>
           ))}
         </nav>
-
-
-
       </div>
 
       {/* Collapse Toggle */}

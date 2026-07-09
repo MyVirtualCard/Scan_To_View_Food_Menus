@@ -851,7 +851,98 @@ export const createFreeSubscription = async (req, res) => {
   }
 };
 
+export const createFreeDemoSubscription = async (req, res) => {
+  try {
+    const { userId, username } = req.body;
 
+    if (!userId) {
+      return res.status(400).json({
+        success: false,
+        message: "User ID is required",
+      });
+    }
+
+    const user = await UserModel.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Already has paid subscription
+    if (user.subscription?.status === "active") {
+      return res.status(400).json({
+        success: false,
+        message: "You already have an active subscription.",
+      });
+    }
+
+    // Demo can only be used once
+    if (user.freeDemo?.used) {
+      return res.status(400).json({
+        success: false,
+        message: "Free Demo has already been used.",
+      });
+    }
+
+const startDate = new Date();
+
+const endDate = new Date(startDate);
+endDate.setDate(startDate.getDate() + 30);
+
+const subscription = await Subscription.create({
+  userId,
+  username,
+  planName: "Free Demo",
+  duration: "30 Days",
+  basePrice: 0,
+  gst: 0,
+  amount: 0,
+  discount: 0,
+  paymentId: `demo_${Date.now()}`,
+  paymentMethod: "free-demo",
+  status: "active",
+  startDate,
+  endDate,
+  invoiceNumber: `DEMO-${Date.now()}`,
+  couponCode: null,
+});
+
+
+user.subscription = {
+  planName: "Free Demo",
+  duration: "30 Days",
+  paymentMethod: "free-demo",
+  startDate,
+  endDate,
+  status: "active",
+};
+
+
+user.freeDemo = {
+  used: true,
+  activatedAt: startDate,
+  expiresAt: endDate,
+};
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Free Demo Activated Successfully",
+      subscription,
+    });
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to activate Free Demo",
+    });
+  }
+};
 // 🔹 Check Active Subscription
 // export const checkSubscription = async (req, res) => {
 //   try {
@@ -867,26 +958,117 @@ export const createFreeSubscription = async (req, res) => {
 //   }
 // };
 // 🔹 Check Active Subscription (Free, Online, Offline)
+// export const checkSubscription = async (req, res) => {
+//   try {
+//     const now = new Date();
+
+//     // Find any active subscription (paid or free)
+//     const sub = await Subscription.findOne({
+//       userId: req.user?.id,
+//       $or: [
+//         { paymentMethod: "free", status: "active" }, // Free Plan may not have endDate
+//         { paymentMethod: { $in: ["online", "offline"] }, status: "active", endDate: { $gte: now } },
+//       ],
+//     });
+
+//     res.json({ hasActivePlan: !!sub, subscription: sub });
+//   } catch (err) {
+//     console.error("❌ checkSubscription error:", err);
+//     res.status(500).json({ hasActivePlan: false });
+//   }
+// };
 export const checkSubscription = async (req, res) => {
   try {
     const now = new Date();
 
-    // Find any active subscription (paid or free)
-    const sub = await Subscription.findOne({
-      userId: req.user?.id,
-      $or: [
-        { paymentMethod: "free", status: "active" }, // Free Plan may not have endDate
-        { paymentMethod: { $in: ["online", "offline"] }, status: "active", endDate: { $gte: now } },
-      ],
-    });
+    const user = await UserModel.findById(req.user.id);
 
-    res.json({ hasActivePlan: !!sub, subscription: sub });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        hasActivePlan: false,
+        hasActiveDemo: false,
+        demoExpired: false,
+        accessType: "none",
+        message: "User not found!",
+      });
+    }
+
+    // Auto-expire all subscriptions (paid + demo)
+    await Subscription.updateMany(
+      {
+        userId: req.user.id,
+        status: "active",
+        endDate: { $lt: now },
+      },
+      {
+        $set: { status: "expired" },
+      }
+    );
+
+    // Find current active subscription
+    const subscription = await Subscription.findOne({
+      userId: req.user.id,
+      status: "active",
+      endDate: { $gte: now },
+    }).sort({ endDate: -1 });
+
+    let hasActivePlan = false;
+    let hasActiveDemo = false;
+    let demoExpired = false;
+    let accessType = "none";
+
+    if (subscription) {
+      if (subscription.paymentMethod === "free-demo") {
+        hasActiveDemo = true;
+        accessType = "demo";
+      } else {
+        hasActivePlan = true;
+        accessType = "subscription";
+      }
+    }
+
+    // Check if demo expired
+    if (!subscription) {
+      const expiredDemo = await Subscription.findOne({
+        userId: req.user.id,
+        paymentMethod: "free-demo",
+        status: "expired",
+      });
+
+      if (expiredDemo) {
+        demoExpired = true;
+      }
+    }
+
+    return res.json({
+      success: true,
+      hasActivePlan,
+      hasActiveDemo,
+      demoExpired,
+      accessType,
+      subscription,
+      message: hasActivePlan
+        ? "Subscription Active"
+        : hasActiveDemo
+        ? "Free Demo Active"
+        : demoExpired
+        ? "Your Free Demo has expired. Subscribe to continue."
+        : "No active subscription found.",
+    });
   } catch (err) {
     console.error("❌ checkSubscription error:", err);
-    res.status(500).json({ hasActivePlan: false });
+
+    return res.status(500).json({
+      success: false,
+      hasActivePlan: false,
+      hasActiveDemo: false,
+      demoExpired: false,
+      accessType: "none",
+      message: "Server Error",
+    });
   }
 };
-
 // 🔹 Fetch All Receipts
 export const getReceipts = async (req, res) => {
   try {

@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence,Reorder } from "framer-motion";
 import { CiSquarePlus } from "react-icons/ci";
 import toast from "react-hot-toast";
@@ -14,6 +14,45 @@ export default function ElectronicsVariants({ formik,shop }) {
         const [showColorPicker, setShowColorPicker] = useState(null);
     const MAX_IMAGES = 5;
       const update = (path, value) => formik.setFieldValue(path, value);
+
+      
+const generateSku = (itemName, brand, model, color) => {
+  return [itemName, brand, model, color]
+    .filter(Boolean)
+    .join("-")
+    .toUpperCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^A-Z0-9-]/g, "");
+};
+useEffect(() => {
+  const updated = formik.values.electronicsVariants.map((v) => {
+    if (v.skuMode !== "auto") return v;
+
+    return {
+      ...v,
+      sku: generateSku(
+        formik.values.itemName,
+        v.brand,
+        v.model,
+        v.colorName
+      ),
+    };
+  });
+
+  // Prevent unnecessary updates
+  if (
+    JSON.stringify(updated) !==
+    JSON.stringify(formik.values.electronicsVariants)
+  ) {
+    formik.setFieldValue("electronicsVariants", updated, false);
+  }
+}, [
+  formik.values.itemName,
+  formik.values.electronicsVariants.map(v => v.brand).join("|"),
+  formik.values.electronicsVariants.map(v => v.model).join("|"),
+  formik.values.electronicsVariants.map(v => v.colorName).join("|"),
+]);
+  
   const handleAddVariant = () => {
     
 const newVariant = {
@@ -41,7 +80,7 @@ const newVariant = {
 
   // IDENTIFIERS
   skuMode: "auto",
-  sku: "",
+  sku: generateSku(formik.values.itemName, ""),
   barcode: "",
 
   // MEDIA
@@ -268,12 +307,26 @@ const syncOutOfStockFromStock = (index, stock) => {
                     <Input
                       label="Brand *"
                       value={v.brand}
-                      onChange={(e) =>
-                        formik.setFieldValue(
-                          `electronicsVariants[${index}].brand`,
-                          e.target.value
-                        )
-                      }
+                  onChange={(e) => {
+  const brand = e.target.value;
+
+  formik.setFieldValue(
+    `electronicsVariants[${index}].brand`,
+    brand
+  );
+
+  if (v.skuMode === "auto") {
+    formik.setFieldValue(
+      `electronicsVariants[${index}].sku`,
+      generateSku(
+        formik.values.itemName,
+        brand,
+        v.model,
+        v.colorName
+      )
+    );
+  }
+}}
                     />
 
                     <Input
@@ -542,28 +595,66 @@ const syncOutOfStockFromStock = (index, stock) => {
                             🔖 SKU <sup className="text-red-500">*</sup>
                           </label>
 
-                          <input
-                            type="text"
-                            value={v.sku}
-                            onChange={(e) => {
-                              const value = e.target.value
-                                .toUpperCase()
-                                .replace(/\s+/g, "-");
+                 <input
+  type="text"
+  value={v.sku}
+  readOnly={v.skuMode === "auto"}
+  onChange={(e) => {
+    const updated = [...formik.values.electronicsVariants];
 
-                              const updated = [
-                                ...formik.values.electronicsVariants,
-                              ];
-                              updated[index] = {
-                                ...v,
-                                sku: value,
-                                skuMode: "manual",
-                              };
+    updated[index] = {
+      ...v,
+      sku: e.target.value
+        .toUpperCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^A-Z0-9-]/g, ""),
+      skuMode: "manual",
+    };
 
-                              formik.setFieldValue("electronicsVariants", updated);
-                            }}
-                            className="flex items-center outline-none gap-2 border border-gray-400 rounded-sm px-3 py-2 focus-within:ring-2 ring-indigo-400 transition w-full"
-                          />
+    formik.setFieldValue("electronicsVariants", updated);
+  }}
+  className={`w-full relative border border-gray-400 rounded-sm px-3 py-2 outline-none
+    ${
+      v.skuMode === "auto"
+        ? "bg-gray-100 text-gray-500 cursor-not-allowed"
+        : "bg-white"
+    }`}
+/>
 
+  <button
+    type="button"
+
+    onClick={() => {
+      const updated = [...formik.values.electronicsVariants];
+
+      if (v.skuMode === "manual") {
+        updated[index] = {
+          ...v,
+          skuMode: "auto",
+          sku: generateSku(
+            formik.values.itemName,
+            v.brand,
+            v.model,
+            v.colorName
+          ),
+        };
+      } else {
+        updated[index] = {
+          ...v,
+          skuMode: "manual",
+        };
+      }
+
+      formik.setFieldValue("electronicsVariants", updated);
+    }}
+    className={`text-[10px] absolute right-5 top-8 px-2 py-1 rounded ${
+      v.skuMode === "auto"
+        ? "bg-green-100 text-green-700"
+        : "bg-gray-100 text-gray-700"
+    }`}
+  >
+    {v.skuMode === "auto" ? "AUTO" : "MANUAL"}
+  </button>
                           <p className="text-[10px] text-gray-400 mt-1">
                             {v.skuMode === "manual"
                               ? `Manual: ${v.sku}`

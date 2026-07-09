@@ -1,6 +1,50 @@
 import {motion, AnimatePresence } from "framer-motion";
+import { useEffect } from "react";
 export default function ElectronicsFields({ formik }) {
   const models = formik.values.electronicsVariants || [];
+
+  const generateSku = (itemName, label) =>
+    `${itemName || "PRODUCT"}-${label || "VARIANT"}`
+      .toUpperCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^A-Z0-9-]/g, "");
+
+
+  useEffect(() => {
+    const updated = formik.values.electronicsVariants.map((v) => {
+      if (v.skuMode === "auto") {
+        return {
+          ...v,
+          sku: generateSku(formik.values.itemName, v.label),
+        };
+      }
+      return v;
+    });
+
+    formik.setFieldValue("electronicsVariants", updated);
+  }, [formik.values.itemName]);
+
+  useEffect(() => {
+    const itemName = formik.values.itemName || "";
+
+    const updated = formik.values.electronicsVariants.map((v) => {
+      if (v.skuMode !== "auto") return v;
+
+      const label = `${v.qty || ""}${v.unit || ""}`;
+
+      return {
+        ...v,
+        label,
+        sku: generateSku(itemName, label),
+      };
+    });
+
+    formik.setFieldValue("electronicsVariants", updated);
+  }, [
+    formik.values.itemName,
+    formik.values.electronicsVariants.map((v) => v.qty).join(","),
+    formik.values.electronicsVariants.map((v) => v.unit).join(","),
+  ]);
 
   const addModel = () => {
     formik.setFieldValue("electronicsVariants", [
@@ -19,7 +63,7 @@ export default function ElectronicsFields({ formik }) {
             price: "",
             offerPrice: "",
             stock: "",
-            sku: "",
+            sku: generateSku(formik.values.itemName, ""),
             ImageType: "Upload_Image",
             ImageAddress: [],
             images: [],

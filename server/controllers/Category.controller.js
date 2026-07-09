@@ -674,6 +674,7 @@ export const GetCategoriesByShop = async (req, res) => {
       "Starter Plan": 10,
       "Business Plan": 15,
       "Premium Plan": 25,
+       "Free Demo": 25,
     };
 
     const planName = activeSub.planName;
@@ -730,6 +731,7 @@ export const GetAllTypeCategories= async (req, res) => {
       "Starter Plan": 10,
       "Business Plan": 15,
       "Premium Plan": 25,
+         "Free Demo": 25,
     };
     const planName = activeSub.planName;
     const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;

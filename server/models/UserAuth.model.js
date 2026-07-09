@@ -36,23 +36,60 @@ let UserShema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    subscription: {
-      planName: { type: String, default: null },
-      paymentMethod: { type: String, default: null },
-      duration: {
-        type: String,
-        enum: ["1M", "3M", "6M", "1Y"],
-        required: false,
-      },
-      startDate: { type: Date, default: null },
-      endDate: { type: Date, default: null },
-      status: {
-        type: String,
-        enum: ["active", "expired", "none"],
-        default: "none",
-      },
-    },
+    // subscription: {
+    //   planName: { type: String, default: null },
+    //   paymentMethod: { type: String, default: null },
+    //   duration: {
+    //     type: String,
+    //     enum: ["1M", "3M", "6M", "1Y"],
+    //     required: false,
+    //   },
+    //   startDate: { type: Date, default: null },
+    //   endDate: { type: Date, default: null },
+    //   status: {
+    //     type: String,
+    //     enum: ["active", "expired", "none"],
+    //     default: "none",
+    //   },
+    // },
     // ✅ Add role field
+   subscription: {
+  planName: { type: String, default: null },
+  paymentMethod: { type: String, default: null },
+  duration: {
+    type: String,
+    enum: ["30 Days","1M", "3M", "6M", "1Y"],
+    required: false,
+  },
+  startDate: { type: Date, default: null },
+  endDate: { type: Date, default: null },
+  status: {
+    type: String,
+    enum: ["active", "expired", "none"],
+    default: "none",
+  },
+},
+
+// ✅ Free Demo
+freeDemo: {
+  used: {
+    type: Boolean,
+    default: false,
+  },
+  status: {
+    type: String,
+    enum: ["active", "expired", "none"],
+    default: "none",
+  },
+  startDate: {
+    type: Date,
+    default: null,
+  },
+  endDate: {
+    type: Date,
+    default: null,
+  },
+},
     role: {
       type: String,
       enum: ["user", "super-admin","affiliate"],
