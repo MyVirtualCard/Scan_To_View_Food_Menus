@@ -977,96 +977,306 @@ user.freeDemo = {
 //     res.status(500).json({ hasActivePlan: false });
 //   }
 // };
+// export const checkSubscription = async (req, res) => {
+//   try {
+//     const now = new Date();
+
+//     const user = await UserModel.findById(req.user.id);
+
+//     if (!user) {
+//       return res.status(404).json({
+//         success: false,
+//         hasActivePlan: false,
+//         hasActiveDemo: false,
+//         demoExpired: false,
+//         accessType: "none",
+//         message: "User not found!",
+//       });
+//     }
+
+//     // Auto-expire all subscriptions (paid + demo)
+//     await Subscription.updateMany(
+//       {
+//         userId: req.user.id,
+//         status: "active",
+//         endDate: { $lt: now },
+//       },
+//       {
+//         $set: { status: "expired" },
+//       }
+//     );
+
+//     // Find current active subscription
+//     const subscription = await Subscription.findOne({
+//       userId: req.user.id,
+//       status: "active",
+//       endDate: { $gte: now },
+//     }).sort({ endDate: -1 });
+
+//     let hasActivePlan = false;
+//     let hasActiveDemo = false;
+//     let demoExpired = false;
+//     let accessType = "none";
+
+//     if (subscription) {
+//       if (subscription.paymentMethod === "free-demo") {
+//         hasActiveDemo = true;
+//         accessType = "demo";
+//       } else {
+//         hasActivePlan = true;
+//         accessType = "subscription";
+//       }
+//     }
+
+//     // Check if demo expired
+//     if (!subscription) {
+//       const expiredDemo = await Subscription.findOne({
+//         userId: req.user.id,
+//         paymentMethod: "free-demo",
+//         status: "expired",
+//       });
+
+//       if (expiredDemo) {
+//         demoExpired = true;
+//       }
+//     }
+
+//     return res.json({
+//       success: true,
+//       hasActivePlan,
+//       hasActiveDemo,
+//       demoExpired,
+//       accessType,
+//       subscription,
+//       message: hasActivePlan
+//         ? "Subscription Active"
+//         : hasActiveDemo
+//         ? "Free Demo Active"
+//         : demoExpired
+//         ? "Your Free Demo has expired. Subscribe to continue."
+//         : "No active subscription found.",
+//     });
+//   } catch (err) {
+//     console.error("❌ checkSubscription error:", err);
+
+//     return res.status(500).json({
+//       success: false,
+//       hasActivePlan: false,
+//       hasActiveDemo: false,
+//       demoExpired: false,
+//       accessType: "none",
+//       message: "Server Error",
+//     });
+//   }
+// };
 export const checkSubscription = async (req, res) => {
   try {
+
     const now = new Date();
+
 
     const user = await UserModel.findById(req.user.id);
 
+
     if (!user) {
       return res.status(404).json({
-        success: false,
-        hasActivePlan: false,
-        hasActiveDemo: false,
-        demoExpired: false,
-        accessType: "none",
-        message: "User not found!",
+        success:false,
+        hasActivePlan:false,
+        hasActiveDemo:false,
+        accessType:"none",
+        message:"User not found"
       });
     }
 
-    // Auto-expire all subscriptions (paid + demo)
+
+
+    // expire only plans having endDate
     await Subscription.updateMany(
       {
-        userId: req.user.id,
-        status: "active",
-        endDate: { $lt: now },
+        userId:req.user.id,
+        status:"active",
+        endDate:{
+          $ne:null,
+          $lt:now
+        }
       },
       {
-        $set: { status: "expired" },
+        $set:{
+          status:"expired"
+        }
       }
     );
 
-    // Find current active subscription
-    const subscription = await Subscription.findOne({
-      userId: req.user.id,
-      status: "active",
-      endDate: { $gte: now },
-    }).sort({ endDate: -1 });
 
-    let hasActivePlan = false;
-    let hasActiveDemo = false;
-    let demoExpired = false;
-    let accessType = "none";
 
-    if (subscription) {
-      if (subscription.paymentMethod === "free-demo") {
-        hasActiveDemo = true;
-        accessType = "demo";
-      } else {
-        hasActivePlan = true;
-        accessType = "subscription";
-      }
-    }
 
-    // Check if demo expired
-    if (!subscription) {
-      const expiredDemo = await Subscription.findOne({
-        userId: req.user.id,
-        paymentMethod: "free-demo",
-        status: "expired",
+
+    // find active subscription
+    const subscription =
+      await Subscription.findOne({
+
+        userId:req.user.id,
+
+        status:"active",
+
+        $or:[
+
+          // paid/demo date based
+          {
+            endDate:{
+              $gte:now
+            }
+          },
+
+
+          // free unlimited
+          {
+            paymentMethod:"free",
+            endDate:null
+          }
+
+        ]
+
+
+      }).sort({
+        createdAt:-1
       });
 
-      if (expiredDemo) {
-        demoExpired = true;
+
+
+
+
+    let hasActivePlan=false;
+    let hasActiveDemo=false;
+    let demoExpired=false;
+    let accessType="none";
+
+
+
+
+    if(subscription){
+
+
+      if(subscription.paymentMethod==="free-demo"){
+
+
+        hasActiveDemo=true;
+
+        accessType="demo";
+
+
       }
+
+
+      else{
+
+
+        hasActivePlan=true;
+
+        accessType =
+          subscription.paymentMethod==="free"
+          ?"free"
+          :"subscription";
+
+      }
+
+
     }
 
-    return res.json({
-      success: true,
-      hasActivePlan,
-      hasActiveDemo,
-      demoExpired,
-      accessType,
-      subscription,
-      message: hasActivePlan
-        ? "Subscription Active"
-        : hasActiveDemo
-        ? "Free Demo Active"
-        : demoExpired
-        ? "Your Free Demo has expired. Subscribe to continue."
-        : "No active subscription found.",
-    });
-  } catch (err) {
-    console.error("❌ checkSubscription error:", err);
 
-    return res.status(500).json({
-      success: false,
-      hasActivePlan: false,
-      hasActiveDemo: false,
-      demoExpired: false,
-      accessType: "none",
-      message: "Server Error",
+
+
+
+    // expired demo check
+
+    if(!subscription){
+
+
+      const expiredDemo =
+      await Subscription.findOne({
+
+        userId:req.user.id,
+
+        paymentMethod:"free-demo",
+
+        status:"expired"
+
+      });
+
+
+
+      if(expiredDemo){
+
+        demoExpired=true;
+
+      }
+
+
+    }
+
+
+
+
+
+
+    return res.json({
+
+      success:true,
+
+      hasActivePlan,
+
+      hasActiveDemo,
+
+      demoExpired,
+
+      accessType,
+
+      subscription,
+
+
+      message:
+
+      accessType==="free"
+
+      ?"Free Plan Active"
+
+
+      :hasActivePlan
+
+      ?"Subscription Active"
+
+
+      :hasActiveDemo
+
+      ?"Free Demo Active"
+
+
+      :demoExpired
+
+      ?"Your demo expired. Upgrade your plan."
+
+
+      :"No active subscription"
+
+
     });
+
+
+
+  } catch(error){
+
+    console.log(error);
+
+
+    res.status(500).json({
+
+      success:false,
+
+      message:"Server Error"
+
+    });
+
+
   }
 };
 // 🔹 Fetch All Receipts

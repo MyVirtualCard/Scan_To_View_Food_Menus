@@ -210,7 +210,6 @@ useEffect(() => {
     try {
       // 1️⃣ Check subscription/demo first
       const planRes = await safeFetch(`${backendUrl}/api/subscription/check`);
-console.log(planRes)
       if (!isMounted) return;
 
       setPlan(planRes || {});
