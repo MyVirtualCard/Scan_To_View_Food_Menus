@@ -1179,6 +1179,7 @@ absolute right-1
         font-bold
 
         mb-2
+        sm:hidden
       "
     >
 
@@ -1240,28 +1241,6 @@ absolute right-1
       gap-3
     "
   >
-
-
-    {/* View all */}
-
-    <button
-      className="
-        hidden
-        sm:block
-
-        text-sm
-
-        font-bold
-
-        text-[#35A853]
-
-        hover:underline
-      "
-    >
-
-      View All
-
-    </button>
 
 
 

@@ -63,6 +63,7 @@ import MobileTopNavbar from "./HomePage/NavBar/MobileNavbar";
 import MobileCategoryStrip from "./HomePage/Category/MobileCategoryStrip";
 import DesktopNavbar from "./HomePage/NavBar/DesktopNavbar";
 import CartDrawer from "./CartDrawer";
+import FloatingSearch from "./FloatingSearch";
 
 const New_Template1 = ({
   Shop,
@@ -277,7 +278,13 @@ const New_Template1 = ({
   const isHome = path === "/" || path === shopBasePath;
 
   const isAllowedPage =
-    isHome || path.includes("/category")  ||  path.includes(`${shopBasePath}/products`) || path.includes("/categories") || path.includes("/top-picks");
+    isHome ||
+    path.includes("/category") ||
+    path.includes(`${shopBasePath}/products`) ||
+    path.includes(`${shopBasePath}/search`) ||
+    path.includes(`${shopBasePath}/view-cart`) ||
+    path.includes("/categories") ||
+    path.includes("/top-picks");
   useEffect(() => {
     NProgress.done();
   }, []);
@@ -680,10 +687,10 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
           />
         </div>
 
-  <div
-  className="block md:hidden relative shadow-md"
-  style={mobileNavbarStyle}
->
+        <div
+          className="block md:hidden relative shadow-md"
+          style={mobileNavbarStyle}
+        >
           <MobileTopNavbar
             Shop={Shop}
             open={open}
@@ -702,7 +709,7 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
         </div>
         {isShopBasePage && (
           <div className="pt-[10vh] sm:pt-0">
-      {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
+            {/* 🔥 MOBILE CATEGORY STRIP — PRODUCTION VERSION */}
             {Categories?.length > 0 && (
               <div className="sm:hidden">
                 <MobileCategoryStrip Categories={Categories} Shop={Shop} />
@@ -714,7 +721,7 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
                 <MobileCategoryStrip Categories={Categories} Shop={Shop} />
               </div>
             )}
-      
+
             {/* <CategoriesRow Categories={Categories} Shop={Shop} /> */}
 
             {Items?.length === 0 ? (
@@ -819,12 +826,12 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
             setLatestOrder={setLatestOrder}
           />
         </div>
-        
+
         <CartDrawer
           mobileNavbarStyle={mobileNavbarStyle}
           themeColors={themeColors}
           coreTheme={coreTheme}
-            Shop={Shop}
+          Shop={Shop}
         />
       </div>
     </>

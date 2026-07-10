@@ -1177,61 +1177,356 @@ const Dynamic_Offers_Products = ({
 "
     >
       <div className="absolute inset-0 bg-white/10 pointer-events-none" />
-      {/* OFFERS HEADER */}
-      <div className="flex flex-wrap gap-4 justify-between items-center mb-6 px-3 w-full">
-        <div>
-          <h2 className="text-3xl font-extrabold text-gray-900 leading-tight">
-            Today’s Hot Offers 🔥
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            {offerProducts.length} deals live · Limited time only
-          </p>
-        </div>
+  
+      {/* OFFER HEADER */}
+
+<div className="relative mb-6 px-3 w-full">
 
 
-        {/* RIGHT SIDE */}
-        <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
-          {/* COUNTDOWN */}
-          <div
-            className="
-  flex items-center gap-2
-  sm:px-3 py-1.5
-  rounded-full
-  bg-red-50
-  text-red-700
-  text-xs font-semibold
-"
-          >
-            <span className="flex items-center gap-1">⏳ Ends in</span>
+  {/* background glow */}
+  <div
+    className="
+      absolute
+      -top-5
+      left-0
 
-            <span className="font-mono tabular-nums">
-              {String(hours).padStart(2, "0")}:
-              {String(minutes).padStart(2, "0")}:
-              {String(seconds).padStart(2, "0")}
-            </span>
-          </div>
+      w-32
+      h-32
 
-          {/* CTA */}
-          <Link
-            to={productsPath}
-         onClick={() => NProgress.start()}
-            className="
-      group inline-flex items-center gap-2
-      text-sm font-semibold
-      text-violet-600
-      hover:text-violet-800
+      bg-orange-200/30
+
+      blur-3xl
+
+      rounded-full
+
+      pointer-events-none
     "
-          >
-            Grab Deals
-            <span className="transition-transform group-hover:translate-x-1">
-              <IoIosArrowForward />
-            </span>
-          </Link>
-        </div>
+  />
+
+
+
+  <div
+    className="
+      relative
+
+      flex
+      flex-col
+      sm:flex-row
+
+      justify-between
+
+      gap-5
+
+      sm:items-center
+    "
+  >
+
+
+
+    {/* LEFT CONTENT */}
+
+
+    <div>
+
+
+      {/* badge */}
+
+      <div
+        className="
+          inline-flex
+          items-center
+          gap-1
+
+          bg-orange-50
+
+          text-orange-600
+
+          border
+          border-orange-100
+
+          px-3
+          py-1
+
+          rounded-full
+
+          text-xs
+          font-bold
+
+          mb-2
+        "
+      >
+
+        ⚡ Flash Sale Live
+
+      </div>
+
+
+
+
+
+      {/* title */}
+
+
+      <div
+        className="
+          flex
+          items-center
+          gap-2
+        "
+      >
+
+
+        <h2
+          className="
+            text-2xl
+            sm:text-4xl
+
+            font-black
+
+            text-gray-900
+
+            tracking-tight
+          "
+        >
+
+          Today's Hot Offers
+
+        </h2>
+
+
+
+
+        <motion.span
+
+          animate={{
+            scale:[1,1.25,1],
+            rotate:[0,-10,10,0]
+          }}
+
+          transition={{
+            repeat:Infinity,
+            duration:1.5
+          }}
+
+          className="
+            text-3xl
+          "
+        >
+
+          🔥
+
+        </motion.span>
 
 
 
       </div>
+
+
+
+
+
+      <p
+        className="
+          mt-1
+
+          text-sm
+
+          text-gray-500
+        "
+      >
+
+        {offerProducts.length} exclusive deals available • Limited time only
+
+      </p>
+
+
+
+    </div>
+
+
+
+
+
+
+
+    {/* RIGHT */}
+
+
+    <div
+      className="
+        flex
+        items-center
+
+        gap-3
+
+        justify-between
+        sm:justify-end
+      "
+    >
+
+
+
+
+      {/* TIMER */}
+
+
+      <motion.div
+
+        animate={{
+          scale:[1,1.03,1]
+        }}
+
+        transition={{
+          repeat:Infinity,
+          duration:2
+        }}
+
+
+        className="
+          flex
+          items-center
+          gap-2
+
+
+          bg-red-50
+
+
+          border
+          border-red-100
+
+
+          text-red-600
+
+
+          px-2
+          py-2
+
+
+          rounded-full
+
+
+          text-xs
+
+          font-bold
+        "
+      >
+
+
+        ⏳
+
+
+        <span>
+
+          Ends
+
+        </span>
+
+
+
+        <span
+          className="
+            font-mono
+            bg-white
+
+            px-2
+            py-0.5
+
+            rounded-full
+          "
+        >
+
+
+          {String(hours).padStart(2,"0")}:
+          {String(minutes).padStart(2,"0")}:
+          {String(seconds).padStart(2,"0")}
+
+
+        </span>
+
+
+      </motion.div>
+
+
+
+
+
+
+
+      {/* CTA */}
+
+
+      <Link
+
+        to={productsPath}
+
+        onClick={() =>
+          NProgress.start()
+        }
+
+
+        className="
+          group
+
+          
+        flex
+
+          items-center
+          gap-2
+
+
+          bg-gray-900
+
+
+          text-white
+
+
+          px-5
+          py-2.5
+
+
+          rounded-full
+
+
+          text-sm
+
+          font-bold
+
+
+          shadow-lg
+
+
+          hover:-translate-y-1
+
+
+          transition-all
+        "
+      >
+
+
+        Grab Deals
+
+
+        <IoIosArrowForward
+          className="
+            group-hover:translate-x-1
+
+            transition
+          "
+        />
+
+
+      </Link>
+
+
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
         <div className="custom-swiper-wrapper relative p-3 mx-auto">
 
   {/* MOBILE */}

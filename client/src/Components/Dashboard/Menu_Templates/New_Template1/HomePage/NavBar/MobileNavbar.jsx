@@ -137,11 +137,11 @@ const handleNavigate = () => {
     style={mobileNavbarStyle}
     className=" min-h-[10vh] sm:px-2 px-1 "
   >
-    <div className="px-0 min-h-[10vh] ">
+    <div className="px-1 min-h-[10vh] ">
       <div className="flex items-center justify-between gap-2 place-items-center min-h-[10vh]">
-        <div className="min-w-0 flex justify-start place-items-center gap-1">
-          <div className="image">
-            <img src={Shop?.logo?.url} alt=""  className="w-12 h-12 rounded-xl"/>
+        <div className="min-w-0 flex justify-start place-items-center gap-2">
+          <div className="image cursor-pointer"   onClick={handleNavigate}>
+            <img src={Shop?.logo?.url} alt=""  className="w-12 h-12 rounded-md"/>
           </div>
           <div>
       <h1

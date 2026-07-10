@@ -1460,7 +1460,7 @@ inline-flex
 items-center
 gap-1.5
 
-rounded-full
+rounded-sm
 
 bg-green-50
 
@@ -1551,10 +1551,10 @@ border-gray-200
 
 text-gray-700
 
-px-0
+px-2
 py-1.5
 
-rounded-lg
+rounded-sm
 
 text-xs
 font-semibold
@@ -1585,7 +1585,7 @@ font-semibold
       px-3
       py-1
 
-      rounded-lg
+      rounded-sm
 
       text-xs
       font-medium

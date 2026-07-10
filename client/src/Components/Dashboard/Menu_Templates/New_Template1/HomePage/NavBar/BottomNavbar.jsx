@@ -1,11 +1,13 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
-import { Home, Grid2x2, BadgePercent, User, CarTaxiFrontIcon, ShoppingBag, Store, } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Home, Grid2x2, BadgePercent, User, CarTaxiFrontIcon, ShoppingBag, Store, Search, } from "lucide-react";
 import { MdAccountTree } from "react-icons/md";
 import { AppContext } from "../../../../../../../Context/Global_Context";
 import { BiCategory, BiCategoryAlt, BiSolidCategory, BiSolidCategoryAlt } from "react-icons/bi";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { motion } from "framer-motion";
+import FloatingSearch from "../../FloatingSearch";
 const BottomNavbar = ({
   shopUsername,
   customDomain,
@@ -14,6 +16,7 @@ const BottomNavbar = ({
   themeColors,
   coreTheme,
 }) => {
+  let navigate=useNavigate();
   let{totalItems}=useContext(AppContext)
   const isCustomDomainActive = Boolean(customDomain) && isCustomDomainEnabled;
 
@@ -48,6 +51,11 @@ useEffect(() => {
     label: "Shop",
     to: `${cleanBasePath}/products`,
     icon: Store,
+  },
+    {
+    label: "Search",
+    to: `${cleanBasePath}/search`,
+    icon: Search,
   },
   {
     label: "Categories",
@@ -218,97 +226,404 @@ useEffect(() => {
     ${showNavbar ? "translate-y-0" : "translate-y-full"}
   `}
 >
-      <div className="rounded-none bg-white/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.14)] px-2 z-[899]  py-2"   style={{
+      <div className="rounded-t-4xl bg-white/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.14)] px-2 z-[899]  py-2"   style={{
     background: `${mobileNavbarStyle?.backgroundColor || "#ffffff"}`,
-    // color:`${mobileNavbarStyle?.color || '#000'}`
+
   }}>
-        <div className="grid grid-cols-4 items-center gap-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
+      <div className="grid grid-cols-5 items-center gap-2">
 
-            return (
-              <NavLink
-  key={item.to}
-  to={item.to}
-  end={item.end}
-  onClick={() => {
-    NProgress.start();
-  }}
-  className={({ isActive }) =>
-    `flex flex-col items-center justify-center rounded-sm relative py-1 transition-all duration-200 ${
-      isActive ? "shadow-sm" : ""
-    }`
-  }
-  style={({ isActive }) =>
-    isActive
-      ? {
-          backgroundColor:
-            hexToRGBA(themeColors?.background, 0.2) || "#d3ffea",
-          color: mobileNavbarStyle?.iconColor || "#13814c",
-        }
-      : {
-          color: mobileNavbarStyle?.color || "#2f3b35",
-        }
-  }
+{navItems.map((item)=>{
+
+const Icon=item.icon;
+
+
+return(
+
+<NavLink
+
+key={item.to}
+
+to={item.to}
+
+end={item.end}
+
+onClick={()=>{
+NProgress.start()
+}}
+
+className="
+relative
+flex
+flex-col
+items-center
+justify-center
+
+py-1.5
+
+rounded-xl
+
+transition-all
+duration-300
+"
+
 >
-                {({ isActive }) => (
-                  <>
-   <div className="relative">
-  <Icon
-    size={24}
-    strokeWidth={2.1}
-    className={
-      isActive
-        ? `${mobileNavbarStyle?.iconColor}`
-        : `${mobileNavbarStyle?.color}`
-    }
-  />
 
-  {item.label === "Cart" && totalItems > 0 && (
-    <span
-      key={totalItems}
-      className={`
-        absolute
-        -top-2.5
-        -right-3
-        w-[20px]
-        h-[20px]
-      
-        flex
-        items-center
-        justify-center
-        rounded-full
-        text-[10px]
-        font-bold
-        text-white
-        border-2
-        border-white
-        shadow-lg
-        bg-gradient-to-r
-        from-orange-500
-        to-red-500
-        ${cartBounce ? "cart-pop" : ""}
-      `}
-    >
-      {totalItems > 99 ? "99+" : totalItems}
-    </span>
-  )}
+
+{({isActive})=>(
+
+
+<>
+
+
+{/* ACTIVE BACKGROUND */}
+
+{isActive && (
+
+<motion.div
+
+layoutId="active-tab"
+
+transition={{
+type:"spring",
+stiffness:400,
+damping:30
+}}
+
+style={{
+
+backgroundColor:
+hexToRGBA(
+themeColors?.background,
+0.18
+)
+
+}}
+
+className="
+absolute
+inset-0
+
+rounded-xl
+"
+
+/>
+
+)}
+
+
+
+
+
+
+
+{/* ICON */}
+
+
+<motion.div
+
+animate={
+
+isActive
+
+?
+
+{
+y:-5,
+scale:1.12
+}
+
+:
+
+{
+y:0,
+scale:1
+}
+
+}
+
+
+transition={{
+type:"spring",
+stiffness:300
+}}
+
+
+className="
+relative
+z-10
+"
+>
+
+
+
+<Icon
+
+size={24}
+
+strokeWidth={
+
+isActive
+?2.8
+:2
+
+}
+
+
+style={{
+
+color:
+
+isActive
+
+?
+
+mobileNavbarStyle?.iconColor ||
+"#35A853"
+
+
+:
+
+mobileNavbarStyle?.color ||
+"#555"
+
+
+}}
+
+
+/>
+
+
+
+
+
+
+{/* CART BADGE */}
+
+
+{
+item.label==="Cart" &&
+totalItems>0 && (
+
+
+<motion.span
+
+key={totalItems}
+
+
+initial={{
+scale:0
+}}
+
+animate={{
+scale:1
+}}
+
+className="
+absolute
+
+-top-3
+-right-3
+
+
+min-w-[20px]
+h-[20px]
+
+
+px-1
+
+
+rounded-full
+
+
+bg-gradient-to-r
+from-orange-500
+to-red-500
+
+
+text-white
+
+text-[10px]
+
+font-bold
+
+
+flex
+items-center
+justify-center
+
+
+border-2
+border-white
+
+shadow-lg
+"
+>
+
+
+{
+totalItems>99
+?
+"99+"
+:
+totalItems
+}
+
+
+</motion.span>
+
+
+)
+
+}
+
+
+
+</motion.div>
+
+
+
+
+
+
+
+
+
+{/* LABEL */}
+
+
+<motion.span
+
+animate={
+
+isActive
+
+?
+
+{
+opacity:1,
+y:0
+}
+
+:
+
+{
+opacity:.75,
+y:2
+}
+
+}
+
+
+className="
+relative
+
+z-10
+
+mt-1
+
+text-[11px]
+
+font-semibold
+"
+
+
+style={{
+
+color:
+
+isActive
+
+?
+
+mobileNavbarStyle?.iconColor ||
+"#35A853"
+
+:
+
+mobileNavbarStyle?.color ||
+"#555"
+
+}}
+
+>
+
+
+{item.label}
+
+
+</motion.span>
+
+
+
+
+
+
+
+{/* ACTIVE DOT */}
+
+{
+isActive && (
+
+
+<motion.div
+
+layoutId="active-dot"
+
+
+className="
+absolute
+
+-bottom-1
+
+
+w-1.5
+h-1.5
+
+
+rounded-full
+"
+
+
+style={{
+
+backgroundColor:
+mobileNavbarStyle?.iconColor ||
+"#35A853"
+
+}}
+
+/>
+
+
+)
+
+}
+
+
+
+</>
+
+
+)}
+
+
+</NavLink>
+
+)
+
+
+})}
+
+
 </div>
-                    <span
-                      className={`mt-1 text-[12px] leading-none  ${
-                        isActive ?  `${mobileNavbarStyle?.iconColor}` : `${ mobileNavbarStyle?.color} || "text-[#4b5563]"`
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-            
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-        </div>
       </div>
+      
+              {/* <div className="">
+                <FloatingSearch
+                  mobileNavbarStyle={mobileNavbarStyle}
+                  onClick={() => navigate(`/${shopUsername}/search`)}
+                />
+              </div> */}
     </div>
   );
 };

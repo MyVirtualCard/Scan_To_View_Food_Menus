@@ -9,6 +9,8 @@ import {
 import { BsWhatsapp } from "react-icons/bs";
 import { FaWhatsapp } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { color, motion } from "framer-motion";
+import { Store, BadgeCheck } from "lucide-react";
 const STORE_FOOTER_DATA = {
   storeName: "GlobalKart",
   tagline: "Smart shopping. Trusted delivery.",
@@ -33,9 +35,9 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
 
   return (
     <footer
-      className={`z-900 w-full ${isShopBasePage ? "pt-16" : "pt-10"}`}
+      className={`z-850 w-full ${isShopBasePage ? "pt-10" : "pt-10"}`}
       style={{
-        background: `linear-gradient(to bottom, ${primary}, #111827)`,
+        background: `linear-gradient(to bottom, ${primary}, ${primary})`,
       }}
     >
       <div className="max-w-7xl mx-auto px-4 pb-10">
@@ -43,8 +45,8 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* BRAND */}
           <div>
-            <div className="flex gap-3">
-              <Link to={`/${Shop?.shopUsername}`} className="block mb-4">
+            <div className="flex gap-3 mb-3">
+              {/* <Link to={`/${Shop?.shopUsername}`} className="block mb-4">
                 {Shop?.logo?.url ? (
                   <img src={Shop.logo.url} className="h-12 object-contain" />
                 ) : (
@@ -52,8 +54,8 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
                     {Shop?.shopName?.[0]}
                   </div>
                 )}
-              </Link>
-
+              </Link> */}
+{/* 
               <div className="flex flex-col">
                 <div
                   className="flex  font-bold"
@@ -67,20 +69,236 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
                 <small
                   className="flex  font-semibold"
                   style={{
-                    // background: `${mobileNavbarStyle?.backgroundColor || "#ffffff"}`,
+        
                     color: `${mobileNavbarStyle?.text || "#fff"}`,
                   }}
                 >
                   {Shop?.type}
                 </small>
-              </div>
+              </div> */}
+
+
+
+
+              {/* SHOP INFO */}
+
+<motion.div
+
+initial={{
+  opacity:0,
+  x:-15
+}}
+
+animate={{
+  opacity:1,
+  x:0
+}}
+
+transition={{
+  duration:.4
+}}
+
+className="
+  flex
+  items-center
+  gap-2
+
+  min-w-0
+"
+>
+
+
+{/* Store Icon */}
+
+<motion.div
+
+animate={{
+  scale:[1,1.08,1]
+}}
+
+transition={{
+  duration:2,
+  repeat:Infinity
+}}
+
+style={{
+  background:
+    `${mobileNavbarStyle?.iconColor}20`
+}}
+
+className="
+  w-9
+  h-9
+
+  rounded-full
+
+  flex
+  items-center
+  justify-center
+
+  shrink-0
+"
+>
+
+<Store
+size={18}
+
+style={{
+ color:
+ mobileNavbarStyle?.iconColor || "#35A853"
+}}
+
+/>
+
+</motion.div>
+
+
+
+
+
+{/* TEXT */}
+
+
+<div
+className="
+flex
+flex-col
+
+overflow-hidden
+"
+>
+
+
+
+{/* SHOP NAME */}
+
+
+<div
+className="
+flex
+items-center
+gap-1
+
+font-black
+
+text-sm
+sm:text-base
+
+truncate
+"
+
+style={{
+color:
+mobileNavbarStyle?.iconColor ||
+"#111827"
+}}
+
+>
+
+
+<span className="truncate">
+
+{Shop?.shopName}
+
+</span>
+
+
+
+<motion.span
+
+initial={{
+scale:0
+}}
+
+animate={{
+scale:1
+}}
+
+transition={{
+delay:.3
+}}
+
+>
+
+
+<BadgeCheck
+
+size={15}
+
+className="
+text-blue-500
+"
+
+/>
+
+
+</motion.span>
+
+
+</div>
+
+
+
+
+
+{/* SHOP TYPE */}
+
+
+<div
+className="
+flex
+items-center
+gap-1
+pt-2
+"
+>
+
+
+
+<span
+className="
+text-[10px]
+
+bg-green-50
+
+text-green-600
+
+px-1.5
+py-[1px]
+
+rounded-full
+
+font-bold
+"
+>
+
+OPEN
+
+</span>
+
+
+</div>
+
+
+
+</div>
+
+
+
+</motion.div>
             </div>
 
-            <p className="text-sm text-gray-300 leading-relaxed">
+            <p className="text-sm leading-relaxed"   style={{
+        
+                    color: `${mobileNavbarStyle?.text || "#fff"}`,
+                  }}>
               {Shop?.description || "Shop with confidence and fast delivery."}
             </p>
 
-            <p className="text-xs text-gray-400 mt-3">
+            <p className="text-xs  mt-3"   style={{
+        
+                    color: `${mobileNavbarStyle?.iconColor || "#fff"}`,
+                  }}>
               {Shop?.type} · {Shop?.city}
             </p>
           </div>
@@ -100,7 +318,11 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
                 <li key={item.label}>
                   <Link
                     to={item.href}
-                    className="text-gray-300 hover:text-white transition"
+                    className=" hover:text-white transition"
+                      style={{
+        
+                    color: `${mobileNavbarStyle?.iconColor || "#fff"}`,
+                  }}
                   >
                     {item.label}
                   </Link>
@@ -115,7 +337,10 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
               Contact
             </h4>
 
-            <div className="space-y-2 text-sm text-gray-300">
+            <div className="space-y-2 text-sm "   style={{
+        
+                    color: `${mobileNavbarStyle?.iconColor || "#fff"}`,
+                  }}>
               {Shop?.phone && (
                 <div className="flex items-center gap-2">
                   <Phone size={14} /> {Shop.phone}
@@ -133,7 +358,7 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
 
           {/* SOCIAL + TRUST */}
           <div>
-            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wide">
+            <h4 className="text-white font-semibold mb-1 text-sm uppercase tracking-wide">
               Stay Connected
             </h4>
 
@@ -175,18 +400,137 @@ const Dynamic_Footer = ({ Shop, isShopBasePage, mobileNavbarStyle }) => {
             </div>
 
             {/* TRUST */}
-            <div className="text-xs text-gray-400 space-y-1">
-              <div>✔ Secure Payments</div>
-              <div>✔ Trusted Seller</div>
-              {Shop?.freeDeliveryLimit && (
-                <div>✔ Free delivery above ₹{Shop.freeDeliveryLimit}</div>
-              )}
-            </div>
+           {/* TRUST BADGES */}
+
+<div
+  className="
+    mt-4
+    grid
+    grid-cols-1
+    gap-2
+
+    text-xs
+  
+  "
+    style={{
+        
+                    color: `${mobileNavbarStyle?.iconColor || "#fff"}`,
+                  }}
+>
+
+  {/* Payment */}
+
+  <div
+    className="
+      flex
+      items-center
+      gap-2
+    "
+  >
+
+    <span className="text-green-600">
+      🔒
+    </span>
+
+    <span>
+      Safe & Secure Payments
+    </span>
+
+  </div>
+
+
+
+
+  {/* Seller */}
+
+  <div
+    className="
+      flex
+      items-center
+      gap-2
+    "
+  >
+
+    <span className="text-green-600">
+      ✅
+    </span>
+
+    <span>
+      Verified Trusted Store
+    </span>
+
+  </div>
+
+
+
+
+
+  {/* Delivery */}
+
+  {
+    Shop?.freeDeliveryLimit > 0 && (
+
+      <div
+        className="
+          flex
+          items-center
+          gap-2
+        "
+      >
+
+        <span>
+          🚚
+        </span>
+
+
+        <span>
+
+          Free delivery on orders above 
+
+          <b className="text-gray-700">
+            {" "}₹{Shop.freeDeliveryLimit}
+          </b>
+
+        </span>
+
+
+      </div>
+
+    )
+  }
+
+
+
+
+
+  {/* Support */}
+
+  <div
+    className="
+      flex
+      items-center
+      gap-2
+    "
+  >
+
+    <span>
+      💬
+    </span>
+
+    <span>
+      Customer support available
+    </span>
+
+  </div>
+
+
+
+</div>
           </div>
         </div>
 
         {/* 🔥 BOTTOM BAR */}
-        <div className="mt-10 border-t border-white/10 pt-4 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-400">
+        <div className="mt-10 border-t border-gray-300 pt-4 flex flex-col sm:flex-row justify-between items-center text-xs" style={{color:mobileNavbarStyle?.iconColor}}>
           <span>
             © {new Date().getFullYear()} {Shop?.shopName}
           </span>
