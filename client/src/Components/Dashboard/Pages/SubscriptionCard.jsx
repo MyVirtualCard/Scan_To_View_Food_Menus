@@ -162,10 +162,10 @@ const SubscriptionCard = ({ subscription,shop }) => {
   {/* Plan Header */}
   <div className="flex items-center gap-1 mb-4 flex-wrap">
    
-    <h2 className="text-xl md:text-2xl font-bold text-indigo-600">
+    <h2 className="text-xl md:text-2xl font-bold  text-[#289144]">
       {subscription.planName}
     </h2> 
-    <BadgeCheck className="w-6 h-6 text-green-500" />
+    <BadgeCheck className="w-6 h-6 text-green-800" />
   </div>
 
   {/* Progress Bar */}
@@ -198,7 +198,7 @@ const SubscriptionCard = ({ subscription,shop }) => {
       </div>
       <NavLink
         to="/client/My-Shop"
-        className="inline-flex items-center gap-2 px-5 py-2 bg-purple-600 text-white rounded-lg shadow-md hover:bg-purple-700 hover:scale-105 transition-transform duration-300 text-sm md:text-base"
+        className="inline-flex items-center gap-2 px-5 py-2 bg-purple-600 text-white rounded-lg shadow-md hover:bg-[#289144] hover:scale-105 transition-transform duration-300 text-sm md:text-base"
       >
         <RefreshCw className="w-5 h-5" /> Renew Now
       </NavLink>
@@ -209,27 +209,27 @@ const SubscriptionCard = ({ subscription,shop }) => {
   <div className="grid grid-cols-2 md:grid-cols-2 place-items-start place-content-start gap-2 mt-6 text-gray-700 text-sm">
     {/** Info Cards with hover effect */}
     <div className="flex items-center gap-2 py-3  transform transition-all duration-300">
-      <Calendar className="w-5 h-5 text-purple-500" />
+      <Calendar className="w-5 h-5 text-[#289144]" />
       <span>Duration: {subscription.duration}</span>
     </div>
 
     <div className="flex items-center gap-2 py-3 transform transition-all duration-300">
-      <CreditCard className="w-5 h-5 text-pink-500" />
+      <CreditCard className="w-5 h-5 text-[#289144]" />
       <span>Payment: {subscription.paymentMethod}</span>
     </div>
 
     <div className="flex items-center gap-2 py-3  transform transition-all duration-300">
-      <FileText className="w-5 h-5 text-blue-500" />
+      <FileText className="w-5 h-5 text-[#289144]" />
       <span>Amount: ₹{subscription.amount}</span>
     </div>
 
     <div className="flex items-center gap-2 py-3   transform transition-all duration-300">
-      <Timer className="w-5 h-5 text-green-500" />
+      <Timer className="w-5 h-5 text-[#289144]" />
       <span>Status: {isExpired ? "Expired" : subscription.status}</span>
     </div>
 
     <div className="flex items-center gap-2 py-3  col-span-2 md:col-span-2  transform transition-all duration-300">
-      <Calendar className="w-5 h-5 text-gray-500" />
+      <Calendar className="text-[#289144]" />
       <span className="flex justify-start place-items-center">
         {new Date(subscription.startDate).toLocaleDateString()} →{" "}
         {new Date(subscription.endDate).toLocaleDateString()}
@@ -241,7 +241,7 @@ const SubscriptionCard = ({ subscription,shop }) => {
   {shop?.length > 0 && SelectedTemplate !=null && (
     <div className="mt-4 ml-2 flex justify-start">
       <a
-        className="flex items-center gap-2 px-3 py-1 rounded-sm text-white text-sm font-medium bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 shadow-lg shadow-purple-400/50 transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:animate-pulse"
+        className="flex items-center gap-2 px-3 py-1 rounded-sm text-white text-sm font-medium  bg-gradient-to-r from-[#35A853] to-[#289144] shadow-lg shadow-purple-400/50 transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:animate-pulse"
         href={
           shop[0]?.customDomain
             ? shop[0]?.customDomain.startsWith("http")

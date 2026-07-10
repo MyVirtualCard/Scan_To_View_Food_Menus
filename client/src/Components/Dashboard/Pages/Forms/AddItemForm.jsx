@@ -1432,7 +1432,7 @@ const handleFormSubmit = async (e) => {
 
         {/* 🔥 CASE 2: HAS SUBCATEGORY → SPLIT */}
         {hasChildren && (
-          <div className="flex flex-col md:flex-row h-[320px]">
+          <div className="flex flex-col md:flex-row h-[200px]">
             {/* LEFT → Parent */}
             <div className="md:w-1/2 border-r border-gray-300 overflow-y-auto custom-scroll p-2 grid grid-cols-2 gap-3">
               {categories.map((cat) => {

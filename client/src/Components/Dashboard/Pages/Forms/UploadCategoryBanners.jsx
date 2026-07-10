@@ -236,7 +236,7 @@ const handleFiles = async (event) => {
           )}
 
        {/* FOOTER NOTES */}
-    <p className="mt-2 text-xs text-orange-500 absolute bottom-1 right-4">
+    <p className="mt-2 text-xs text-green-700 absolute bottom-1 right-4">
      <strong>Note  : </strong> Max 3 banners • Each under 5MB
     </p>
         

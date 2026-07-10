@@ -2,6 +2,7 @@ import React from "react";
 import { MdDeleteOutline } from "react-icons/md";
 import { CiEdit } from "react-icons/ci";
 import { motion, AnimatePresence } from "framer-motion";
+import { Layers } from "lucide-react";
 
 const CategoryList = ({
   category,
@@ -18,7 +19,7 @@ const CategoryList = ({
     shop[0]?.type === "Non-Veg Specials" ||
     shop[0]?.type === "Both";
 
-    console.log(category)
+  console.log(category);
   return (
     <>
       {category?.length > 0 ? (
@@ -26,7 +27,13 @@ const CategoryList = ({
           {/* TABLE VIEW - Large Devices */}
           <div className="hidden md:block overflow-x-auto overflow-y-hidden w-full rounded-lg mt-6 shadow-sm">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-600 text-white font-medium">
+              <thead
+                className=" bg-gradient-to-r
+ from-[#c5f7d5]
+ to-[#D7F8DF]
+
+ text-gray-700 "
+              >
                 <tr>
                   <th className="px-2 py-3 text-center text-sm">S.No</th>
                   <th className="px-4 py-3 text-center text-sm">Image</th>
@@ -43,14 +50,13 @@ const CategoryList = ({
                 </tr>
               </thead>
 
-              <tbody className="bg-gray-100 divide-y divide-dashed divide-gray-300 ">
+              <tbody className="bg-gray-100 divide-y divide-dashed divide-gray-300 border-b border-gray-300 ">
                 <AnimatePresence>
                   {category.map((data, index) => {
-             
                     return (
                       <motion.tr
                         key={data._id}
-                        className="text-sm text-gray-700  hover:bg-[#d6d6d686]"
+                        className="text-sm text-gray-700 bg-[#f1f1f186]  hover:bg-[#cecece86]"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
@@ -90,15 +96,18 @@ const CategoryList = ({
                               }}
                             />
                           )}
-                          {data.parentCategory != null && data.parentCategory !== "" && (
-  <span className="px-2 py-0.5 text-[0.6rem] rounded-full bg-gray-200 text-blue-700 font-medium absolute bottom-1 right-1">
-    Sub-Cat
-  </span>
-)}
+                          {data.parentCategory != null &&
+                            data.parentCategory !== "" && (
+                              <span className="px-2 py-0.5 text-[0.6rem] rounded-full bg-gray-200 text-blue-700 font-medium absolute bottom-1 right-1">
+                                Sub-Cat
+                              </span>
+                            )}
                         </td>
 
-                        <td className="px-4 py-3 font-semibold text-gray-800">{data.categoryName}</td>
- 
+                        <td className="px-4 py-3 font-semibold text-gray-800">
+                          {data.categoryName}
+                        </td>
+
                         <td className="px-4 py-3 text-gray-600">
                           {data?.description?.length > 90
                             ? data.description.slice(0, 90) + "..."
@@ -229,11 +238,12 @@ const CategoryList = ({
                           setSingleCategoryId(data._id);
                         }}
                       />
-                                                {data.parentCategory != null && data.parentCategory !== "" && (
-  <span className="px-2 py-0.5 text-[0.6rem] rounded-full bg-gray-200 text-blue-700 font-medium absolute -bottom-2 right-1">
-    Sub-Cat
-  </span>
-)}
+                      {data.parentCategory != null &&
+                        data.parentCategory !== "" && (
+                          <span className="px-2 py-0.5 text-[0.6rem] rounded-full bg-gray-200 text-blue-700 font-medium absolute -bottom-2 right-1">
+                            Sub-Cat
+                          </span>
+                        )}
                     </div>
 
                     <div className="flex-1">
@@ -332,11 +342,188 @@ const CategoryList = ({
           </div>
         </>
       ) : (
-        <div className="text-center py-10">
-          <small className="text-gray-500">
-            Nothing to see... yet. Add your first category! 🚀
-          </small>
-        </div>
+       <>
+       <motion.div
+  initial={{
+    opacity: 0,
+    scale: 0.9,
+    y: 30,
+  }}
+  animate={{
+    opacity: 1,
+    scale: 1,
+    y: 0,
+  }}
+  transition={{
+    duration: 0.4,
+    ease: "easeOut",
+  }}
+  className="
+    mb-4
+
+    flex
+    flex-col
+    items-center
+    justify-center
+
+    bg-white
+
+    border
+    border-gray-100
+
+    rounded-3xl
+
+    shadow-[0_10px_40px_rgba(0,0,0,0.07)]
+
+    py-0
+    px-0
+
+    text-center
+  "
+>
+
+
+  {/* Icon */}
+
+  <motion.div
+    animate={{
+      y:[0,-8,0],
+    }}
+
+    transition={{
+      repeat:Infinity,
+      duration:2,
+    }}
+
+    className="
+      w-24
+      h-24
+
+      rounded-full
+
+      bg-green-50
+
+      flex
+      items-center
+      justify-center
+
+      mb-5
+    "
+  >
+
+    <Layers
+      size={45}
+
+      className="
+        text-[#35A853]
+      "
+    />
+
+  </motion.div>
+
+
+
+
+  {/* Title */}
+
+  <h3
+    className="
+      text-xl
+      sm:text-2xl
+
+      font-black
+
+      text-gray-900
+    "
+  >
+
+    No Categories Created
+
+  </h3>
+
+
+
+
+  {/* Description */}
+
+  <p
+    className="
+      mt-2
+
+      text-sm
+
+      text-gray-500
+
+      max-w-md
+
+      leading-6
+    "
+  >
+
+    Your store doesn't have any product categories yet.
+    Create categories to organize your products and help customers find items easily.
+
+  </p>
+
+
+
+
+
+  {/* Info Tags */}
+
+  <div
+    className="
+      mt-5
+
+      flex
+      flex-wrap
+      justify-center
+
+      gap-2
+    "
+  >
+
+    {[
+      "🥦 Grocery",
+      "👕 Clothing",
+      "📱 Electronics",
+      "👟 Footwear",
+    ].map((item)=>(
+
+      <span
+        key={item}
+
+        className="
+          bg-green-50
+
+          border
+          border-green-100
+
+          text-green-700
+
+          px-3
+          py-1
+
+          rounded-full
+
+          text-xs
+
+          font-semibold
+        "
+      >
+
+        {item}
+
+      </span>
+
+    ))}
+
+  </div>
+
+
+
+</motion.div>
+       </>
       )}
     </>
   );

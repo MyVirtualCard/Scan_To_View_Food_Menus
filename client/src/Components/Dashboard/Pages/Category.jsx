@@ -194,7 +194,7 @@ const filteredCategories =
                 Please Create Your Store in My Store Section....{" "}
                 <Link
                   to={"/client/My-Shop"}
-                  className="text-sm text-blue-700 flex gap-1 place-items-center"
+                  className="text-sm text-[#35A853] flex gap-1 place-items-center"
                 >
                   <FaArrowLeft /> Create Store
                 </Link>{" "}
@@ -230,77 +230,372 @@ const filteredCategories =
                 
 
                 <div className="category_content w-full">
-                  <div className="header_session w-full flex flex-col sm:flex-row justify-between items-start sm:items-center sm:gap-2 gap-4 sm:px-3 px-1">
-                    <div className="title sm:hidden block w-full  justify-start font-semibold text-[1.2rem]">
-                      <h4>All Product Categories</h4>
-                    </div>
-                    {/* Left: Usage Info */}
-                    <div className="w-full sm:w-auto">
-                      <Usage limit={limit} usage={usage} title="Category" />
-                    </div>
+  
 
-                    {/* Right: Add Category Button */}
-                    {usage < limit && (
-                      <button
-                        onClick={() => setCategoryFormToggle(true)}
-                        className="flex items-center justify-center gap-2 w-50 sm:w-auto bg-gradient-to-r from-green-400 to-green-600 text-white px-5 py-2.5 rounded-sm font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-400 transition-all duration-300 active:scale-[0.98]"
-                        disabled={usage >= limit}
-                      >
-                        <IoMdAdd className="text-lg" />
-                        <span>Add Category</span>
-                      </button>
-                    )}
-                  </div>
-<div className="w-full mt-4 px-2 sm:px-3">
 
-  <div className="
-    flex gap-2 overflow-x-auto pb-2
-    sm:flex-wrap sm:overflow-visible
-  ">
-    
-    {["all", "Grocery", "Clothing", "Footwear", "Electronics"].map((type) => {
-      const isActive = categoryType === type;
+{/* Category Page Header */}
+<div
+  className="
+    bg-white
+    rounded-2xl
+    border
+    border-gray-100
+    shadow-[0_8px_30px_rgba(0,0,0,0.06)]
+
+    p-2
+    sm:p-2
+    mb-6
+  "
+>
+
+
+  {/* Top Section */}
+
+  <div
+    className="
+      flex
+      flex-col
+      lg:flex-row
+
+      justify-between
+      gap-5
+
+      lg:items-start
+    "
+  >
+
+
+    {/* Title */}
+
+    <div>
+
+      <h2
+        className="
+          text-xl
+          sm:text-2xl
+
+          font-black
+
+          text-gray-900
+
+          flex
+          items-center
+          gap-2
+        "
+      >
+
+        🛍️ Store Categories
+
+      </h2>
+
+
+      <p
+        className="
+          mt-1
+
+          text-sm
+          text-gray-500
+        "
+      >
+
+        Organize your products and manage store collections.
+
+      </p>
+
+
+    </div>
+
+
+
+
+
+    {/* Actions */}
+
+    <div
+      className="
+        flex
+        flex-col
+        sm:flex-row
+
+        gap-3
+
+        sm:items-center
+      "
+    >
+
+
+      {/* Usage */}
+
+      <div
+        className="
+          bg-green-50
+          border
+          border-green-100
+
+          rounded-xl
+
+          sm:px-3
+          px-1
+          py-2
+        "
+      >
+
+        <Usage
+          limit={limit}
+          usage={usage}
+          title="Category"
+        />
+
+
+      </div>
+
+
+
+
+      {/* Add Category */}
+
+      {usage < limit && (
+
+        <button
+          onClick={() =>
+            setCategoryFormToggle(true)
+          }
+
+          disabled={usage >= limit}
+
+          className="
+            group
+
+            flex
+            items-center
+            justify-center
+            gap-2
+
+
+            px-6
+            py-3
+
+
+            rounded-sm
+
+
+            bg-gradient-to-r
+            from-[#35A853]
+            to-[#55C96C]
+
+
+            text-white
+            text-sm
+
+            font-bold
+
+
+            shadow-lg
+            shadow-green-200
+
+
+            hover:-translate-y-1
+
+            active:scale-95
+
+            transition-all
+            duration-300
+          "
+        >
+
+          <IoMdAdd
+            className="
+              text-xl
+
+              group-hover:rotate-90
+
+              transition
+            "
+          />
+
+          Create Category
+
+
+        </button>
+
+      )}
+
+
+
+    </div>
+
+
+
+  </div>
+
+
+
+
+
+
+  {/* Category Type Filters */}
+
+  <div
+    className="
+      sm:mt-2
+mt-4
+      flex
+      gap-3
+
+      overflow-x-auto
+
+      sm:flex-wrap
+
+      pb-2
+    "
+  >
+
+
+    {[
+      {
+        name:"all",
+        label:"All",
+        icon:"✨"
+      },
+
+      {
+        name:"Grocery",
+        label:"Grocery",
+        icon:"🥦"
+      },
+
+      {
+        name:"Clothing",
+        label:"Fashion",
+        icon:"👕"
+      },
+
+      {
+        name:"Footwear",
+        label:"Footwear",
+        icon:"👟"
+      },
+
+      {
+        name:"Electronics",
+        label:"Electronics",
+        icon:"📱"
+      }
+
+    ].map((item)=>{
+
+
+      const isActive =
+        categoryType === item.name;
+
+
 
       return (
+
         <button
-          key={type}
-          onClick={() => setCategoryType(type)}
+
+          key={item.name}
+
+          onClick={() =>
+            setCategoryType(item.name)
+          }
+
+
           className={`
-            flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2
-            rounded-full text-sm font-medium whitespace-nowrap
-            transition-all duration-200 shrink-0
+            shrink-0
+
+            flex
+            items-center
+            gap-2
+
+
+            px-5
+            py-2.5
+
+
+            rounded-full
+
+
+            text-sm
+            font-bold
+
+
+            border
+
+
+            transition-all
+            duration-300
+
+
             ${
               isActive
-                ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md"
-                : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
+
+              ? `
+
+              bg-gradient-to-r
+              from-[#E8FFEE]
+              to-[#D6F8DE]
+
+              text-[#35A853]
+
+              border-green-300
+
+              shadow-md
+              shadow-green-100
+
+              `
+
+
+              :
+
+              `
+
+              bg-gray-50
+
+              text-gray-500
+
+              border-gray-200
+
+
+              hover:bg-green-50
+              hover:text-green-600
+              hover:border-green-200
+
+              `
+
             }
+
+
           `}
         >
-          {/* Icons */}
+
+
           <span className="text-base">
-            {type === "Grocery" && "🥦"}
-            {type === "Clothing" && "👕"}
-            {type === "Footwear" && "👟"}
-            {type === "Electronics" && "📱"}
-            {type === "all" && "✨"}
+
+            {item.icon}
+
           </span>
 
-          <span className="capitalize">{type}</span>
+
+          <span>
+
+            {item.label}
+
+          </span>
+
+
         </button>
-      );
+
+      )
+
     })}
+
+
   </div>
+
+
 </div>
-                  {/* <CategoryList
-                    category={category}
-                    shop={shop}
-                    setSeletedCategory={setSeletedCategory}
-                    setDeleteCategoryId={setDeleteCategoryId}
-                    setCategoryEditFormToggle={setCategoryEditFormToggle}
-                    setSingleCategoryId={setSingleCategoryId}
-                    DeleteCategoryId={DeleteCategoryId}
-                    HandleCategoryDelete={HandleCategoryDelete}
-                  /> */}
+             
                   <CategoryList
   category={filteredCategories}
   shop={shop}

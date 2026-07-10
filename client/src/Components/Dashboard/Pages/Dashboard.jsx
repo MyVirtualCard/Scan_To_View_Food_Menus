@@ -76,63 +76,237 @@ const Dashboard = () => {
   const TotalItems = items?.length || 0;
   const TotalClients = clients?.length || 0;
   const TotalOrders = orders.length || 0;
-  // Reusable Stat Card
-  const StatCard = ({ icon: Icon, title, value, gradient }) => (
+// Reusable Seller Dashboard Stat Card
+// Premium Seller Dashboard Stat Card
+const StatCard = ({ icon: Icon, title, value, gradient }) => (
+  <div
+    className="
+      relative
+      group
+      overflow-hidden
+
+      bg-white
+
+      rounded-[22px]
+
+      border
+      border-gray-100
+
+      p-5
+
+      shadow-[0_10px_35px_rgba(0,0,0,0.07)]
+
+      hover:shadow-[0_20px_50px_rgba(0,0,0,0.13)]
+
+      hover:-translate-y-1
+
+      transition-all
+      duration-300
+    "
+  >
+
+
+    {/* Glow Background */}
+    <div
+      className={`
+        absolute
+        -top-12
+        -right-12
+
+        w-36
+        h-36
+
+        rounded-full
+        blur-3xl
+
+        opacity-20
+
+        ${gradient}
+
+        group-hover:opacity-30
+
+        transition
+      `}
+    />
+
+
+    {/* Top */}
     <div
       className="
-      relative group overflow-hidden 
-      bg-white 
-      
-      shadow-[0_2px_10px_rgba(0,0,0,0.13)] hover:shadow-[0_4px_25px_rgba(0,0,0,0.15)] 
-             transform hover:scale-105 transition-all duration-300
-      rounded-lg 
-      border
-      border-gray-300 sm:border-gray-200
-      px-4 py-4 sm:px-6 sm:py-6 
-    
-      
-      flex flex-col sm:flex-row 
-      items-center sm:items-start 
-      justify-center sm:justify-start 
-      text-center sm:text-left
-    "
+        relative
+        z-10
+
+        flex
+        items-start
+        justify-between
+      "
     >
-      {/* Soft gradient background accent */}
-      <div className={`absolute inset-0 opacity-10 blur-2xl ${gradient}`}></div>
+
+
+      {/* Text */}
+
+      <div>
+
+        <p
+          className="
+            text-gray-500
+
+            text-[13px]
+
+            font-semibold
+          "
+        >
+          {title}
+        </p>
+
+
+        <h3
+          className="
+            mt-2
+
+            text-3xl
+
+            font-black
+
+            text-gray-900
+          "
+        >
+
+          {
+            typeof value === "number"
+            ? value.toString().padStart(2,"0")
+            : value
+          }
+
+        </h3>
+
+
+      </div>
+
+
+
+
+      {/* Icon */}
 
       <div
         className={`
-        flex-shrink-0
-        ${gradient}
-        w-10 h-10 sm:w-16 sm:h-16 
-        flex items-center justify-center 
-        rounded-xl text-white shadow-md 
-        transform group-hover:scale-110 
-        transition-transform duration-500
-        mb-2 sm:mb-0
-      `}
+          ${gradient}
+
+          w-12
+          h-12
+
+          rounded-2xl
+
+          flex
+          items-center
+          justify-center
+
+          text-white
+
+          shadow-xl
+
+          group-hover:scale-110
+          group-hover:rotate-6
+
+          transition-all
+          duration-300
+        `}
       >
-        <Icon size={20} className="sm:size-[28px]" />
+
+        <Icon size={25}/>
+
       </div>
 
-      <div className="relative z-1 sm:ml-5">
-        <p className="text-gray-500 text-[12px] sm:text-sm font-medium">
-          {title}
-        </p>
-        <h3 className="text-lg sm:text-3xl font-extrabold text-gray-800 tracking-tight">
-          {value <= 9 ? `0${value}` : value}
-        </h3>
-      </div>
+
     </div>
-  );
 
+
+
+
+    {/* Footer */}
+
+    <div
+      className="
+        relative
+        z-10
+
+        mt-5
+
+        flex
+        items-center
+        justify-between
+      "
+    >
+
+
+      <span
+        className="
+          text-xs
+
+          bg-green-50
+
+          text-green-600
+
+          px-3
+          py-1
+
+          rounded-full
+
+          font-bold
+        "
+      >
+
+        ↑ Active
+
+      </span>
+
+
+
+      <span
+        className="
+          text-xs
+          text-gray-400
+        "
+      >
+
+        Updated
+
+      </span>
+
+
+    </div>
+
+
+
+
+
+    {/* Gradient bottom bar */}
+
+    <div
+      className={`
+        absolute
+
+        bottom-0
+        left-0
+
+        h-[4px]
+        w-full
+
+        ${gradient}
+
+      `}
+    />
+
+
+  </div>
+);
   return (
     <div className="dashboard_page_container sm:p-6 p-1  bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       {/* Welcome Section */}
       <div className="flex items-center justify-between mb-2 sm:mb-5">
         <h4 className="text-2xl lg:text-4xl font-extrabold text-gray-800 tracking-tight">
           Hi,{" "}
-          <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+          <span className=" bg-gradient-to-r from-[#35A853] to-[#289144] bg-clip-text text-transparent">
             {`${user?.firstname}`}
           </span>{" "}
           👋
@@ -149,71 +323,114 @@ const Dashboard = () => {
         Quick Status
       </h5>
 
-      <div
-        className="
+
+<div
+  className="
     grid
-    grid-cols-2           /* 🟢 2 columns by default (mobile) */
-    sm:grid-cols-2        /* stays 2 columns on small screens */
-    lg:grid-cols-3        /* expands to 3 on large screens */
-    gap-3 sm:gap-5 lg:gap-8
-    mb-6
-    px-2 sm:px-0
- 
+    grid-cols-2
+    sm:grid-cols-2
+    lg:grid-cols-3
+    xl:grid-cols-3
+
+    gap-3
+    sm:gap-5
+
+    mb-8
+
+    px-2
+    sm:px-0
   "
-      >
-        {/* Shops Overview */}
-        <StatCard
-          icon={Store}
-          title="Total Stores"
-          value={TotalShop}
-          gradient="bg-gradient-to-r from-purple-500 to-pink-500"
-          animation="animate-fadeInUp "
-         
-        />
+>
 
-        <StatCard
-          icon={Users}
-          title="Total Clients"
-          value={TotalClients}
-          gradient="bg-gradient-to-r from-indigo-500 to-purple-500"
-          animation="animate-fadeInUp delay-150"
-        />
+  {/* Stores */}
+  <StatCard
+    icon={Store}
+    title="My Stores"
+    value={TotalShop}
+    gradient="
+      bg-gradient-to-br
+      from-[#35A853]
+      to-[#1F8A3B]
+    "
+    animation="animate-fadeInUp"
+  />
 
-        {/* Products Overview */}
-        <StatCard
-          icon={Layers}
-          title="Categories"
-          value={TotalCategory}
-          gradient="bg-gradient-to-r from-blue-500 to-cyan-500"
-          animation="animate-fadeInUp delay-300"
-        />
 
-        <StatCard
-          icon={Package}
-          title="Products / Items"
-          value={TotalItems}
-          gradient="bg-gradient-to-r from-green-500 to-emerald-500"
-          animation="animate-fadeInUp delay-450"
-        />
 
-        {/* Orders & Revenue */}
-        <StatCard
-          icon={ShoppingCart}
-          title="Total Orders"
-          value={TotalOrders}
-          gradient="bg-gradient-to-r from-orange-500 to-yellow-500"
-          animation="animate-fadeInUp delay-600"
-        />
 
-        <StatCard
-          icon={DollarSign}
-          title="Total Revenue"
-          value={`₹${revenue}`}
-          gradient="bg-gradient-to-r from-pink-500 to-red-500"
-          animation="animate-fadeInUp delay-750"
-        />
-      </div>
 
+  {/* Categories */}
+  <StatCard
+    icon={Layers}
+    title="Categories"
+    value={TotalCategory}
+    gradient="
+      bg-gradient-to-br
+      from-[#A855F7]
+      to-[#7E22CE]
+    "
+    animation="animate-fadeInUp delay-300"
+  />
+
+
+
+  {/* Products */}
+  <StatCard
+    icon={Package}
+    title="Products"
+    value={TotalItems}
+    gradient="
+      bg-gradient-to-br
+      from-[#F59E0B]
+      to-[#D97706]
+    "
+    animation="animate-fadeInUp delay-450"
+  />
+
+
+  {/* Customers */}
+  <StatCard
+    icon={Users}
+    title="Customers"
+    value={TotalClients}
+    gradient="
+      bg-gradient-to-br
+      from-[#3B82F6]
+      to-[#1D4ED8]
+    "
+    animation="animate-fadeInUp delay-150"
+  />
+
+  {/* Orders */}
+  <StatCard
+    icon={ShoppingCart}
+    title="Orders"
+    value={TotalOrders}
+    gradient="
+      bg-gradient-to-br
+      from-[#14B8A6]
+      to-[#0F766E]
+    "
+    animation="animate-fadeInUp delay-600"
+  />
+
+
+
+  {/* Revenue */}
+  <StatCard
+    icon={DollarSign}
+    title="Revenue"
+    value={`₹${revenue}`}
+    gradient="
+      bg-gradient-to-br
+      from-[#166534]
+      to-[#052E16]
+    "
+    animation="animate-fadeInUp delay-750"
+  />
+
+
+</div>
       {/* Overview Chart */}
       <div className="bg-white p-0 pb-20 transform transition-all duration-500 hover:scale-[1.01]">
         <OverviewChart

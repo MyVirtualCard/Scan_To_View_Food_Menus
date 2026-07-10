@@ -29,7 +29,7 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
     >
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full shadow-md">
+        <div className="p-3  bg-gradient-to-r from-[#35A853] to-[#289144] rounded-full shadow-md">
           <Store size={20} className="text-white" />
         </div>
         <h2 className="text-lg sm:text-2xl font-extrabold text-gray-800 tracking-tight">
@@ -46,8 +46,8 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
           >
             <defs>
               <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7c3aed" stopOpacity={0.95} />
-                <stop offset="100%" stopColor="#9333ea" stopOpacity={0.75} />
+                <stop offset="0%" stopColor="#289144" stopOpacity={0.95} />
+                <stop offset="100%" stopColor="#35A853" stopOpacity={0.75} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="4 4" stroke="#e5e7eb" />
@@ -55,15 +55,16 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
               dataKey="name"
               tick={{
                 fontSize: window.innerWidth < 640 ? 11 : 13,
-                fill: "#374151",
+                fill: "#c5f7d5",
                 fontWeight: 600,
               }}
             />
+           
             <YAxis
               allowDecimals={false}
               tick={{
                 fontSize: window.innerWidth < 640 ? 10 : 12,
-                fill: "#6b7280",
+                fill: "#c5f7d5",
               }}
             />
             <Tooltip
@@ -82,7 +83,7 @@ const OverviewChart = ({ TotalShop, TotalCategory, TotalItems }) => {
                   <text
                     x={x + 15}
                     y={y - 8}
-                    fill="#4b5563"
+                    fill="#c5f7d5"
                     textAnchor="middle"
                     fontSize={window.innerWidth < 640 ? 11 : 13}
                     fontWeight="bold"

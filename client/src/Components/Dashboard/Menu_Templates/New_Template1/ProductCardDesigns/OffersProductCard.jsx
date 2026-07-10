@@ -82,7 +82,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
     item?.productType === "Electronics" &&
     Array.isArray(item?.electronicsVariants) &&
     item.electronicsVariants.length > 0;
-  const hasVariants = isGrocery || isClothing || isFootwear || isElectronics;
+  // const hasVariants = isGrocery || isClothing || isFootwear || isElectronics;
 
   const [selectedVariant, setSelectedVariant] = useState(
     isGrocery
@@ -326,7 +326,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
 
     if (isGrocery) {
       if (!selectedVariant) return null;
-console.log(selectedVariant)
+
       return {
         type: "Grocery",
         variantId: selectedVariant._id,
@@ -720,7 +720,26 @@ const handleOpenProduct = () => {
       )}
     </div>
   );
+const productVariants =
+  item?.productType === "Grocery"
+    ? item?.variants || []
+    : item?.productType === "Clothing"
+    ? item?.sizes || []
+    : item?.productType === "Footwear"
+    ? item?.footwearVariants || []
+    : item?.productType === "Electronics"
+    ? item?.electronicsVariants || []
+    : [];
 
+
+const variantCount = productVariants.length;
+
+
+const hasVariants = variantCount > 0;
+
+const hasMultipleVariants = variantCount > 1;
+
+const hasSingleVariant = variantCount === 1;
   return (
     <div
     
@@ -759,7 +778,7 @@ const handleOpenProduct = () => {
             e.stopPropagation();
             toggleWishlist(item, resolvedSelection);
           }}
-          className="absolute top-0 right-1 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white"
+          className="absolute top-1 right-1 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white"
         >
           <Heart
             size={20}
@@ -823,7 +842,7 @@ const handleOpenProduct = () => {
                 key={index}
                 src={img}
                 alt={item?.itemName}
-                className={`absolute top-0 left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500 ${
+                className={`absolute top-0 overflow-hidden left-0 h-[100%] sm:h-[200px] w-full object-contain transition-opacity duration-500 ${
                   index === hoverIndex ? "opacity-100" : "opacity-0"
                 } ${isOutOfStock ? "opacity-50 grayscale" : ""}`}
                 loading="lazy"
@@ -834,7 +853,7 @@ const handleOpenProduct = () => {
             <img
               src={images[0]}
               alt={item?.itemName}
-              className={`absolute top-0 left-0 h-[100%] sm:h-[200px]  w-full object-contain transition-opacity duration-500"
+              className={`absolute overflow-hidden top-0 left-0 h-[100%] sm:h-[200px]  w-full object-contain transition-opacity duration-500"
                 } ${isOutOfStock ? "opacity-50 grayscale" : ""}`}
               loading="lazy"
               onError={(e) => (e.target.src = "/placeholder.png")}
@@ -940,7 +959,7 @@ const handleOpenProduct = () => {
         )}
       </div>
 
-      <div className="px-2 py-1.5 space-y-1">
+      {/* <div className="px-1 py-1 space-y-1">
         <div
           className={`inline-flex items-center gap-1.5 rounded-md px-0 py-[5px] text-[11px] font-semibold ${typeStyle.bg} ${typeStyle.text}`}
         >
@@ -971,20 +990,7 @@ const handleOpenProduct = () => {
   )}
 </h3>
 
-        {/* <div className="mt-1 flex place-items-center gap-2">
-          <span
-            className="text-[1.2rem] font-bold leading-none"
-            style={{ color: cardTheme.price }}
-          >
-            ₹{displayPrice}
-          </span>
 
-          {originalPrice > displayPrice && (
-            <span className="text-[0.9rem] leading-none text-[#8a8a8a] line-through">
-              ₹{originalPrice}
-            </span>
-          )}
-        </div> */}
         <div className="mt-1 flex items-end gap-2">
           <span
             className="text-[16px] font-extrabold"
@@ -1005,17 +1011,7 @@ const handleOpenProduct = () => {
             <button
               type="button"
               onClick={handleOpenVariantSheet}
-              // className={`
-              //   w-full flex items-center justify-between
-              //   px-2 py-1.5
-              //   rounded-md
-              //   border border-gray-200
-              //   bg-gray-50
-              //   text-[12px] font-medium text-gray-800
-              //   transition-all duration-200
-              // hover:bg-green-50
-              //   active:scale-[0.98]
-              // `}
+            
               className="
   w-full flex items-center justify-between
   px-1 py-1.5
@@ -1042,9 +1038,7 @@ const handleOpenProduct = () => {
                 e.currentTarget.style.backgroundColor = "#f9fafb";
               }}
             >
-              {/* <span className="truncate">
-        {selectedLabel || "Select Variant"}
-      </span> */}
+      
               <span className="truncate">
                 {selectedLabel}
                 <span className="ml-2 text-[10px] text-gray-400">(change)</span>
@@ -1085,8 +1079,552 @@ const handleOpenProduct = () => {
             </p>
           </div>
         )}
+      </div> */}
+
+
+{/* PRODUCT INFO */}
+
+<div
+  className="
+    px-1
+    pb-2
+
+    space-y-2
+
+    bg-white
+  "
+>
+
+
+{/* Category Badge */}
+
+<div
+className="
+inline-flex
+items-center
+gap-1.5
+
+rounded-full
+
+bg-green-50
+
+px-2
+py-1
+
+text-[10px]
+font-bold
+
+text-green-700
+"
+>
+
+<span
+className="
+w-2
+h-2
+
+rounded-full
+
+bg-green-800
+"
+/>
+
+{item?.productType || "Product"}
+
+</div>
+
+
+
+
+
+
+{/* Product Name */}
+
+<h3
+
+ref={titleRef}
+
+onClick={
+!isOutOfStock
+? handleOpenProduct
+: undefined
+}
+
+
+onMouseEnter={
+!isOutOfStock
+?
+()=>setIsHovered(true)
+:
+undefined
+}
+
+
+onMouseLeave={
+!isOutOfStock
+?
+()=>setIsHovered(false)
+:
+undefined
+}
+
+
+className={`
+line-clamp-2
+text-[13px]
+
+leading-snug
+
+font-semibold
+
+transition
+
+${
+
+isOutOfStock
+
+?
+
+"cursor-default text-gray-400"
+
+:
+
+"cursor-pointer text-gray-800 hover:text-blue-600"
+
+}
+
+`}
+
+>
+
+
+{item?.itemName}
+
+
+
+{
+isSingleLine && selectedLabel && (
+
+<span
+className="
+font-medium
+text-gray-500
+"
+>
+
+{" "} - {selectedLabel}
+
+
+</span>
+
+)
+
+}
+
+
+</h3>
+
+
+
+
+
+
+{/* Price */}
+
+<div
+className="
+flex
+items-center
+gap-2
+
+"
+>
+
+
+<span
+className="
+text-[19px]
+font-bold
+
+
+"
+    style={{ color: cardTheme.price }}
+>
+
+₹{displayPrice}
+
+</span>
+
+
+
+
+{
+originalPrice > displayPrice && (
+
+<span
+className="
+text-xs
+
+line-through
+
+text-gray-400
+"
+>
+
+₹{originalPrice}
+
+
+</span>
+
+)
+
+}
+
+
+</div>
+
+
+
+
+
+
+
+
+{/* Variant Selector */}
+
+{/* 
+{
+hasVariants ? (
+
+
+<div
+onClick={(e)=>e.stopPropagation()}
+>
+
+
+<button
+
+type="button"
+
+
+onClick={handleOpenVariantSheet}
+
+
+className="
+w-full
+
+flex
+items-center
+justify-between
+
+px-0
+
+
+rounded-xl
+
+
+bg-gray-50
+
+border
+border-gray-200
+
+
+hover:bg-green-50
+hover:border-green-400
+
+
+transition-all
+"
+
+>
+
+
+<div
+className="
+flex
+flex-col
+items-start
+overflow-hidden
+"
+>
+
+
+<span
+className="
+text-xs
+font-bold
+
+text-gray-700
+
+truncate
+"
+>
+
+{selectedLabel}
+
+
+</span>
+
+
+
+<span
+className="
+text-[10px]
+
+text-green-800
+
+font-semibold
+"
+>
+
+Change option
+
+
+</span>
+
+
+</div>
+
+
+<ChevronDown
+className="
+w-4
+h-4
+
+text-gray-500
+"
+/>
+
+
+</button>
+
+
+</div>
+
+
+
+):(
+
+
+<span
+className="
+inline-flex
+
+w-fit
+
+bg-green-50
+
+text-green-700
+
+px-3
+py-1
+
+
+rounded-full
+
+text-xs
+
+font-bold
+"
+>
+
+
+{selectedLabel}
+
+
+</span>
+
+
+)
+
+} */}
+
+
+{/* Variant Selector */}
+
+
+{/* Multiple Variants - Allow Change */}
+
+{hasMultipleVariants ? (
+
+  <div onClick={(e)=>e.stopPropagation()}>
+
+    <button
+
+      type="button"
+
+      onClick={handleOpenVariantSheet}
+
+      className="
+inline-flex
+items-center
+gap-1.5
+
+rounded-full
+
+bg-green-50
+
+px-2
+py-1
+
+text-[10px]
+font-bold
+
+text-green-700
+"
+    >
+
+
+      <div
+        className="
+          flex
+          flex-col
+          items-start
+          overflow-hidden
+        "
+      >
+
+        <span
+          className="
+            text-xs
+            font-bold
+            text-gray-700
+            truncate
+          "
+        >
+
+          {selectedLabel}
+
+        </span>
+
+
+        <span
+          className="
+            text-[10px]
+
+
+            font-semibold
+          "
+              style={{ color: cardTheme.price }}
+        >
+
+          Change option
+
+        </span>
+
+
       </div>
 
+
+
+      <ChevronDown
+        className="
+          w-4
+          h-4
+          text-gray-500
+        "
+      />
+
+
+    </button>
+
+  </div>
+
+
+) : hasSingleVariant ? (
+
+
+  /* Single Variant - Fixed */
+
+<div
+className="
+inline-flex
+items-center
+gap-1
+
+w-fit
+
+bg-gray-50
+
+border
+border-gray-200
+
+text-gray-700
+
+px-0
+py-1.5
+
+rounded-lg
+
+text-xs
+font-semibold
+"
+>
+
+<span>
+📦
+</span>
+
+{selectedLabel}
+
+
+</div>
+
+) : (
+
+  /* No Variant */
+
+  <span
+    className="
+      inline-flex
+
+      bg-gray-50
+
+      text-gray-500
+
+      px-3
+      py-1
+
+      rounded-lg
+
+      text-xs
+      font-medium
+    "
+  >
+
+    Standard Product
+
+  </span>
+
+)}
+
+
+
+
+
+{/* Savings */}
+
+        {discount > 0 && (
+          <div
+            className="mt-1.5 border border-dashed px-1.5 py-1 text-[10px] font-medium leading-none w-fit"
+            style={{
+              borderColor: hexToRGBA(cardTheme.savedPrice, 0.4),
+              backgroundColor: hexToRGBA(cardTheme.savedPrice, 0.12), // light shade
+              color: hexToRGBA(cardTheme.savedPrice, 1),
+            }}
+          >
+            <p
+              className="text-[11px] font-medium mt-0.5"
+              style={{ color: cardTheme.savedPrice }}
+            >
+              💚 Save ₹{Math.max(0, originalPrice - displayPrice).toFixed(0)}
+            </p>
+          </div>
+        )}
+
+
+
+</div>
       {isVariantSheetOpen &&
         String(activePopupProduct?._id) === String(item?._id) && (
           <div

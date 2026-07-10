@@ -12,7 +12,7 @@ import { MdReadMore } from "react-icons/md";
 import { IoIosCloseCircle } from "react-icons/io";
 import { FaMapLocationDot } from "react-icons/fa6";
 import { AiOutlineDelete } from "react-icons/ai";
-import { CiPhone } from "react-icons/ci";
+import { CiLocationOn, CiPhone } from "react-icons/ci";
 import { BiSolidCategoryAlt } from "react-icons/bi";
 import { BiSolidFoodMenu } from "react-icons/bi";
 import Lottie from "lottie-react";
@@ -161,8 +161,7 @@ useEffect(() => {
     );
   }
 const canAccessStore = hasActivePlan || hasActiveDemo;
-console.log(hasActiveDemo)
-console.log(canAccessStore)
+
   return (
     <>
       <AnimatePresence>
@@ -173,7 +172,7 @@ console.log(canAccessStore)
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="hidden md:block z-[10] "
+          className="block md:block z-[10] "
         >
           {canAccessStore ? (
             <>
@@ -208,7 +207,7 @@ console.log(canAccessStore)
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3, duration: 0.8 }}
                   >
-                    <h2 className="text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-500 mb-3 drop-shadow-sm">
+                    <h2 className="text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#35A853] to-[#289144] mb-3 drop-shadow-sm">
                       Start Your Online Business Today 🚀
                     </h2>
                     <p className="text-gray-600 text-base md:text-sm max-w-xl mx-auto leading-relaxed">
@@ -227,7 +226,7 @@ console.log(canAccessStore)
                   >
                     <motion.button
                       onClick={() => setOpenForm(true)}
-                      className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-4 py-3 rounded-sm shadow-lg hover:shadow-xl hover:from-purple-600 hover:to-indigo-600 transition-all text-md font-semibold"
+                      className="flex items-center gap-2  bg-gradient-to-r from-[#35A853] to-[#289144] text-white px-4 py-3 rounded-sm shadow-lg hover:shadow-xl hover:from-[#289144] hover:to-[#35A853] transition-all text-md font-semibold"
                       whileHover={{ scale: 1.05, y: -4 }}
                       whileTap={{ scale: 0.95 }}
                     >
@@ -279,21 +278,35 @@ console.log(canAccessStore)
                 <>
                   {/* Created Shop Detail Box page */}
 
-                  <div className="p-6">
+                  <div className="p-2 sm:p-6">
                     {shop?.length > 0 && (
                       <>
-                        {/* Title */}
-                        {!FullDescription && (
-                          <h3 className="text-2xl font-semibold text-gray-800 mb-6">
-                            Your Shop Basic Info
-                          </h3>
-                        )}
+{/* Shop Basic Info */}
 
+{!FullDescription && (
+  <div className="mb-6">
+
+    <h3
+      className="
+        text-2xl
+        font-black
+        text-gray-900
+      "
+    >
+      🏪 Your Store Overview
+    </h3>
+
+    <p className="text-sm text-gray-500 mt-1">
+      Manage your store details, products and settings
+    </p>
+
+  </div>
+)}
                         {/* Full description popup */}
                         <AnimatePresence>
                           {FullDescription && (
                             <motion.div
-                              className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+                              className="fixed inset-0 bg-black/20 flex items-center justify-center z-50"
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
@@ -324,171 +337,766 @@ console.log(canAccessStore)
                           )}
                         </AnimatePresence>
 
-                        <div className="overflow-x-auto mt-10">
-                          <table className="table-auto w-full border-collapse">
-                            <thead className="bg-violet-500 text-white font-medium text-sm sticky top-0 z-10 rounded rounded-tl-xl rounded-tr-xl">
-                              <tr>
-                                <th className="px-4 py-3 text-left w-[220px">
-                                  Shop
-                                </th>
-                                <th className="px-4 py-3 text-left">
-                                  Description
-                                </th>
-                                <th className="px-4 py-3 text-left">
-                                  Location
-                                </th>
-                                <th className="px-4 py-3">Categories</th>
-                                <th className="px-4 py-3">Items</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3 text-center">
-                                  Actions
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="bg-gray-200 hover:bg-gray-350 transition transform">
-                              {shop.map((data, index) => (
-                                <tr key={index}>
-                                  {/* Shop Name + Logo */}
-                                  <td className="px-4 py-3 flex flex-col items-start gap-1 w-[220px] ">
-                                    <img
-                                      src={
-                                        data.logo?.url ||
-                                        "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                                      }
-                                      alt="logo"
-                                      className="max-w-[70%] max-h-[60px]  rounded-sm object-cover"
-                                    />
-                                    <div>
-                                      <p className=" text-gray-800 font-medium">
-                                        {data.shopName}
-                                      </p>
-                                      <small className="text-gray-500">
-                                        {data.type}
-                                      </small>
-                                    </div>
-                                  </td>
+                 
 
-                                  {/* Description */}
-                                  <td className="px-4 py-3 text-sm text-gray-600">
-                                    {data.description.length > 50
-                                      ? data.description.slice(0, 100) + "..."
-                                      : data.description}
-                                    <button
-                                      className="text-blue-600 text-xs ml-2 hover:underline"
-                                      onClick={() =>
-                                        setFullDescription(data.description)
-                                      }
-                                    >
-                                      Read More
-                                    </button>
-                                  </td>
 
-                                  {/* Location */}
-                                  <td className="px-4 py-3 text-sm text-gray-600 leading-snug">
-                                    {data.addressLine1}, {data.state},{" "}
-                                    {data.country} - {data.pincode}
-                                    <div className="text-gray-500 text-xs flex items-center gap-1 mt-1">
-                                      <CiPhone /> {data.phone}
-                                    </div>
-                                  </td>
+<div
+  className="
+    bg-white
+    rounded-lg
+    sm:rounded-3xl
+    border
+    border-gray-100
 
-                                  {/* Categories */}
-                                  <td className="px-4 py-3 text-center font-semibold text-gray-800">
-                                    {category?.length < 10 &&
-                                    category?.length > 0
-                                      ? "0" + category?.length
-                                      : category?.length}
-                                  </td>
+    shadow-[0_10px_35px_rgba(0,0,0,0.08)]
 
-                                  {/* Items */}
-                                  <td className="px-4 py-3 text-center font-semibold text-gray-800  ">
-                                    {items?.length < 10 && items?.length > 0
-                                      ? "0" + items?.length
-                                      : items?.length}
-                                  </td>
+    overflow-hidden
+  "
+>
 
-                                  {/* Status */}
-                                  <td className="px-4 py-3 text-center">
-                                    <span
-                                      className={`px-3 py-1 rounded-full text-xs font-semibold shadow-sm ${
-                                        data.shopName
-                                          ? "bg-green-100 text-green-700"
-                                          : "bg-red-100 text-red-700"
-                                      }`}
-                                    >
-                                      Active
-                                    </span>
-                                  </td>
+<div className="overflow-x-auto">
 
-                                  {/* Actions */}
-                                  <td className="px-4 py-3 text-center">
-                                    <div className="flex justify-center gap-2">
-                                      <button
-                                        onClick={() => {
-                                          setShopEditFormToggle(true);
-                                          setSingleShopId(data._id);
-                                        }}
-                                        className="text-gray-500 px-3 flex justify-center place-items-center gap-1 py-1 rounded-md text-sm hover:text-gray-600 transform hover:scale-105 transition"
-                                      >
-                                        <CiEdit />
-                                        Edit
-                                      </button>
-                                      <button
-                                        onClick={() => {
-                                          setDeletePopupToggle(true);
-                                          setDeleteShopId(data._id);
-                                        }}
-                                        className="text-red-500 flex justify-center place-items-center gap-1 px-3 py-1 rounded-md text-sm hover:text-red-600 transform hover:scale-105 transition"
-                                      >
-                                        <AiOutlineDelete />
-                                        Delete
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
+
+<table className="w-full">
+
+
+{/* HEADER */}
+
+<thead
+className="
+ bg-gradient-to-r
+ from-[#c5f7d5]
+ to-[#D7F8DF]
+
+ text-gray-700
+
+ text-sm
+"
+>
+
+<tr>
+
+{[
+"Shop",
+"Description",
+"Location",
+"Categories",
+"Items",
+"Status",
+"Actions"
+
+].map((head)=>(
+
+<th
+key={head}
+className="
+ px-5
+ py-4
+ sm:text-center
+ text-center
+ font-semibold
+ w-[250px] sm:w-auto
+"
+>
+{head}
+</th>
+
+))}
+
+
+</tr>
+
+
+</thead>
+
+
+
+
+
+<tbody className="
+
+ text-start
+">
+
+{shop.map((data,index)=>(
+
+
+<motion.tr
+
+key={index}
+
+initial={{
+opacity:0,
+y:15
+}}
+
+animate={{
+opacity:1,
+y:0
+}}
+
+transition={{
+delay:index * 0.1
+}}
+
+
+className="
+ border-b
+ border-gray-100
+
+ hover:bg-green-50/40
+
+ transition-all
+ duration-300
+"
+
+>
+
+
+{/* SHOP */}
+
+<td className="px-5 py-5 min-w-[250px]  sm:min-w-auto">
+
+
+<div className="flex items-center gap-2">
+
+
+<img
+
+src={
+data.logo?.url ||
+"https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+}
+
+className="
+ w-16
+ h-16
+
+ rounded-2xl
+
+ object-cover
+
+ border
+ border-green-100
+
+ shadow-md
+"
+
+/>
+
+
+<div className="flex flex-col justify-start place-items-start">
+
+<h4
+className="
+font-bold
+text-gray-900
+"
+>
+
+{data.shopName}
+
+</h4>
+
+
+<p
+className="
+text-xs
+text-gray-500
+"
+>
+{data.type}
+</p>
+
+
+</div>
+
+
+</div>
+
+
+
+</td>
+
+
+
+
+{/* Description */}
+
+<td
+className="
+px-5
+py-5
+
+text-sm
+text-gray-600
+
+min-w-[150px]
+ sm:min-w-auto
+"
+
+>
+
+
+{data.description.length > 80
+
+? data.description.slice(0,80)+"..."
+
+:data.description
+
+}
+
+
+{data.description.length > 80 && (
+
+<button
+
+onClick={()=>
+setFullDescription(data.description)
+}
+
+className="
+ml-2
+text-green-600
+font-semibold
+text-xs
+"
+
+>
+
+Read More
+
+</button>
+
+)}
+
+
+</td>
+
+
+
+
+
+{/* Location */}
+
+<td
+className="
+px-5 
+py-5
+text-sm
+text-gray-600
+flex
+flex-col
+text-start
+min-w-[250px]
+ sm:min-w-auto
+"
+>
+
+
+<div className="flex place-items-start justify-start gap-2">
+<CiLocationOn/>{data.addressLine1},
+{data.state}
+
+</div>
+
+
+<div
+className="
+mt-2
+text-xs
+text-green-600
+flex
+items-center
+gap-2
+"
+
+>
+
+<CiPhone/>
+
+{data.phone}
+
+
+</div>
+
+
+</td>
+
+
+
+
+
+{/* Category */}
+
+<td
+className="
+px-5
+py-5
+font-semibold
+text-center
+"
+
+>
+
+{category?.length
+?.toString()
+.padStart(1,"0")}
+
+</td>
+
+
+
+
+
+{/* Items */}
+
+<td
+className="
+px-5
+py-5
+font-semibold
+text-center
+"
+>
+
+{items?.length
+?.toString()
+.padStart(1,"0")}
+
+
+</td>
+
+
+
+
+
+{/* Status */}
+
+<td className="px-5 py-5">
+
+
+<span
+className="
+inline-flex
+items-center
+gap-1
+
+bg-green-100
+text-green-700
+
+px-4
+py-1.5
+
+rounded-full
+
+text-xs
+font-bold
+min-w-[80px]
+"
+
+>
+
+● Active
+
+</span>
+
+
+</td>
+
+
+
+
+
+{/* ACTIONS */}
+
+<td className="px-5 py-5">
+
+
+<div className="flex gap-2">
+
+
+<button
+
+onClick={()=>{
+setShopEditFormToggle(true);
+setSingleShopId(data._id);
+}}
+
+className="
+flex
+items-center
+gap-1
+
+px-4
+py-2
+
+rounded-sm
+
+bg-gray-100
+
+text-gray-600
+
+hover:bg-gray-100
+hover:text-gray-800
+
+transition
+"
+
+>
+
+<CiEdit/>
+
+Edit
+
+
+</button>
+
+
+
+
+
+<button
+
+onClick={()=>{
+
+setDeletePopupToggle(true);
+
+setDeleteShopId(data._id);
+
+}}
+
+className="
+flex
+items-center
+gap-1
+
+px-4
+py-2
+
+rounded-sm
+
+bg-red-50
+
+text-red-500
+
+hover:bg-red-50
+hover:text-red-800
+
+transition
+"
+
+>
+
+<AiOutlineDelete/>
+
+Delete
+
+</button>
+
+
+
+</div>
+
+
+</td>
+
+
+</motion.tr>
+
+
+))}
+
+
+</tbody>
+
+
+
+</table>
+
+
+</div>
+
+
+</div>
                       </>
                     )}
-                    {/* Delete Confirmation */}
-                    <AnimatePresence>
-                      {DeletePopupToggle && (
-                        <motion.div
-                          className="fixed inset-0  bg-black/40 flex items-center justify-center z-[999]"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                        >
-                          <motion.div
-                            className="bg-white rounded-sm  p-6 max-w-sm w-full text-center"
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.8, opacity: 0 }}
-                            transition={{ duration: 0.3 }}
-                          >
-                            <p className="text-gray-700 mb-4">
-                              Are you sure you want to delete this shop?
-                            </p>
-                            <div className="flex justify-center gap-4">
-                              <button
-                                className="px-4 py-2 rounded-sm border border-gray-400 text-gray-600 hover:bg-gray-100"
-                                onClick={() => setDeletePopupToggle(false)}
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                className="px-4 py-2 rounded-sm bg-red-600 text-white hover:bg-red-700"
-                                onClick={() => HandleShopDelete()}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </motion.div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+
+                 
+                   {/* Delete Confirmation */}
+<AnimatePresence>
+
+  {DeletePopupToggle && (
+
+    <motion.div
+      className="
+        fixed 
+        inset-0
+
+        bg-black/20
+        backdrop-blur-sm
+
+        flex
+        items-center
+        justify-center
+
+        z-[999]
+
+        px-4
+      "
+
+      initial={{
+        opacity:0
+      }}
+
+      animate={{
+        opacity:1
+      }}
+
+      exit={{
+        opacity:0
+      }}
+    >
+
+
+      <motion.div
+
+        initial={{
+          scale:0.8,
+          opacity:0,
+          y:40
+        }}
+
+        animate={{
+          scale:1,
+          opacity:1,
+          y:0
+        }}
+
+        exit={{
+          scale:0.8,
+          opacity:0,
+          y:40
+        }}
+
+        transition={{
+          duration:0.25,
+          ease:"easeOut"
+        }}
+
+
+        className="
+          bg-white
+
+          rounded-md
+
+          shadow-[0_20px_60px_rgba(0,0,0,.25)]
+
+          max-w-md
+          w-full
+
+          p-8
+
+          text-center
+
+          border
+          border-gray-100
+        "
+
+      >
+
+
+
+        {/* Icon */}
+
+        <motion.div
+
+          initial={{
+            rotate:-20,
+            scale:.8
+          }}
+
+          animate={{
+            rotate:0,
+            scale:1
+          }}
+
+          className="
+            mx-auto
+
+            w-20
+            h-20
+
+            rounded-full
+
+            bg-red-50
+
+            flex
+            items-center
+            justify-center
+
+            mb-5
+          "
+
+        >
+
+          <AiOutlineDelete
+            size={42}
+            className="
+              text-red-500
+            "
+          />
+
+
+        </motion.div>
+
+
+
+
+        {/* Title */}
+
+   <h2
+  className="
+    text-2xl
+    font-black
+    text-gray-900
+  "
+>
+  Delete Store Permanently?
+</h2>
+
+
+        {/* Description */}
+
+   <p
+  className="
+    mt-3
+    text-sm
+    text-gray-500
+    leading-6
+  "
+>
+
+  Are you sure you want to permanently delete this store?
+
+  <br />
+  <br />
+
+  Deleting this store will erase all related data including
+  <span className="font-bold text-red-500">
+    {" "}categories, products, items, orders, customers/users,
+    store settings and all business information.
+  </span>
+
+  <br />
+  <br />
+
+  This action cannot be undone.
+
+</p>
+
+
+
+
+
+        {/* Buttons */}
+
+        <div
+          className="
+            flex
+            gap-3
+
+            mt-8
+          "
+        >
+
+
+
+          <button
+
+            onClick={()=>setDeletePopupToggle(false)}
+
+            className="
+              flex-1
+
+              py-3
+
+              rounded-xl
+
+              bg-gray-100
+
+              text-gray-700
+
+              font-semibold
+
+              hover:bg-gray-200
+
+              transition
+            "
+
+          >
+
+            Cancel
+
+          </button>
+
+
+
+
+
+          <button
+
+            onClick={HandleShopDelete}
+
+            className="
+              flex-1
+
+              py-3
+
+              rounded-sm
+
+
+              bg-gradient-to-r
+              from-red-500
+              to-red-600
+
+
+              text-white
+
+              font-semibold
+
+              shadow-lg
+              shadow-red-200
+
+
+              hover:-translate-y-1
+
+              active:scale-95
+
+              transition-all
+            "
+
+          >
+
+            Delete Forever
+
+          </button>
+
+
+
+        </div>
+
+
+
+      </motion.div>
+
+
+
+    </motion.div>
+
+  )}
+
+</AnimatePresence>
                   </div>
                 </>
               )}
@@ -512,7 +1120,7 @@ console.log(canAccessStore)
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="w-full px-1 sm:px-2 lg:px-2 py-2 md:hidden block"
+          className="w-full px-1 sm:px-2 lg:px-2 py-2 md:hidden hidden"
         >
           {canAccessStore  ? (
             <>
@@ -537,7 +1145,7 @@ console.log(canAccessStore)
                     transition={{ delay: 0.3, duration: 0.6 }}
                   >
                     Your business journey starts here! 🚀 <br />
-                    <span className="text-purple-600 font-semibold text-sm sm:text-base">
+                    <span className="text-[#35A853] font-semibold text-sm sm:text-base">
                       Ready to add your first Shop?
                     </span>
                   </motion.p>

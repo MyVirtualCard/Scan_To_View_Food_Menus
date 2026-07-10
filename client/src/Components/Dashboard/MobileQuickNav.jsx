@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { BiLeftArrow, BiRightArrow } from "react-icons/bi";
 
 const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
   const location = useLocation();
@@ -63,15 +64,15 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
           transition={{ type: "spring", stiffness: 200, damping: 25 }}
-          className="fixed bottom-0 left-0 z-[30]  right-0 sm:hidden max-w-[98%] mx-auto"
+          className="fixed bottom-0 left-0 z-[30]  right-0 sm:hidden max-w-[100%] mx-auto"
         >
-          <div className="flex items-center justify-between bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-2 py-3 shadow-xl rounded-t-[1rem] backdrop-blur-md border-t border-white/10">
+          <div className="flex items-center justify-between   bg-gradient-to-r from-[#adf8c4] to-[#9de2ad]  text-black px-3 py-3 shadow-xl rounded-t-[2rem] backdrop-blur-md border-t border-white/10">
             {/* Left Arrow */}
             <motion.button
               whileTap={{ scale: 0.9 }}
               disabled={activeIndex === 0}
               onClick={() => handleMenuChange("prev")}
-              className={`p-1 rounded-full bg-white/20 ${
+              className={`p-2 rounded-full bg-white/20 ${
                 activeIndex === 0
                   ? "opacity-40 cursor-not-allowed"
                   : "hover:bg-white/30"
@@ -83,7 +84,7 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
                 transition={{ duration: 0.3 }}
                 className="text-lg font-bold"
               >
-                ◀
+                <BiLeftArrow/>
               </motion.span>
             </motion.button>
 
@@ -94,7 +95,7 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.3 }}
-              className="text-sm font-semibold uppercase tracking-wide text-center"
+              className="text-md font-semibold uppercase tracking-wide text-center"
             >
               <motion.span
                 animate={{ backgroundPositionX: "100%" }}
@@ -103,7 +104,7 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
                   repeat: Infinity,
                   ease: "linear",
                 }}
-                className="bg-gradient-to-r from-white via-white to-white bg-[length:200%_200%] bg-clip-text text-transparent"
+                className="bg-gradient-to-r from-black via-gray-600 to-black bg-[length:200%_200%] bg-clip-text text-transparent font-semibold"
               >
                 {menuItems[activeIndex]}
               </motion.span>
@@ -114,7 +115,7 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
               whileTap={{ scale: 0.9 }}
               disabled={activeIndex === menuItems.length - 1}
               onClick={() => handleMenuChange("next")}
-              className={`p-1 rounded-full bg-white/20 ${
+              className={`p-2 rounded-full bg-white/20 ${
                 activeIndex === menuItems.length - 1
                   ? "opacity-40 cursor-not-allowed"
                   : "hover:bg-white/30"
@@ -125,8 +126,7 @@ const MobileQuickNav = ({ menuItems, paths, visible, setVisible }) => {
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ duration: 0.3 }}
                 className="text-lg font-bold"
-              >
-                ▶
+              >      <BiRightArrow/>
               </motion.span>
             </motion.button>
           </div>

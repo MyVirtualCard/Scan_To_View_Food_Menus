@@ -501,7 +501,7 @@ const AddCategoryForm = ({
             >
               <div className="flex items-start gap-3 mb-6">
                 <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-                  <FolderPlus className="text-indigo-600" size={22} />
+                  <FolderPlus className="text-[#4d9b5f]" size={22} />
                 </div>
 
                 <div>
@@ -721,7 +721,7 @@ const AddCategoryForm = ({
                         }
                         className={`border rounded-sm p-4 text-left transition-all ${
                           formik.values.ImageType === "Upload_Image"
-                            ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                            ? "border-[#57ad6b] bg-indigo-50 shadow-sm"
                             : "border-gray-300 bg-white hover:bg-gray-50"
                         }`}
                       >
@@ -730,7 +730,7 @@ const AddCategoryForm = ({
                             size={24}
                             className={
                               formik.values.ImageType === "Upload_Image"
-                                ? "text-indigo-600"
+                                ? "text-[#57ad6b]"
                                 : "text-gray-400"
                             }
                           />
@@ -760,7 +760,7 @@ const AddCategoryForm = ({
                         }
                         className={`border rounded-sm p-4 text-left transition-all ${
                           formik.values.ImageType === "Paste_Image_Address"
-                            ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                            ? "border-[#57ad6b] bg-indigo-50 shadow-sm"
                             : "border-gray-300 bg-white hover:bg-gray-50"
                         }`}
                       >
@@ -769,7 +769,7 @@ const AddCategoryForm = ({
                             size={24}
                             className={
                               formik.values.ImageType === "Paste_Image_Address"
-                                ? "text-indigo-600"
+                                ? "text-[#57ad6b]"
                                 : "text-gray-400"
                             }
                           />
@@ -852,7 +852,7 @@ const AddCategoryForm = ({
                               <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 border-t-blue-500 animate-spin"></div>
                             </div>
                           )}
-                          <p className="text-xs text-orange-500 text-center absolute bottom-0 right-4">
+                          <p className="text-xs text-green-700 text-center absolute bottom-0 right-4">
                             <strong>Note : </strong>Only files up to 2MB are
                             allowed.
                           </p>
@@ -1040,7 +1040,7 @@ const AddCategoryForm = ({
                         }
                         className={`border rounded-sm p-4 text-left transition-all ${
                           formik.values.BannerImageType === "Upload_Image"
-                            ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                            ? "border-[#57ad6b] bg-indigo-50 shadow-sm"
                             : "border-gray-300 bg-white hover:bg-gray-50"
                         }`}
                       >
@@ -1049,7 +1049,7 @@ const AddCategoryForm = ({
                             size={24}
                             className={
                               formik.values.BannerImageType === "Upload_Image"
-                                ? "text-indigo-600"
+                                ? "text-[#57ad6b]"
                                 : "text-gray-400"
                             }
                           />
@@ -1079,7 +1079,7 @@ const AddCategoryForm = ({
                         className={`border rounded-sm p-4 text-left transition-all ${
                           formik.values.BannerImageType ===
                           "Paste_Image_Address"
-                            ? "border-indigo-500 bg-indigo-50 shadow-sm"
+                            ? "border-[#57ad6b] bg-indigo-50 shadow-sm"
                             : "border-gray-300 bg-white hover:bg-gray-50"
                         }`}
                       >
@@ -1089,7 +1089,7 @@ const AddCategoryForm = ({
                             className={
                               formik.values.BannerImageType ===
                               "Paste_Image_Address"
-                                ? "text-indigo-600"
+                                ? "text-[#57ad6b]"
                                 : "text-gray-400"
                             }
                           />

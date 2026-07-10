@@ -116,6 +116,7 @@ import {
 
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 import { upload, bannerUpload } from "../multer/upload.js";
+import ShopModel from "../models/Shop.model.js";
 
 // ================= PUBLIC ROUTES =================
 

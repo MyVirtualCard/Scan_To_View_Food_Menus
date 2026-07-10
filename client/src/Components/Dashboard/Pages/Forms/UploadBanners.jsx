@@ -219,7 +219,7 @@ const UploadBanners = ({ formik }) => {
         </p>}
    
         
-<p className="mt-3 text-xs text-orange-500 flex items-center gap-1 absolute bottom-2 left-4">
+<p className="mt-3 text-xs text-[#289144] flex items-center gap-1 absolute bottom-2 left-4">
   <span className="font-semibold">Note:</span> Banner images must be under 5 MB each
 </p>
       </div>

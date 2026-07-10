@@ -87,21 +87,6 @@ const AddShopForm = ({
   // Predefined shop types
   const shopTypeOptions = [
     {
-      value: "Pure Veg Hotels",
-      label: "Pure Veg Hotels",
-      icon: <Utensils size={18} />,
-    },
-    {
-      value: "Non-Veg Specials",
-      label: "Non-Veg Specials",
-      icon: <Utensils size={18} />,
-    },
-    {
-      value: "Both Veg & Non-Veg",
-      label: "Both Veg & Non-Veg",
-      icon: <Utensils size={18} />,
-    },
-    {
       value: "Grocery & Essentials",
       label: "Grocery & Essentials",
       icon: <ShoppingCart size={18} />,
@@ -286,7 +271,7 @@ const AddShopForm = ({
     const [uploadingFiles, setUploadingFiles] = useState([]);
   const [progress, setProgress] = useState(0);
 
-const [activeSocial, setActiveSocial] = useState(null);
+const [activeSocial, setActiveSocial] = useState('whatsapp');
 const inputRef = useRef(null);
 
 useEffect(() => {
@@ -704,7 +689,7 @@ whatsapp: Yup.object({
 const socialInputs = [
   {
     name: "whatsapp",
-    label: "WhatsApp Number",
+    label: "WhatsApp Number *",
     icon: <FaWhatsapp className="text-green-600 text-xl" />,
     placeholder: "10-digit WhatsApp number",
     type: "tel",
@@ -835,7 +820,7 @@ const countryCodes = [
             {/* Header */}
             <motion className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
-                Add Your <span className="text-purple-600">Shop Info</span>
+                Add Your <span className="text-[#289144]">Shop Info</span>
               </h2>
               <motion.button
                 whileHover={{ x: -3, scale: 1.05 }}
@@ -853,7 +838,7 @@ const countryCodes = [
 
             {/* Form */}
             <form
-              className="form space-y-5 max-w-6xl"
+              className="form space-y-5 max-w-6xl mb-15 sm:mb-0"
               onSubmit={handleFormSubmit}
             >
               {/* Section: Basic Details */}
@@ -879,14 +864,14 @@ const countryCodes = [
           ${
             formik.touched.shopName && formik.errors.shopName
               ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-              : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+              : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
           }`}
                     />
                     <label
                       htmlFor="shopName"
                       className="absolute left-10 top-0 text-gray-400 text-sm transition-all
           peer-placeholder-shown:top-7 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-base
-          peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+          peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-sm peer-focus:text-green-800"
                     >
                       Shop Name *
                     </label>
@@ -934,7 +919,7 @@ const countryCodes = [
                       htmlFor="type"
                       className="absolute left-1 -top-5 text-gray-400 text-sm transition-all
         peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+        peer-focus:top-0 peer-focus:text-sm peer-focus:text-green-800"
                     >
                       What Type of Shop Are You? *
                     </label>
@@ -963,7 +948,7 @@ const countryCodes = [
         ${
           formik.touched.description && formik.errors.description
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+            : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
         }`}
                   />
                  
@@ -971,7 +956,7 @@ const countryCodes = [
                     htmlFor="description"
                     className="absolute left-10 top-0 text-gray-400 text-sm transition-all
         peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+        peer-focus:top-0 peer-focus:text-sm peer-focus:text-green-800"
                   >
                     Shop Description *
                   </label>
@@ -1007,7 +992,7 @@ const countryCodes = [
         ${
           formik.touched.addressLine1 && formik.errors.addressLine1
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+            : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
         }`}
                     />
                     <label
@@ -1015,7 +1000,7 @@ const countryCodes = [
                       className="absolute left-10 top-1 text-gray-400 text-sm transition-all
         peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
         peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+        peer-focus:top-2 peer-focus:text-sm peer-focus:text-green-800"
                     >
                       Address Line 1 *
                     </label>
@@ -1220,7 +1205,7 @@ const countryCodes = [
         ${
           formik.touched.phone && formik.errors.phone
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+            : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
         }`}
                   />
                   <label
@@ -1228,7 +1213,7 @@ const countryCodes = [
                     className="absolute left-10 top-2 text-gray-400 text-sm transition-all
         peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
         peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+        peer-focus:top-2 peer-focus:text-sm peer-focus:text-green-800"
                   >
                     Mobile Number *
                   </label>
@@ -1255,7 +1240,7 @@ const countryCodes = [
         ${
           formik.touched.mapUrl && formik.errors.mapUrl
             ? "border-red-500 focus:border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+            : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
         }`}
                   />
                   <label
@@ -1263,7 +1248,7 @@ const countryCodes = [
                     className="absolute left-10 top-2 text-gray-400 text-sm transition-all
         peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 
         peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400
-        peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+        peer-focus:top-0 peer-focus:text-sm peer-focus:text-green-800"
                   >
                     Google Map URL (Optional)
                   </label>
@@ -1425,7 +1410,7 @@ const countryCodes = [
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         className="w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
-          border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+          border-gray-300 focus:border-green-600 focus:ring-purple-200"
       />
     )}
   </div>
@@ -1499,7 +1484,7 @@ const countryCodes = [
         ${
           formik.touched.shopUsername && formik.errors.shopUsername
             ? "border-red-500 focus:ring-red-200"
-            : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
+            : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
         }`}
                     />
 
@@ -1683,7 +1668,7 @@ const countryCodes = [
                           </div>
 
                         </div>
-                                                                        <p className="text-xs text-orange-500 flex items-center gap-1 w-full absolute bottom-2 left-2">
+                                                                        <p className="text-xs text-[#289144] flex items-center gap-1 w-full absolute bottom-2 left-2">
   <span className="font-semibold">Note:</span> Logo images must be under 2 MB
 </p>
 
@@ -1727,7 +1712,7 @@ const countryCodes = [
         ${
           uploading || uploadingFiles.length>0
             ? "bg-gray-400 cursor-not-allowed"
-            : "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800"
+            : " bg-gradient-to-r from-[#35A853] to-[#289144]  hover:from-[#289144] hover:to-[#35A853]"
         }`}
                 >
                   {uploading || uploadingFiles.length>0 ? (

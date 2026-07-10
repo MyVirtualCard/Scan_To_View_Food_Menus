@@ -248,7 +248,7 @@ const HandleDelete = async (itemId) => {
                   Please Create Category in Product Categories Section....
                   <Link
                     to={"/client/My-Category"}
-                    className="text-sm text-blue-700 flex gap-1 place-items-center"
+                    className="text-sm text-[#35A853] flex gap-1 place-items-center"
                   >
                     <FaArrowLeft /> Create Category
                   </Link>
@@ -257,73 +257,342 @@ const HandleDelete = async (itemId) => {
             </div>
           ) : (
             <>
-              {/* 🔹 Parent Categories */}
-              <div className="category_section mx-auto w-full px-2">
-                <h4 className="text-lg font-semibold mb-3">
-                  Filter Your Products 
-                </h4>
-                <CategoryScroll
+
+<div className="w-full mt-2 px-2 sm:px-0">
+  {/* Product Management Header */}
+
+<div
+  className="
+    bg-white
+    rounded-2xl
+    border
+    border-gray-100
+    shadow-[0_8px_30px_rgba(0,0,0,0.06)]
+
+    p-0
+    sm:p-0
+
+    mb-3
+  "
+>
+
+
+  {/* Top */}
+
+  <div
+    className="
+      flex
+      flex-col
+      lg:flex-row
+
+      justify-between
+      gap-5
+
+      lg:items-start
+      mb-3
+    "
+  >
+
+
+    {/* Title */}
+
+    <div>
+
+      <h2
+        className="
+          text-xl
+          sm:text-2xl
+
+          font-black
+
+          text-gray-900
+
+          flex
+          items-center
+          gap-2
+        "
+      >
+        📦 Store Products
+      </h2>
+
+
+      <p
+        className="
+          mt-1
+          text-sm
+          text-gray-500
+        "
+      >
+        Add, organize and manage your store inventory
+      </p>
+
+
+    </div>
+
+
+
+
+
+    {/* Actions */}
+
+    <div
+      className="
+        flex
+        flex-col
+        sm:flex-row
+
+        gap-3
+
+        sm:items-center
+      "
+    >
+
+
+      {/* Usage */}
+
+      <div
+        className="
+          bg-green-50
+          border
+          border-green-100
+
+          rounded-xl
+
+          px-3
+          py-2
+        "
+      >
+
+        <Usage
+          limit={limit}
+          usage={usage}
+          title="Product"
+        />
+
+      </div>
+
+
+
+
+      {/* Add Product */}
+
+      <button
+
+        onClick={() => setItemFormToggle(true)}
+
+
+        className="
+          group
+
+          flex
+          items-center
+          justify-center
+          gap-2
+
+
+          px-6
+          py-3
+
+
+          rounded-sm
+
+
+          bg-gradient-to-r
+          from-[#35A853]
+          to-[#55C96C]
+
+
+          text-white
+
+          text-sm
+          font-bold
+
+
+          shadow-lg
+          shadow-green-200
+
+
+          hover:-translate-y-1
+
+          active:scale-95
+
+
+          transition-all
+          duration-300
+        "
+      >
+
+
+        <IoMdAdd
+          className="
+            text-xl
+
+            group-hover:rotate-90
+
+            transition
+          "
+        />
+
+        Add Product
+
+
+      </button>
+
+
+    </div>
+
+
+  </div>
+
+
+
+     <CategoryScroll
                   category={category}
                   selectedCategory={selectedCategory}
                   handleCategoryClick={handleCategoryClick}
                   products={products}
                   setProducts={setProducts}
                 />
-                
-              </div>
-<div className="w-full mt-2 px-2 sm:px-0">
-  <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
 
-    {["all", "Grocery", "Clothing", "Footwear", "Electronics"].map((type) => {
-      const isActive = productType === type;
-      const count = getCount(type);
 
-      return (
-        <button
-          key={type}
-          onClick={() => setProductType(type)}
-          className={`
-            flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2
-            rounded-full text-sm font-medium whitespace-nowrap
-            transition-all duration-200 shrink-0
-            ${
-              isActive
-                ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md"
-                : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-100"
-            }
-          `}
+  {/* Sub Categories */}
+
+
+  {
+    selectedCategory?.children?.length > 0 && (
+
+
+      <div
+        className="
+          mt-5
+
+          border-t
+          border-gray-100
+
+          pt-5
+        "
+      >
+
+
+        <h5
+          className="
+            text-sm
+
+            font-bold
+
+            text-gray-700
+
+            mb-3
+          "
         >
-          {/* Icon */}
-          <span className="text-base">
-            {type === "Grocery" && "🥦"}
-            {type === "Clothing" && "👕"}
-            {type === "Footwear" && "👟"}
-            {type === "Electronics" && "📱"}
-            {type === "all" && "✨"}
-          </span>
 
-          {/* Label */}
-          <span className="capitalize">{type}</span>
+          🗂 Sub Categories
 
-          {/* 🔥 Count Badge */}
-          <span
-            className={`
-              text-xs px-2 py-0.5 rounded-full font-semibold
-              ${
-                isActive
-                  ? "bg-white text-violet-600"
-                  : "bg-gray-200 text-gray-700"
+        </h5>
+
+
+
+
+        <div
+          className="
+            flex
+            flex-wrap
+
+            gap-3
+          "
+        >
+
+
+          {
+            selectedCategory.children.map(
+              (sub,idx)=>(
+
+
+              <button
+
+              key={idx}
+
+
+              onClick={() =>
+                handleSubCategoryClick(sub)
               }
-            `}
-          >
-            {count}
-          </span>
-        </button>
-      );
-    })}
-  </div>
-</div>
-              {/* 🔹 Sub-Categories */}
+
+
+              className={`
+                px-4
+                py-2
+
+
+                rounded-full
+
+
+                text-sm
+                font-semibold
+
+
+                border
+
+
+                transition-all
+
+
+                ${
+                selectedSubCategory === sub
+
+                ?
+
+                `
+
+                bg-[#35A853]
+
+                text-white
+
+                border-green-500
+
+                shadow-md
+
+                `
+
+                :
+
+                `
+
+                bg-gray-50
+
+                text-gray-500
+
+                border-gray-200
+
+                hover:bg-green-50
+                hover:text-green-600
+
+                `
+
+                }
+              `}
+
+              >
+
+              {sub}
+
+
+              </button>
+
+
+            ))
+
+          }
+
+
+        </div>
+
+
+      </div>
+
+    )
+  }
+
+         {/* 🔹 Sub-Categories */}
               {selectedCategory?.children?.length > 0 && (
                 <div className="subcategory_section my-2 p-2 sm:p-4">
                   <h5 className="text-[0.8rem] md:text-md lg:text-lg font-semibold mb-2">
@@ -348,25 +617,204 @@ const HandleDelete = async (itemId) => {
                 </div>
               )}
 
+  {/* Product Type Filters */}
+
+
+  <div
+    className="
+      sm:mt-4
+mt-4
+      flex
+      gap-3
+
+      overflow-x-auto
+
+      sm:flex-wrap
+
+      pb-2
+    "
+  >
+
+
+
+    {[
+      {
+        name:"all",
+        icon:"✨"
+      },
+      {
+        name:"Grocery",
+        icon:"🥦"
+      },
+      {
+        name:"Clothing",
+        icon:"👕"
+      },
+      {
+        name:"Footwear",
+        icon:"👟"
+      },
+      {
+        name:"Electronics",
+        icon:"📱"
+      }
+
+
+    ].map((item)=>{
+
+
+      const active =
+      productType === item.name;
+
+
+      const count =
+      getCount(item.name);
+
+
+
+      return (
+
+        <button
+
+          key={item.name}
+
+
+          onClick={() =>
+            setProductType(item.name)
+          }
+
+
+          className={`
+            shrink-0
+
+            flex
+            items-center
+            gap-2
+
+
+            px-5
+            py-2.5
+
+
+            rounded-full
+
+
+            text-sm
+            font-bold
+
+
+            border
+
+
+            transition-all
+            duration-300
+
+
+            ${
+              active
+
+              ?`
+
+              bg-green-50
+
+              text-[#35A853]
+
+              border-green-300
+
+              shadow-md
+              shadow-green-100
+
+              `
+
+              :`
+
+              bg-white
+
+              text-gray-500
+
+              border-gray-200
+
+
+              hover:bg-green-50
+              hover:text-green-600
+
+              `
+
+            }
+          `}
+        >
+
+
+          <span>
+            {item.icon}
+          </span>
+
+
+          <span className="capitalize">
+
+            {item.name}
+
+          </span>
+
+
+
+          {/* Count */}
+
+
+          <span
+
+            className={`
+              px-2
+              py-0.5
+
+              rounded-full
+
+              text-xs
+
+              ${
+                active
+                ? "bg-[#35A853] text-white"
+                :"bg-gray-100 text-gray-500"
+              }
+
+            `}
+
+          >
+
+            {count}
+
+
+          </span>
+
+
+        </button>
+
+      )
+
+    })}
+
+
+  </div>
+
+
+
+
+
+
+
+</div>
+
+                
+</div>
+       
+
+
+              
+
               {/* 🔹 Item Table */}
               <div className="category_content w-full">
-                <div className="header_session flex flex-col sm:flex-row items-start sm:items-center justify-between w-full p-0 sm:p-2 gap-6 sm:gap-0">
-                  {/* Left Section */}
-                  <div className="left w-full sm:w-auto">
-                    <Usage limit={limit} usage={usage} title={"Product"} />
-                  </div>
 
-                  {/* Right Section */}
-                  <div className="right w-full sm:w-auto flex justify-end sm:justify-end">
-                    <button
-                      onClick={() => setItemFormToggle(true)}
-                      className="flex items-center justify-center gap-2 w-50 sm:w-auto bg-gradient-to-r from-green-400 to-green-600 text-white px-4 py-2.5 rounded-sm font-medium shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-400 transition-all duration-300 active:scale-[0.98]"
-                    >
-                      <IoMdAdd className="icon" /> Add Product
-                    </button>
-                  </div>
-                </div>
-
+           
                 <ProductTable
                   products={filteredProducts}
                   setItemFormToggle={setItemEditFormToggle}
@@ -375,6 +823,7 @@ const HandleDelete = async (itemId) => {
                   setSingleItemSlug={setSingleItemSlug}
                   HandleDelete={HandleDelete}
                   setUsage={setUsage}
+                  
                 />
               </div>
             </>

@@ -1134,72 +1134,260 @@ const Dynamic_LatestProducts = ({ Items, DynamicStyling, Categories,Shop }) => {
     });
   };
   return (
-    <div className="w-full px-2 sm:px-6 py-2 bg-[#f7f7f7] relative max-w-8xl mx-auto">
-      {/* HEADER WITH ARROWS */}
-      <div className="flex items-center justify-between mb-6 px-2">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
-            Fresh Arrivals
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Just dropped — handpicked styles added today
-          </p>
-        </div>
+    <div className="w-full px-0 sm:px-6 py-2 bg-[#f7f7f7] relative max-w-8xl mx-auto">
+{/* PRODUCT SECTION HEADER */}
 
-  {/* ARROWS */}
-{latest10.length > 4 && (
-  <div className="hidden sm:flex gap-3">
+<div
+  className="
+    flex
+    items-center
+    justify-between
 
-    {/* LEFT */}
-    <button
-      onClick={scrollLeft}
+    mb-6
+    px-2
+    relative
+  "
+>
+
+
+  {/* LEFT TITLE */}
+
+  <div>
+
+
+    {/* Badge */}
+
+    <div
       className="
-        w-10 h-10
+        inline-flex
+        items-center
+        gap-1.5
+absolute right-1
+        bg-green-50
+
+        border
+        border-green-200
+
+        text-green-700
+
+        px-3
+        py-1
+
         rounded-full
-        bg-white
-     border border-black
-        shadow-sm
-        flex items-center justify-center
-        text-gray-700
-        hover:bg-black hover:text-white
-        hover:border-black
-        hover:shadow-md
-        transition-all duration-300
+
+        text-xs
+        font-bold
+
+        mb-2
       "
     >
-      <span className="text-lg font-semibold">‹</span>
-    </button>
 
-    {/* RIGHT */}
-    <button
-      onClick={scrollRight}
+      ⚡ New Collection
+
+    </div>
+
+
+
+    <h2
       className="
-        w-10 h-10
-        rounded-full
-        bg-white
-        text-black
-        border border-black
-        shadow-sm
-        flex items-center justify-center
-        hover:bg-gray-900
-        hover:text-white
-        hover:shadow-md
-        transition-all duration-300
+        text-2xl
+        sm:text-4xl
+
+        font-black
+
+        text-gray-900
+
+        tracking-tight
       "
     >
-      <span className="text-lg font-semibold">›</span>
-    </button>
+
+      Fresh Arrivals
+
+    </h2>
+
+
+
+    <p
+      className="
+        mt-1
+
+        text-xs
+        sm:text-sm
+
+        text-gray-500
+      "
+    >
+
+      🛍️ Explore our latest products picked just for you
+
+    </p>
+
+
 
   </div>
-)}
+
+
+
+
+
+
+  {/* RIGHT ACTIONS */}
+
+  <div
+    className="
+      flex
+      items-center
+      gap-3
+    "
+  >
+
+
+    {/* View all */}
+
+    <button
+      className="
+        hidden
+        sm:block
+
+        text-sm
+
+        font-bold
+
+        text-[#35A853]
+
+        hover:underline
+      "
+    >
+
+      View All
+
+    </button>
+
+
+
+
+
+    {/* Arrows */}
+
+    {latest10.length > 4 && (
+
+      <div
+        className="
+          hidden
+          sm:flex
+          gap-2
+        "
+      >
+
+
+
+        {/* LEFT */}
+
+
+        <button
+
+          onClick={scrollLeft}
+
+
+          className="
+            w-10
+            h-10
+
+            rounded-full
+
+            bg-white
+
+            border
+            border-gray-200
+
+
+            shadow-md
+
+
+            flex
+            items-center
+            justify-center
+
+
+            text-gray-700
+
+
+            hover:bg-[#35A853]
+            hover:text-white
+            hover:border-[#35A853]
+
+
+            transition-all
+            duration-300
+          "
+        >
+
+          ‹
+
+        </button>
+
+
+
+
+
+
+
+        {/* RIGHT */}
+
+        <button
+
+          onClick={scrollRight}
+
+
+          className="
+            w-10
+            h-10
+
+            rounded-full
+
+            bg-[#35A853]
+
+            text-white
+
+            shadow-lg
+            shadow-green-200
+
+
+            flex
+            items-center
+            justify-center
+
+
+            hover:-translate-y-1
+
+
+            transition-all
+          "
+        >
+
+          ›
+
+        </button>
+
+
+
       </div>
 
+
+    )}
+
+
+  </div>
+
+
+
+</div>
       {/* PRODUCTS SCROLL CONTAINER */}
       <div
         ref={scrollRef}
         className="
         flex
-        gap-2
+        gap-6
         sm:gap-4
         overflow-x-auto
         scroll-smooth

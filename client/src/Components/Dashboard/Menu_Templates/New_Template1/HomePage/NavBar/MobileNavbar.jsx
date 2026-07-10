@@ -132,29 +132,35 @@ const handleNavigate = () => {
 };
 
   return (
-  <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[900] min-h-[10vh] ">
+  <div className="w-full min-w-screen  mx-auto fixed top-0 left-0 right-0 z-[900] min-h-[10vh] border-b border-gray-300 shadow-md">
   <header
     style={mobileNavbarStyle}
-    className=" min-h-[10vh] px-2 "
+    className=" min-h-[10vh] sm:px-2 px-1 "
   >
     <div className="px-0 min-h-[10vh] ">
       <div className="flex items-center justify-between gap-2 place-items-center min-h-[10vh]">
-        <div className="min-w-0">
+        <div className="min-w-0 flex justify-start place-items-center gap-1">
+          <div className="image">
+            <img src={Shop?.logo?.url} alt=""  className="w-12 h-12 rounded-xl"/>
+          </div>
+          <div>
       <h1
   onClick={handleNavigate}
-  className="truncate text-lg font-bold leading-tight cursor-pointer"
+  className="truncate text-md font-semibold leading-tight cursor-pointer"
   style={{ color: themeColors.text }}
 >
   {Shop?.shopName}
 </h1>
 
-          {!isShopHomePage && (
-            <small style={{ color: themeColors.text, opacity: 0.8 }} className="text-[12px]">
+          {isShopHomePage && (
+            <small         style={{ color: themeColors.iconColor }} className="text-[12px]">
               {Shop?.type}
             </small>
           )}
+          </div>
 
-          {isShopHomePage && (
+
+          {/* {isShopHomePage && (
       <button
   type="button"
   onClick={() =>
@@ -192,7 +198,7 @@ const handleNavigate = () => {
     {addressSubtitle}
   </p>
 </button>
-          )}
+          )} */}
         </div>
 
         <div className="shrink-0 px-0 py-1.5">
@@ -304,7 +310,7 @@ const handleNavigate = () => {
         </div>
       </div>
 
-      {isShopHomePage && (
+      {/* {isShopHomePage && (
   <div
   className={`overflow-hidden transition-all duration-300 ease-in-out ${
     showSearch
@@ -314,24 +320,6 @@ const handleNavigate = () => {
 >
 
 
-  {/* <div className="relative">
-  <Search
-    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-    style={{ color: themeColors.searchPlaceholder }}
-  />
-
-  <input
-    type="text"
-    value={searchTerm}
-    onChange={(e) => setSearchTerm(e.target.value)}
-    placeholder={`Search ${Items.length}+ products`}
-    className="h-11 w-full rounded-full border-0 pl-10 pr-4 text-sm outline-none"
-    style={{
-      backgroundColor: themeColors.searchBg,
-      color: themeColors.searchText,
-    }}
-  />
-</div> */}
 <div className="relative">
   <Search className="absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2" />
 
@@ -345,7 +333,7 @@ const handleNavigate = () => {
   />
 </div>
 </div>
-      )}
+      )} */}
     </div>
   </header>
 </div>

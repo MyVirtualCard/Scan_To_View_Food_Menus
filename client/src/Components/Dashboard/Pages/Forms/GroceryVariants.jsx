@@ -328,7 +328,10 @@ const syncOutOfStockFromStock = (index, stock) => {
           whileTap={{ scale: 0.95 }}
           type="button"
           onClick={handleAddVariant}
-          className="flex items-center gap-2 from-purple-500 to-indigo-500 bg-gradient-to-r hover:bg-gradient-to-l text-white px-4 py-2 rounded-sm text-sm shadow-md"
+          className="flex items-center gap-2    bg-gradient-to-r
+        from-[#35A853]
+        to-[#55C96C]
+ hover:bg-gradient-to-l text-white px-4 py-2 rounded-sm text-sm shadow-md"
         >
           <CiSquarePlus className="text-white text-2xl" /> Add Variant
         </motion.button>

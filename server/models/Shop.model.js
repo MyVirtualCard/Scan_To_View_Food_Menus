@@ -1,48 +1,166 @@
 import mongoose from "mongoose";
 import { type } from "os";
+// const navbarThemeSchema = new mongoose.Schema(
+//   {
+//     /* ===== Colors ===== */
+//     background: { type: String, default: "#ffffff" },
+//     text: { type: String, default: "#000000" },
+//     hoverText: { type: String, default: "#4f7c00" },
+//     iconColor: { type: String, default: "#000000" },
+
+//     /* ===== Typography ===== */
+//     fontFamily: { type: String, default: "Poppins" },
+//     fontWeight: { type: Number, default: 400 },
+//     fontSize: { type: Number, default: 14 },
+
+//     /* ===== Spacing ===== */
+//     paddingVertical: { type: Number, default: 5 },
+//     paddingHorizontal: { type: Number, default: 10 },
+
+//     /* ===== Logo Styling ===== */
+//     logoWidth: { type: Number, default: 40 }, // px
+//     logoHeight: { type: Number, default: 40 }, // px
+//     logoRadius: { type: Number, default: 8 }, // value
+//     logoRadiusUnit: { type: String, default: "px" }, // px | % | rem
+
+//     /* ===== Controls ===== */
+//     showShopInfo: { type: Boolean, default: true },
+//   },
+//   { _id: false },
+// );
 const navbarThemeSchema = new mongoose.Schema(
   {
-    /* ===== Colors ===== */
-    background: { type: String, default: "#ffffff" },
-    text: { type: String, default: "#000000" },
-    hoverText: { type: String, default: "#4f7c00" },
-    iconColor: { type: String, default: "#000000" },
+    /* =========================
+       🎨 Colors
+    ========================= */
 
-    /* ===== Typography ===== */
-    fontFamily: { type: String, default: "Poppins" },
-    fontWeight: { type: Number, default: 400 },
-    fontSize: { type: Number, default: 14 },
+    // premium green glass navbar
+    background: {
+      type: String,
+      default: "linear-gradient(135deg,#E9FBEF,#D8F8E0)",
+    },
 
-    /* ===== Spacing ===== */
-    paddingVertical: { type: Number, default: 5 },
-    paddingHorizontal: { type: Number, default: 10 },
+    text: {
+      type: String,
+      default: "#1F2937",
+    },
 
-    /* ===== Logo Styling ===== */
-    logoWidth: { type: Number, default: 40 }, // px
-    logoHeight: { type: Number, default: 40 }, // px
-    logoRadius: { type: Number, default: 8 }, // value
-    logoRadiusUnit: { type: String, default: "px" }, // px | % | rem
+    hoverText: {
+      type: String,
+      default: "#35A853",
+    },
 
-    /* ===== Controls ===== */
-    showShopInfo: { type: Boolean, default: true },
+    iconColor: {
+      type: String,
+      default: "#35A853",
+    },
+
+
+    /* =========================
+       🔤 Typography
+    ========================= */
+
+    fontFamily: {
+      type: String,
+      default: "Poppins",
+    },
+
+    fontWeight: {
+      type: Number,
+      default: 600,
+    },
+
+    fontSize: {
+      type: Number,
+      default: 15,
+    },
+
+
+
+    /* =========================
+       📐 Spacing
+    ========================= */
+
+    paddingVertical: {
+      type: Number,
+      default: 12,
+    },
+
+    paddingHorizontal: {
+      type: Number,
+      default: 18,
+    },
+
+
+
+    /* =========================
+       🏪 Logo Styling
+    ========================= */
+
+    logoWidth: {
+      type: Number,
+      default: 48,
+    },
+
+
+    logoHeight: {
+      type: Number,
+      default: 48,
+    },
+
+
+    // modern rounded store logo
+    logoRadius: {
+      type: Number,
+      default: 14,
+    },
+
+
+    logoRadiusUnit: {
+      type: String,
+      default: "px",
+      enum:["px","%","rem"]
+    },
+
+
+
+    /* =========================
+       ✨ Navbar Effects
+    ========================= */
+
+    shadow: {
+      type:String,
+      default:"0 8px 25px rgba(53,168,83,0.15)"
+    },
+
+
+    border: {
+      type:String,
+      default:"1px solid rgba(53,168,83,0.15)"
+    },
+
+
+    blur:{
+      type:Number,
+      default:10
+    },
+
+
+
+    /* =========================
+       Controls
+    ========================= */
+
+    showShopInfo: {
+      type:Boolean,
+      default:true,
+    },
+
   },
-  { _id: false },
+  {
+    _id:false
+  }
 );
-
-// const productCardThemeSchema = new mongoose.Schema(
-//   {
-//     background: { type: String, default: "#ffffff" },
-//     titleColor: { type: String, default: "#111827" },
-//     priceColor: { type: String, default: "#16a34a" },
-//     ratingColor: { type: String, default: "#16a34a" },
-//     offerBadgeBackground: { type: String, default: "#4f7c00" },
-//     offerBadgeText: { type: String, default: "#ffffff" },
-
-//     borderRadius: { type: Number, default: 12 },
-//     shadow: { type: Boolean, default: true },
-//   },
-//   { _id: false }
-// );
 const productCardThemeSchema = new mongoose.Schema(
   {
     background: { type: String, default: "#ffffff" },
@@ -89,7 +207,7 @@ const shopSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    shopName: { type: String, required: true, unique: true },
+    shopName: { type: String, required: true,},
     type: { type: String, required: true },
     // themeColor: { type: String, default: "#5fbe83" },
     description: { type: String, required: true },

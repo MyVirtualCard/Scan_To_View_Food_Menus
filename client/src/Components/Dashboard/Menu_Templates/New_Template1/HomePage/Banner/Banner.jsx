@@ -79,7 +79,7 @@ const [progressKey, setProgressKey] = useState(0);
 const banners = Shop?.banner || [];
 const autoplayDelay = 4000
   return (
-    <section className="w-full relative sm:pt-[10vh]">
+    <section className="w-full relative pt-4 sm:pt-[10vh]">
       {!Shop ?  
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}
@@ -132,8 +132,8 @@ const autoplayDelay = 4000
   >
     {banners.map((banner) => (
       <SwiperSlide key={banner._id}>
-        <div className="relative mx-3 sm:mx-0 mt-3 sm:mt-0 rounded-2xl sm:rounded-none overflow-hidden shadow-md">
-          <div className="relative w-full h-[200px] sm:h-[350px] lg:h-[90vh]">
+        <div className="relative mx-0 sm:mx-0 mt-0 sm:mt-0 rounded-none sm:rounded-none overflow-hidden shadow-md">
+          <div className="relative w-full h-[230px] sm:h-[350px] lg:h-[90vh]">
             <img
               src={banner.url}
               alt="banner"

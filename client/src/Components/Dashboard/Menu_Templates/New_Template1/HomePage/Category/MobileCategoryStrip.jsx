@@ -4,9 +4,10 @@ import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode,Autoplay } from "swiper/modules";
 import "swiper/css";
-import {MoveRight } from 'lucide-react'
+import {ArrowBigDown, ArrowDown, ArrowDown01, MoveRight } from 'lucide-react'
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { BiDownArrow, BiSolidDownArrow } from "react-icons/bi";
 const MobileCategoryStrip = ({ Categories = [], Shop }) => {
   const scrollRef = useRef(null);
   const pauseTimeout = useRef(null);
@@ -122,14 +123,14 @@ const handleInteractionEnd = () => {
     <>
 
 
-<section className="sm:hidden bg-white py-4">
+<section className="sm:hidden pt-2">
 
   {/* HEADER */}
-  <div className="px-4 mb-3">
-    <h2 className="text-xl font-bold text-gray-900 tracking-tight">
-      Explore Categories
+  <div className="px-2 mb-1">
+    <h2 className="sm:text-xl text-sm font-semibold flex justify-start place-items-center gap-1 text-gray-900 tracking-tight">
+      Explore Categories <ArrowDown size={20}/>
     </h2>
-    <p className="text-xs text-gray-500 mt-1">
+    <p className="text-xs sm:block hidden text-gray-500 mt-1">
       Find what you need faster
     </p>
   </div>
@@ -138,9 +139,8 @@ const handleInteractionEnd = () => {
 <Swiper
   modules={[FreeMode, Autoplay]}
   freeMode={true}
-  slidesPerView={3}
+  slidesPerView={4}
   spaceBetween={12}
-  className="px-4"
   autoplay={{
     delay: 2500, // speed of movement
     disableOnInteraction: false, // keep sliding after touch
@@ -169,16 +169,17 @@ const handleInteractionEnd = () => {
   onClick={() => NProgress.start()}
   className="group"
 >
-            <div className="flex flex-col items-center text-center mt-4">
+            <div className="flex flex-col items-center text-center mt-1">
 
               {/* CARD */}
               <div
                 className={`
-                  w-[94px] h-[94px]
-                  rounded-2xl
+                  sm:w-[94px] sm:h-[94px]
+                    w-[65px] h-[65px]
+                  rounded-full
                   flex items-center justify-center
                  
-                  border border-gray-100
+                  border border-gray-300
                   transition-all duration-300
                   group-active:scale-95
                   group-hover:shadow-lg
@@ -194,8 +195,8 @@ const handleInteractionEnd = () => {
               </div>
 
               {/* TITLE */}
-              <div className="flex min-h-[32px] justify-center place-items-center gap-1 mt-2">
-      <p className=" text-[13px]  text-gray-800 leading-tight line-clamp-2">
+              <div className="flex min-h-auto justify-center place-items-center gap-1 mt-1">
+      <p className=" text-[11px]  text-gray-900 font-medium leading-tight line-clamp-2">
                 {cat.categoryName}
               </p>
    
