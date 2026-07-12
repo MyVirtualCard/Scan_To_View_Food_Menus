@@ -5,7 +5,7 @@ import { ItemModel } from "../models/Item.model.js";
 import TopNavbarSettingModel from "../models/Dynamic_Template_Models/TopNavbar.model.js";
 import { BannerSettingModel } from "../models/Dynamic_Template_Models/Banner.model.js";
 import CustomDomainModel from "../models/CustomDomain.model.js";
-
+import SubscriptionModel from "../models/Subscription.model.js";
 // Helper: normalize host/subdomain/custom domain
 const getShopUsername = async (req) => {
   let { shopUsername, hostname } = req.params;
@@ -57,36 +57,73 @@ const shop = await ShopModel.findOne({
     }
 
     /* ───────── FETCH SETTINGS + DATA (PARALLEL) ───────── */
-    const [topNavbar, banner, categories, items] = await Promise.all([
-      TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
-      BannerSettingModel.findOne({ shopId: shop._id }).lean(),
+    // const [topNavbar, banner, categories, items] = await Promise.all([
+    //   TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
+    //   BannerSettingModel.findOne({ shopId: shop._id }).lean(),
 
-      CategoryModel.find(
-        { shopId: shop._id, status: "active" },
-        {
-          categoryName: 1,
-          slug: 1,
-          parentCategory: 1,
-          ImageType: 1,
-          image: 1,
-          ImageAddress: 1,
-          IconLink: 1,
-          description: 1,
-          banner: 1,
-          sortOrder: 1,
-          showCategory: 1,
-          metaTitle: 1,
-          metaDescription: 1,
-          metaKeywords: 1,
-          BannerImageType: 1,
-          BannerImageAddress: 1,
-        },
-      ).lean(),
+    //   CategoryModel.find(
+    //     { shopId: shop._id, status: "active" },
+    //     {
+    //       categoryName: 1,
+    //       slug: 1,
+    //       parentCategory: 1,
+    //       ImageType: 1,
+    //       image: 1,
+    //       ImageAddress: 1,
+    //       IconLink: 1,
+    //       description: 1,
+    //       banner: 1,
+    //       sortOrder: 1,
+    //       showCategory: 1,
+    //       metaTitle: 1,
+    //       metaDescription: 1,
+    //       metaKeywords: 1,
+    //       BannerImageType: 1,
+    //       BannerImageAddress: 1,
+    //     },
+    //   ).lean(),
 
-      ItemModel.find({ shopId: shop._id, showItem: true }).lean(),
-    ]);
+    //   ItemModel.find({ shopId: shop._id, showItem: true }).lean(),
+    // ]);
 
-    
+    const [topNavbar, banner, categories, items, subscription] = await Promise.all([
+  TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
+
+  BannerSettingModel.findOne({ shopId: shop._id }).lean(),
+
+  CategoryModel.find(
+    { shopId: shop._id, status: "active" },
+    {
+      categoryName: 1,
+      slug: 1,
+      parentCategory: 1,
+      ImageType: 1,
+      image: 1,
+      ImageAddress: 1,
+      IconLink: 1,
+      description: 1,
+      banner: 1,
+      sortOrder: 1,
+      showCategory: 1,
+      metaTitle: 1,
+      metaDescription: 1,
+      metaKeywords: 1,
+      BannerImageType: 1,
+      BannerImageAddress: 1,
+    }
+  ).lean(),
+
+  ItemModel.find({
+    shopId: shop._id,
+    showItem: true,
+  }).lean(),
+
+  SubscriptionModel.findOne({
+    status: "active",
+  })
+    .sort({ createdAt: -1 })
+    .lean(),
+]);
     /* ───────── BUILD CATEGORY MAP ───────── */
     const categoryMap = new Map();
 
@@ -146,16 +183,7 @@ const shop = await ShopModel.findOne({
         };
       })
       .filter(Boolean);
-// const cleanTree = (rootCategories || []).map((parent) => ({
-//   ...parent,
-//   items: Array.isArray(parent.items) ? parent.items : [],
-//   subCategories: Array.isArray(parent.subCategories)
-//     ? parent.subCategories.map((sub) => ({
-//         ...sub,
-//         items: Array.isArray(sub.items) ? sub.items : [],
-//       }))
-//     : [],
-// }));
+
     /* ───────── ENRICH ITEMS WITH CATEGORY NAMES ───────── */
     const nameMap = {};
     categories.forEach((cat) => {
@@ -176,6 +204,7 @@ const shop = await ShopModel.findOne({
     return res.status(200).json({
       success: true,
       shop,
+      subscription,
       DynamicStyleArray: {
         topNavbar,
         banner,

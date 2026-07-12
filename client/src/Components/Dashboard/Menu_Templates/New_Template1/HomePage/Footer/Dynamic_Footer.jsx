@@ -227,6 +227,7 @@ size={15}
 
 className="
 text-blue-500
+bg-white rounded-full
 "
 
 />
