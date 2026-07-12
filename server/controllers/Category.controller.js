@@ -6,6 +6,7 @@ import cloudinary from "../config/cloudinary.js";
 import { PLAN_CATEGORY_LIMITS } from "../config/planLimits.js";
 import mongoose from "mongoose";
 import slugify from "slugify";
+import { generateUniqueCategorySlug } from "../utils/generateUniqueSlug.js";
 //Create Category
 // Utility to generate a unique slug
 const generateUniqueSlug = async (Model, shopId, baseSlug) => {
@@ -273,71 +274,231 @@ if (existingCategory) {
 }
 };
 
+export const ImportCategories = async (req, res) => {
+  // const session = await mongoose.startSession();
 
-// export const GetCategoryNamesByShop = async (req, res) => {
-//   try {
-//     const { shopUsername } = req.params;
-//     const userId = req.user?.id;
+  try {
+    // session.startTransaction();
 
- 
+    const userId = req.user.id;
+    const { shopUsername } = req.body;
 
-//     if (!shopUsername) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "shopUsername is required!",
-//       });
-//     }
+    if (!shopUsername) {
+      return res.status(400).json({
+        success: false,
+        message: "shopUsername is required",
+      });
+    }
 
-//     // 1️⃣ Find the shop
-//     const shop = await ShopModel.findOne({ shopUsername, userId });
-//     if (!shop) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Shop not found!",
-//       });
-//     }
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "JSON file is required",
+      });
+    }
 
-//     // 2️⃣ Fetch all categories for this shop
-//     const categories = await CategoryModel.find(
-//       { shopId: shop._id },
-//       { categoryName: 1, parentCategory: 1 }
-//     ).lean();
+    /* ---------------- SHOP ---------------- */
 
-//     // 3️⃣ Separate parent & child
-//     const parentCategories = categories.filter((cat) => !cat.parentCategory);
-//     const childCategories = categories.filter((cat) => cat.parentCategory);
+    const shop = await ShopModel.findOne({
+      userId,
+      shopUsername,
+    });
 
-//     // 4️⃣ Build category tree
-//     const categoryTree = parentCategories.map((parent) => ({
-//       parentCategory: parent.categoryName,
-//       children: childCategories
-//         .filter((child) => String(child.parentCategory) === String(parent._id))
-//         .map((child) => child.categoryName),
-//     }));
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
+    }
 
+    /* ---------------- SUBSCRIPTION ---------------- */
 
-//     // 5️⃣ Return everything
-//     res.status(200).json({
-//       success: true,
-//       categories:categories,
-//       allCategories: categories.map((c) => c.categoryName),
-//       parentCategories: parentCategories.map((p) => p.categoryName),
-//       childCategories: childCategories.map((c) => c.categoryName),
-//       categoryTree,
-//     });
-    
+    const activeSub = await SubscriptionModel.findOne({
+      userId,
+      status: "active",
+    });
 
+    if (!activeSub) {
+      return res.status(403).json({
+        success: false,
+        message: "No active subscription found",
+      });
+    }
 
-//   } catch (err) {
-//     console.error("GetCategoryNamesByShop Error:", err);
-//     res.status(500).json({
-//       success: false,
-//       message: "Server error fetching categories",
-//     });
-//   }
-// };
+    if (
+      activeSub.planName !== "Free Plan" &&
+      new Date(activeSub.endDate) < new Date()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Subscription expired",
+      });
+    }
 
+    /* ---------------- READ JSON ---------------- */
 
+    let categories;
+
+    try {
+      categories = JSON.parse(req.file.buffer.toString("utf8"));
+    } catch (err) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid JSON file",
+      });
+    }
+
+    if (!Array.isArray(categories)) {
+      return res.status(400).json({
+        success: false,
+        message: "JSON must contain an array of categories",
+      });
+    }
+
+    /* ---------------- PLAN LIMIT ---------------- */
+
+    const maxCategories =
+      PLAN_CATEGORY_LIMITS[activeSub.planName] || Infinity;
+
+    const currentCount = await CategoryModel.countDocuments({
+      shopId: shop._id,
+    });
+
+    if (currentCount >= maxCategories) {
+      return res.status(403).json({
+        success: false,
+        message: `Category limit reached (${maxCategories})`,
+      });
+    }
+
+    /* ---------------- GENERATE NEW IDS ---------------- */
+
+    const idMap = {};
+
+    categories.forEach((cat) => {
+      if (cat._id) {
+        idMap[cat._id] = new mongoose.Types.ObjectId();
+      }
+    });
+
+    const newCategories = [];
+    const skipped = [];
+
+    /* ---------------- BUILD NEW DATA ---------------- */
+
+    for (const cat of categories) {
+      const exists = await CategoryModel.findOne({
+        shopId: shop._id,
+        categoryName: cat.categoryName.trim(),
+      });
+
+      if (exists) {
+        skipped.push(cat.categoryName);
+        continue;
+      }
+
+      if (currentCount + newCategories.length >= maxCategories) {
+        break;
+      }
+
+      const baseSlug =
+        cat.slug ||
+        slugify(cat.categoryName, {
+          lower: true,
+          strict: true,
+        });
+
+      const slug = await generateUniqueSlug(
+        CategoryModel,
+        shop._id,
+        baseSlug
+      );
+
+      newCategories.push({
+        _id: idMap[cat._id],
+
+        userId,
+
+        shopId: shop._id,
+
+        shopUsername: shop.shopUsername,
+
+        categoryName: cat.categoryName,
+
+        categoryImageName: cat.categoryImageName || "",
+
+        showCategory:
+          cat.showCategory === undefined
+            ? true
+            : cat.showCategory,
+
+        ImageType: cat.ImageType,
+
+        ImageAddress: cat.ImageAddress,
+
+        BannerImageType: cat.BannerImageType,
+
+        BannerImageAddress: cat.BannerImageAddress,
+
+        image: cat.image || null,
+
+        banner: Array.isArray(cat.banner)
+          ? cat.banner
+          : [],
+
+        description: cat.description,
+
+        slug,
+
+        sortOrder: cat.sortOrder || 0,
+
+        status: cat.status || "active",
+
+        metaTitle: cat.metaTitle,
+
+        metaDescription: cat.metaDescription,
+
+        metaKeywords: cat.metaKeywords,
+
+        categoryType: cat.categoryType,
+
+        parentCategory: cat.parentCategory
+          ? idMap[cat.parentCategory]
+          : null,
+      });
+    }
+
+    /* ---------------- INSERT ---------------- */
+
+    if (newCategories.length > 0) {
+      // await CategoryModel.insertMany(newCategories, {
+      //   session,
+      // });
+      await CategoryModel.insertMany(newCategories);
+    }
+
+    // await session.commitTransaction();
+    // session.endSession();
+
+    return res.status(201).json({
+      success: true,
+      imported: newCategories.length,
+      skipped: skipped.length,
+      skippedCategories: skipped,
+      message: `${newCategories.length} categories imported successfully`,
+    });
+  } catch (err) {
+    // await session.abortTransaction();
+    // session.endSession();
+
+    console.error("Import Categories Error:", err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to import categories",
+    });
+  }
+};
 export const GetCategoryNamesByShop = async (req, res) => {
   try {
     const { shopUsername } = req.params;

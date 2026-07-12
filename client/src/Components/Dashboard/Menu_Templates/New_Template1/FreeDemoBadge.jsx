@@ -50,9 +50,9 @@ export default function DemoBadge({ subscription }) {
     className="
       w-56
       bg-gradient-to-r
-      from-[#EF4444]
-      via-[#DC2626]
-      to-[#B91C1C]
+      from-[#fc6c40]
+      via-[#fc6436]
+      to-[#ff6739]
       shadow-[0_10px_30px_rgba(0,0,0,0.35)]
       border-y
       border-white/20

@@ -10,10 +10,16 @@ import {
   UpdateSpecificCategoryById,
   deleteCategoryBanner,
   GetCategoriesForRelation,
-  GetCategoriesForEdit
+  GetCategoriesForEdit,
+  ImportCategories
 
 } from "../controllers/Category.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
+import multer from "multer";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+});
 
 let router = express.Router();
 
@@ -33,5 +39,12 @@ router.get("/allcategories/:shopUsername",ValidateToken, GetAllTypeCategories);
 router.delete("/:id",ValidateToken, deleteSpecificCategoryData);
 
 router.delete('/:categoryId/banner', ValidateToken,deleteCategoryBanner);
+
+router.post(
+  "/import",
+  ValidateToken,
+  upload.single("file"),
+  ImportCategories
+);
 
 export default router;

@@ -18,11 +18,13 @@ import ClientLoader from "../PageLoader/ClientLoader";
 import { motion } from "framer-motion";
 import { Usage } from "./Usage";
 import { AnimatePresence } from "framer-motion";
-import { MdDeleteOutline } from "react-icons/md";
+import { MdClose, MdDeleteOutline } from "react-icons/md";
 import { CiEdit } from "react-icons/ci";
-import { FileJson, FileSpreadsheet } from "lucide-react";
+import { ChevronDown, FileJson, FileSpreadsheet } from "lucide-react";
 import CategoryImport from "./CategoryImport";
 import CategoryList from "./CategoryList";
+import { Upload } from "lucide-react";
+import CategoryFileUploader from "./CategoryFileUploader";
 const Category = () => {
   let navigate = useNavigate();
   let {
@@ -37,6 +39,7 @@ const Category = () => {
     setOrders,
     plan,
   } = useContext(AppContext);
+  let [importOpen, setImportOpen] = useState(false);
   let [CategoryFormToggle, setCategoryFormToggle] = useState(false);
   let [SelectedShop, setSelectedShop] = useState();
   let [DeletePopupToggle, setDeletePopupToggle] = useState(false);
@@ -50,12 +53,14 @@ const Category = () => {
   let [CategoryCount, setCategoryCount] = useState(0);
   let [loading, setLoading] = useState(false);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
-const [categoryType, setCategoryType] = useState("all");
-
-const filteredCategories =
-  categoryType === "all"
-    ? category
-    : category.filter((cat) => cat.categoryType === categoryType);
+  const [categoryType, setCategoryType] = useState("all");
+  const [file, setFile] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const filteredCategories =
+    categoryType === "all"
+      ? category
+      : category.filter((cat) => cat.categoryType === categoryType);
   // Ensure loader shows for at least 3s
   useEffect(() => {
     const timer = setTimeout(() => setMinLoadingDone(true), 500);
@@ -74,7 +79,7 @@ const filteredCategories =
     }
 
     return (
-      <div className="w-full max-w-md mx-start mt-4 z-[2]">
+      <div className="w-full max-w-md mx-start mt-4 z-[2] relative">
         <div className="flex justify-between items-center mb-1">
           <span className="text-sm font-medium text-gray-700">
             Categories Usage
@@ -100,7 +105,7 @@ const filteredCategories =
     try {
       const res = await axios.get(
         `${backendUrl}/api/category/${shop[0].shopUsername}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       setCategory(res.data?.data || []);
       setUsage(res.data?.usage || 0);
@@ -128,7 +133,7 @@ const filteredCategories =
             "Content-Type": "application/json",
           },
           withCredentials: true,
-        }
+        },
       );
       FetchCategory();
       setCategoryCount(--CategoryCount);
@@ -143,6 +148,34 @@ const filteredCategories =
     }
   };
 
+  const handleImport = async () => {
+    try {
+      setLoading(true);
+
+      const formData = new FormData();
+
+      formData.append("file", file);
+      formData.append("shopUsername", shop[0]?.shopUsername);
+
+      const { data } = await axios.post(
+        `${backendUrl}/api/category/import`,
+        formData,
+        { withCredentials: true },
+      );
+
+      toast.success(data.message);
+
+      setImportOpen(false);
+      setFile(null);
+      setCategories([]);
+
+      FetchCategory(); // Reload category list
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Import failed");
+    } finally {
+      setLoading(false);
+    }
+  };
   // ✅ single condition for both render & animation
   const shouldShowLoader = loading || !minLoadingDone;
 
@@ -171,7 +204,7 @@ const filteredCategories =
 
   return (
     <>
-      <div className="category_container w-full">
+      <div className="category_container w-full relative">
         {shop?.length <= 0 && (
           <div className="no_category_content">
             <div className="icon">
@@ -227,15 +260,10 @@ const filteredCategories =
           <>
             {shop?.length > 0 ? (
               <>
-                
-
                 <div className="category_content w-full">
-  
-
-
-{/* Category Page Header */}
-<div
-  className="
+                  {/* Category Page Header */}
+                  <div
+                    className="
     bg-white
     rounded-2xl
     border
@@ -246,13 +274,11 @@ const filteredCategories =
     sm:p-2
     mb-6
   "
->
+                  >
+                    {/* Top Section */}
 
-
-  {/* Top Section */}
-
-  <div
-    className="
+                    <div
+                      className="
       flex
       flex-col
       lg:flex-row
@@ -262,15 +288,12 @@ const filteredCategories =
 
       lg:items-start
     "
-  >
+                    >
+                      {/* Title */}
 
-
-    {/* Title */}
-
-    <div>
-
-      <h2
-        className="
+                      <div>
+                        <h2
+                          className="
           text-xl
           sm:text-2xl
 
@@ -282,37 +305,26 @@ const filteredCategories =
           items-center
           gap-2
         "
-      >
+                        >
+                          🛍️ Store Categories
+                        </h2>
 
-        🛍️ Store Categories
-
-      </h2>
-
-
-      <p
-        className="
+                        <p
+                          className="
           mt-1
 
           text-sm
           text-gray-500
         "
-      >
+                        >
+                          Organize your products and manage store collections.
+                        </p>
+                      </div>
 
-        Organize your products and manage store collections.
+                      {/* Actions */}
 
-      </p>
-
-
-    </div>
-
-
-
-
-
-    {/* Actions */}
-
-    <div
-      className="
+                      <div
+                        className="
         flex
         flex-col
         sm:flex-row
@@ -321,13 +333,11 @@ const filteredCategories =
 
         sm:items-center
       "
-    >
+                      >
+                        {/* Usage */}
 
-
-      {/* Usage */}
-
-      <div
-        className="
+                        <div
+                          className="
           bg-green-50
           border
           border-green-100
@@ -338,32 +348,17 @@ const filteredCategories =
           px-1
           py-2
         "
-      >
+                        >
+                          <Usage limit={limit} usage={usage} title="Category" />
+                        </div>
 
-        <Usage
-          limit={limit}
-          usage={usage}
-          title="Category"
-        />
+                        {/* Add Category */}
 
-
-      </div>
-
-
-
-
-      {/* Add Category */}
-
-      {usage < limit && (
-
-        <button
-          onClick={() =>
-            setCategoryFormToggle(true)
-          }
-
-          disabled={usage >= limit}
-
-          className="
+                        {usage < limit && (
+                          <button
+                            onClick={() => setCategoryFormToggle(true)}
+                            disabled={usage >= limit}
+                            className="
             group
 
             flex
@@ -401,42 +396,26 @@ const filteredCategories =
             transition-all
             duration-300
           "
-        >
-
-          <IoMdAdd
-            className="
+                          >
+                            <IoMdAdd
+                              className="
               text-xl
 
               group-hover:rotate-90
 
               transition
             "
-          />
+                            />
+                            Create Category
+                          </button>
+                        )}
+                      </div>
+                    </div>
 
-          Create Category
+                    {/* Category Type Filters */}
 
-
-        </button>
-
-      )}
-
-
-
-    </div>
-
-
-
-  </div>
-
-
-
-
-
-
-  {/* Category Type Filters */}
-
-  <div
-    className="
+                    <div
+                      className="
       sm:mt-2
 mt-4
       flex
@@ -448,60 +427,45 @@ mt-4
 
       pb-2
     "
-  >
+                    >
+                      {[
+                        {
+                          name: "all",
+                          label: "All",
+                          icon: "✨",
+                        },
 
+                        {
+                          name: "Grocery",
+                          label: "Grocery",
+                          icon: "🥦",
+                        },
 
-    {[
-      {
-        name:"all",
-        label:"All",
-        icon:"✨"
-      },
+                        {
+                          name: "Clothing",
+                          label: "Fashion",
+                          icon: "👕",
+                        },
 
-      {
-        name:"Grocery",
-        label:"Grocery",
-        icon:"🥦"
-      },
+                        {
+                          name: "Footwear",
+                          label: "Footwear",
+                          icon: "👟",
+                        },
 
-      {
-        name:"Clothing",
-        label:"Fashion",
-        icon:"👕"
-      },
+                        {
+                          name: "Electronics",
+                          label: "Electronics",
+                          icon: "📱",
+                        },
+                      ].map((item) => {
+                        const isActive = categoryType === item.name;
 
-      {
-        name:"Footwear",
-        label:"Footwear",
-        icon:"👟"
-      },
-
-      {
-        name:"Electronics",
-        label:"Electronics",
-        icon:"📱"
-      }
-
-    ].map((item)=>{
-
-
-      const isActive =
-        categoryType === item.name;
-
-
-
-      return (
-
-        <button
-
-          key={item.name}
-
-          onClick={() =>
-            setCategoryType(item.name)
-          }
-
-
-          className={`
+                        return (
+                          <button
+                            key={item.name}
+                            onClick={() => setCategoryType(item.name)}
+                            className={`
             shrink-0
 
             flex
@@ -529,8 +493,7 @@ mt-4
 
             ${
               isActive
-
-              ? `
+                ? `
 
               bg-gradient-to-r
               from-[#E8FFEE]
@@ -544,11 +507,7 @@ mt-4
               shadow-green-100
 
               `
-
-
-              :
-
-              `
+                : `
 
               bg-gray-50
 
@@ -562,50 +521,116 @@ mt-4
               hover:border-green-200
 
               `
-
             }
 
 
           `}
-        >
+                          >
+                            <span className="text-base">{item.icon}</span>
 
+                            <span>{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                 
 
-          <span className="text-base">
+<div className="relative w-full flex px-2 justify-end">
+  <button
+    onClick={() => setMenuOpen(!menuOpen)}
+    className="
+      flex items-center gap-2
+      bg-gradient-to-r
+      from-violet-600
+      to-indigo-600
+      text-white
+      px-4
+      py-2.5
+      rounded-sm
+      shadow-lg
+      hover:shadow-xl
+      transition-all
+      duration-300
+      hover:scale-102
+    "
+  >
+    <Upload size={18} />
+    Import / Export
+    <ChevronDown
+      size={16}
+      className={`transition-transform ${
+        menuOpen ? "rotate-180" : ""
+      }`}
+    />
+  </button>
 
-            {item.icon}
+  {menuOpen && (
+    <div
+      className="
+        absolute
+        right-0
+        mt-15
+        w-60
+        rounded-sm
+        bg-white
+        shadow-2xl
+        border
+        border-gray-400
+        overflow-hidden
+        animate-[fadeIn_.2s_ease]
+        z-50
+      "
+    >
+      <div className="px-4 py-2 text-xs font-semibold text-gray-500 bg-gray-50">
+        EXPORT
+      </div>
 
-          </span>
+      <button
+        onClick={() => {handleExport("json"),setMenuOpen(false)}}
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-green-50 transition"
+      >
+        <FileJson className="text-green-600" size={18} />
+        Export JSON
+      </button>
 
+      <button
+        onClick={() => {handleExport("csv"),setMenuOpen(false)}}
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-blue-50 transition"
+      >
+        <FileSpreadsheet className="text-blue-600" size={18} />
+        Export CSV
+      </button>
 
-          <span>
+      <div className="border-t" />
 
-            {item.label}
+      <div className="px-4 py-2 text-xs font-semibold text-gray-500 bg-gray-50">
+        IMPORT
+      </div>
 
-          </span>
-
-
-        </button>
-
-      )
-
-    })}
-
-
-  </div>
-
-
+      <button
+        onClick={() => {
+          setMenuOpen(false);
+          setImportOpen(true);
+        }}
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-violet-50 transition"
+      >
+        <Upload className="text-violet-600" size={18} />
+        Import JSON / CSV
+      </button>
+    </div>
+  )}
 </div>
-             
                   <CategoryList
-  category={filteredCategories}
-  shop={shop}
-  setSeletedCategory={setSeletedCategory}
-  setDeleteCategoryId={setDeleteCategoryId}
-  setCategoryEditFormToggle={setCategoryEditFormToggle}
-  setSingleCategoryId={setSingleCategoryId}
-  DeleteCategoryId={DeleteCategoryId}
-  HandleCategoryDelete={HandleCategoryDelete}
-/>
+                    category={filteredCategories}
+                    shop={shop}
+                    setSeletedCategory={setSeletedCategory}
+                    setDeleteCategoryId={setDeleteCategoryId}
+                    setCategoryEditFormToggle={setCategoryEditFormToggle}
+                    setSingleCategoryId={setSingleCategoryId}
+                    DeleteCategoryId={DeleteCategoryId}
+                    HandleCategoryDelete={HandleCategoryDelete}
+                  />
                 </div>
               </>
             ) : (
@@ -614,44 +639,31 @@ mt-4
           </>
         )}
 
-        {/* export datas */}
-        {/* {category?.length > 0 ? (
-          <>
-            <div className="absolute top-10 right-6  space-x-6 mt-4 hidden sm:flex">
-            
-              <div className="relative group sm:w-[130px]  flex justify-end">
-                <button
-                  onClick={() => handleExport("json")}
-                  className="flex items-center gap-2 px-3 py-2 text-sm bg-green-500 text-white rounded-lg shadow-md hover:bg-green-600 active:scale-95 transition transform group"
-                >
-                  <FileJson className="w-4 h-4 group-hover:animate-bounce" />
-                  JSON
-                </button>
-          
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition transform px-2 py-1 text-xs text-white bg-gray-800 rounded-md shadow w-full">
-                  Download as JSON
-                </span>
+        {importOpen && (
+          <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
+            <div className="bg-white w-full max-w-xl rounded-lg shadow-xl relative">
+              <div className="border-b border-gray-300 p-4">
+                <h2 className="font-bold text-xl">Import Categories</h2>
+              </div>
+              <div className="absolute top-5 right-5 cursor-pointer hover:text-red-600 hover:rotate-180">
+                <MdClose size={20} onClick={()=>setImportOpen(false)}/>
               </div>
 
-         
-              <div className="relative group sm:w-[130px] flex justify-end">
-                <button
-                  onClick={() => handleExport("csv")}
-                  className="flex items-center gap-2 px-3 py-2 text-sm bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 active:scale-95 transition transform group"
-                >
-                  <FileSpreadsheet className="w-4 h-4 group-hover:animate-bounce" />
-                  CSV
-                </button>
-                
-                <span className="absolute w-full -top-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition transform px-2 py-1 text-xs text-white bg-gray-800 rounded-md shadow">
-                  Download as CSV
-                </span>
+              <div className="p-6">
+                <CategoryFileUploader
+                  file={file}
+                  setFile={setFile}
+                  categories={categories}
+                  setCategories={setCategories}
+                  handleImport={handleImport}
+                  setImportOpen={setImportOpen}
+                  loading={loading}
+
+                />
               </div>
             </div>
-          </>
-        ) : (
-        ''
-        )} */}
+          </div>
+        )}
       </div>
     </>
   );
