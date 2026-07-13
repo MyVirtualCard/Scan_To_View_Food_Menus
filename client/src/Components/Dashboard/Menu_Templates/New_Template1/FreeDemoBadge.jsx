@@ -2,12 +2,12 @@ import { Sparkles, ArrowRight } from "lucide-react";
 
 export default function DemoBadge({ subscription,mobileNavbarStyle }) {
   if (
-    !subscription ||
-    subscription.planName !== "Free Demo" ||
+    !subscription &&
+    subscription.planName !== "Free Demo" &&
     subscription.status !== "active"
   ) {
     return null;
-  }
+  };
 
   const end = new Date(subscription.endDate);
   const now = new Date();

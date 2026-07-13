@@ -297,6 +297,7 @@ const New_Template1 = ({
   }, []);
   const isExpired =
     plan && plan.status === "active" && new Date(plan.endDate) < new Date();
+
   return (
     <>
       <Helmet>
@@ -683,7 +684,9 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
             coreTheme={coreTheme}
           />
             {pageLoading && <PageLoader Shop={Shop}/>}
-          <FreeDemoBadge subscription={plan}       mobileNavbarStyle={mobileNavbarStyle}/>
+
+            {plan?.planName === "Free Demo" &&      <FreeDemoBadge subscription={plan}       mobileNavbarStyle={mobileNavbarStyle}/>}
+     
           {/* Navbar */}
 
           <div className="hidden md:block relative">
