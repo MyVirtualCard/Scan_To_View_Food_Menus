@@ -682,7 +682,7 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
             themeColors={themeColors}
             coreTheme={coreTheme}
           />
-            {!pageLoading && <PageLoader Shop={Shop}/>}
+            {pageLoading && <PageLoader Shop={Shop}/>}
           <FreeDemoBadge subscription={plan}       mobileNavbarStyle={mobileNavbarStyle}/>
           {/* Navbar */}
 
