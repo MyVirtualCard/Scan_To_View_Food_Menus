@@ -56,36 +56,6 @@ const shop = await ShopModel.findOne({
       });
     }
 
-    /* ───────── FETCH SETTINGS + DATA (PARALLEL) ───────── */
-    // const [topNavbar, banner, categories, items] = await Promise.all([
-    //   TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
-    //   BannerSettingModel.findOne({ shopId: shop._id }).lean(),
-
-    //   CategoryModel.find(
-    //     { shopId: shop._id, status: "active" },
-    //     {
-    //       categoryName: 1,
-    //       slug: 1,
-    //       parentCategory: 1,
-    //       ImageType: 1,
-    //       image: 1,
-    //       ImageAddress: 1,
-    //       IconLink: 1,
-    //       description: 1,
-    //       banner: 1,
-    //       sortOrder: 1,
-    //       showCategory: 1,
-    //       metaTitle: 1,
-    //       metaDescription: 1,
-    //       metaKeywords: 1,
-    //       BannerImageType: 1,
-    //       BannerImageAddress: 1,
-    //     },
-    //   ).lean(),
-
-    //   ItemModel.find({ shopId: shop._id, showItem: true }).lean(),
-    // ]);
-
     const [topNavbar, banner, categories, items, subscription] = await Promise.all([
   TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
 
@@ -119,10 +89,9 @@ const shop = await ShopModel.findOne({
   }).lean(),
 
   SubscriptionModel.findOne({
+    userId: shop.userId,
     status: "active",
-  })
-    .sort({ createdAt: -1 })
-    .lean(),
+  }).lean(),
 ]);
     /* ───────── BUILD CATEGORY MAP ───────── */
     const categoryMap = new Map();
