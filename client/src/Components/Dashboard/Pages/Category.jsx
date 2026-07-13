@@ -272,7 +272,7 @@ const Category = () => {
 
     p-2
     sm:p-2
-    mb-6
+    mb-2
   "
                   >
                     {/* Top Section */}
@@ -425,7 +425,6 @@ mt-4
 
       sm:flex-wrap
 
-      pb-2
     "
                     >
                       {[
@@ -513,7 +512,7 @@ mt-4
 
               text-gray-500
 
-              border-gray-200
+              border-gray-300
 
 
               hover:bg-green-50
@@ -536,14 +535,16 @@ mt-4
                   </div>
                  
 
-<div className="relative w-full flex px-2 justify-end">
+<div className="relative w-full flex px-2 justify-start">
   <button
     onClick={() => setMenuOpen(!menuOpen)}
     className="
       flex items-center gap-2
-      bg-gradient-to-r
-      from-violet-600
-      to-indigo-600
+    
+            bg-gradient-to-r
+            from-[#fcba40]
+            to-[#ffaf1a]
+
       text-white
       px-4
       py-2.5

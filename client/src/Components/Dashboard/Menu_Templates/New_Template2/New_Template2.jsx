@@ -63,7 +63,7 @@ const New_Template2 = ({
   isShopBasePage,
   isLoading,
 }) => {
-  const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle } =
+  const { backendUrl, setClient, cart, client, signUpToggle, setSignUpToggle,setPageLoading} =
     useContext(AppContext);
   let navigate = useNavigate();
 
@@ -221,6 +221,7 @@ const New_Template2 = ({
   }, [loading]);
 useEffect(() => {
   NProgress.done();
+  setPageLoading(false)
 }, []);
   return (
     <>

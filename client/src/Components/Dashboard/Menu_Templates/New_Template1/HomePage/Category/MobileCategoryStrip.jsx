@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode,Autoplay } from "swiper/modules";
@@ -8,11 +8,12 @@ import {ArrowBigDown, ArrowDown, ArrowDown01, MoveRight } from 'lucide-react'
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import { BiDownArrow, BiSolidDownArrow } from "react-icons/bi";
+import { AppContext } from "../../../../../../../Context/Global_Context";
 const MobileCategoryStrip = ({ Categories = [], Shop }) => {
   const scrollRef = useRef(null);
   const pauseTimeout = useRef(null);
   const [isPaused, setIsPaused] = useState(false);
-
+let{setPageLoading}=useContext(AppContext)
   const basePath =
     Shop?.customDomain && Shop?.isCustomDomainEnabled
       ? ""
@@ -166,7 +167,7 @@ const handleInteractionEnd = () => {
       ? `${basePath}/category/${cat.parentSlug}/${cat.slug}?view=collection`
       : `${basePath}/category/${cat.slug}?view=collection`
   }
-  onClick={() => NProgress.start()}
+  onClick={() => {NProgress.start(),setPageLoading(true)}}
   className="group"
 >
             <div className="flex flex-col items-center text-center mt-1">

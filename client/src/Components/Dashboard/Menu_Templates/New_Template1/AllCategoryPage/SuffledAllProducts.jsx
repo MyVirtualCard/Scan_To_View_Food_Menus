@@ -25,6 +25,7 @@ const SuffledAllProducts = ({
   Shop,
   Categories,
 }) => {
+  let{setPageLoading}=useContext(AppContext)
   const navbarStyling =
     DynamicStyling?.topNavbar?.navbarStyle || DynamicStyling || {};
 
@@ -73,7 +74,7 @@ const SuffledAllProducts = ({
         <div className="flex flex-1  justify-end w-full items-end gap-4">
           <Link
             to={productsPath}
-              onClick={() => NProgress.start()}
+              onClick={() => {NProgress.start(),setPageLoading(true)}}
             className="flex items-center gap-1 text-sm font-semibold text-violet-600 hover:underline"
           >
             View All

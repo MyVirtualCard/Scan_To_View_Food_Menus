@@ -67,7 +67,7 @@ import CartDrawer from "./CartDrawer";
 import FloatingSearch from "./FloatingSearch";
 import FreeDemoBadge from "./FreeDemoBadge";
 import SubscriptionExpiredModal from "./SubscriptionExpiredModal";
-
+import PageLoader from "./PageLoader";
 const New_Template1 = ({
   Shop,
   Items,
@@ -88,6 +88,8 @@ const New_Template1 = ({
     isVariantSheetOpen,
     setIsVariantSheetOpen,
     plan,
+    setPageLoading,
+    pageLoading
   } = useContext(AppContext);
   let navigate = useNavigate();
 
@@ -291,6 +293,7 @@ const New_Template1 = ({
     path.includes("/top-picks");
   useEffect(() => {
     NProgress.done();
+    setPageLoading(false)
   }, []);
   const isExpired =
     plan && plan.status === "active" && new Date(plan.endDate) < new Date();
@@ -679,7 +682,8 @@ bg-black/30 backdrop-blur-[1px]  sm:pt-0
             themeColors={themeColors}
             coreTheme={coreTheme}
           />
-          <FreeDemoBadge subscription={plan} />
+            {pageLoading && <PageLoader Shop={Shop}/>}
+          <FreeDemoBadge subscription={plan}       mobileNavbarStyle={mobileNavbarStyle}/>
           {/* Navbar */}
 
           <div className="hidden md:block relative">

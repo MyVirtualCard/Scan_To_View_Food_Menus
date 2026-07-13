@@ -489,7 +489,6 @@ const AddCategoryForm = ({
     (cat) => cat._id === formik.values.parentCategory,
   );
 
-  console.log(categories)
   return (
     <>
       {CategoryFormToggle && (

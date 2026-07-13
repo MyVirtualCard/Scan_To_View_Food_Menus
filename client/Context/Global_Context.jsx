@@ -1170,6 +1170,16 @@ console.log(selectedOption)
   };
   const [isVariantSheetOpen, setIsVariantSheetOpen] = useState(false);
   const [activePopupProduct, setActivePopupProduct] = useState(null);
+
+
+
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setPageLoading(false);
+  }, 800);
+
+  return () => clearTimeout(timer);
+}, []);
   // -----------------------------
   // Expose context
   // -----------------------------

@@ -23,6 +23,7 @@ export const OffersProductCard = ({ Shop, item, Categories = [] }) => {
     buildWishlistIdentity,
     wishlist,
     wishlistLoadingKey,
+    setPageLoading
   } = useContext(AppContext);
   const navigate = useNavigate();
   // const [isVariantSheetOpen, setIsVariantSheetOpen] = useState(false);
@@ -461,6 +462,7 @@ const handleOpenProduct = () => {
   if (productUrl === "#") return;
 
   NProgress.start();      // Start loading bar
+  setPageLoading(true)
   navigate(productUrl);
 };
   const handleOpenVariantSheet = (e) => {

@@ -1032,7 +1032,7 @@ const Dynamic_Offers_Products = ({
   Categories,
   Shop,
 }) => {
-  let{addToCart}=useContext(AppContext)
+  let{addToCart,setPageLoading}=useContext(AppContext)
   const swiperRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -1459,8 +1459,9 @@ const Dynamic_Offers_Products = ({
 
         to={productsPath}
 
-        onClick={() =>
-          NProgress.start()
+        onClick={() =>{
+          setPageLoading(true)
+          NProgress.start() }
         }
 
 

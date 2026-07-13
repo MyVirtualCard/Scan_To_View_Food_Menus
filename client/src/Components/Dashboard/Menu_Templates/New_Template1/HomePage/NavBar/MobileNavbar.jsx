@@ -119,6 +119,7 @@ const filteredItems = Items.filter((item) => {
 
 useEffect(() => {
   NProgress.done();
+  setPageLoading(false)
 }, []);
 
 const handleNavigate = () => {
@@ -128,6 +129,7 @@ const handleNavigate = () => {
   if (location.pathname === path) return;
 
   NProgress.start();
+  setPageLoading(true)
   navigate(path);
 };
 
@@ -216,7 +218,7 @@ const handleNavigate = () => {
             {isLoggedIn && (
         <div className="flex items-center gap-4">
              <button
-  onClick={() => {navigate(buildPath("/view-wishlist")),NProgress.start()}}
+  onClick={() => {navigate(buildPath("/view-wishlist")),NProgress.start(),setPageLoading(true)}}
   className="relative"
 >
   <Heart size={22} />
@@ -235,7 +237,7 @@ const handleNavigate = () => {
 </button>
 
                 <button
-                  onClick={() => {navigate(buildPath("/view-cart")),NProgress.start()}}
+                  onClick={() => {navigate(buildPath("/view-cart")),NProgress.start(),setPageLoading(true)}}
                   className="relative flex items-center gap-1 font-medium transition-colors"
                   style={{ color: themeColors.iconColor }}
                 >

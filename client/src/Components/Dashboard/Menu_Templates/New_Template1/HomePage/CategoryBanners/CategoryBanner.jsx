@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Layers } from "lucide-react";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { AppContext } from "../../../../../../../Context/Global_Context";
 const shuffleArray = (arr) => {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -17,7 +18,7 @@ const CategoryBanner = ({ Categories = [],Shop,  mobileNavbarStyle,
   themeColors,
   coreTheme }) => {
 let navigate=useNavigate();
-
+let{setPageLoading}=useContext(AppContext)
 const allBanners = useMemo(() => {
   return Categories
     .filter(c => c?.showCategory && Array.isArray(c.banner) && c.banner.length > 0)
@@ -152,7 +153,7 @@ const Description = ({ text,mobileNavbarStyle }) => {
 
       <div className="flex flex-row justify-center md:justify-start gap-5 w-full">
      <button
-  onClick={() =>{navigate(`/${Shop?.shopUsername}/category/${current.slug}?view=collection`), NProgress.start()}
+  onClick={() =>{navigate(`/${Shop?.shopUsername}/category/${current.slug}?view=collection`), NProgress.start(),setPageLoading(true)}
   }
   className="
     group relative inline-flex items-center justify-center

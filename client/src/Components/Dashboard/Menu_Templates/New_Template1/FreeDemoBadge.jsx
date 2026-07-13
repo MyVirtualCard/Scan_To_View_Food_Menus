@@ -1,6 +1,6 @@
 import { Sparkles, ArrowRight } from "lucide-react";
 
-export default function DemoBadge({ subscription }) {
+export default function DemoBadge({ subscription,mobileNavbarStyle }) {
   if (
     !subscription ||
     subscription.planName !== "Free Demo" ||
@@ -45,22 +45,22 @@ export default function DemoBadge({ subscription }) {
 //     </span>
 //   </div>
 // </div>
-<div className="fixed top-6 -right-[65px] rotate-45 z-[9999]">
+<div className="fixed top-38 -left-[62px] rotate-90 z-[9999]">
   <div
     className="
-      w-56
-      bg-gradient-to-r
-      from-[#fc6c40]
-      via-[#fc6436]
-      to-[#ff6739]
+      w-32
+      rounded-3xl
+     
       shadow-[0_10px_30px_rgba(0,0,0,0.35)]
       border-y
       border-white/20
-      py-2
+      py-1
+   
       text-center
     "
+        style={mobileNavbarStyle}
   >
-    <div className="text-[11px] font-bold tracking-[3px] text-white uppercase">
+    <div className="text-[12px] font-semibold tracking-[2px] text-white uppercase">
       FREE DEMO
     </div>
 

@@ -60,6 +60,7 @@ const App = () => {
     SelectedTemplate,
     setSelectedTemplate,
     plan,
+    setPageLoading
   } = useContext(AppContext);
 
   const [isMainDomain, setIsMainDomain] = useState(null);
@@ -151,6 +152,7 @@ const App = () => {
 
   useEffect(() => {
     NProgress.done();
+    setPageLoading(false)
   }, [location]);
   
 

@@ -514,7 +514,6 @@ console.log(items)
       cat._id !== formik.values._id &&
       cat.parentCategory !== formik.values._id,
   );
-
   return (
     <>
       <div className="category_container z-[1000]">
