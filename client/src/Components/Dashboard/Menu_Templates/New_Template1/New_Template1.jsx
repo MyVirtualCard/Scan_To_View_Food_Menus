@@ -295,9 +295,14 @@ const New_Template1 = ({
     NProgress.done();
     setPageLoading(false)
   }, []);
-  const isExpired =
-    plan && plan.status === "active" && new Date(plan.endDate) < new Date();
-
+  // const isExpired =
+  //   plan && plan.status === "active" && new Date(plan.endDate) < new Date();
+const isExpired =
+  plan &&
+  plan.status === "active" &&
+  plan.duration !== "UNLIMITED" &&
+  plan.endDate &&
+  new Date(plan.endDate) < new Date();
   return (
     <>
       <Helmet>
