@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Home, Grid2x2, BadgePercent, Store, User, ShoppingBag } from "lucide-react";
+import { Home, Grid2x2, BadgePercent, Store, User, ShoppingBag, Search } from "lucide-react";
 
 const BottomNavbar = ({
   shopUsername,
@@ -44,7 +44,11 @@ const BottomNavbar = ({
       to: `${cleanBasePath}/products`,
       icon: Store,
     },
-
+    {
+      label: "Search",
+      to: `${cleanBasePath}/search`,
+      icon: Search,
+    },
        {
       label: "My Account",
       to: `${cleanBasePath}/my-account/profile`,
@@ -60,7 +64,7 @@ const BottomNavbar = ({
   return (
     <div className="fixed bottom-0 left-1/2 z-50 w-[100%] max-w-full -translate-x-1/2">
       <div className=" rounded-t-2xl bg-white/95 backdrop-blur-md border border-[#e8e8e8] shadow-[0_10px_30px_rgba(0,0,0,0.14)] px-2 py-2">
-        <div className="grid grid-cols-4 items-center gap-2">
+        <div className="grid grid-cols-5 items-center gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
 
