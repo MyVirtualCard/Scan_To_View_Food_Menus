@@ -455,7 +455,7 @@ className="
 
 {/* SHOP */}
 
-<td className="px-5 py-5 min-w-[250px]  sm:min-w-auto">
+<td className="px-5 py-5 min-w-[250px]  sm:min-w-[280px]">
 
 
 <div className="flex items-center gap-2">
@@ -487,16 +487,16 @@ className="
 
 <div className="flex flex-col justify-start place-items-start">
 
-<h4
+<h5
 className="
-font-bold
+font-semibold
 text-gray-900
 "
 >
 
 {data.shopName}
 
-</h4>
+</h5>
 
 
 <p
@@ -538,16 +538,16 @@ min-w-[150px]
 >
 
 
-{data.description.length > 80
+{data.description.length > 20
 
-? data.description.slice(0,80)+"..."
+? data.description.slice(0,20)+"..."
 
 :data.description
 
 }
 
 
-{data.description.length > 80 && (
+{data.description.length > 20 && (
 
 <button
 
@@ -589,7 +589,7 @@ flex
 flex-col
 text-start
 min-w-[250px]
- sm:min-w-auto
+ sm:min-w-[200px]
 "
 >
 

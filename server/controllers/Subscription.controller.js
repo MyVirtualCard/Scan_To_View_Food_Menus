@@ -618,25 +618,55 @@ export const verifyPayment = async (req, res) => {
     const invoiceNumber = `INV-${Date.now()}`;
 
     // ✅ Save subscription
-    const subscription = new Subscription({
-      userId: req.user.id,
-      planName,
-      duration,
-      basePrice,
-      gst,
-      username: req.user?.username,
-      amount: finalAmount,
-      discount,
-      orderId: razorpay_order_id,
-      paymentId: razorpay_payment_id,
-      paymentMethod: "online",
-      status: "active",
-      startDate: start,
-      endDate: end,
-      invoiceNumber,
-      couponCode: couponCode || null,
-    });
-
+  //   const subscription = new Subscription({
+  //     userId: req.user.id,
+  //     planName,
+  //     duration,
+  //     basePrice,
+  //     gst,
+  //     username: req.user?.username,
+  //     amount: finalAmount,
+  //     discount,
+  //     orderId: razorpay_order_id,
+  //     paymentId: razorpay_payment_id,
+  //     paymentMethod: "online",
+  //     status: "active",
+  //     startDate: start,
+  //     endDate: end,
+  //     invoiceNumber,
+  //     couponCode: couponCode || null,
+  //   },
+  // {
+  //   new: true,
+  //   upsert: true,
+  // });
+const subscription = await Subscription.findOneAndUpdate(
+  { userId: req.user.id }, // Find existing subscription for this user
+  {
+    userId: req.user.id,
+    username: req.user.username,
+    planName,
+    duration,
+    basePrice,
+    gst,
+    amount: finalAmount,
+    discount,
+    orderId: razorpay_order_id,
+    paymentId: razorpay_payment_id,
+    paymentMethod: "online",
+    status: "active",
+    startDate: start,
+    endDate: end,
+    invoiceNumber,
+    couponCode: couponCode || null,
+  },
+  {
+    new: true,
+    upsert: true,
+    runValidators: true,
+    setDefaultsOnInsert: true,
+  }
+);
     await subscription.save();
 
     // ✅ Increment coupon usage only after successful payment
@@ -662,9 +692,13 @@ export const verifyPayment = async (req, res) => {
     );
 
     // ✅ Generate invoice path
-    const invoicePath = await generateInvoice(subscription, user);
-    subscription.receiptUrl = invoicePath;
-    await subscription.save();
+const invoicePath = await generateInvoice(subscription, user);
+
+await Subscription.findByIdAndUpdate(subscription._id, {
+  receiptUrl: invoicePath,
+});
+    // subscription.receiptUrl = invoicePath;
+    // await subscription.save();
 
     // ✅ Respond immediately (don’t wait for email)
     res.json({ success: true, subscription, discount });

@@ -23,6 +23,7 @@ import { FcOnlineSupport } from "react-icons/fc";
 import { FiUser, FiSettings, FiMail } from "react-icons/fi";
 import MobileQuickNav from "../MobileQuickNav";
 import { BiSupport } from "react-icons/bi";
+import { Sparkles } from "lucide-react";
 const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   let navigate = useNavigate();
   let location = useLocation();
@@ -35,6 +36,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
     SelectedTemplate,
     setSelectedTemplate,
   } = useContext(AppContext);
+
   let { fullScreen, setFullScreen } = useState(false);
   const logout = async () => {
     const toastId = toast.loading("Logging Out...");
@@ -162,6 +164,15 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
     navigate(`/client/${paths[activeIndex + (direction === "next" ? 1 : -1)]}`);
   };
 
+  const path = location.pathname;
+
+  // normalize
+  const shopBasePath = `/${Shop?.shopUsername}`;
+
+  const isHome = path === "/" || path === shopBasePath;
+
+  const isAllowedPage =
+    path.includes("/client/pricing") ||  path.includes("/client/checkout")
   return (
     <>
       <div className="content_container relative">
@@ -195,7 +206,6 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 hover:bg-green-100 transition"
               >
                 <BiSupport className="text-2xl text-[#35A853]" />
-        
               </button>
 
               {/* Visit Store */}
@@ -386,6 +396,93 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         </div>
         {/* mobile device left and right arrow for change menus */}
         <div></div>
+
+{!isAllowedPage && <>
+     {plan?.subscription?.planName === "Free Demo" && (
+  <div className="fixed bottom-15 sm:bottom-6 right-3 z-50">
+    <motion.button
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{
+        scale: [1, 1.05, 1],
+        opacity: 1,
+      }}
+      transition={{
+        duration: 0.6,
+        repeat: Infinity,
+        repeatDelay: 2,
+      }}
+      onClick={() => navigate("/client/pricing")}
+      className="
+        group
+        relative
+        overflow-hidden
+        flex
+        items-center
+        justify-center
+        gap-3
+        rounded-full
+        sm:rounded-md
+        bg-gradient-to-r
+        from-emerald-500
+        via-green-500
+        to-teal-500
+        w-14
+        h-14
+        sm:w-auto
+        sm:h-auto
+        sm:px-6
+        sm:py-4
+        text-white
+        shadow-2xl
+        hover:scale-105
+        transition-all
+        duration-300
+      "
+    >
+      {/* Glow */}
+      <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition" />
+
+      {/* Crown */}
+      <motion.div
+        animate={{ rotate: [0, 15, -15, 0] }}
+        transition={{
+          duration: 1.5,
+          repeat: Infinity,
+          repeatDelay: 2,
+        }}
+        className="relative z-10"
+      >
+        <Crown className="w-7 h-7 text-yellow-300" />
+      </motion.div>
+
+      {/* Desktop Text */}
+      <div className="relative z-10 text-left hidden sm:block">
+        <p className="text-sm font-semibold">
+          Free Demo Active
+        </p>
+        <p className="text-xs text-green-100">
+          Upgrade to Premium →
+        </p>
+      </div>
+
+      {/* Sparkles - Desktop only */}
+      <Sparkles className="hidden sm:block w-5 h-5 text-yellow-200 relative z-10 animate-pulse" />
+
+      {/* Shimmer */}
+      <motion.div
+        animate={{ x: ["-120%", "250%"] }}
+        transition={{
+          duration: 2,
+          repeat: Infinity,
+          repeatDelay: 1,
+        }}
+        className="absolute inset-y-0 w-16 bg-white/30 skew-x-12"
+      />
+    </motion.button>
+  </div>
+)}
+</>}
+
       </div>
     </>
   );

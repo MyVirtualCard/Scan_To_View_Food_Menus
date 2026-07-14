@@ -10,7 +10,7 @@ const subscriptionSchema = new mongoose.Schema(
     username: {
       type: String,
       required: [true, "Please add a username"],
-      unique: [true, "Username already exists!"],
+      // unique: [true, "Username already exists!"],
       lowercase: true, // store in lowercase to avoid duplicates
       trim: true,
     },

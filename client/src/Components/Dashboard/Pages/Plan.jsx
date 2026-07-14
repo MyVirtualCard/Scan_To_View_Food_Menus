@@ -1,7 +1,7 @@
 import { Check, CheckCircle, Info, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { Dialog } from "@headlessui/react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Gift,
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
+import { AppContext } from "../../../../Context/Global_Context";
 const PLAN_MAP = {
   "Welcome Plan": {
     monthly: { price: 999, duration: "1M" },
@@ -169,6 +170,7 @@ const BASE_PLANS = [
 ];
 
 export default function PlanComponent() {
+  let{Shop}=useContext(AppContext)
   const [billingMode, setBillingMode] = useState("yearly");
   const [compareModal, setCompareModal] = useState(false);
   const navigate = useNavigate();
@@ -209,6 +211,17 @@ const handleFreeDemo = () => {
   // setDemoModal(true);
 };
 const [freeTrial, setFreeTrial] = useState(false);
+
+
+  const path = location.pathname;
+
+  // normalize
+  const shopBasePath = `/${Shop?.shopUsername}`;
+
+  const isHome = path === "/" || path === shopBasePath;
+
+  const isAllowedPage =
+    path.includes("/client/pricing")
   return (
     <section className="px-2 pb-10 pt-5 lg:px-2 relative">
 
@@ -452,12 +465,14 @@ const [freeTrial, setFreeTrial] = useState(false);
 
 
 
+
+
+{!isAllowedPage && <>
+
+
   {/* Divider */}
 
   <div className="hidden sm:block h-6 w-px bg-gray-300"/>
-
-
-
   {/* Free Trial Toggle */}
 
   <div className="flex items-center gap-3">
@@ -545,6 +560,8 @@ const [freeTrial, setFreeTrial] = useState(false);
 
 
   </div>
+
+</>}
 
 
 </div>
@@ -900,8 +917,8 @@ text-[#35A853]
           <h3
             className="
               text-3xl
-              font-bold
-              text-black
+              font-semibold
+              text-blue-900
               mb-2
             "
           >
@@ -916,7 +933,7 @@ text-[#35A853]
           {/* Price */}
           <div className="flex justify-center items-end">
 
-            <span className="text-lg font-bold mr-1">
+            <span className="text-xl font-bold mr-1 text-green-800">
               ₹
             </span>
 
@@ -924,7 +941,7 @@ text-[#35A853]
               className="
                 text-4xl
                 font-bold
-                text-black
+                text-green-800
               "
             >
               {price}/
@@ -934,7 +951,7 @@ text-[#35A853]
               mt-0
               font-bold
               text-xl
-              text-black
+              text-green-800
             "
           >
             {billingMode === "yearly"
