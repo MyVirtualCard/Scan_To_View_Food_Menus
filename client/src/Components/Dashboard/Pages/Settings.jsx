@@ -24,9 +24,6 @@ const Settings = () => {
     secretKey: "",
   });
   const [active, setActive] = useState(false);
-
-  // Fetch shop details + existing payment settings
-  useEffect(() => {
     const fetchShop = async () => {
       try {
         const { data } = await axios.get(`${backendUrl}/api/shop`, {
@@ -54,6 +51,9 @@ const Settings = () => {
         setActive(false);
       }
     };
+  // Fetch shop details + existing payment settings
+  useEffect(() => {
+
     fetchShop();
   }, []);
   const [showSecret, setShowSecret] = useState(false);
@@ -82,8 +82,8 @@ const Settings = () => {
           💡 Use <b>Test mode</b> first before going live
         </div>
       </div>
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition overflow-hidden w-full">
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-4 flex items-center gap-3">
+      <div className="bg-white rounded-xl border border-gray-300 shadow-sm hover:shadow-md transition overflow-hidden w-full">
+        <div className="from-[#469e5e] to-[#64ce80]  bg-gradient-to-r px-6 py-4 flex items-center gap-3">
           <CreditCard className="text-white w-6 h-6" />
           <h2 className="text-xl font-bold text-white">Payment Settings</h2>
         </div>
@@ -103,6 +103,8 @@ const Settings = () => {
                   secretKey: values.secretKey,
                 });
                 toast.success("Payment settings saved successfully");
+                fetchShop();
+                
               } catch (err) {
                 console.error("Error saving settings:", err);
                 alert("Failed to save settings.");
@@ -130,9 +132,9 @@ const Settings = () => {
                         key={m}
                         type="button"
                         onClick={() => setFieldValue("mode", m)}
-                        className={`flex-1 py-2 rounded-md text-sm font-semibold transition ${
+                        className={`flex-1 py-2 rounded-sm text-sm font-semibold transition ${
                           values.mode === m
-                            ? "bg-white shadow text-purple-600"
+                            ? "bg-green-700 shadow text-white"
                             : "text-gray-600"
                         }`}
                       >
@@ -151,7 +153,7 @@ const Settings = () => {
                     as="select"
                     name="paymentType"
                     onChange={handleChange}
-                    className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-purple-300 transition"
+                    className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-purple-300 transition"
                   >
                     <option value="razorpay">Razorpay</option>
                     <option value="stripe">Stripe</option>
@@ -169,7 +171,7 @@ const Settings = () => {
                     <Key className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <Field
                       name="apiKey"
-                      className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-purple-300 transition"
+                      className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-purple-300 transition outline-0"
                       placeholder="Enter API Key"
                     />
                   </div>
@@ -187,7 +189,7 @@ const Settings = () => {
                     <Field
                       name="secretKey"
                       type={showSecret ? "text" : "password"}
-                      className="w-full border border-gray-200 rounded-lg pl-10 pr-3 py-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-purple-300 transition"
+                      className="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-purple-300 transition outline-0"
                       placeholder="Enter Secret Key"
                     />
 
@@ -195,7 +197,7 @@ const Settings = () => {
                       <button
                         type="button"
                         onClick={() => setShowSecret(!showSecret)}
-                        className="text-xs text-purple-600 font-medium"
+                        className="text-xs text-[#46915a] font-medium"
                       >
                         {showSecret ? "Hide" : "Show"}
                       </button>
@@ -218,7 +220,7 @@ const Settings = () => {
                     disabled={isSubmitting}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition"
+                    className="w-full from-[#469e5e] to-[#64ce80]  bg-gradient-to-r text-white py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition"
                   >
                     {isSubmitting ? "Updating..." : "Update Settings"}
                   </motion.button>
@@ -228,7 +230,7 @@ const Settings = () => {
                     disabled={isSubmitting}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition"
+                    className="w-full from-[#469e5e] to-[#46915a]  bg-gradient-to-r text-white py-3 rounded-sm font-semibold shadow-sm hover:shadow-md transition"
                   >
                     {isSubmitting ? "Saving..." : "Save Settings"}
                   </motion.button>

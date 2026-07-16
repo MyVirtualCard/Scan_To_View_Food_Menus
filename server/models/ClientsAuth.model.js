@@ -386,7 +386,7 @@ const clientSchema = new mongoose.Schema(
   }
 );
 clientSchema.index(
-  { shopId: 1, email: 1 },
+  { shopId: 1},
   {
     unique: true,
     partialFilterExpression: {

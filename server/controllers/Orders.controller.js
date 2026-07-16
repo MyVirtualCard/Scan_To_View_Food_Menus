@@ -628,6 +628,7 @@ const calculateDeliveryCharge = (shop, subTotal) => {
 
   return 0;
 };
+
 export const createRazorpayOrder = async (req, res) => {
   try {
     const { shopId, shopUsername, items, addressId, isGuest } = req.body;
@@ -718,17 +719,12 @@ export const createRazorpayOrder = async (req, res) => {
           success: false,
           message: "Invalid quantity",
         });
-
-        console.log(rawItem)
       // 🔥 Strict DB-based price + stock resolution
       const { variant, unitPrice } = resolveVariantAndPrice(
         product,
         rawItem,
         quantity,
       );
-
-      // const finalPrice = unitPrice * quantity;
-      // subTotal += finalPrice;
 
       const finalPrice = Number((unitPrice * quantity).toFixed(2));
 
@@ -755,34 +751,6 @@ export const createRazorpayOrder = async (req, res) => {
       subTotal = Number((subTotal + finalPrice).toFixed(2));
       totalGST = Number((totalGST + gstAmount).toFixed(2));
       const selectedVariant = buildVariantLabel(product, variant);
-
-      //     formattedItems.push({
-      //   productId: product._id,
-      //   productName: product.itemName,
-      //   productSlug: product.slug,
-      //   productType: product.productType,
-
-      //   variantId: variant?._id || null,
-      //   selectedVariant, // readable like "8 / Gray"
-
-      //   sku: variant?.sku || product.sku || null,
-
-      //   quantity,
-
-      //   unitPrice,               // selling price at time of order
-      //   mrp: variant?.price ?? product.price ?? 0,
-      //   discount: variant?.discount ?? product.discount ?? 0,
-      //   gst: variant?.gst ?? product.gst ?? 0,
-
-      //   finalPrice,              // unitPrice × quantity
-
-      //   image:
-      //     variant?.ImageAddress?.[0] ||
-      //     variant?.images?.[0] ||
-      //     product.ImageAddress?.[0] ||
-      //     product.images?.[0] ||
-      //     null,
-      // });
       formattedItems.push({
         productId: product._id,
         productName: product.itemName,
@@ -830,6 +798,8 @@ export const createRazorpayOrder = async (req, res) => {
     const grandTotal = Number((subTotal + gst + deliveryCharge).toFixed(2));
 
     const paymentSettings = await PaymentSettingModel.findOne({ shopId });
+
+ 
     if (!paymentSettings)
       return res.status(404).json({
         success: false,
@@ -841,9 +811,10 @@ export const createRazorpayOrder = async (req, res) => {
         ? paymentSettings.liveCredentials
         : paymentSettings.testCredentials;
 
+
     const razorpay = new Razorpay({
-      key_id: credentials.apiKey,
-      key_secret: credentials.secretKey,
+      key_id: credentials.apiKey.trim(),
+      key_secret: credentials.secretKey.trim(),
     });
 
     const razorpayOrder = await razorpay.orders.create({
@@ -852,6 +823,8 @@ export const createRazorpayOrder = async (req, res) => {
       receipt: `rcpt_${Date.now()}`,
     });
 
+
+    
     const order = await Order.create({
       orderId,
       clientId,
@@ -895,7 +868,7 @@ export const createRazorpayOrder = async (req, res) => {
     console.error("Create Razorpay Error:", error);
     return res.status(500).json({
       success: false,
-      message: error.message || "Order creation failed",
+      message: error.message || "Order creation failed (Or) Razorpay Key Expired!",
     });
   }
 };

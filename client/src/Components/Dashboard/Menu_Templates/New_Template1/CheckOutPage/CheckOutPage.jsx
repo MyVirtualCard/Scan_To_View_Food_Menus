@@ -170,7 +170,6 @@ const CheckOutPage = () => {
       }
 
       const createToast = toast.loading("Creating secure payment...");
-      console.log(cart);
       // 🔥 STEP 1 — Create Razorpay Order
       const { data } = await axios.post(
         `${backendUrl}/api/orders/razorpay/create`,
@@ -347,7 +346,7 @@ const CheckOutPage = () => {
   return (
     <>
       <div
-        className="cart_product w-full max-w-7xl mx-auto sm:my-5 sm:pt-[10vh]
+        className="cart_product w-full max-w-7xl mx-auto sm:my-5 pt-[10vh]
      "
       >
         {/* Cart Items */}
