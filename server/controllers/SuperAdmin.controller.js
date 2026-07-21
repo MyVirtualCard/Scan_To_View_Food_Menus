@@ -316,6 +316,7 @@ export const GetSpecificUserFullDetails = async (req, res) => {
       "Business Plan": 15,
       "Premium Plan": 25,
        "Free Plan": 25,
+           "Free Demo":10
     };
 const PLAN_ITEM_LIMITS = {
   "Welcome Plan": 30,
@@ -323,6 +324,8 @@ const PLAN_ITEM_LIMITS = {
   "Business Plan": 150,
   "Premium Plan": 300,
    "Free Plan": 300,
+       "Free Demo":75
+
 };
     const planName = plans[0]?.planName || "none";
     const planLimit = PLAN_CATEGORY_LIMITS[planName] || 0;

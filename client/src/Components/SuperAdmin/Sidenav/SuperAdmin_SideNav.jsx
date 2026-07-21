@@ -73,12 +73,11 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       label: "Live Chat & Queries",
       icon: ClipboardList, // you can also use "MessageCircle" or "MessageSquare" from lucide-react
     },
-     {
+    {
       to: "/super-admin/template-design",
       label: "Template-Design",
       icon: ClipboardList, // you can also use "MessageCircle" or "MessageSquare" from lucide-react
     },
-   
   ];
 
   return (
@@ -99,7 +98,7 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
       </Link>
 
       {/* Menu */}
-      <div className="flex-1 overflow-y-auto px-3   border border-r-gray-300">
+      <div className="flex-1 overflow-y-auto px-3   border-r border-r-gray-300">
         {!sideMenuclose ? (
           <p className="text-xs uppercase text-gray-400 mb-3 px-2">
             Site Management
@@ -110,25 +109,52 @@ const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
 
         <nav className="flex flex-col gap-2">
           {menuItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `flex items-center place-items-center gap-3 px-3 py-3 rounded-sm text-gray-500 font-medium text-sm transition-all duration-300 group relative
-                ${
-                  isActive
-                    ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md"
-                    : "hover:bg-gray-100"
-                }`
-              }
-              title={sideMenuclose ? label : ""}
-            >
-              <Icon
-                size={22}
-                className="flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
-              />
-              {!sideMenuclose && <span>{label}</span>}
-            </NavLink>
+             <NavLink
+  key={to}
+  to={to}
+  onClick={() => {
+    if (window.innerWidth < 768) {
+      setsideMenuclose(true);
+    }
+  }}
+  className={({ isActive }) =>
+    `flex items-center gap-3 px-3 py-3 rounded-sm 
+     font-medium text-sm transition-all duration-300 
+     group relative
+     ${
+       isActive
+         ? "bg-gradient-to-r from-[#a2f5b8]/60 to-[#a3eeb7]/60 text-gray-700"
+         : "text-gray-500 hover:text-[#408552]"
+     }`
+  }
+  title={sideMenuclose ? label : ""}
+>
+  {({ isActive }) => (
+    <>
+      <Icon
+        size={22}
+        className={`
+          flex-shrink-0 
+          transition-transform 
+          duration-300 
+          group-hover:scale-110
+          group-hover:text-[#408552]
+          ${
+            isActive
+              ? "text-[#408552]"
+              : "text-gray-500"
+          }
+        `}
+      />
+
+      {!sideMenuclose && (
+        <span>
+          {label}
+        </span>
+      )}
+    </>
+  )}
+</NavLink>
           ))}
         </nav>
       </div>

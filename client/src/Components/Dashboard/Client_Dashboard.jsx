@@ -253,10 +253,10 @@ useEffect(() => {
     {/* ===========================
      💬 Live Chat Widget
 =========================== */}
-<div className="fixed -bottom-0 right-0 z-[9999]">
+<div className="fixed top-0 right-0 z-[9999]">
   {/* 🟢 Chat Window (kept mounted) */}
   <div
-    className={`absolute -bottom-19 sm:-bottom-19 right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl sm:rounded-sm overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
+    className={`absolute top-[10vh] right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl sm:rounded-sm overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
       ${
         open
           ? "opacity-100 translate-y-0 visible"
@@ -266,9 +266,9 @@ useEffect(() => {
     {/* Close Button */}
     <button
       onClick={() => setOpen(false)}
-      className="absolute top-2 right-2 text-gray-600 hover:text-red-500 z-10"
+      className="absolute top-1 right-1 text-white hover:text-red-500 z-10"
     >
-      <X className="w-5 h-5" />
+      <X className="w-6 h-6" />
     </button>
 
     {/* Client Support - stays rendered */}

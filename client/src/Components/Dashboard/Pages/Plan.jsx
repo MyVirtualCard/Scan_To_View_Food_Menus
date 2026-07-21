@@ -174,7 +174,8 @@ export default function PlanComponent() {
   const [billingMode, setBillingMode] = useState("yearly");
   const [compareModal, setCompareModal] = useState(false);
   const navigate = useNavigate();
-
+const isMobile = window.innerWidth < 640;
+// or use a media query hook if you already have one.
   const priceFor = (planName) => PLAN_MAP[planName][billingMode];
 
 const handleSelectPlan = (plan) => {
@@ -238,14 +239,14 @@ const [freeTrial, setFreeTrial] = useState(false);
 
     <Sparkles
       className="
-        w-7 h-7 
+        w-5 h-5 
         text-[#35A853]
       "
     />
 
     <h2
       className="
-        text-3xl 
+        text-2xl 
         md:text-4xl 
         font-extrabold 
         text-gray-900
@@ -270,102 +271,6 @@ const [freeTrial, setFreeTrial] = useState(false);
 
 
 
-  {/* Billing Toggle */}
-{/* 
-  <div
-    className="
-      mt-6 
-      flex 
-      justify-center 
-      items-center 
-      gap-4
-    "
-  >
-
-    <span
-      className={`
-        text-sm 
-        font-semibold
-        ${
-          billingMode === "monthly"
-            ? "text-gray-900"
-            : "text-gray-400"
-        }
-      `}
-    >
-      Monthly
-    </span>
-
-
-    <label className="relative inline-flex cursor-pointer">
-
-      <input
-        type="checkbox"
-        className="sr-only peer"
-        checked={billingMode === "yearly"}
-        onChange={() =>
-          setBillingMode(
-            billingMode === "yearly"
-              ? "monthly"
-              : "yearly"
-          )
-        }
-      />
-
-      <div
-        className="
-          w-14
-          h-7
-          bg-gray-300
-          rounded-full
-
-          peer-checked:bg-[#35A853]
-
-          after:absolute
-          after:top-[3px]
-          after:left-[3px]
-          after:w-5
-          after:h-5
-          after:bg-white
-          after:rounded-full
-          after:transition-all
-
-          peer-checked:after:translate-x-7
-        "
-      />
-
-    </label>
-
-
-    <span
-      className={`
-        text-sm 
-        font-semibold
-        ${
-          billingMode === "yearly"
-          ? "text-[#35A853]"
-          :"text-gray-400"
-        }
-      `}
-    >
-      Yearly
-    </span>
-
-  </div>
-
-
-  {billingMode === "yearly" && (
-    <p
-      className="
-        mt-2 
-        text-xs 
-        font-semibold 
-        text-green-600
-      "
-    >
-      🎉 Best value for growing sellers
-    </p>
-  )} */}
 
 
 
@@ -467,13 +372,12 @@ const [freeTrial, setFreeTrial] = useState(false);
 
 
 
-{!isAllowedPage && <>
+{/* {!isAllowedPage && <>
 
 
-  {/* Divider */}
 
   <div className="hidden sm:block h-6 w-px bg-gray-300"/>
-  {/* Free Trial Toggle */}
+
 
   <div className="flex items-center gap-3">
 
@@ -561,15 +465,60 @@ const [freeTrial, setFreeTrial] = useState(false);
 
   </div>
 
-</>}
-
+</>} */}
 
 </div>
 
+{!isAllowedPage && (
+  <div className="absolute top-5 right-5 z-50 hidden sm:block">
+    <button
+      onClick={handleFreeDemo}
+      disabled={freeTrial}
+      className={`group relative overflow-hidden rounded-lg transition-all duration-300
+      ${
+        freeTrial
+          ? "bg-emerald-600 px-6 py-3 cursor-default shadow-lg"
+          : "bg-gradient-to-r from-emerald-500 via-green-500 to-lime-500 px-7 py-3.5 shadow-[0_10px_35px_rgba(34,197,94,.45)] hover:scale-105 hover:shadow-[0_18px_45px_rgba(34,197,94,.6)] active:scale-95 floating-btn"
+      }`}
+    >
+      {/* Animated Glow */}
+      {!freeTrial && (
+        <span className="absolute inset-0 rounded-lg bg-emerald-400/40 blur-2xl animate-glow" />
+      )}
 
+      {/* Animated Ring */}
+      {!freeTrial && (
+        <span className="absolute inset-0 rounded-lg border border-white/40 animate-ring" />
+      )}
 
-{/* Messages */}
+      {/* Shine */}
+      {!freeTrial && (
+        <span className="absolute -left-16 top-0 h-full w-10 rotate-12 bg-white/40 blur-md group-hover:left-[140%] transition-all duration-1000" />
+      )}
 
+      {/* Content */}
+      <span className="relative flex items-center gap-3">
+        <span className="text-2xl">🎁</span>
+
+        <div className="text-left leading-tight">
+          <p className="text-white font-bold text-[15px]">
+            Start FREE Demo
+          </p>
+
+          <p className="text-green-100 text-xs">
+            No Card Required
+          </p>
+        </div>
+      </span>
+
+      {!freeTrial && (
+        <span className="absolute -top-1 -right-0 rounded-bl-md bg-white px-2.5 py-1 text-[8px] font-black text-green-600 shadow-lg">
+          FREE
+        </span>
+      )}
+    </button>
+  </div>
+)}
 <div className="mt-3 text-center">
 
 
@@ -611,220 +560,105 @@ text-[#35A853]
 
 
 </div>
-  {/* Free Activation Box */}
 
-  {/* <div
-    className="
-      mt-8
-      flex
-      justify-center
-    "
-  >
-
-    <div
-      className="
-        bg-white
-        border
-        border-green-200
-
-        shadow-xl
-        shadow-green-100
-
-        rounded-3xl
-
-        px-6
-        py-5
-
-        max-w-xl
-        w-full
-      "
-    >
-
-
-      <div
-        className="
-          inline-flex
-          bg-green-50
-          text-green-700
-
-          px-4
-          py-1
-
-          rounded-full
-
-          text-xs
-          font-bold
-
-          mb-4
-        "
-      >
-        🎁 30 Days Free Access
-      </div>
-
-
-      <h3
-        className="
-          text-xl
-          font-bold
-          text-gray-900
-        "
-      >
-        Launch Your Online Store Today
-      </h3>
-
-
-      <p
-        className="
-          mt-2
-          text-sm
-          text-gray-500
-        "
-      >
-        Create products, manage orders and explore all seller tools.
-      </p>
-
-
-
-      <button
-        onClick={handleFreeDemo}
-
-        className="
-          mt-5
-
-          inline-flex
-          items-center
-          justify-center
-          gap-2
-
-          w-full
-          sm:w-auto
-
-          px-10
-          py-3
-
-          rounded-full
-
-          bg-gradient-to-r
-          from-[#35A853]
-          to-[#4CC766]
-
-          text-white
-          font-bold
-
-          shadow-lg
-          shadow-green-200
-
-          hover:-translate-y-1
-          hover:shadow-green-300
-
-          active:scale-95
-
-          transition-all
-        "
-      >
-
-        <Store size={20}/>
-
-        Activate Free Store
-
-      </button>
-
-
-
-      <div
-        className="
-          mt-5
-
-          flex
-          justify-center
-          flex-wrap
-          gap-2
-        "
-      >
-
-        {[
-          "No Card Required",
-          "Instant Setup",
-          "Full Access"
-        ].map((item)=>(
-
-          <span
-            key={item}
-
-            className="
-              bg-gray-50
-              border
-
-              px-3
-              py-1
-
-              rounded-full
-
-              text-xs
-              text-gray-600
-            "
-          >
-
-            ✓ {item}
-
-          </span>
-
-        ))}
-
-
-      </div>
-
-
-    </div>
-
-  </div> */}
 
 
 </motion.div>
-      {/* Plans */}
-      {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {BASE_PLANS.map((plan, i) => {
-          const { price } = priceFor(plan.name);
-          return (
-            <motion.div
-              key={i}
-              whileHover={{ scale: 1.03 }}
-              className={`${plan.color} rounded-xl shadow-lg p-6 relative flex flex-col justify-between hover:shadow-2xl border border-gray-300 transition`}
-            >
-              {plan.label && (
-                <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded">{plan.label}</div>
-              )}
-              <div>
-                <h3 className={`text-xl font-bold mb-1 ${plan.textColor}`}>{plan.name}</h3>
-                <p className="text-sm text-gray-600 mb-3">{plan.note}</p>
-                <div className="text-2xl font-bold mb-1">₹{price}</div>
-                <div className="text-sm text-gray-600 mb-4">
-                  {billingMode === "yearly" ? "1 YEAR" : "1 MONTH (billed monthly)"}
-                </div>
-                <ul className="space-y-2 mb-4">
-                  {plan.features.map((feature, index) => (
-                    <li key={index} className="flex items-center text-sm text-gray-700">
-                      <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-auto">
-                <button
-                  onClick={() => handleSelectPlan(plan)}
-                  className={`w-full ${plan.btnColor} text-white py-2 rounded-md font-semibold hover:opacity-90 transition`}
-                >
-                  Get Started
-                </button>
-                <p className="text-xs text-center mt-2 text-gray-600">{plan.note}</p>
-              </div>
-            </motion.div>
-          );
-        })}
-      </div> */}
+   
 {/* Plans */}
 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ">
+
+
+  {/* Mobile Free Demo Card */}
+  {isMobile && (
+    <motion.div
+      whileHover={{ y: -4 }}
+      className="relative overflow-hidden rounded-2xl border-2 border-[#4DA966] bg-gradient-to-br from-green-50 via-white to-green-100 shadow-xl"
+    >
+      {/* Badge */}
+      <div className="absolute top-4 right-4 rounded-full bg-[#4DA966] px-3 py-1 text-xs font-bold text-white animate-pulse">
+        FREE
+      </div>
+
+      {/* Glow */}
+      <div className="absolute -top-20 -right-20 h-40 w-40 rounded-full bg-green-400/20 blur-3xl" />
+
+      <div className="relative flex h-full flex-col p-6">
+
+        <div className="text-center">
+
+          <div className="mb-3 text-5xl">🎁</div>
+
+          <h3 className="text-3xl font-bold text-[#4DA966]">
+            FREE Demo
+          </h3>
+
+          <p className="mt-2 text-gray-600">
+            Experience your online store before purchasing.
+          </p>
+
+          <div className="mt-6">
+            <span className="text-5xl font-extrabold text-[#4DA966]">
+              ₹0
+            </span>
+
+            <p className="mt-1 font-semibold text-green-700">
+              30 Days Access
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={handleFreeDemo}
+          className="group relative mt-8 overflow-hidden rounded-full bg-gradient-to-r from-[#4DA966] to-[#5eca7b] py-4 font-bold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-300"
+        >
+          <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+
+          <span className="relative">
+            🚀 Activate FREE Demo
+          </span>
+        </button>
+
+        <ul className="mt-8 space-y-3">
+
+          {[
+           "Custom Domain",
+        "1 Online Store",
+        "75 Products",
+        "10 Categories",
+        "Product Management",
+        "Categories & Filters",
+        "Shopping Cart",
+        "Customer Registration & Login",
+        "Wishlist",
+        "Coupon Management",
+        "Payment Gateway Integration",
+        "Order Management & Tracking",
+        "SEO Features",
+        "Analytics & Reports",
+        "Mobile Responsive Design",
+        "Pre-built templates",
+        "With Android app",
+        "Seller panel",
+        "WhatsApp chat integration",
+        "App publishing support",
+        "Dynamic Theme setup",
+        "Custom Domain & Sub-Domain Management",
+        "Easy to handle Orders",
+        "Secure deliver With OTP for Out Of Delivery",
+        "Razorpay Payment Gateway",
+          ].map((item) => (
+            <li key={item} className="flex items-center gap-2">
+              <Check className="h-5 w-5 text-[#4DA966]" />
+              <span>{item}</span>
+            </li>
+          ))}
+
+        </ul>
+      </div>
+    </motion.div>
+  )}
+
   {BASE_PLANS.map((plan, i) => {
     const { price } = priceFor(plan.name);
 
@@ -835,7 +669,7 @@ text-[#35A853]
         key={i}
         whileHover={{ y: -4 }}
         className={`
-          relative bg-white rounded-3xl
+          relative bg-white rounded-2xl
           border 
           ${
             isRecommended
@@ -961,18 +795,6 @@ text-[#35A853]
           </div>
 
 
-          {/* <p
-            className="
-              mt-2
-              font-semibold
-              text-lg
-              text-black
-            "
-          >
-            {billingMode === "yearly"
-              ? "Yearly"
-              : "Monthly"}
-          </p> */}
 
         </div>
 
@@ -1188,6 +1010,7 @@ text-[#35A853]
       </motion.div>
     );
   })}
+
 </div>
       {/* Compare Plans Modal */}
       <Dialog open={compareModal} onClose={() => setCompareModal(false)}>

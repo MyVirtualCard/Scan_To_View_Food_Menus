@@ -233,7 +233,7 @@ leading-8
     initial={{ opacity: 0, scale: 0.95 }}
     animate={{ opacity: 1, scale: 1 }}
     transition={{ duration: 0.5 }}
-    className="w-full max-w-md rounded-3xl sm:rounded-3xl bg-white/95 backdrop-blur-xl shadow-2xl border border-white/30 overflow-hidden"
+    className="w-full max-w-md rounded-xl sm:rounded-3xl bg-white/95 backdrop-blur-xl shadow-2xl border border-white/30 overflow-hidden"
   >
     {/* Header */}
     <div className="bg-gradient-to-r from-[#559E83] to-[#559E83] via-[#559E83] p-6 text-center text-white">

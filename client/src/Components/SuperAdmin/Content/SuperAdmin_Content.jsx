@@ -75,7 +75,7 @@ const SuperAdmin_Content = ({ user, sideMenuclose, setsideMenuclose,hideSidebar 
       <div className="content_container relative">
         <div className={`top_nav ${sideMenuclose ? "expand" : ""} ${hideSidebar ? 'fullwidth':''}`}>
           <div className="left_side flex gap-2 justify-start place-content-center my-auto">
-    {hideSidebar && <Link to={'/super-admin/users'} className="back text-2xl text-violet-600 cursor-pointer">
+    {hideSidebar && <Link to={'/super-admin/users'} className="back text-2xl text-[#44995b] cursor-pointer">
       <FaRegArrowAltCircleLeft/>
       </Link>}
             <h3>
@@ -83,7 +83,7 @@ const SuperAdmin_Content = ({ user, sideMenuclose, setsideMenuclose,hideSidebar 
               <MdKeyboardDoubleArrowRight className="icon" />{" "}
               <small className="text-gray-400">Super-Admin</small>
                 <MdKeyboardDoubleArrowRight className="icon" />{" "}
-              <span>
+              <span className="text-[#44995b]">
                 {location.pathname.split("/")[2].charAt(0).toUpperCase() +
                   location.pathname.split("/")[2].slice(1, 30)}
               </span>

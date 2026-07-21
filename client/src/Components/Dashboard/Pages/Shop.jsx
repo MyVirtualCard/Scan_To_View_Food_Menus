@@ -344,7 +344,7 @@ const canAccessStore = hasActivePlan || hasActiveDemo;
   className="
     bg-white
     rounded-lg
-    sm:rounded-3xl
+    sm:rounded-lg
     border
     border-gray-100
 
@@ -469,10 +469,10 @@ data.logo?.url ||
 }
 
 className="
- w-16
- h-16
+ w-14
+ h-14
 
- rounded-2xl
+ rounded-md
 
  object-cover
 
@@ -487,21 +487,22 @@ className="
 
 <div className="flex flex-col justify-start place-items-start">
 
-<h5
+<h6
 className="
 font-semibold
+text-sm
 text-gray-900
 "
 >
 
 {data.shopName}
 
-</h5>
+</h6>
 
 
 <p
 className="
-text-xs
+text-[10px]
 text-gray-500
 "
 >
@@ -528,7 +529,7 @@ className="
 px-5
 py-5
 
-text-sm
+text-xs
 text-gray-600
 
 min-w-[150px]
@@ -583,7 +584,7 @@ Read More
 className="
 px-5 
 py-5
-text-sm
+text-xs
 text-gray-600
 flex
 flex-col

@@ -432,33 +432,7 @@ const [productType, setProductType] = useState("store");
       ].includes(f)
   ),
 }));
-// const appPlans = plans.map((plan) => ({
-//   ...plan,
 
-//   // Change title
-//   name:
-//     plan.name === "Welcome Plan"
-//       ? "Welcome App Plan"
-//       : plan.name.replace("Plan", "App Plan"),
-
-//   // Increase pricing by ₹5000 yearly and ₹500 monthly
-//   yearly: plan.yearly + 5000,
-//   monthly: plan.monthly + 500,
-
-//   // Ensure app features exist
-//   features: [
-//     ...plan.features,
-//     ...(plan.features.includes("With Android app")
-//       ? []
-//       : ["With Android app"]),
-//     ...(plan.features.includes("Android App Integration")
-//       ? []
-//       : ["Android App Integration"]),
-//     ...(plan.features.includes("App publishing support")
-//       ? []
-//       : ["App publishing support"]),
-//   ],
-// }));
 const appPlans = plans
   .filter((plan) => plan.name !== "Welcome Plan")
   .map((plan) => ({

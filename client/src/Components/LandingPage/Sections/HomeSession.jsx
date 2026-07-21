@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Lottie from "lottie-react";
 import backAnime from '../../../assets/Lottie_Animation/Gradient_Back7.json'
 import session1_right from "../../../assets/Landingpage/session1_right.webp";
+import rightAnime from '../../../assets/Lottie_Animation/Online shopping  Black Friday.json'
 // 🔹 Letter Animation for Title
 const textVariant = {
   hidden: { opacity: 0, y: 30 },
@@ -296,9 +297,18 @@ export default function HomeSection({
           {/* Pulsing background glow */}
           <div className="absolute -inset-20 bg-gradient-to-r from-purple-300/30 to-blue-300/30 blur-3xl animate-pulse"></div>
 
-          <div className="aspect-square w-full relative flex justify-center place-items-center h-full">
+          <div className="aspect-square w-full  flex justify-center place-items-center h-full relative bottom-0 right-0">
         
-            <img src={session1_right} alt="image" className="w-[100%] h-auto" />
+            {/* <img src={session1_right} alt="image" className="w-[100%] h-auto" /> */}
+              <Lottie
+              animationData={rightAnime}
+              background="transparent"
+              speed={1}
+              // style={{ width: "100%", height: "100%",  }}
+              loop
+              autoplay
+            />
+      
           </div>
         </motion.div>
       </div>

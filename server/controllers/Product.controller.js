@@ -709,7 +709,7 @@ export const GetItemByShop = async (req, res) => {
       "Starter Plan": 75,
       "Business Plan": 150,
       "Premium Plan": 300,
-         "Free Demo": 300,
+         "Free Demo": 75,
     };
 
     const planName = activeSub.planName;
@@ -768,7 +768,7 @@ export const GetItemByCategoryName = async (req, res) => {
       "Business Plan": 150,
       "Premium Plan": 300,
       "Free Plan": 300,
-         "Free Demo": 300,
+         "Free Demo": 75,
     };
 
     const planName = activeSub?.planName || "none";
