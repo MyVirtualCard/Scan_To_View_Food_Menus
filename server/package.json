@@ -44,7 +44,7 @@
     "nodemailer": "^7.0.4",
     "nodemon": "^3.1.11",
     "pdfkit": "^0.17.1",
-    "pg-sdk-node": "https://phonepe.mycloudrepo.io/public/repositories/phonepe-pg-sdk-node/releases/v2/phonepe-pg-sdk-node.tgz",
+    "pg-sdk-node": "npm:@phonepe-pg/pg-sdk-node@^2.0.6",
     "public-ip": "^7.0.1",
     "qrcode-terminal": "^0.12.0",
     "querystring": "^0.2.1",
