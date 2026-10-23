@@ -1295,7 +1295,6 @@ export default function LandingPage() {
             </Reveal>
           </div>
         </section>
-
         {/* Pricing */}
         <section
           id="pricing"
@@ -1381,6 +1380,7 @@ export default function LandingPage() {
                 </button>
 
                 <button
+                  disabled
                   onClick={() => setProductType("app")}
                   className={`relative z-10 px-6 py-3 rounded-sm font-semibold transition-all duration-300 border border-gray-300 ${
                     productType === "app"
@@ -1411,15 +1411,6 @@ export default function LandingPage() {
                         {p.tag}
                       </span>
                     )}
-
-                    {/* Title & Price */}
-                    {/* <h3 className="text-lg font-semibold">{p.name}</h3>
-                    <div className="mt-2 text-3xl font-bold">
-                      ₹{yearly ? p.yearly : p.monthly}
-                    </div>
-                    <p className="text-xs text-gray-600">
-                      {yearly ? "1 YEAR" : "1 Month (Billed Monthly)"}
-                    </p> */}
 
                     {/* Title & Price */}
                     <h3 className="text-2xl font-semibold">{p.name}</h3>
