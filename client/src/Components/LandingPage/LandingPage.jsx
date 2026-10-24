@@ -1380,7 +1380,6 @@ export default function LandingPage() {
                 </button>
 
                 <button
-                  disabled
                   onClick={() => setProductType("app")}
                   className={`relative z-10 px-6 py-3 rounded-sm font-semibold transition-all duration-300 border border-gray-300 ${
                     productType === "app"
@@ -1485,7 +1484,7 @@ export default function LandingPage() {
         </section>
 
         {/* Footer */}
-        <Footer handleScrollTo={handleScrollTo} refs={refs} />
+        {/* <Footer handleScrollTo={handleScrollTo} refs={refs} /> */}
 
         <FloatingSupport />
       </div>
