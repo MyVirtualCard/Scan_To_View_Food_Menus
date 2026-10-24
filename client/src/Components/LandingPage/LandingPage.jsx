@@ -431,6 +431,14 @@ export default function LandingPage() {
     ),
   }));
 
+  // const appPlans = plans
+  //   .filter((plan) => plan.name !== "Welcome Plan")
+  //   .map((plan) => ({
+  //     ...plan,
+  //     name: plan.name.replace("Plan", "App Plan"),
+  //     yearly: plan.yearly + 5000,
+  //     monthly: plan.monthly + 500,
+  //   }));
   const appPlans = plans
     .filter((plan) => plan.name !== "Welcome Plan")
     .map((plan) => ({
@@ -438,6 +446,9 @@ export default function LandingPage() {
       name: plan.name.replace("Plan", "App Plan"),
       yearly: plan.yearly + 5000,
       monthly: plan.monthly + 500,
+
+      actualYearly: plan.actualYearly + 5000,
+      actualMonthly: plan.actualMonthly + 500,
     }));
   const displayedPlans =
     productType === "store"
@@ -1431,11 +1442,13 @@ export default function LandingPage() {
                         <span className="block text-xs font-medium text-gray-600">
                           Actual Price
                         </span>
+
                         <span className="text-base font-semibold text-gray-600 line-through decoration-2">
                           ₹
-                          {[9999, 14999, 19999, 34999][i].toLocaleString(
-                            "en-IN",
-                          )}
+                          {(yearly
+                            ? [9999, 14999, 19999, 34999][i]
+                            : [1499, 2999, 5999, 7999][i]
+                          ).toLocaleString("en-IN")}
                         </span>
                       </div> */}
 
@@ -1447,9 +1460,14 @@ export default function LandingPage() {
 
                         <span className="text-base font-semibold text-gray-600 line-through decoration-2">
                           ₹
-                          {(yearly
-                            ? [9999, 14999, 19999, 34999][i]
-                            : [1499, 2999, 5999, 7999][i]
+                          {Number(
+                            productType === "app"
+                              ? yearly
+                                ? [17999, 22999, 35999][i]
+                                : [3499, 6499, 8499][i]
+                              : yearly
+                                ? [9999, 14999, 19999, 34999][i]
+                                : [1499, 2999, 5999, 7999][i],
                           ).toLocaleString("en-IN")}
                         </span>
                       </div>
