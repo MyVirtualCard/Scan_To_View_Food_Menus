@@ -1484,7 +1484,7 @@ export default function LandingPage() {
         </section>
 
         {/* Footer */}
-        {/* <Footer handleScrollTo={handleScrollTo} refs={refs} /> */}
+        <Footer handleScrollTo={handleScrollTo} refs={refs} />
 
         <FloatingSupport />
       </div>
