@@ -192,6 +192,7 @@ const getShopUsername = async (req) => {
 
 export const GetShopData = async (req, res) => {
   try {
+    // Normalize hostnames safely in Node.js.
     const normalizeHost = (value = "") =>
       String(value)
         .split(",")[0]
@@ -202,25 +203,8 @@ export const GetShopData = async (req, res) => {
         .replace(/\.$/, "")
         .toLowerCase();
 
-    // Resolve host from proxy headers or the incoming request
+    // 1. Resolve hostname from proxy headers or request headers.
     const forwardedHost = req.headers["x-forwarded-host"];
-    // const rawHost = (
-    //   Array.isArray(forwardedHost)
-    //     ? forwardedHost[0]
-    //     : forwardedHost || req.headers.host || req.hostname || ""
-    // )
-    //   .split(",")[0]
-    //   .trim();
-
-    const rawHost = window.location.hostname
-      .replace(/^www\./i, "")
-      .toLowerCase();
-
-    const hostname = window.location.hostname
-      .replace(/^www\./i, "")
-      .toLowerCase();
-    // Resolve host from the customShop route parameter first
-    const routeHostname = normalizeHost(req.params?.hostname);
 
     const requestHostname = normalizeHost(
       (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) ||
@@ -229,9 +213,15 @@ export const GetShopData = async (req, res) => {
         "",
     );
 
+    // 2. Resolve explicit hostname from /customShop/:hostname.
+    const routeHostname = normalizeHost(req.params?.hostname);
+
+    // 3. Resolve normal shop username from middleware or route.
+    const shopUsername = req.shopUsername || req.params?.shopUsername || null;
+
     let shop = null;
 
-    // 1. Explicit custom-domain route
+    // Priority 1: Explicit custom-domain route.
     if (routeHostname) {
       shop = await ShopModel.findOne({
         customDomain: routeHostname,
@@ -239,7 +229,7 @@ export const GetShopData = async (req, res) => {
       }).lean();
     }
 
-    // 2. Incoming hostname (for /api/allData)
+    // Priority 2: Incoming custom-domain hostname.
     if (!shop && requestHostname) {
       shop = await ShopModel.findOne({
         customDomain: requestHostname,
@@ -247,9 +237,7 @@ export const GetShopData = async (req, res) => {
       }).lean();
     }
 
-    // 3. Normal shop username fallback
-    const shopUsername = req.shopUsername || req.params?.shopUsername;
-
+    // Priority 3: Normal shop username.
     if (!shop && shopUsername) {
       shop = await ShopModel.findOne({
         shopUsername,
@@ -257,9 +245,9 @@ export const GetShopData = async (req, res) => {
     }
 
     console.log("GetShopData: Shop resolution", {
-      routeHostname,
-      requestHostname,
-      shopUsername: shopUsername || null,
+      routeHostname: routeHostname || null,
+      requestHostname: requestHostname || null,
+      shopUsername,
       resolvedShop: shop?.shopUsername || null,
       originalUrl: req.originalUrl,
     });
@@ -275,10 +263,10 @@ export const GetShopData = async (req, res) => {
       shopName: shop.shopName,
       shopUsername: shop.shopUsername,
       customDomain: shop.customDomain,
-      hostname,
+      hostname: requestHostname,
     });
 
-    // 5. Fetch all shop-related data
+    // 4. Fetch all shop-related data.
     const [topNavbar, banner, categories, items, subscription] =
       await Promise.all([
         TopNavbarSettingModel.findOne({
@@ -325,7 +313,7 @@ export const GetShopData = async (req, res) => {
         }).lean(),
       ]);
 
-    // 6. Create a category lookup map
+    // 5. Create a category lookup map.
     const categoryMap = new Map();
 
     categories.forEach((category) => {
@@ -336,7 +324,7 @@ export const GetShopData = async (req, res) => {
       });
     });
 
-    // 7. Build the category tree
+    // 6. Build the category tree.
     const rootCategories = [];
 
     categories.forEach((category) => {
@@ -355,7 +343,7 @@ export const GetShopData = async (req, res) => {
       }
     });
 
-    // 8. Attach items to their subcategory or parent category
+    // 7. Attach items to subcategories or parent categories.
     items.forEach((item) => {
       const subCategoryId = item.subCategory ? String(item.subCategory) : null;
 
@@ -370,15 +358,12 @@ export const GetShopData = async (req, res) => {
       }
     });
 
-    // 9. Remove empty categories and subcategories
+    // 8. Remove empty categories and subcategories.
     const cleanTree = rootCategories
       .map((parent) => {
-        const validSubCategories = parent.subCategories
-          .map((subcategory) => ({
-            ...subcategory,
-            items: subcategory.items || [],
-          }))
-          .filter((subcategory) => subcategory.items.length > 0);
+        const validSubCategories = parent.subCategories.filter(
+          (subcategory) => subcategory.items.length > 0,
+        );
 
         const hasParentItems = parent.items.length > 0;
 
@@ -393,14 +378,14 @@ export const GetShopData = async (req, res) => {
       })
       .filter(Boolean);
 
-    // 10. Build category-name lookup
+    // 9. Build category-name lookup.
     const categoryNameMap = {};
 
     categories.forEach((category) => {
       categoryNameMap[String(category._id)] = category.categoryName;
     });
 
-    // 11. Enrich items with category names
+    // 10. Enrich items with category names.
     const enrichedItems = items.map((item) => ({
       ...item,
       parentCategoryName: item.parentCategory
@@ -411,7 +396,7 @@ export const GetShopData = async (req, res) => {
         : null,
     }));
 
-    // 12. Return the existing API response structure
+    // 11. Return the existing API response structure.
     return res.status(200).json({
       success: true,
       shop,

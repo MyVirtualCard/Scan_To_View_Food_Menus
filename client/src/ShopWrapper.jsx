@@ -74,7 +74,6 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
         const apiUrl = isCustomDomain
           ? `${window.location.origin}/api/allData`
           : `${backendUrl}/api/allData/${shopIdentifier}`;
-
         const { data } = await axios.get(apiUrl, {
           signal: controller.signal,
           timeout: 10000,
