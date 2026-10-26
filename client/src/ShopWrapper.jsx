@@ -13,7 +13,7 @@ const templateMap = {
 const MAIN_DOMAIN = "onlineshop4u.in";
 
 const ShopWrapper = ({ SelectedTemplate = 1 }) => {
-  const { backendUrl, setShop,setPlan } = useContext(AppContext);
+  const { backendUrl, setShop, setPlan } = useContext(AppContext);
   const location = useLocation();
 
   const [shopData, setShopData] = useState(null);
@@ -68,8 +68,11 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
       try {
         setStatus("loading");
 
+        // const apiUrl = isCustomDomain
+        //   ? `${backendUrl}/api/allData`
+        //   : `${backendUrl}/api/allData/${shopIdentifier}`;
         const apiUrl = isCustomDomain
-          ? `${backendUrl}/api/allData`
+          ? `${window.location.origin}/api/allData`
           : `${backendUrl}/api/allData/${shopIdentifier}`;
 
         const { data } = await axios.get(apiUrl, {
@@ -82,7 +85,7 @@ const ShopWrapper = ({ SelectedTemplate = 1 }) => {
         }
 
         currentShopRef.current = currentKey;
-setPlan(data?.subscription)
+        setPlan(data?.subscription);
         setShopData({
           Shop: data.shop,
           Items: data.allItems ?? [],

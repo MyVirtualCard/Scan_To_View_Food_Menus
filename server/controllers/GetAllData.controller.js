@@ -204,16 +204,20 @@ export const GetShopData = async (req, res) => {
 
     // Resolve host from proxy headers or the incoming request
     const forwardedHost = req.headers["x-forwarded-host"];
-    const rawHost = (
-      Array.isArray(forwardedHost)
-        ? forwardedHost[0]
-        : forwardedHost || req.headers.host || req.hostname || ""
-    )
-      .split(",")[0]
-      .trim();
-    const hostname = rawHost
-      .replace(/:\d+$/, "")
-      .replace(/\.$/, "")
+    // const rawHost = (
+    //   Array.isArray(forwardedHost)
+    //     ? forwardedHost[0]
+    //     : forwardedHost || req.headers.host || req.hostname || ""
+    // )
+    //   .split(",")[0]
+    //   .trim();
+
+    const rawHost = window.location.hostname
+      .replace(/^www\./i, "")
+      .toLowerCase();
+
+    const hostname = window.location.hostname
+      .replace(/^www\./i, "")
       .toLowerCase();
     // Resolve host from the customShop route parameter first
     const routeHostname = normalizeHost(req.params?.hostname);
