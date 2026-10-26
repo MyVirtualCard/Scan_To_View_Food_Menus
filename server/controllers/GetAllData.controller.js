@@ -32,270 +32,37 @@ const getShopUsername = async (req) => {
   return shopUsername;
 };
 
-// export const GetShopData = async (req, res) => {
-//   try {
-//     // if (!shopUsername) {
-//     //   return res.status(404).json({
-//     //     success: false,
-//     //     message: "Shop not found!",
-//     //   });
-//     // }
-
-//     // // const shop = await ShopModel.findOne({ shopUsername }).lean();
-
-//     // const shop = await ShopModel.findOne({
-//     //   shopUsername,
-//     // }).lean();
-
-//     // if (!shop) {
-//     //   return res.status(404).json({
-//     //     success: false,
-//     //     message: "Shop not found!",
-//     //   });
-//     // }
-//     const forwardedHost = req.headers["x-forwarded-host"];
-
-//     const hostname = String(
-//       forwardedHost || req.headers.host || req.hostname || "",
-//     )
-//       .split(",")[0]
-//       .trim()
-//       .replace(/:\d+$/, "")
-//       .replace(/\.$/, "")
-//       .toLowerCase();
-
-//     const shopUsername = req.shopUsername;
-
-//     console.log("Shop resolution:", {
-//       hostname,
-//       shopUsername,
-//       hostHeader: req.headers.host,
-//       forwardedHost,
-//     });
-
-//     let shop = await ShopModel.findOne({
-//       customDomain: hostname,
-//       isCustomDomainEnabled: true,
-//     }).lean();
-
-//     if (!shop && shopUsername) {
-//       shop = await ShopModel.findOne({
-//         shopUsername,
-//       }).lean();
-//     }
-
-//     if (!shop) {
-//       console.error("Shop not found:", { hostname, shopUsername });
-
-//       return res.status(404).json({
-//         success: false,
-//         message: "Shop not found!",
-//       });
-//     }
-//     const [topNavbar, banner, categories, items, subscription] =
-//       await Promise.all([
-//         TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
-
-//         BannerSettingModel.findOne({ shopId: shop._id }).lean(),
-
-//         CategoryModel.find(
-//           { shopId: shop._id, status: "active" },
-//           {
-//             categoryName: 1,
-//             slug: 1,
-//             parentCategory: 1,
-//             ImageType: 1,
-//             image: 1,
-//             ImageAddress: 1,
-//             IconLink: 1,
-//             description: 1,
-//             banner: 1,
-//             sortOrder: 1,
-//             showCategory: 1,
-//             metaTitle: 1,
-//             metaDescription: 1,
-//             metaKeywords: 1,
-//             BannerImageType: 1,
-//             BannerImageAddress: 1,
-//           },
-//         ).lean(),
-
-//         ItemModel.find({
-//           shopId: shop._id,
-//           showItem: true,
-//         }).lean(),
-
-//         SubscriptionModel.findOne({
-//           userId: shop.userId,
-//           status: "active",
-//         }).lean(),
-//       ]);
-//     /* ───────── BUILD CATEGORY MAP ───────── */
-//     const categoryMap = new Map();
-
-//     categories.forEach((cat) => {
-//       categoryMap.set(String(cat._id), {
-//         ...cat,
-//         subCategories: [],
-//         items: [],
-//       });
-//     });
-
-//     /* ───────── BUILD TREE STRUCTURE ───────── */
-//     const rootCategories = [];
-
-//     categories.forEach((cat) => {
-//       const catId = String(cat._id);
-
-//       if (!cat.parentCategory) {
-//         rootCategories.push(categoryMap.get(catId));
-//       } else {
-//         const parent = categoryMap.get(String(cat.parentCategory));
-//         if (parent) {
-//           parent.subCategories.push(categoryMap.get(catId));
-//         }
-//       }
-//     });
-
-//     /* ───────── ATTACH ITEMS SAFELY ───────── */
-//     items.forEach((item) => {
-//       const subId = item.subCategory ? String(item.subCategory) : null;
-//       const parentId = item.parentCategory ? String(item.parentCategory) : null;
-
-//       if (subId && categoryMap.has(subId)) {
-//         categoryMap.get(subId).items.push(item);
-//       } else if (parentId && categoryMap.has(parentId)) {
-//         categoryMap.get(parentId).items.push(item);
-//       }
-//     });
-
-//     /* ───────── REMOVE EMPTY CATEGORIES (SAFE) ───────── */
-//     const cleanTree = rootCategories
-//       .map((parent) => {
-//         const validSubs = parent.subCategories
-//           .map((sub) => ({
-//             ...sub,
-//             items: sub.items || [],
-//           }))
-//           .filter((sub) => sub.items.length > 0);
-
-//         const hasParentItems = parent.items.length > 0;
-
-//         if (!hasParentItems && validSubs.length === 0) return null;
-
-//         return {
-//           ...parent,
-//           subCategories: validSubs,
-//         };
-//       })
-//       .filter(Boolean);
-
-//     /* ───────── ENRICH ITEMS WITH CATEGORY NAMES ───────── */
-//     const nameMap = {};
-//     categories.forEach((cat) => {
-//       nameMap[String(cat._id)] = cat.categoryName;
-//     });
-
-//     const enrichedItems = items.map((item) => ({
-//       ...item,
-//       parentCategoryName: item.parentCategory
-//         ? nameMap[String(item.parentCategory)] || null
-//         : null,
-//       subCategoryName: item.subCategory
-//         ? nameMap[String(item.subCategory)] || null
-//         : null,
-//     }));
-
-//     /* ───────── RESPONSE ───────── */
-//     return res.status(200).json({
-//       success: true,
-//       shop,
-//       subscription,
-//       DynamicStyleArray: {
-//         topNavbar,
-//         banner,
-//       },
-//       categories: cleanTree, // fully structured tree
-//       allItems: enrichedItems, // flat list for search / listing
-//     });
-//   } catch (error) {
-//     console.error("GetShopData Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Internal server error",
-//     });
-//   }
-// };
-
 export const GetShopData = async (req, res) => {
   try {
-    // 1. Resolve and normalize the hostname
-    const forwardedHost = req.headers["x-forwarded-host"];
-
-    const rawHost = (
-      Array.isArray(forwardedHost)
-        ? forwardedHost[0]
-        : forwardedHost || req.headers.host || req.hostname || ""
-    )
-      .split(",")[0]
-      .trim();
-
-    const hostname = rawHost
-      .replace(/:\d+$/, "")
-      .replace(/\.$/, "")
-      .toLowerCase();
-
-    // 2. Resolve the shop
-    let shop = null;
-
-    // Find a shop using its enabled custom domain
-    if (hostname) {
-      shop = await ShopModel.findOne({
-        customDomain: hostname,
-        isCustomDomainEnabled: true,
-      }).lean();
-    }
-
-    // Fall back to the shop username resolved by your middleware
-    const shopUsername = req.shopUsername;
-
-    if (!shop && shopUsername) {
-      shop = await ShopModel.findOne({
-        shopUsername,
-      }).lean();
-    }
-
-    // 3. Stop if the shop cannot be resolved
-    if (!shop) {
-      console.error("GetShopData: Shop not found", {
-        hostname,
-        shopUsername,
-        hostHeader: req.headers.host,
-        forwardedHost,
-      });
-
+    let shopUsername = req.shopUsername;
+    if (!shopUsername) {
       return res.status(404).json({
         success: false,
         message: "Shop not found!",
       });
     }
 
-    // 4. Fetch shop-related data
+    // const shop = await ShopModel.findOne({ shopUsername }).lean();
+
+    const shop = await ShopModel.findOne({
+      shopUsername,
+    }).lean();
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found!",
+      });
+    }
+
     const [topNavbar, banner, categories, items, subscription] =
       await Promise.all([
-        TopNavbarSettingModel.findOne({
-          shopId: shop._id,
-        }).lean(),
+        TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
 
-        BannerSettingModel.findOne({
-          shopId: shop._id,
-        }).lean(),
+        BannerSettingModel.findOne({ shopId: shop._id }).lean(),
 
         CategoryModel.find(
-          {
-            shopId: shop._id,
-            status: "active",
-          },
+          { shopId: shop._id, status: "active" },
           {
             categoryName: 1,
             slug: 1,
@@ -326,94 +93,83 @@ export const GetShopData = async (req, res) => {
           status: "active",
         }).lean(),
       ]);
-
-    // 5. Build a category lookup map
+    /* ───────── BUILD CATEGORY MAP ───────── */
     const categoryMap = new Map();
 
-    categories.forEach((category) => {
-      categoryMap.set(String(category._id), {
-        ...category,
+    categories.forEach((cat) => {
+      categoryMap.set(String(cat._id), {
+        ...cat,
         subCategories: [],
         items: [],
       });
     });
 
-    // 6. Build the category tree
+    /* ───────── BUILD TREE STRUCTURE ───────── */
     const rootCategories = [];
 
-    categories.forEach((category) => {
-      const categoryId = String(category._id);
-      const currentCategory = categoryMap.get(categoryId);
+    categories.forEach((cat) => {
+      const catId = String(cat._id);
 
-      if (!category.parentCategory) {
-        rootCategories.push(currentCategory);
-        return;
-      }
-
-      const parentCategory = categoryMap.get(String(category.parentCategory));
-
-      if (parentCategory) {
-        parentCategory.subCategories.push(currentCategory);
+      if (!cat.parentCategory) {
+        rootCategories.push(categoryMap.get(catId));
+      } else {
+        const parent = categoryMap.get(String(cat.parentCategory));
+        if (parent) {
+          parent.subCategories.push(categoryMap.get(catId));
+        }
       }
     });
 
-    // 7. Attach items to their subcategory or parent category
+    /* ───────── ATTACH ITEMS SAFELY ───────── */
     items.forEach((item) => {
-      const subCategoryId = item.subCategory ? String(item.subCategory) : null;
+      const subId = item.subCategory ? String(item.subCategory) : null;
+      const parentId = item.parentCategory ? String(item.parentCategory) : null;
 
-      const parentCategoryId = item.parentCategory
-        ? String(item.parentCategory)
-        : null;
-
-      if (subCategoryId && categoryMap.has(subCategoryId)) {
-        categoryMap.get(subCategoryId).items.push(item);
-      } else if (parentCategoryId && categoryMap.has(parentCategoryId)) {
-        categoryMap.get(parentCategoryId).items.push(item);
+      if (subId && categoryMap.has(subId)) {
+        categoryMap.get(subId).items.push(item);
+      } else if (parentId && categoryMap.has(parentId)) {
+        categoryMap.get(parentId).items.push(item);
       }
     });
 
-    // 8. Remove empty subcategories and categories
+    /* ───────── REMOVE EMPTY CATEGORIES (SAFE) ───────── */
     const cleanTree = rootCategories
       .map((parent) => {
-        const validSubCategories = parent.subCategories
-          .map((subcategory) => ({
-            ...subcategory,
-            items: subcategory.items || [],
+        const validSubs = parent.subCategories
+          .map((sub) => ({
+            ...sub,
+            items: sub.items || [],
           }))
-          .filter((subcategory) => subcategory.items.length > 0);
+          .filter((sub) => sub.items.length > 0);
 
         const hasParentItems = parent.items.length > 0;
 
-        if (!hasParentItems && validSubCategories.length === 0) {
-          return null;
-        }
+        if (!hasParentItems && validSubs.length === 0) return null;
 
         return {
           ...parent,
-          subCategories: validSubCategories,
+          subCategories: validSubs,
         };
       })
       .filter(Boolean);
 
-    // 9. Build category-name lookup
-    const categoryNameMap = {};
-
-    categories.forEach((category) => {
-      categoryNameMap[String(category._id)] = category.categoryName;
+    /* ───────── ENRICH ITEMS WITH CATEGORY NAMES ───────── */
+    const nameMap = {};
+    categories.forEach((cat) => {
+      nameMap[String(cat._id)] = cat.categoryName;
     });
 
-    // 10. Enrich the flat item list
     const enrichedItems = items.map((item) => ({
       ...item,
       parentCategoryName: item.parentCategory
-        ? categoryNameMap[String(item.parentCategory)] || null
+        ? nameMap[String(item.parentCategory)] || null
         : null,
       subCategoryName: item.subCategory
-        ? categoryNameMap[String(item.subCategory)] || null
+        ? nameMap[String(item.subCategory)] || null
         : null,
     }));
 
-    // 11. Return the existing response structure
+    /* ───────── RESPONSE ───────── */
     return res.status(200).json({
       success: true,
       shop,
@@ -422,18 +178,225 @@ export const GetShopData = async (req, res) => {
         topNavbar,
         banner,
       },
-      categories: cleanTree,
-      allItems: enrichedItems,
+      categories: cleanTree, // fully structured tree
+      allItems: enrichedItems, // flat list for search / listing
     });
   } catch (error) {
     console.error("GetShopData Error:", error);
-
     return res.status(500).json({
       success: false,
       message: "Internal server error",
     });
   }
 };
+
+// export const GetShopData = async (req, res) => {
+//   try {
+//     // 1. Resolve and normalize the hostname
+//     const forwardedHost = req.headers["x-forwarded-host"];
+
+//     const rawHost = (
+//       Array.isArray(forwardedHost)
+//         ? forwardedHost[0]
+//         : forwardedHost || req.headers.host || req.hostname || ""
+//     )
+//       .split(",")[0]
+//       .trim();
+
+//     const hostname = rawHost
+//       .replace(/:\d+$/, "")
+//       .replace(/\.$/, "")
+//       .toLowerCase();
+
+//     // 2. Resolve the shop
+//     let shop = null;
+
+//     // Find a shop using its enabled custom domain
+//     if (hostname) {
+//       shop = await ShopModel.findOne({
+//         customDomain: hostname,
+//         isCustomDomainEnabled: true,
+//       }).lean();
+//     }
+
+//     // Fall back to the shop username resolved by your middleware
+//     const shopUsername = req.shopUsername;
+
+//     if (!shop && shopUsername) {
+//       shop = await ShopModel.findOne({
+//         shopUsername,
+//       }).lean();
+//     }
+
+//     // 3. Stop if the shop cannot be resolved
+//     if (!shop) {
+//       console.error("GetShopData: Shop not found", {
+//         hostname,
+//         shopUsername,
+//         hostHeader: req.headers.host,
+//         forwardedHost,
+//       });
+
+//       return res.status(404).json({
+//         success: false,
+//         message: "Shop not found!",
+//       });
+//     }
+
+//     // 4. Fetch shop-related data
+//     const [topNavbar, banner, categories, items, subscription] =
+//       await Promise.all([
+//         TopNavbarSettingModel.findOne({
+//           shopId: shop._id,
+//         }).lean(),
+
+//         BannerSettingModel.findOne({
+//           shopId: shop._id,
+//         }).lean(),
+
+//         CategoryModel.find(
+//           {
+//             shopId: shop._id,
+//             status: "active",
+//           },
+//           {
+//             categoryName: 1,
+//             slug: 1,
+//             parentCategory: 1,
+//             ImageType: 1,
+//             image: 1,
+//             ImageAddress: 1,
+//             IconLink: 1,
+//             description: 1,
+//             banner: 1,
+//             sortOrder: 1,
+//             showCategory: 1,
+//             metaTitle: 1,
+//             metaDescription: 1,
+//             metaKeywords: 1,
+//             BannerImageType: 1,
+//             BannerImageAddress: 1,
+//           },
+//         ).lean(),
+
+//         ItemModel.find({
+//           shopId: shop._id,
+//           showItem: true,
+//         }).lean(),
+
+//         SubscriptionModel.findOne({
+//           userId: shop.userId,
+//           status: "active",
+//         }).lean(),
+//       ]);
+
+//     // 5. Build a category lookup map
+//     const categoryMap = new Map();
+
+//     categories.forEach((category) => {
+//       categoryMap.set(String(category._id), {
+//         ...category,
+//         subCategories: [],
+//         items: [],
+//       });
+//     });
+
+//     // 6. Build the category tree
+//     const rootCategories = [];
+
+//     categories.forEach((category) => {
+//       const categoryId = String(category._id);
+//       const currentCategory = categoryMap.get(categoryId);
+
+//       if (!category.parentCategory) {
+//         rootCategories.push(currentCategory);
+//         return;
+//       }
+
+//       const parentCategory = categoryMap.get(String(category.parentCategory));
+
+//       if (parentCategory) {
+//         parentCategory.subCategories.push(currentCategory);
+//       }
+//     });
+
+//     // 7. Attach items to their subcategory or parent category
+//     items.forEach((item) => {
+//       const subCategoryId = item.subCategory ? String(item.subCategory) : null;
+
+//       const parentCategoryId = item.parentCategory
+//         ? String(item.parentCategory)
+//         : null;
+
+//       if (subCategoryId && categoryMap.has(subCategoryId)) {
+//         categoryMap.get(subCategoryId).items.push(item);
+//       } else if (parentCategoryId && categoryMap.has(parentCategoryId)) {
+//         categoryMap.get(parentCategoryId).items.push(item);
+//       }
+//     });
+
+//     // 8. Remove empty subcategories and categories
+//     const cleanTree = rootCategories
+//       .map((parent) => {
+//         const validSubCategories = parent.subCategories
+//           .map((subcategory) => ({
+//             ...subcategory,
+//             items: subcategory.items || [],
+//           }))
+//           .filter((subcategory) => subcategory.items.length > 0);
+
+//         const hasParentItems = parent.items.length > 0;
+
+//         if (!hasParentItems && validSubCategories.length === 0) {
+//           return null;
+//         }
+
+//         return {
+//           ...parent,
+//           subCategories: validSubCategories,
+//         };
+//       })
+//       .filter(Boolean);
+
+//     // 9. Build category-name lookup
+//     const categoryNameMap = {};
+
+//     categories.forEach((category) => {
+//       categoryNameMap[String(category._id)] = category.categoryName;
+//     });
+
+//     // 10. Enrich the flat item list
+//     const enrichedItems = items.map((item) => ({
+//       ...item,
+//       parentCategoryName: item.parentCategory
+//         ? categoryNameMap[String(item.parentCategory)] || null
+//         : null,
+//       subCategoryName: item.subCategory
+//         ? categoryNameMap[String(item.subCategory)] || null
+//         : null,
+//     }));
+
+//     // 11. Return the existing response structure
+//     return res.status(200).json({
+//       success: true,
+//       shop,
+//       subscription,
+//       DynamicStyleArray: {
+//         topNavbar,
+//         banner,
+//       },
+//       categories: cleanTree,
+//       allItems: enrichedItems,
+//     });
+//   } catch (error) {
+//     console.error("GetShopData Error:", error);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Internal server error",
+//     });
+//   }
+// };
 // 2️⃣ Get products by parent category
 export const GetProductsByCategory = async (req, res) => {
   try {
