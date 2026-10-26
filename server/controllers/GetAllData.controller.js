@@ -201,7 +201,17 @@ export const GetShopData = async (req, res) => {
         .replace(/:\d+$/, "")
         .replace(/\.$/, "")
         .toLowerCase();
-
+    const rawHost = (
+      Array.isArray(forwardedHost)
+        ? forwardedHost[0]
+        : forwardedHost || req.headers.host || req.hostname || ""
+    )
+      .split(",")[0]
+      .trim();
+    const hostname = rawHost
+      .replace(/:\d+$/, "")
+      .replace(/\.$/, "")
+      .toLowerCase();
     // Resolve host from the customShop route parameter first
     const routeHostname = normalizeHost(req.params?.hostname);
 
