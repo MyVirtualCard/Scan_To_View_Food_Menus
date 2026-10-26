@@ -194,6 +194,7 @@ export const GetShopData = async (req, res) => {
   try {
     const normalizeHost = (value = "") =>
       String(value)
+        .split(",")[0]
         .trim()
         .replace(/^https?:\/\//i, "")
         .split("/")[0]
@@ -201,10 +202,22 @@ export const GetShopData = async (req, res) => {
         .replace(/\.$/, "")
         .toLowerCase();
 
+    // Resolve host from the customShop route parameter first
     const routeHostname = normalizeHost(req.params?.hostname);
+
+    // Resolve host from proxy headers or the incoming request
+    const forwardedHost = req.headers["x-forwarded-host"];
+
+    const requestHostname = normalizeHost(
+      (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) ||
+        req.headers.host ||
+        req.hostname ||
+        "",
+    );
 
     let shop = null;
 
+    // 1. Explicit custom-domain route
     if (routeHostname) {
       shop = await ShopModel.findOne({
         customDomain: routeHostname,
@@ -212,11 +225,30 @@ export const GetShopData = async (req, res) => {
       }).lean();
     }
 
-    if (!shop && req.shopUsername) {
+    // 2. Incoming hostname (for /api/allData)
+    if (!shop && requestHostname) {
       shop = await ShopModel.findOne({
-        shopUsername: req.shopUsername,
+        customDomain: requestHostname,
+        isCustomDomainEnabled: true,
       }).lean();
     }
+
+    // 3. Normal shop username fallback
+    const shopUsername = req.shopUsername || req.params?.shopUsername;
+
+    if (!shop && shopUsername) {
+      shop = await ShopModel.findOne({
+        shopUsername,
+      }).lean();
+    }
+
+    console.log("GetShopData: Shop resolution", {
+      routeHostname,
+      requestHostname,
+      shopUsername: shopUsername || null,
+      resolvedShop: shop?.shopUsername || null,
+      originalUrl: req.originalUrl,
+    });
 
     if (!shop) {
       return res.status(404).json({
