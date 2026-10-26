@@ -192,51 +192,33 @@ const getShopUsername = async (req) => {
 
 export const GetShopData = async (req, res) => {
   try {
-    // 1. Resolve the incoming hostname
-    const forwardedHost = req.headers["x-forwarded-host"];
+    const normalizeHost = (value = "") =>
+      String(value)
+        .trim()
+        .replace(/^https?:\/\//i, "")
+        .split("/")[0]
+        .replace(/:\d+$/, "")
+        .replace(/\.$/, "")
+        .toLowerCase();
 
-    const rawHost = (
-      Array.isArray(forwardedHost)
-        ? forwardedHost[0]
-        : forwardedHost || req.headers.host || req.hostname || ""
-    )
-      .split(",")[0]
-      .trim();
+    const routeHostname = normalizeHost(req.params?.hostname);
 
-    const hostname = rawHost
-      .replace(/:\d+$/, "")
-      .replace(/\.$/, "")
-      .toLowerCase();
-
-    // 2. Resolve the shop by custom domain first
     let shop = null;
 
-    if (hostname) {
+    if (routeHostname) {
       shop = await ShopModel.findOne({
-        customDomain: hostname,
+        customDomain: routeHostname,
         isCustomDomainEnabled: true,
       }).lean();
     }
 
-    // 3. Fall back to the shop username for normal storefront URLs
-    const shopUsername = req.shopUsername;
-
-    if (!shop && shopUsername) {
+    if (!shop && req.shopUsername) {
       shop = await ShopModel.findOne({
-        shopUsername,
+        shopUsername: req.shopUsername,
       }).lean();
     }
 
-    // 4. Stop if no shop was found
     if (!shop) {
-      console.error("GetShopData: Shop not found", {
-        hostname,
-        shopUsername,
-        hostHeader: req.headers.host,
-        forwardedHost,
-        originalUrl: req.originalUrl,
-      });
-
       return res.status(404).json({
         success: false,
         message: "Shop not found!",
