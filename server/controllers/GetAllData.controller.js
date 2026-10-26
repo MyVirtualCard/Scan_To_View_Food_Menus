@@ -35,64 +35,95 @@ const getShopUsername = async (req) => {
 export const GetShopData = async (req, res) => {
   try {
     const shopUsername = req.shopUsername;
-    if (!shopUsername) {
-      return res.status(404).json({
-        success: false,
-        message: "Shop not found!",
-      });
+
+    // if (!shopUsername) {
+    //   return res.status(404).json({
+    //     success: false,
+    //     message: "Shop not found!",
+    //   });
+    // }
+
+    // // const shop = await ShopModel.findOne({ shopUsername }).lean();
+
+    // const shop = await ShopModel.findOne({
+    //   shopUsername,
+    // }).lean();
+
+    // if (!shop) {
+    //   return res.status(404).json({
+    //     success: false,
+    //     message: "Shop not found!",
+    //   });
+    // }
+    const hostname = (req.hostname || req.headers.host || "")
+      .split(",")[0]
+      .trim()
+      .split(":")[0]
+      .toLowerCase()
+      .replace(/\.$/, "");
+
+    let shop = null;
+
+    // 1. Check whether the request belongs to an enabled custom domain.
+    if (hostname) {
+      shop = await ShopModel.findOne({
+        customDomain: hostname,
+        isCustomDomainEnabled: true,
+      }).lean();
     }
 
-    // const shop = await ShopModel.findOne({ shopUsername }).lean();
-
-
-const shop = await ShopModel.findOne({
-  shopUsername,
-}).lean();
-
+    // 2. If no custom-domain shop was found, use the resolved username.
+    if (!shop && req.shopUsername) {
+      shop = await ShopModel.findOne({
+        shopUsername: req.shopUsername,
+      }).lean();
+    }
+    console.log(shop);
+    // 3. Return 404 only if both lookups fail.
     if (!shop) {
       return res.status(404).json({
         success: false,
         message: "Shop not found!",
       });
     }
+    const [topNavbar, banner, categories, items, subscription] =
+      await Promise.all([
+        TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
 
-    const [topNavbar, banner, categories, items, subscription] = await Promise.all([
-  TopNavbarSettingModel.findOne({ shopId: shop._id }).lean(),
+        BannerSettingModel.findOne({ shopId: shop._id }).lean(),
 
-  BannerSettingModel.findOne({ shopId: shop._id }).lean(),
+        CategoryModel.find(
+          { shopId: shop._id, status: "active" },
+          {
+            categoryName: 1,
+            slug: 1,
+            parentCategory: 1,
+            ImageType: 1,
+            image: 1,
+            ImageAddress: 1,
+            IconLink: 1,
+            description: 1,
+            banner: 1,
+            sortOrder: 1,
+            showCategory: 1,
+            metaTitle: 1,
+            metaDescription: 1,
+            metaKeywords: 1,
+            BannerImageType: 1,
+            BannerImageAddress: 1,
+          },
+        ).lean(),
 
-  CategoryModel.find(
-    { shopId: shop._id, status: "active" },
-    {
-      categoryName: 1,
-      slug: 1,
-      parentCategory: 1,
-      ImageType: 1,
-      image: 1,
-      ImageAddress: 1,
-      IconLink: 1,
-      description: 1,
-      banner: 1,
-      sortOrder: 1,
-      showCategory: 1,
-      metaTitle: 1,
-      metaDescription: 1,
-      metaKeywords: 1,
-      BannerImageType: 1,
-      BannerImageAddress: 1,
-    }
-  ).lean(),
+        ItemModel.find({
+          shopId: shop._id,
+          showItem: true,
+        }).lean(),
 
-  ItemModel.find({
-    shopId: shop._id,
-    showItem: true,
-  }).lean(),
-
-  SubscriptionModel.findOne({
-    userId: shop.userId,
-    status: "active",
-  }).lean(),
-]);
+        SubscriptionModel.findOne({
+          userId: shop.userId,
+          status: "active",
+        }).lean(),
+      ]);
     /* ───────── BUILD CATEGORY MAP ───────── */
     const categoryMap = new Map();
 
@@ -262,12 +293,10 @@ export const GetProductsBySubCategory = async (req, res) => {
     }).lean();
 
     if (!subCategory)
-      return res
-        .status(404)
-        .json({
-          success: false,
-          message: "Subcategory not found under this parent",
-        });
+      return res.status(404).json({
+        success: false,
+        message: "Subcategory not found under this parent",
+      });
 
     // ✅ Fetch items for this subcategory
     const items = await ItemModel.find({
