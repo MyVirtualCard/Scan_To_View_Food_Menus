@@ -34,8 +34,6 @@ const getShopUsername = async (req) => {
 
 export const GetShopData = async (req, res) => {
   try {
-    const shopUsername = req.shopUsername;
-
     // if (!shopUsername) {
     //   return res.status(404).json({
     //     success: false,
@@ -55,32 +53,40 @@ export const GetShopData = async (req, res) => {
     //     message: "Shop not found!",
     //   });
     // }
-    const hostname = (req.hostname || req.headers.host || "")
+    const forwardedHost = req.headers["x-forwarded-host"];
+
+    const hostname = String(
+      forwardedHost || req.headers.host || req.hostname || "",
+    )
       .split(",")[0]
       .trim()
-      .split(":")[0]
-      .toLowerCase()
-      .replace(/\.$/, "");
+      .replace(/:\d+$/, "")
+      .replace(/\.$/, "")
+      .toLowerCase();
 
-    let shop = null;
+    const shopUsername = req.shopUsername;
 
-    // 1. Check whether the request belongs to an enabled custom domain.
-    if (hostname) {
+    console.log("Shop resolution:", {
+      hostname,
+      shopUsername,
+      hostHeader: req.headers.host,
+      forwardedHost,
+    });
+
+    let shop = await ShopModel.findOne({
+      customDomain: hostname,
+      isCustomDomainEnabled: true,
+    }).lean();
+
+    if (!shop && shopUsername) {
       shop = await ShopModel.findOne({
-        customDomain: hostname,
-        isCustomDomainEnabled: true,
+        shopUsername,
       }).lean();
     }
 
-    // 2. If no custom-domain shop was found, use the resolved username.
-    if (!shop && req.shopUsername) {
-      shop = await ShopModel.findOne({
-        shopUsername: req.shopUsername,
-      }).lean();
-    }
-    console.log(shop);
-    // 3. Return 404 only if both lookups fail.
     if (!shop) {
+      console.error("Shop not found:", { hostname, shopUsername });
+
       return res.status(404).json({
         success: false,
         message: "Shop not found!",
