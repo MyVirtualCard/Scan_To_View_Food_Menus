@@ -1,12 +1,20 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "framer-motion";
+import {
+  ArrowBigRightIcon,
   ArrowRight,
+  ArrowRightFromLine,
   ArrowUpRight,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Code2,
   CreditCard,
   Footprints,
   IndianRupee,
@@ -23,6 +31,7 @@ import {
   ShoppingCart,
   Smartphone,
   Sparkles,
+  TrendingUp,
   Truck,
   Users,
   X,
@@ -41,21 +50,25 @@ import fashion from "../../assets/Template_Image/Fashion.png";
 import MensWear from "../../assets/Template_Image/Mens_Wear.png";
 import FloatingSupport from "./FloatingSupport";
 import heroBackImg from "../../assets/Landingpage/onlineshop4u-hero-pastel.png";
+import heroBackImg2 from "../../assets/Landingpage/onlineshop4u-hero-pastel2.png";
+import heroBackImg3 from "../../assets/Landingpage/onlineshop4u-hero-pastel3.png";
+import heroBackImg4 from "../../assets/Landingpage/onlineshop4u-hero-pastel4.png";
+import heroBackImg5 from "../../assets/Landingpage/onlineshop4u-hero-pastel5.png";
 
 // import onlinePayments from "../../assets/Landingpage/online-payments.png";
 // import orderManagement from "../../assets/Landingpage/order-management.png";
 // import productsInventory from "../../assets/Landingpage/products-inventory.png";
 // import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
-import featureTrioImage from "../../assets/Landingpage/Pastel E-Commerce Feature Trio-1.png";
 
-import onlinePayments from "../../assets/Landingpage/Modern Commerce_ Payments, Orders & WhatsApp-2.png";
-import heroPastel from "../../assets/Landingpage/Modern E-commerce Illustration Trio-3.png";
-import orderManagement from "../../assets/Landingpage/Online Payments, Order Management & WhatsApp Orders-4.png";
-import shoppingBag from "../../assets/Landingpage/Pastel E-Commerce Dashboard Trio-7.png";
-import productsInventory from "../../assets/Landingpage/Pastel E-Commerce Feature Illustrations-5.png";
-import orderDashboard from "../../assets/Landingpage/Pastel E-Commerce Feature Trio-1.png";
-import whatsappOrders from "../../assets/Landingpage/Products, Orders, and WhatsApp Commerce-6.png";
+// import heroPastel from "../../assets/Landingpage/Modern E-commerce Illustration Trio-3.png";
+import orderManagement from "../../assets/Landingpage/order-management.png";
+// import shoppingBag from "../../assets/Landingpage/Pastel E-Commerce Dashboard Trio-7.png";
 
+import productsInventory from "../../assets/Landingpage/products-inventory1.png";
+import orderDashboard from "../../assets/Landingpage/order-management.png";
+import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
+import onlinePayments from "../../assets/Landingpage/online-payments.png";
+import HeroBackground from "./HeroBackground";
 const templates = [
   {
     image: fashion,
@@ -130,43 +143,43 @@ const featureCards = [
   },
 ];
 
-const featureSlides = [
-  {
-    image: onlinePayments,
-    title: "Secure online payments",
-    description: "Accept payments with confidence.",
-  },
-  {
-    image: heroPastel,
-    title: "Your own online store",
-    description: "Create a storefront for your brand.",
-  },
-  {
-    image: orderManagement,
-    title: "Smart order management",
-    description: "Track orders from preparation to delivery.",
-  },
-  {
-    image: shoppingBag,
-    title: "A store built for your brand",
-    description: "Give your customers a polished shopping experience.",
-  },
-  {
-    image: productsInventory,
-    title: "Products & inventory",
-    description: "Keep your products organized.",
-  },
-  {
-    image: orderDashboard,
-    title: "Manage your business",
-    description: "Keep important store operations connected.",
-  },
-  {
-    image: whatsappOrders,
-    title: "WhatsApp ordering",
-    description: "Make it easier for customers to place orders.",
-  },
-];
+// const featureSlides = [
+//   {
+//     image: onlinePayments,
+//     title: "Secure online payments",
+//     description: "Accept payments with confidence.",
+//   },
+//   {
+//     image: heroPastel,
+//     title: "Your own online store",
+//     description: "Create a storefront for your brand.",
+//   },
+//   {
+//     image: orderManagement,
+//     title: "Smart order management",
+//     description: "Track orders from preparation to delivery.",
+//   },
+//   {
+//     image: shoppingBag,
+//     title: "A store built for your brand",
+//     description: "Give your customers a polished shopping experience.",
+//   },
+//   {
+//     image: productsInventory,
+//     title: "Products & inventory",
+//     description: "Keep your products organized.",
+//   },
+//   {
+//     image: orderDashboard,
+//     title: "Manage your business",
+//     description: "Keep important store operations connected.",
+//   },
+//   {
+//     image: whatsappOrders,
+//     title: "WhatsApp ordering",
+//     description: "Make it easier for customers to place orders.",
+//   },
+// ];
 
 const plans = [
   {
@@ -248,6 +261,105 @@ function SectionHeading({ eyebrow, title, accent, description, action }) {
     </div>
   );
 }
+function MobileStepsCarousel({ steps }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (paused || reduceMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActive((current) => (current + 1) % steps.length);
+    }, 2600);
+
+    return () => window.clearInterval(timer);
+  }, [paused, reduceMotion, steps.length]);
+
+  const step = steps[active];
+  const StepIcon = step.icon;
+
+  return (
+    <div
+      className="sm:hidden"
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      aria-label="Three steps to launch your online store"
+    >
+      <div className="relative overflow-hidden rounded-2xl border border-white/90 bg-white/75 p-4 shadow-[0_5px_20px_rgba(73,51,75,0.06)]">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step.n}
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.45,
+              ease: "easeInOut",
+            }}
+            className="flex min-h-[76px] items-center gap-4"
+          >
+            <div
+              className={cx(
+                "relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl",
+                step.tone,
+              )}
+            >
+              <StepIcon
+                size={25}
+                strokeWidth={2.1}
+                className={step.iconColor}
+              />
+
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#49334b] px-1 text-[9px] font-extrabold text-white">
+                {step.n}
+              </span>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#b17c96]">
+                Step {step.n} of 03
+              </p>
+              <h3 className="text-[15px] font-extrabold leading-snug text-[#49334b]">
+                {step.title}
+              </h3>
+              <p className="mt-1 text-xs text-[#887987]">{step.subtitle}</p>
+            </div>
+
+            <ArrowRight size={19} className="shrink-0 text-[#a34e70]" />
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Progress indicators */}
+        <div className="mt-4 flex items-center gap-1.5">
+          {steps.map((item, index) => (
+            <button
+              key={item.n}
+              type="button"
+              onClick={() => setActive(index)}
+              aria-label={`Show ${item.title}`}
+              aria-current={active === index ? "step" : undefined}
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#eee3e9]"
+            >
+              <motion.span
+                className="block h-full rounded-full bg-[#bd7293]"
+                initial={false}
+                animate={{
+                  width: active === index ? "100%" : "0%",
+                }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.3,
+                }}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const {
@@ -301,14 +413,6 @@ export default function LandingPage() {
     const onScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveFeatureSlide((current) => (current + 1) % featureSlides.length);
-    }, 3500);
-
-    return () => window.clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -479,7 +583,7 @@ export default function LandingPage() {
         <link rel="icon" type="image/png" href="/shop4ufav.png" sizes="32x32" />
       </Helmet>
 
-      <main className="min-h-screen overflow-x-clip bg-[#fffdf9] text-[#24172d] selection:bg-[#f8dce5]">
+      <main className="min-h-screen overflow-x-clip bg-[#fffdf9] text-[#24172d] selection:bg-[#f8dce5] landingpage_container">
         {/* Responsive Navigation */}
         <header
           className={cx(
@@ -491,7 +595,7 @@ export default function LandingPage() {
           )}
         >
           <nav
-            className="mx-auto flex min-h-[68px] max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:min-h-[76px] sm:px-6 lg:px-10 xl:px-14"
+            className="mx-auto flex min-h-[10vh] max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:min-h-[10vh] sm:px-6 lg:px-10 xl:px-14"
             aria-label="Main navigation"
           >
             {/* Brand Logo */}
@@ -648,39 +752,35 @@ export default function LandingPage() {
         {/* HERO SECTION */}
         <section
           ref={homeRef}
-          className="relative isolate overflow-hidden bg-[#fff1d4]"
+          className="relative isolate overflow-hidden bg-[#f8e9c9]"
         >
-          {/* Background */}
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            {/* <div className="absolute inset-0 bg-gradient-to-br from-[#fff0c9] via-[#fff0e8] to-[#f8d8e8]" />
-            <div className="absolute -left-32 top-0 h-[420px] w-[420px] rounded-full bg-[#fff6ce]/90 blur-3xl" />
-            <div className="absolute left-[35%] top-[-180px] h-[440px] w-[440px] rounded-full bg-[#f9cde0]/80 blur-2xl" />
-            <div className="absolute -right-20 bottom-[-150px] h-[380px] w-[380px] rounded-full bg-[#eadcf9]/70 blur-3xl" /> */}
-            <img src={heroBackImg} alt="" />
-          </div>
+          {/* Animated background */}
+          <HeroBackground />
 
-          <div className="mx-auto grid min-h-[600px] max-w-[1600px] items-center gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr] lg:gap-5 lg:px-12 lg:py-12 xl:px-16">
+          <div className="relative mx-auto grid max-h-[90vh] min-h-[600px] max-w-[1600px] items-center gap-8 px-3 py-4 sm:px-8 sm:py-16 sm:max-h-[90vh] lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr] lg:gap-5 lg:px-12 lg:py-12 xl:px-16">
             {/* LEFT CONTENT */}
             <Reveal className="relative z-20 mx-auto w-full max-w-2xl lg:mx-0">
-              <p className="mb-5 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#574b43] sm:text-xs">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#141414] sm:text-sm">
                 Your store. Your brand.
               </p>
 
-              <h1 className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] font-black leading-[0.99] tracking-[-0.065em] text-[#24172c]">
+              <h2 className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] leading-[0.99] tracking-[-0.065em] text-[#24172c] font-bold">
                 Create your own
-                <span className="mt-1 block text-[#ad526b]">online store.</span>
-              </h1>
+                <span className="mt-0 font-bold block text-[#c24f6d]">
+                  online store.
+                </span>
+              </h2>
 
-              <p className="mt-6 max-w-[440px] text-sm leading-6 text-[#62565b] sm:text-base sm:leading-7">
-                Choose a package. Pick a template. Start selling with your own
-                ecommerce website.
+              <p className="mt-4 max-w-[440px] text-md leading-6 text-[#1a1a1a] sm:text-xl sm:leading-7">
+                Choose a package. Pick a template.
+                <br /> Start selling with your own ecommerce website.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex items-center gap-5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => scrollTo(pricingRef)}
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49334b] focus-visible:ring-offset-2"
+                  className="group inline-flex items-center justify-center gap-1 rounded-full bg-[#49334b] px-4 py-3  sm:px-6 sm:py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49334b] focus-visible:ring-offset-2"
                 >
                   Choose your package
                   <ArrowUpRight
@@ -692,19 +792,40 @@ export default function LandingPage() {
                 <button
                   type="button"
                   onClick={() => scrollTo(templatesRef)}
-                  className="inline-flex items-center gap-2 rounded-full px-4 py-3.5 text-sm font-bold text-[#785166] transition hover:bg-white/60"
+                  className="inline-flex items-center gap-1 rounded-full px-4 py-3 sm:px-4 sm:py-3.5 text-xs sm:text-lg font-bold text-[#aa3f78] transition hover:bg-white/60"
                 >
                   Explore templates
                   <ArrowRight size={16} />
                 </button>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs font-medium text-[#83747b]">
-                <span>No coding required</span>
-                <span>·</span>
-                <span>Mobile-ready</span>
-                <span>·</span>
-                <span>Built to grow</span>
+              <div className="mt-6 flex items-center  gap-2 sm:gap-3">
+                {[
+                  { icon: Code2, label: "No coding required" },
+                  { icon: Smartphone, label: "Mobile-ready" },
+                  { icon: TrendingUp, label: "Built to grow" },
+                ].map(({ icon: Icon, label }) => (
+                  <div
+                    key={label}
+                    className="
+        inline-flex items-center gap-1.5
+        rounded-full border border-[#eadfe4]
+        bg-white/75 px-2 sm:px-3 py-2
+        text-[11px] font-medium text-[#6e5964]
+        shadow-sm backdrop-blur-sm
+        transition-colors duration-200
+        hover:border-[#d9a7bb] hover:bg-white
+        sm:text-xs
+      "
+                  >
+                    <Icon
+                      size={14}
+                      strokeWidth={1.8}
+                      className="shrink-0 text-[#c65d83]"
+                    />
+                    <span className="whitespace-nowrap">{label}</span>
+                  </div>
+                ))}
               </div>
             </Reveal>
 
@@ -713,58 +834,107 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Three steps */}
-        <section className="border-y border-[#f0e6e8] bg-[#fffdf9]">
-          <div className="mx-auto grid max-w-[1200px] gap-3 px-4 py-5 sm:grid-cols-3 sm:gap-5 sm:px-6 sm:py-6 lg:px-10">
-            {[
-              {
-                n: "01",
-                title: "Choose a package",
-                tone: "bg-[#fff0c2]",
-                icon: ShoppingBag,
-              },
-              {
-                n: "02",
-                title: "Pick a template",
-                tone: "bg-[#f8dfe8]",
-                icon: LayoutDashboard,
-              },
-              {
-                n: "03",
-                title: "Activate your store",
-                tone: "bg-[#eae2ff]",
-                icon: Zap,
-              },
-            ].map((step, i) => (
-              <Reveal key={step.n} delay={i * 0.08}>
-                <div className="flex items-center gap-3 sm:justify-center sm:gap-4">
-                  <span
-                    className={cx(
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
-                      step.tone,
-                    )}
-                  >
-                    {step.n}
-                  </span>
-                  <span className="text-sm font-bold text-[#32243a] sm:text-base">
-                    {step.title}
-                  </span>
-                  {i < 2 && (
-                    <ArrowRight
-                      className="ml-auto hidden text-[#a38c9e] sm:block"
-                      size={19}
-                    />
-                  )}
-                </div>
-              </Reveal>
-            ))}
+        {/* Three Steps */}
+        <section className="relative overflow-hidden border-y border-[#f0e4e9] bg-gradient-to-r from-[#fffaf0] via-white to-[#fff5f8]">
+          <div className="mx-auto max-w-8xl px-2 py-2 sm:px-6 sm:py-4 lg:px-10">
+            {(() => {
+              const steps = [
+                {
+                  n: "01",
+                  title: "Choose a package",
+                  subtitle: "Select the right plan",
+                  icon: ShoppingBag,
+                  tone: "bg-[#fff0c2]",
+                  iconColor: "text-[#94630b]",
+                  lineColor: "bg-[#f0d68c]",
+                },
+                {
+                  n: "02",
+                  title: "Pick a template",
+                  subtitle: "Make your store unique",
+                  icon: LayoutDashboard,
+                  tone: "bg-[#f9e0eb]",
+                  iconColor: "text-[#a34e70]",
+                  lineColor: "bg-[#e9bfd1]",
+                },
+                {
+                  n: "03",
+                  title: "Activate your store",
+                  subtitle: "Get ready to sell online",
+                  icon: Zap,
+                  tone: "bg-[#eae2ff]",
+                  iconColor: "text-[#7250b5]",
+                  lineColor: "bg-[#d0c0f5]",
+                },
+              ];
+
+              return (
+                <>
+                  {/* Mobile continuous carousel */}
+                  <MobileStepsCarousel steps={steps} />
+
+                  {/* Tablet and desktop layout */}
+                  <div className="hidden grid-cols-3 gap-0 sm:grid">
+                    {steps.map((step, i) => {
+                      const StepIcon = step.icon;
+
+                      return (
+                        <Reveal key={step.n} delay={i * 0.1}>
+                          <div className="relative flex min-w-0 items-center justify-center gap-3 p-3 lg:gap-4">
+                            <div
+                              className={cx(
+                                "relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl",
+                                step.tone,
+                              )}
+                            >
+                              <StepIcon
+                                size={23}
+                                strokeWidth={2.2}
+                                className={step.iconColor}
+                              />
+                              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#49334b] px-1 text-[9px] font-extrabold text-white">
+                                {step.n}
+                              </span>
+                            </div>
+
+                            <div className="min-w-0">
+                              <h3 className="text-sm font-extrabold leading-snug text-[#49334b] lg:text-[15px]">
+                                {step.title}
+                              </h3>
+                              <p className="mt-1 text-xs leading-relaxed text-[#887987]">
+                                {step.subtitle}
+                              </p>
+                            </div>
+
+                            {i < 2 && (
+                              <div className="absolute -right-3 top-1/2 hidden -translate-y-1/2 items-center lg:flex">
+                                <span
+                                  className={cx(
+                                    "h-[2px] w-4 rounded-full",
+                                    step.lineColor,
+                                  )}
+                                />
+                                <ArrowRight
+                                  size={17}
+                                  className="text-[#a34e70]"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </Reveal>
+                      );
+                    })}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </section>
         {/* TEMPLATES SECTION — REDESIGNED FROM SCRATCH */}
         <section
           ref={templatesRef}
           id="templates"
-          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fffaf8] px-4 py-10 sm:px-6 sm:py-10 lg:px-10 lg:py-10"
+          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fffaf8] px-2 py-2 sm:px-5 sm:py-4 lg:px-10 lg:py-6"
         >
           {/* Decorative background */}
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -777,17 +947,17 @@ export default function LandingPage() {
             <Reveal>
               <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
                 <div className="max-w-4xl">
-                  <p className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#b04775] sm:text-xs">
+                  <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#b04775] sm:text-xs">
                     <span className="h-[2px] w-7 rounded-full bg-[#b04775]" />
                     Ready-made store designs
                   </p>
 
-                  <h2 className="text-3xl font-black leading-[1.12] tracking-[-0.055em] text-[#17172f] sm:text-4xl md:text-5xl lg:text-[3.7rem]">
+                  <h2 className="text-3xl font-bold leading-[1.12] tracking-[-0.055em] text-[#17172f] sm:text-4xl md:text-5xl lg:text-[3.7rem]">
                     Find your store’s{" "}
                     <span className="text-[#ad3e76]">perfect look.</span>
                   </h2>
 
-                  <p className="mt-4 max-w-2xl text-sm leading-6 text-[#766d80] sm:text-base sm:leading-7">
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[#766d80] sm:text-md sm:leading-7">
                     Professional, responsive templates designed to help your
                     business look its best from day one.
                   </p>
@@ -795,7 +965,7 @@ export default function LandingPage() {
 
                 <Link
                   to="/register"
-                  className="group inline-flex w-fit shrink-0 items-center justify-center gap-3 rounded-full border border-[#c6a0b7] bg-white/70 px-5 py-3 text-xs font-bold text-[#503149] transition-all duration-300 hover:border-[#a74375] hover:bg-white hover:shadow-lg sm:px-6 sm:py-3.5 sm:text-sm"
+                  className="hidden sm:inline-flex group  w-fit shrink-0 items-center justify-center gap-3 rounded-full border border-[#c6a0b7] bg-white/70 px-5 py-3 text-xs font-bold text-[#503149] transition-all duration-300 hover:border-[#a74375] hover:bg-white hover:shadow-lg sm:px-6 sm:py-3.5 sm:text-sm"
                 >
                   View all templates
                   <ArrowUpRight
@@ -806,47 +976,110 @@ export default function LandingPage() {
               </div>
             </Reveal>
 
-            {/* Category filters */}
+            {/* Responsive Category Filters */}
             <Reveal>
-              <div className="mt-2 flex gap-2.5 place-items-center justify-start overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-2 sm:flex-wrap">
-                {categories.map((categoryName) => {
-                  const selected = activeCategory === categoryName;
+              <div className="relative mt-2 sm:mt-3">
+                {/* Mobile horizontal scroll */}
+                <div
+                  className="
+        flex items-center gap-2.5
+        overflow-x-auto overflow-y-hidden
+        overscroll-x-contain
+        scroll-smooth
+        py-3 pr-3
+        [scrollbar-width:thin]
+        [scrollbar-color:#d9bdcc_transparent]
+        [&::-webkit-scrollbar]:h-1
+        [&::-webkit-scrollbar-track]:bg-transparent
+        [&::-webkit-scrollbar-thumb]:rounded-full
+        [&::-webkit-scrollbar-thumb]:bg-[#d9bdcc]
+        hover:[&::-webkit-scrollbar-thumb]:bg-[#bd91a9]
+        sm:flex-wrap sm:overflow-visible
+        sm:py-2
+      "
+                  role="group"
+                  aria-label="Filter templates by category"
+                >
+                  {categories.map((categoryName) => {
+                    const selected = activeCategory === categoryName;
 
-                  const categoryIcons = {
-                    "All templates": LayoutGrid,
-                    All: LayoutGrid,
-                    Fashion: Shirt,
-                    Grocery: ShoppingCart,
-                    Footwear: Footprints,
-                    Electronics: Smartphone,
-                    Beauty: Sparkles,
-                  };
+                    const categoryIcons = {
+                      "All templates": LayoutGrid,
+                      All: LayoutGrid,
+                      Fashion: Shirt,
+                      Grocery: ShoppingCart,
+                      Footwear: Footprints,
+                      Electronics: Smartphone,
+                      Beauty: Sparkles,
+                    };
 
-                  const CategoryIcon =
-                    categoryIcons[categoryName] || LayoutGrid;
+                    const CategoryIcon =
+                      categoryIcons[categoryName] || LayoutGrid;
 
-                  return (
-                    <button
-                      key={categoryName}
-                      type="button"
-                      onClick={() => setActiveCategory(categoryName)}
-                      aria-pressed={selected}
-                      className={cx(
-                        "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
-                        selected
-                          ? "border-[#a43f73] bg-gradient-to-r from-[#a74777] to-[#853b68] text-white shadow-md shadow-[#a74777]/20"
-                          : "border-[#eee2e8] bg-white/80 text-[#51465e] hover:-translate-y-0.5 hover:border-[#d9b1c6] hover:bg-white hover:shadow-sm",
-                      )}
-                    >
-                      <CategoryIcon size={16} strokeWidth={1.8} />
-                      {categoryName}
-                    </button>
-                  );
-                })}
+                    return (
+                      <button
+                        key={categoryName}
+                        type="button"
+                        onClick={() => setActiveCategory(categoryName)}
+                        aria-pressed={selected}
+                        className={cx(
+                          `
+                group inline-flex min-h-10 shrink-0
+                items-center justify-center gap-2
+                whitespace-nowrap rounded-full border
+                px-3.5 py-2 text-xs font-semibold
+                transition-all duration-200
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-[#a74777]
+                focus-visible:ring-offset-2
+                sm:min-h-11 sm:px-5 sm:text-sm
+              `,
+                          selected
+                            ? `
+                  border-[#a43f73]
+                  bg-gradient-to-r
+                  from-[#a74777] to-[#853b68]
+                  text-white
+                  shadow-sm shadow-[#a74777]/15
+                `
+                            : `
+                  border-[#eee2e8]
+                  bg-white/85
+                  text-[#51465e]
+                  hover:border-[#d9b1c6]
+                  hover:bg-[#fff8fb]
+                  active:scale-[0.98]
+                `,
+                        )}
+                      >
+                        <CategoryIcon
+                          size={15}
+                          strokeWidth={1.8}
+                          className={cx(
+                            "shrink-0 transition-colors",
+                            selected ? "text-white" : "text-[#a56c89]",
+                          )}
+                        />
+
+                        <span>{categoryName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Subtle mobile scroll hint */}
+                <div
+                  className="
+        pointer-events-none absolute right-0 top-0
+        h-full w-5 bg-gradient-to-l
+        from-[#fffafc] to-transparent
+        sm:hidden
+      "
+                  aria-hidden="true"
+                />
               </div>
             </Reveal>
-
-            {/* Storefront template cards */}
 
             {/* Slideshow controls */}
             <div className="mb-4 flex items-center justify-between px-3">
@@ -879,43 +1112,58 @@ export default function LandingPage() {
               )}
             </div>
 
-            {/* All templates: horizontal slideshow; filtered categories: responsive grid */}
+            {/* Responsive Template Gallery */}
             <div
               ref={templatesCarouselRef}
-              className={
+              className={cx(
+                "mt-4 min-w-0",
                 isAllTemplates
-                  ? "mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  : "mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
-              }
+                  ? `
+        flex snap-x snap-mandatory
+        gap-3 overflow-x-auto overflow-y-hidden
+        scroll-smooth px-1 pb-3
+        [scrollbar-width:thin]
+        [scrollbar-color:#e5cbd9_transparent]
+        [&::-webkit-scrollbar]:h-1
+        [&::-webkit-scrollbar-thumb]:rounded-full
+        [&::-webkit-scrollbar-thumb]:bg-[#e5cbd9]
+        sm:gap-5 sm:pb-4
+      `
+                  : `
+        grid grid-cols-1 gap-4
+        sm:grid-cols-2 sm:gap-5
+        xl:grid-cols-3
+      `,
+              )}
             >
               {filteredTemplates.map((template, index) => {
                 const themes = {
                   rose: {
-                    shell: "border-[#f4dce6] bg-[#fff0f4]",
-                    badge: "bg-[#fde2ed] text-[#b52e65]",
-                    preview: "text-[#b52e65]",
+                    shell: "border-[#f4dce6] bg-[#fff7fa]",
+                    badge: "bg-[#fde2ed] text-[#a83d68]",
+                    preview: "text-[#a83d68]",
                     glow: "from-[#ffdce8]/40",
                   },
                   sage: {
-                    shell: "border-[#e2ebd4] bg-[#f1f7e9]",
+                    shell: "border-[#e2ebd4] bg-[#f7faf3]",
                     badge: "bg-[#e2f5d9] text-[#23733c]",
                     preview: "text-[#247c42]",
                     glow: "from-[#dff0d1]/50",
                   },
                   lavender: {
-                    shell: "border-[#e5ddfb] bg-[#f1edff]",
+                    shell: "border-[#e5ddfb] bg-[#faf8ff]",
                     badge: "bg-[#e8dfff] text-[#6537d5]",
                     preview: "text-[#6735d1]",
                     glow: "from-[#e3d8ff]/50",
                   },
                   peach: {
-                    shell: "border-[#f5dfd5] bg-[#fff0e8]",
+                    shell: "border-[#f5dfd5] bg-[#fff8f4]",
                     badge: "bg-[#ffe1d2] text-[#a74b25]",
                     preview: "text-[#a74b25]",
                     glow: "from-[#ffdfca]/50",
                   },
                   blue: {
-                    shell: "border-[#dce8f7] bg-[#eff5ff]",
+                    shell: "border-[#dce8f7] bg-[#f7faff]",
                     badge: "bg-[#dceafe] text-[#315fa9]",
                     preview: "text-[#315fa9]",
                     glow: "from-[#dceafe]/50",
@@ -926,94 +1174,135 @@ export default function LandingPage() {
 
                 return (
                   <motion.article
-                    layout
+                    layout="position"
                     key={template.title}
                     data-template-card
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.45,
-                      delay: Math.min(index * 0.06, 0.3),
+                      duration: 0.35,
+                      delay: Math.min(index * 0.045, 0.18),
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    whileHover={{ y: -5 }}
+                    whileHover={{ y: -3 }}
                     className={cx(
-                      "group relative min-w-0 overflow-hidden rounded-[10px] border p-2 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:rounded-[10px] sm:p-2",
+                      `
+            group relative min-w-0
+            overflow-hidden rounded-2xl border
+            p-2 shadow-sm
+            transition-shadow duration-300
+            hover:shadow-lg
+            sm:rounded-2xl sm:p-3
+          `,
                       theme.shell,
                       isAllTemplates
-                        ? "w-[88%] shrink-0 snap-start sm:w-[calc(50%-10px)] xl:w-[calc(33.333%-13.34px)]"
+                        ? `
+              w-[84%] max-w-[340px] shrink-0
+              snap-center
+              min-[420px]:w-[78%]
+              sm:w-[calc(50%-10px)] sm:max-w-none
+              sm:snap-start
+              xl:w-[calc(33.333%-13.34px)]
+            `
                         : "w-full",
                     )}
                   >
+                    {/* Subtle pastel glow */}
                     <div
                       className={cx(
-                        "pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-gradient-to-br to-transparent blur-2xl",
+                        "pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br to-transparent blur-2xl sm:h-40 sm:w-40",
                         theme.glow,
                       )}
                     />
 
-                    {/* Storefront preview */}
-                    <div className="relative overflow-hidden rounded-[10px] border border-white/90 bg-white shadow-sm sm:rounded-[10px]">
-                      <div className="relative overflow-hidden">
-                        <img
-                          src={template.image}
-                          alt={`${template.title} ${template.category} ecommerce store preview`}
-                          loading="lazy"
-                          decoding="async"
-                          className="block aspect-[0.78] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025] sm:aspect-[0.86] xl:aspect-[0.78]"
-                        />
+                    {/* Store preview */}
+                    <div className="relative overflow-hidden rounded-xl border border-white/90 bg-white shadow-sm">
+                      <img
+                        src={template.image}
+                        alt={`${template.title} ${template.category} ecommerce store preview`}
+                        loading="lazy"
+                        decoding="async"
+                        className={cx(
+                          `
+                block w-full object-cover object-top
+                transition-transform duration-500 ease-out
+                sm:group-hover:scale-[1.02]
+              `,
+                          isAllTemplates
+                            ? "aspect-[1/0.96] min-[420px]:aspect-[1/0.88] sm:aspect-[0.86]"
+                            : "aspect-[1/0.95] sm:aspect-[0.86] xl:aspect-[0.9]",
+                        )}
+                      />
 
-                        <span
-                          className={cx(
-                            "absolute -left-1 -top-2 rounded-[10px] border border-white/70 px-3 py-1.5 text-[10px] font-extrabold shadow-sm backdrop-blur-md sm:text-xs",
-                            theme.badge,
-                          )}
-                        >
-                          {template.category}
-                        </span>
-                      </div>
+                      {/* Category badge */}
+                      <span
+                        className={cx(
+                          `
+                absolute left-2 top-2
+                rounded-full border border-white/80
+                px-2.5 py-1 text-[10px]
+                font-bold shadow-sm backdrop-blur-md
+                sm:text-xs
+              `,
+                          theme.badge,
+                        )}
+                      >
+                        {template.category}
+                      </span>
                     </div>
 
-                    {/* Template details */}
-                    <div className="relative px-1 pb-1 pt-4 sm:px-2 sm:pt-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <h3 className="truncate text-xl font-black tracking-tight text-[#20172d] sm:text-2xl">
-                            {template.title}
-                          </h3>
-
-                          <p className="mt-1.5 line-clamp-2 min-h-10 text-xs leading-5 text-[#766d85] sm:text-sm">
-                            {template.description}
-                          </p>
-                        </div>
+                    {/* Compact template details */}
+                    <div className="relative px-1 pb-1 pt-3 sm:px-1.5 sm:pt-4">
+                      <div className="flex min-w-0 items-center justify-between gap-2">
+                        <h3 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight text-[#20172d] sm:text-xl">
+                          {template.title}
+                        </h3>
 
                         <a
                           href={`https://onlineshop4u.in${template.link}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className={cx(
-                            "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition hover:bg-white/80 sm:px-3 sm:text-sm",
+                            `
+                  inline-flex shrink-0 items-center gap-1
+                  rounded-lg px-2 py-1.5
+                  text-[11px] font-bold
+                  transition-colors hover:bg-white/80
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-[#a74777]
+                  sm:px-3 sm:text-sm
+                `,
                             theme.preview,
                           )}
                         >
                           Preview
-                          <ArrowUpRight size={16} />
+                          <ArrowUpRight size={14} />
                         </a>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/80 pt-3">
+                      <p className="mt-1 line-clamp-2 min-h-0 text-[11px] leading-4 text-[#766d85] sm:text-sm sm:leading-5">
+                        {template.description}
+                      </p>
+
+                      {/* Compact footer */}
+                      <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#eadfe8]/80 pt-2">
                         <span
                           className={cx(
-                            "inline-flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-bold sm:text-xs",
+                            `
+                  inline-flex min-w-0 items-center gap-1.5
+                  rounded-full px-2 py-1
+                  text-[10px] font-bold sm:text-xs
+                `,
                             theme.badge,
                           )}
                         >
-                          <Sparkles size={14} />
-                          {template.category} store
+                          <Sparkles size={12} className="shrink-0" />
+                          <span className="truncate">{template.category}</span>
                         </span>
 
-                        <span className="text-[10px] font-semibold text-[#887b8b] sm:text-xs">
-                          Responsive design
+                        <span className="shrink-0 text-[9px] font-medium text-[#887b8b] sm:text-xs">
+                          Mobile-ready
                         </span>
                       </div>
                     </div>
@@ -1022,13 +1311,14 @@ export default function LandingPage() {
               })}
 
               {filteredTemplates.length === 0 && (
-                <p className="col-span-full w-full rounded-2xl border border-dashed border-[#e6d8e2] p-10 text-center text-sm text-[#786b7b]">
+                <p className="col-span-full w-full rounded-2xl border border-dashed border-[#e6d8e2] p-8 text-center text-sm text-[#786b7b]">
                   No templates in this category yet. Try another category.
                 </p>
               )}
             </div>
+
             {/* Mobile call to action */}
-            <div className="mt-7 sm:hidden">
+            <div className="mt-4 sm:hidden">
               <Link
                 to="/register"
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c6a0b7] bg-white px-5 py-3.5 text-sm font-bold text-[#503149] transition hover:bg-[#fff0f5]"
@@ -1044,12 +1334,11 @@ export default function LandingPage() {
         </section>
 
         {/* FEATURES SECTION */}
-        {/* <section
+        <section
           ref={featuresRef}
           id="features"
-          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fff8f9] px-4 py-2 sm:px-6 sm:py-2 lg:px-10 lg:py-2"
+          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fff8f9] px-2 py-6 sm:px-6 sm:py-2 lg:px-10 lg:py-2"
         >
-
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
             <div className="absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#f9dce9]/50 blur-3xl" />
             <div className="absolute -bottom-40 -left-28 h-96 w-96 rounded-full bg-[#ffe9d9]/50 blur-3xl" />
@@ -1070,146 +1359,132 @@ export default function LandingPage() {
           </div>
 
           <div className="mx-auto max-w-[1450px]">
-      
             <Reveal>
-              <div className="mb-8 sm:mb-10 lg:mb-12">
-                <p className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#b04775] sm:text-xs">
+              <div className="mb-4 sm:mb-4 lg:mb-4">
+                <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#b04775] sm:text-xs">
                   <span className="h-[2px] w-7 rounded-full bg-[#b04775]" />
                   Everything in one place
                 </p>
 
-                <h2 className="max-w-5xl text-3xl font-black leading-[1.12] tracking-[-0.055em] text-[#17172f] sm:text-4xl md:text-5xl lg:text-[3.7rem]">
+                <h2 className="max-w-5xl text-3xl font-bold leading-[1.12] tracking-[-0.055em] text-[#17172f] sm:text-3xl md:text-4xl lg:text-[3.3rem]">
                   Built for{" "}
                   <span className="bg-gradient-to-r from-[#df477f] to-[#a51760] bg-clip-text text-transparent">
                     everyday selling.
                   </span>
                 </h2>
 
-                <p className="mt-4 max-w-4xl text-sm leading-6 text-[#766d80] sm:text-base sm:leading-7 lg:text-lg">
+                <p className="mt-1 max-w-4xl text-sm leading-6 text-[#766d80] sm:text-base sm:leading-7 lg:text-lg">
                   The essential tools to run your online business without
                   juggling disconnected systems.
                 </p>
               </div>
             </Reveal>
 
-    
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4 xl:gap-8">
+            {/* Compact Feature Cards */}
+            <div className="grid grid-cols-2 gap-6 sm:gap-6 xl:grid-cols-4 xl:gap-6">
               {featureCards.map((feature, index) => {
                 const tones = {
                   yellow: {
-                    card: "border-[#f6e9ad] bg-[#fff7d4]",
-                    accent: "bg-[#ffedb0] text-[#85500a]",
-                    decoration: "bg-[#f9dc78]/40",
+                    card: "border-[#f4e5a9] bg-[#fff4ca]",
+                    accent: "text-[#94620b]",
+                    glow: "bg-[#f9dc78]/25",
                   },
                   lavender: {
                     card: "border-[#e5dcfb] bg-[#f0eaff]",
-                    accent: "bg-[#e1d4ff] text-[#5423a4]",
-                    decoration: "bg-[#cbb4ff]/35",
+                    accent: "text-[#6741a5]",
+                    glow: "bg-[#cbb4ff]/25",
                   },
                   peach: {
                     card: "border-[#f9dfd0] bg-[#ffede3]",
-                    accent: "bg-[#ffdac3] text-[#9b401a]",
-                    decoration: "bg-[#ffc7a6]/35",
+                    accent: "text-[#a44922]",
+                    glow: "bg-[#ffc7a6]/25",
                   },
                   green: {
                     card: "border-[#d9f1d8] bg-[#e9fbe7]",
-                    accent: "bg-[#d0f2cd] text-[#126b3d]",
-                    decoration: "bg-[#a5e8a7]/35",
+                    accent: "text-[#16804b]",
+                    glow: "bg-[#a5e8a7]/25",
                   },
                 };
 
                 const tone = tones[feature.tone] || tones.yellow;
 
                 return (
-                  <Reveal key={feature.title} delay={index * 0.09}>
+                  <Reveal key={feature.title} delay={index * 0.06}>
                     <motion.article
-                      whileHover={{ y: -7 }}
+                      whileHover={{ y: -3 }}
                       transition={{
                         type: "spring",
-                        stiffness: 280,
-                        damping: 22,
+                        stiffness: 300,
+                        damping: 24,
                       }}
                       className={cx(
-                        "group relative  flex h-full min-w-0 flex-col overflow-hidden rounded-[4px] border p-2 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:rounded-[8px] sm:p-2 lg:p-2",
+                        "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-sm border p-0 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-0 xl:rounded-sm",
                         tone.card,
                       )}
                     >
-                 
+                      {/* Background glow */}
                       <div
+                        aria-hidden="true"
                         className={cx(
-                          "pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full blur-2xl transition-transform duration-700 group-hover:scale-150",
-                          tone.decoration,
+                          "pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full blur-2xl",
+                          tone.glow,
                         )}
                       />
 
-                      <div
-                        className="pointer-events-none absolute left-5 top-2 flex gap-1.5 opacity-70"
-                        aria-hidden="true"
-                      >
-                        <span className="h-4 w-[2px] rotate-[-35deg] rounded-full bg-current" />
-                        <span className="mt-1 h-3 w-[2px] rotate-[-10deg] rounded-full bg-current" />
-                        <span className="mt-2 h-2 w-[2px] rotate-[20deg] rounded-full bg-current" />
-                      </div>
-
-            
-                      <div className="relative mb-2 mt-2 flex h-[145px] items-center justify-center overflow-hidden rounded-[8px] border border-white/70 bg-white/55 p-3 sm:h-[145px] lg:h-[150px] w-full p-2">
+                      {/* Compact landscape image */}
+                      <div className="relative aspect-[1.45/1] w-full overflow-hidden rounded-sm bg-white/45 sm:aspect-[1.55/1] xl:aspect-[1.35/1]">
                         <motion.img
                           src={feature.image}
                           alt={feature.alt}
                           loading="lazy"
                           decoding="async"
-                          initial={{ opacity: 0, scale: 0.96 }}
-                          whileInView={{ opacity: 1, scale: 1 }}
-                          viewport={{ once: true, amount: 0.3 }}
-                          transition={{
-                            duration: 0.6,
-                            delay: index * 0.08,
-                            ease: "easeOut",
-                          }}
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          initial={{ opacity: 0 }}
+                          whileInView={{ opacity: 1 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.4, delay: index * 0.04 }}
+                          className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03] sm:p-1.5"
                         />
                       </div>
 
-               
-                      <div className="relative flex flex-1 flex-col">
-                        <h3 className="text-lg font-extrabold tracking-[-0.035em] text-[#20172d] sm:text-xl">
+                      {/* Title and arrow */}
+                      <div className="relative flex min-w-0 items-center justify-between gap-1.5 pt-2">
+                        <h3 className="min-w-0 text-[12px] font-extrabold leading-snug tracking-tight text-[#32243a] sm:text-sm xl:text-[13px]">
                           {feature.title}
                         </h3>
 
-                        <p className="mt-2 flex-1 text-sm leading-6 text-[#70677d]">
-                          {feature.desc}
-                        </p>
-
-                    
-                        <div className="mt-5">
-                          <span
-                            className={cx(
-                              "inline-flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 group-hover:w-[58px]",
-                              tone.accent,
-                            )}
-                          >
-                            <ArrowRight
-                              size={21}
-                              className="transition-transform duration-300 group-hover:translate-x-1"
-                            />
-                          </span>
-                        </div>
+                        <span
+                          className={cx(
+                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/75 transition-colors duration-300 group-hover:bg-white",
+                            tone.accent,
+                          )}
+                          aria-hidden="true"
+                        >
+                          <ArrowRight
+                            size={15}
+                            className="transition-transform duration-300 group-hover:translate-x-0.5"
+                          />
+                        </span>
                       </div>
+
+                      {/* Short description */}
+                      <p className="relative mt-1 text-[10px] leading-[1.5] text-[#756a79] sm:text-xs">
+                        {feature.desc}
+                      </p>
                     </motion.article>
                   </Reveal>
                 );
               })}
             </div>
           </div>
-        </section> */}
+        </section>
 
         {/* FEATURES SECTION */}
-        <section
+        {/* <section
           ref={featuresRef}
           id="features"
           className="relative isolate scroll-mt-24 overflow-hidden bg-[#fff9f7] px-4 py-1 sm:px-6 sm:py-1 lg:px-10 lg:py-2"
         >
-          {/* Soft background decorations */}
+
           <div
             className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
             aria-hidden="true"
@@ -1221,7 +1496,7 @@ export default function LandingPage() {
 
           <div className="mx-auto max-w-[1450px]">
             <div className="grid min-w-0 grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-              {/* Left: CONTENT AND FEATURE LIST */}
+   
               <div className="min-w-0 lg:col-span-7">
                 <Reveal>
                   <div className="mb-7 sm:mb-9">
@@ -1245,7 +1520,6 @@ export default function LandingPage() {
                   </div>
                 </Reveal>
 
-                {/* Feature list */}
                 <div className="space-y-3 sm:space-y-4">
                   {featureCards.map((feature, index) => {
                     const featureStyles = [
@@ -1291,10 +1565,10 @@ export default function LandingPage() {
                           whileHover={{ x: 4 }}
                           className="group relative flex min-w-0 items-start gap-3 overflow-hidden rounded-2xl border border-[#eee5eb] bg-white/85 p-4 shadow-[0_5px_20px_-14px_rgba(52,31,61,0.2)] transition-colors duration-300 hover:border-[#e7c6d7] hover:bg-white hover:shadow-[0_12px_32px_-18px_rgba(135,61,108,0.28)] sm:gap-4 sm:p-5"
                         >
-                          {/* Accent strip */}
+                     
                           <span className="absolute bottom-4 left-0 top-4 w-[3px] rounded-r-full bg-[#d94b83] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-                          {/* Feature number / icon */}
+                     
                           <div
                             className={cx(
                               "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 sm:h-14 sm:w-14",
@@ -1312,7 +1586,6 @@ export default function LandingPage() {
                             </span>
                           </div>
 
-                          {/* Feature copy */}
                           <div className="min-w-0 flex-1 pt-0.5">
                             <h3 className="text-sm font-extrabold tracking-tight text-[#291d34] sm:text-base">
                               {feature.title}
@@ -1323,7 +1596,6 @@ export default function LandingPage() {
                             </p>
                           </div>
 
-                          {/* Animated arrow */}
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full text-[#b45a82] transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#fff0f5]">
                             <ArrowRight size={17} />
                           </div>
@@ -1333,7 +1605,6 @@ export default function LandingPage() {
                   })}
                 </div>
 
-                {/* Bottom CTA */}
                 <Reveal delay={0.25}>
                   <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
                     <Link
@@ -1353,16 +1624,16 @@ export default function LandingPage() {
                   </div>
                 </Reveal>
               </div>
-              {/* Right: AUTOMATIC FEATURE SLIDESHOW */}
+       
               <div className="relative min-w-0 lg:col-span-5 ">
                 <Reveal>
                   <div className="relative mx-auto w-full max-w-[850px]">
-                    {/* Main slideshow frame */}
+                 
                     <div className="relative overflow-hidden rounded-[10px] border border-white/90 bg-white shadow-[0_25px_80px_-35px_rgba(91,49,89,0.25)] sm:rounded-[10px]">
-                      {/* Animated pastel background */}
+                      
                       <div className="absolute inset-0 bg-gradient-to-br from-[#fff1dd] via-[#fff9f7] to-[#eee5ff]" />
 
-                      {/* Image crossfade */}
+                    
                       <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[5/4] lg:aspect-[1/1]">
                         <AnimatePresence mode="sync" initial={false}>
                           <motion.img
@@ -1381,14 +1652,12 @@ export default function LandingPage() {
                           />
                         </AnimatePresence>
 
-                        {/* Slide number */}
                         <div className="absolute right-3 top-3 z-10 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[10px] font-bold text-[#49334b] shadow-sm backdrop-blur-md sm:right-5 sm:top-5 sm:text-xs">
                           {String(activeFeatureSlide + 1).padStart(2, "0")} /{" "}
                           {String(featureSlides.length).padStart(2, "0")}
                         </div>
                       </div>
 
-                      {/* Caption panel */}
                       <div className="relative flex items-center justify-between gap-3 border-t border-[#eee4ed] bg-white/95 px-4 py-4 sm:px-6 sm:py-5">
                         <AnimatePresence mode="wait">
                           <motion.div
@@ -1409,7 +1678,7 @@ export default function LandingPage() {
                           </motion.div>
                         </AnimatePresence>
 
-                        {/* Manual navigation */}
+                   
                         <div className="flex shrink-0 items-center gap-2">
                           <button
                             type="button"
@@ -1443,7 +1712,7 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    {/* Slide indicators */}
+
                     <div className="mt-5 flex items-center justify-center gap-2">
                       {featureSlides.map((slide, index) => (
                         <button
@@ -1468,10 +1737,10 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* BENEFITS SECTION — PRODUCTION READY */}
-        <section className="relative isolate overflow-hidden bg-[#fffaf8] px-4 py-1 sm:px-6 sm:py-2 lg:px-10 lg:py-4">
+        <section className="relative isolate overflow-hidden bg-[#fffaf8] px-2 py-4 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
           {/* Background decoration */}
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
             <div className="absolute -left-36 top-20 h-80 w-80 rounded-full bg-[#ffe9c8]/55 blur-3xl" />
@@ -1666,19 +1935,19 @@ export default function LandingPage() {
               <div className="min-w-0 pt-2 lg:pt-0">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#f0dce7] bg-white/80 px-3.5 py-2 shadow-sm">
                   <Sparkles size={15} className="text-[#b04775]" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#a34e70] sm:text-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a34e70] sm:text-xs">
                     Made for growing businesses
                   </span>
                 </div>
 
-                <h2 className="mt-5 text-3xl font-black leading-[1.13] tracking-[-0.055em] text-[#24172d] sm:text-4xl md:text-5xl xl:text-[3.65rem]">
-                  Your business deserves{" "}
+                <h2 className="mt-2 text-3xl font-bold leading-[1] tracking-[-0.055em] text-[#24172d] sm:text-4xl md:text-5xl xl:text-[3rem]">
+                  Your business deserves <br />
                   <span className="bg-gradient-to-r from-[#d84b80] to-[#8d3c9e] bg-clip-text text-transparent">
                     more than just a website.
                   </span>
                 </h2>
 
-                <p className="mt-5 max-w-xl text-sm leading-7 text-[#74687b] sm:text-base sm:leading-8">
+                <p className="mt-2 max-w-xl text-sm leading-7 text-[#74687b] sm:text-base sm:leading-8">
                   Give customers a beautiful place to browse and buy while you
                   manage products, orders and daily store operations from one
                   connected platform.
@@ -1783,12 +2052,12 @@ export default function LandingPage() {
               <div className=" max-w-7xl text-start">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#eed9e5] bg-white/80 px-4 py-2 shadow-sm">
                   <Sparkles size={15} className="text-[#ad4776]" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#a34e70] sm:text-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#a34e70] sm:text-xs">
                     Simple, transparent pricing
                   </span>
                 </div>
 
-                <h2 className="mt-1 text-3xl font-black leading-[1.12] tracking-[-0.055em] text-[#25172e] sm:text-4xl md:text-5xl lg:text-5xl">
+                <h2 className="mt-1 text-3xl font-bold leading-[1.12] tracking-[-0.055em] text-[#25172e] sm:text-4xl md:text-5xl lg:text-5xl">
                   Choose your{" "}
                   <span className="bg-gradient-to-r from-[#d84b80] to-[#9341a2] bg-clip-text text-transparent">
                     perfect plan.
@@ -2294,7 +2563,7 @@ export default function LandingPage() {
             >
               <Link
                 to={user ? "/client/My-Shop" : "/register"}
-                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition-colors duration-300 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-4 sm:w-auto"
+                className="group relative inline-flex mx-auto items-center justify-center gap-2 overflow-hidden rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition-colors duration-300 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-4 sm:w-auto"
               >
                 {/* Continuous light sweep */}
                 <motion.span
@@ -2369,7 +2638,7 @@ export default function LandingPage() {
                 {/* Support card */}
                 <a
                   href="mailto:support@onlineshop4u.in"
-                  className="group mt-6 inline-flex max-w-full items-center gap-3 rounded-2xl border border-[#eee0e8] bg-white/80 p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d8b4c9] hover:shadow-lg hover:shadow-[#49334b]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                  className="group mt-6 inline-flex max-w-full items-center gap-3 rounded-2xl border border-[#eee0e8] bg-white/80  transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d8b4c9] hover:shadow-lg hover:shadow-[#49334b]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f8e7ef] text-[#a34e70] transition-transform duration-300 group-hover:scale-105">
                     <Mail size={19} />
@@ -2487,8 +2756,8 @@ export default function LandingPage() {
             </div>
 
             {/* Bottom bar */}
-            <div className="flex flex-col gap-4 border-t border-[#eadfe7] py-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[11px] leading-5 text-[#8b7e8e]">
+            <div className="flex flex-col gap-4 border-t border-[#eadfe7] place-items-center justify-center py-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[11px] leading-1 text-[#8b7e8e]">
                 © {new Date().getFullYear()} OnlineShop4U. All rights reserved.
               </p>
 
