@@ -1,135 +1,256 @@
-import { useState, useRef, useEffect, useContext } from "react";
-import { motion, useInView } from "framer-motion";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
-  CheckCircle,
-  Rocket,
-  Zap,
-  Smartphone,
-  ShoppingCart,
-  ShieldCheck,
-  Globe,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
-  MessageSquare,
-} from "lucide-react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Navigation, Pagination } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
-import session1_right from "../../assets/Landingpage/session1_right.webp";
-import logo from "../../assets/logo/Shop4u.png";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  Menu,
-  X,
-  Home,
+  Footprints,
+  IndianRupee,
   Layers,
-  DollarSign,
-  Layout,
-  LogIn,
-  UserPlus,
+  LayoutDashboard,
+  LayoutGrid,
+  Mail,
+  Menu,
+  MessageCircle,
+  Package,
+  ShieldCheck,
+  Shirt,
+  ShoppingBag,
+  ShoppingCart,
+  Smartphone,
+  Sparkles,
+  Truck,
+  Users,
+  X,
+  Zap,
 } from "lucide-react";
-import { Link } from "react-router-dom";
-import Lottie from "lottie-react";
-import ShoopingAnime from "../../assets/Lottie_Animation/Online Shopping.json";
-import mobileAnime from "../../assets/Lottie_Animation/Online shopping  Black Friday.json";
-import mapAnime from "../../assets/Lottie_Animation/ORDER CONFIRMATION.json";
-import deliveryAnime from "../../assets/Lottie_Animation/Delivery guy.json";
-import deliveredAnime from "../../assets/Lottie_Animation/Order Delivery.json";
-import anime from "../../assets/Lottie_Animation/Shopping.json";
-import template1 from "../../assets/Template_Image/4.png";
-import template9 from "../../assets/Template_Image/5.png";
-import template2 from "../../assets/Template_Image/6.png";
-import template3 from "../../assets/Template_Image/7.png";
-import template4 from "../../assets/Template_Image/8.png";
-import template5 from "../../assets/Template_Image/9.png";
-import template6 from "../../assets/Template_Image/10.png";
-import template7 from "../../assets/Template_Image/11.png";
-import template8 from "../../assets/Template_Image/12.png";
-import new_template1 from "../../assets/Template_Image/new1.png";
-import new_template2 from "../../assets/Template_Image/new2.png";
-import new_template3 from "../../assets/Template_Image/new3.png";
-import new_template4 from "../../assets/Template_Image/new4.png";
-import new_template5 from "../../assets/Template_Image/new5.png";
-import new_template6 from "../../assets/Template_Image/new6.png";
-
-import { FaRegHandPointRight } from "react-icons/fa6";
-import { AppContext } from "../../../Context/Global_Context";
-import { useNavigate } from "react-router-dom";
-import Footer from "./Footer/Footer";
-import HomeSection from "./Sections/HomeSession";
-import { MdOutlineDashboard } from "react-icons/md";
-import Navbar from "./Navbar/Navbar";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { Helmet } from "react-helmet-async";
-import WelcomeLottie from "../../assets/Lottie_Animation/Welcome.json"; // 👈 your animation
-import WelcomeLottie2 from "../../assets/Lottie_Animation/Welcome plants.json"; // 👈 your animation
-import { LogOut, LayoutDashboard } from "lucide-react";
+import { AppContext } from "../../../Context/Global_Context";
+import logo from "../../assets/Landingpage/Pink_Shopping_Bag.png";
+import grocery from "../../assets/Template_Image/Grocery.png";
+import footwear from "../../assets/Template_Image/Footwear.png";
+import generalStore from "../../assets/Template_Image/General_Store.png";
+import fashion from "../../assets/Template_Image/Fashion.png";
+import MensWear from "../../assets/Template_Image/Mens_Wear.png";
 import FloatingSupport from "./FloatingSupport";
-import { FaAndroid } from "react-icons/fa";
+import heroBackImg from "../../assets/Landingpage/onlineshop4u-hero-pastel.png";
+
+// import onlinePayments from "../../assets/Landingpage/online-payments.png";
+// import orderManagement from "../../assets/Landingpage/order-management.png";
+// import productsInventory from "../../assets/Landingpage/products-inventory.png";
+// import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
+import featureTrioImage from "../../assets/Landingpage/Pastel E-Commerce Feature Trio-1.png";
+
+import onlinePayments from "../../assets/Landingpage/Modern Commerce_ Payments, Orders & WhatsApp-2.png";
+import heroPastel from "../../assets/Landingpage/Modern E-commerce Illustration Trio-3.png";
+import orderManagement from "../../assets/Landingpage/Online Payments, Order Management & WhatsApp Orders-4.png";
+import shoppingBag from "../../assets/Landingpage/Pastel E-Commerce Dashboard Trio-7.png";
+import productsInventory from "../../assets/Landingpage/Pastel E-Commerce Feature Illustrations-5.png";
+import orderDashboard from "../../assets/Landingpage/Pastel E-Commerce Feature Trio-1.png";
+import whatsappOrders from "../../assets/Landingpage/Products, Orders, and WhatsApp Commerce-6.png";
 
 const templates = [
   {
-    image: new_template1,
-    title: "National Super Market",
-    category: "Grocery Store",
-    description: "Perfect for supermarkets and daily essentials",
-    link: "/national-super-market",
-    color: "#8EB27A",
-  },
-  {
-    image: new_template2,
-    title: "Happy Feet Hub",
-    category: "Footwear Store",
-    description: "Ideal for shoe and fashion retailers",
-    link: "/happy-feet-hub",
-    color: "#1E3A8A",
-  },
-  {
-    image: new_template3,
-    title: "National Super Market",
-    category: "General Store",
-    description: "Multi-purpose online store design",
-    link: "/national-fashion",
-    color: "#4e4e4e",
-  },
-  {
-    image: new_template4,
-    title: "Glamora",
-    category: "Fashion Store",
-    description: "Women's clothing and boutique stores",
+    image: fashion,
+    title: "Studio",
+    category: "Fashion",
+    description: "A refined storefront for clothing and boutiques.",
     link: "/glamora",
-    color: "#C084FC",
+    tone: "rose",
   },
   {
-    image: new_template5,
+    image: grocery,
+    title: "FreshKart",
+    category: "Grocery",
+    description: "A fresh, simple shopping experience for essentials.",
+    link: "/national-super-market",
+    tone: "sage",
+  },
+  {
+    image: footwear,
+    title: "Happy Feet Hub",
+    category: "Footwear",
+    description: "A modern product-first layout for footwear brands.",
+    link: "/happy-feet-hub",
+    tone: "lavender",
+  },
+  {
+    image: generalStore,
+    title: "Everyday Store",
+    category: "General",
+    description: "A flexible design for a variety of products.",
+    link: "/national-fashion",
+    tone: "peach",
+  },
+  {
+    image: MensWear,
     title: "Lingam Men's Wear",
-    category: "Men's Fashion",
-    description: "Men's clothing and apparel stores",
+    category: "Fashion",
+    description: "A bold storefront for menswear and accessories.",
     link: "/lingam-mens-wear",
-    color: "#1E3A8A",
+    tone: "blue",
   },
 ];
 
-// Small helper to reveal sections on scroll
-function Reveal({ children, delay = 0 }) {
+const featureCards = [
+  {
+    title: "Products & inventory",
+    desc: "Easily manage your products, stock and categories.",
+    image: productsInventory,
+    alt: "Product catalog with clothing, accessories and inventory",
+    tone: "yellow",
+  },
+  {
+    title: "Online payments",
+    desc: "Secure and flexible payment options for your customers.",
+    image: onlinePayments,
+    alt: "Online payment methods with secure payment confirmation",
+    tone: "lavender",
+  },
+  {
+    title: "Order management",
+    desc: "Track and manage orders with ease.",
+    image: orderManagement,
+    alt: "Customer orders with preparing, shipped and delivered statuses",
+    tone: "peach",
+  },
+  {
+    title: "WhatsApp orders",
+    desc: "Let customers order directly from WhatsApp.",
+    image: whatsappOrders,
+    alt: "Customer placing a product order through WhatsApp",
+    tone: "green",
+  },
+];
+
+const featureSlides = [
+  {
+    image: onlinePayments,
+    title: "Secure online payments",
+    description: "Accept payments with confidence.",
+  },
+  {
+    image: heroPastel,
+    title: "Your own online store",
+    description: "Create a storefront for your brand.",
+  },
+  {
+    image: orderManagement,
+    title: "Smart order management",
+    description: "Track orders from preparation to delivery.",
+  },
+  {
+    image: shoppingBag,
+    title: "A store built for your brand",
+    description: "Give your customers a polished shopping experience.",
+  },
+  {
+    image: productsInventory,
+    title: "Products & inventory",
+    description: "Keep your products organized.",
+  },
+  {
+    image: orderDashboard,
+    title: "Manage your business",
+    description: "Keep important store operations connected.",
+  },
+  {
+    image: whatsappOrders,
+    title: "WhatsApp ordering",
+    description: "Make it easier for customers to place orders.",
+  },
+];
+
+const plans = [
+  {
+    name: "Welcome",
+    monthly: 999,
+    yearly: 6999,
+    products: 30,
+    categories: 5,
+    domain: "Subdomain",
+    tone: "yellow",
+  },
+  {
+    name: "Starter",
+    monthly: 1999,
+    yearly: 9999,
+    products: 75,
+    categories: 10,
+    domain: "Custom domain",
+    tone: "lavender",
+  },
+  {
+    name: "Business",
+    monthly: 3999,
+    yearly: 14999,
+    products: 150,
+    categories: 15,
+    domain: "Custom domain",
+    tone: "rose",
+    popular: true,
+  },
+  {
+    name: "Premium",
+    monthly: 4999,
+    yearly: 24999,
+    products: 300,
+    categories: 25,
+    domain: "Custom domain",
+    tone: "peach",
+  },
+];
+
+const cx = (...classes) => classes.filter(Boolean).join(" ");
+
+function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+  const inView = useInView(ref, { once: true, margin: "-60px" });
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, ease: "easeOut", delay }}
+      className={className}
+      initial={{ opacity: 0, y: 26 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+      transition={{ duration: 0.55, ease: "easeOut", delay }}
     >
       {children}
     </motion.div>
   );
 }
 
+function SectionHeading({ eyebrow, title, accent, description, action }) {
+  return (
+    <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-2xl">
+        {eyebrow && (
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#9b5875]">
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.045em] text-[#21152b] sm:text-4xl lg:text-[2.7rem]">
+          {title} {accent && <span className="text-[#a84f72]">{accent}</span>}
+        </h2>
+        {description && (
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#716675] sm:text-base">
+            {description}
+          </p>
+        )}
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export default function LandingPage() {
-  let {
+  const {
     user,
     setUser,
     backendUrl,
@@ -138,383 +259,214 @@ export default function LandingPage() {
     shop,
     category,
     items,
-    plan,
     orders,
     setOrders,
-    SelectedTemplate,
   } = useContext(AppContext);
 
-  const swiperRef = useRef(null);
-  let [clients, setClients] = useState([]);
-  let [revenue, setRevenue] = useState(0);
+  const navigate = useNavigate();
+  const [yearly, setYearly] = useState(true);
   const [productType, setProductType] = useState("store");
+  const [activeCategory, setActiveCategory] = useState("All templates");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [clients, setClients] = useState([]);
+  const [revenue, setRevenue] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const homeRef = useRef(null);
+  const templatesRef = useRef(null);
+  const featuresRef = useRef(null);
+  const pricingRef = useRef(null);
+
+  const [activeFeatureSlide, setActiveFeatureSlide] = useState(0);
+
+  const filteredTemplates = useMemo(() => {
+    if (activeCategory === "All templates") return templates;
+    return templates.filter((template) => template.category === activeCategory);
+  }, [activeCategory]);
+
+  const displayedPlans = useMemo(() => {
+    const source =
+      productType === "store"
+        ? plans
+        : plans.filter((p) => p.name !== "Welcome");
+    return source.map((plan) => ({
+      ...plan,
+      name: productType === "app" ? `${plan.name} App` : plan.name,
+      price:
+        (yearly ? plan.yearly : plan.monthly) +
+        (productType === "app" ? (yearly ? 5000 : 500) : 0),
+    }));
+  }, [productType, yearly]);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveFeatureSlide((current) => (current + 1) % featureSlides.length);
+    }, 3500);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const checkAuth = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setUser?.(null);
+        setLoading?.(false);
+        return;
+      }
       try {
-        // Run both requests at the same time
-        const [usersRes, ordersRes] = await Promise.all([
+        const response = await axios.get(`${backendUrl}/api/protected`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (alive) setUser?.(response.data.user);
+      } catch (error) {
+        if (alive) setUser?.(null);
+        console.error(
+          "Authentication check failed:",
+          error.response?.data?.message || error.message,
+        );
+      } finally {
+        if (alive) setLoading?.(false);
+      }
+    };
+    checkAuth();
+    return () => {
+      alive = false;
+    };
+  }, [backendUrl, setLoading, setUser]);
+
+  useEffect(() => {
+    if (!shop?.[0]?.shopUsername || !backendUrl) return;
+    let alive = true;
+    const fetchDashboardStats = async () => {
+      try {
+        const [usersResponse, ordersResponse] = await Promise.all([
           axios.get(
-            `${backendUrl}/api/clientAuth/${shop[0]?.shopUsername}/clients`,
-            {
-              withCredentials: true,
-            },
+            `${backendUrl}/api/clientAuth/${shop[0].shopUsername}/clients`,
+            { withCredentials: true },
           ),
           shop?.[0]?._id
             ? axios.get(`${backendUrl}/api/orders/shop/${shop[0]._id}`, {
                 withCredentials: true,
               })
-            : Promise.resolve(null), // if shop is not ready, skip orders
+            : Promise.resolve(null),
         ]);
-
-        // Handle users response
-        if (usersRes.data.success) {
-          setClients(usersRes.data.clients);
-        } else {
-          setClients([]);
-        }
-
-        // Handle orders response (only if shop exists)
-        if (ordersRes && ordersRes.data.success) {
-          setOrders(ordersRes.data.orders);
-          // Calculate total revenue from orders array
-          const totalRevenue = ordersRes.data.orders.reduce(
-            (sum, order) => sum + (order.totalAmount || 0),
-            0,
+        if (!alive) return;
+        setClients(
+          usersResponse.data?.success ? usersResponse.data.clients : [],
+        );
+        if (ordersResponse?.data?.success) {
+          const orderList = ordersResponse.data.orders || [];
+          setOrders?.(orderList);
+          setRevenue(
+            orderList.reduce(
+              (sum, order) => sum + Number(order.totalAmount || 0),
+              0,
+            ),
           );
-
-          setRevenue(totalRevenue); // <-- create a revenue state
         }
       } catch (error) {
-        console.error("Error fetching data:", error.response?.data?.message);
+        console.error(
+          "Unable to fetch seller stats:",
+          error.response?.data?.message || error.message,
+        );
       }
     };
+    fetchDashboardStats();
+    return () => {
+      alive = false;
+    };
+  }, [backendUrl, shop, setOrders]);
 
-    fetchData();
-  }, [shop]); // re-run when shop changes
-
-  const TotalShop = shop?.length || 0;
-  const TotalCategory = category?.length || 0;
-  const TotalItems = items?.length || 0;
-  const TotalClients = clients?.length || 0;
-  const TotalOrders = orders.length || 0;
-
-  const navigate = useNavigate();
-  const checkAuth = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setUser(null);
-        setLoading(false);
-        return;
-      }
-
-      const res = await axios.get(`${backendUrl}/api/protected`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setUser(res.data.user);
-    } catch (err) {
-      setUser(null);
-      console.error(err.response?.data?.message || err.message);
-    }
+  const scrollTo = (ref) => {
+    ref?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setMobileMenuOpen(false);
   };
-  useEffect(() => {
-    checkAuth();
-  }, [location.pathname]);
 
   const handleDashboard = () => {
-    if (!user) {
-      toast.info("Please wait, checking your account...");
+    if (loading) {
+      toast("Checking your account…");
       return;
     }
-
-    if (user.role === "user") {
-      navigate("/client/My-Shop");
-    } else {
-      navigate("/super-admin/users");
+    if (!user) {
+      navigate("/login");
+      return;
     }
+    navigate(user.role === "user" ? "/client/My-Shop" : "/super-admin/users");
   };
 
-  const [yearly, setYearly] = useState(true);
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const animations = [
-    ShoopingAnime,
-    mobileAnime,
-    mapAnime,
-    deliveryAnime,
-    deliveredAnime,
+  const categories = [
+    "All templates",
+    "Fashion",
+    "Grocery",
+    "Footwear",
+    "General",
   ];
-  const mobileanimations = [ShoopingAnime, deliveryAnime];
-  const [index, setIndex] = useState(0);
-  const [mobileindex, setMobileIndex] = useState(0);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % animations.length);
-    }, 5000); // ⏳ 5 seconds per animation
+  const activeOrders = orders?.length || 0;
+  const templatesCarouselRef = useRef(null);
 
-    return () => clearInterval(interval);
-  }, []);
-  useEffect(() => {
-    const mbileinterval = setInterval(() => {
-      setMobileIndex((prev) => (prev + 1) % mobileanimations.length);
-    }, 10000); // ⏳ 5 seconds per animation
-    return () => clearInterval(mbileinterval);
-  }, []);
-  // ✅ Section refs
-  const homeRef = useRef(null);
-  const featuresRef = useRef(null);
-  const pricingRef = useRef(null);
-  const templatesRef = useRef(null);
+  const isAllTemplates = ["All", "All templates"].includes(activeCategory);
 
-  const refs = {
-    home: homeRef,
-    features: featuresRef,
-    pricing: pricingRef,
-    templates: templatesRef,
+  const slideTemplates = (direction) => {
+    const container = templatesCarouselRef.current;
+    if (!container) return;
+
+    const firstCard = container.querySelector("[data-template-card]");
+    if (!firstCard) return;
+
+    const cardWidth = firstCard.getBoundingClientRect().width;
+    const gap = 20;
+
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    const nextPosition = container.scrollLeft + direction * (cardWidth + gap);
+
+    container.scrollTo({
+      left:
+        direction > 0 && container.scrollLeft >= maxScroll - 10
+          ? 0
+          : direction < 0 && container.scrollLeft <= 10
+            ? maxScroll
+            : nextPosition,
+      behavior: "smooth",
+    });
   };
 
-  // ✅ Scroll detection for shadow nav
+  // Automatically advance the All Templates slideshow.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!isAllTemplates || filteredTemplates.length <= 3) return;
 
-  // ✅ Smooth scroll helper
-  const handleScrollTo = (ref) => {
-    if (ref?.current) {
-      ref.current.scrollIntoView({ behavior: "smooth" });
-      setOpen(false);
-    }
-  };
-  const plans = [
-    {
-      name: "Welcome Plan",
-      monthly: 999,
-      yearly: 6999,
-      color: "from-amber-50 to-orange-100",
-      features: [
-        "Sub Domain",
-        "1 Online Store",
-        "30 Products",
-        "5 Categories",
-        "Email / WhatsApp Enquiry",
-        "Product Management",
-        "Categories & Filters",
-        "Shopping Cart",
-        "Customer Registration & Login",
-        "Wishlist",
-        "SEO Features",
-        "Analytics & Reports",
-        "Mobile Responsive Design",
-        "Pre-built templates",
-        "Seller panel",
-        "WhatsApp chat integration",
-      ],
-    },
-    {
-      name: "Starter Plan",
-      monthly: 1999,
-      yearly: 9999,
-      color: "from-violet-50 to-purple-100",
-      features: [
-        "Custom Domain",
-        "1 Online Store",
-        "75 Products",
-        "10 Categories",
-        "Product Management",
-        "Categories & Filters",
-        "Shopping Cart",
-        "Customer Registration & Login",
-        "Wishlist",
-        "Coupon Management",
-        "Payment Gateway Integration",
-        "Order Management & Tracking",
-        "SEO Features",
-        "Analytics & Reports",
-        "Mobile Responsive Design",
-        "Pre-built templates",
-        "With Android app",
-        "Seller panel",
-        "WhatsApp chat integration",
-        "App publishing support",
-        "Dynamic Theme setup",
-        "Custom Domain & Sub-Domain Management",
-        "Easy to handle Orders",
-        "Secure deliver With OTP for Out Of Delivery",
-        "Razorpay Payment Gateway",
-        "Android App Integration",
-      ],
-    },
-    {
-      name: "Business Plan",
-      monthly: 3999,
-      yearly: 14999,
-      tag: "POPULAR",
-      color: "from-emerald-50 to-green-100",
-      features: [
-        "Custom Domain",
-        "1 Online Store",
-        "150 Products",
-        "15 Categories",
-        "Product Management",
-        "Categories & Filters",
-        "Shopping Cart",
-        "Customer Registration & Login",
-        "Wishlist",
-        "Coupon Management",
-        "Payment Gateway Integration",
-        "Order Management & Tracking",
-        "SEO Features",
-        "Analytics & Reports",
-        "Mobile Responsive Design",
-        "Pre-built templates",
-        "With Android app",
-        "Seller panel",
-        "WhatsApp chat integration",
-        "App publishing support",
-        "Dynamic Theme setup",
-        "Custom Domain & Sub-Domain Management",
-        "Easy to handle Orders",
-        "Secure deliver With OTP for Out Of Delivery",
-        "Razorpay Payment Gateway",
-        "Android App Integration",
-      ],
-    },
-    {
-      name: "Premium Plan",
-      monthly: 4999,
-      yearly: 24999,
-      tag: "LIMITED",
-      color: "from-sky-50 to-cyan-100",
-      features: [
-        "Custom Domain",
-        "1 Online Store",
-        "300 Products",
-        "25 Categories",
-        "Product Management",
-        "Categories & Filters",
-        "Shopping Cart",
-        "Customer Registration & Login",
-        "Wishlist",
-        "Coupon Management",
-        "Payment Gateway Integration",
-        "Order Management & Tracking",
-        "SEO Features",
-        "Analytics & Reports",
-        "Mobile Responsive Design",
-        "Pre-built templates",
-        "With Android app",
-        "Seller panel",
-        "WhatsApp chat integration",
-        "App publishing support",
-        "Dynamic Theme setup",
-        "Custom Domain & Sub-Domain Management",
-        "Easy to handle Orders",
-        "Secure deliver With OTP for Out Of Delivery",
-        "Razorpay Payment Gateway",
-        "Android App Integration",
-      ],
-    },
-  ];
-  const storePlans = plans.map((plan) => ({
-    ...plan,
-    features: plan.features.filter(
-      (f) =>
-        ![
-          "With Android app",
-          "Android App Integration",
-          "App publishing support",
-        ].includes(f),
-    ),
-  }));
+    const timer = window.setInterval(() => {
+      slideTemplates(1);
+    }, 4000);
 
-  // const appPlans = plans
-  //   .filter((plan) => plan.name !== "Welcome Plan")
-  //   .map((plan) => ({
-  //     ...plan,
-  //     name: plan.name.replace("Plan", "App Plan"),
-  //     yearly: plan.yearly + 5000,
-  //     monthly: plan.monthly + 500,
-  //   }));
-  const appPlans = plans
-    .filter((plan) => plan.name !== "Welcome Plan")
-    .map((plan) => ({
-      ...plan,
-      name: plan.name.replace("Plan", "App Plan"),
-      yearly: plan.yearly + 5000,
-      monthly: plan.monthly + 500,
-
-      actualYearly: plan.actualYearly + 5000,
-      actualMonthly: plan.actualMonthly + 500,
-    }));
-  const displayedPlans =
-    productType === "store"
-      ? storePlans
-      : appPlans.filter((plan) => plan.name !== "Welcome App Plan");
-  const [showPopup, setShowPopup] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setShowPopup(true), 800); // open after 0.8s
-
-    return () => clearTimeout(timer);
-  }, []);
-  useEffect(() => {
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-
-    if (showPopup) {
-      document.body.style.overflow = "hidden";
-      document.body.style.paddingRight = `${scrollbarWidth}px`; // prevents layout shift
-    } else {
-      document.body.style.overflow = "auto";
-      document.body.style.paddingRight = "0px";
-    }
-
-    return () => {
-      document.body.style.overflow = "auto";
-      document.body.style.paddingRight = "0px";
-    };
-  }, [showPopup]);
-
-  useEffect(() => {
-    if (showPopup) {
-      const timer = setTimeout(
-        () => {
-          setShowPopup(false);
-        },
-        user ? 5000 : 8000,
-      );
-
-      return () => clearTimeout(timer);
-    }
-  }, [showPopup, user]);
-  const actualPrices = [9999, 14999, 19999, 34999];
+    return () => window.clearInterval(timer);
+  }, [isAllTemplates, filteredTemplates.length]);
   return (
     <>
       <Helmet>
-        {/* Basic Meta */}
-        <title>OnlineShop4U — Create Your Store in Minutes</title>
+        <title>OnlineShop4U — Create Your Own Online Store</title>
         <meta
           name="description"
-          content="Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+          content="Create your ecommerce store with OnlineShop4U. Choose a ready-made template, manage products and orders, and grow your business online."
         />
         <meta
           name="keywords"
-          content="ecommerce, online shop builder, custom domain, shop, online store, business website"
+          content="ecommerce website builder, create online store, ecommerce templates, online shop India, OnlineShop4U"
         />
         <meta name="author" content="OnlineShop4U" />
-
-        {/* Open Graph (for WhatsApp, Facebook, etc.) */}
         <meta
           property="og:title"
-          content="Create Your Online Store in Minutes | OnlineShop4U"
+          content="Create Your Own Online Store | OnlineShop4U"
         />
         <meta
           property="og:description"
-          content="Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+          content="Choose a package, pick a template, and launch your online store with OnlineShop4U."
         />
         <meta
           property="og:image"
@@ -522,990 +474,2045 @@ export default function LandingPage() {
         />
         <meta property="og:url" content="https://onlineshop4u.in" />
         <meta property="og:type" content="website" />
-
-        {/* Twitter Meta */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:title"
-          content="OnlineShop4U — Launch Your Store Fast"
-        />
-        <meta
-          name="twitter:description"
-          content="Create and manage your online store easily. Start selling today!"
-        />
-        <meta
-          name="twitter:image"
-          content="https://onlineshop4u.in/og-image.png"
-        />
-
-        {/* ✅ Favicon from public folder */}
+        <link rel="canonical" href="https://onlineshop4u.in/" />
         <link rel="icon" type="image/png" href="/shop4ufav.png" sizes="32x32" />
-        <link rel="apple-touch-icon" href="/shop4ufav.png" />
       </Helmet>
-      <div
-        className={`min-h-screen relative w-full scrollbar-thin bg-white text-gray-800 selection:bg-purple-200 overflow-x-hidden relative ${
-          showPopup ? "overflow-hidden" : "overflow-y-scroll scrollbar-thin"
-        }`}
-      >
-        {/* ✅ NAVBAR */}
-        <Navbar
-          user={user}
-          refs={refs}
-          handleScrollTo={handleScrollTo}
-          handleDashboard={handleDashboard}
-          loading={loading}
-        />
 
-        {/* 🌟 Animated Welcome Popup */}
-        {showPopup && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      <main className="min-h-screen overflow-x-clip bg-[#fffdf9] text-[#24172d] selection:bg-[#f8dce5]">
+        {/* Responsive Navigation */}
+        <header
+          className={cx(
+            "sticky top-0 z-50 w-full border-b border-[#eadfe4]/70",
+            "transition-all duration-300",
+            scrolled
+              ? "bg-[#fffaf9]/95 shadow-md shadow-[#49334b]/5 backdrop-blur-xl"
+              : "bg-[#fffaf9]/90 backdrop-blur-md",
+          )}
+        >
+          <nav
+            className="mx-auto flex min-h-[68px] max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:min-h-[76px] sm:px-6 lg:px-10 xl:px-14"
+            aria-label="Main navigation"
           >
-            <motion.div
-              initial={{ width: "100%" }}
-              animate={{ width: "0%" }}
-              transition={{
-                duration: user ? 5 : 8,
-                ease: "linear",
-              }}
-              className="
-    absolute
-    top-0
-    left-0
-    h-1
-    bg-gradient-to-r
-    from-yellow-300
-    via-green-600
-    to-white
-  "
-            />
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0, y: 50 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 120, damping: 12 }}
-              className="relative bg-white rounded-xl shadow-2xl max-w-md w-[95%] p-6 text-center overflow-hidden"
+            {/* Brand Logo */}
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-w-0 shrink-0 items-center"
+              aria-label="OnlineShop4U home"
             >
-              {/* 🎞️ Animation */}
-              <div className="w-52 mx-auto">
-                {user == null ? (
-                  <Lottie
-                    animationData={WelcomeLottie}
-                    loop
-                    autoplay
-                    background="transparent"
-                    speed="1"
-                    style={{ width: "100%" }}
-                  />
-                ) : (
-                  <Lottie
-                    animationData={WelcomeLottie2}
-                    loop
-                    autoplay
-                    background="transparent"
-                    speed="1"
-                    style={{ width: "100%" }}
-                  />
-                )}
-              </div>
+              <img
+                src={logo}
+                alt="OnlineShop4U"
+                className="h-9 w-auto max-w-[155px] object-contain sm:h-11 sm:max-w-[210px] lg:max-w-[240px]"
+              />
+              <small className="text-2xl font-bold text-[#35233A]">
+                OnlineShop4U
+              </small>
+            </Link>
 
-              {/* ✨ Conditional Quote */}
-              {user == null ? (
-                <>
-                  <h2 className="text-3xl font-bold text-gray-900">
-                    Launch Your Online Store in Minutes 🚀
-                  </h2>
+            {/* Desktop Navigation */}
+            <div className="hidden items-center gap-6 md:flex lg:gap-9">
+              {[
+                { label: "Templates", ref: templatesRef },
+                { label: "Features", ref: featuresRef },
+                { label: "Pricing", ref: pricingRef },
+              ].map(({ label, ref }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => scrollTo(ref)}
+                  className="relative whitespace-nowrap py-2 text-sm font-medium text-[#514657] transition-colors duration-200 hover:text-[#a84f72] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:rounded-full after:bg-[#b75e7c] after:transition-all hover:after:w-full"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-                  <p className="mt-3 text-gray-600 leading-relaxed">
-                    Create your professional online store, manage products,
-                    accept online payments, and grow your business without any
-                    coding knowledge.
-                  </p>
-
-                  {/* FEATURES */}
-                  <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
-                      ✓ Free Setup
-                    </span>
-
-                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
-                      ✓ UPI Payments
-                    </span>
-
-                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">
-                      ✓ Unlimited Products
-                    </span>
-
-                    <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-medium">
-                      ✓ Custom Domain
-                    </span>
-                  </div>
-                  <div className="mt-6 flex justify-center">
-                    <div className="px-4 py-2 rounded-full bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-100">
-                      <span className="text-sm font-medium text-violet-700">
-                        🎉 Start selling online today
-                      </span>
-                    </div>
-                  </div>
-                  {/* CTA BUTTONS */}
-                  <div className="mt-8 flex flex-row sm:flex-row gap-3 justify-center w-full">
-                    <Link
-                      to="/register"
-                      onClick={() => setShowPopup(false)}
-                      className="
-      group
-      flex
-      items-center
-      justify-center
-      gap-2
-      px-4
-      sm:px-6
-      py-3
-      rounded-sm
-      bg-gradient-to-r
-      from-[#559e83]
-      to-[#386655]
-      text-white
-      font-semibold
-      shadow-lg
-      hover:shadow-xl
-      hover:scale-105
-      transition-all
-      duration-300
-      "
-                    >
-                      <UserPlus
-                        size={20}
-                        className="group-hover:rotate-12 transition-transform"
-                      />
-                      Create Store Free
-                    </Link>
-
-                    <Link
-                      to="/login"
-                      onClick={() => setShowPopup(false)}
-                      className="
-      group
-      flex
-      items-center
-      justify-center
-      gap-2
-      px-4
-      sm:px-6
-      py-3
-      rounded-sm
-      border
-      border-gray-300
-      bg-white
-      text-gray-700
-      font-semibold
-      hover:bg-gray-50
-      hover:border-[#559e83]
-      hover:text-[#366b58]
-      transition-all
-      duration-300
-      "
-                    >
-                      <LogIn
-                        size={20}
-                        className="group-hover:translate-x-1 transition-transform"
-                      />
-                      Login
-                    </Link>
-                  </div>
-
-                  {/* TRUST TEXT */}
-                  <div className="mt-5 text-center">
-                    <p className="text-xs text-gray-500">
-                      Trusted by sellers to create stores, manage orders, and
-                      grow online businesses.
-                    </p>
-                  </div>
-                </>
+            {/* Desktop Actions */}
+            <div className="hidden shrink-0 items-center gap-3 md:flex lg:gap-5">
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleDashboard}
+                  className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8eaf0] hover:text-[#a84f72]"
+                >
+                  Dashboard
+                </button>
               ) : (
-                <>
-                  {/* USER INFO */}
-                  <div className="flex flex-col items-center text-center">
-                    <div
-                      className="
-      w-16 h-16
-      rounded-full
-      bg-gradient-to-r
-      from-[#559e83]
-      to-[#3b6d5b]
-      flex items-center justify-center
-      text-white
-      text-2xl
-      font-bold
-      shadow-lg
-      "
-                    >
-                      {user?.firstname?.charAt(0)?.toUpperCase()}
-                    </div>
-
-                    <div className="flex justify-center place-items-center gap-2">
-                      <h2 className="text-xl sm:text-xl font-bold text-gray-900">
-                        Welcome Back
-                      </h2>
-
-                      <p className="text-lg font-semibold text-[#559e83] mt-1">
-                        {user?.firstname} 👋
-                      </p>
-                    </div>
-
-                    <p className="mt-2 text-gray-500 text-sm max-w-sm">
-                      Manage your products, categories, orders and revenue from
-                      your seller dashboard.
-                    </p>
-                  </div>
-
-                  {/* STATS */}
-                  <div className="grid grid-cols-2 gap-3 mt-6">
-                    <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-                      <p className="text-xs text-blue-600 font-medium">
-                        Categories
-                      </p>
-                      <h3 className="text-2xl font-bold text-blue-700 mt-1">
-                        {TotalCategory || 0}
-                      </h3>
-                    </div>
-
-                    <div className="bg-green-50 border border-green-100 rounded-xl p-4">
-                      <p className="text-xs text-green-600 font-medium">
-                        Products
-                      </p>
-                      <h3 className="text-2xl font-bold text-green-700 mt-1">
-                        {TotalItems || 0}
-                      </h3>
-                    </div>
-
-                    <div className="bg-orange-50 border border-orange-100 rounded-xl p-4">
-                      <p className="text-xs text-orange-600 font-medium">
-                        Orders
-                      </p>
-                      <h3 className="text-2xl font-bold text-orange-700 mt-1">
-                        {TotalOrders || 0}
-                      </h3>
-                    </div>
-
-                    <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
-                      <p className="text-xs text-purple-600 font-medium">
-                        Revenue
-                      </p>
-                      <h3 className="text-2xl font-bold text-purple-700 mt-1">
-                        ₹{revenue || 0}
-                      </h3>
-                    </div>
-                  </div>
-
-                  {/* STATUS */}
-                  <div className="mt-4 flex justify-center">
-                    <span
-                      className="
-      inline-flex
-      items-center
-      gap-2
-      px-4
-      py-2
-      rounded-full
-      bg-green-100
-      text-green-700
-      text-sm
-      font-medium
-      "
-                    >
-                      🟢 Store Active
-                    </span>
-                  </div>
-
-                  {/* ACTION BUTTON */}
-                  <div className="mt-6">
-                    <button
-                      onClick={() => {
-                        handleDashboard();
-                        setShowPopup(false);
-                      }}
-                      className="
-      w-full
-      flex
-      items-center
-      justify-center
-      gap-2
-      py-3
-      rounded-sm
-      bg-gradient-to-r
-      from-[#559e83]
-      to-[#58a589]
-      text-white
-      font-semibold
-      shadow-lg
-      hover:shadow-xl
-      hover:scale-[1.02]
-      transition-all
-      duration-300
-      "
-                    >
-                      <LayoutDashboard size={20} />
-                      Open Seller Dashboard
-                    </button>
-                  </div>
-                </>
+                <Link
+                  to="/login"
+                  className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8eaf0] hover:text-[#a84f72]"
+                >
+                  Log in
+                </Link>
               )}
 
-              {/* ❌ Close Button */}
-              <button
-                onClick={() => setShowPopup(false)}
-                className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition"
+              <Link
+                to={user ? "/client/My-Shop" : "/register"}
+                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#49334b] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#49334b]/10 transition duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84f72] focus-visible:ring-offset-2 lg:px-6"
               >
-                <X size={20} />
-              </button>
-
-              {/* 🌈 Floating gradient background */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                className="absolute -bottom-10 -right-10 w-36 h-36 bg-gradient-to-tr from-purple-300 to-pink-300 rounded-full opacity-30 blur-xl"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* Hero */}
-        <div className="h-auto md:max-h-[100vh] pt-0 relative top-[10vh] pb-10 md:min-h-[100vh] min-h-content ">
-          <HomeSection
-            user={user}
-            refs={refs}
-            handleScrollTo={handleScrollTo}
-            homeRef={homeRef}
-            mobileanimations={mobileanimations}
-            mobileindex={mobileindex}
-            ShoopingAnime={ShoopingAnime}
-          />
-        </div>
-
-        {/* Why Choose Us */}
-        <section
-          id="features"
-          className="relative pt-20 md:pt-5 md:pb-5"
-          ref={featuresRef}
-        >
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <Reveal>
-              <p className="text-md font-semibold text-[#59b191]">
-                Why Choose Us
-              </p>
-              <h2 className="text-2xl md:text-4xl font-bold mt-2">
-                Professional, User‑Friendly and{" "}
-                <span className="text-[#559e83]">Affordable</span>
-              </h2>
-            </Reveal>
-            <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-2 gap-y-5 sm:gap-5">
-              {[
-                {
-                  icon: ShoppingCart,
-                  title: "Easy Store Builder",
-                  desc: "Set up your eCommerce store in just minutes. No coding skills required.",
-                },
-                {
-                  icon: Globe,
-                  title: "Custom Domain",
-                  desc: "Make your brand identity with a professional custom address.",
-                },
-                {
-                  icon: Smartphone,
-                  title: "Manage Products",
-                  desc: "Add as many products as you want: images, descriptions, prices.",
-                },
-                {
-                  icon: Zap,
-                  title: "Advanced Features",
-                  desc: "Friendly and powerful feature‑rich eCommerce website.",
-                },
-              ].map((f, i) => (
-                <Reveal key={i} delay={i * 0.05}>
-                  <motion.div
-                    whileHover={{ y: -6 }}
-                    className="p-2 sm:p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300"
-                  >
-                    <div className="flex justify-center w-full place-items-center">
-                      <f.icon className="w-9 h-9 text-[#559e83]" />
-                    </div>
-                    <div>
-                      <h3 className="mt-4 text-sm sm:text-lg font-semibold">
-                        {f.title}
-                      </h3>
-                    </div>
-                    <div>
-                      <p className="mt-2 text-sm text-gray-600 text-center">
-                        {f.desc}
-                      </p>
-                    </div>
-                  </motion.div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Tools That Work Smarter */}
-        <section className="py-10 md:py-6 bg-gray-50">
-          <div className="max-w-6xl mx-auto px-0 grid lg:grid-cols-3 gap-5 items-center">
-            <Reveal>
-              <div className="lg:col-span-1 flex justify-center md:justify-start">
-                <div className="relative bg-amber-600">
-                  <div className="w-64 h-64 md:w-77 md:h-77  bg-white ring-1 ring-gray-100 overflow-hidden flex items-start md:items-center justify-start">
-                    <Lottie
-                      animationData={anime}
-                      background="transparent"
-                      speed="1"
-                      style={
-                        window.innerWidth > 776
-                          ? { width: "100%" }
-                          : { width: "100%" }
-                      }
-                      loop
-                      autoplay
-                    ></Lottie>
-                  </div>
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 }}
-                    className="absolute -right-6 bottom-4 md:-bottom-2 rounded-xl bg-white shadow-md p-3 text-xs"
-                  >
-                    <div className="font-semibold">Smart Sales Dashboard</div>
-                    <div className="text-gray-500">
-                      Real‑time sales and insights
-                    </div>
-                  </motion.div>
-                </div>
-              </div>
-            </Reveal>
-            <div className="lg:col-span-2 grid sm:grid-cols-2 gap-8">
-              {[
-                {
-                  title: "Easy to Use",
-                  desc: "Simple, intuitive interface makes it easy to build, manage, and run your store.",
-                },
-                {
-                  title: "Smart Sales Dashboard",
-                  desc: "Easily manage products, track orders, and view sales data with a friendly dashboard.",
-                },
-                {
-                  title: "Flexible Payment Options",
-                  desc: "UPI, cards, wallets, or cash — get smooth and secure checkout choices.",
-                },
-                {
-                  title: "Direct WhatsApp Orders",
-                  desc: "Customers can place orders directly via WhatsApp, making buying personal and fast.",
-                },
-              ].map((x, i) => (
-                <Reveal key={i} delay={i * 0.05}>
-                  <div className="p-5 rounded-md bg-white shadow-sm ring-1 ring-gray-100 border border-gray-300">
-                    <h4 className="font-semibold flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-emerald-500" />
-                      {x.title}
-                    </h4>
-                    <p className="mt-1 text-sm text-gray-600">{x.desc}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3 Steps */}
-        <section className="md:pt-15">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <Reveal>
-              <p className="text-xs uppercase tracking-wider text-emerald-400">
-                Create Your Ecommerce Store with in a Minute!
-              </p>
-              <h2 className="mt-1 text-xl md:text-4xl font-bold">
-                Start Selling Online in{" "}
-                <span className="text-green-600">Just 3 Steps</span>
-              </h2>
-            </Reveal>
-            <div className="mt-10 grid md:grid-cols-3 gap-6">
-              {[
-                {
-                  title: "Choose Your Custom Store",
-                  desc: "Launch your eCommerce store in 10 minutes at affordable price.",
-                  icon: Rocket,
-                },
-                {
-                  title: "Add Your Products",
-                  desc: "Unlimited products with images, price and variations.",
-                  icon: ShoppingCart,
-                },
-                {
-                  title: "Launch & Start Selling",
-                  desc: "Secure checkout & multiple payment options.",
-                  icon: CreditCard,
-                },
-              ].map((s, i) => (
-                <Reveal key={i} delay={i * 0.06}>
-                  <motion.div
-                    whileHover={{ y: -6 }}
-                    className="p-6 rounded-md bg-white shadow-sm ring-1 ring-gray-100 text-left border border-gray-300 min-h-[150px] max-h-[150px]"
-                  >
-                    <s.icon className="w-8 h-8 text-[#559e83]" />
-                    <div className="mt-3 font-semibold">{s.title}</div>
-                    <div className="mt-1 text-sm text-gray-600">{s.desc}</div>
-                  </motion.div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ✅ Demo Templates Slider */}
-        <section ref={templatesRef} className="md:pt-8 bg-gray-50 relative">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="text-center mb-12">
-              <span className="inline-flex items-center px-4 py-2 rounded-full bg-[#559e83]/10 text-[#559e83] font-semibold">
-                ✨ Ready-Made Store Designs
-              </span>
-
-              <h2 className="mt-4 text-4xl md:text-5xl font-extrabold">
-                Launch Faster with
-                <span className="text-[#559e83]"> Professional Templates</span>
-              </h2>
-
-              <p className="max-w-2xl mx-auto mt-4 text-gray-600">
-                Choose from industry-specific templates for grocery, fashion,
-                electronics, footwear and more.
-              </p>
-            </div>
-
-            <div className="my-10 mx-auto relative">
-              <Swiper
-                modules={[Autoplay, Navigation, Pagination]}
-                onSwiper={(swiper) => (swiperRef.current = swiper)}
-                spaceBetween={24}
-                slidesPerView={window.innerWidth > 756 ? 5 : 2}
-                navigation={{
-                  prevEl: ".custom-prev",
-                  nextEl: ".custom-next",
-                }}
-                pagination={{ clickable: true }}
-                autoplay={{
-                  delay: 2500,
-                  disableOnInteraction: false,
-                  pauseOnMouseEnter: true,
-                }}
-                breakpoints={{
-                  640: { slidesPerView: 2 },
-                  1024: { slidesPerView: 5 },
-                }}
-              >
-                {templates.map((template, idx) => (
-                  <SwiperSlide key={idx}>
-                    <motion.div
-                      onMouseEnter={() => swiperRef.current?.autoplay?.stop()}
-                      onMouseLeave={() => swiperRef.current?.autoplay?.start()}
-                      whileHover={{
-                        // y: -10,
-                        scale: 0.96,
-                        transition: { duration: 0.3 },
-                      }}
-                      className="group relative overflow-hidden rounded-3xl bg-white border border-gray-100 shadow-md hover:shadow-2xl transition-all duration-500"
-                    >
-                      {/* Image */}
-                      <div className="relative overflow-hidden">
-                        <motion.img
-                          src={template.image}
-                          alt={template.title}
-                          className="w-full"
-                          whileHover={{ scale: 1.08 }}
-                          transition={{ duration: 0.5 }}
-                        />
-
-                        {/* Dark Overlay */}
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-500" />
-
-                        {/* Demo Button */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <a
-                            href={`https://onlineshop4u.in${template.link}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="
-      opacity-0
-      scale-75
-      group-hover:opacity-100
-      group-hover:scale-100
-      transition-all
-      duration-500
-    "
-                          >
-                            <div className="relative flex items-center justify-center">
-                              {/* Pulse Rings */}
-                              <span className="absolute h-24 w-24 rounded-full bg-white/20 animate-ping"></span>
-                              <span className="absolute h-20 w-20 rounded-full bg-white/30"></span>
-
-                              {/* Main Button */}
-                              <div
-                                className="
-          relative
-          h-16 w-16
-          rounded-full
-          bg-white
-          shadow-2xl
-          flex items-center justify-center
-          hover:scale-110
-          transition-all
-          duration-300
-        "
-                              >
-                                <svg
-                                  className="w-6 h-6 text-[#559e83] ml-1"
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path d="M6 4l10 6-10 6V4z" />
-                                </svg>
-                              </div>
-
-                              {/* Label */}
-                              <div className="absolute -bottom-14 whitespace-nowrap">
-                                <span
-                                  className="
-            px-4 py-2
-            rounded-full
-            bg-white
-            text-gray-900
-            text-sm
-            font-bold
-            shadow-xl
-          "
-                                >
-                                  View Live Demo
-                                </span>
-                              </div>
-                            </div>
-                          </a>
-                        </div>
-                        {/* Category Badge */}
-                        {/* <div
-        className="absolute top-4 left-15 px-3 py-1 rounded-full text-white text-xs font-semibold shadow-lg"
-        style={{ background: template.color }}
-      >
-        {template.category}
-      </div> */}
-                      </div>
-
-                      {/* Content */}
-                      {/* <div className="p-5">
-      <h3 className="font-bold text-lg text-gray-900">
-        {template.title}
-      </h3>
-
-      <p className="text-sm text-gray-500 mt-2 line-clamp-2">
-        {template.description}
-      </p>
-    </div> */}
-                    </motion.div>
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-              <div className="bg-white p-5 rounded-2xl text-center shadow">
-                <h3 className="text-3xl font-bold text-[#559e83]">10+</h3>
-                <p>Business Types</p>
-              </div>
-
-              <div className="bg-white p-5 rounded-2xl text-center shadow">
-                <h3 className="text-3xl font-bold text-[#559e83]">100%</h3>
-                <p>Mobile Friendly</p>
-              </div>
-              <div className="bg-white p-5 rounded-2xl text-center shadow flex flex-col place-items-center justify-center">
-                <h3 className="text-3xl font-bold text-[#559e83] mx-auto">
-                  <FaAndroid size={30} />
-                </h3>
-                <p>Android App</p>
-              </div>
-              <div className="bg-white p-5 rounded-2xl text-center shadow">
-                <h3 className="text-3xl font-bold text-[#559e83]">24/7</h3>
-                <p>Support</p>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/* Built for all types */}
-        <section className="md:pt-1">
-          <div className="max-w-7xl mx-start px-4 grid lg:grid-cols-2 gap-10 items-center">
-            <Reveal>
-              <div className="rounded-[2rem] bg-white shadow-sm ring-1 ring-gray-100">
-                {/* 🔹 Mobile Animation */}
-
-                <Lottie
-                  animationData={ShoopingAnime}
-                  background="transparent"
-                  speed={1}
-                  style={{ margin: "0 auto" }}
-                  loop
-                  autoplay
+                {user ? "Open dashboard" : "Get started"}
+                <ArrowUpRight
+                  size={16}
+                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
+              </Link>
+            </div>
 
-                {/* <img className="rounded-2xl" src={session1_right} alt="seller" /> */}
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div>
-                <p className="text-sm font-semibold text-emerald-400">
-                  Perfect for Sellers
-                </p>
-                <h2 className="text-2xl md:text-4xl font-bold">
-                  Built for All Types of{" "}
-                  <span className="text-[#559e83]">Businesses</span>
-                </h2>
-                <p className="mt-3 text-gray-600">
-                  The easiest way to bring your business online. Ready to launch
-                  your store in seconds?
-                </p>
-                <div className="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
-                  <ul className="space-y-2">
-                    {[
-                      "Grocery Store",
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#eadfe4] bg-white/80 text-[#49334b] transition hover:border-[#d7b4c4] hover:bg-[#f9edf2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84f72] md:hidden"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+            >
+              {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </nav>
 
-                      "Clothing & Boutique Shops",
-                      "Fruit/Vegetable Vendors",
-                    ].map((x) => (
-                      <li key={x} className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-emerald-500" />
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
-                  <ul className="space-y-2">
-                    {[
-                      "Stationery & Shop",
-                      "Mobile & Accessories",
-                      "Gift & Toy Shops",
-                      "Electronic Stores",
-                    ].map((x) => (
-                      <li key={x} className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-emerald-500" />
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
+          {/* Mobile Navigation Panel */}
+          <div
+            id="mobile-navigation"
+            className={cx(
+              "grid overflow-hidden border-t border-[#eadfe4]/80 bg-[#fffaf9]",
+              "transition-[grid-template-rows,opacity] duration-300 ease-in-out md:hidden",
+              mobileMenuOpen
+                ? "grid-rows-[1fr] opacity-100"
+                : "pointer-events-none grid-rows-[0fr] opacity-0",
+            )}
+            aria-hidden={!mobileMenuOpen}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
+                {[
+                  { label: "Templates", ref: templatesRef },
+                  { label: "Features", ref: featuresRef },
+                  { label: "Pricing", ref: pricingRef },
+                ].map(({ label, ref }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      scrollTo(ref);
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf1] hover:text-[#a84f72]"
+                  >
+                    {label}
+                    <ArrowUpRight size={15} className="opacity-60" />
+                  </button>
+                ))}
+
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#eadfe4]/80 pt-4">
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        handleDashboard();
+                      }}
+                      className="flex min-h-11 items-center justify-center rounded-full border border-[#e8dce3] px-3 py-3 text-center text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf1]"
+                    >
+                      Dashboard
+                    </button>
+                  ) : (
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      tabIndex={mobileMenuOpen ? 0 : -1}
+                      className="flex min-h-11 items-center justify-center rounded-full border border-[#e8dce3] px-3 py-3 text-center text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf1]"
+                    >
+                      Log in
+                    </Link>
+                  )}
+
+                  <Link
+                    to={user ? "/client/My-Shop" : "/register"}
+                    onClick={() => setMobileMenuOpen(false)}
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#49334b] px-3 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#35233a]"
+                  >
+                    {user ? "Open dashboard" : "Get started"}
+                    <ArrowUpRight size={15} />
+                  </Link>
                 </div>
-                <a
-                  href="#"
-                  className="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded-md bg-[#559e83] text-white shadow-lg"
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* HERO SECTION */}
+        <section
+          ref={homeRef}
+          className="relative isolate overflow-hidden bg-[#fff1d4]"
+        >
+          {/* Background */}
+          <div className="pointer-events-none absolute inset-0 -z-10">
+            {/* <div className="absolute inset-0 bg-gradient-to-br from-[#fff0c9] via-[#fff0e8] to-[#f8d8e8]" />
+            <div className="absolute -left-32 top-0 h-[420px] w-[420px] rounded-full bg-[#fff6ce]/90 blur-3xl" />
+            <div className="absolute left-[35%] top-[-180px] h-[440px] w-[440px] rounded-full bg-[#f9cde0]/80 blur-2xl" />
+            <div className="absolute -right-20 bottom-[-150px] h-[380px] w-[380px] rounded-full bg-[#eadcf9]/70 blur-3xl" /> */}
+            <img src={heroBackImg} alt="" />
+          </div>
+
+          <div className="mx-auto grid min-h-[600px] max-w-[1600px] items-center gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr] lg:gap-5 lg:px-12 lg:py-12 xl:px-16">
+            {/* LEFT CONTENT */}
+            <Reveal className="relative z-20 mx-auto w-full max-w-2xl lg:mx-0">
+              <p className="mb-5 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#574b43] sm:text-xs">
+                Your store. Your brand.
+              </p>
+
+              <h1 className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] font-black leading-[0.99] tracking-[-0.065em] text-[#24172c]">
+                Create your own
+                <span className="mt-1 block text-[#ad526b]">online store.</span>
+              </h1>
+
+              <p className="mt-6 max-w-[440px] text-sm leading-6 text-[#62565b] sm:text-base sm:leading-7">
+                Choose a package. Pick a template. Start selling with your own
+                ecommerce website.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollTo(pricingRef)}
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49334b] focus-visible:ring-offset-2"
                 >
-                  Get started for free
-                </a>
+                  Choose your package
+                  <ArrowUpRight
+                    size={17}
+                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => scrollTo(templatesRef)}
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-3.5 text-sm font-bold text-[#785166] transition hover:bg-white/60"
+                >
+                  Explore templates
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs font-medium text-[#83747b]">
+                <span>No coding required</span>
+                <span>·</span>
+                <span>Mobile-ready</span>
+                <span>·</span>
+                <span>Built to grow</span>
               </div>
             </Reveal>
+
+            {/* RIGHT STOREFRONT SHOWCASE */}
+            <div className="relative mx-auto h-[390px] w-full max-w-[740px] sm:h-[480px] lg:h-[450px] xl:h-[490px]"></div>
           </div>
         </section>
-        {/* Pricing */}
-        <section
-          id="pricing"
-          className="py-6 md:py-0  bg-gray-50"
-          ref={pricingRef}
-        >
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <Reveal>
-              <h2 className="text-2xl md:text-4xl font-bold">
-                Choose the Right Plan
-              </h2>
-              <div className="mt-6 flex flex-col items-center">
-                <div className="relative flex items-center gap-4">
-                  <span
-                    className={`font-medium transition ${
-                      !yearly ? "text-emerald-600" : "text-gray-500"
-                    }`}
-                  >
-                    Monthly
-                  </span>
 
-                  <button
-                    onClick={() => setYearly(!yearly)}
-                    className="relative w-16 h-8 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 shadow-lg"
+        {/* Three steps */}
+        <section className="border-y border-[#f0e6e8] bg-[#fffdf9]">
+          <div className="mx-auto grid max-w-[1200px] gap-3 px-4 py-5 sm:grid-cols-3 sm:gap-5 sm:px-6 sm:py-6 lg:px-10">
+            {[
+              {
+                n: "01",
+                title: "Choose a package",
+                tone: "bg-[#fff0c2]",
+                icon: ShoppingBag,
+              },
+              {
+                n: "02",
+                title: "Pick a template",
+                tone: "bg-[#f8dfe8]",
+                icon: LayoutDashboard,
+              },
+              {
+                n: "03",
+                title: "Activate your store",
+                tone: "bg-[#eae2ff]",
+                icon: Zap,
+              },
+            ].map((step, i) => (
+              <Reveal key={step.n} delay={i * 0.08}>
+                <div className="flex items-center gap-3 sm:justify-center sm:gap-4">
+                  <span
+                    className={cx(
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
+                      step.tone,
+                    )}
                   >
-                    <motion.span
-                      layout
-                      transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 25,
-                      }}
-                      className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md ${
-                        yearly ? "left-9" : "left-1"
-                      }`}
+                    {step.n}
+                  </span>
+                  <span className="text-sm font-bold text-[#32243a] sm:text-base">
+                    {step.title}
+                  </span>
+                  {i < 2 && (
+                    <ArrowRight
+                      className="ml-auto hidden text-[#a38c9e] sm:block"
+                      size={19}
                     />
+                  )}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+        {/* TEMPLATES SECTION — REDESIGNED FROM SCRATCH */}
+        <section
+          ref={templatesRef}
+          id="templates"
+          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fffaf8] px-4 py-10 sm:px-6 sm:py-10 lg:px-10 lg:py-10"
+        >
+          {/* Decorative background */}
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <div className="absolute -right-40 -top-32 h-96 w-96 rounded-full bg-[#f8dce8]/50 blur-3xl" />
+            <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-[#fcebd2]/60 blur-3xl" />
+          </div>
+
+          <div className="mx-auto max-w-[1450px]">
+            {/* Heading */}
+            <Reveal>
+              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                <div className="max-w-4xl">
+                  <p className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#b04775] sm:text-xs">
+                    <span className="h-[2px] w-7 rounded-full bg-[#b04775]" />
+                    Ready-made store designs
+                  </p>
+
+                  <h2 className="text-3xl font-black leading-[1.12] tracking-[-0.055em] text-[#17172f] sm:text-4xl md:text-5xl lg:text-[3.7rem]">
+                    Find your store’s{" "}
+                    <span className="text-[#ad3e76]">perfect look.</span>
+                  </h2>
+
+                  <p className="mt-4 max-w-2xl text-sm leading-6 text-[#766d80] sm:text-base sm:leading-7">
+                    Professional, responsive templates designed to help your
+                    business look its best from day one.
+                  </p>
+                </div>
+
+                <Link
+                  to="/register"
+                  className="group inline-flex w-fit shrink-0 items-center justify-center gap-3 rounded-full border border-[#c6a0b7] bg-white/70 px-5 py-3 text-xs font-bold text-[#503149] transition-all duration-300 hover:border-[#a74375] hover:bg-white hover:shadow-lg sm:px-6 sm:py-3.5 sm:text-sm"
+                >
+                  View all templates
+                  <ArrowUpRight
+                    size={17}
+                    className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </div>
+            </Reveal>
+
+            {/* Category filters */}
+            <Reveal>
+              <div className="mt-2 flex gap-2.5 place-items-center justify-start overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-2 sm:flex-wrap">
+                {categories.map((categoryName) => {
+                  const selected = activeCategory === categoryName;
+
+                  const categoryIcons = {
+                    "All templates": LayoutGrid,
+                    All: LayoutGrid,
+                    Fashion: Shirt,
+                    Grocery: ShoppingCart,
+                    Footwear: Footprints,
+                    Electronics: Smartphone,
+                    Beauty: Sparkles,
+                  };
+
+                  const CategoryIcon =
+                    categoryIcons[categoryName] || LayoutGrid;
+
+                  return (
+                    <button
+                      key={categoryName}
+                      type="button"
+                      onClick={() => setActiveCategory(categoryName)}
+                      aria-pressed={selected}
+                      className={cx(
+                        "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
+                        selected
+                          ? "border-[#a43f73] bg-gradient-to-r from-[#a74777] to-[#853b68] text-white shadow-md shadow-[#a74777]/20"
+                          : "border-[#eee2e8] bg-white/80 text-[#51465e] hover:-translate-y-0.5 hover:border-[#d9b1c6] hover:bg-white hover:shadow-sm",
+                      )}
+                    >
+                      <CategoryIcon size={16} strokeWidth={1.8} />
+                      {categoryName}
+                    </button>
+                  );
+                })}
+              </div>
+            </Reveal>
+
+            {/* Storefront template cards */}
+
+            {/* Slideshow controls */}
+            <div className="mb-4 flex items-center justify-between px-3">
+              <p className="text-xs font-medium text-[#83758a] sm:text-sm">
+                {isAllTemplates
+                  ? `${filteredTemplates.length} store designs to explore`
+                  : `${filteredTemplates.length} matching templates`}
+              </p>
+
+              {isAllTemplates && filteredTemplates.length > 3 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => slideTemplates(-1)}
+                    aria-label="Previous templates"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e8dce5] bg-white text-[#49334b] transition hover:border-[#b04775] hover:bg-[#fff0f5]"
+                  >
+                    <ChevronLeft size={19} />
                   </button>
 
-                  <span
-                    className={`font-medium transition ${
-                      yearly ? "text-emerald-600" : "text-gray-500"
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => slideTemplates(1)}
+                    aria-label="Next templates"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e8dce5] bg-white text-[#49334b] transition hover:border-[#b04775] hover:bg-[#fff0f5]"
                   >
-                    Annually
-                  </span>
-
-                  <span className="ml-2 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                    Save 30%
-                  </span>
+                    <ChevronRight size={19} />
+                  </button>
                 </div>
+              )}
+            </div>
 
-                <p className="mt-2 text-sm text-emerald-600">
-                  🚀 Save more with annual billing
-                </p>
-              </div>
-            </Reveal>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mt-8 flex justify-center"
-            >
-              <div className="relative flex gap-10 items-center p-1 rounded-xl bg-white/80 backdrop-blur-lg border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-                {/* Sliding Background */}
-                <motion.div
-                  layout
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-sm 
-      bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500
-      shadow-[0_0_25px_rgba(16,185,129,0.45)]
-      ${productType === "app" ? "translate-x-full" : "translate-x-0"}`}
-                />
-
-                <button
-                  onClick={() => setProductType("store")}
-                  className={`relative z-10 px-6 py-3 rounded-sm font-semibold transition-all duration-300 border border-gray-300 ${
-                    productType === "store"
-                      ? "text-white border-none"
-                      : "text-slate-700 hover:text-emerald-600"
-                  }`}
-                >
-                  🛒 Ecommerce Store
-                </button>
-
-                <button
-                  onClick={() => setProductType("app")}
-                  className={`relative z-10 px-6 py-3 rounded-sm font-semibold transition-all duration-300 border border-gray-300 ${
-                    productType === "app"
-                      ? "text-white border-none"
-                      : "text-slate-700 hover:text-cyan-600"
-                  }`}
-                >
-                  📱 Store + Android App
-                </button>
-              </div>
-            </motion.div>
-
+            {/* All templates: horizontal slideshow; filtered categories: responsive grid */}
             <div
-              className={`mt-10 grid gap-6 items-stretch ${
-                productType === "app"
-                  ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-3 max-w-6xl mx-auto"
-                  : "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
-              }`}
+              ref={templatesCarouselRef}
+              className={
+                isAllTemplates
+                  ? "mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  : "mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+              }
             >
-              {displayedPlans.map((p, i) => (
-                <Reveal key={i} delay={i * 0.05}>
-                  <motion.div
-                    whileHover={{ y: -6 }}
-                    className={`relative flex flex-col p-6 rounded-2xl bg-gradient-to-br ${p.color} border border-gray-300 ring-1 ring-gray-100 text-left h-full `}
-                  >
-                    {p.tag && (
-                      <span className="absolute -top-3 right-4 text-xs font-semibold bg-[#559e83] text-white px-3 py-1 rounded-full shadow">
-                        {p.tag}
-                      </span>
+              {filteredTemplates.map((template, index) => {
+                const themes = {
+                  rose: {
+                    shell: "border-[#f4dce6] bg-[#fff0f4]",
+                    badge: "bg-[#fde2ed] text-[#b52e65]",
+                    preview: "text-[#b52e65]",
+                    glow: "from-[#ffdce8]/40",
+                  },
+                  sage: {
+                    shell: "border-[#e2ebd4] bg-[#f1f7e9]",
+                    badge: "bg-[#e2f5d9] text-[#23733c]",
+                    preview: "text-[#247c42]",
+                    glow: "from-[#dff0d1]/50",
+                  },
+                  lavender: {
+                    shell: "border-[#e5ddfb] bg-[#f1edff]",
+                    badge: "bg-[#e8dfff] text-[#6537d5]",
+                    preview: "text-[#6735d1]",
+                    glow: "from-[#e3d8ff]/50",
+                  },
+                  peach: {
+                    shell: "border-[#f5dfd5] bg-[#fff0e8]",
+                    badge: "bg-[#ffe1d2] text-[#a74b25]",
+                    preview: "text-[#a74b25]",
+                    glow: "from-[#ffdfca]/50",
+                  },
+                  blue: {
+                    shell: "border-[#dce8f7] bg-[#eff5ff]",
+                    badge: "bg-[#dceafe] text-[#315fa9]",
+                    preview: "text-[#315fa9]",
+                    glow: "from-[#dceafe]/50",
+                  },
+                };
+
+                const theme = themes[template.tone] || themes.rose;
+
+                return (
+                  <motion.article
+                    layout
+                    key={template.title}
+                    data-template-card
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: Math.min(index * 0.06, 0.3),
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    whileHover={{ y: -5 }}
+                    className={cx(
+                      "group relative min-w-0 overflow-hidden rounded-[10px] border p-2 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:rounded-[10px] sm:p-2",
+                      theme.shell,
+                      isAllTemplates
+                        ? "w-[88%] shrink-0 snap-start sm:w-[calc(50%-10px)] xl:w-[calc(33.333%-13.34px)]"
+                        : "w-full",
                     )}
+                  >
+                    <div
+                      className={cx(
+                        "pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-gradient-to-br to-transparent blur-2xl",
+                        theme.glow,
+                      )}
+                    />
 
-                    {/* Title & Price */}
-                    <h3 className="text-2xl font-semibold">{p.name}</h3>
+                    {/* Storefront preview */}
+                    <div className="relative overflow-hidden rounded-[10px] border border-white/90 bg-white shadow-sm sm:rounded-[10px]">
+                      <div className="relative overflow-hidden">
+                        <img
+                          src={template.image}
+                          alt={`${template.title} ${template.category} ecommerce store preview`}
+                          loading="lazy"
+                          decoding="async"
+                          className="block aspect-[0.78] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025] sm:aspect-[0.86] xl:aspect-[0.78]"
+                        />
 
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      {/* Discounted Price - Left */}
-                      <div className="text-2xl font-extrabold text-ink">
-                        <span className="block text-xs font-medium text-gray-600">
-                          Offer Price
-                        </span>
-                        ₹
-                        {Number(yearly ? p.yearly : p.monthly).toLocaleString(
-                          "en-IN",
-                        )}
-                      </div>
-
-                      {/* Actual Price - Right */}
-                      {/* <div className="text-right">
-                        <span className="block text-xs font-medium text-gray-600">
-                          Actual Price
-                        </span>
-
-                        <span className="text-base font-semibold text-gray-600 line-through decoration-2">
-                          ₹
-                          {(yearly
-                            ? [9999, 14999, 19999, 34999][i]
-                            : [1499, 2999, 5999, 7999][i]
-                          ).toLocaleString("en-IN")}
-                        </span>
-                      </div> */}
-
-                      {/* Actual Price - Right */}
-                      <div className="text-right">
-                        <span className="block text-xs font-medium text-gray-600">
-                          Actual Price
-                        </span>
-
-                        <span className="text-base font-semibold text-gray-600 line-through decoration-2">
-                          ₹
-                          {Number(
-                            productType === "app"
-                              ? yearly
-                                ? [17999, 22999, 35999][i]
-                                : [3499, 6499, 8499][i]
-                              : yearly
-                                ? [9999, 14999, 19999, 34999][i]
-                                : [1499, 2999, 5999, 7999][i],
-                          ).toLocaleString("en-IN")}
+                        <span
+                          className={cx(
+                            "absolute -left-1 -top-2 rounded-[10px] border border-white/70 px-3 py-1.5 text-[10px] font-extrabold shadow-sm backdrop-blur-md sm:text-xs",
+                            theme.badge,
+                          )}
+                        >
+                          {template.category}
                         </span>
                       </div>
                     </div>
 
-                    <p className="mt-1 text-sm font-semibold text-gray-600">
-                      {yearly ? "1 YEAR" : "1 Month (Billed Monthly)"}
-                    </p>
+                    {/* Template details */}
+                    <div className="relative px-1 pb-1 pt-4 sm:px-2 sm:pt-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-xl font-black tracking-tight text-[#20172d] sm:text-2xl">
+                            {template.title}
+                          </h3>
 
-                    {/* Features - auto grow */}
-                    <ul className="mt-4 space-y-2 text-sm flex-1">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-emerald-600" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
+                          <p className="mt-1.5 line-clamp-2 min-h-10 text-xs leading-5 text-[#766d85] sm:text-sm">
+                            {template.description}
+                          </p>
+                        </div>
 
-                    {/* Button fixed bottom */}
-                    <Link
-                      to={"/login"}
-                      className=" flex justify-center place-items-center mt-6 w-full py-2 rounded-sm bg-[#559e83] text-white hover:bg-[#386152]"
-                    >
-                      Get Started
-                    </Link>
-                  </motion.div>
-                </Reveal>
-              ))}
+                        <a
+                          href={`https://onlineshop4u.in${template.link}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cx(
+                            "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition hover:bg-white/80 sm:px-3 sm:text-sm",
+                            theme.preview,
+                          )}
+                        >
+                          Preview
+                          <ArrowUpRight size={16} />
+                        </a>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/80 pt-3">
+                        <span
+                          className={cx(
+                            "inline-flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-bold sm:text-xs",
+                            theme.badge,
+                          )}
+                        >
+                          <Sparkles size={14} />
+                          {template.category} store
+                        </span>
+
+                        <span className="text-[10px] font-semibold text-[#887b8b] sm:text-xs">
+                          Responsive design
+                        </span>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+
+              {filteredTemplates.length === 0 && (
+                <p className="col-span-full w-full rounded-2xl border border-dashed border-[#e6d8e2] p-10 text-center text-sm text-[#786b7b]">
+                  No templates in this category yet. Try another category.
+                </p>
+              )}
+            </div>
+            {/* Mobile call to action */}
+            <div className="mt-7 sm:hidden">
+              <Link
+                to="/register"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c6a0b7] bg-white px-5 py-3.5 text-sm font-bold text-[#503149] transition hover:bg-[#fff0f5]"
+              >
+                Explore all templates
+                <ArrowUpRight
+                  size={17}
+                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Footer */}
-        <Footer handleScrollTo={handleScrollTo} refs={refs} />
+        {/* FEATURES SECTION */}
+        {/* <section
+          ref={featuresRef}
+          id="features"
+          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fff8f9] px-4 py-2 sm:px-6 sm:py-2 lg:px-10 lg:py-2"
+        >
+
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <div className="absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#f9dce9]/50 blur-3xl" />
+            <div className="absolute -bottom-40 -left-28 h-96 w-96 rounded-full bg-[#ffe9d9]/50 blur-3xl" />
+
+            <svg
+              className="absolute right-[7%] top-10 hidden h-24 w-40 text-[#e8a2c0]/70 lg:block"
+              viewBox="0 0 160 90"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 65 C45 5 80 90 120 35 S150 25 155 10"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeDasharray="5 7"
+              />
+            </svg>
+          </div>
+
+          <div className="mx-auto max-w-[1450px]">
+      
+            <Reveal>
+              <div className="mb-8 sm:mb-10 lg:mb-12">
+                <p className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#b04775] sm:text-xs">
+                  <span className="h-[2px] w-7 rounded-full bg-[#b04775]" />
+                  Everything in one place
+                </p>
+
+                <h2 className="max-w-5xl text-3xl font-black leading-[1.12] tracking-[-0.055em] text-[#17172f] sm:text-4xl md:text-5xl lg:text-[3.7rem]">
+                  Built for{" "}
+                  <span className="bg-gradient-to-r from-[#df477f] to-[#a51760] bg-clip-text text-transparent">
+                    everyday selling.
+                  </span>
+                </h2>
+
+                <p className="mt-4 max-w-4xl text-sm leading-6 text-[#766d80] sm:text-base sm:leading-7 lg:text-lg">
+                  The essential tools to run your online business without
+                  juggling disconnected systems.
+                </p>
+              </div>
+            </Reveal>
+
+    
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4 xl:gap-8">
+              {featureCards.map((feature, index) => {
+                const tones = {
+                  yellow: {
+                    card: "border-[#f6e9ad] bg-[#fff7d4]",
+                    accent: "bg-[#ffedb0] text-[#85500a]",
+                    decoration: "bg-[#f9dc78]/40",
+                  },
+                  lavender: {
+                    card: "border-[#e5dcfb] bg-[#f0eaff]",
+                    accent: "bg-[#e1d4ff] text-[#5423a4]",
+                    decoration: "bg-[#cbb4ff]/35",
+                  },
+                  peach: {
+                    card: "border-[#f9dfd0] bg-[#ffede3]",
+                    accent: "bg-[#ffdac3] text-[#9b401a]",
+                    decoration: "bg-[#ffc7a6]/35",
+                  },
+                  green: {
+                    card: "border-[#d9f1d8] bg-[#e9fbe7]",
+                    accent: "bg-[#d0f2cd] text-[#126b3d]",
+                    decoration: "bg-[#a5e8a7]/35",
+                  },
+                };
+
+                const tone = tones[feature.tone] || tones.yellow;
+
+                return (
+                  <Reveal key={feature.title} delay={index * 0.09}>
+                    <motion.article
+                      whileHover={{ y: -7 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 280,
+                        damping: 22,
+                      }}
+                      className={cx(
+                        "group relative  flex h-full min-w-0 flex-col overflow-hidden rounded-[4px] border p-2 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:rounded-[8px] sm:p-2 lg:p-2",
+                        tone.card,
+                      )}
+                    >
+                 
+                      <div
+                        className={cx(
+                          "pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full blur-2xl transition-transform duration-700 group-hover:scale-150",
+                          tone.decoration,
+                        )}
+                      />
+
+                      <div
+                        className="pointer-events-none absolute left-5 top-2 flex gap-1.5 opacity-70"
+                        aria-hidden="true"
+                      >
+                        <span className="h-4 w-[2px] rotate-[-35deg] rounded-full bg-current" />
+                        <span className="mt-1 h-3 w-[2px] rotate-[-10deg] rounded-full bg-current" />
+                        <span className="mt-2 h-2 w-[2px] rotate-[20deg] rounded-full bg-current" />
+                      </div>
+
+            
+                      <div className="relative mb-2 mt-2 flex h-[145px] items-center justify-center overflow-hidden rounded-[8px] border border-white/70 bg-white/55 p-3 sm:h-[145px] lg:h-[150px] w-full p-2">
+                        <motion.img
+                          src={feature.image}
+                          alt={feature.alt}
+                          loading="lazy"
+                          decoding="async"
+                          initial={{ opacity: 0, scale: 0.96 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true, amount: 0.3 }}
+                          transition={{
+                            duration: 0.6,
+                            delay: index * 0.08,
+                            ease: "easeOut",
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                        />
+                      </div>
+
+               
+                      <div className="relative flex flex-1 flex-col">
+                        <h3 className="text-lg font-extrabold tracking-[-0.035em] text-[#20172d] sm:text-xl">
+                          {feature.title}
+                        </h3>
+
+                        <p className="mt-2 flex-1 text-sm leading-6 text-[#70677d]">
+                          {feature.desc}
+                        </p>
+
+                    
+                        <div className="mt-5">
+                          <span
+                            className={cx(
+                              "inline-flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 group-hover:w-[58px]",
+                              tone.accent,
+                            )}
+                          >
+                            <ArrowRight
+                              size={21}
+                              className="transition-transform duration-300 group-hover:translate-x-1"
+                            />
+                          </span>
+                        </div>
+                      </div>
+                    </motion.article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section> */}
+
+        {/* FEATURES SECTION */}
+        <section
+          ref={featuresRef}
+          id="features"
+          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fff9f7] px-4 py-1 sm:px-6 sm:py-1 lg:px-10 lg:py-2"
+        >
+          {/* Soft background decorations */}
+          <div
+            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+            aria-hidden="true"
+          >
+            <div className="absolute -left-32 top-20 h-80 w-80 rounded-full bg-[#ffe4b9]/45 blur-3xl" />
+            <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-[#e7ddff]/50 blur-3xl" />
+            <div className="absolute right-[15%] top-0 h-64 w-64 rounded-full bg-[#d8f8e2]/35 blur-3xl" />
+          </div>
+
+          <div className="mx-auto max-w-[1450px]">
+            <div className="grid min-w-0 grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+              {/* Left: CONTENT AND FEATURE LIST */}
+              <div className="min-w-0 lg:col-span-7">
+                <Reveal>
+                  <div className="mb-7 sm:mb-9">
+                    <p className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a63c70] sm:text-xs">
+                      <span className="h-[2px] w-7 rounded-full bg-[#c94c83]" />
+                      Everything in one place
+                    </p>
+
+                    <h2 className="max-w-2xl text-3xl font-black leading-[1.12] tracking-[-0.05em] text-[#20172c] sm:text-4xl md:text-5xl lg:text-[3.25rem]">
+                      Built for{" "}
+                      <span className="bg-gradient-to-r from-[#df477f] via-[#c63278] to-[#8e3eb6] bg-clip-text text-transparent">
+                        everyday selling.
+                      </span>
+                    </h2>
+
+                    <p className="mt-4 max-w-xl text-sm leading-7 text-[#756b7d] sm:text-base">
+                      Everything you need to manage products, process orders,
+                      accept payments, and grow your online business — all from
+                      one connected store.
+                    </p>
+                  </div>
+                </Reveal>
+
+                {/* Feature list */}
+                <div className="space-y-3 sm:space-y-4">
+                  {featureCards.map((feature, index) => {
+                    const featureStyles = [
+                      {
+                        iconBg: "bg-[#fff0d1]",
+                        iconColor: "text-[#a7650a]",
+                        hover: "group-hover:bg-[#ffe6ad]",
+                        number: "01",
+                      },
+                      {
+                        iconBg: "bg-[#eae1ff]",
+                        iconColor: "text-[#7545c7]",
+                        hover: "group-hover:bg-[#ddd0ff]",
+                        number: "02",
+                      },
+                      {
+                        iconBg: "bg-[#ffe5d7]",
+                        iconColor: "text-[#c65c31]",
+                        hover: "group-hover:bg-[#ffd6c2]",
+                        number: "03",
+                      },
+                      {
+                        iconBg: "bg-[#dff8e6]",
+                        iconColor: "text-[#17854c]",
+                        hover: "group-hover:bg-[#c9f2d5]",
+                        number: "04",
+                      },
+                    ];
+
+                    const style = featureStyles[index % featureStyles.length];
+
+                    return (
+                      <Reveal key={feature.title} delay={index * 0.1}>
+                        <motion.article
+                          initial={{ opacity: 0, x: 24 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{
+                            duration: 0.55,
+                            delay: index * 0.07,
+                            ease: "easeOut",
+                          }}
+                          whileHover={{ x: 4 }}
+                          className="group relative flex min-w-0 items-start gap-3 overflow-hidden rounded-2xl border border-[#eee5eb] bg-white/85 p-4 shadow-[0_5px_20px_-14px_rgba(52,31,61,0.2)] transition-colors duration-300 hover:border-[#e7c6d7] hover:bg-white hover:shadow-[0_12px_32px_-18px_rgba(135,61,108,0.28)] sm:gap-4 sm:p-5"
+                        >
+                          {/* Accent strip */}
+                          <span className="absolute bottom-4 left-0 top-4 w-[3px] rounded-r-full bg-[#d94b83] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+                          {/* Feature number / icon */}
+                          <div
+                            className={cx(
+                              "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 sm:h-14 sm:w-14",
+                              style.iconBg,
+                              style.hover,
+                            )}
+                          >
+                            <span
+                              className={cx(
+                                "text-sm font-black tracking-tight sm:text-base",
+                                style.iconColor,
+                              )}
+                            >
+                              {style.number}
+                            </span>
+                          </div>
+
+                          {/* Feature copy */}
+                          <div className="min-w-0 flex-1 pt-0.5">
+                            <h3 className="text-sm font-extrabold tracking-tight text-[#291d34] sm:text-base">
+                              {feature.title}
+                            </h3>
+
+                            <p className="mt-1.5 text-xs leading-6 text-[#796f81] sm:text-sm sm:leading-6">
+                              {feature.desc}
+                            </p>
+                          </div>
+
+                          {/* Animated arrow */}
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full text-[#b45a82] transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#fff0f5]">
+                            <ArrowRight size={17} />
+                          </div>
+                        </motion.article>
+                      </Reveal>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom CTA */}
+                <Reveal delay={0.25}>
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                    <Link
+                      to="/register"
+                      className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#49334b] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#49334b]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#604260] hover:shadow-xl"
+                    >
+                      Start your online store
+                      <ArrowRight
+                        size={17}
+                        className="transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                    </Link>
+
+                    <span className="text-center text-xs leading-5 text-[#8a7d8e] sm:text-left">
+                      Simple setup. Everything in one place.
+                    </span>
+                  </div>
+                </Reveal>
+              </div>
+              {/* Right: AUTOMATIC FEATURE SLIDESHOW */}
+              <div className="relative min-w-0 lg:col-span-5 ">
+                <Reveal>
+                  <div className="relative mx-auto w-full max-w-[850px]">
+                    {/* Main slideshow frame */}
+                    <div className="relative overflow-hidden rounded-[10px] border border-white/90 bg-white shadow-[0_25px_80px_-35px_rgba(91,49,89,0.25)] sm:rounded-[10px]">
+                      {/* Animated pastel background */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#fff1dd] via-[#fff9f7] to-[#eee5ff]" />
+
+                      {/* Image crossfade */}
+                      <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[5/4] lg:aspect-[1/1]">
+                        <AnimatePresence mode="sync" initial={false}>
+                          <motion.img
+                            key={activeFeatureSlide}
+                            src={featureSlides[activeFeatureSlide].image}
+                            alt={featureSlides[activeFeatureSlide].title}
+                            initial={{ opacity: 0, scale: 1.035 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.985 }}
+                            transition={{
+                              opacity: { duration: 0.7, ease: "easeInOut" },
+                              scale: { duration: 1.2, ease: "easeOut" },
+                            }}
+                            className="absolute inset-0 h-full w-full object-contain p-2 sm:p-3"
+                            draggable="false"
+                          />
+                        </AnimatePresence>
+
+                        {/* Slide number */}
+                        <div className="absolute right-3 top-3 z-10 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[10px] font-bold text-[#49334b] shadow-sm backdrop-blur-md sm:right-5 sm:top-5 sm:text-xs">
+                          {String(activeFeatureSlide + 1).padStart(2, "0")} /{" "}
+                          {String(featureSlides.length).padStart(2, "0")}
+                        </div>
+                      </div>
+
+                      {/* Caption panel */}
+                      <div className="relative flex items-center justify-between gap-3 border-t border-[#eee4ed] bg-white/95 px-4 py-4 sm:px-6 sm:py-5">
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={`caption-${activeFeatureSlide}`}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.3 }}
+                            className="min-w-0 flex-1"
+                          >
+                            <h3 className="truncate text-sm font-extrabold text-[#261b31] sm:text-lg">
+                              {featureSlides[activeFeatureSlide].title}
+                            </h3>
+
+                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#817487] sm:text-sm">
+                              {featureSlides[activeFeatureSlide].description}
+                            </p>
+                          </motion.div>
+                        </AnimatePresence>
+
+                        {/* Manual navigation */}
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveFeatureSlide(
+                                (activeFeatureSlide -
+                                  1 +
+                                  featureSlides.length) %
+                                  featureSlides.length,
+                              )
+                            }
+                            aria-label="Previous feature image"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eadfe9] text-[#49334b] transition hover:bg-[#f8edf3] sm:h-10 sm:w-10"
+                          >
+                            <ChevronLeft size={18} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveFeatureSlide(
+                                (activeFeatureSlide + 1) % featureSlides.length,
+                              )
+                            }
+                            aria-label="Next feature image"
+                            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#49334b] text-white transition hover:bg-[#694866] sm:h-10 sm:w-10"
+                          >
+                            <ChevronRight size={18} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Slide indicators */}
+                    <div className="mt-5 flex items-center justify-center gap-2">
+                      {featureSlides.map((slide, index) => (
+                        <button
+                          key={slide.title}
+                          type="button"
+                          onClick={() => setActiveFeatureSlide(index)}
+                          aria-label={`Show slide ${index + 1}: ${slide.title}`}
+                          aria-current={
+                            activeFeatureSlide === index ? "true" : undefined
+                          }
+                          className={cx(
+                            "h-2 rounded-full transition-all duration-500",
+                            activeFeatureSlide === index
+                              ? "w-8 bg-[#b04775]"
+                              : "w-2 bg-[#dfcbd9] hover:bg-[#c99ab4]",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* BENEFITS SECTION — PRODUCTION READY */}
+        <section className="relative isolate overflow-hidden bg-[#fffaf8] px-4 py-1 sm:px-6 sm:py-2 lg:px-10 lg:py-4">
+          {/* Background decoration */}
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <div className="absolute -left-36 top-20 h-80 w-80 rounded-full bg-[#ffe9c8]/55 blur-3xl" />
+            <div className="absolute -right-28 bottom-0 h-96 w-96 rounded-full bg-[#eadfff]/55 blur-3xl" />
+            <div className="absolute right-[35%] top-0 h-64 w-64 rounded-full bg-[#f9dce8]/40 blur-3xl" />
+          </div>
+
+          <div className="mx-auto grid max-w-[1350px] grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+            {/* LEFT: STORE DASHBOARD VISUAL */}
+            <Reveal>
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                className="relative mx-auto w-full max-w-[590px]"
+              >
+                {/* Floating status badge */}
+                <motion.div
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute -right-1 -top-5 z-20 flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-2.5 shadow-lg shadow-[#46314f]/10 sm:-right-4 sm:px-4"
+                >
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  </span>
+                  <span className="text-[11px] font-bold text-[#44364c] sm:text-xs">
+                    Store overview
+                  </span>
+                  <span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-bold text-emerald-700">
+                    LIVE
+                  </span>
+                </motion.div>
+
+                {/* Dashboard card */}
+                <div className="relative overflow-hidden rounded-[28px] border border-white/90 bg-white/90 p-4 shadow-[0_30px_90px_-35px_rgba(71,42,78,0.28)] backdrop-blur-xl sm:rounded-[34px] sm:p-7">
+                  <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gradient-to-br from-[#f9dce9] to-transparent opacity-70 blur-2xl" />
+
+                  <div className="relative flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#a34e70]">
+                        Your business at a glance
+                      </p>
+                      <h3 className="mt-2 text-xl font-black tracking-tight text-[#26192f] sm:text-2xl">
+                        Store dashboard
+                      </h3>
+                      <p className="mt-1 text-xs text-[#8a7c90]">
+                        Your essentials, all in one place
+                      </p>
+                    </div>
+
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#49334b] text-white shadow-lg shadow-[#49334b]/20 sm:h-12 sm:w-12">
+                      <LayoutDashboard size={23} />
+                    </div>
+                  </div>
+
+                  {/* Metric cards */}
+                  <div className="relative mt-7 grid grid-cols-2 gap-3 sm:gap-4">
+                    {[
+                      {
+                        label: "Products",
+                        value: String(items?.length || 0),
+                        icon: Package,
+                        tone: "bg-[#fff3d9] text-[#a9680c]",
+                        trend: "Catalog",
+                      },
+                      {
+                        label: "Categories",
+                        value: String(category?.length || 0),
+                        icon: Layers,
+                        tone: "bg-[#eee6ff] text-[#7749c6]",
+                        trend: "Organized",
+                      },
+                      {
+                        label: "Orders",
+                        value: String(activeOrders),
+                        icon: ShoppingCart,
+                        tone: "bg-[#ffe8df] text-[#bc6037]",
+                        trend: "Order activity",
+                      },
+                      {
+                        label: "Customers",
+                        value: String(clients?.length || 0),
+                        icon: Users,
+                        tone: "bg-[#dff7e8] text-[#208452]",
+                        trend: "Customer base",
+                      },
+                    ].map((stat, index) => {
+                      const Icon = stat.icon;
+
+                      return (
+                        <motion.div
+                          key={stat.label}
+                          initial={{ opacity: 0, y: 14 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true }}
+                          transition={{
+                            duration: 0.45,
+                            delay: 0.12 + index * 0.08,
+                          }}
+                          whileHover={{ y: -3 }}
+                          className="min-w-0 rounded-[20px] border border-[#f0e9ef] bg-white p-3.5 transition-shadow hover:shadow-md sm:rounded-[22px] sm:p-5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-[11px] font-semibold text-[#83768b] sm:text-xs">
+                              {stat.label}
+                            </span>
+                            <span
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${stat.tone}`}
+                            >
+                              <Icon size={18} />
+                            </span>
+                          </div>
+
+                          <p className="mt-4 break-words text-2xl font-black tracking-tight text-[#26192f] sm:text-3xl">
+                            {stat.value}
+                          </p>
+
+                          <p className="mt-1 text-[10px] font-medium text-[#92869a]">
+                            {stat.trend}
+                          </p>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Revenue panel — only for logged-in users */}
+                  {user && (
+                    <div className="relative mt-4 flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#49334b] to-[#76506f] p-4 text-white sm:p-5">
+                      <div>
+                        <p className="text-[10px] font-semibold text-white/70 sm:text-xs">
+                          Recorded revenue
+                        </p>
+                        <p className="mt-1 text-xl font-black sm:text-2xl">
+                          ₹{Number(revenue || 0).toLocaleString("en-IN")}
+                        </p>
+                      </div>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                        <IndianRupee size={21} />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Dashboard footer */}
+                  <div className="relative mt-4 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3.5 sm:p-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                      <CheckCircle2 size={21} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-[#28583f] sm:text-sm">
+                        Everything in one dashboard
+                      </p>
+                      <p className="mt-1 text-[10px] leading-4 text-[#63836f] sm:text-xs">
+                        Products, orders and customers stay organized.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom floating badge */}
+                <motion.div
+                  animate={{ y: [0, 5, 0] }}
+                  transition={{
+                    duration: 4.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute -bottom-5 left-3 z-20 flex items-center gap-2.5 rounded-2xl border border-white bg-white px-3 py-2.5 shadow-xl sm:-left-5 sm:px-4"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff0d7] text-[#a9680c]">
+                    <ShoppingBag size={18} />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-extrabold text-[#302239] sm:text-xs">
+                      Your store, your brand
+                    </p>
+                    <p className="mt-0.5 text-[9px] text-[#8a7c90] sm:text-[10px]">
+                      Built to grow with you
+                    </p>
+                  </div>
+                </motion.div>
+              </motion.div>
+            </Reveal>
+
+            {/* RIGHT: VALUE PROPOSITION */}
+            <Reveal delay={0.12}>
+              <div className="min-w-0 pt-2 lg:pt-0">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#f0dce7] bg-white/80 px-3.5 py-2 shadow-sm">
+                  <Sparkles size={15} className="text-[#b04775]" />
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#a34e70] sm:text-xs">
+                    Made for growing businesses
+                  </span>
+                </div>
+
+                <h2 className="mt-5 text-3xl font-black leading-[1.13] tracking-[-0.055em] text-[#24172d] sm:text-4xl md:text-5xl xl:text-[3.65rem]">
+                  Your business deserves{" "}
+                  <span className="bg-gradient-to-r from-[#d84b80] to-[#8d3c9e] bg-clip-text text-transparent">
+                    more than just a website.
+                  </span>
+                </h2>
+
+                <p className="mt-5 max-w-xl text-sm leading-7 text-[#74687b] sm:text-base sm:leading-8">
+                  Give customers a beautiful place to browse and buy while you
+                  manage products, orders and daily store operations from one
+                  connected platform.
+                </p>
+
+                {/* Benefits list */}
+                <div className="mt-7 space-y-3 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-x-5 sm:gap-y-4 sm:space-y-0">
+                  {[
+                    {
+                      title: "Mobile-ready storefront",
+                      desc: "A shopping experience for every screen.",
+                    },
+                    {
+                      title: "Product & category tools",
+                      desc: "Keep your catalog organized.",
+                    },
+                    {
+                      title: "Order tracking workflow",
+                      desc: "Follow orders through each stage.",
+                    },
+                    {
+                      title: "Payment-ready checkout",
+                      desc: "Support your configured payment options.",
+                    },
+                    {
+                      title: "Custom domain options",
+                      desc: "Build a recognizable online brand.",
+                    },
+                    {
+                      title: "WhatsApp enquiries",
+                      desc: "Make customer communication easier.",
+                    },
+                  ].map((benefit, index) => (
+                    <motion.div
+                      key={benefit.title}
+                      initial={{ opacity: 0, x: 12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.4, delay: index * 0.06 }}
+                      className="flex min-w-0 items-start gap-3 rounded-2xl border border-[#f0e6ed] bg-white/70 p-3 transition-colors duration-300 hover:border-[#e3c0d3] hover:bg-white sm:p-3.5"
+                    >
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f9e5ef] text-[#a94375]">
+                        <Check size={15} strokeWidth={2.7} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold leading-5 text-[#38283f] sm:text-sm">
+                          {benefit.title}
+                        </p>
+                        <p className="mt-0.5 text-[10px] leading-5 text-[#83768a] sm:text-xs">
+                          {benefit.desc}
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* CTA */}
+                <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <Link
+                    to="/register"
+                    className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-xl"
+                  >
+                    Start building your store
+                    <ArrowUpRight
+                      size={17}
+                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+
+                  <p className="flex items-center justify-center gap-2 text-xs text-[#827589] sm:justify-start">
+                    <ShieldCheck
+                      size={16}
+                      className="shrink-0 text-emerald-600"
+                    />
+                    Simple setup. Tools built for everyday selling.
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* PRICING SECTION */}
+        <section
+          ref={pricingRef}
+          id="pricing"
+          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fffaf8] px-4 py-4 sm:px-6 sm:py-6 lg:px-10 lg:py-4"
+        >
+          {/* Background decoration */}
+          <div
+            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+            aria-hidden="true"
+          >
+            <div className="absolute -left-32 top-20 h-80 w-80 rounded-full bg-[#ffe9d6]/60 blur-3xl" />
+            <div className="absolute right-[-100px] top-40 h-96 w-96 rounded-full bg-[#f0defe]/50 blur-3xl" />
+            <div className="absolute bottom-[-150px] left-[38%] h-80 w-80 rounded-full bg-[#f9dce8]/40 blur-3xl" />
+          </div>
+
+          <div className="mx-auto max-w-7xl">
+            {/* Heading */}
+            <Reveal>
+              <div className=" max-w-7xl text-start">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#eed9e5] bg-white/80 px-4 py-2 shadow-sm">
+                  <Sparkles size={15} className="text-[#ad4776]" />
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#a34e70] sm:text-xs">
+                    Simple, transparent pricing
+                  </span>
+                </div>
+
+                <h2 className="mt-1 text-3xl font-black leading-[1.12] tracking-[-0.055em] text-[#25172e] sm:text-4xl md:text-5xl lg:text-5xl">
+                  Choose your{" "}
+                  <span className="bg-gradient-to-r from-[#d84b80] to-[#9341a2] bg-clip-text text-transparent">
+                    perfect plan.
+                  </span>
+                </h2>
+
+                <p className=" mt-2 max-w-2xl text-sm leading-7 text-[#776b80] sm:text-base sm:leading-6">
+                  Everything you need to launch and grow your online business.
+                  Start with the right package and scale when you are ready.
+                </p>
+
+                {/* Reassurance points */}
+                <div className="mt-2 flex flex-wrap items-center justify-start gap-x-5 gap-y-2 text-xs font-semibold text-[#65566e]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 size={15} className="text-emerald-600" />
+                    Responsive storefront
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 size={15} className="text-emerald-600" />
+                    Flexible plans
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 size={15} className="text-emerald-600" />
+                    Room to grow
+                  </span>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Pricing controls */}
+            <Reveal delay={0.1}>
+              <div className=" mt-2 max-w-7xl rounded-[10px] border border-[#eee2e9] bg-white/85 p-3 shadow-[0_12px_45px_-30px_rgba(70,42,75,0.25)] backdrop-blur sm:mt-2 sm:p-2">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  {/* Billing interval */}
+                  <div className="min-w-0">
+                    <p className="mb-2.5 px-1 text-xs font-extrabold text-[#3a2a41]">
+                      Billing interval
+                    </p>
+
+                    <div
+                      className="grid grid-cols-2 gap-4 rounded-sm bg-[#f6f0f4] p-1"
+                      role="group"
+                      aria-label="Billing interval"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setYearly(false)}
+                        aria-pressed={!yearly}
+                        className={cx(
+                          "rounded-sm px-3 py-3 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
+                          !yearly
+                            ? "bg-white text-[#49334b] shadow-sm border border-[#49334b]"
+                            : "text-[#817287] hover:text-[#49334b]  border border-gray-300",
+                        )}
+                      >
+                        Monthly
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setYearly(true)}
+                        aria-pressed={yearly}
+                        className={cx(
+                          "rounded-sm px-3 py-3 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
+                          yearly
+                            ? "bg-[#49334b] text-white shadow-md"
+                            : "text-[#817287] hover:text-[#49334b]",
+                        )}
+                      >
+                        Annually
+                        <span
+                          className={cx(
+                            "ml-1.5 inline-block text-[9px] sm:text-[10px]",
+                            yearly ? "text-[#f9d9e8]" : "text-emerald-700",
+                          )}
+                        >
+                          Save more
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Product type */}
+                  <div className="min-w-0 flex-1 lg:max-w-[530px]">
+                    <p className="mb-2.5 px-1 text-xs font-extrabold text-[#3a2a41]">
+                      Choose your solution
+                    </p>
+
+                    <div
+                      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                      role="group"
+                      aria-label="Product type"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setProductType("store")}
+                        aria-pressed={productType === "store"}
+                        className={cx(
+                          "flex min-h-[54px] min-w-0 items-center gap-3 rounded-sm border px-3 py-3 text-left transition-all duration-300 sm:px-4",
+                          productType === "store"
+                            ? "border-[#d7b1c7] bg-[#fff0f6] shadow-sm"
+                            : "border-[#eee5ec] bg-white hover:border-[#ddc6d5]",
+                        )}
+                      >
+                        <span
+                          className={cx(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                            productType === "store"
+                              ? "bg-[#49334b] text-white"
+                              : "bg-[#f5edf3] text-[#71566f]",
+                          )}
+                        >
+                          <ShoppingBag size={18} />
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-extrabold text-[#36263d] sm:text-sm">
+                            Ecommerce store
+                          </span>
+                          <span className="mt-1 block text-[10px] text-[#897c8f]">
+                            Build your online shop
+                          </span>
+                        </span>
+
+                        {productType === "store" && (
+                          <CheckCircle2
+                            size={17}
+                            className="shrink-0 text-[#a34e70]"
+                          />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setProductType("app")}
+                        aria-pressed={productType === "app"}
+                        className={cx(
+                          "flex min-h-[54px] min-w-0 items-center gap-3 rounded-sm border px-3 py-3 text-left transition-all duration-300 sm:px-4",
+                          productType === "app"
+                            ? "border-[#d5c5f0] bg-[#f4efff] shadow-sm"
+                            : "border-[#eee5ec] bg-white hover:border-[#d8c9ed]",
+                        )}
+                      >
+                        <span
+                          className={cx(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                            productType === "app"
+                              ? "bg-[#6b4a96] text-white"
+                              : "bg-[#f0eafb] text-[#71579a]",
+                          )}
+                        >
+                          <Smartphone size={18} />
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-extrabold text-[#36263d] sm:text-sm">
+                            Store + Android app
+                          </span>
+                          <span className="mt-1 block text-[10px] text-[#897c8f]">
+                            Extend your mobile reach
+                          </span>
+                        </span>
+
+                        {productType === "app" && (
+                          <CheckCircle2
+                            size={17}
+                            className="shrink-0 text-[#7853a6]"
+                          />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Plan cards */}
+            <motion.div
+              layout
+              className={cx(
+                "mx-auto mt-6 grid max-w-7xl grid-cols-1 items-stretch gap-5 sm:mt-6 sm:grid-cols-2 xl:gap-6",
+                displayedPlans.length === 1
+                  ? "max-w-md"
+                  : displayedPlans.length === 2
+                    ? "max-w-4xl"
+                    : displayedPlans.length === 3
+                      ? "xl:grid-cols-3"
+                      : "xl:grid-cols-4",
+              )}
+            >
+              {displayedPlans.map((plan, index) => {
+                const popular = Boolean(plan.popular);
+
+                const cardThemes = {
+                  yellow: {
+                    icon: "bg-[#fff0cf] text-[#a66b15]",
+                    glow: "from-[#fff1cf]",
+                  },
+                  lavender: {
+                    icon: "bg-[#eee5ff] text-[#7953b3]",
+                    glow: "from-[#eee5ff]",
+                  },
+                  rose: {
+                    icon: "bg-[#fbe2ec] text-[#ad4776]",
+                    glow: "from-[#fbe2ec]",
+                  },
+                  peach: {
+                    icon: "bg-[#ffe7db] text-[#b35c35]",
+                    glow: "from-[#ffe7db]",
+                  },
+                };
+
+                const theme = cardThemes[plan.tone] || cardThemes.rose;
+
+                const features = [
+                  `${plan.products} products`,
+                  `${plan.categories} categories`,
+                  plan.domain,
+                  "Mobile-responsive storefront",
+                  "Product management",
+                  "Order management",
+                  "Customer registration",
+                  "SEO-ready structure",
+                  ...(productType === "app"
+                    ? ["Android app integration", "App publishing support"]
+                    : []),
+                ].filter(Boolean);
+
+                return (
+                  <motion.article
+                    layout
+                    key={`${plan.name}-${productType}`}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: index * 0.08,
+                      ease: "easeOut",
+                    }}
+                    whileHover={{ y: -6 }}
+                    className={cx(
+                      "group relative flex h-full min-w-0 flex-col overflow-visible rounded-[26px] border bg-white p-5 shadow-[0_10px_35px_-25px_rgba(56,33,63,0.28)] transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgba(56,33,63,0.35)] sm:rounded-[30px] sm:p-6",
+                      popular
+                        ? "border-[#c99bb7] ring-1 ring-[#c99bb7]/40"
+                        : "border-[#dbcfcf]",
+                    )}
+                  >
+                    {/* Soft card header */}
+                    <div
+                      className={cx(
+                        "pointer-events-none absolute inset-x-0 top-0 h-36 rounded-t-[25px] bg-gradient-to-b to-white opacity-90 sm:rounded-t-[29px]",
+                        theme.glow,
+                      )}
+                    />
+
+                    {popular && (
+                      <div className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#a34e70] to-[#813c78] px-4 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.13em] text-white shadow-md sm:text-[10px]">
+                          <Sparkles size={12} />
+                          Most popular
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="relative flex flex-1 flex-col">
+                      {/* Plan heading */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="break-words text-lg font-black tracking-tight text-[#2a1d33] sm:text-xl">
+                            {plan.name}
+                          </h3>
+                          <p className="mt-2 text-xs leading-5 text-[#817487]">
+                            {popular
+                              ? "A balanced choice for growing businesses."
+                              : "The tools to support your next stage."}
+                          </p>
+                        </div>
+
+                        <span
+                          className={cx(
+                            "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:rotate-[-5deg] group-hover:scale-105",
+                            theme.icon,
+                          )}
+                        >
+                          {productType === "app" ? (
+                            <Smartphone size={21} />
+                          ) : (
+                            <ShoppingBag size={21} />
+                          )}
+                        </span>
+                      </div>
+
+                      {/* Price */}
+                      <div className="mt-7">
+                        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+                          <span className="text-[2.35rem] font-black leading-none tracking-[-0.065em] text-[#25172e] sm:text-[2.65rem]">
+                            ₹{Number(plan.price).toLocaleString("en-IN")}
+                          </span>
+                          <span className="text-xs font-medium text-[#83758a]">
+                            / {yearly ? "year" : "month"}
+                          </span>
+                        </div>
+
+                        <p className="mt-2 text-[11px] text-[#8b7d8d]">
+                          {yearly ? "Billed annually" : "Billed monthly"}
+                        </p>
+                      </div>
+
+                      {/* CTA */}
+                      <Link
+                        to="/login"
+                        className={cx(
+                          "mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                          popular
+                            ? "bg-[#a34e70] text-white shadow-lg shadow-[#a34e70]/20 hover:bg-[#8f3f60] focus-visible:ring-[#a34e70]"
+                            : "bg-[#49334b] text-white hover:bg-[#35233a] focus-visible:ring-[#49334b]",
+                        )}
+                      >
+                        Choose this plan
+                        <ArrowUpRight size={16} />
+                      </Link>
+
+                      {/* Feature list */}
+                      <div className="my-6 h-px bg-[#eee5ec]" />
+
+                      <p className="mb-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#807186]">
+                        What's included
+                      </p>
+
+                      <ul className="space-y-3.5">
+                        {features.map((feature) => (
+                          <li
+                            key={feature}
+                            className="flex min-w-0 items-start gap-2.5 text-xs leading-5 text-[#594c61] sm:text-[13px]"
+                          >
+                            <span className="mt-0.5 flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-[#e5f6e9] text-[#23834c]">
+                              <Check size={11} strokeWidth={3} />
+                            </span>
+                            <span className="min-w-0 break-words">
+                              {feature}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-auto pt-6">
+                        <div className="flex items-center gap-2 rounded-xl bg-[#faf6f9] px-3 py-3">
+                          <ShieldCheck
+                            size={17}
+                            className="shrink-0 text-[#a34e70]"
+                          />
+                          <p className="text-[10px] leading-4 text-[#776a80]">
+                            Clear plan details. Choose the package that fits
+                            your needs.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+
+              {displayedPlans.length === 0 && (
+                <div className="col-span-full rounded-3xl border border-dashed border-[#e7d8e3] bg-white/80 px-5 py-14 text-center">
+                  <ShoppingBag size={30} className="mx-auto text-[#ad4776]" />
+                  <h3 className="mt-4 text-lg font-extrabold text-[#2b1d33]">
+                    No plans available
+                  </h3>
+                  <p className="mt-2 text-sm text-[#817487]">
+                    Please check back later or contact our team.
+                  </p>
+                </div>
+              )}
+            </motion.div>
+
+            {/* Pricing footer */}
+            {/* <Reveal delay={0.15}>
+              <div className="mx-auto mt-8 flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-[#eee2e9] bg-white/75 p-4 text-center sm:mt-10 sm:flex-row sm:text-left sm:p-5">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f8e8f0] text-[#a34e70]">
+                    <MessageCircle size={19} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-extrabold text-[#35253d]">
+                      Need help choosing a package?
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-[#83758a]">
+                      Contact our team to discuss your store requirements.
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  to="/register"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#d9bfd0] px-5 py-3 text-xs font-bold text-[#69445f] transition hover:border-[#a34e70] hover:bg-[#fff0f6] sm:text-sm"
+                >
+                  Get started
+                  <ArrowUpRight size={15} />
+                </Link>
+              </div>
+            </Reveal> */}
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="relative isolate overflow-hidden bg-[#fff0c9] px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
+          {/* Animated background shapes */}
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <motion.div
+              animate={{
+                x: [0, 25, 0],
+                y: [0, -18, 0],
+                scale: [1, 1.12, 1],
+              }}
+              transition={{
+                duration: 8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="absolute -left-10 -top-24 h-56 w-56 rounded-full bg-[#f8d9e4] blur-[2px]"
+            />
+
+            <motion.div
+              animate={{
+                x: [0, -25, 0],
+                y: [0, 20, 0],
+                scale: [1, 1.1, 1],
+              }}
+              transition={{
+                duration: 9,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="absolute -bottom-32 -right-12 h-64 w-64 rounded-full bg-[#f8d9e4]"
+            />
+
+            <motion.div
+              animate={{
+                rotate: [0, 180, 360],
+                y: [0, -8, 0],
+              }}
+              transition={{
+                duration: 18,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="absolute right-[30%] top-5 hidden h-10 w-10 rounded-xl border border-white/70 bg-white/20 sm:block"
+            />
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65, ease: "easeOut" }}
+            className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-5 sm:flex-row sm:items-center"
+          >
+            <div>
+              <motion.p
+                animate={{ opacity: [0.75, 1, 0.75] }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="text-xs font-bold uppercase tracking-[0.18em] text-[#8b5c76]"
+              >
+                Ready when you are
+              </motion.p>
+
+              <h2 className="mt-2 text-3xl font-black tracking-[-0.05em] text-[#26182e] sm:text-4xl">
+                Your next store{" "}
+                <span className="relative inline-block">
+                  <motion.span
+                    animate={{
+                      backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+                    }}
+                    transition={{
+                      duration: 5,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="bg-gradient-to-r from-[#a34e70] via-[#d15c8d] to-[#49334b] bg-[length:200%_auto] bg-clip-text text-transparent"
+                  >
+                    starts here.
+                  </motion.span>
+                </span>
+              </h2>
+            </div>
+
+            {/* Animated CTA button */}
+            <motion.div
+              animate={{ y: [0, -4, 0] }}
+              transition={{
+                duration: 2.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              whileHover={{ scale: 1.04, y: -3 }}
+              whileTap={{ scale: 0.97 }}
+              className="w-full sm:w-auto"
+            >
+              <Link
+                to={user ? "/client/My-Shop" : "/register"}
+                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition-colors duration-300 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-4 sm:w-auto"
+              >
+                {/* Continuous light sweep */}
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ x: ["-150%", "250%"] }}
+                  transition={{
+                    duration: 2.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    repeatDelay: 1.2,
+                  }}
+                  className="pointer-events-none absolute inset-y-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                />
+
+                <span className="relative">
+                  {user ? "Open dashboard" : "Get started"}
+                </span>
+
+                <motion.span
+                  className="relative"
+                  animate={{ x: [0, 3, 0], y: [0, -2, 0] }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  <ArrowUpRight size={16} />
+                </motion.span>
+              </Link>
+            </motion.div>
+          </motion.div>
+        </section>
+
+        {/* PRODUCTION FOOTER — ONLINE SHOP4U */}
+        <footer className="relative overflow-hidden border-t border-[#eee3e9] bg-[#fffaf8]">
+          {/* Subtle background decoration */}
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#f7dce8]/40 blur-3xl" />
+            <div className="absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#f5e6c9]/35 blur-3xl" />
+          </div>
+
+          <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
+            {/* Main footer */}
+            <div className="grid grid-cols-1 gap-10 py-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-12 lg:gap-10 lg:py-14">
+              {/* Brand */}
+              <div className="sm:col-span-2 lg:col-span-4">
+                <Link
+                  to="/"
+                  aria-label="OnlineShop4U homepage"
+                  className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                >
+                  <img
+                    src={logo}
+                    alt="OnlineShop4U"
+                    width="180"
+                    height="44"
+                    loading="lazy"
+                    className="h-10 w-auto max-w-[180px] object-contain sm:h-11"
+                  />
+                  <small className="text-2xl font-bold ">OnlineShop4U</small>
+                </Link>
+
+                <p className="mt-4 max-w-sm text-sm leading-7 text-[#786c80]">
+                  Build your own online store with ready-made designs and tools
+                  to manage products, orders and customers — all in one place.
+                </p>
+
+                {/* Support card */}
+                <a
+                  href="mailto:support@onlineshop4u.in"
+                  className="group mt-6 inline-flex max-w-full items-center gap-3 rounded-2xl border border-[#eee0e8] bg-white/80 p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d8b4c9] hover:shadow-lg hover:shadow-[#49334b]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f8e7ef] text-[#a34e70] transition-transform duration-300 group-hover:scale-105">
+                    <Mail size={19} />
+                  </span>
+
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#8d7c90]">
+                      Need assistance?
+                    </span>
+                    <span className="mt-1 block break-all text-xs font-extrabold text-[#49334b] sm:text-sm">
+                      support@onlineshop4u.in
+                    </span>
+                  </span>
+
+                  <ArrowUpRight
+                    size={16}
+                    className="ml-auto shrink-0 text-[#a34e70] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </div>
+
+              {/* Explore */}
+              <div className="lg:col-span-2 lg:col-start-6">
+                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#34253d]">
+                  Explore
+                </h2>
+
+                <nav
+                  aria-label="Footer navigation"
+                  className="mt-5 flex flex-col items-start gap-3.5"
+                >
+                  {[
+                    { label: "Templates", ref: templatesRef },
+                    { label: "Features", ref: featuresRef },
+                    { label: "Pricing", ref: pricingRef },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => scrollTo(item.ref)}
+                      className="group inline-flex items-center gap-2 text-sm text-[#786c80] transition-colors duration-200 hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-2"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight
+                        size={13}
+                        className="opacity-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                      />
+                    </button>
+                  ))}
+                </nav>
+              </div>
+
+              {/* Account */}
+              <div className="lg:col-span-2">
+                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#34253d]">
+                  Your account
+                </h2>
+
+                <nav
+                  aria-label="Account navigation"
+                  className="mt-5 flex flex-col items-start gap-3.5"
+                >
+                  <Link
+                    to="/login"
+                    className="text-sm text-[#786c80] transition-colors hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                  >
+                    Log in
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    className="text-sm text-[#786c80] transition-colors hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                  >
+                    Create an account
+                  </Link>
+
+                  <Link
+                    to={user ? "/client/My-Shop" : "/register"}
+                    className="group mt-1 inline-flex items-center gap-2 rounded-full bg-[#49334b] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-2"
+                  >
+                    {user ? "Open dashboard" : "Get started"}
+                    <ArrowUpRight
+                      size={14}
+                      className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </nav>
+              </div>
+
+              {/* Legal */}
+              <div className="lg:col-span-2">
+                <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#34253d]">
+                  Legal
+                </h2>
+
+                <nav
+                  aria-label="Legal navigation"
+                  className="mt-5 flex flex-col items-start gap-3.5"
+                >
+                  <Link
+                    to="/privacy-policy"
+                    className="text-sm text-[#786c80] transition-colors hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                  >
+                    Privacy policy
+                  </Link>
+
+                  <Link
+                    to="/terms-and-conditions"
+                    className="text-sm text-[#786c80] transition-colors hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70]"
+                  >
+                    Terms & conditions
+                  </Link>
+                </nav>
+              </div>
+            </div>
+
+            {/* Bottom bar */}
+            <div className="flex flex-col gap-4 border-t border-[#eadfe7] py-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[11px] leading-5 text-[#8b7e8e]">
+                © {new Date().getFullYear()} OnlineShop4U. All rights reserved.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#8b7e8e]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Your business, your brand
+                </span>
+
+                <span className="hidden h-3 w-px bg-[#e6d8e2] sm:block" />
+
+                <a
+                  href="mailto:support@onlineshop4u.in"
+                  className="transition-colors hover:text-[#a34e70]"
+                >
+                  Contact support
+                </a>
+              </div>
+            </div>
+          </div>
+        </footer>
 
         <FloatingSupport />
-      </div>
+      </main>
     </>
   );
 }
