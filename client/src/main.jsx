@@ -9,12 +9,15 @@ import "react-quill-new/dist/quill.snow.css";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { SocketProvider } from "../Context/Socket_Context.jsx";
+import { domAnimation, LazyMotion } from "framer-motion";
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <SocketProvider>
       <AppContextProvider>
         <HelmetProvider>
-          <App />
+          <LazyMotion features={domAnimation}>
+            <App />
+          </LazyMotion>
         </HelmetProvider>
       </AppContextProvider>
     </SocketProvider>

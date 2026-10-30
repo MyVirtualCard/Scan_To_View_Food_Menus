@@ -17,6 +17,7 @@ import {
   Code2,
   CreditCard,
   Footprints,
+  Home,
   IndianRupee,
   Layers,
   LayoutDashboard,
@@ -449,7 +450,7 @@ function MobileStepsCarousel({ steps }) {
       onMouseLeave={() => setPaused(false)}
       aria-label="Three steps to launch your online store"
     >
-      <div className="relative overflow-hidden rounded-2xl border border-white/90 bg-white/75 p-4 shadow-[0_5px_20px_rgba(73,51,75,0.06)]">
+      <div className="relative overflow-hidden rounded-md border border-white/90 bg-white/75 p-4 shadow-[0_5px_20px_rgba(73,51,75,0.06)]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={step.n}
@@ -540,7 +541,7 @@ export default function LandingPage() {
   const [yearly, setYearly] = useState(true);
   const [productType, setProductType] = useState("store");
   const [activeCategory, setActiveCategory] = useState("All templates");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const [clients, setClients] = useState([]);
   const [revenue, setRevenue] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -649,11 +650,6 @@ export default function LandingPage() {
     };
   }, [backendUrl, shop, setOrders]);
 
-  const scrollTo = (ref) => {
-    ref?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setMobileMenuOpen(false);
-  };
-
   const handleDashboard = () => {
     if (loading) {
       toast("Checking your account…");
@@ -743,6 +739,57 @@ export default function LandingPage() {
 
     return () => window.clearInterval(timer);
   }, [displayedPlans.length, isPlanPaused]);
+
+  //Navbar States
+  const [activeSection, setActiveSection] = useState("home");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const scrollTo = (ref) => {
+    const section = ref?.current;
+
+    if (!section) {
+      console.warn("Navigation section not found:", ref);
+      return;
+    }
+
+    const navbarHeight = document.querySelector("header")?.offsetHeight || 76;
+
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+
+    window.scrollTo({
+      top: Math.max(0, sectionTop - navbarHeight - 12),
+      behavior: "smooth",
+    });
+  };
+  useEffect(() => {
+    const sections = [
+      { id: "home", ref: homeRef },
+      { id: "templates", ref: templatesRef },
+      { id: "features", ref: featuresRef },
+      { id: "pricing", ref: pricingRef },
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-20% 0px -65% 0px",
+        threshold: [0, 0.2, 0.5, 1],
+      },
+    );
+
+    sections.forEach(({ ref }) => {
+      if (ref.current) observer.observe(ref.current);
+    });
+
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <Helmet>
@@ -776,69 +823,92 @@ export default function LandingPage() {
       </Helmet>
 
       <main className="min-h-screen overflow-x-clip bg-[#fffdf9] text-[#24172d] selection:bg-[#f8dce5] landingpage_container">
-        {/* Responsive Navigation */}
+        {/* ================= PREMIUM RESPONSIVE NAVBAR ================= */}
+
         <header
           className={cx(
-            "sticky top-0 z-50 w-full border-b border-[#eadfe4]/70",
-            "transition-all duration-300",
+            "sticky top-0 z-50 w-full",
+            "border-b transition-all duration-300",
             scrolled
-              ? "bg-[#fffaf9]/95 shadow-md shadow-[#49334b]/5 backdrop-blur-xl"
-              : "bg-[#fffaf9]/90 backdrop-blur-md",
+              ? "border-[#eadfe4] bg-white/95 shadow-[0_5px_25px_rgba(73,51,75,0.07)] backdrop-blur-xl"
+              : "border-[#eadfe4]/60 bg-[#fffaf9]/90 backdrop-blur-lg",
           )}
         >
           <nav
-            className="mx-auto flex min-h-[10vh] max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:min-h-[10vh] sm:px-6 lg:px-10 xl:px-14"
             aria-label="Main navigation"
+            className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-[76px] sm:px-6 lg:px-10 xl:px-14"
           >
-            {/* Brand Logo */}
+            {/* BRAND */}
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex min-w-0 shrink-0 items-center"
               aria-label="OnlineShop4U home"
+              className="group flex shrink-0 items-center gap-2"
             >
-              <img
-                src={logo}
-                alt="OnlineShop4U"
-                className="h-9 w-auto max-w-[155px] object-contain sm:h-11 sm:max-w-[210px] lg:max-w-[240px]"
-              />
-              <small className="text-2xl font-bold text-[#35233A]">
-                OnlineShop4U
-              </small>
+              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
+                <img
+                  src={logo}
+                  alt=""
+                  className="h-full w-full object-contain p-1"
+                />
+              </span>
+
+              <span className="whitespace-nowrap text-[19px] font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-[21px]">
+                OnlineShop<span className="text-[#bd527d]">4U</span>
+              </span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden items-center gap-6 md:flex lg:gap-9">
+            {/* DESKTOP LINKS */}
+            <div className="hidden items-center gap-1 md:flex">
               {[
-                { label: "Templates", ref: templatesRef },
-                { label: "Features", ref: featuresRef },
-                { label: "Pricing", ref: pricingRef },
-              ].map(({ label, ref }) => (
+                { label: "Home", id: "home", ref: homeRef },
+                { label: "Templates", id: "templates", ref: templatesRef },
+                { label: "Features", id: "features", ref: featuresRef },
+                { label: "Pricing", id: "pricing", ref: pricingRef },
+              ].map(({ label, id, ref }) => (
                 <button
-                  key={label}
+                  key={id}
                   type="button"
                   onClick={() => scrollTo(ref)}
-                  className="relative whitespace-nowrap py-2 text-sm font-medium text-[#514657] transition-colors duration-200 hover:text-[#a84f72] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:rounded-full after:bg-[#b75e7c] after:transition-all hover:after:w-full"
+                  className={cx(
+                    "relative rounded-full px-4 py-2.5 text-[13px] font-semibold transition-all duration-200 lg:px-5 lg:text-sm",
+                    activeSection === id
+                      ? "bg-[#f8edf2] text-[#a74777]"
+                      : "text-[#655968] hover:bg-[#f8edf2] hover:text-[#a74777]",
+                  )}
                 >
                   {label}
+
+                  {activeSection === id && (
+                    <motion.span
+                      layoutId="navbar-active-indicator"
+                      className="absolute inset-x-4 -bottom-[2px] h-[2px] rounded-full bg-[#b75e7c]"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
                 </button>
               ))}
             </div>
 
-            {/* Desktop Actions */}
-            <div className="hidden shrink-0 items-center gap-3 md:flex lg:gap-5">
+            {/* DESKTOP ACTIONS */}
+            <div className="hidden items-center gap-3 md:flex">
               {user ? (
                 <button
                   type="button"
                   onClick={handleDashboard}
-                  className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8eaf0] hover:text-[#a84f72]"
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf2] hover:text-[#a74777]"
                 >
+                  <LayoutDashboard size={16} />
                   Dashboard
                 </button>
               ) : (
                 <Link
                   to="/login"
-                  className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8eaf0] hover:text-[#a84f72]"
+                  className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf2] hover:text-[#a74777]"
                 >
                   Log in
                 </Link>
@@ -846,133 +916,274 @@ export default function LandingPage() {
 
               <Link
                 to={user ? "/client/My-Shop" : "/register"}
-                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#49334b] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#49334b]/10 transition duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84f72] focus-visible:ring-offset-2 lg:px-6"
+                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#49334b] px-5 py-2.5 text-sm font-bold text-white shadow-[0_5px_15px_rgba(73,51,75,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-[0_8px_22px_rgba(73,51,75,0.23)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84f72] focus-visible:ring-offset-2"
               >
                 {user ? "Open dashboard" : "Get started"}
                 <ArrowUpRight
                   size={16}
-                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </Link>
             </div>
 
-            {/* Mobile Menu Toggle */}
+            {/* MOBILE MENU BUTTON */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#eadfe4] bg-white/80 text-[#49334b] transition hover:border-[#d7b4c4] hover:bg-[#f9edf2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84f72] md:hidden"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#eadfe4] bg-white text-[#49334b] shadow-sm transition-all duration-200 hover:border-[#d9b4c5] hover:bg-[#f9edf2] active:scale-95 md:hidden"
             >
-              {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={mobileMenuOpen ? "close" : "menu"}
+                  initial={{ opacity: 0, rotate: -70, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 70, scale: 0.7 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+                </motion.span>
+              </AnimatePresence>
             </button>
           </nav>
 
-          {/* Mobile Navigation Panel */}
-          <div
-            id="mobile-navigation"
-            className={cx(
-              "grid overflow-hidden border-t border-[#eadfe4]/80 bg-[#fffaf9]",
-              "transition-[grid-template-rows,opacity] duration-300 ease-in-out md:hidden",
-              mobileMenuOpen
-                ? "grid-rows-[1fr] opacity-100"
-                : "pointer-events-none grid-rows-[0fr] opacity-0",
-            )}
-            aria-hidden={!mobileMenuOpen}
-          >
-            <div className="min-h-0 overflow-hidden">
-              <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-                {[
-                  { label: "Templates", ref: templatesRef },
-                  { label: "Features", ref: featuresRef },
-                  { label: "Pricing", ref: pricingRef },
-                ].map(({ label, ref }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    tabIndex={mobileMenuOpen ? 0 : -1}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      scrollTo(ref);
-                    }}
-                    className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf1] hover:text-[#a84f72]"
-                  >
-                    {label}
-                    <ArrowUpRight size={15} className="opacity-60" />
-                  </button>
-                ))}
+          {/* ================= MOBILE NAVIGATION ================= */}
+          <AnimatePresence initial={false}>
+            {mobileMenuOpen && (
+              <motion.div
+                id="mobile-navigation"
+                key="mobile-navigation"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{
+                  height: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: 0.2 },
+                }}
+                className="overflow-hidden border-t border-[#eadfe4]/80 bg-[#fffaf9] md:hidden"
+              >
+                <motion.div
+                  initial={{ y: -8 }}
+                  animate={{ y: 0 }}
+                  exit={{ y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="mx-auto flex w-full max-w-7xl flex-col px-4 pb-5 pt-3 sm:px-6"
+                >
+                  {/* Navigation Links */}
+                  {[
+                    { label: "Home", id: "home", ref: homeRef, icon: Home },
+                    {
+                      label: "Templates",
+                      id: "templates",
+                      ref: templatesRef,
+                      icon: LayoutDashboard,
+                    },
+                    {
+                      label: "Features",
+                      id: "features",
+                      ref: featuresRef,
+                      icon: Sparkles,
+                    },
+                    {
+                      label: "Pricing",
+                      id: "pricing",
+                      ref: pricingRef,
+                      icon: CreditCard,
+                    },
+                  ].map(({ label, id, ref, icon: Icon }, index) => {
+                    const isActive = activeSection === id;
 
-                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#eadfe4]/80 pt-4">
-                  {user ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        handleDashboard();
-                      }}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-[#e8dce3] px-3 py-3 text-center text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf1]"
-                    >
-                      Dashboard
-                    </button>
-                  ) : (
+                    return (
+                      <motion.button
+                        key={id}
+                        type="button"
+                        initial={{ opacity: 0, x: -12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          delay: index * 0.045,
+                          duration: 0.22,
+                        }}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          // Wait for the mobile menu closing animation to begin
+                          requestAnimationFrame(() => {
+                            scrollTo(ref);
+                          });
+                        }}
+                        aria-current={isActive ? "location" : undefined}
+                        className={cx(
+                          "group relative flex min-h-12 w-full items-center justify-between rounded-xl px-4 text-sm font-semibold transition-all duration-200",
+                          isActive
+                            ? "bg-[#f8edf2] text-[#a74777]"
+                            : "text-[#514657] hover:bg-[#f8edf2] hover:text-[#a74777]",
+                        )}
+                      >
+                        <span className="flex items-center gap-3">
+                          <Icon
+                            size={18}
+                            strokeWidth={isActive ? 2.2 : 1.8}
+                            className={cx(
+                              "transition-colors",
+                              isActive
+                                ? "text-[#b64f7c]"
+                                : "text-[#9b8995] group-hover:text-[#b64f7c]",
+                            )}
+                          />
+                          {label}
+                        </span>
+
+                        <span className="flex items-center gap-2">
+                          {isActive && (
+                            <motion.span
+                              layoutId="mobile-active-indicator"
+                              className="h-1.5 w-1.5 rounded-full bg-[#b64f7c]"
+                              transition={{
+                                type: "spring",
+                                stiffness: 400,
+                                damping: 28,
+                              }}
+                            />
+                          )}
+                          <ArrowUpRight
+                            size={16}
+                            className={cx(
+                              "transition-all duration-200",
+                              isActive
+                                ? "translate-x-0 text-[#b64f7c]"
+                                : "text-[#b5a5ae] group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                            )}
+                          />
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+
+                  {/* Account Actions */}
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#eadfe4] pt-4">
+                    {user ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          handleDashboard();
+                        }}
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e8dce3] bg-white px-3 text-sm font-semibold text-[#514657] transition hover:border-[#d9b4c5] hover:bg-[#f8edf2] active:scale-[0.98]"
+                      >
+                        <LayoutDashboard size={16} />
+                        Dashboard
+                      </button>
+                    ) : (
+                      <Link
+                        to="/login"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex min-h-11 items-center justify-center rounded-full border border-[#e8dce3] bg-white px-3 text-sm font-semibold text-[#514657] transition hover:border-[#d9b4c5] hover:bg-[#f8edf2] active:scale-[0.98]"
+                      >
+                        Log in
+                      </Link>
+                    )}
+
                     <Link
-                      to="/login"
+                      to={user ? "/client/My-Shop" : "/register"}
                       onClick={() => setMobileMenuOpen(false)}
-                      tabIndex={mobileMenuOpen ? 0 : -1}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-[#e8dce3] px-3 py-3 text-center text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf1]"
+                      className="group flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#49334b] px-3 text-sm font-bold text-white shadow-md shadow-[#49334b]/15 transition-all duration-300 hover:bg-[#35233a] active:scale-[0.98]"
                     >
-                      Log in
+                      {user ? "Open dashboard" : "Get started"}
+                      <ArrowUpRight
+                        size={15}
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
                     </Link>
-                  )}
-
-                  <Link
-                    to={user ? "/client/My-Shop" : "/register"}
-                    onClick={() => setMobileMenuOpen(false)}
-                    tabIndex={mobileMenuOpen ? 0 : -1}
-                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#49334b] px-3 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#35233a]"
-                  >
-                    {user ? "Open dashboard" : "Get started"}
-                    <ArrowUpRight size={15} />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </header>
 
         {/* HERO SECTION */}
         <section
+          id="home"
           ref={homeRef}
           className="relative isolate overflow-hidden bg-[#f8e9c9]"
         >
           {/* Animated background */}
           <HeroBackground />
 
-          <div className="relative mx-auto grid max-h-[90vh] min-h-[600px] max-w-[1600px] items-center gap-8 px-3 py-4 sm:px-8 sm:py-16 sm:max-h-[90vh] lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr] lg:gap-5 lg:px-12 lg:py-12 xl:px-16">
+          <div className="relative mx-auto grid max-h-[90vh] min-h-[600px] max-w-[1600px] items-center gap-8 px-2 py-4 sm:px-8 sm:py-16 sm:max-h-[90vh] lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr] lg:gap-5 lg:px-12 lg:py-12 xl:px-16">
             {/* LEFT CONTENT */}
             <Reveal className="relative z-20 mx-auto w-full max-w-2xl lg:mx-0">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#141414] sm:text-sm">
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#141414] sm:text-sm">
                 Your store. Your brand.
               </p>
 
-              <h2 className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] leading-[0.99] tracking-[-0.065em] text-[#24172c] font-bold">
+              {/* <h2 className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] leading-[0.99] tracking-[-0.065em] text-[#24172c] font-bold">
                 Create your own
                 <span className="mt-0 font-bold block text-[#c24f6d]">
                   online store.
                 </span>
-              </h2>
+              </h2> */}
 
-              <p className="mt-4 max-w-[440px] text-md leading-6 text-[#1a1a1a] sm:text-xl sm:leading-7">
+              <motion.h2
+                initial="hidden"
+                animate="visible"
+                variants={{
+                  hidden: {},
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.25,
+                      delayChildren: 0.15,
+                    },
+                  },
+                }}
+                className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] font-bold leading-[0.99] tracking-[-0.065em] text-[#24172c]"
+              >
+                <motion.span
+                  className="block"
+                  variants={{
+                    hidden: { opacity: 0, y: 18 },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        duration: 1.1,
+                        ease: [0.16, 1, 0.3, 1],
+                      },
+                    },
+                  }}
+                >
+                  Create your own
+                </motion.span>
+
+                <motion.span
+                  className="mt-0 block text-[#c24f6d]"
+                  variants={{
+                    hidden: { opacity: 0, y: 18 },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        duration: 1.2,
+                        ease: [0.16, 1, 0.3, 1],
+                      },
+                    },
+                  }}
+                >
+                  online store.
+                </motion.span>
+              </motion.h2>
+
+              <p className="mt-4 max-w-screen sm:max-w-[440px] text-md leading-6 text-[#1a1a1a] sm:text-xl sm:leading-7">
                 Choose a package. Pick a template.
                 <br /> Start selling with your own ecommerce website.
               </p>
 
-              <div className="mt-7 flex items-center gap-5 sm:gap-3">
+              <div className="mt-7 flex items-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => scrollTo(pricingRef)}
-                  className="group inline-flex items-center justify-center gap-1 rounded-full bg-[#49334b] px-4 py-3  sm:px-6 sm:py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49334b] focus-visible:ring-offset-2"
+                  className="group inline-flex items-center justify-center gap-1 rounded-full bg-[#49334b] px-3 py-3  sm:px-6 sm:py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49334b] focus-visible:ring-offset-2"
                 >
                   Choose your package
                   <ArrowUpRight
@@ -984,7 +1195,7 @@ export default function LandingPage() {
                 <button
                   type="button"
                   onClick={() => scrollTo(templatesRef)}
-                  className="inline-flex items-center gap-1 rounded-full px-4 py-3 sm:px-4 sm:py-3.5 text-xs sm:text-lg font-bold text-[#aa3f78] transition hover:bg-white/60"
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-3 sm:px-4 sm:py-3.5 text-xs sm:text-lg font-bold text-[#aa3f78] transition hover:bg-white/60"
                 >
                   Explore templates
                   <ArrowRight size={16} />
@@ -994,9 +1205,9 @@ export default function LandingPage() {
               {/* Hero Trust Features */}
               <div
                 className="
-  mt-5 flex w-full flex-wrap
+  mt-5 flex w-full flex-nowrap
   items-center justify-center
-  gap-2 sm:mt-6 sm:justify-start sm:gap-3
+  gap-1 sm:mt-6 sm:justify-start sm:gap-3
 "
               >
                 {[
@@ -1151,6 +1362,7 @@ export default function LandingPage() {
             })()}
           </div>
         </section>
+
         {/* TEMPLATES SECTION — REDESIGNED FROM SCRATCH */}
         <section
           ref={templatesRef}
@@ -1409,7 +1621,7 @@ export default function LandingPage() {
                     className={cx(
                       `
             group relative min-w-0
-            overflow-hidden rounded-2xl border
+            overflow-hidden rounded-md border
             p-2 shadow-sm
             transition-shadow duration-300
             hover:shadow-lg
@@ -1459,7 +1671,7 @@ export default function LandingPage() {
                       <span
                         className={cx(
                           `
-                absolute left-2 top-2
+                absolute left-0 -top-2
                 rounded-full border border-white/80
                 px-2.5 py-1 text-[10px]
                 font-bold shadow-sm backdrop-blur-md
@@ -1668,7 +1880,7 @@ export default function LandingPage() {
                       </div>
 
                       {/* Title and arrow */}
-                      <div className="relative flex min-w-0 items-center justify-between gap-1.5 pt-2">
+                      <div className="relative flex min-w-0 items-center justify-between gap-1.5 pt-0 px-2">
                         <h3 className="min-w-0 text-[12px] font-extrabold leading-snug tracking-tight text-[#32243a] sm:text-sm xl:text-[13px]">
                           {feature.title}
                         </h3>
@@ -1688,7 +1900,7 @@ export default function LandingPage() {
                       </div>
 
                       {/* Short description */}
-                      <p className="relative mt-1 text-[10px] leading-[1.5] text-[#756a79] sm:text-xs">
+                      <p className="relative mt-1 text-[10px] leading-[1.5] text-[#756a79] sm:text-xs px-2">
                         {feature.desc}
                       </p>
                     </motion.article>
@@ -1961,7 +2173,7 @@ export default function LandingPage() {
         </section> */}
 
         {/* BENEFITS SECTION — PRODUCTION READY */}
-        <section className="relative isolate overflow-hidden bg-[#fffaf8] px-2 py-4 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
+        <section className="relative isolate overflow-hidden bg-[#fffaf8] px-2 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
           {/* Background decoration */}
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
             <div className="absolute -left-36 top-20 h-80 w-80 rounded-full bg-[#ffe9c8]/55 blur-3xl" />
@@ -2208,7 +2420,7 @@ export default function LandingPage() {
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, amount: 0.2 }}
                       transition={{ duration: 0.4, delay: index * 0.06 }}
-                      className="flex min-w-0 items-start gap-3 rounded-2xl border border-[#f0e6ed] bg-white/70 p-3 transition-colors duration-300 hover:border-[#e3c0d3] hover:bg-white sm:p-3.5"
+                      className="flex min-w-0 items-start gap-3 rounded-md border border-[#f0e6ed] bg-white/70 p-3 transition-colors duration-300 hover:border-[#e3c0d3] hover:bg-white sm:p-3.5"
                     >
                       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f9e5ef] text-[#a94375]">
                         <Check size={15} strokeWidth={2.7} />
@@ -2748,7 +2960,7 @@ export default function LandingPage() {
                 Ready when you are
               </motion.p>
 
-              <h2 className="mt-2 text-3xl font-black tracking-[-0.05em] text-[#26182e] sm:text-4xl">
+              <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] text-[#26182e] sm:text-4xl ">
                 Your next store{" "}
                 <span className="relative inline-block">
                   <motion.span
