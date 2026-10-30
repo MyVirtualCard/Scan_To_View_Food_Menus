@@ -10,6 +10,7 @@ import {
   ArrowRight,
   ArrowRightFromLine,
   ArrowUpRight,
+  Boxes,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -25,13 +26,16 @@ import {
   Mail,
   Menu,
   MessageCircle,
+  MonitorSmartphone,
   Package,
+  Palette,
   ShieldCheck,
   Shirt,
   ShoppingBag,
   ShoppingCart,
   Smartphone,
   Sparkles,
+  Store,
   TrendingUp,
   Truck,
   Users,
@@ -70,6 +74,7 @@ import orderDashboard from "../../assets/Landingpage/order-management.png";
 import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
 import onlinePayments from "../../assets/Landingpage/online-payments.png";
 import HeroBackground from "./HeroBackground";
+import StoreShowcase from "../../assets/Landingpage/Shopping_Storefront_Scene.png";
 const templates = [
   {
     image: fashion,
@@ -2172,294 +2177,322 @@ export default function LandingPage() {
           </div>
         </section> */}
 
-        {/* BENEFITS SECTION — PRODUCTION READY */}
-        <section className="relative isolate overflow-hidden bg-[#fffaf8] px-2 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
-          {/* Background decoration */}
+        {/* =========================================================
+    ONLINE SHOP 4U — PLATFORM SHOWCASE SECTION
+========================================================= */}
+        <section
+          id="platform"
+          className="relative isolate overflow-hidden bg-[#fff9f7] py-6 sm:py-6 lg:py-6"
+        >
+          {/* Background atmosphere */}
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <div className="absolute -left-36 top-20 h-80 w-80 rounded-full bg-[#ffe9c8]/55 blur-3xl" />
-            <div className="absolute -right-28 bottom-0 h-96 w-96 rounded-full bg-[#eadfff]/55 blur-3xl" />
-            <div className="absolute right-[35%] top-0 h-64 w-64 rounded-full bg-[#f9dce8]/40 blur-3xl" />
+            <div className="absolute -left-40 top-10 h-[380px] w-[380px] rounded-full bg-[#f9dce8]/50 blur-[100px]" />
+            <div className="absolute -right-40 top-40 h-[420px] w-[420px] rounded-full bg-[#fbe6d2]/60 blur-[110px]" />
+            <div className="absolute bottom-0 left-[35%] h-72 w-72 rounded-full bg-[#eee5ff]/40 blur-[100px]" />
           </div>
 
-          <div className="mx-auto grid max-w-[1350px] grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
-            {/* LEFT: STORE DASHBOARD VISUAL */}
+          <div className="mx-auto max-w-[1350px] px-2 sm:px-2 lg:px-2">
+            {/* ================= SECTION INTRO ================= */}
             <Reveal>
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className="relative mx-auto w-full max-w-[590px]"
-              >
-                {/* Floating status badge */}
+              <div className="mx-start mb-2 max-w-8xl text-start sm:mb-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#f0dce7] bg-white/80 px-4 py-2 shadow-sm">
+                  <Sparkles size={15} className="text-[#c0527d]" />
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#a34e70] sm:text-xs">
+                    Your business, made simpler
+                  </span>
+                </div>
+
+                <h2 className="mt-2 text-2xl font-bold leading-[1.04] tracking-[-0.055em] text-[#302139] sm:text-4xl lg:text-5xl">
+                  Everything your online store
+                  <span className="block bg-gradient-to-r from-[#d34d7b] via-[#b34b83] to-[#8151a0] bg-clip-text text-transparent">
+                    needs to grow.
+                  </span>
+                </h2>
+
+                <p className="mx-start mt-2 max-w-2xl text-sm leading-5 text-[#817283] sm:text-lg sm:leading-6">
+                  Create your storefront, showcase your products and manage your
+                  business from one connected ecommerce platform.
+                </p>
+              </div>
+            </Reveal>
+
+            {/* ================= MAIN SHOWCASE ================= */}
+            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-12 xl:gap-20">
+              {/* LEFT: PRODUCT VISUAL */}
+              <Reveal>
                 <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute -right-1 -top-5 z-20 flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-2.5 shadow-lg shadow-[#46314f]/10 sm:-right-4 sm:px-4"
+                  initial={{ opacity: 0, x: -25 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative mx-auto w-full max-w-[560px]"
                 >
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  </span>
-                  <span className="text-[11px] font-bold text-[#44364c] sm:text-xs">
-                    Store overview
-                  </span>
-                  <span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-bold text-emerald-700">
-                    LIVE
-                  </span>
-                </motion.div>
+                  {/* Visual background */}
+                  <div className="absolute inset-[8%] rounded-full bg-gradient-to-br from-[#f9d8e6]/70 via-[#ffe9d9]/70 to-[#eee3ff]/60 blur-[55px]" />
 
-                {/* Dashboard card */}
-                <div className="relative overflow-hidden rounded-md border border-white/90 bg-white/90 p-4 shadow-[0_30px_90px_-35px_rgba(71,42,78,0.28)] backdrop-blur-xl sm:rounded-[34px] sm:p-7">
-                  <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gradient-to-br from-[#f9dce9] to-transparent opacity-70 blur-2xl" />
+                  {/* Soft visual frame */}
+                  <div className="relative overflow-hidden rounded-[30px] border border-white/80 bg-gradient-to-br from-[#fff0f1]/90 via-[#fff8f2]/90 to-[#f7ecff]/80 p-2 shadow-[0_25px_80px_rgba(73,51,75,0.10)] sm:rounded-[38px] sm:p-5">
+                    {/* Top label */}
+                    <div className="relative z-10 flex items-center justify-between gap-2 px-2 pt-2 sm:px-3">
+                      <div>
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#b34e78]">
+                          Your digital storefront
+                        </p>
+                        <p className="mt-1 text-xs font-bold text-[#49334b] sm:text-sm">
+                          Made to impress customers
+                        </p>
+                      </div>
 
-                  <div className="relative flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#a34e70]">
-                        Your business at a glance
-                      </p>
-                      <h3 className="mt-2 text-xl font-black tracking-tight text-[#26192f] sm:text-2xl">
-                        Store dashboard
-                      </h3>
-                      <p className="mt-1 text-xs text-[#8a7c90]">
-                        Your essentials, all in one place
-                      </p>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#a74777] shadow-sm">
+                        <Store size={19} />
+                      </span>
                     </div>
 
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#49334b] text-white shadow-lg shadow-[#49334b]/20 sm:h-12 sm:w-12">
-                      <LayoutDashboard size={23} />
+                    {/* Main transparent artwork */}
+                    <motion.div
+                      animate={{ y: [0, -7, 0] }}
+                      transition={{
+                        duration: 6,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                      className="relative z-[1] mx-auto -mt-1 w-full"
+                    >
+                      <img
+                        src={StoreShowcase}
+                        alt="OnlineShop4U mobile storefront with products, shopping cart and ecommerce features"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="mx-auto block h-auto max-h-[530px] w-full select-none object-contain drop-shadow-[0_20px_25px_rgba(196,83,125,0.12)]"
+                      />
+                    </motion.div>
+
+                    {/* Bottom visual label */}
+                    <div className="relative z-10 mx-2 mb-2 flex items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/75 p-3 shadow-sm backdrop-blur-xl sm:mx-3 sm:p-4">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f9e5ee] text-[#b34e78]">
+                          <Smartphone size={18} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-[#49334b]">
+                            Mobile-ready shopping
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-[#928494]">
+                            A smooth experience on every screen
+                          </p>
+                        </div>
+                      </div>
+
+                      <CheckCircle2
+                        size={19}
+                        className="shrink-0 text-[#37a477]"
+                      />
                     </div>
                   </div>
 
-                  {/* Metric cards */}
-                  <div className="relative mt-7 grid grid-cols-2 gap-3 sm:gap-4">
+                  {/* Floating feature badge */}
+                  <motion.div
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{
+                      duration: 4.5,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="absolute -right-1 -bottom-12 sm:top-[15%] z-20 flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-2.5 shadow-[0_12px_35px_rgba(73,51,75,0.12)] sm:-right-5 sm:px-4 h-fit"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff0d9] text-[#bd7a24]">
+                      <ShoppingBag size={18} />
+                    </span>
+                    <div>
+                      <p className="text-[10px] font-extrabold text-[#49334b] sm:text-xs">
+                        Your own store
+                      </p>
+                      <p className="text-[9px] text-[#948697] sm:text-[10px]">
+                        Your brand, your way
+                      </p>
+                    </div>
+                  </motion.div>
+
+                  {/* Decorative glow bubble */}
+                  <motion.div
+                    animate={{ scale: [1, 1.12, 1], opacity: [0.5, 0.9, 0.5] }}
+                    transition={{
+                      duration: 5,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute -bottom-3 -left-3 h-16 w-16 rounded-full border border-[#edb5ca]/60 bg-[#f9dce8]/30 blur-[1px]"
+                  />
+                </motion.div>
+              </Reveal>
+
+              {/* RIGHT: FEATURE STORY */}
+              <Reveal delay={0.12}>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#b34e78] sm:text-xs">
+                    Everything works together
+                  </span>
+
+                  <h3 className="mt-3 max-w-xl text-2xl font-black leading-[1.12] tracking-[-0.045em] text-[#302139] sm:text-3xl lg:text-[38px]">
+                    From your first product to your next big order.
+                  </h3>
+
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-[#817283] sm:text-base sm:leading-8">
+                    Running an online store shouldn't mean managing disconnected
+                    tools. Bring your storefront, products, orders and customer
+                    experience together with OnlineShop4U.
+                  </p>
+
+                  {/* Feature rows */}
+                  <div className="mt-7 space-y-3 sm:mt-9">
                     {[
                       {
-                        label: "Products",
-                        value: String(items?.length || 0),
+                        icon: Palette,
+                        title: "Make your store look like your brand",
+                        description:
+                          "Choose a design template and create a storefront that reflects your business.",
+                        tone: "bg-[#f9e5ee] text-[#b34e78]",
+                      },
+                      {
                         icon: Package,
-                        tone: "bg-[#fff3d9] text-[#a9680c]",
-                        trend: "Catalog",
+                        title: "Keep your products organized",
+                        description:
+                          "Manage product listings, images, categories and your store catalog.",
+                        tone: "bg-[#fff0d9] text-[#b47720]",
                       },
                       {
-                        label: "Categories",
-                        value: String(category?.length || 0),
-                        icon: Layers,
-                        tone: "bg-[#eee6ff] text-[#7749c6]",
-                        trend: "Organized",
-                      },
-                      {
-                        label: "Orders",
-                        value: String(activeOrders),
                         icon: ShoppingCart,
-                        tone: "bg-[#ffe8df] text-[#bc6037]",
-                        trend: "Order activity",
+                        title: "Manage orders with confidence",
+                        description:
+                          "Keep track of customer purchases and your order workflow.",
+                        tone: "bg-[#eee7ff] text-[#7953b5]",
                       },
                       {
-                        label: "Customers",
-                        value: String(clients?.length || 0),
-                        icon: Users,
-                        tone: "bg-[#dff7e8] text-[#208452]",
-                        trend: "Customer base",
+                        icon: CreditCard,
+                        title: "Connect your payment options",
+                        description:
+                          "Integrate supported payment methods for your checkout experience.",
+                        tone: "bg-[#e4f5e9] text-[#29875a]",
                       },
-                    ].map((stat, index) => {
-                      const Icon = stat.icon;
+                    ].map((feature, index) => {
+                      const FeatureIcon = feature.icon;
 
                       return (
                         <motion.div
-                          key={stat.label}
-                          initial={{ opacity: 0, y: 14 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
+                          key={feature.title}
+                          initial={{ opacity: 0, x: 18 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
                           transition={{
-                            duration: 0.45,
-                            delay: 0.12 + index * 0.08,
+                            duration: 0.5,
+                            delay: index * 0.09,
+                            ease: "easeOut",
                           }}
-                          whileHover={{ y: -3 }}
-                          className="min-w-0 rounded-[20px] border border-[#f0e9ef] bg-white p-3.5 transition-shadow hover:shadow-md sm:rounded-[22px] sm:p-5"
+                          whileHover={{ x: 4 }}
+                          className="group flex min-w-0 items-start gap-3.5 rounded-2xl border border-[#f0e5eb] bg-white/80 p-3.5 transition-all duration-300 hover:border-[#e4bfd0] hover:bg-white hover:shadow-[0_10px_30px_rgba(73,51,75,0.06)] sm:gap-4 sm:p-4"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-[11px] font-semibold text-[#83768b] sm:text-xs">
-                              {stat.label}
-                            </span>
-                            <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${stat.tone}`}
-                            >
-                              <Icon size={18} />
-                            </span>
+                          <span
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${feature.tone}`}
+                          >
+                            <FeatureIcon size={20} strokeWidth={1.9} />
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-xs font-extrabold leading-5 text-[#49334b] sm:text-sm">
+                              {feature.title}
+                            </h4>
+                            <p className="mt-1 text-[11px] leading-5 text-[#8b7e8d] sm:text-xs sm:leading-6">
+                              {feature.description}
+                            </p>
                           </div>
 
-                          <p className="mt-4 break-words text-2xl font-black tracking-tight text-[#26192f] sm:text-3xl">
-                            {stat.value}
-                          </p>
-
-                          <p className="mt-1 text-[10px] font-medium text-[#92869a]">
-                            {stat.trend}
-                          </p>
+                          <ArrowUpRight
+                            size={16}
+                            className="mt-1 shrink-0 text-[#c18ba2] opacity-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                          />
                         </motion.div>
                       );
                     })}
                   </div>
 
-                  {/* Revenue panel — only for logged-in users */}
-                  {user && (
-                    <div className="relative mt-4 flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#49334b] to-[#76506f] p-4 text-white sm:p-5">
-                      <div>
-                        <p className="text-[10px] font-semibold text-white/70 sm:text-xs">
-                          Recorded revenue
-                        </p>
-                        <p className="mt-1 text-xl font-black sm:text-2xl">
-                          ₹{Number(revenue || 0).toLocaleString("en-IN")}
-                        </p>
-                      </div>
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                        <IndianRupee size={21} />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Dashboard footer */}
-                  <div className="relative mt-4 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3.5 sm:p-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
-                      <CheckCircle2 size={21} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#28583f] sm:text-sm">
-                        Everything in one dashboard
-                      </p>
-                      <p className="mt-1 text-[10px] leading-4 text-[#63836f] sm:text-xs">
-                        Products, orders and customers stay organized.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom floating badge */}
-                <motion.div
-                  animate={{ y: [0, 5, 0] }}
-                  transition={{
-                    duration: 4.5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute -bottom-5 left-3 z-20 flex items-center gap-2.5 rounded-2xl border border-white bg-white px-3 py-2.5 shadow-xl sm:-left-5 sm:px-4"
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff0d7] text-[#a9680c]">
-                    <ShoppingBag size={18} />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-extrabold text-[#302239] sm:text-xs">
-                      Your store, your brand
-                    </p>
-                    <p className="mt-0.5 text-[9px] text-[#8a7c90] sm:text-[10px]">
-                      Built to grow with you
-                    </p>
-                  </div>
-                </motion.div>
-              </motion.div>
-            </Reveal>
-
-            {/* RIGHT: VALUE PROPOSITION */}
-            <Reveal delay={0.12}>
-              <div className="min-w-0 pt-2 lg:pt-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#f0dce7] bg-white/80 px-3.5 py-2 shadow-sm">
-                  <Sparkles size={15} className="text-[#b04775]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a34e70] sm:text-xs">
-                    Made for growing businesses
-                  </span>
-                </div>
-
-                <h2 className="mt-2 text-3xl font-bold leading-[1] tracking-[-0.055em] text-[#24172d] sm:text-4xl md:text-5xl xl:text-[3rem]">
-                  Your business deserves <br />
-                  <span className="bg-gradient-to-r from-[#d84b80] to-[#8d3c9e] bg-clip-text text-transparent">
-                    more than just a website.
-                  </span>
-                </h2>
-
-                <p className="mt-2 max-w-xl text-sm leading-7 text-[#74687b] sm:text-base sm:leading-8">
-                  Give customers a beautiful place to browse and buy while you
-                  manage products, orders and daily store operations from one
-                  connected platform.
-                </p>
-
-                {/* Benefits list */}
-                <div className="mt-7 space-y-3 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-x-5 sm:gap-y-4 sm:space-y-0">
-                  {[
-                    {
-                      title: "Mobile-ready storefront",
-                      desc: "A shopping experience for every screen.",
-                    },
-                    {
-                      title: "Product & category tools",
-                      desc: "Keep your catalog organized.",
-                    },
-                    {
-                      title: "Order tracking workflow",
-                      desc: "Follow orders through each stage.",
-                    },
-                    {
-                      title: "Payment-ready checkout",
-                      desc: "Support your configured payment options.",
-                    },
-                    {
-                      title: "Custom domain options",
-                      desc: "Build a recognizable online brand.",
-                    },
-                    {
-                      title: "WhatsApp enquiries",
-                      desc: "Make customer communication easier.",
-                    },
-                  ].map((benefit, index) => (
-                    <motion.div
-                      key={benefit.title}
-                      initial={{ opacity: 0, x: 12 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.4, delay: index * 0.06 }}
-                      className="flex min-w-0 items-start gap-3 rounded-md border border-[#f0e6ed] bg-white/70 p-3 transition-colors duration-300 hover:border-[#e3c0d3] hover:bg-white sm:p-3.5"
+                  {/* CTA */}
+                  <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <Link
+                      to="/register"
+                      className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a74777] focus-visible:ring-offset-2"
                     >
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f9e5ef] text-[#a94375]">
-                        <Check size={15} strokeWidth={2.7} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold leading-5 text-[#38283f] sm:text-sm">
-                          {benefit.title}
-                        </p>
-                        <p className="mt-0.5 text-[10px] leading-5 text-[#83768a] sm:text-xs">
-                          {benefit.desc}
-                        </p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+                      Build your online store
+                      <ArrowUpRight
+                        size={17}
+                        className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
+                    </Link>
 
-                {/* CTA */}
-                <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-                  <Link
-                    to="/register"
-                    className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-xl"
+                    <p className="flex items-center justify-center gap-2 text-[11px] font-medium text-[#8b7e8d] sm:justify-start">
+                      <ShieldCheck
+                        size={16}
+                        className="shrink-0 text-[#b34e78]"
+                      />
+                      Simple setup. Built for everyday selling.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+
+            {/* ================= BOTTOM THREE PILLARS ================= */}
+            <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#eddee7] pt-4 sm:grid-cols-3 sm:gap-5 lg:mt-3">
+              {[
+                {
+                  icon: MonitorSmartphone,
+                  title: "Sell on every screen",
+                  description:
+                    "Give customers a responsive shopping experience.",
+                  tone: "bg-[#f9e5ee] text-[#b34e78]",
+                },
+                {
+                  icon: Boxes,
+                  title: "Manage in one place",
+                  description: "Keep your store essentials organized.",
+                  tone: "bg-[#fff0d9] text-[#b47720]",
+                },
+                {
+                  icon: TrendingUp,
+                  title: "Grow your brand",
+                  description: "Build a recognizable online presence.",
+                  tone: "bg-[#eee7ff] text-[#7953b5]",
+                },
+              ].map((item, index) => {
+                const PillarIcon = item.icon;
+
+                return (
+                  <motion.div
+                    key={item.title}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.45, delay: index * 0.1 }}
+                    className="flex items-center gap-3 rounded-2xl border border-[#f0e5eb] bg-white/70 p-4 sm:border-transparent sm:bg-transparent sm:p-3"
                   >
-                    Start building your store
-                    <ArrowUpRight
-                      size={17}
-                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </Link>
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.tone}`}
+                    >
+                      <PillarIcon size={20} />
+                    </span>
 
-                  <p className="flex items-center justify-center gap-2 text-xs text-[#827589] sm:justify-start">
-                    <ShieldCheck
-                      size={16}
-                      className="shrink-0 text-emerald-600"
-                    />
-                    Simple setup. Tools built for everyday selling.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-extrabold text-[#49334b] sm:text-sm">
+                        {item.title}
+                      </h4>
+                      <p className="mt-1 text-[10px] leading-5 text-[#8b7e8d] sm:text-xs">
+                        {item.description}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
