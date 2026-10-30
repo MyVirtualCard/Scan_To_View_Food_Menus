@@ -714,24 +714,35 @@ export default function LandingPage() {
   }, [isAllTemplates, filteredTemplates.length]);
 
   const [activePlanIndex, setActivePlanIndex] = useState(0);
-  const [pausePlanSlider, setPausePlanSlider] = useState(false);
+  const [isPlanPaused, setIsPlanPaused] = useState(false);
+
   const shouldReduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (displayedPlans.length <= 1 || pausePlanSlider || shouldReduceMotion) {
-      return;
-    }
+  const changePlan = (direction) => {
+    setActivePlanIndex((current) => {
+      const total = displayedPlans.length;
 
-    const interval = window.setInterval(() => {
-      setActivePlanIndex((current) => (current + 1) % displayedPlans.length);
-    }, 4000);
+      if (!total) return 0;
 
-    return () => window.clearInterval(interval);
-  }, [displayedPlans.length, pausePlanSlider, shouldReduceMotion]);
+      return (current + direction + total) % total;
+    });
+  };
 
+  // Reset when plans change
   useEffect(() => {
     setActivePlanIndex(0);
   }, [productType, yearly, displayedPlans.length]);
+
+  // Automatic slideshow
+  useEffect(() => {
+    if (displayedPlans.length <= 1 || isPlanPaused) return;
+
+    const timer = window.setInterval(() => {
+      setActivePlanIndex((current) => (current + 1) % displayedPlans.length);
+    }, 4000);
+
+    return () => window.clearInterval(timer);
+  }, [displayedPlans.length, isPlanPaused]);
   return (
     <>
       <Helmet>
@@ -980,7 +991,14 @@ export default function LandingPage() {
                 </button>
               </div>
 
-              <div className="mt-6 flex items-center  gap-2 sm:gap-3">
+              {/* Hero Trust Features */}
+              <div
+                className="
+  mt-5 flex w-full flex-wrap
+  items-center justify-center
+  gap-2 sm:mt-6 sm:justify-start sm:gap-3
+"
+              >
                 {[
                   { icon: Code2, label: "No coding required" },
                   { icon: Smartphone, label: "Mobile-ready" },
@@ -989,21 +1007,27 @@ export default function LandingPage() {
                   <div
                     key={label}
                     className="
-        inline-flex items-center gap-1.5
+        inline-flex min-h-9 shrink-0
+        items-center justify-center gap-1.5
         rounded-full border border-[#eadfe4]
-        bg-white/75 px-2 sm:px-3 py-2
-        text-[11px] font-medium text-[#6e5964]
-        shadow-sm backdrop-blur-sm
-        transition-colors duration-200
-        hover:border-[#d9a7bb] hover:bg-white
-        sm:text-xs
+        bg-white/80 px-2.5 py-2
+        text-[10px] font-semibold
+        text-[#6e5964]
+        shadow-[0_2px_8px_rgba(73,51,75,0.04)]
+        backdrop-blur-sm
+        transition-all duration-200
+        hover:border-[#d9a7bb]
+        hover:bg-white
+        sm:min-h-10 sm:gap-2
+        sm:px-3.5 sm:text-xs
       "
                   >
                     <Icon
                       size={14}
-                      strokeWidth={1.8}
-                      className="shrink-0 text-[#c65d83]"
+                      strokeWidth={1.9}
+                      className="shrink-0 text-[#c65d83] sm:h-4 sm:w-4"
                     />
+
                     <span className="whitespace-nowrap">{label}</span>
                   </div>
                 ))}
@@ -1016,8 +1040,22 @@ export default function LandingPage() {
         </section>
 
         {/* Three Steps */}
-        <section className="relative overflow-hidden border-y border-[#f0e4e9] bg-gradient-to-r from-[#fffaf0] via-white to-[#fff5f8]">
-          <div className="mx-auto max-w-8xl px-2 py-2 sm:px-6 sm:py-4 lg:px-10">
+        <section
+          className="
+  relative overflow-hidden
+  border-y border-[#f0e4e9]
+  bg-gradient-to-r
+  from-[#fffaf0] via-white to-[#fff5f8]
+"
+        >
+          <div
+            className="
+    mx-auto max-w-8xl
+    px-3 py-3
+    sm:px-6 sm:py-4
+    lg:px-10
+  "
+          >
             {(() => {
               const steps = [
                 {
@@ -1051,20 +1089,20 @@ export default function LandingPage() {
 
               return (
                 <>
-                  {/* Mobile continuous carousel */}
+                  {/* Mobile carousel */}
                   <MobileStepsCarousel steps={steps} />
 
-                  {/* Tablet and desktop layout */}
-                  <div className="hidden grid-cols-3 gap-0 sm:grid">
+                  {/* Desktop and tablet */}
+                  <div className="hidden grid-cols-3 items-center sm:grid">
                     {steps.map((step, i) => {
                       const StepIcon = step.icon;
 
                       return (
                         <Reveal key={step.n} delay={i * 0.1}>
-                          <div className="relative flex min-w-0 items-center justify-center gap-3 p-3 lg:gap-4">
+                          <div className="relative flex items-center justify-center gap-3 px-3 py-2 lg:gap-4">
                             <div
                               className={cx(
-                                "relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl",
+                                "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl lg:h-14 lg:w-14 lg:rounded-2xl",
                                 step.tone,
                               )}
                             >
@@ -1073,16 +1111,18 @@ export default function LandingPage() {
                                 strokeWidth={2.2}
                                 className={step.iconColor}
                               />
+
                               <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#49334b] px-1 text-[9px] font-extrabold text-white">
                                 {step.n}
                               </span>
                             </div>
 
                             <div className="min-w-0">
-                              <h3 className="text-sm font-extrabold leading-snug text-[#49334b] lg:text-[15px]">
+                              <h3 className="text-sm font-extrabold text-[#49334b] lg:text-[15px]">
                                 {step.title}
                               </h3>
-                              <p className="mt-1 text-xs leading-relaxed text-[#887987]">
+
+                              <p className="mt-1 text-xs text-[#887987]">
                                 {step.subtitle}
                               </p>
                             </div>
@@ -2287,24 +2327,41 @@ export default function LandingPage() {
 
             {/* Responsive Plan Cards */}
             <div className="mx-auto mt-5 max-w-7xl sm:mt-6">
-              {/* MOBILE — Auto Slideshow */}
+              {/* MOBILE — Swipe + Auto Pricing Carousel */}
               <div
                 className="sm:hidden"
-                onTouchStart={() => setIsPlanPaused(true)}
-                onTouchEnd={() => setIsPlanPaused(false)}
                 onMouseEnter={() => setIsPlanPaused(true)}
                 onMouseLeave={() => setIsPlanPaused(false)}
               >
                 {displayedPlans.length > 0 && (
                   <>
-                    {/* Single active plan */}
-                    <div className="mx-auto max-w-[390px] px-2 pt-3">
+                    <div className="mx-auto max-w-[390px] overflow-hidden px-2 pt-3">
                       <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                           key={`${displayedPlans[activePlanIndex].name}-${productType}`}
+                          drag={displayedPlans.length > 1 ? "x" : false}
+                          dragConstraints={{ left: 0, right: 0 }}
+                          dragElastic={0.2}
+                          dragDirectionLock
+                          onDragStart={() => setIsPlanPaused(true)}
+                          onDragEnd={(event, info) => {
+                            const swipeDistance = info.offset.x;
+                            const swipeVelocity = info.velocity.x;
+
+                            if (swipeDistance < -45 || swipeVelocity < -400) {
+                              changePlan(1);
+                            } else if (
+                              swipeDistance > 45 ||
+                              swipeVelocity > 400
+                            ) {
+                              changePlan(-1);
+                            }
+
+                            setIsPlanPaused(false);
+                          }}
                           initial={{
                             opacity: 0,
-                            x: shouldReduceMotion ? 0 : 30,
+                            x: shouldReduceMotion ? 0 : 45,
                           }}
                           animate={{
                             opacity: 1,
@@ -2312,12 +2369,13 @@ export default function LandingPage() {
                           }}
                           exit={{
                             opacity: 0,
-                            x: shouldReduceMotion ? 0 : -30,
+                            x: shouldReduceMotion ? 0 : -45,
                           }}
                           transition={{
                             duration: shouldReduceMotion ? 0 : 0.4,
-                            ease: "easeInOut",
+                            ease: [0.22, 1, 0.36, 1],
                           }}
+                          className="w-full touch-pan-y cursor-grab active:cursor-grabbing"
                         >
                           <PlanCard
                             plan={displayedPlans[activePlanIndex]}
@@ -2328,20 +2386,17 @@ export default function LandingPage() {
                       </AnimatePresence>
                     </div>
 
-                    {/* Carousel navigation */}
+                    {/* Navigation */}
                     {displayedPlans.length > 1 && (
                       <div className="mt-4 flex items-center justify-center gap-4">
                         <button
                           type="button"
                           aria-label="Previous plan"
-                          onClick={() =>
-                            setActivePlanIndex(
-                              (current) =>
-                                (current - 1 + displayedPlans.length) %
-                                displayedPlans.length,
-                            )
-                          }
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eadce6] bg-white text-[#a34e70] transition hover:bg-[#fff1f6]"
+                          onClick={() => {
+                            changePlan(-1);
+                            setIsPlanPaused(true);
+                          }}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eadce6] bg-white text-[#a34e70] active:scale-95"
                         >
                           <ChevronLeft size={18} />
                         </button>
@@ -2356,7 +2411,10 @@ export default function LandingPage() {
                               aria-current={
                                 activePlanIndex === index ? "true" : undefined
                               }
-                              onClick={() => setActivePlanIndex(index)}
+                              onClick={() => {
+                                setActivePlanIndex(index);
+                                setIsPlanPaused(true);
+                              }}
                               className={cx(
                                 "h-1.5 rounded-full transition-all duration-300",
                                 activePlanIndex === index
@@ -2370,13 +2428,11 @@ export default function LandingPage() {
                         <button
                           type="button"
                           aria-label="Next plan"
-                          onClick={() =>
-                            setActivePlanIndex(
-                              (current) =>
-                                (current + 1) % displayedPlans.length,
-                            )
-                          }
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eadce6] bg-white text-[#a34e70] transition hover:bg-[#fff1f6]"
+                          onClick={() => {
+                            changePlan(1);
+                            setIsPlanPaused(true);
+                          }}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eadce6] bg-white text-[#a34e70] active:scale-95"
                         >
                           <ChevronRight size={18} />
                         </button>
@@ -2384,12 +2440,13 @@ export default function LandingPage() {
                     )}
 
                     <p className="mt-2 text-center text-[10px] font-medium text-[#9a8997]">
-                      Plan {activePlanIndex + 1} of {displayedPlans.length}
+                      {activePlanIndex + 1} of {displayedPlans.length} plans
+                      <span className="mx-1.5">·</span>
+                      Swipe to explore
                     </p>
                   </>
                 )}
               </div>
-
               {/* TABLET + DESKTOP — Pricing Grid */}
               <div
                 className={cx(
