@@ -394,16 +394,16 @@ export default function Register() {
   });
 
   const inputBase =
-    "h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] text-sm text-[#35233a] outline-none transition-all duration-200 placeholder:text-[#b5a8b0] hover:!border-[#d9b5c6] focus:!border-[#b75e7c] focus:ring-4 focus:ring-[#b75e7c]/10";
+    "h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] text-md text-[#35233A] outline-none transition-all duration-200 placeholder:text-[#b5a8b0] hover:!border-[#d9b5c6] focus:!border-[#b75e7c] focus:ring-4 focus:ring-[#b75e7c]/10";
 
   const iconBase =
     "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[17px] text-[#a0929e]";
 
   const labelBase =
-    "mb-2 block text-[12px] font-bold tracking-wide text-[#514657]";
+    "mb-1 block text-[14px] font-bold tracking-wide text-[#35233A]";
 
   const errorClass =
-    "absolute -top-1 right-1 mt-1.5 block text-[11px] font-medium text-red-500";
+    "absolute top-0 right-2 mt-1.5 block text-[12px] font-medium text-red-500";
 
   return (
     <>
@@ -521,13 +521,13 @@ export default function Register() {
               className="relative z-10 w-full max-w-[520px]"
             >
               {/* Mobile logo */}
-              <div className="mb-3 flex items-center justify-between md:hidden">
+              <div className="mb-3 flex items-center justify-between md:hidden px-1">
                 <Link
                   to="/"
                   aria-label="OnlineShop4U home"
-                  className="flex justify-start place-items-center"
+                  className="flex justify-start place-items-center gap-2"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
+                  <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
                     <img
                       src={logo}
                       alt=""
@@ -535,14 +535,14 @@ export default function Register() {
                     />
                   </span>
 
-                  <span className="whitespace-nowrap text-[19px] font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-[21px]">
+                  <span className="whitespace-nowrap text-2xl font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-3xl">
                     OnlineShop<span className="text-[#bd527d]">4U</span>
                   </span>
                 </Link>
 
                 <Link
                   to="/login"
-                  className="group inline-flex items-center gap-1.5 text-xs font-bold text-[#a74777] transition-all duration-300 hover:text-[#49334b]"
+                  className="group inline-flex items-center gap-1.5 text-sm font-bold text-[#a74777] transition-all duration-300 hover:text-[#49334b]"
                 >
                   <LogIn
                     size={15}
@@ -569,7 +569,7 @@ export default function Register() {
                       to="/"
                       className="flex place-items-center justify-center"
                     >
-                      <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
+                      <span className="flex h-15 w-15 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-15 sm:w-15">
                         <img
                           src={logo}
                           alt=""
@@ -577,7 +577,7 @@ export default function Register() {
                         />
                       </span>
 
-                      <span className="whitespace-nowrap text-[19px] font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-[21px]">
+                      <span className="whitespace-nowrap text-[19px] font-black tracking-[-0.8px] text-[#35233A] sm:text-3xl">
                         OnlineShop<span className="text-[#bd527d]">4U</span>
                       </span>
                     </Link>
@@ -595,7 +595,7 @@ export default function Register() {
                     Create your account.
                   </h1>
 
-                  <p className="mt-1 text-[13px] leading-6 text-[#887987]">
+                  <p className="mt-1 text-[14px] leading-6 text-[#222222]">
                     Join OnlineShop4U and start building your own online store
                     in just a few simple steps.
                   </p>
@@ -628,7 +628,7 @@ export default function Register() {
                     {/* Full name */}
                     <div className="relative">
                       <label htmlFor="firstname" className={labelBase}>
-                        Full name
+                        FullName
                       </label>
 
                       <div className="relative">
@@ -639,7 +639,7 @@ export default function Register() {
                           name="firstname"
                           type="text"
                           autoComplete="name"
-                          placeholder="Enter full name"
+                          placeholder="Enter FullName"
                           {...formik.getFieldProps("firstname")}
                           aria-invalid={Boolean(
                             formik.touched.firstname && formik.errors.firstname,
@@ -662,7 +662,7 @@ export default function Register() {
                     {/* Username */}
                     <div className="relative">
                       <label htmlFor="username" className={labelBase}>
-                        Username
+                        UserName
                       </label>
 
                       <div className="relative">
@@ -697,7 +697,7 @@ export default function Register() {
                   {/* Email */}
                   <div className="relative">
                     <label htmlFor="email" className={labelBase}>
-                      Email address
+                      Email Address
                     </label>
 
                     <div className="relative">
@@ -708,7 +708,7 @@ export default function Register() {
                         name="email"
                         type="email"
                         autoComplete="email"
-                        placeholder="Enter your email address"
+                        placeholder="Enter your Email Address"
                         {...formik.getFieldProps("email")}
                         className={`${inputBase} pl-11 pr-3 lowercase ${
                           formik.touched.email && formik.errors.email
@@ -728,7 +728,7 @@ export default function Register() {
                   {/* Mobile */}
                   <div className="relative">
                     <label htmlFor="mobilenumber" className={labelBase}>
-                      Mobile number
+                      Mobile Number
                     </label>
 
                     <div className="relative">
@@ -804,7 +804,7 @@ export default function Register() {
                       </small>
                     )}
 
-                    <p className="mt-2 text-[10px] text-[#a0929e]">
+                    <p className="mt-2 text-[11px] text-[#a0929e]">
                       Use at least 6 characters.
                     </p>
                   </div>
@@ -840,7 +840,7 @@ export default function Register() {
                       className="shrink-0 text-[#a74777]"
                     />
 
-                    <p className="text-center text-[10px] text-[#9b8c98]">
+                    <p className="text-center text-[12px] text-[#9b8c98]">
                       Your account information is securely submitted.
                     </p>
                   </div>
@@ -848,7 +848,7 @@ export default function Register() {
 
                 {/* Login link */}
                 <div className="mt-1 border-t border-[#f0e7ec] pt-1 text-center">
-                  <p className="text-[13px] text-[#887987]">
+                  <p className="text-[15px] text-[#887987]">
                     Already have an account?{" "}
                     <Link
                       to="/login"
@@ -861,7 +861,7 @@ export default function Register() {
               </div>
 
               {/* Footer */}
-              <div className="mt-1 flex items-center justify-center gap-2 text-[10px] text-[#a0929e]">
+              <div className="mt-2 flex items-center justify-center gap-2 text-[14px] text-[#a0929e]">
                 <CheckCircle2 size={13} className="text-[#b75e7c]" />
                 <span>
                   © {new Date().getFullYear()} OnlineShop4U. All rights

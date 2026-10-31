@@ -6,7 +6,6 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import {
-  ArrowBigRightIcon,
   ArrowRight,
   ArrowRightFromLine,
   ArrowUpRight,
@@ -19,13 +18,10 @@ import {
   CreditCard,
   Footprints,
   Home,
-  IndianRupee,
-  Layers,
   LayoutDashboard,
   LayoutGrid,
   Mail,
   Menu,
-  MessageCircle,
   MonitorSmartphone,
   Package,
   Palette,
@@ -37,11 +33,10 @@ import {
   Sparkles,
   Store,
   TrendingUp,
-  Truck,
-  Users,
   X,
   Zap,
 } from "lucide-react";
+
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -54,27 +49,15 @@ import generalStore from "../../assets/Template_Image/General_Store.png";
 import fashion from "../../assets/Template_Image/Fashion.png";
 import MensWear from "../../assets/Template_Image/Mens_Wear.png";
 import FloatingSupport from "./FloatingSupport";
-import heroBackImg from "../../assets/Landingpage/onlineshop4u-hero-pastel.png";
-import heroBackImg2 from "../../assets/Landingpage/onlineshop4u-hero-pastel2.png";
-import heroBackImg3 from "../../assets/Landingpage/onlineshop4u-hero-pastel3.png";
-import heroBackImg4 from "../../assets/Landingpage/onlineshop4u-hero-pastel4.png";
-import heroBackImg5 from "../../assets/Landingpage/onlineshop4u-hero-pastel5.png";
 
-// import onlinePayments from "../../assets/Landingpage/online-payments.png";
-// import orderManagement from "../../assets/Landingpage/order-management.png";
-// import productsInventory from "../../assets/Landingpage/products-inventory.png";
-// import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
-
-// import heroPastel from "../../assets/Landingpage/Modern E-commerce Illustration Trio-3.png";
 import orderManagement from "../../assets/Landingpage/order-management.png";
-// import shoppingBag from "../../assets/Landingpage/Pastel E-Commerce Dashboard Trio-7.png";
-
 import productsInventory from "../../assets/Landingpage/products-inventory1.png";
 import orderDashboard from "../../assets/Landingpage/order-management.png";
 import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
 import onlinePayments from "../../assets/Landingpage/online-payments.png";
 import HeroBackground from "./HeroBackground";
 import StoreShowcase from "../../assets/Landingpage/Shopping_Storefront_Scene.png";
+
 const templates = [
   {
     image: fashion,
@@ -148,44 +131,6 @@ const featureCards = [
     tone: "green",
   },
 ];
-
-// const featureSlides = [
-//   {
-//     image: onlinePayments,
-//     title: "Secure online payments",
-//     description: "Accept payments with confidence.",
-//   },
-//   {
-//     image: heroPastel,
-//     title: "Your own online store",
-//     description: "Create a storefront for your brand.",
-//   },
-//   {
-//     image: orderManagement,
-//     title: "Smart order management",
-//     description: "Track orders from preparation to delivery.",
-//   },
-//   {
-//     image: shoppingBag,
-//     title: "A store built for your brand",
-//     description: "Give your customers a polished shopping experience.",
-//   },
-//   {
-//     image: productsInventory,
-//     title: "Products & inventory",
-//     description: "Keep your products organized.",
-//   },
-//   {
-//     image: orderDashboard,
-//     title: "Manage your business",
-//     description: "Keep important store operations connected.",
-//   },
-//   {
-//     image: whatsappOrders,
-//     title: "WhatsApp ordering",
-//     description: "Make it easier for customers to place orders.",
-//   },
-// ];
 
 const plans = [
   {
@@ -406,28 +351,6 @@ function PlanCard({ plan, productType, yearly }) {
     </motion.article>
   );
 }
-function SectionHeading({ eyebrow, title, accent, description, action }) {
-  return (
-    <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow && (
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#9b5875]">
-            {eyebrow}
-          </p>
-        )}
-        <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.045em] text-[#21152b] sm:text-4xl lg:text-[2.7rem]">
-          {title} {accent && <span className="text-[#a84f72]">{accent}</span>}
-        </h2>
-        {description && (
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#716675] sm:text-base">
-            {description}
-          </p>
-        )}
-      </div>
-      {action}
-    </div>
-  );
-}
 function MobileStepsCarousel({ steps }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -527,7 +450,6 @@ function MobileStepsCarousel({ steps }) {
     </div>
   );
 }
-
 export default function LandingPage() {
   const {
     user,
@@ -549,6 +471,7 @@ export default function LandingPage() {
 
   const [clients, setClients] = useState([]);
   const [revenue, setRevenue] = useState(0);
+
   const [scrolled, setScrolled] = useState(false);
   const homeRef = useRef(null);
   const templatesRef = useRef(null);
@@ -829,7 +752,6 @@ export default function LandingPage() {
 
       <main className="min-h-screen overflow-x-clip bg-[#fffdf9] text-[#24172d] selection:bg-[#f8dce5] landingpage_container">
         {/* ================= PREMIUM RESPONSIVE NAVBAR ================= */}
-
         <header
           className={cx(
             "sticky top-0 z-50 w-full",
@@ -850,7 +772,7 @@ export default function LandingPage() {
               aria-label="OnlineShop4U home"
               className="group flex shrink-0 items-center gap-2"
             >
-              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
+              <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-md shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-15 sm:w-15">
                 <img
                   src={logo}
                   alt=""
@@ -858,7 +780,7 @@ export default function LandingPage() {
                 />
               </span>
 
-              <span className="whitespace-nowrap text-[19px] font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-[21px]">
+              <span className="whitespace-nowrap text-2xl font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-3xl">
                 OnlineShop<span className="text-[#bd527d]">4U</span>
               </span>
             </Link>
@@ -1122,14 +1044,6 @@ export default function LandingPage() {
               <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#141414] sm:text-sm">
                 Your store. Your brand.
               </p>
-
-              {/* <h2 className="max-w-[620px] text-[clamp(2.65rem,5vw,5rem)] leading-[0.99] tracking-[-0.065em] text-[#24172c] font-bold">
-                Create your own
-                <span className="mt-0 font-bold block text-[#c24f6d]">
-                  online store.
-                </span>
-              </h2> */}
-
               <motion.h2
                 initial="hidden"
                 animate="visible"
@@ -1915,267 +1829,6 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
-        {/* FEATURES SECTION */}
-        {/* <section
-          ref={featuresRef}
-          id="features"
-          className="relative isolate scroll-mt-24 overflow-hidden bg-[#fff9f7] px-4 py-1 sm:px-6 sm:py-1 lg:px-10 lg:py-2"
-        >
-
-          <div
-            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-            aria-hidden="true"
-          >
-            <div className="absolute -left-32 top-20 h-80 w-80 rounded-full bg-[#ffe4b9]/45 blur-3xl" />
-            <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-[#e7ddff]/50 blur-3xl" />
-            <div className="absolute right-[15%] top-0 h-64 w-64 rounded-full bg-[#d8f8e2]/35 blur-3xl" />
-          </div>
-
-          <div className="mx-auto max-w-[1450px]">
-            <div className="grid min-w-0 grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-   
-              <div className="min-w-0 lg:col-span-7">
-                <Reveal>
-                  <div className="mb-7 sm:mb-9">
-                    <p className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a63c70] sm:text-xs">
-                      <span className="h-[2px] w-7 rounded-full bg-[#c94c83]" />
-                      Everything in one place
-                    </p>
-
-                    <h2 className="max-w-2xl text-3xl font-black leading-[1.12] tracking-[-0.05em] text-[#20172c] sm:text-4xl md:text-5xl lg:text-[3.25rem]">
-                      Built for{" "}
-                      <span className="bg-gradient-to-r from-[#df477f] via-[#c63278] to-[#8e3eb6] bg-clip-text text-transparent">
-                        everyday selling.
-                      </span>
-                    </h2>
-
-                    <p className="mt-4 max-w-xl text-sm leading-7 text-[#756b7d] sm:text-base">
-                      Everything you need to manage products, process orders,
-                      accept payments, and grow your online business — all from
-                      one connected store.
-                    </p>
-                  </div>
-                </Reveal>
-
-                <div className="space-y-3 sm:space-y-4">
-                  {featureCards.map((feature, index) => {
-                    const featureStyles = [
-                      {
-                        iconBg: "bg-[#fff0d1]",
-                        iconColor: "text-[#a7650a]",
-                        hover: "group-hover:bg-[#ffe6ad]",
-                        number: "01",
-                      },
-                      {
-                        iconBg: "bg-[#eae1ff]",
-                        iconColor: "text-[#7545c7]",
-                        hover: "group-hover:bg-[#ddd0ff]",
-                        number: "02",
-                      },
-                      {
-                        iconBg: "bg-[#ffe5d7]",
-                        iconColor: "text-[#c65c31]",
-                        hover: "group-hover:bg-[#ffd6c2]",
-                        number: "03",
-                      },
-                      {
-                        iconBg: "bg-[#dff8e6]",
-                        iconColor: "text-[#17854c]",
-                        hover: "group-hover:bg-[#c9f2d5]",
-                        number: "04",
-                      },
-                    ];
-
-                    const style = featureStyles[index % featureStyles.length];
-
-                    return (
-                      <Reveal key={feature.title} delay={index * 0.1}>
-                        <motion.article
-                          initial={{ opacity: 0, x: 24 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true, amount: 0.2 }}
-                          transition={{
-                            duration: 0.55,
-                            delay: index * 0.07,
-                            ease: "easeOut",
-                          }}
-                          whileHover={{ x: 4 }}
-                          className="group relative flex min-w-0 items-start gap-3 overflow-hidden rounded-2xl border border-[#eee5eb] bg-white/85 p-4 shadow-[0_5px_20px_-14px_rgba(52,31,61,0.2)] transition-colors duration-300 hover:border-[#e7c6d7] hover:bg-white hover:shadow-[0_12px_32px_-18px_rgba(135,61,108,0.28)] sm:gap-4 sm:p-5"
-                        >
-                     
-                          <span className="absolute bottom-4 left-0 top-4 w-[3px] rounded-r-full bg-[#d94b83] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                     
-                          <div
-                            className={cx(
-                              "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 sm:h-14 sm:w-14",
-                              style.iconBg,
-                              style.hover,
-                            )}
-                          >
-                            <span
-                              className={cx(
-                                "text-sm font-black tracking-tight sm:text-base",
-                                style.iconColor,
-                              )}
-                            >
-                              {style.number}
-                            </span>
-                          </div>
-
-                          <div className="min-w-0 flex-1 pt-0.5">
-                            <h3 className="text-sm font-extrabold tracking-tight text-[#291d34] sm:text-base">
-                              {feature.title}
-                            </h3>
-
-                            <p className="mt-1.5 text-xs leading-6 text-[#796f81] sm:text-sm sm:leading-6">
-                              {feature.desc}
-                            </p>
-                          </div>
-
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full text-[#b45a82] transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#fff0f5]">
-                            <ArrowRight size={17} />
-                          </div>
-                        </motion.article>
-                      </Reveal>
-                    );
-                  })}
-                </div>
-
-                <Reveal delay={0.25}>
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                    <Link
-                      to="/register"
-                      className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#49334b] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#49334b]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#604260] hover:shadow-xl"
-                    >
-                      Start your online store
-                      <ArrowRight
-                        size={17}
-                        className="transition-transform duration-300 group-hover:translate-x-1"
-                      />
-                    </Link>
-
-                    <span className="text-center text-xs leading-5 text-[#8a7d8e] sm:text-left">
-                      Simple setup. Everything in one place.
-                    </span>
-                  </div>
-                </Reveal>
-              </div>
-       
-              <div className="relative min-w-0 lg:col-span-5 ">
-                <Reveal>
-                  <div className="relative mx-auto w-full max-w-[850px]">
-                 
-                    <div className="relative overflow-hidden rounded-[10px] border border-white/90 bg-white shadow-[0_25px_80px_-35px_rgba(91,49,89,0.25)] sm:rounded-[10px]">
-                      
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#fff1dd] via-[#fff9f7] to-[#eee5ff]" />
-
-                    
-                      <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[5/4] lg:aspect-[1/1]">
-                        <AnimatePresence mode="sync" initial={false}>
-                          <motion.img
-                            key={activeFeatureSlide}
-                            src={featureSlides[activeFeatureSlide].image}
-                            alt={featureSlides[activeFeatureSlide].title}
-                            initial={{ opacity: 0, scale: 1.035 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.985 }}
-                            transition={{
-                              opacity: { duration: 0.7, ease: "easeInOut" },
-                              scale: { duration: 1.2, ease: "easeOut" },
-                            }}
-                            className="absolute inset-0 h-full w-full object-contain p-2 sm:p-3"
-                            draggable="false"
-                          />
-                        </AnimatePresence>
-
-                        <div className="absolute right-3 top-3 z-10 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[10px] font-bold text-[#49334b] shadow-sm backdrop-blur-md sm:right-5 sm:top-5 sm:text-xs">
-                          {String(activeFeatureSlide + 1).padStart(2, "0")} /{" "}
-                          {String(featureSlides.length).padStart(2, "0")}
-                        </div>
-                      </div>
-
-                      <div className="relative flex items-center justify-between gap-3 border-t border-[#eee4ed] bg-white/95 px-4 py-4 sm:px-6 sm:py-5">
-                        <AnimatePresence mode="wait">
-                          <motion.div
-                            key={`caption-${activeFeatureSlide}`}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -6 }}
-                            transition={{ duration: 0.3 }}
-                            className="min-w-0 flex-1"
-                          >
-                            <h3 className="truncate text-sm font-extrabold text-[#261b31] sm:text-lg">
-                              {featureSlides[activeFeatureSlide].title}
-                            </h3>
-
-                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#817487] sm:text-sm">
-                              {featureSlides[activeFeatureSlide].description}
-                            </p>
-                          </motion.div>
-                        </AnimatePresence>
-
-                   
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setActiveFeatureSlide(
-                                (activeFeatureSlide -
-                                  1 +
-                                  featureSlides.length) %
-                                  featureSlides.length,
-                              )
-                            }
-                            aria-label="Previous feature image"
-                            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eadfe9] text-[#49334b] transition hover:bg-[#f8edf3] sm:h-10 sm:w-10"
-                          >
-                            <ChevronLeft size={18} />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setActiveFeatureSlide(
-                                (activeFeatureSlide + 1) % featureSlides.length,
-                              )
-                            }
-                            aria-label="Next feature image"
-                            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#49334b] text-white transition hover:bg-[#694866] sm:h-10 sm:w-10"
-                          >
-                            <ChevronRight size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-
-                    <div className="mt-5 flex items-center justify-center gap-2">
-                      {featureSlides.map((slide, index) => (
-                        <button
-                          key={slide.title}
-                          type="button"
-                          onClick={() => setActiveFeatureSlide(index)}
-                          aria-label={`Show slide ${index + 1}: ${slide.title}`}
-                          aria-current={
-                            activeFeatureSlide === index ? "true" : undefined
-                          }
-                          className={cx(
-                            "h-2 rounded-full transition-all duration-500",
-                            activeFeatureSlide === index
-                              ? "w-8 bg-[#b04775]"
-                              : "w-2 bg-[#dfcbd9] hover:bg-[#c99ab4]",
-                          )}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </Reveal>
-              </div>
-            </div>
-          </div>
-        </section> */}
 
         {/* =========================================================
     ONLINE SHOP 4U — PLATFORM SHOWCASE SECTION

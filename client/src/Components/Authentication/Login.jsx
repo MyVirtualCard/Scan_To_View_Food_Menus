@@ -601,13 +601,14 @@ let Login = () => {
               className="relative z-10 w-full max-w-[490px]"
             >
               {/* Mobile branding */}
-              <div className="mb-6 flex items-center justify-between md:hidden">
+
+              <div className="mb-3 flex items-center justify-between md:hidden px-1">
                 <Link
                   to="/"
                   aria-label="OnlineShop4U home"
-                  className="flex justify-start place-items-center"
+                  className="flex justify-start place-items-center gap-2"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
+                  <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
                     <img
                       src={logo}
                       alt=""
@@ -615,14 +616,14 @@ let Login = () => {
                     />
                   </span>
 
-                  <span className="whitespace-nowrap text-[19px] font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-[21px]">
+                  <span className="whitespace-nowrap text-2xl font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-3xl">
                     OnlineShop<span className="text-[#bd527d]">4U</span>
                   </span>
                 </Link>
 
                 <Link
                   to="/register"
-                  className="group inline-flex items-center gap-1.5 text-xs font-bold text-[#a74777] transition-all duration-300 hover:text-[#49334b]"
+                  className="group inline-flex items-center gap-1 text-sm font-bold text-[#a74777] transition-all duration-300 hover:text-[#49334b]"
                 >
                   <LogIn
                     size={15}
@@ -630,7 +631,7 @@ let Login = () => {
                     className="transition-transform duration-300 group-hover:-translate-x-0.5"
                   />
 
-                  <span>Create Account</span>
+                  <span>Create</span>
 
                   <ArrowUpRight
                     size={13}
@@ -642,12 +643,12 @@ let Login = () => {
               {/* Main card */}
               <div className="rounded-md border border-[#eee2e8] bg-white p-2 shadow-[0_15px_60px_rgba(73,51,75,0.07)] sm:p-2 lg:p-2">
                 {/* Desktop logo */}
-                <div className="mb-4 hidden justify-center md:flex">
+                <div className="mb-5 hidden justify-center md:flex">
                   <Link
                     to="/"
                     className="flex place-items-center justify-center"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-11 sm:w-11">
+                    <span className="flex h-15 w-15 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-15 sm:w-15">
                       <img
                         src={logo}
                         alt=""
@@ -655,7 +656,7 @@ let Login = () => {
                       />
                     </span>
 
-                    <span className="whitespace-nowrap text-[19px] font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-[21px]">
+                    <span className="whitespace-nowrap text-[19px] font-black tracking-[-0.8px] text-[#35233A] sm:text-3xl">
                       OnlineShop<span className="text-[#bd527d]">4U</span>
                     </span>
                   </Link>
@@ -714,9 +715,9 @@ let Login = () => {
                     <div className="relative">
                       <label
                         htmlFor="identifier"
-                        className="mb-2 block text-xs font-bold text-[#514657]"
+                        className="mb-1 block text-md font-bold text-[#181718]"
                       >
-                        Email or username
+                        Email or Username
                       </label>
 
                       <div className="relative">
@@ -727,13 +728,13 @@ let Login = () => {
                           name="identifier"
                           type="text"
                           autoComplete="username"
-                          placeholder="Enter your email or username"
+                          placeholder="Enter your Email or Username"
                           {...formik.getFieldProps("identifier")}
                           aria-invalid={Boolean(
                             formik.touched.identifier &&
                             formik.errors.identifier,
                           )}
-                          className={`h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] pl-11 pr-3 text-sm text-[#35233a] outline-none transition-all placeholder:text-[#b5a8b0] hover:!border-[#d9b5c6] focus:!border-[#b75e7c] focus:ring-4 focus:ring-[#b75e7c]/10 ${
+                          className={`h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] pl-11 pr-3 text-md text-[#35233a] outline-none transition-all placeholder:text-[#b5a8b0] hover:!border-[#d9b5c6] focus:!border-[#b75e7c] focus:ring-4 focus:ring-[#b75e7c]/10 ${
                             formik.touched.identifier &&
                             formik.errors.identifier
                               ? "border-red-300"
@@ -752,10 +753,10 @@ let Login = () => {
 
                     {/* Password */}
                     <div className="relative">
-                      <div className="mb-2 flex items-center justify-between">
+                      <div className="mb-1 flex items-center justify-between">
                         <label
                           htmlFor="password"
-                          className="text-xs font-bold text-[#514657]"
+                          className=" text-md font-bold text-[#181718]"
                         >
                           Password
                         </label>
@@ -766,7 +767,7 @@ let Login = () => {
                             setForgotToggle(true);
                             setEmailToggle(false);
                           }}
-                          className="text-[11px] font-bold text-[#a74777] transition hover:text-[#49334b]"
+                          className="text-[13px] font-bold text-[#a74777] transition hover:text-[#49334b]"
                         >
                           Forgot password?
                         </button>
@@ -785,7 +786,7 @@ let Login = () => {
                           aria-invalid={Boolean(
                             formik.touched.password && formik.errors.password,
                           )}
-                          className={`h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] pl-11 pr-12 text-sm text-[#35233a] outline-none transition-all placeholder:text-[#b5a8b0] hover:!border-[#d9b5c6] focus:!border-[#b75e7c] focus:ring-4 focus:ring-[#b75e7c]/10 ${
+                          className={`h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] pl-11 pr-12 text-md text-[#35233a] outline-none transition-all placeholder:text-[#b5a8b0] hover:!border-[#d9b5c6] focus:!border-[#b75e7c] focus:ring-4 focus:ring-[#b75e7c]/10 ${
                             formik.touched.password && formik.errors.password
                               ? "border-red-300"
                               : "border-[#e9dfe5]"
@@ -822,7 +823,7 @@ let Login = () => {
                           setEmailToggle(true);
                           setForgotToggle(false);
                         }}
-                        className="group inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#887987] transition hover:text-[#a74777]"
+                        className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6a53a1] transition hover:text-[#a74777]"
                       >
                         <SiMinutemailer size={15} />
                         Resend verification
@@ -928,7 +929,7 @@ let Login = () => {
                     <div className="relative">
                       <label
                         htmlFor="verify-email"
-                        className="mb-2 block text-xs font-bold text-[#514657]"
+                        className="mb-1 block text-md font-bold text-[#514657]"
                       >
                         Registered email address{" "}
                         <sup className="text-red-500">*</sup>
@@ -944,7 +945,7 @@ let Login = () => {
                           autoComplete="email"
                           placeholder="Enter your registered email"
                           {...ResendEmailformik.getFieldProps("email")}
-                          className="h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] pl-11 pr-3 text-sm outline-none transition-all placeholder:text-[#b5a8b0] focus:!border-[#b75e7c]  hover:!border-[#d9b5c6] focus:ring-4 focus:ring-[#b75e7c]/10"
+                          className="h-[50px] w-full rounded-md border !border-gray-300 bg-[#fffdfd] pl-11 pr-3 text-md outline-none transition-all placeholder:text-[#b5a8b0] focus:!border-[#b75e7c]  hover:!border-[#d9b5c6] focus:ring-4 focus:ring-[#b75e7c]/10"
                         />
                       </div>
 
@@ -980,7 +981,7 @@ let Login = () => {
 
                 {/* Account footer */}
                 <div className="mt-1 border-t !border-[#f0e7ec] pt-5 text-center">
-                  <p className="text-[13px] text-[#887987]">
+                  <p className="text-[15px] text-[#887987]">
                     {EmailToggle || ForgotToggle ? (
                       <>
                         Remember your password?{" "}
@@ -1011,7 +1012,7 @@ let Login = () => {
               </div>
 
               {/* Bottom footer */}
-              <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-[#a0929e]">
+              <div className="mt-3 flex items-center justify-center gap-2 text-[12px] text-[#a0929e]">
                 <ShieldCheck size={13} className="text-[#b75e7c]" />
                 Secure access to your OnlineShop4U account
               </div>
