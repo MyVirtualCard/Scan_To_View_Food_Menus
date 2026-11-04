@@ -18,6 +18,7 @@ import { motion } from "framer-motion";
 import { Usage } from "./Usage";
 import UpdateItemForm from "./Forms/UpdateItemForm";
 import ProductTable from "./ProductTable";
+import ImportProductsModal from "./ImportProductsModal";
 
 const Items = () => {
   const { category, setCategory, shop, backendUrl } = useContext(AppContext);
@@ -28,22 +29,22 @@ const Items = () => {
   const [SingleItemSlug, setSingleItemSlug] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
-
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [usage, setUsage] = useState(0);
   const [limit, setLimit] = useState(0);
   const [minLoadingDone, setMinLoadingDone] = useState(false);
-const [productType, setProductType] = useState("all");
+  const [productType, setProductType] = useState("all");
 
-const filteredProducts =
-  productType === "all"
-    ? products
-    : products.filter((cat) => cat.productType === productType);
-    const getCount = (type) => {
-  if (type === "all") return products.length;
-  return products.filter((p) => p.productType === type).length;
-};
+  const filteredProducts =
+    productType === "all"
+      ? products
+      : products.filter((cat) => cat.productType === productType);
+  const getCount = (type) => {
+    if (type === "all") return products.length;
+    return products.filter((p) => p.productType === type).length;
+  };
   // Show loader minimum for UX
   useEffect(() => {
     const timer = setTimeout(() => setMinLoadingDone(true), 500);
@@ -55,7 +56,7 @@ const filteredProducts =
     try {
       let res = await axios.get(
         `${backendUrl}/api/category/allcategories/${shop[0]?.shopUsername}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       if (res.data.success) {
         setCategory(res.data?.data?.parentCategories || []);
@@ -113,7 +114,7 @@ const filteredProducts =
     try {
       const res = await axios.get(
         `${backendUrl}/api/item/specificItem/${catName}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       setItems(res?.data?.data || []);
     } catch (error) {
@@ -130,7 +131,7 @@ const filteredProducts =
     try {
       const res = await axios.get(
         `${backendUrl}/api/item/specificSubItem/${subName}`, // ✅ backend must support this route
-        { withCredentials: true }
+        { withCredentials: true },
       );
       setItems(res?.data?.data || []);
     } catch (error) {
@@ -159,34 +160,30 @@ const filteredProducts =
       setSelectedCategory(category[0]);
     }
   }, [category]);
-const HandleDelete = async (itemId) => {
-  const toastId = toast.loading("Deleting...");
+  const HandleDelete = async (itemId) => {
+    const toastId = toast.loading("Deleting...");
 
-  try {
-    await axios.delete(
-      `${backendUrl}/api/item/delete/${itemId}`,
-      { withCredentials: true }
-    );
+    try {
+      await axios.delete(`${backendUrl}/api/item/delete/${itemId}`, {
+        withCredentials: true,
+      });
 
-    toast.dismiss(toastId);
-    toast.success("Item deleted successfully");
+      toast.dismiss(toastId);
+      toast.success("Item deleted successfully");
 
-    // 🔥 CRITICAL STATE RESET
-    setItemEditFormToggle(false);
-    setItemFormToggle(false);
-    setSingleItemId(null);
-    setSingleItemSlug(null);
+      // 🔥 CRITICAL STATE RESET
+      setItemEditFormToggle(false);
+      setItemFormToggle(false);
+      setSingleItemId(null);
+      setSingleItemSlug(null);
 
-    // Refresh items list
-    await fetchItems(shop?.[0]?.shopUsername);
-
-  } catch (error) {
-    toast.dismiss(toastId);
-    toast.error(error.response?.data?.message || error.message);
-  }
-};
-
-
+      // Refresh items list
+      await fetchItems(shop?.[0]?.shopUsername);
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error(error.response?.data?.message || error.message);
+    }
+  };
 
   const shouldShowLoader = loading || !minLoadingDone;
 
@@ -257,12 +254,23 @@ const HandleDelete = async (itemId) => {
             </div>
           ) : (
             <>
+              <div className="w-full mt-2 px-2 sm:px-0 relative">
+                {/* {importModalOpen && (
+                  <ImportProductsModal
+                    backendUrl={backendUrl}
+                    shop={shop}
+                    category={category}
+                    onClose={() => setImportModalOpen(false)}
+                    onImportSuccess={() => {
+                      fetchItems(shop?.[0]?.shopUsername);
+                      setImportModalOpen(false);
+                    }}
+                  />
+                )} */}
+                {/* Product Management Header */}
 
-<div className="w-full mt-2 px-2 sm:px-0">
-  {/* Product Management Header */}
-
-<div
-  className="
+                <div
+                  className="
     bg-white
     rounded-2xl
     border
@@ -274,13 +282,11 @@ const HandleDelete = async (itemId) => {
 
     mb-3
   "
->
+                >
+                  {/* Top */}
 
-
-  {/* Top */}
-
-  <div
-    className="
+                  <div
+                    className="
       flex
       flex-col
       lg:flex-row
@@ -291,15 +297,12 @@ const HandleDelete = async (itemId) => {
       lg:items-start
       mb-3
     "
-  >
+                  >
+                    {/* Title */}
 
-
-    {/* Title */}
-
-    <div>
-
-      <h2
-        className="
+                    <div>
+                      <h2
+                        className="
           text-xl
           sm:text-2xl
 
@@ -311,32 +314,25 @@ const HandleDelete = async (itemId) => {
           items-center
           gap-2
         "
-      >
-        📦 Store Products
-      </h2>
+                      >
+                        📦 Store Products
+                      </h2>
 
-
-      <p
-        className="
+                      <p
+                        className="
           mt-1
           text-sm
           text-gray-500
         "
-      >
-        Add, organize and manage your store inventory
-      </p>
+                      >
+                        Add, organize and manage your store inventory
+                      </p>
+                    </div>
 
+                    {/* Actions */}
 
-    </div>
-
-
-
-
-
-    {/* Actions */}
-
-    <div
-      className="
+                    <div
+                      className="
         flex
         flex-col
         sm:flex-row
@@ -345,13 +341,11 @@ const HandleDelete = async (itemId) => {
 
         sm:items-center
       "
-    >
+                    >
+                      {/* Usage */}
 
-
-      {/* Usage */}
-
-      <div
-        className="
+                      <div
+                        className="
           bg-green-50
           border
           border-green-100
@@ -361,27 +355,15 @@ const HandleDelete = async (itemId) => {
           px-3
           py-2
         "
-      >
+                      >
+                        <Usage limit={limit} usage={usage} title="Product" />
+                      </div>
 
-        <Usage
-          limit={limit}
-          usage={usage}
-          title="Product"
-        />
+                      {/* Add Product */}
 
-      </div>
-
-
-
-
-      {/* Add Product */}
-
-      <button
-
-        onClick={() => setItemFormToggle(true)}
-
-
-        className="
+                      <button
+                        onClick={() => setItemFormToggle(true)}
+                        className="
           group
 
           flex
@@ -420,50 +402,49 @@ const HandleDelete = async (itemId) => {
           transition-all
           duration-300
         "
-      >
-
-
-        <IoMdAdd
-          className="
+                      >
+                        <IoMdAdd
+                          className="
             text-xl
 
             group-hover:rotate-90
 
             transition
           "
-        />
+                        />
+                        Add Product
+                      </button>
+                      {/* <button
+                        onClick={() => setImportModalOpen(true)}
+                        className="
+    flex items-center justify-center gap-2
+    px-5 py-3 rounded-xl
+    border border-green-200
+    bg-white text-green-700
+    text-sm font-bold
+    hover:bg-green-50
+    transition-all
+  "
+                      >
+                        <IoMdAdd className="text-xl" />
+                        Import Products
+                      </button> */}
+                    </div>
+                  </div>
 
-        Add Product
+                  <CategoryScroll
+                    category={category}
+                    selectedCategory={selectedCategory}
+                    handleCategoryClick={handleCategoryClick}
+                    products={products}
+                    setProducts={setProducts}
+                  />
 
+                  {/* Sub Categories */}
 
-      </button>
-
-
-    </div>
-
-
-  </div>
-
-
-
-     <CategoryScroll
-                  category={category}
-                  selectedCategory={selectedCategory}
-                  handleCategoryClick={handleCategoryClick}
-                  products={products}
-                  setProducts={setProducts}
-                />
-
-
-  {/* Sub Categories */}
-
-
-  {
-    selectedCategory?.children?.length > 0 && (
-
-
-      <div
-        className="
+                  {selectedCategory?.children?.length > 0 && (
+                    <div
+                      className="
           mt-5
 
           border-t
@@ -471,11 +452,9 @@ const HandleDelete = async (itemId) => {
 
           pt-5
         "
-      >
-
-
-        <h5
-          className="
+                    >
+                      <h5
+                        className="
             text-sm
 
             font-bold
@@ -484,41 +463,23 @@ const HandleDelete = async (itemId) => {
 
             mb-3
           "
-        >
+                      >
+                        🗂 Sub Categories
+                      </h5>
 
-          🗂 Sub Categories
-
-        </h5>
-
-
-
-
-        <div
-          className="
+                      <div
+                        className="
             flex
             flex-wrap
 
             gap-3
           "
-        >
-
-
-          {
-            selectedCategory.children.map(
-              (sub,idx)=>(
-
-
-              <button
-
-              key={idx}
-
-
-              onClick={() =>
-                handleSubCategoryClick(sub)
-              }
-
-
-              className={`
+                      >
+                        {selectedCategory.children.map((sub, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => handleSubCategoryClick(sub)}
+                            className={`
                 px-4
                 py-2
 
@@ -537,11 +498,8 @@ const HandleDelete = async (itemId) => {
 
 
                 ${
-                selectedSubCategory === sub
-
-                ?
-
-                `
+                  selectedSubCategory === sub
+                    ? `
 
                 bg-[#35A853]
 
@@ -552,10 +510,7 @@ const HandleDelete = async (itemId) => {
                 shadow-md
 
                 `
-
-                :
-
-                `
+                    : `
 
                 bg-gray-50
 
@@ -567,61 +522,45 @@ const HandleDelete = async (itemId) => {
                 hover:text-green-600
 
                 `
-
                 }
               `}
+                          >
+                            {sub}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-              >
-
-              {sub}
-
-
-              </button>
-
-
-            ))
-
-          }
-
-
-        </div>
-
-
-      </div>
-
-    )
-  }
-
-         {/* 🔹 Sub-Categories */}
-              {selectedCategory?.children?.length > 0 && (
-                <div className="subcategory_section my-2 p-2 sm:p-4">
-                  <h5 className="text-[0.8rem] md:text-md lg:text-lg font-semibold mb-2">
-                    Sub-Categories
-                  </h5>
-                  <div className="flex flex-wrap gap-2 sm:gap-3 justify-start sm:justify-start">
-                    {selectedCategory.children.map((sub, idx) => (
-                      <button
-                        key={idx}
-                        className={`px-3 py-1 sm:px-4 sm:py-2 text-sm rounded-md border transition-colors duration-200
+                  {/* 🔹 Sub-Categories */}
+                  {selectedCategory?.children?.length > 0 && (
+                    <div className="subcategory_section my-2 p-2 sm:p-4">
+                      <h5 className="text-[0.8rem] md:text-md lg:text-lg font-semibold mb-2">
+                        Sub-Categories
+                      </h5>
+                      <div className="flex flex-wrap gap-2 sm:gap-3 justify-start sm:justify-start">
+                        {selectedCategory.children.map((sub, idx) => (
+                          <button
+                            key={idx}
+                            className={`px-3 py-1 sm:px-4 sm:py-2 text-sm rounded-md border transition-colors duration-200
             ${
               selectedSubCategory === sub
                 ? "bg-blue-600 text-white border-blue-600"
                 : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
             }`}
-                        onClick={() => handleSubCategoryClick(sub)}
-                      >
-                        {sub}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+                            onClick={() => handleSubCategoryClick(sub)}
+                          >
+                            {sub}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-  {/* Product Type Filters */}
+                  {/* Product Type Filters */}
 
-
-  <div
-    className="
+                  <div
+                    className="
       sm:mt-4
 mt-4
       flex
@@ -633,58 +572,38 @@ mt-4
 
       pb-2
     "
-  >
+                  >
+                    {[
+                      {
+                        name: "all",
+                        icon: "✨",
+                      },
+                      {
+                        name: "Grocery",
+                        icon: "🥦",
+                      },
+                      {
+                        name: "Clothing",
+                        icon: "👕",
+                      },
+                      {
+                        name: "Footwear",
+                        icon: "👟",
+                      },
+                      {
+                        name: "Electronics",
+                        icon: "📱",
+                      },
+                    ].map((item) => {
+                      const active = productType === item.name;
 
+                      const count = getCount(item.name);
 
-
-    {[
-      {
-        name:"all",
-        icon:"✨"
-      },
-      {
-        name:"Grocery",
-        icon:"🥦"
-      },
-      {
-        name:"Clothing",
-        icon:"👕"
-      },
-      {
-        name:"Footwear",
-        icon:"👟"
-      },
-      {
-        name:"Electronics",
-        icon:"📱"
-      }
-
-
-    ].map((item)=>{
-
-
-      const active =
-      productType === item.name;
-
-
-      const count =
-      getCount(item.name);
-
-
-
-      return (
-
-        <button
-
-          key={item.name}
-
-
-          onClick={() =>
-            setProductType(item.name)
-          }
-
-
-          className={`
+                      return (
+                        <button
+                          key={item.name}
+                          onClick={() => setProductType(item.name)}
+                          className={`
             shrink-0
 
             flex
@@ -712,8 +631,7 @@ mt-4
 
             ${
               active
-
-              ?`
+                ? `
 
               bg-green-50
 
@@ -725,8 +643,7 @@ mt-4
               shadow-green-100
 
               `
-
-              :`
+                : `
 
               bg-white
 
@@ -739,31 +656,17 @@ mt-4
               hover:text-green-600
 
               `
-
             }
           `}
-        >
+                        >
+                          <span>{item.icon}</span>
 
+                          <span className="capitalize">{item.name}</span>
 
-          <span>
-            {item.icon}
-          </span>
+                          {/* Count */}
 
-
-          <span className="capitalize">
-
-            {item.name}
-
-          </span>
-
-
-
-          {/* Count */}
-
-
-          <span
-
-            className={`
+                          <span
+                            className={`
               px-2
               py-0.5
 
@@ -772,49 +675,22 @@ mt-4
               text-xs
 
               ${
-                active
-                ? "bg-[#35A853] text-white"
-                :"bg-gray-100 text-gray-500"
+                active ? "bg-[#35A853] text-white" : "bg-gray-100 text-gray-500"
               }
 
             `}
-
-          >
-
-            {count}
-
-
-          </span>
-
-
-        </button>
-
-      )
-
-    })}
-
-
-  </div>
-
-
-
-
-
-
-
-</div>
-
-                
-</div>
-       
-
-
-              
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
 
               {/* 🔹 Item Table */}
               <div className="category_content w-full">
-
-           
                 <ProductTable
                   products={filteredProducts}
                   setItemFormToggle={setItemEditFormToggle}
@@ -823,7 +699,6 @@ mt-4
                   setSingleItemSlug={setSingleItemSlug}
                   HandleDelete={HandleDelete}
                   setUsage={setUsage}
-                  
                 />
               </div>
             </>

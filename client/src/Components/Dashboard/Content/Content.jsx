@@ -172,7 +172,7 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
   const isHome = path === "/" || path === shopBasePath;
 
   const isAllowedPage =
-    path.includes("/client/pricing") ||  path.includes("/client/checkout")
+    path.includes("/client/pricing") || path.includes("/client/checkout");
   return (
     <>
       <div className="content_container relative">
@@ -284,7 +284,8 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
               {/* ✅ Show Settings for Business or Premium plans */}
               {(plan?.subscription?.planName === "Business Plan" ||
                 plan?.subscription?.planName === "Premium Plan" ||
-                plan?.subscription?.planName === "Free Plan" || plan?.subscription?.planName === "Free Demo") && (
+                plan?.subscription?.planName === "Free Plan" ||
+                plan?.subscription?.planName === "Free Demo") && (
                 <div
                   className="setting cursor-pointer"
                   onClick={() => navigate("setting")}
@@ -397,22 +398,23 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         {/* mobile device left and right arrow for change menus */}
         <div></div>
 
-{!isAllowedPage && <>
-     {plan?.subscription?.planName === "Free Demo" && (
-  <div className="fixed bottom-15 sm:bottom-6 right-3 z-50">
-    <motion.button
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{
-        scale: [1, 1.05, 1],
-        opacity: 1,
-      }}
-      transition={{
-        duration: 0.6,
-        repeat: Infinity,
-        repeatDelay: 2,
-      }}
-      onClick={() => navigate("/client/pricing")}
-      className="
+        {!isAllowedPage && (
+          <>
+            {plan?.subscription?.planName === "Free Demo" && (
+              <div className="fixed bottom-15 sm:bottom-10 left-1 z-1000">
+                <motion.button
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{
+                    scale: [1, 1.05, 1],
+                    opacity: 1,
+                  }}
+                  transition={{
+                    duration: 0.6,
+                    repeat: Infinity,
+                    repeatDelay: 2,
+                  }}
+                  onClick={() => navigate("/client/pricing")}
+                  className="
         group
         relative
         overflow-hidden
@@ -438,51 +440,49 @@ const Content = ({ user, sideMenuclose, setsideMenuclose, setOpen, open }) => {
         transition-all
         duration-300
       "
-    >
-      {/* Glow */}
-      <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition" />
+                >
+                  {/* Glow */}
+                  <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition" />
 
-      {/* Crown */}
-      <motion.div
-        animate={{ rotate: [0, 15, -15, 0] }}
-        transition={{
-          duration: 1.5,
-          repeat: Infinity,
-          repeatDelay: 2,
-        }}
-        className="relative z-10"
-      >
-        <Crown className="w-7 h-7 text-yellow-300" />
-      </motion.div>
+                  {/* Crown */}
+                  <motion.div
+                    animate={{ rotate: [0, 15, -15, 0] }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      repeatDelay: 2,
+                    }}
+                    className="relative z-10"
+                  >
+                    <Crown className="w-7 h-7 text-yellow-300" />
+                  </motion.div>
 
-      {/* Desktop Text */}
-      <div className="relative z-10 text-left hidden sm:block">
-        <p className="text-sm font-semibold">
-          Free Demo Active
-        </p>
-        <p className="text-xs text-green-100">
-          Upgrade to Premium →
-        </p>
-      </div>
+                  {/* Desktop Text */}
+                  <div className="relative z-10 text-left hidden sm:block">
+                    <p className="text-sm font-semibold">Free Demo Active</p>
+                    <p className="text-xs text-green-100">
+                      Upgrade to Premium →
+                    </p>
+                  </div>
 
-      {/* Sparkles - Desktop only */}
-      <Sparkles className="hidden sm:block w-5 h-5 text-yellow-200 relative z-10 animate-pulse" />
+                  {/* Sparkles - Desktop only */}
+                  <Sparkles className="hidden sm:block w-5 h-5 text-yellow-200 relative z-10 animate-pulse" />
 
-      {/* Shimmer */}
-      <motion.div
-        animate={{ x: ["-120%", "250%"] }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          repeatDelay: 1,
-        }}
-        className="absolute inset-y-0 w-16 bg-white/30 skew-x-12"
-      />
-    </motion.button>
-  </div>
-)}
-</>}
-
+                  {/* Shimmer */}
+                  <motion.div
+                    animate={{ x: ["-120%", "250%"] }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      repeatDelay: 1,
+                    }}
+                    className="absolute inset-y-0 w-16 bg-white/30 skew-x-12"
+                  />
+                </motion.button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </>
   );

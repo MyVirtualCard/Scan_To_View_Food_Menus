@@ -1,0 +1,82 @@
+
+/* Promo carousel */
+.promo-section {
+  position: relative;
+  min-width: 0;
+}
+
+/* Swiper layout */
+.promo-swiper {
+  width: 100%;
+  padding: 2px 1px 30px !important;
+  overflow: hidden;
+}
+
+.promo-swiper .swiper-slide {
+  height: auto;
+  display: flex;
+}
+
+/* Equal-height cards */
+.promo-card {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Pagination */
+.promo-swiper .swiper-pagination {
+  bottom: 0 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.promo-swiper .swiper-pagination-bullet {
+  width: 7px;
+  height: 7px;
+  opacity: 1;
+  background: #d1d5db;
+  transition: all 0.3s ease;
+}
+
+.promo-swiper .swiper-pagination-bullet-active {
+  width: 22px;
+  border-radius: 20px;
+  background: #087443;
+}
+
+/* Navigation hover */
+.promo-nav {
+  cursor: pointer;
+  outline: none;
+}
+
+.promo-nav:focus-visible {
+  outline: 3px solid #087443;
+  outline-offset: 3px;
+}
+
+.promo-nav:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .promo-swiper {
+    padding-bottom: 26px !important;
+  }
+
+  .promo-card {
+    min-height: 155px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .promo-card,
+  .promo-nav,
+  .promo-swiper .swiper-pagination-bullet {
+    transition: none !important;
+  }
+}
