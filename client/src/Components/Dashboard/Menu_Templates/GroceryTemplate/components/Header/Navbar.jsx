@@ -250,7 +250,7 @@ const Navbar = ({
   };
 
   const handleWishlist = () => {
-    navigate(buildPath(isLoggedIn ? "/view-wishlist" : "/login"));
+    navigate(buildPath(isLoggedIn ? "/view-wishlist" : setSignUpToggle(true)));
   };
 
   const handleCart = () => {
@@ -280,14 +280,14 @@ const Navbar = ({
           borderColor: navBorder,
         }}
       >
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-5 lg:h-[76px] lg:px-7">
+        <div className="mx-auto flex h-[10vh] max-w-[1440px] items-center justify-between gap-4 px-1 sm:px-5 lg:h-[76px] lg:px-7">
           {/* LOGO / SHOP NAME */}
 
-          <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+          <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={() => goTo("")}
-              className="flex min-w-0 items-center gap-2.5 text-left"
+              className="flex min-w-0 items-center gap-1.5 sm:gap-2.5 text-left"
             >
               {shopLogo ? (
                 <img
@@ -440,7 +440,7 @@ const Navbar = ({
             <button
               type="button"
               onClick={handleAccount}
-              className="ml-1 flex items-center gap-2 rounded-full border p-1 transition hover:bg-slate-50 sm:pl-1.5 sm:pr-3"
+              className="sm:ml-1 flex items-center gap-2 rounded-full border p-1 transition hover:bg-slate-50 sm:pl-1.5 sm:pr-3"
               style={{ borderColor: navBorder }}
             >
               {client?.profileImage ? (

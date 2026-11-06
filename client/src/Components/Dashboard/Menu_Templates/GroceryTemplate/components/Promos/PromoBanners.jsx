@@ -118,7 +118,7 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
   return (
     <section className="promo-section w-full px-2 sm:px-3 lg:px-5">
       {/* SECTION SHOWCASE HEADER */}
-      <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-2 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {/* Eyebrow */}
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1">
@@ -144,7 +144,7 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
         </div>
 
         {/* Category count */}
-        <div className="flex shrink-0 items-center gap-2 self-start rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm sm:self-auto">
+        <div className="sm:flex hidden shrink-0 items-center gap-2 self-start rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm sm:self-auto">
           <span
             className="flex h-7 w-7 items-center justify-center rounded-full"
             style={{
@@ -181,7 +181,7 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
               spaceBetween: 16,
             },
           }}
-          speed={reducedMotion ? 0 : 650}
+          speed={reducedMotion ? 0 : 800}
           rewind={true}
           grabCursor={isCarousel}
           allowTouchMove={isCarousel}
@@ -193,9 +193,11 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
           autoplay={
             isCarousel && !reducedMotion
               ? {
-                  delay: 5000,
+                  delay: isDesktop ? 6500 : 8000,
                   disableOnInteraction: false,
                   pauseOnMouseEnter: true,
+                  waitForTransition: true,
+                  stopOnLastSlide: false,
                 }
               : false
           }

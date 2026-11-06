@@ -1,15 +1,35 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, ImageOff } from "lucide-react";
 
 const CategoryCarousel = ({ Categories, Shop }) => {
+  let navigate = useNavigate();
+  const username = Shop?.shopUsername || Shop?.username || "";
+
+  const hostname =
+    typeof window !== "undefined"
+      ? window.location.hostname.replace(/^www\./, "").toLowerCase()
+      : "";
+
+  const isPlatformDomain = [
+    "localhost",
+    "127.0.0.1",
+    "onlineshop4u.in",
+  ].includes(hostname);
+  const buildPath = (path) => {
+    if (isPlatformDomain && username) {
+      return `/${username}${path}`;
+    }
+
+    return path || "/";
+  };
   if (!Categories?.length) return null;
 
   const primaryColor = Shop?.theme?.core?.primary || "#087443";
 
   return (
-    <section className="w-full bg-white px-2 py-2 sm:px-2 sm:py-2 lg:px-2">
-      <div className="mx-auto max-w-8xl  px-3 py-4 sm:px-5 sm:py-5 lg:px-7">
+    <section className="w-full bg-white px-1 py-2 sm:px-2 sm:py-2 lg:px-2">
+      <div className="mx-auto max-w-8xl  px-1 py-4 sm:px-5 sm:py-5 lg:px-7">
         {/* Section Header */}
         <div className="mb-5 flex items-center justify-between sm:mb-6">
           <div>
@@ -31,6 +51,7 @@ const CategoryCarousel = ({ Categories, Shop }) => {
 
           <span
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-50"
+            onClick={() => navigate(buildPath("/categories"))}
             style={{ color: primaryColor }}
           >
             <ChevronRight size={19} />
