@@ -1,82 +1,83 @@
 
-/* Promo carousel */
 .promo-section {
   position: relative;
+  width: 100%;
   min-width: 0;
 }
 
-/* Swiper layout */
+.promo-carousel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .promo-swiper {
   width: 100%;
-  padding: 2px 1px 30px !important;
   overflow: hidden;
+  padding-bottom: 25px;
 }
 
 .promo-swiper .swiper-slide {
   height: auto;
-  display: flex;
-}
-
-/* Equal-height cards */
-.promo-card {
-  width: 100%;
-  flex: 1;
   min-width: 0;
 }
 
-/* Pagination */
+.promo-card {
+  width: 100%;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 .promo-swiper .swiper-pagination {
   bottom: 0 !important;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 .promo-swiper .swiper-pagination-bullet {
-  width: 7px;
-  height: 7px;
-  opacity: 1;
-  background: #d1d5db;
-  transition: all 0.3s ease;
+  width: 6px;
+  height: 6px;
+  opacity: 0.35;
+  background: #63854a;
+  transition: width 200ms ease, opacity 200ms ease;
 }
 
 .promo-swiper .swiper-pagination-bullet-active {
-  width: 22px;
-  border-radius: 20px;
-  background: #087443;
+  width: 20px;
+  border-radius: 10px;
+  opacity: 1;
 }
 
-/* Navigation hover */
 .promo-nav {
   cursor: pointer;
-  outline: none;
 }
 
-.promo-nav:focus-visible {
-  outline: 3px solid #087443;
-  outline-offset: 3px;
-}
+@media (max-width: 767px) {
+  .promo-section {
+    overflow: hidden;
+  }
 
-.promo-nav:active {
-  transform: translateY(-50%) scale(0.92);
-}
-
-/* Small mobile screens */
-@media (max-width: 480px) {
   .promo-swiper {
-    padding-bottom: 26px !important;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .promo-card {
-    min-height: 155px;
+    min-height: 165px;
+  }
+
+  .promo-card img {
+    pointer-events: none;
+  }
+
+  .promo-nav {
+    display: none;
   }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .promo-card,
-  .promo-nav,
   .promo-swiper .swiper-pagination-bullet {
-    transition: none !important;
+    transition: none;
   }
 }
