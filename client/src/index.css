@@ -52,6 +52,35 @@ motion-safe {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+
+
+/* Light scrollbar */
+.light-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #dce5d6 #f7f9f5;
+}
+
+/* Chrome, Edge, Safari */
+.light-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.light-scrollbar::-webkit-scrollbar-track {
+  background: #f7f9f5;
+  border-radius: 20px;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb {
+  background: #dce5d6;
+  border-radius: 20px;
+  border: 1px solid #f7f9f5;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #bdcdb2;
+}
+
 /* ===============================
    🌈 Tailwind Base & Imports
    =============================== */

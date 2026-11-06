@@ -104,18 +104,18 @@ import ShopWrapper from "../ShopWrapper.jsx";
 // IMPORT YOUR HOME COMPONENT HERE (Adjust path as needed)
 import Home from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/Home.jsx";
 
-import CategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/CategoryProduct/CategoryProductPage.jsx";
-import ProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/ProductPage/ProductPage.jsx";
-import ViewCartPage from "../Components/Dashboard/Menu_Templates/New_Template1/ViewCartPage/ViewCartPage.jsx";
+import CategoryProductPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/CategoryProduct/CategoryProductPage.jsx";
+import ProductPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/ProductPage/ProductPage.jsx";
+import ViewCartPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/ViewCartPage/ViewCartPage.jsx";
 import CheckOutPage from "../Components/Dashboard/Menu_Templates/New_Template1/CheckOutPage/CheckOutPage.jsx";
-import WishListPage from "../Components/Dashboard/Menu_Templates/New_Template1/WishListPage/WishListPage.jsx";
+import WishListPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/WishListPage/WishListPage.jsx";
 import CheckoutGuard from "./CheckoutGuard.jsx";
-import MyAccountPage from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/MyAccountPage.jsx";
-import MyProfile from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyProfile.jsx";
-import MyOrders from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyOrders.jsx";
-import MyWishList from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyWishList.jsx";
-import MyAddress from "../Components/Dashboard/Menu_Templates/New_Template1/MyAccountPage/SubPages/MyAddress.jsx";
-import Top_Picks from "../Components/Dashboard/Menu_Templates/New_Template1/TopPicks/Top_Picks.jsx";
+import MyAccountPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/MyAccountPage.jsx";
+import MyProfile from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/SubPages/MyProfile.jsx";
+import MyOrders from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/SubPages/MyOrders.jsx";
+import MyWishList from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/SubPages/MyWishList.jsx";
+import MyAddress from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/SubPages/MyAddress.jsx";
+import Top_Picks from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/TopPicks/Top_Picks.jsx";
 import SubCategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/Sub_CategoryProduct/SubCategoryProductPage.jsx";
 import SearchProducts from "../Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
 

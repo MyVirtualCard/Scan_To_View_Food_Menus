@@ -359,40 +359,214 @@ export const AppContextProvider = ({ children }) => {
     color: themeColors.text,
     iconColor: themeColors.iconColor,
   };
+  // const addToCart = (product, selectedOption = null, quantity = 1) => {
+  //   if (!product?._id) return;
+  //   console.log(product);
+  //   setCart((prev) => {
+  //     const productHasVariants =
+  //       product.variants?.length > 0 ||
+  //       product.sizes?.length > 0 ||
+  //       product.footwearVariants?.length > 0 ||
+  //       product.electronicVariants?.length > 0;
+
+  //     if (productHasVariants && !selectedOption) {
+  //       toast.error("Please select a variant");
+  //       return prev;
+  //     }
+
+  //     const cartKey = buildCartKey(product, selectedOption);
+  //     console.log(selectedOption);
+  //     if (!cartKey) {
+  //       toast.error("Unable to add item");
+  //       return prev;
+  //     }
+
+  //     const availableStock = selectedOption?.stock ?? product.stock ?? 0;
+
+  //     if (availableStock <= 0) {
+  //       toast.error("Out of stock");
+  //       return prev;
+  //     }
+
+  //     const existingIndex = prev.findIndex((item) => item.cartKey === cartKey);
+
+  //     if (existingIndex !== -1) {
+  //       const updated = [...prev];
+  //       const existingItem = updated[existingIndex];
+  //       const newQuantity = existingItem.quantity + quantity;
+
+  //       if (newQuantity > availableStock) {
+  //         toast.error(`Only ${availableStock} item(s) available`);
+  //         return prev;
+  //       }
+
+  //       updated[existingIndex] = {
+  //         ...existingItem,
+  //         quantity: newQuantity,
+  //       };
+
+  //       const image =
+  //         selectedOption?.ImageAddress?.[0] ||
+  //         selectedOption?.images?.[0]?.url ||
+  //         product.ImageAddress?.[0] ||
+  //         product.images?.[0]?.url ||
+  //         product.image?.url ||
+  //         null;
+  //       showCartToast({
+  //         image,
+  //         name: product.itemName,
+  //         label: selectedOption?.label,
+  //         quantity,
+  //         navigate,
+  //         cleanBasePath,
+  //         mobileNavbarStyle,
+  //       });
+  //       openCartDrawerWithDelay();
+  //       return updated;
+  //     }
+
+  //     if (quantity > availableStock) {
+  //       toast.error(`Only ${availableStock} item(s) available`);
+  //       return prev;
+  //     }
+
+  //     const image =
+  //       selectedOption?.ImageAddress?.[0] ||
+  //       selectedOption?.images?.[0]?.url ||
+  //       product.ImageAddress?.[0] ||
+  //       product.images?.[0]?.url ||
+  //       product.image?.url ||
+  //       null;
+
+  //     showCartToast({
+  //       image,
+  //       name: product.itemName,
+  //       label: selectedOption?.label,
+  //       quantity,
+  //       navigate,
+  //       cleanBasePath,
+  //       mobileNavbarStyle,
+  //     });
+  //     openCartDrawerWithDelay();
+  //     return [
+  //       ...prev,
+  //       {
+  //         cartKey,
+  //         productId: product._id,
+  //         variantId: selectedOption?.variantId ?? null,
+  //         sizeId: selectedOption?.sizeId ?? null,
+  //         colorId: selectedOption?.colorId ?? null,
+  //         shopId: product.shopId,
+  //         productType: product.productType,
+  //         variantType: selectedOption?.type ?? null,
+  //         name: product.itemName,
+  //         slug: product.slug,
+  //         image,
+  //         price: Number(
+  //           selectedOption?.price ?? product.offerPrice ?? product.price ?? 0,
+  //         ),
+  //         originalPrice: Number(
+  //           selectedOption?.originalPrice ?? product.price ?? 0,
+  //         ),
+  //         quantity,
+  //         label: selectedOption?.label ?? null,
+  //         discount: selectedOption?.discount ?? 0,
+  //         gst: selectedOption?.gst ?? 0,
+  //         colorCode: selectedOption?.colorCode ?? null,
+  //         colorName: selectedOption?.colorName ?? null,
+  //         stock: availableStock,
+
+  //         // 🚚 DELIVERY (NEW — IMPORTANT)
+  //         deliveryType: selectedOption?.deliveryType ?? "default",
+  //         deliveryCharge:
+  //           selectedOption?.deliveryType === "custom"
+  //             ? Number(selectedOption?.deliveryCharge || 0)
+  //             : 0,
+  //         deliveryNote: selectedOption?.deliveryNote ?? "",
+
+  //         // 🔥 OPTIONAL (SMART MOVE)
+  //         shopDeliveryType: product?.shopDeliveryType ?? null,
+  //         shopDeliveryCharge: product?.shopDeliveryPrice ?? 0,
+  //         freeDeliveryLimit: product?.freeDeliveryLimit ?? 0,
+  //       },
+  //     ];
+  //   });
+  // };
+
   const addToCart = (product, selectedOption = null, quantity = 1) => {
     if (!product?._id) return;
+
+    const productHasVariants =
+      (product.variants?.length ?? 0) > 0 ||
+      (product.sizes?.length ?? 0) > 0 ||
+      (product.footwearVariants?.length ?? 0) > 0 ||
+      (product.electronicVariants?.length ?? 0) > 0;
+
+    if (productHasVariants && !selectedOption) {
+      toast.error("Please select a variant");
+      return;
+    }
+
+    const qty = Math.max(1, Number(quantity) || 1);
+
+    // Resolve variant prices.
+    const originalPrice = Number(
+      selectedOption?.originalPrice ??
+        selectedOption?.price ??
+        product?.price ??
+        0,
+    );
+
+    const sellingPrice = Number(
+      selectedOption?.offerPrice ??
+        selectedOption?.sellingPrice ??
+        selectedOption?.price ??
+        product?.offerPrice ??
+        product?.price ??
+        0,
+    );
+
+    const availableStock = Number(selectedOption?.stock ?? product?.stock ?? 0);
+
+    const variantId =
+      selectedOption?.variantId ??
+      selectedOption?._id ??
+      selectedOption?.id ??
+      null;
+
+    const cartOption = selectedOption
+      ? {
+          ...selectedOption,
+          variantId,
+          price: originalPrice,
+          originalPrice,
+          offerPrice: sellingPrice,
+        }
+      : null;
+
+    const cartKey = buildCartKey(product, cartOption);
+
+    if (!cartKey) {
+      toast.error("Unable to add item");
+      return;
+    }
+
+    if (availableStock <= 0) {
+      toast.error("Out of stock");
+      return;
+    }
+
     setCart((prev) => {
-      const productHasVariants =
-        product.variants?.length > 0 ||
-        product.sizes?.length > 0 ||
-        product.footwearVariants?.length > 0 ||
-        product.electronicVariants?.length > 0;
+      const cartItems = Array.isArray(prev) ? prev : [];
 
-      if (productHasVariants && !selectedOption) {
-        toast.error("Please select a variant");
-        return prev;
-      }
-
-      const cartKey = buildCartKey(product, selectedOption);
-      console.log(selectedOption);
-      if (!cartKey) {
-        toast.error("Unable to add item");
-        return prev;
-      }
-
-      const availableStock = selectedOption?.stock ?? product.stock ?? 0;
-
-      if (availableStock <= 0) {
-        toast.error("Out of stock");
-        return prev;
-      }
-
-      const existingIndex = prev.findIndex((item) => item.cartKey === cartKey);
+      const existingIndex = cartItems.findIndex(
+        (item) => item.cartKey === cartKey,
+      );
 
       if (existingIndex !== -1) {
-        const updated = [...prev];
+        const updated = [...cartItems];
         const existingItem = updated[existingIndex];
-        const newQuantity = existingItem.quantity + quantity;
+        const newQuantity = Number(existingItem.quantity || 0) + qty;
 
         if (newQuantity > availableStock) {
           toast.error(`Only ${availableStock} item(s) available`);
@@ -402,117 +576,112 @@ export const AppContextProvider = ({ children }) => {
         updated[existingIndex] = {
           ...existingItem,
           quantity: newQuantity,
+          stock: availableStock,
         };
 
-        const image =
-          selectedOption?.ImageAddress?.[0] ||
-          selectedOption?.images?.[0]?.url ||
-          product.ImageAddress?.[0] ||
-          product.images?.[0]?.url ||
-          product.image?.url ||
-          null;
+        const image = existingItem.image;
+
         showCartToast({
           image,
           name: product.itemName,
-          label: selectedOption?.label,
-          quantity,
+          label: cartOption?.label,
+          quantity: qty,
           navigate,
           cleanBasePath,
           mobileNavbarStyle,
         });
+
         openCartDrawerWithDelay();
         return updated;
       }
 
-      if (quantity > availableStock) {
+      if (qty > availableStock) {
         toast.error(`Only ${availableStock} item(s) available`);
         return prev;
       }
 
       const image =
-        selectedOption?.ImageAddress?.[0] ||
-        selectedOption?.images?.[0]?.url ||
-        product.ImageAddress?.[0] ||
-        product.images?.[0]?.url ||
-        product.image?.url ||
+        cartOption?.ImageAddress?.[0] ||
+        cartOption?.images?.[0]?.url ||
+        product?.ImageAddress?.[0] ||
+        product?.images?.[0]?.url ||
+        product?.image?.url ||
         null;
+
+      const newCartItem = {
+        cartKey,
+
+        productId: product._id,
+        variantId,
+        sizeId: cartOption?.sizeId ?? null,
+        colorId: cartOption?.colorId ?? null,
+
+        shopId: product.shopId,
+        productType: product.productType,
+        variantType: cartOption?.type ?? null,
+
+        name: product.itemName,
+        slug: product.slug,
+        image,
+
+        // PRICE STRUCTURE
+        price: sellingPrice,
+        offerPrice: sellingPrice,
+        originalPrice,
+        discount: Number(
+          cartOption?.discount ??
+            (originalPrice > 0
+              ? Math.round(
+                  ((originalPrice - sellingPrice) / originalPrice) * 100,
+                )
+              : 0),
+        ),
+
+        quantity: qty,
+        label: cartOption?.label ?? null,
+
+        // GROCERY VARIANT DETAILS
+        qty: cartOption?.qty ?? null,
+        unit: cartOption?.unit ?? null,
+
+        // TAX DETAILS
+        gst: Number(cartOption?.gst ?? product?.gst ?? 0),
+        gstType: cartOption?.gstType ?? product?.gstType ?? "exclusive",
+
+        colorCode: cartOption?.colorCode ?? null,
+        colorName: cartOption?.colorName ?? null,
+
+        stock: availableStock,
+
+        // DELIVERY
+        deliveryType: cartOption?.deliveryType ?? "default",
+        deliveryCharge:
+          cartOption?.deliveryType === "custom"
+            ? Number(cartOption?.deliveryCharge || 0)
+            : 0,
+        deliveryNote: cartOption?.deliveryNote ?? "",
+
+        shopDeliveryType: product?.shopDeliveryType ?? null,
+        shopDeliveryCharge: product?.shopDeliveryPrice ?? 0,
+        freeDeliveryLimit: product?.freeDeliveryLimit ?? 0,
+      };
 
       showCartToast({
         image,
         name: product.itemName,
-        label: selectedOption?.label,
-        quantity,
+        label: cartOption?.label,
+        quantity: qty,
         navigate,
         cleanBasePath,
         mobileNavbarStyle,
       });
+
       openCartDrawerWithDelay();
-      return [
-        ...prev,
-        {
-          cartKey,
-          productId: product._id,
-          variantId: selectedOption?.variantId ?? null,
-          sizeId: selectedOption?.sizeId ?? null,
-          colorId: selectedOption?.colorId ?? null,
-          shopId: product.shopId,
-          productType: product.productType,
-          variantType: selectedOption?.type ?? null,
-          name: product.itemName,
-          slug: product.slug,
-          image,
-          price: Number(
-            selectedOption?.price ?? product.offerPrice ?? product.price ?? 0,
-          ),
-          originalPrice: Number(
-            selectedOption?.originalPrice ?? product.price ?? 0,
-          ),
-          quantity,
-          label: selectedOption?.label ?? null,
-          discount: selectedOption?.discount ?? 0,
-          gst: selectedOption?.gst ?? 0,
-          colorCode: selectedOption?.colorCode ?? null,
-          colorName: selectedOption?.colorName ?? null,
-          stock: availableStock,
 
-          // 🚚 DELIVERY (NEW — IMPORTANT)
-          deliveryType: selectedOption?.deliveryType ?? "default",
-          deliveryCharge:
-            selectedOption?.deliveryType === "custom"
-              ? Number(selectedOption?.deliveryCharge || 0)
-              : 0,
-          deliveryNote: selectedOption?.deliveryNote ?? "",
-
-          // 🔥 OPTIONAL (SMART MOVE)
-          shopDeliveryType: product?.shopDeliveryType ?? null,
-          shopDeliveryCharge: product?.shopDeliveryPrice ?? 0,
-          freeDeliveryLimit: product?.freeDeliveryLimit ?? 0,
-        },
-      ];
+      return [...cartItems, newCartItem];
     });
   };
 
-  // const updateQuantity = (cartKey, newQty) => {
-  //   if (!cartKey) return;
-
-  //   setCart((prev) => {
-  //     const item = prev.find((i) => i.cartKey === cartKey);
-  //     if (!item) return prev;
-
-  //     if (newQty <= 0) {
-  //       return prev.filter((i) => i.cartKey !== cartKey);
-  //     }
-
-  //     if (newQty > item.stock) {
-  //       toast.error(`Only ${item.stock} available`);
-  //       return prev;
-  //     }
-
-  //     return prev.map((i) =>
-  //       i.cartKey === cartKey ? { ...i, quantity: newQty } : i,
-  //     );
-  //   });
-  // };
   const updateQuantity = (cartKey, newQty) => {
     if (!cartKey) return;
 

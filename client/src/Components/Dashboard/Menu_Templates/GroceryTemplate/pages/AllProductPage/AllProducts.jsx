@@ -1,7 +1,13 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
+import {
+  LayoutGrid,
+  List,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+} from "lucide-react";
 import ProductCard from "../ProductCardDesign/ProductCard";
-
+import { motion } from "framer-motion";
 const AllProducts = ({
   items = [],
   Shop,
@@ -39,8 +45,63 @@ const AllProducts = ({
 
     return copy;
   }, [items, sortType]);
+  if (!sortedProducts.length) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="flex min-h-[320px] w-full items-center justify-center px-4 py-12 sm:min-h-[400px]"
+      >
+        <div className="flex w-full max-w-md flex-col items-center text-center">
+          {/* Animated icon */}
+          <motion.div
+            animate={{ y: [0, -7, 0], rotate: [0, -3, 3, 0] }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-100"
+          >
+            <div className="absolute inset-2 rounded-full border border-dashed border-emerald-200" />
 
-  if (!sortedProducts.length) return null;
+            <ShoppingBag
+              size={38}
+              strokeWidth={1.5}
+              className="text-emerald-600"
+            />
+
+            <motion.span
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-amber-100 text-amber-600"
+            >
+              <Search size={14} strokeWidth={2.5} />
+            </motion.span>
+          </motion.div>
+
+          {/* Content */}
+          <h3 className="text-lg font-extrabold tracking-tight text-slate-800 sm:text-xl">
+            No Products Available
+          </h3>
+
+          <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
+            We couldn't find any products here right now. Try exploring another
+            category or adjusting your filters.
+          </p>
+
+          {/* Decorative indicator */}
+          <div className="mt-6 flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 shadow-sm">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+            <span className="text-xs font-semibold text-slate-600">
+              More products coming soon
+            </span>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
     <section className="sm:px-1 sm:py-2 max-w-9xl mx-auto">

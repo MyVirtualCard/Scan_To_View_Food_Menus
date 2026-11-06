@@ -96,6 +96,7 @@ const Navbar = ({
   mobileNavbarStyle,
   open,
   setOpen,
+  setSignUpToggle,
 }) => {
   const { totalItems = 0, client, count = 0 } = useContext(AppContext);
 
@@ -234,10 +235,10 @@ const Navbar = ({
       if (setOpen) {
         setOpen(!open);
       } else {
-        navigate(buildPath("/my-account"));
+        navigate(buildPath("/my-account/profile"));
       }
     } else {
-      navigate(buildPath("/login"));
+      setSignUpToggle(true);
     }
 
     setMobileMenu(false);

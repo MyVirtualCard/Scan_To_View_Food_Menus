@@ -1,130 +1,4 @@
-// import mongoose from "mongoose";
-// import bcrypt from "bcryptjs";
-
-// const addressSchema = new mongoose.Schema(
-//   {
-//     label: { type: String, default: "Home" },
-//     fullName: { type: String, required: true, trim: true },
-//     phone: { type: String, required: true, trim: true },
-//     line1: { type: String, required: true, trim: true },
-//     line2: { type: String, trim: true },
-//     city: { type: String, required: true, trim: true },
-//     state: { type: String, trim: true },
-//     pincode: { type: String, required: true, trim: true },
-//     isDefault: { type: Boolean, default: false },
-//   },
-//   { _id: true }
-// );
-
-// const wishlistSchema = new mongoose.Schema(
-//   {
-//     productId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Item",
-//       required: true,
-//       index: true,
-//     },
-
-//     variantId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Item.variants", // logical reference (not populated normally)
-//       default: null,
-//     },
-
-//     addedAt: {
-//       type: Date,
-//       default: Date.now,
-//     },
-//   },
-//   {
-//     _id: true,
-//   }
-// );
-// const clientSchema = new mongoose.Schema(
-//   {
-//     shopId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Shop",
-//       required: true,
-//       index: true,
-//     },
-
-//     fullName: {
-//       type: String,
-//       required: true,
-//       trim: true,
-//     },
-
-//     email: {
-//       type: String,
-//       required: true,
-//       trim: true,
-//       lowercase: true,
-//       match: [/^\S+@\S+\.\S+$/, "Invalid email format"],
-//       index: true,
-//     },
-
-//     phone: {
-//       type: String,
-//       required: true,
-//       trim: true,
-//       index: true,
-//     },
-//   isGuest: {
-//       type: Boolean,
-//       default: false,
-//       index: true,
-//     },
-
-//     isVerified: {
-//       type: Boolean,
-//       default: false,
-//       index: true,
-//     },
-
-//     otp: {
-//       type: String,
-//       select: false,
-//     },
-
-//     otpExpiry: Date,
-
-//     otpPurpose: {
-//       type: String,
-//       enum: ["verify_account", "reset_password"],
-//     },
-// otpAttempts: { type: Number, default: 0 },
-// otpBlockedUntil: Date,
-
-//     addresses: [addressSchema],
-
-//     wishlist: [wishlistSchema],
-
-//     failedLoginAttempts: { type: Number, default: 0 },
-//     lockUntil: { type: Date },
-
-//     isDeleted: { type: Boolean, default: false },
-//   },
-//   { timestamps: true }
-// );
-// /* -------------------- INDEXES -------------------- */
-// // Unique email per shop (only for registered users)
-// clientSchema.index(
-//   { shopId: 1, email: 1 },
-//   { unique: true, partialFilterExpression: { isGuest: false, isDeleted: false } }
-// );
-
-// clientSchema.index({ shopId: 1, email: 1, isVerified: 1 });
-// // Prevent duplicate wishlist entries
-// clientSchema.index(
-//   { _id: 1, "wishlist.productId": 1, "wishlist.variantId": 1 },
-//   { unique: true }
-// );
-// export default mongoose.model("Client", clientSchema);
-
-
 import mongoose from "mongoose";
-
 
 const addressSchema = new mongoose.Schema(
   {
@@ -145,7 +19,7 @@ const addressSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-  
+
     email: {
       type: String,
       trim: true,
@@ -233,13 +107,13 @@ const addressSchema = new mongoose.Schema(
   {
     _id: true,
     timestamps: true,
-  }
+  },
 );
 
 // ✅ Only index if location exists
 addressSchema.index(
   { location: "2dsphere" },
-  { partialFilterExpression: { "location.type": "Point" } }
+  { partialFilterExpression: { "location.type": "Point" } },
 );
 const wishlistSchema = new mongoose.Schema(
   {
@@ -259,7 +133,7 @@ const wishlistSchema = new mongoose.Schema(
       default: Date.now,
     },
   },
-  { _id: true }
+  { _id: true },
 );
 const cartItemSchema = new mongoose.Schema(
   {
@@ -290,7 +164,7 @@ const cartItemSchema = new mongoose.Schema(
       default: Date.now,
     },
   },
-  { _id: true }
+  { _id: true },
 );
 const clientSchema = new mongoose.Schema(
   {
@@ -325,7 +199,7 @@ const clientSchema = new mongoose.Schema(
       required: true,
       trim: true,
       lowercase: true,
-      match: [/^\S+@\S+\.\S+$/, "Invalid email format"],
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email format"],
       index: true,
     },
 
@@ -335,7 +209,44 @@ const clientSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    password: {
+      type: String,
+      required: function () {
+        return !this.isGuest;
+      },
+      select: false,
+    },
 
+    otp: {
+      type: String,
+      select: false,
+    },
+
+    otpExpiry: {
+      type: Date,
+      default: null,
+    },
+
+    otpPurpose: {
+      type: String,
+      enum: ["verify_account", "reset_password"],
+      default: undefined,
+    },
+
+    otpAttempts: {
+      type: Number,
+      default: 0,
+    },
+
+    otpBlockedUntil: {
+      type: Date,
+      default: null,
+    },
+
+    otpLastSentAt: {
+      type: Date,
+      default: null,
+    },
     isGuest: {
       type: Boolean,
       default: false,
@@ -383,20 +294,33 @@ const clientSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
+// One registered customer email per shop.
+// Different shops can have customers with the same email.
 clientSchema.index(
-  { shopId: 1},
+  { shopId: 1, email: 1 },
   {
     unique: true,
     partialFilterExpression: {
       isGuest: false,
       isDeleted: false,
     },
-  }
+    name: "unique_customer_email_per_shop",
+  },
 );
 
+// Customer phone lookup
 clientSchema.index({ shopId: 1, phone: 1 });
-// addressSchema.index({ location: "2dsphere" });
+
+// GeoJSON lookup
+addressSchema.index(
+  { location: "2dsphere" },
+  {
+    partialFilterExpression: {
+      "location.type": "Point",
+    },
+  },
+);
 
 export default mongoose.model("Client", clientSchema);

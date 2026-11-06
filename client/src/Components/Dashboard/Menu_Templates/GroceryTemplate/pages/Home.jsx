@@ -1,6 +1,12 @@
-import React, { useRef } from "react";
+import React, { useContext, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  AnimatePresence,
+} from "framer-motion";
 
 import HeroBanner from "../components/Hero/HeroBanner";
 import FeatureStrip from "../components/Features/FeatureStrip";
@@ -13,10 +19,36 @@ import WhyShopWithUs from "../components/WhyShopWithUs";
 import CustomerReviews from "../components/CustomerReviews";
 import Newsletter from "../components/Newsletter";
 import Footer from "../components/Footer";
-
+import { IoCloseOutline } from "react-icons/io5";
+import ClientSignup from "./ClientAuth/SignUp";
+import { AppContext } from "../../../../../../Context/Global_Context";
+import {
+  CheckCircle2,
+  Heart,
+  PackageCheck,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from "lucide-react";
+import signinImage from "../../../../../assets/undraw/client_register.png";
 const Home = () => {
+  const {
+    backendUrl,
+    setClient,
+    cart,
+    client,
+    signUpToggle,
+    setSignUpToggle,
+    isVariantSheetOpen,
+    setIsVariantSheetOpen,
+    plan,
+    setPageLoading,
+    pageLoading,
+  } = useContext(AppContext);
   const { Shop, Categories, Items } = useOutletContext();
 
+  const [loading, setLoading] = useState(false);
   const heroRef = useRef(null);
 
   // Track hero scrolling

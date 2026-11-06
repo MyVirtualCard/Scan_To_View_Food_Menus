@@ -16,16 +16,17 @@ import { FaLink } from "react-icons/fa";
 import { AppContext } from "../../../../../../Context/Global_Context";
 import toast from "react-hot-toast";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { CheckCircle2, Headphones, RotateCcw, ShieldCheck, Star, StarHalf, Truck } from "lucide-react";
-
 import {
-  Facebook,
-  MessageCircle,
-  Send,
-  Copy,
-  Share2,
+  CheckCircle2,
+  Headphones,
+  RotateCcw,
+  ShieldCheck,
+  Star,
+  StarHalf,
+  Truck,
 } from "lucide-react";
 
+import { Facebook, MessageCircle, Send, Copy, Share2 } from "lucide-react";
 
 const ProductDetails = ({ product, Shop, setCartOpen }) => {
   const {
@@ -112,29 +113,29 @@ const ProductDetails = ({ product, Shop, setCartOpen }) => {
   //   if (product.electronicsVariants?.length) return product.electronicsVariants;
   //   return [];
   // }, [product, isFootwear]);
-const flatVariants = useMemo(() => {
-  if (!product) return [];
+  const flatVariants = useMemo(() => {
+    if (!product) return [];
 
-  // footwear handled separately
-  if (isFootwear) {
-    return product.sizes || [];
-  }
+    // footwear handled separately
+    if (isFootwear) {
+      return product.sizes || [];
+    }
 
-  // priority-based selection
-  if (product.electronicsVariants?.length) {
-    return product.electronicsVariants;
-  }
+    // priority-based selection
+    if (product.electronicsVariants?.length) {
+      return product.electronicsVariants;
+    }
 
-  if (product.variants?.length) {
-    return product.variants;
-  }
+    if (product.variants?.length) {
+      return product.variants;
+    }
 
-  if (product.sizes?.length) {
-    return product.sizes;
-  }
+    if (product.sizes?.length) {
+      return product.sizes;
+    }
 
-  return [];
-}, [product, isFootwear]);
+    return [];
+  }, [product, isFootwear]);
   /* ========================================
      STATE
   ======================================== */
@@ -231,8 +232,7 @@ const flatVariants = useMemo(() => {
   const [viewCount] = useState(() => Math.floor(Math.random() * 80) + 120);
 
   // const [soldCount] = useState(() => Math.floor(Math.random() * 50) + 30);
-  const soldCount =
-  ((product?._id?.charCodeAt(2) || 200) % 2000) + 100;
+  const soldCount = ((product?._id?.charCodeAt(2) || 200) % 2000) + 100;
 
   //Social Media
 
@@ -467,7 +467,6 @@ const flatVariants = useMemo(() => {
     }
   };
 
-  
   const addItemLogic = () => {
     // ❌ remove this line:
     // const resolvedOption = resolveSelectedOption();
@@ -705,39 +704,39 @@ const flatVariants = useMemo(() => {
     return [];
   };
 
-const selectedLabel = useMemo(() => {
-  // FOOTWEAR
-  if (isFootwear) {
-    if (selectedSize && selectedColor) {
-      return `${selectedSize.size} / ${
-        selectedColor.colorName || selectedColor.color || "Color"
-      }`;
+  const selectedLabel = useMemo(() => {
+    // FOOTWEAR
+    if (isFootwear) {
+      if (selectedSize && selectedColor) {
+        return `${selectedSize.size} / ${
+          selectedColor.colorName || selectedColor.color || "Color"
+        }`;
+      }
+
+      if (selectedSize) {
+        return `${selectedSize.size} / Select color`;
+      }
+
+      if (selectedColor) {
+        return `${selectedColor.colorName || selectedColor.color} / Select size`;
+      }
+
+      return "Choose your size & color";
     }
 
-    if (selectedSize) {
-      return `${selectedSize.size} / Select color`;
-    }
+    // NORMAL / ELECTRICAL / ANY VARIANT
+    if (!activeItem) return "Choose your option";
 
-    if (selectedColor) {
-      return `${selectedColor.colorName || selectedColor.color} / Select size`;
-    }
-
-    return "Choose your size & color";
-  }
-
-  // NORMAL / ELECTRICAL / ANY VARIANT
-  if (!activeItem) return "Choose your option";
-
-  return (
-    activeItem.label ||
-    activeItem.size ||
-    activeItem.name ||
-    activeItem.model ||
-    activeItem.capacity ||
-    activeItem.title ||
-    "Choose your option"
-  );
-}, [isFootwear, selectedSize, selectedColor, activeItem]);
+    return (
+      activeItem.label ||
+      activeItem.size ||
+      activeItem.name ||
+      activeItem.model ||
+      activeItem.capacity ||
+      activeItem.title ||
+      "Choose your option"
+    );
+  }, [isFootwear, selectedSize, selectedColor, activeItem]);
   const calculateDiscount = (price, offer) => {
     if (!price || !offer || price <= offer) return null;
     const saved = price - offer;
@@ -746,7 +745,11 @@ const selectedLabel = useMemo(() => {
   };
   const [expanded, setExpanded] = useState(false);
 
-  const visibleVariants = expanded ? flatVariants : window.innerWidth < 767 ?flatVariants.slice(0, 2) :flatVariants.slice(0, 4) ;
+  const visibleVariants = expanded
+    ? flatVariants
+    : window.innerWidth < 767
+      ? flatVariants.slice(0, 2)
+      : flatVariants.slice(0, 4);
 
   const handleVariantSelect = (variant, image) => {
     if (variant.stock <= 0) return;
@@ -760,114 +763,106 @@ const selectedLabel = useMemo(() => {
 
     setVariantSheetOpen(false);
   };
-  const rating =
-  ((product?._id?.charCodeAt(0) || 65) % 15) / 10 + 3.5;
+  const rating = ((product?._id?.charCodeAt(0) || 65) % 15) / 10 + 3.5;
 
-const ratingCount =
-  ((product?._id?.charCodeAt(1) || 100) % 500) + 25;
+  const ratingCount = ((product?._id?.charCodeAt(1) || 100) % 500) + 25;
 
-const productUrl = window.location.href;
-const productName = product?.itemName || "Check out this product";
+  const productUrl = window.location.href;
+  const productName = product?.itemName || "Check out this product";
 
-const shareLinks = [
-  {
-    icon: <MessageCircle size={16} />,
-    url: `https://wa.me/?text=${encodeURIComponent(
-      `${productName}\n${productUrl}`
-    )}`,
-  },
-  {
-    icon: <Send size={16} />,
-    url: `https://t.me/share/url?url=${encodeURIComponent(
-      productUrl
-    )}&text=${encodeURIComponent(productName)}`,
-  },
-  {
-    icon: <Facebook size={16} />,
-    url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-      productUrl
-    )}`,
-  },
-];
-// const selectedVariant = selectedVariantData || product?.variants?.[0];
-const variant = selectedVariant || selectedOption;
+  const shareLinks = [
+    {
+      icon: <MessageCircle size={16} />,
+      url: `https://wa.me/?text=${encodeURIComponent(
+        `${productName}\n${productUrl}`,
+      )}`,
+    },
+    {
+      icon: <Send size={16} />,
+      url: `https://t.me/share/url?url=${encodeURIComponent(
+        productUrl,
+      )}&text=${encodeURIComponent(productName)}`,
+    },
+    {
+      icon: <Facebook size={16} />,
+      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+        productUrl,
+      )}`,
+    },
+  ];
+  // const selectedVariant = selectedVariantData || product?.variants?.[0];
+  const variant = selectedVariant || selectedOption;
 
-const shareLines = [
-  `🛍️ Product Name : ${product.itemName}`,
-  product.productType && `📂 Category: ${product.productType}`,
+  const shareLines = [
+    `🛍️ Product Name : ${product.itemName}`,
+    product.productType && `📂 Category: ${product.productType}`,
 
-  variant?.label && `📦 Variant: ${variant.label}`,
-  variant?.qty && variant?.unit && `⚖️ Quantity: ${variant.qty} ${variant.unit}`,
+    variant?.label && `📦 Variant: ${variant.label}`,
+    variant?.qty &&
+      variant?.unit &&
+      `⚖️ Quantity: ${variant.qty} ${variant.unit}`,
 
-  variant?.colorName && `🎨 Color: ${variant.colorName}`,
-  variant?.size && `👟 Size: ${variant.size}`,
+    variant?.colorName && `🎨 Color: ${variant.colorName}`,
+    variant?.size && `👟 Size: ${variant.size}`,
 
-  variant?.sku && `🏷️ SKU: ${variant.sku}`,
+    variant?.sku && `🏷️ SKU: ${variant.sku}`,
 
-  variant?.price && `💵 MRP: ₹${variant.price}`,
-  variant?.offerPrice && `💰 Offer Price: ₹${variant.offerPrice}`,
+    variant?.price && `💵 MRP: ₹${variant.price}`,
+    variant?.offerPrice && `💰 Offer Price: ₹${variant.offerPrice}`,
 
-  variant?.discount > 0 && `🔥 Save ${variant.discount}%`,
+    variant?.discount > 0 && `🔥 Save ${variant.discount}%`,
 
-  "",
-  "🔗 View Product:",
-  window.location.href,
-];
+    "",
+    "🔗 View Product:",
+    window.location.href,
+  ];
 
-const shareWhatsappText = shareLines.filter(Boolean).join("\n");
+  const shareWhatsappText = shareLines.filter(Boolean).join("\n");
 
-const imageUrl =
-  variant?.images?.[0]?.url ||
-  variant?.ImageAddress?.[0] ||
-  product?.images?.[0]?.url ||
-  product?.ImageAddress?.[0] ||
-  null;
+  const imageUrl =
+    variant?.images?.[0]?.url ||
+    variant?.ImageAddress?.[0] ||
+    product?.images?.[0]?.url ||
+    product?.ImageAddress?.[0] ||
+    null;
 
-  console.log(imageUrl)
-const handleShare = async () => {
-  try {
-    const shareData = {
-      title: product.itemName,
-      text: shareWhatsappText,
-      // url: window.location.href,
-    };
+  console.log(imageUrl);
+  const handleShare = async () => {
+    try {
+      const shareData = {
+        title: product.itemName,
+        text: shareWhatsappText,
+        // url: window.location.href,
+      };
 
-    if (
-      imageUrl &&
-      navigator.canShare &&
-      navigator.canShare({ files: [] })
-    ) {
-      const response = await fetch(imageUrl);
+      if (imageUrl && navigator.canShare && navigator.canShare({ files: [] })) {
+        const response = await fetch(imageUrl);
 
-      const blob = await response.blob();
+        const blob = await response.blob();
 
-      const extension = blob.type.split("/")[1] || "jpg";
+        const extension = blob.type.split("/")[1] || "jpg";
 
-      const file = new File(
-        [blob],
-        `${product.itemName}.${extension}`,
-        {
+        const file = new File([blob], `${product.itemName}.${extension}`, {
           type: blob.type,
-        }
-      );
-
-      if (navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          ...shareData,
-          files: [file],
         });
-        return;
+
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            ...shareData,
+            files: [file],
+          });
+          return;
+        }
+      }
+
+      await navigator.share(shareData);
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        console.error(err);
       }
     }
-
-    await navigator.share(shareData);
-  } catch (err) {
-    if (err.name !== "AbortError") {
-      console.error(err);
-    }
-  }
-};
-console.log(images);
+  };
+  console.log(images);
   if (!product) return null;
   /* ========================================
      UI
@@ -879,7 +874,6 @@ console.log(images);
         {/* THUMBNAILS */}
         <div className="md:flex md:flex-col grid grid-cols-5 gap-3">
           {images.map((img, index) => (
-            
             <button
               key={index}
               onClick={() => setActiveImage(index)}
@@ -893,13 +887,12 @@ console.log(images);
             >
               <img
                 key={index}
-  src={img}
-  alt=""
-  loading={index === activeImage ? "eager" : "lazy"}
-  decoding="async"
+                src={img}
+                alt=""
+                loading={index === activeImage ? "eager" : "lazy"}
+                decoding="async"
                 className="w-16 h-16 sm:w-20 sm:h-20 object-cover"
               />
-   
             </button>
           ))}
         </div>
@@ -976,7 +969,6 @@ console.log(images);
             onMouseEnter={() => window.innerWidth > 1024 && setShareOpen(true)}
             // onMouseLeave={() => window.innerWidth > 1024 && setShareOpen(false)}
           >
-
             {/* Main Share Icon */}
             <button
               onClick={(e) => {
@@ -1003,7 +995,7 @@ console.log(images);
                 rel="noopener noreferrer"
                 className="w-9 h-9 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition"
                 style={{
-                  background: mobileNavbarStyle.backgroundColor,
+                  background: mobileNavbarStyle?.backgroundColor,
                   color: mobileNavbarStyle?.color,
                 }}
               >
@@ -1056,35 +1048,35 @@ console.log(images);
           </div>
 
           {/* MAIN IMAGE */}
-    <div
-  className="flex transition-transform duration-500 ease-out"
-  style={{
-    transform: `translateX(-${activeImage * 100}%)`,
-  }}
->
-  {images.map((img, index) => (
-    <img
-      key={index}
-      src={img}
-     onLoad={(e) => {
-    console.log(
-      index,
-      e.target.naturalWidth,
-      e.target.naturalHeight,
-      img
-    );
-  }}
-      alt=""
-      draggable={false}
-  loading={index === activeImage ? "eager" : "lazy"}
-  decoding="async"
-      className="w-full min-w-full h-[250px] sm:h-[350px] object-contain"
-        style={{
-    imageRendering: "auto",
-  }}
-    />
-  ))}
-</div>
+          <div
+            className="flex transition-transform duration-500 ease-out"
+            style={{
+              transform: `translateX(-${activeImage * 100}%)`,
+            }}
+          >
+            {images.map((img, index) => (
+              <img
+                key={index}
+                src={img}
+                onLoad={(e) => {
+                  console.log(
+                    index,
+                    e.target.naturalWidth,
+                    e.target.naturalHeight,
+                    img,
+                  );
+                }}
+                alt=""
+                draggable={false}
+                loading={index === activeImage ? "eager" : "lazy"}
+                decoding="async"
+                className="w-full min-w-full h-[250px] sm:h-[350px] object-contain"
+                style={{
+                  imageRendering: "auto",
+                }}
+              />
+            ))}
+          </div>
         </div>
       </div>
       {/* ================= DETAILS ================= */}
@@ -1124,108 +1116,98 @@ console.log(images);
           )}
         </div>
 
+        <div className="border-b border-gray-100 pb-4">
+          {/* Rating Row */}
+          <div className="flex items-center flex-wrap gap-3 mb-3">
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((star) => {
+                if (rating >= star) {
+                  return (
+                    <Star
+                      key={star}
+                      size={16}
+                      fill="currentColor"
+                      className="text-amber-400"
+                    />
+                  );
+                }
 
+                if (rating >= star - 0.5) {
+                  return (
+                    <StarHalf
+                      key={star}
+                      size={16}
+                      fill="currentColor"
+                      className="text-amber-400"
+                    />
+                  );
+                }
 
-<div className="border-b border-gray-100 pb-4">
-  {/* Rating Row */}
-  <div className="flex items-center flex-wrap gap-3 mb-3">
-    <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((star) => {
-        if (rating >= star) {
-          return (
-            <Star
-              key={star}
-              size={16}
-              fill="currentColor"
-              className="text-amber-400"
-            />
-          );
-        }
+                return <Star key={star} size={18} className="text-gray-300" />;
+              })}
+            </div>
 
-        if (rating >= star - 0.5) {
-          return (
-            <StarHalf
-              key={star}
-              size={16}
-              fill="currentColor"
-              className="text-amber-400"
-            />
-          );
-        }
+            <span className="font-semibold text-sm text-gray-800">
+              {rating.toFixed(1)}
+            </span>
 
-        return (
-          <Star
-            key={star}
-            size={18}
-            className="text-gray-300"
-          />
-        );
-      })}
-    </div>
+            <span className="text-gray-500">(</span>
+            <span className="text-sm text-gray-600">
+              {soldCount >= 1000
+                ? `${(soldCount / 1000).toFixed(1)}k Ratings`
+                : `${soldCount} Ratings`}
+            </span>
 
-    <span className="font-semibold text-sm text-gray-800">
-      {rating.toFixed(1)}
-    </span>
+            <span className="text-gray-500">)</span>
+          </div>
 
-    <span className="text-gray-500">(</span>
-    <span className="text-sm text-gray-600">
-      {soldCount >= 1000
-        ? `${(soldCount / 1000).toFixed(1)}k Ratings`
-        : `${soldCount} Ratings`}
-    </span>
+          {/* Price */}
+          <div className="flex items-end gap-3 flex-wrap">
+            <span className="text-5xl font-black text-gray-900">₹{price}</span>
 
-        <span className="text-gray-500">)</span>
-  </div>
+            {originalPrice > price && (
+              <>
+                <span className="text-xl text-gray-400 line-through mb-1">
+                  ₹{originalPrice}
+                </span>
 
-  {/* Price */}
-  <div className="flex items-end gap-3 flex-wrap">
-    <span className="text-5xl font-black text-gray-900">
-      ₹{price}
-    </span>
+                <span className="mb-1 px-2.5 py-1 rounded-md bg-green-50 text-green-700 text-sm font-bold">
+                  {discount}% OFF
+                </span>
+              </>
+            )}
+          </div>
 
-    {originalPrice > price && (
-      <>
-        <span className="text-xl text-gray-400 line-through mb-1">
-          ₹{originalPrice}
-        </span>
+          {/* Savings */}
+          {originalPrice > price && (
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-sm font-semibold text-green-700">
+                You save ₹{(originalPrice - price).toFixed(0)}
+              </span>
 
-        <span className="mb-1 px-2.5 py-1 rounded-md bg-green-50 text-green-700 text-sm font-bold">
-          {discount}% OFF
-        </span>
-      </>
-    )}
-  </div>
+              <span className="text-xs text-gray-500">
+                Inclusive of all taxes
+              </span>
+            </div>
+          )}
+        </div>
+        {flatVariants.length > 0 ? (
+          <div className="mt-0">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-semibold text-sm text-gray-900">
+                {isFootwear ? "Select Size" : "Choose Option"}
+              </h3>
 
-  {/* Savings */}
-  {originalPrice > price && (
-    <div className="mt-2 flex items-center gap-2">
-      <span className="text-sm font-semibold text-green-700">
-        You save ₹{(originalPrice - price).toFixed(0)}
-      </span>
+              {selectedLabel && (
+                <span className="text-xs text-green-800 font-medium">
+                  Selected: {selectedLabel}
+                </span>
+              )}
+            </div>
 
-      <span className="text-xs text-gray-500">
-        Inclusive of all taxes
-      </span>
-    </div>
-  )}
-</div>
-{flatVariants.length > 0 ? (
-  <div className="mt-0">
-    <div className="flex items-center justify-between mb-2">
-      <h3 className="font-semibold text-sm text-gray-900">
-        {isFootwear ? "Select Size" : "Choose Option"}
-      </h3>
-
-      {selectedLabel && (
-        <span className="text-xs text-green-800 font-medium">
-          Selected: {selectedLabel}
-        </span>
-      )}
-    </div>
-
-    <button
-      onClick={() => setVariantSheetOpen(true)}
-      className="
+            <button
+              onClick={() => setVariantSheetOpen(true)}
+              className="
         w-full
         bg-white
         border border-gray-300
@@ -1236,130 +1218,123 @@ console.log(images);
         active:scale-[0.99]
         transition-all
       "
-    >
-      <div className="text-left">
-        <p className="text-sm font-semibold text-gray-900">
-          {selectedLabel || "Select an option"}
-        </p>
+            >
+              <div className="text-left">
+                <p className="text-sm font-semibold text-gray-900">
+                  {selectedLabel || "Select an option"}
+                </p>
 
-        <p className="text-xs text-gray-500 mt-1">
-          {flatVariants.length} options available
-        </p>
-      </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  {flatVariants.length} options available
+                </p>
+              </div>
 
-      <div className="flex items-center gap-2">
-        {!selectedLabel && (
-          <span className="text-[11px] bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
-            Required
-          </span>
+              <div className="flex items-center gap-2">
+                {!selectedLabel && (
+                  <span className="text-[11px] bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
+                    Required
+                  </span>
+                )}
+
+                <svg
+                  className="w-5 h-5 text-gray-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </div>
+            </button>
+          </div>
+        ) : (
+          <div className="mt-3 inline-flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full">
+            <span className="h-2 w-2 rounded-full bg-green-500"></span>
+            <span className="text-xs font-medium">
+              {activeItem?.label || "Standard Product"}
+            </span>
+          </div>
         )}
-
-        <svg
-          className="w-5 h-5 text-gray-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
-      </div>
-    </button>
-  </div>
-) : (
-  <div className="mt-3 inline-flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full">
-    <span className="h-2 w-2 rounded-full bg-green-500"></span>
-    <span className="text-xs font-medium">
-      {activeItem?.label || "Standard Product"}
-    </span>
-  </div>
-)}
-
-
-
-
-
 
         {/* Stock Status */}
-{activeItem && (
-  <div className="mt-3 space-y-3">
-    {activeItem.stock > 0 ? (
-      <>
-        {/* Status Row */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-            </span>
+        {activeItem && (
+          <div className="mt-3 space-y-3">
+            {activeItem.stock > 0 ? (
+              <>
+                {/* Status Row */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-3 w-3">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
 
-            <span className="text-sm font-semibold text-green-700">
-              In Stock
-            </span>
-          </div>
+                    <span className="text-sm font-semibold text-green-700">
+                      In Stock
+                    </span>
+                  </div>
 
-          {activeItem.stock <= 5 && (
-            <span className="px-2 py-1 rounded-full bg-red-50 text-red-600 text-xs font-semibold">
-              Only {activeItem.stock} left
-            </span>
-          )}
-        </div>
+                  {activeItem.stock <= 5 && (
+                    <span className="px-2 py-1 rounded-full bg-red-50 text-red-600 text-xs font-semibold">
+                      Only {activeItem.stock} left
+                    </span>
+                  )}
+                </div>
 
-        {/* Stock Meter */}
-        {activeItem.stock <= 20 && (
-          <div className="space-y-1">
-            <div className="flex justify-between text-[11px] text-gray-500">
-              <span>Stock Availability</span>
-              <span>{activeItem.stock} Remaining</span>
-            </div>
+                {/* Stock Meter */}
+                {activeItem.stock <= 20 && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] text-gray-500">
+                      <span>Stock Availability</span>
+                      <span>{activeItem.stock} Remaining</span>
+                    </div>
 
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className={`h-full transition-all duration-700 rounded-full ${
-                  activeItem.stock <= 5
-                    ? "bg-red-500"
-                    : activeItem.stock <= 10
-                    ? "bg-orange-500"
-                    : "bg-green-500"
-                }`}
-                style={{
-                  width: `${Math.min(
-                    (activeItem.stock / 20) * 100,
-                    100
-                  )}%`,
-                }}
-              />
-            </div>
-          </div>
-        )}
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-700 rounded-full ${
+                          activeItem.stock <= 5
+                            ? "bg-red-500"
+                            : activeItem.stock <= 10
+                              ? "bg-orange-500"
+                              : "bg-green-500"
+                        }`}
+                        style={{
+                          width: `${Math.min(
+                            (activeItem.stock / 20) * 100,
+                            100,
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
 
-        {/* Urgency Message */}
-        {activeItem.stock <= 10 && (
-          <div className="rounded-lg bg-amber-50 border border-amber-100 px-0 py-0">
-            <p className="text-xs font-medium text-amber-700">
-              🔥 High demand. This item may sell out soon.
-            </p>
-          </div>
-        )}
-      </>
-    ) : (
-      <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-semibold text-red-600">
-              Out of Stock
-            </p>
-            <p className="text-xs text-red-500 mt-1">
-              Currently unavailable
-            </p>
-          </div>
+                {/* Urgency Message */}
+                {activeItem.stock <= 10 && (
+                  <div className="rounded-lg bg-amber-50 border border-amber-100 px-0 py-0">
+                    <p className="text-xs font-medium text-amber-700">
+                      🔥 High demand. This item may sell out soon.
+                    </p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-xl border border-red-100 bg-red-50 p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-red-600">Out of Stock</p>
+                    <p className="text-xs text-red-500 mt-1">
+                      Currently unavailable
+                    </p>
+                  </div>
 
-          <button
-            className="
+                  <button
+                    className="
               px-4 py-2
               rounded-lg
               bg-white
@@ -1369,130 +1344,122 @@ console.log(images);
               hover:bg-red-50
               transition
             "
-          >
-            Notify Me
-          </button>
-        </div>
-      </div>
-    )}
-  </div>
-)}
-
+                  >
+                    Notify Me
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ================= FREE DELIVERY ================= */}
-{Shop?.freeDeliveryLimit > 0 && (
-  <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white">
-    {price >= Shop.freeDeliveryLimit ? (
-      <div className="p-0">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
-            <svg
-              className="h-5 w-5 text-green-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
+        {Shop?.freeDeliveryLimit > 0 && (
+          <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+            {price >= Shop.freeDeliveryLimit ? (
+              <div className="p-0">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
+                    <svg
+                      className="h-5 w-5 text-green-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-green-700">
+                      Free Delivery Unlocked
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Your order qualifies for free shipping
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-0 space-y-3">
+                <div>
+                  <p className="text-sm text-gray-700">
+                    Add
+                    <span className="mx-1 font-bold text-[#476F00]">
+                      ₹{Shop.freeDeliveryLimit - price}
+                    </span>
+                    more to get free delivery
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px] text-gray-500">
+                    <span>Progress</span>
+                    <span>
+                      {Math.round((price / Shop.freeDeliveryLimit) * 100)}%
+                    </span>
+                  </div>
+
+                  <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#476F00] transition-all duration-700"
+                      style={{
+                        width: `${Math.min(
+                          (price / Shop.freeDeliveryLimit) * 100,
+                          100,
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Info Bar */}
+            <div className="border-t border-gray-100 bg-gray-50 px-0 py-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-gray-600">Estimated delivery</span>
+
+                <span className="font-medium text-gray-800">
+                  3–5 business days
+                </span>
+              </div>
+            </div>
           </div>
+        )}
 
-          <div>
-            <p className="font-semibold text-green-700">
-              Free Delivery Unlocked
-            </p>
-            <p className="text-xs text-gray-500">
-              Your order qualifies for free shipping
-            </p>
-          </div>
-        </div>
-      </div>
-    ) : (
-      <div className="p-0 space-y-3">
-        <div>
-          <p className="text-sm text-gray-700">
-            Add
-            <span className="mx-1 font-bold text-[#476F00]">
-              ₹{Shop.freeDeliveryLimit - price}
-            </span>
-            more to get free delivery
-          </p>
-        </div>
+        {/* ================= QUANTITY ================= */}
+        {resolvedOption && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-gray-900">Quantity</h3>
 
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px] text-gray-500">
-            <span>Progress</span>
-            <span>
-              {Math.round(
-                (price / Shop.freeDeliveryLimit) * 100
-              )}
-              %
-            </span>
-          </div>
+              <span className="text-xs text-gray-500">
+                Max {currentStock} available
+              </span>
+            </div>
 
-          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#476F00] transition-all duration-700"
-              style={{
-                width: `${Math.min(
-                  (price / Shop.freeDeliveryLimit) * 100,
-                  100
-                )}%`,
-              }}
-            />
-          </div>
-        </div>
-      </div>
-    )}
-
-    {/* Bottom Info Bar */}
-    <div className="border-t border-gray-100 bg-gray-50 px-0 py-3">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-gray-600">
-          Estimated delivery
-        </span>
-
-        <span className="font-medium text-gray-800">
-          3–5 business days
-        </span>
-      </div>
-    </div>
-  </div>
-)}
-  
-{/* ================= QUANTITY ================= */}
-{resolvedOption && (
-  <div className="mt-4">
-    <div className="flex items-center justify-between mb-3">
-      <h3 className="text-sm font-semibold text-gray-900">
-        Quantity
-      </h3>
-
-      <span className="text-xs text-gray-500">
-        Max {currentStock} available
-      </span>
-    </div>
-
-    <div className="inline-flex items-center rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-      {/* Minus */}
-      <button
-        onClick={() => {
-          if (isInCart) {
-            if (cartQty > 1) {
-              updateQuantity(cartKey, cartQty - 1);
-            } else {
-              removeFromCart(cartKey);
-            }
-          } else {
-            if (qty > 1) setQty((prev) => prev - 1);
-          }
-        }}
-        disabled={(isInCart ? cartQty : qty) <= 1}
-        className="
+            <div className="inline-flex items-center rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+              {/* Minus */}
+              <button
+                onClick={() => {
+                  if (isInCart) {
+                    if (cartQty > 1) {
+                      updateQuantity(cartKey, cartQty - 1);
+                    } else {
+                      removeFromCart(cartKey);
+                    }
+                  } else {
+                    if (qty > 1) setQty((prev) => prev - 1);
+                  }
+                }}
+                disabled={(isInCart ? cartQty : qty) <= 1}
+                className="
           w-12 h-12
           flex items-center justify-center
           text-lg font-semibold
@@ -1500,35 +1467,35 @@ console.log(images);
           disabled:opacity-40
           hover:bg-gray-50
         "
-      >
-        −
-      </button>
+              >
+                −
+              </button>
 
-      {/* Count */}
-      <div className="min-w-[60px] text-center">
-        <div className="text-lg font-bold text-gray-900">
-          {isInCart ? cartQty : qty}
-        </div>
-      </div>
+              {/* Count */}
+              <div className="min-w-[60px] text-center">
+                <div className="text-lg font-bold text-gray-900">
+                  {isInCart ? cartQty : qty}
+                </div>
+              </div>
 
-      {/* Plus */}
-      <button
-        onClick={() => {
-          const value = isInCart ? cartQty : qty;
+              {/* Plus */}
+              <button
+                onClick={() => {
+                  const value = isInCart ? cartQty : qty;
 
-          if (value >= currentStock) {
-            toast.error(`Only ${currentStock} available`);
-            return;
-          }
+                  if (value >= currentStock) {
+                    toast.error(`Only ${currentStock} available`);
+                    return;
+                  }
 
-          if (isInCart) {
-            updateQuantity(cartKey, cartQty + 1);
-          } else {
-            setQty((prev) => prev + 1);
-          }
-        }}
-        disabled={(isInCart ? cartQty : qty) >= currentStock}
-        className="
+                  if (isInCart) {
+                    updateQuantity(cartKey, cartQty + 1);
+                  } else {
+                    setQty((prev) => prev + 1);
+                  }
+                }}
+                disabled={(isInCart ? cartQty : qty) >= currentStock}
+                className="
           w-12 h-12
           flex items-center justify-center
           text-lg font-semibold
@@ -1536,20 +1503,20 @@ console.log(images);
           disabled:opacity-40
           hover:bg-gray-50
         "
-      >
-        +
-      </button>
-    </div>
+              >
+                +
+              </button>
+            </div>
 
-    {currentStock <= 5 && (
-      <div className="mt-2">
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-medium">
-          Only {currentStock} left in stock
-        </span>
-      </div>
-    )}
-  </div>
-)}
+            {currentStock <= 5 && (
+              <div className="mt-2">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-medium">
+                  Only {currentStock} left in stock
+                </span>
+              </div>
+            )}
+          </div>
+        )}
         {/* ================= ACTION SECTION ================= */}
         <div className="mt-6 flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-2 sm:gap-4">
@@ -1623,72 +1590,62 @@ console.log(images);
           </div>
         </div>
 
-    
-
         <div className="mt-2 grid grid-cols-2 gap-3">
-  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
-    <ShieldCheck size={20} className="text-green-700" />
-    <div>
-      <p className="text-sm font-semibold">Secure Payment</p>
-      <p className="text-xs text-gray-500">100% Protected</p>
-    </div>
-  </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+            <ShieldCheck size={20} className="text-green-700" />
+            <div>
+              <p className="text-sm font-semibold">Secure Payment</p>
+              <p className="text-xs text-gray-500">100% Protected</p>
+            </div>
+          </div>
 
-  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
-    <Truck size={20} className="text-green-700" />
-    <div>
-      <p className="text-sm font-semibold">Fast Delivery</p>
-      <p className="text-xs text-gray-500">3-5 Business Days</p>
-    </div>
-  </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+            <Truck size={20} className="text-green-700" />
+            <div>
+              <p className="text-sm font-semibold">Fast Delivery</p>
+              <p className="text-xs text-gray-500">3-5 Business Days</p>
+            </div>
+          </div>
 
-  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
-    <RotateCcw size={20} className="text-green-700" />
-    <div>
-      <p className="text-sm font-semibold">Easy Returns</p>
-      <p className="text-xs text-gray-500">Hassle Free</p>
-    </div>
-  </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+            <RotateCcw size={20} className="text-green-700" />
+            <div>
+              <p className="text-sm font-semibold">Easy Returns</p>
+              <p className="text-xs text-gray-500">Hassle Free</p>
+            </div>
+          </div>
 
-  <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
-    <Headphones size={20} className="text-green-700" />
-    <div>
-      <p className="text-sm font-semibold">Support</p>
-      <p className="text-xs text-gray-500">24/7 Assistance</p>
-    </div>
-  </div>
-</div>
-    <div className="mt-2">
-  <h3 className="font-semibold mb-3">
-    Highlights
-  </h3>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+            <Headphones size={20} className="text-green-700" />
+            <div>
+              <p className="text-sm font-semibold">Support</p>
+              <p className="text-xs text-gray-500">24/7 Assistance</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-2">
+          <h3 className="font-semibold mb-3">Highlights</h3>
 
-  <div className="grid grid-cols-2 gap-2">
-    {[
-      "Premium Quality",
-      "Fresh Product",
-      "Secure Checkout",
-      "Fast Delivery"
-    ].map((item) => (
-      <div
-        key={item}
-        className="flex items-center gap-2 text-sm"
-      >
-        <CheckCircle2
-          size={16}
-          className="text-green-700"
-        />
-        {item}
-      </div>
-    ))}
-  </div>
-</div>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              "Premium Quality",
+              "Fresh Product",
+              "Secure Checkout",
+              "Fast Delivery",
+            ].map((item) => (
+              <div key={item} className="flex items-center gap-2 text-sm">
+                <CheckCircle2 size={16} className="text-green-700" />
+                {item}
+              </div>
+            ))}
+          </div>
+        </div>
         {/* DESCRIPTION */}
-     <div className="mt-2">
-  <h3 className="font-semibold mb-2">Description</h3>
+        <div className="mt-2">
+          <h3 className="font-semibold mb-2">Description</h3>
 
-  <div
-    className="
+          <div
+            className="
       text-gray-600
       text-sm
       leading-relaxed
@@ -1704,38 +1661,41 @@ console.log(images);
       [&_pre]:break-words
       [&_code]:break-all
     "
-    dangerouslySetInnerHTML={{ __html: product.description }}
-  />
-</div>
-        
+            dangerouslySetInnerHTML={{ __html: product.description }}
+          />
+        </div>
+
         {/* ================= SHARE SECTION ================= */}
 
-<div className="mt-4 sm:mt-6">
-  <div className="flex items-center gap-3 flex-wrap">
-    <h3 className="font-medium">Share Product:</h3>
-            <button onClick={handleShare}     className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition"
-      style={{
-        background: mobileNavbarStyle?.backgroundColor,
-        color: mobileNavbarStyle?.color,
-      }}>
-    <Share2 size={18}/>
-</button>
+        <div className="mt-4 sm:mt-6">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h3 className="font-medium">Share Product:</h3>
+            <button
+              onClick={handleShare}
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition"
+              style={{
+                background: mobileNavbarStyle?.backgroundColor,
+                color: mobileNavbarStyle?.color,
+              }}
+            >
+              <Share2 size={18} />
+            </button>
 
-    <button
-      onClick={() => {
-        navigator.clipboard.writeText(productUrl);
-        toast.success("Product link copied");
-      }}
-      className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition"
-      style={{
-        background: mobileNavbarStyle?.backgroundColor,
-        color: mobileNavbarStyle?.color,
-      }}
-    >
-      <Copy size={16} />
-    </button>
-  </div>
-</div>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(productUrl);
+                toast.success("Product link copied");
+              }}
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition"
+              style={{
+                background: mobileNavbarStyle?.backgroundColor,
+                color: mobileNavbarStyle?.color,
+              }}
+            >
+              <Copy size={16} />
+            </button>
+          </div>
+        </div>
       </div>
 
       {variantSheetOpen && (
@@ -1943,19 +1903,20 @@ console.log(images);
                       );
                     })}
                   </div>
-                  {window.innerWidth < 767 && <>
-                       {flatVariants.length > 2 && (
-                    <button
-                      onClick={() => setExpanded((prev) => !prev)}
-                      className="text-sm text-green-600 mt-3 font-semibold hover:underline"
-                    >
-                      {expanded
-                        ? "Show Less"
-                        : `View ${flatVariants.length} Options`}
-                    </button>
+                  {window.innerWidth < 767 && (
+                    <>
+                      {flatVariants.length > 2 && (
+                        <button
+                          onClick={() => setExpanded((prev) => !prev)}
+                          className="text-sm text-green-600 mt-3 font-semibold hover:underline"
+                        >
+                          {expanded
+                            ? "Show Less"
+                            : `View ${flatVariants.length} Options`}
+                        </button>
+                      )}
+                    </>
                   )}
-                  </>}
-             
                 </>
               )}
             </div>
