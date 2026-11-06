@@ -206,7 +206,7 @@ const OrdersPage = () => {
   const navigate = useNavigate();
   const { backendUrl, client } = useContext(AppContext);
 
-const { socket } = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [shop, setShop] = useState(null);
@@ -267,29 +267,28 @@ const { socket } = useContext(SocketContext);
   }, [client?._id]);
 
   // Live updates
-useEffect(() => {
-  if (!socket || !client?._id) return;
+  useEffect(() => {
+    if (!socket || !client?._id) return;
 
-  const roomId = client._id;
+    const roomId = client._id;
 
-  socket.emit("joinRoom", roomId);
-socket.emit("joinOrderRoom", client._id);
-  const handleStatusUpdate = ({ orderId, status }) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order._id === orderId
-          ? { ...order, status }
-          : order
-      )
-    );
-  };
+    socket.emit("joinRoom", roomId);
+    socket.emit("joinOrderRoom", client._id);
 
-  socket.on("orderStatusUpdated", handleStatusUpdate);
+    const handleStatusUpdate = ({ orderId, status }) => {
+      setOrders((prev) =>
+        prev.map((order) =>
+          order._id === orderId ? { ...order, status } : order,
+        ),
+      );
+    };
 
-  return () => {
-    socket.off("orderStatusUpdated", handleStatusUpdate);
-  };
-}, [socket, client?._id]);
+    socket.on("orderStatusUpdated", handleStatusUpdate);
+
+    return () => {
+      socket.off("orderStatusUpdated", handleStatusUpdate);
+    };
+  }, [socket, client?._id]);
   const [showAllItems, setShowAllItems] = useState(false);
 
   if (loading) {
@@ -307,25 +306,25 @@ socket.emit("joinOrderRoom", client._id);
       </div>
     );
   }
-const extractImageUrl = (imageString) => {
-  if (!imageString) return "/placeholder.png";
+  const extractImageUrl = (imageString) => {
+    if (!imageString) return "/placeholder.png";
 
-  // Case 1: Base64 image
-  if (imageString.startsWith("data:image")) {
-    return imageString;
-  }
+    // Case 1: Base64 image
+    if (imageString.startsWith("data:image")) {
+      return imageString;
+    }
 
-  // Case 2: Normal URL
-  if (imageString.startsWith("http")) {
-    return imageString;
-  }
+    // Case 2: Normal URL
+    if (imageString.startsWith("http")) {
+      return imageString;
+    }
 
-  // Case 3: url: '...'
-  const match = imageString.match(/url:\s*'([^']+)'/);
-  if (match?.[1]) return match[1];
+    // Case 3: url: '...'
+    const match = imageString.match(/url:\s*'([^']+)'/);
+    if (match?.[1]) return match[1];
 
-  return "/placeholder.png";
-};
+    return "/placeholder.png";
+  };
 
   return (
     <div className="bg-gray-50 relative max-w-[1300px] min-h-screen mx-auto  pb-[10vh] px-2 sm:px-4 ">
@@ -349,13 +348,12 @@ const extractImageUrl = (imageString) => {
               No orders found. Start shopping!
             </p>
           ) : (
-
             <div className="space-y-4">
               {orders.map((order) => {
                 const visibleItems = showAllItems
                   ? order.items
                   : order.items.slice(0, 2);
-                  console.log(order)
+                console.log(order);
                 return (
                   <motion.div
                     key={order._id}
@@ -364,62 +362,57 @@ const extractImageUrl = (imageString) => {
                     transition={{ duration: 0.3 }}
                     className="bg-white rounded-sm border border-gray-200 shadow-sm hover:shadow-sm transition p-2 sm:p-4 space-y-5"
                   >
-   
-{/* ===== HEADER ===== */}
-<div className="flex flex-row sm:flex-row sm:items-center justify-between gap-4">
+                    {/* ===== HEADER ===== */}
+                    <div className="flex flex-row sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">
+                          Order ID
+                        </p>
 
-  <div>
-    <p className="text-xs text-gray-500 uppercase tracking-wide">
-      Order ID
-    </p>
+                        <p className="font-semibold text-gray-900 text-sm sm:text-base">
+                          {order.orderId}
+                        </p>
 
-    <p className="font-semibold text-gray-900 text-sm sm:text-base">
-      {order.orderId}
-    </p>
+                        <p className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+                          <FaClock />
+                          {new Date(order.createdAt).toLocaleString()}
+                        </p>
+                      </div>
 
-    <p className="text-xs text-gray-500 mt-1 flex items-center gap-2">
-      <FaClock />
-      {new Date(order.createdAt).toLocaleString()}
-    </p>
-  </div>
-
-  <div className="flex flex-col items-end gap-2">
-
-    {/* STATUS BADGE */}
-    <span
-      className={`px-4 py-2 text-xs font-semibold rounded-full capitalize
+                      <div className="flex flex-col items-end gap-2">
+                        {/* STATUS BADGE */}
+                        <span
+                          className={`px-4 py-2 text-xs font-semibold rounded-full capitalize
       ${
         order.status === "delivered"
           ? "bg-green-100 text-green-700"
           : order.status === "out_for_delivery"
-          ? "bg-orange-100 text-orange-700"
-          : order.status === "shipped"
-          ? "bg-blue-100 text-blue-700"
-          : order.status === "confirmed"
-          ? "bg-indigo-100 text-indigo-700"
-          : "bg-yellow-100 text-yellow-700"
+            ? "bg-orange-100 text-orange-700"
+            : order.status === "shipped"
+              ? "bg-blue-100 text-blue-700"
+              : order.status === "confirmed"
+                ? "bg-indigo-100 text-indigo-700"
+                : "bg-yellow-100 text-yellow-700"
       }`}
-    >
-      {order.status.replace("_", " ")}
-    </span>
+                        >
+                          {order.status.replace("_", " ")}
+                        </span>
 
-    {/* DELIVERY OTP */}
-    {order.status === "out_for_delivery" && order.deliveryOtp && (
-      <div className="flex items-center gap-2 bg-green-50 border border-green-200 px-3 py-1 rounded-md">
+                        {/* DELIVERY OTP */}
+                        {order.status === "out_for_delivery" &&
+                          order.deliveryOtp && (
+                            <div className="flex items-center gap-2 bg-green-50 border border-green-200 px-3 py-1 rounded-md">
+                              <span className="text-xs text-gray-600">
+                                Delivery OTP:
+                              </span>
 
-        <span className="text-xs text-gray-600">
-          Delivery OTP:
-        </span>
-
-        <span className="font-bold text-green-700 tracking-widest text-sm">
-          {order.deliveryOtp}
-        </span>
-
-      </div>
-    )}
-
-  </div>
-</div>
+                              <span className="font-bold text-green-700 tracking-widest text-sm">
+                                {order.deliveryOtp}
+                              </span>
+                            </div>
+                          )}
+                      </div>
+                    </div>
                     {/* ===== DELIVERY + TOTAL SECTION ===== */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 border-t border-gray-300 pt-3">
                       {/* Address */}
@@ -449,7 +442,7 @@ const extractImageUrl = (imageString) => {
                             <FaPhoneAlt className="text-green-600" />
                             {order.deliveryAddress.phone}
                           </p>
-                             <p className="mt-2 flex items-center gap-2 text-gray-500">
+                          <p className="mt-2 flex items-center gap-2 text-gray-500">
                             <MdEmail className="text-green-600" />
                             {order.deliveryAddress.email}
                           </p>

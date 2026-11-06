@@ -961,7 +961,7 @@ const ProductDetails = ({ product, Shop, setCartOpen }) => {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="mx-auto w-full max-w-[1440px] px-2 pb-6 sm:px-4 lg:px-6"
+      className="mx-auto w-full max-w-[1440px] px-2 pb-1 sm:px-4 lg:px-6 "
     >
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-6">
         {/* ================= IMAGE GALLERY ================= */}

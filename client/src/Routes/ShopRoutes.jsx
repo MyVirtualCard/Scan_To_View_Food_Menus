@@ -107,7 +107,7 @@ import Home from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/H
 import CategoryProductPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/CategoryProduct/CategoryProductPage.jsx";
 import ProductPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/ProductPage/ProductPage.jsx";
 import ViewCartPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/ViewCartPage/ViewCartPage.jsx";
-import CheckOutPage from "../Components/Dashboard/Menu_Templates/New_Template1/CheckOutPage/CheckOutPage.jsx";
+import CheckOutPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/CheckOutPage/CheckOutPage.jsx";
 import WishListPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/WishListPage/WishListPage.jsx";
 import CheckoutGuard from "./CheckoutGuard.jsx";
 import MyAccountPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/MyAccountPage.jsx";
@@ -117,7 +117,7 @@ import MyWishList from "../Components/Dashboard/Menu_Templates/GroceryTemplate/p
 import MyAddress from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/MyAccountPage/SubPages/MyAddress.jsx";
 import Top_Picks from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/TopPicks/Top_Picks.jsx";
 import SubCategoryProductPage from "../Components/Dashboard/Menu_Templates/New_Template1/Sub_CategoryProduct/SubCategoryProductPage.jsx";
-import SearchProducts from "../Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
+import SearchProducts from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/SearchPage/SearchProducts.jsx";
 
 // Lazy pages
 const AllCategoryPage = React.lazy(

@@ -42,7 +42,7 @@
 
 // export default TopBar;
 
-import React from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Truck,
@@ -51,69 +51,98 @@ import {
   Headphones,
   PackageSearch,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
   const navigate = useNavigate();
 
-  // Theme
+  // -----------------------------------------
+  // THEME CONFIGURATION
+  // -----------------------------------------
+
   const primaryColor =
     DynamicStyling?.topNavbar?.navbarStyle?.primary ||
     DynamicStyling?.primary ||
     themeColors?.primary ||
-    "#087443";
+    "#63854a";
 
-  const backgroundColor = themeColors?.topBarBg || "#f8faf8";
+  const backgroundColor = themeColors?.topBarBg || "#f7faf5";
 
   const textColor = themeColors?.topBarText || "#64748b";
 
   const borderColor = themeColors?.borderColor || "#e5e7eb";
 
-  // Shop information
+  // -----------------------------------------
+  // SHOP ROUTING
+  // -----------------------------------------
+
   const username = Shop?.shopUsername || Shop?.username || "";
 
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+  const hostname =
+    typeof window !== "undefined"
+      ? window.location.hostname.replace(/^www\./, "").toLowerCase()
+      : "";
 
-  const isMainDomain =
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "onlineshop4u.in";
+  const isPlatformDomain = [
+    "localhost",
+    "127.0.0.1",
+    "onlineshop4u.in",
+  ].includes(hostname);
 
   const buildPath = (path) => {
-    if (isMainDomain && username) {
+    if (isPlatformDomain && username) {
       return `/${username}${path}`;
     }
 
     return path || "/";
   };
 
-  // Delivery configuration
+  // -----------------------------------------
+  // DELIVERY CONFIGURATION
+  // -----------------------------------------
+
   const deliveryThreshold =
     Shop?.freeDeliveryThreshold ??
     Shop?.freeDelivery?.minimumOrder ??
-    Shop?.freeDelivery ??
-    499;
+    (typeof Shop?.freeDelivery === "number" ? Shop.freeDelivery : 499);
 
   const freeDeliveryEnabled = Shop?.freeDeliveryEnabled !== false;
 
-  // Custom messages
-  const messages = [
-    {
-      icon: Truck,
-      text: freeDeliveryEnabled
-        ? `Free delivery on orders above ₹${deliveryThreshold}`
-        : "Reliable delivery to your doorstep",
-    },
-    {
-      icon: Leaf,
-      text: Shop?.topBarMessages?.[1] || "Quality products, every day",
-    },
-    {
-      icon: Percent,
-      text: Shop?.topBarMessages?.[2] || "Best offers & discounts",
-    },
-  ];
+  const formatPrice = (value) =>
+    Number(value || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 0,
+    });
+
+  // -----------------------------------------
+  // PROMOTIONAL MESSAGES
+  // -----------------------------------------
+
+  const messages = useMemo(() => {
+    const defaults = [
+      {
+        icon: Truck,
+        text: freeDeliveryEnabled
+          ? `Free delivery on orders above ₹${formatPrice(deliveryThreshold)}`
+          : "Reliable delivery to your doorstep",
+      },
+      {
+        icon: Leaf,
+        text: Shop?.topBarMessages?.[1] || "Quality products, every day",
+      },
+      {
+        icon: Percent,
+        text: Shop?.topBarMessages?.[2] || "Best offers & exclusive discounts",
+      },
+    ];
+
+    return defaults.filter((message) => message.text);
+  }, [Shop?.topBarMessages, deliveryThreshold, freeDeliveryEnabled]);
+
+  // -----------------------------------------
+  // NAVIGATION LINKS
+  // -----------------------------------------
 
   const navigationLinks = [
     {
@@ -122,47 +151,58 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
       path: "/my-account/orders",
     },
     {
-      label: "Help",
+      label: "Help & Support",
       icon: Headphones,
       path: "/contact",
     },
   ];
 
+  // -----------------------------------------
+  // RENDER
+  // -----------------------------------------
+
   return (
-    <div
-      className="hidden w-full border-b md:block"
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className=" z-[100] fixed top-0 w-full border-b"
       style={{
         backgroundColor,
         borderColor,
+        color: textColor,
       }}
     >
-      <div className="mx-auto flex min-h-[4vh] max-w-7xl items-center justify-between gap-4 px-2 lg:px-2">
-        {/* LEFT PROMOTIONAL MESSAGES */}
+      <div className="mx-auto flex min-h-[34px] max-w-[1600px] items-center justify-between gap-3 px-3 sm:min-h-[38px] sm:px-5 lg:px-8">
+        {/* --------------------------------
+            LEFT: PROMOTIONAL MESSAGES
+        -------------------------------- */}
 
-        <div className="flex min-w-0 items-center gap-4 lg:gap-5">
+        <div
+          className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto scrollbar-none sm:gap-4 lg:gap-6"
+          style={{ scrollbarWidth: "none" }}
+        >
           {messages.map((message, index) => {
             const Icon = message.icon;
 
             return (
-              <React.Fragment key={index}>
-                {index !== 0 && (
+              <React.Fragment key={`${message.text}-${index}`}>
+                {index > 0 && (
                   <span
-                    className="h-3.5 w-px shrink-0"
-                    style={{
-                      backgroundColor: borderColor,
-                    }}
+                    className="hidden h-3 w-px shrink-0 sm:block"
+                    style={{ backgroundColor: borderColor }}
                   />
                 )}
 
                 <motion.div
                   whileHover={{ y: -1 }}
-                  className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium lg:text-[11px]"
-                  style={{ color: textColor }}
+                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[10px] font-medium sm:text-[11px]"
                 >
                   <Icon
-                    size={14}
-                    strokeWidth={1.9}
+                    size={13}
+                    strokeWidth={2}
                     style={{ color: primaryColor }}
+                    className="shrink-0"
                   />
 
                   <span>{message.text}</span>
@@ -172,42 +212,54 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
           })}
         </div>
 
-        {/* RIGHT NAVIGATION */}
+        {/* --------------------------------
+            RIGHT: QUICK NAVIGATION
+        -------------------------------- */}
 
-        <div className="flex shrink-0 items-center gap-3 text-[10px] font-semibold lg:gap-4 lg:text-[11px]">
+        <div
+          className="flex shrink-0 items-center gap-2 border-l pl-2 sm:gap-3 sm:pl-4 lg:gap-5"
+          style={{ borderColor }}
+        >
           {navigationLinks.map((link, index) => {
             const Icon = link.icon;
 
             return (
               <React.Fragment key={link.label}>
-                {index !== 0 && (
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => navigate(buildPath(link.path))}
+                  aria-label={link.label}
+                  className="group flex shrink-0 items-center gap-1.5 rounded-md py-1 text-[10px] font-semibold transition-colors sm:text-[11px]"
+                  style={{ color: textColor }}
+                >
+                  <Icon
+                    size={14}
+                    strokeWidth={1.9}
+                    style={{ color: primaryColor }}
+                  />
+
+                  <span className="hidden md:inline">{link.label}</span>
+
+                  <ChevronRight
+                    size={11}
+                    className="hidden transition-transform group-hover:translate-x-0.5 md:block"
+                  />
+                </motion.button>
+
+                {index === 0 && (
                   <span
                     className="h-3 w-px"
                     style={{ backgroundColor: borderColor }}
                   />
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => navigate(buildPath(link.path))}
-                  className="group flex items-center gap-1.5 transition-colors hover:opacity-75"
-                  style={{ color: textColor }}
-                >
-                  <Icon size={13} style={{ color: primaryColor }} />
-
-                  {link.label}
-
-                  <ChevronRight
-                    size={11}
-                    className="transition-transform group-hover:translate-x-0.5"
-                  />
-                </button>
               </React.Fragment>
             );
           })}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

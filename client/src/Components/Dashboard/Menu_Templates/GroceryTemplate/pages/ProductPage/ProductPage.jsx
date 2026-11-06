@@ -185,7 +185,7 @@ const ProductPage = () => {
       variants={pageVariants}
       initial="hidden"
       animate="visible"
-      className="relative min-h-screen overflow-hidden bg-[#fafbfa] pt-[10vh] sm:pt-4"
+      className="relative min-h-screen overflow-hidden bg-[#fafbfa]"
     >
       {/* Subtle background decoration */}
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-72 bg-gradient-to-b from-emerald-50/70 via-white/40 to-transparent" />
@@ -197,106 +197,150 @@ const ProductPage = () => {
 
         <motion.section
           variants={itemVariants}
-          className="mb-5 overflow-hidden rounded-2xl border border-gray-100 bg-white/90 shadow-sm backdrop-blur-sm"
+          initial="hidden"
+          animate="visible"
+          className="mb-5 overflow-hidden rounded-md border border-slate-200/80 bg-white shadow-[0_5px_24px_rgba(15,23,42,0.045)]"
         >
-          <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            {/* Breadcrumb */}
-            <nav
-              aria-label="Breadcrumb"
-              className="flex min-w-0 items-center gap-2 overflow-hidden text-xs sm:text-sm"
-            >
-              <button
-                onClick={() => navigate(shopBase || "/")}
-                className="flex shrink-0 items-center gap-1.5 font-medium text-gray-500 transition hover:text-emerald-700"
+          {/* Main navigation area */}
+          <div className="p-3 sm:p-4 lg:px-5 lg:py-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              {/* Breadcrumb */}
+              <nav
+                aria-label="Breadcrumb"
+                className="flex min-w-0 items-center gap-2 overflow-hidden"
               >
-                <Home size={15} />
-                <span>Home</span>
-              </button>
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => navigate(shopBase || "/")}
+                  className="flex h-9 shrink-0 items-center gap-2 rounded-lg bg-slate-50 px-3 text-xs font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 sm:text-sm"
+                >
+                  <Home size={15} />
+                  <span>Home</span>
+                </motion.button>
 
-              <ChevronRight size={14} className="shrink-0 text-gray-500" />
+                <ChevronRight size={15} className="shrink-0 text-slate-700" />
 
-              <button
-                onClick={() => navigate(getCategoryPath())}
-                className="max-w-[100px] truncate capitalize text-gray-500 transition hover:text-emerald-700 sm:max-w-[180px]"
-              >
-                {categorySlug?.replace(/-/g, " ")}
-              </button>
+                <motion.button
+                  type="button"
+                  whileHover={{ color: "#63854a" }}
+                  onClick={() => navigate(getCategoryPath())}
+                  className="max-w-[105px] truncate text-xs font-medium capitalize text-slate-500 transition sm:max-w-[180px] sm:text-sm"
+                >
+                  {categorySlug?.replace(/-/g, " ") || "Category"}
+                </motion.button>
 
-              <ChevronRight size={14} className="shrink-0 text-gray-500" />
+                <ChevronRight size={15} className="shrink-0 text-slate-700" />
 
-              <span className="min-w-0 truncate font-semibold text-gray-900">
-                {product.itemName}
-              </span>
-            </nav>
-
-            {/* Product navigation */}
-            {totalProducts > 0 && (
-              <div className="flex items-center justify-between gap-3 sm:justify-end">
-                <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-gray-400 sm:block">
-                  Explore products
+                <span
+                  title={product?.itemName}
+                  className="min-w-0 truncate text-xs font-bold text-blue-900 sm:text-sm"
+                >
+                  {product?.itemName}
                 </span>
+              </nav>
 
-                <div className="flex items-center gap-2">
-                  {/* Previous */}
-                  <motion.button
-                    whileHover={prevProduct ? { x: -3 } : {}}
-                    whileTap={prevProduct ? { scale: 0.94 } : {}}
-                    disabled={!prevProduct}
-                    onClick={() =>
-                      prevProduct && navigate(getProductPath(prevProduct.slug))
-                    }
-                    aria-label="Previous product"
-                    className={`flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                      prevProduct
-                        ? "border-gray-200 bg-white text-gray-700 hover:border-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
-                        : "cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300"
-                    }`}
-                  >
-                    <ChevronLeft size={16} />
-                    <span className="hidden sm:inline">Previous</span>
-                  </motion.button>
-
-                  {/* Product position */}
-                  <div className="flex h-9 min-w-[68px] items-center justify-center gap-1 rounded-xl bg-emerald-50 px-3 text-xs font-bold text-emerald-800">
-                    <span>{currentIndex >= 0 ? currentIndex + 1 : 0}</span>
-                    <span className="text-emerald-400">/</span>
-                    <span>{totalProducts}</span>
+              {/* Product navigation */}
+              {totalProducts > 0 && (
+                <div className="flex items-center justify-between w-full sm:w-auto  gap-3 border-t border-slate-100 sm:pt-3 lg:justify-end lg:border-0 lg:pt-0 ">
+                  {/* Label */}
+                  <div className="hidden xl:block">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                      Product navigation
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                      Explore more products
+                    </p>
                   </div>
 
-                  {/* Next */}
-                  <motion.button
-                    whileHover={nextProduct ? { x: 3 } : {}}
-                    whileTap={nextProduct ? { scale: 0.94 } : {}}
-                    disabled={!nextProduct}
-                    onClick={() =>
-                      nextProduct && navigate(getProductPath(nextProduct.slug))
-                    }
-                    aria-label="Next product"
-                    className={`flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                      nextProduct
-                        ? "border-gray-200 bg-white text-gray-700 hover:border-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
-                        : "cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300"
-                    }`}
-                  >
-                    <span className="hidden sm:inline">Next</span>
-                    <ChevronRight size={16} />
-                  </motion.button>
+                  <div className="flex justify-between place-items-center  items-center w-full sm:w-auto gap-2">
+                    {/* Previous */}
+                    <motion.button
+                      type="button"
+                      whileHover={prevProduct ? { x: -2 } : {}}
+                      whileTap={prevProduct ? { scale: 0.94 } : {}}
+                      disabled={!prevProduct}
+                      onClick={() =>
+                        prevProduct &&
+                        navigate(getProductPath(prevProduct.slug))
+                      }
+                      aria-label="Previous product"
+                      className={`flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all sm:px-4 ${
+                        prevProduct
+                          ? "border-slate-400 bg-white text-slate-700 shadow-sm hover:border-[#63854a]/40 hover:bg-[#63854a]/5 hover:text-[#63854a]"
+                          : "cursor-not-allowed border-slate-300 bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <ChevronLeft size={17} />
+                      <span className="hidden sm:inline">Previous</span>
+                    </motion.button>
+
+                    {/* Position indicator */}
+                    <div className="flex h-10 min-w-[82px] items-center justify-center gap-1.5 rounded-xl border border-[#63854a]/15 bg-[#63854a]/[0.07] px-3">
+                      <motion.span
+                        key={currentIndex}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-base font-black tabular-nums text-[#63854a]"
+                      >
+                        {currentIndex >= 0 ? currentIndex + 1 : 0}
+                      </motion.span>
+
+                      <span className="text-xs font-medium text-slate-400">
+                        /
+                      </span>
+
+                      <span className="text-xs font-bold tabular-nums text-slate-600">
+                        {totalProducts}
+                      </span>
+                    </div>
+
+                    {/* Next */}
+                    <motion.button
+                      type="button"
+                      whileHover={nextProduct ? { x: 2 } : {}}
+                      whileTap={nextProduct ? { scale: 0.94 } : {}}
+                      disabled={!nextProduct}
+                      onClick={() =>
+                        nextProduct &&
+                        navigate(getProductPath(nextProduct.slug))
+                      }
+                      aria-label="Next product"
+                      className={`flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all sm:px-4 ${
+                        nextProduct
+                          ? "border-[#63854a] bg-[#63854a] text-white shadow-sm shadow-[#63854a]/20 hover:bg-[#52733e]"
+                          : "cursor-not-allowed border-slate-300 bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <span className="hidden sm:inline">Next</span>
+                      <ChevronRight size={17} />
+                    </motion.button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
-          {/* Progress indicator */}
+          {/* Product progress */}
           {totalProducts > 1 && currentIndex >= 0 && (
-            <div className="h-[3px] w-full bg-gray-100">
+            <div className="relative h-1 w-full overflow-hidden bg-slate-100">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{
-                  width: `${((currentIndex + 1) / totalProducts) * 100}%`,
+                  width: `${Math.min(
+                    100,
+                    ((currentIndex + 1) / totalProducts) * 100,
+                  )}%`,
                 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="h-full rounded-r-full bg-emerald-600"
-              />
+                transition={{
+                  duration: 0.55,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="relative h-full rounded-r-full bg-gradient-to-r from-[#80AB5E] to-[#456b36]"
+              >
+                <span className="absolute right-0 top-0 h-full w-8 bg-white/30 blur-sm" />
+              </motion.div>
             </div>
           )}
         </motion.section>
@@ -318,7 +362,7 @@ const ProductPage = () => {
         ========================================== */}
 
         {relatedProducts.length > 0 && (
-          <motion.section variants={itemVariants} className="mt-8">
+          <motion.section variants={itemVariants} className="mt-1">
             <CategoryAllProducts
               Items={relatedProducts}
               Shop={Shop}
@@ -335,7 +379,7 @@ const ProductPage = () => {
         {totalProducts > 1 && (
           <motion.div
             variants={itemVariants}
-            className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:px-6"
+            className="mt-1 flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:px-6"
           >
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">

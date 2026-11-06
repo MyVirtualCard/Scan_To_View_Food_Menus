@@ -30,7 +30,7 @@ const Clients_Orders = () => {
   const { backendUrl, shop } = useContext(AppContext);
   // const { socket } = useContext(SocketContext);
   const socketContext = useContext(SocketContext);
-const socket = socketContext?.socket;
+  const socket = socketContext?.socket;
   const [orders, setOrders] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -74,7 +74,27 @@ const socket = socketContext?.socket;
   useEffect(() => {
     if (!socket || !shopId) return;
 
-    socket.emit("joinShopRoom", shopId);
+    const handleOrderStatusUpdated = (updatedOrder) => {
+      if (!updatedOrder?.orderId) return;
+
+      setOrders((prevOrders) =>
+        prevOrders.map((order) =>
+          String(order._id) === String(updatedOrder.orderId)
+            ? {
+                ...order,
+                status: updatedOrder.status,
+                updatedAt: updatedOrder.updatedAt || order.updatedAt,
+              }
+            : order,
+        ),
+      );
+    };
+
+    socket.on("orderStatusUpdated", handleOrderStatusUpdated);
+
+    return () => {
+      socket.off("orderStatusUpdated", handleOrderStatusUpdated);
+    };
   }, [socket, shopId]);
   // Filtered orders
   const filteredOrders = useMemo(() => {
@@ -170,7 +190,7 @@ const socket = socketContext?.socket;
     "out_for_delivery",
     "delivered",
   ];
-  
+
   const getNextStatus = (status) => {
     const index = STATUS_FLOW.indexOf(status);
     return index !== -1 && index < STATUS_FLOW.length - 1
@@ -405,9 +425,9 @@ const socket = socketContext?.socket;
           className="px-4 py-2 flex place-item-center justify-center gap-1 bg-green-600 text-white rounded-sm hover:bg-green-700"
         >
           <small className="flex place-items-center justify-center gap-2">
- <CiDeliveryTruck size={20}/>   {loading ? "Verifying..." : "Verify Delivery OTP"}
+            <CiDeliveryTruck size={20} />{" "}
+            {loading ? "Verifying..." : "Verify Delivery OTP"}
           </small>
-      
         </button>
       </div>
     );
@@ -769,13 +789,13 @@ const socket = socketContext?.socket;
                     </div>
                   )}
                 </div>
-                
+
                 {/* ===== STATUS STEPPER ===== */}
 
                 <div className="pt-0">
                   <StatusStepper status={order.status} />
                 </div>
-                  <OrderStatusAction
+                <OrderStatusAction
                   order={order}
                   updatingOrderId={updatingOrderId}
                   otpInputs={otpInputs}

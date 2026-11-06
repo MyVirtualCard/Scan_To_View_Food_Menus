@@ -16,6 +16,8 @@ import {
 import ClientSignup from "../pages/ClientAuth/SignUp";
 // Import other layout items like CartSidebars, Footers, etc.
 import signinImage from "../../../../../assets/undraw/client_register.png";
+import BottomNavbar from "./Header/BottomNavbar";
+import CartSideBar from "../pages/CartSideBarComponents/CartSideBar";
 const FreshKartLayout = ({
   Shop,
   Categories,
@@ -39,6 +41,25 @@ const FreshKartLayout = ({
   } = useContext(AppContext);
 
   const [loading, setLoading] = useState(false);
+
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [latestOrder, setLatestOrder] = useState(null);
+  const path = location.pathname;
+
+  // normalize
+  const shopBasePath = `/${Shop?.shopUsername}`;
+
+  const isHome = path === "/" || path === shopBasePath;
+
+  const isAllowedPage =
+    isHome ||
+    path.includes("/category") ||
+    path.includes(`${shopBasePath}/products`) ||
+    path.includes(`${shopBasePath}/search`) ||
+    path.includes(`${shopBasePath}/view-cart`) ||
+    path.includes("/categories") ||
+    path.includes("/top-picks") ||
+    path.includes("/view-wishlist");
   return (
     <div className="w-full  min-h-screen bg-white font-sans text-gray-800 flex flex-col relative overflow-x-hidden max-w-8xl">
       {/* Premium Signup / Sign-in Modal */}
@@ -278,12 +299,39 @@ const FreshKartLayout = ({
       />
 
       {/* 2. Main Dynamic Content (The Outlet) */}
-      <main className="flex-1 max-w-8xl mx-auto px-0 sm:px-0 lg:px-0 space-y-10  w-full">
+      <main className="flex-1 max-w-8xl mx-auto space-y-10  w-full pt-[10vh] sm:pt-[14vh]">
         {children}
       </main>
 
-      {/* 3. Global Footer (Add your static/dynamic footer here) */}
-      {/* <Footer Shop={Shop} /> */}
+      {/* BottomNavbar */}
+      <div className="block sm:hidden">
+        {isAllowedPage && (
+          <BottomNavbar
+            shopUsername={Shop?.shopUsername}
+            customDomain={Shop?.customDomain}
+            isCustomDomainEnabled={Shop?.isCustomDomainEnabled}
+            // mobileNavbarStyle={mobileNavbarStyle}
+            // themeColors={themeColors}
+            // coreTheme={coreTheme}
+          />
+        )}
+      </div>
+
+      {/* Cart Sidebar */}
+      <div
+        className={`${cartOpen ? "cartOpen z-999 fixed top-0 right-0" : "cartClose fixed top-0 -right-500 z-0"}`}
+      >
+        <CartSideBar
+          setCartOpen={setCartOpen}
+          Shop={Shop}
+          Categories={Categories}
+          Items={Items}
+          showSuccess={showSuccess}
+          setShowSuccess={setShowSuccess}
+          latestOrder={latestOrder}
+          setLatestOrder={setLatestOrder}
+        />
+      </div>
 
       <Footer
         Shop={Shop}

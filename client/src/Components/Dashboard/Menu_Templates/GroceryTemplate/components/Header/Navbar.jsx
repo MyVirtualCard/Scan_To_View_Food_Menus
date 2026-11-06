@@ -209,7 +209,7 @@ const Navbar = ({
     },
     {
       label: "Offers",
-      path: "/offers",
+      path: "/top-picks",
     },
   ];
 
@@ -274,7 +274,7 @@ const Navbar = ({
       {/* ================= DESKTOP NAVBAR ================= */}
 
       <header
-        className="sticky top-0 z-[100] w-full border-b shadow-sm backdrop-blur-xl"
+        className="fixed top-0 sm:top-[4vh] z-[100] w-full border-b shadow-sm backdrop-blur-xl"
         style={{
           backgroundColor: `${navBg}F5`,
           borderColor: navBorder,
@@ -385,7 +385,7 @@ const Navbar = ({
 
             {/* SEARCH */}
 
-            <button
+            {/* <button
               type="button"
               onClick={handleSearch}
               aria-label="Search products"
@@ -393,7 +393,7 @@ const Navbar = ({
               style={{ color: navIcon }}
             >
               <Search size={20} />
-            </button>
+            </button> */}
 
             {/* WISHLIST */}
 
@@ -480,7 +480,7 @@ const Navbar = ({
 
             {/* MOBILE MENU */}
 
-            <button
+            {/* <button
               type="button"
               onClick={() => setMobileMenu(!mobileMenu)}
               aria-label="Toggle navigation"
@@ -488,13 +488,13 @@ const Navbar = ({
               style={{ color: navIcon }}
             >
               {mobileMenu ? <X size={21} /> : <Menu size={21} />}
-            </button>
+            </button> */}
           </div>
         </div>
 
         {/* MOBILE SEARCH BAR */}
 
-        <div className="border-t border-slate-100 px-3 py-2 lg:hidden">
+        <div className="border-t border-slate-100 px-3 py-2 hidden">
           <button
             type="button"
             onClick={handleSearch}
