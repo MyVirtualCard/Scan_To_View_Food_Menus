@@ -29,10 +29,10 @@ import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 NProgress.configure({
   minimum: 0.08,
-  speed: 700,          // slower animation
+  speed: 700, // slower animation
   trickle: true,
-  trickleRate: 0.02,   // smaller increments
-  trickleSpeed: 250,   // update every 250 ms
+  trickleRate: 0.02, // smaller increments
+  trickleSpeed: 250, // update every 250 ms
   showSpinner: false,
 });
 // Lazy-loaded route groups
@@ -60,7 +60,9 @@ const App = () => {
     SelectedTemplate,
     setSelectedTemplate,
     plan,
-    setPageLoading
+    setPageLoading,
+    shop,
+    user,
   } = useContext(AppContext);
 
   const [isMainDomain, setIsMainDomain] = useState(null);
@@ -152,9 +154,8 @@ const App = () => {
 
   useEffect(() => {
     NProgress.done();
-    setPageLoading(false)
+    setPageLoading(false);
   }, [location]);
-  
 
   return (
     <>
@@ -230,7 +231,7 @@ const App = () => {
             path="/client/*"
             element={
               <Suspense fallback={<PageLoader />}>
-                <DashboardRoutes plan={plan} />
+                <DashboardRoutes plan={plan} shop={shop} user={user} />
               </Suspense>
             }
           />
@@ -260,7 +261,7 @@ const App = () => {
             path="/super-admin/*"
             element={
               <ProtectedRoute>
-                <SuperAdminRoutes />
+                <SuperAdminRoutes shop={shop} user={user} />
               </ProtectedRoute>
             }
           />

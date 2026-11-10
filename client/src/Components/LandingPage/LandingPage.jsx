@@ -18,6 +18,7 @@ import {
   CreditCard,
   Footprints,
   Home,
+  Layers3,
   LayoutDashboard,
   LayoutGrid,
   Mail,
@@ -33,6 +34,7 @@ import {
   Sparkles,
   Store,
   TrendingUp,
+  UserRound,
   X,
   Zap,
 } from "lucide-react";
@@ -49,7 +51,7 @@ import generalStore from "../../assets/Template_Image/General_Store.png";
 import fashion from "../../assets/Template_Image/Fashion.png";
 import MensWear from "../../assets/Template_Image/Mens_Wear.png";
 import FloatingSupport from "./FloatingSupport";
-
+import navbackImage from "../../assets/Landingpage/navbackImage.png";
 import orderManagement from "../../assets/Landingpage/order-management.png";
 import productsInventory from "../../assets/Landingpage/products-inventory1.png";
 import orderDashboard from "../../assets/Landingpage/order-management.png";
@@ -57,6 +59,9 @@ import whatsappOrders from "../../assets/Landingpage/whatsapp-orders.png";
 import onlinePayments from "../../assets/Landingpage/online-payments.png";
 import HeroBackground from "./HeroBackground";
 import StoreShowcase from "../../assets/Landingpage/Shopping_Storefront_Scene.png";
+import ChatWidget from "../ChatWidget/ChatWidget";
+import GuestChatWidget from "../ChatWidget/GuestChatWidget";
+import PublicClientChatbot from "../ChatWidget/PublicClientChatbot";
 
 const templates = [
   {
@@ -718,6 +723,7 @@ export default function LandingPage() {
 
     return () => observer.disconnect();
   }, []);
+
   return (
     <>
       <Helmet>
@@ -751,31 +757,72 @@ export default function LandingPage() {
       </Helmet>
 
       <main className="min-h-screen overflow-x-clip bg-[#fffdf9] text-[#24172d] selection:bg-[#f8dce5] landingpage_container">
+        {/* <ChatWidget shopId={shop[0]?._id} client={user || null} /> */}
+        {!user ? (
+          <PublicClientChatbot
+            title="Platform Support"
+            subtitle="How can we help you today?"
+          />
+        ) : (
+          <ChatWidget shopId={shop[0]?._id} client={user} />
+        )}
         {/* ================= PREMIUM RESPONSIVE NAVBAR ================= */}
-        <header
+        {/* <header
+          style={{
+            backgroundImage: `url(${navbackImage})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center 48%",
+            backgroundRepeat: "no-repeat",
+          }}
           className={cx(
-            "sticky top-0 z-50 w-full",
-            "border-b transition-all duration-300",
+            "sticky top-0 z-50 isolate relative w-full",
+            "overflow-visible border-b border-[#eadce5]/70",
+            "transition-shadow duration-300",
             scrolled
-              ? "border-[#eadfe4] bg-white/95 shadow-[0_5px_25px_rgba(73,51,75,0.07)] backdrop-blur-xl"
-              : "border-[#eadfe4]/60 bg-[#fffaf9]/90 backdrop-blur-lg",
+              ? "shadow-[0_5px_25px_rgba(73,51,75,0.10)]"
+              : "shadow-[0_4px_20px_rgba(183,94,124,0.07)]",
           )}
         >
+          <div
+            aria-hidden="true"
+            className={cx(
+              "pointer-events-none absolute inset-0 z-0",
+              "bg-white transition-opacity duration-500 ease-in-out",
+              scrolled ? "opacity-60" : "opacity-10",
+            )}
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-px
+    bg-gradient-to-r from-transparent via-[#d99ab8] to-transparent"
+          />
+
           <nav
             aria-label="Main navigation"
-            className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-[76px] sm:px-6 lg:px-10 xl:px-14"
+            className="relative z-10 mx-auto flex h-[68px] max-w-[1600px]
+    items-center justify-between gap-4 px-4
+    sm:h-[76px] sm:px-6 lg:px-10 xl:px-14"
           >
-            {/* BRAND */}
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="OnlineShop4U home"
               className="group flex shrink-0 items-center gap-2"
             >
-              <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-md shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-15 sm:w-15">
+              <span
+                className="relative flex h-12 w-12 items-center justify-center
+  overflow-hidden rounded-2xl
+  border border-white/80
+  bg-gradient-to-br from-white via-[#fff4f7] to-[#f5eaff]
+  shadow-[0_4px_14px_rgba(185,92,133,0.13)]
+  transition duration-300
+  group-hover:-rotate-3 group-hover:scale-105
+  sm:h-14 sm:w-14"
+              >
                 <img
                   src={logo}
-                  alt=""
+                  alt="OnlineShop4U"
                   className="h-full w-full object-contain p-1"
                 />
               </span>
@@ -785,7 +832,6 @@ export default function LandingPage() {
               </span>
             </Link>
 
-            {/* DESKTOP LINKS */}
             <div className="hidden items-center gap-1 md:flex">
               {[
                 { label: "Home", id: "home", ref: homeRef },
@@ -821,29 +867,46 @@ export default function LandingPage() {
               ))}
             </div>
 
-            {/* DESKTOP ACTIONS */}
             <div className="hidden items-center gap-3 md:flex">
-              {user ? (
-                <button
-                  type="button"
-                  onClick={handleDashboard}
-                  className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf2] hover:text-[#a74777]"
-                >
-                  <LayoutDashboard size={16} />
-                  Dashboard
-                </button>
-              ) : (
+              {!user && (
                 <Link
                   to="/login"
-                  className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#514657] transition hover:bg-[#f8edf2] hover:text-[#a74777]"
+                  className="group inline-flex min-h-11 items-center justify-center gap-2
+      rounded-full border border-[#ead8e4]
+      bg-white/80 px-5 py-2.5
+      text-sm font-bold text-[#60445f]
+      shadow-[0_3px_12px_rgba(73,51,75,0.05)]
+      backdrop-blur-md
+      transition-all duration-300
+      hover:-translate-y-0.5
+      hover:border-[#d8a9c0]
+      hover:bg-gradient-to-r hover:from-[#fff0f5] hover:to-[#f5efff]
+      hover:text-[#a74777]
+      hover:shadow-[0_6px_16px_rgba(183,94,124,0.12)]
+      active:scale-95
+      focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                 >
                   Log in
+                  <ArrowUpRight
+                    size={15}
+                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
                 </Link>
               )}
 
               <Link
                 to={user ? "/client/My-Shop" : "/register"}
-                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#49334b] px-5 py-2.5 text-sm font-bold text-white shadow-[0_5px_15px_rgba(73,51,75,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#35233a] hover:shadow-[0_8px_22px_rgba(73,51,75,0.23)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84f72] focus-visible:ring-offset-2"
+                className="group inline-flex min-h-11 items-center justify-center gap-2
+rounded-full
+bg-gradient-to-r from-[#49334b] via-[#60405e] to-[#a74777]
+px-5 py-2.5 text-sm font-bold text-white
+shadow-[0_6px_18px_rgba(117,65,105,0.22)]
+transition-all duration-300
+hover:-translate-y-0.5
+hover:shadow-[0_9px_25px_rgba(183,94,124,0.30)]
+focus-visible:outline-none focus-visible:ring-2
+focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
               >
                 {user ? "Open dashboard" : "Get started"}
                 <ArrowUpRight
@@ -853,7 +916,6 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            {/* MOBILE MENU BUTTON */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -876,7 +938,6 @@ export default function LandingPage() {
             </button>
           </nav>
 
-          {/* ================= MOBILE NAVIGATION ================= */}
           <AnimatePresence initial={false}>
             {mobileMenuOpen && (
               <motion.div
@@ -889,7 +950,7 @@ export default function LandingPage() {
                   height: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
                   opacity: { duration: 0.2 },
                 }}
-                className="overflow-hidden border-t border-[#eadfe4]/80 bg-[#fffaf9] md:hidden"
+                className="overflow-hidden border-t border-[#eadfe4]/70 bg-gradient-to-br from-[#fffaf0] via-[#fff4f7] to-[#f5f0ff] backdrop-blur-2xl md:hidden"
               >
                 <motion.div
                   initial={{ y: -8 }}
@@ -898,7 +959,6 @@ export default function LandingPage() {
                   transition={{ duration: 0.2 }}
                   className="mx-auto flex w-full max-w-7xl flex-col px-4 pb-5 pt-3 sm:px-6"
                 >
-                  {/* Navigation Links */}
                   {[
                     { label: "Home", id: "home", ref: homeRef, icon: Home },
                     {
@@ -934,7 +994,7 @@ export default function LandingPage() {
                         }}
                         onClick={() => {
                           setMobileMenuOpen(false);
-                          // Wait for the mobile menu closing animation to begin
+
                           requestAnimationFrame(() => {
                             scrollTo(ref);
                           });
@@ -987,21 +1047,8 @@ export default function LandingPage() {
                     );
                   })}
 
-                  {/* Account Actions */}
                   <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#eadfe4] pt-4">
-                    {user ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          handleDashboard();
-                        }}
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e8dce3] bg-white px-3 text-sm font-semibold text-[#514657] transition hover:border-[#d9b4c5] hover:bg-[#f8edf2] active:scale-[0.98]"
-                      >
-                        <LayoutDashboard size={16} />
-                        Dashboard
-                      </button>
-                    ) : (
+                    {!user && (
                       <Link
                         to="/login"
                         onClick={() => setMobileMenuOpen(false)}
@@ -1027,8 +1074,306 @@ export default function LandingPage() {
               </motion.div>
             )}
           </AnimatePresence>
-        </header>
+        </header> */}
+        {/* ================= ONLINE SHOP 4U PREMIUM NAVBAR =================  */}
+        <header className="sticky top-0 z-50 w-full px-0 pt-0 sm:px-0 lg:px-0">
+          {/* Ambient animated background */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 overflow-hidden">
+            <motion.div
+              animate={{ x: [0, 35, 0], scale: [1, 1.15, 1] }}
+              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -left-16 -top-16 h-48 w-64 rounded-full bg-[#ffd9a8]/40 blur-[65px]"
+            />
+            <motion.div
+              animate={{ x: [0, -30, 0], y: [0, 12, 0] }}
+              transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute right-[25%] -top-20 h-48 w-64 rounded-full bg-[#ffb9d8]/40 blur-[70px]"
+            />
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -right-16 -top-16 h-48 w-64 rounded-full bg-[#d9c6ff]/40 blur-[70px]"
+            />
+          </div>
 
+          {/* Floating navigation */}
+          <motion.nav
+            initial={{ opacity: 0, y: -18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Main navigation"
+            className={cx(
+              "relative mx-auto flex max-w-[1500px] items-center justify-between",
+              "min-h-[68px] gap-3 rounded-[0px] px-3 sm:min-h-[76px] sm:px-6 lg:px-7",
+              "border border-white/80",
+              "bg-white/80 backdrop-blur-2xl",
+              "shadow-[0_8px_35px_rgba(73,51,75,0.09)]",
+              "transition-all duration-300",
+              scrolled && "shadow-[0_8px_35px_rgba(73,51,75,0.13)]",
+            )}
+          >
+            {/* Animated gradient border */}
+            <div className="pointer-events-none absolute inset-0 -z-10 rounded-[0px] bg-gradient-to-r from-[#ffe2bb] via-[#f4c4e2] to-[#d9c7ff] opacity-70" />
+
+            {/* BRAND */}
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="OnlineShop4U home"
+              className="group relative flex shrink-0 items-center gap-2.5"
+            >
+              <motion.span
+                whileHover={{ rotate: -7, scale: 1.07 }}
+                transition={{ type: "spring", stiffness: 350, damping: 15 }}
+                className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-[15px] border border-white bg-gradient-to-br from-[#fff0d5] via-[#ffe0ee] to-[#e9d9ff] shadow-[0_4px_15px_rgba(190,93,145,0.18)] sm:h-13 sm:w-13"
+              >
+                <img
+                  src={logo}
+                  alt="OnlineShop4U"
+                  className="h-full w-full object-contain p-1"
+                />
+              </motion.span>
+
+              <span className="whitespace-nowrap text-[21px] font-black tracking-[-1px] text-[#35233A] sm:text-2xl">
+                OnlineShop
+                <span className="bg-gradient-to-r from-[#e34c92] to-[#9239a8] bg-clip-text text-transparent">
+                  4U
+                </span>
+              </span>
+            </Link>
+
+            {/* DESKTOP NAVIGATION */}
+            <div className="hidden items-center gap-1 lg:flex">
+              {[
+                { label: "Home", id: "home", ref: homeRef, icon: Home },
+                {
+                  label: "Templates",
+                  id: "templates",
+                  ref: templatesRef,
+                  icon: Layers3,
+                },
+                {
+                  label: "Features",
+                  id: "features",
+                  ref: featuresRef,
+                  icon: Sparkles,
+                },
+                {
+                  label: "Pricing",
+                  id: "pricing",
+                  ref: pricingRef,
+                  icon: CreditCard,
+                },
+              ].map(({ label, id, ref, icon: Icon }) => {
+                const isActive = activeSection === id;
+
+                return (
+                  <motion.button
+                    key={id}
+                    type="button"
+                    onClick={() => scrollTo(ref)}
+                    whileTap={{ scale: 0.96 }}
+                    className={cx(
+                      "relative flex items-center gap-2 rounded-full px-4 py-3",
+                      "text-[13px] font-bold transition-colors duration-300 xl:px-5 xl:text-sm",
+                      isActive
+                        ? "text-white"
+                        : "text-[#65566b] hover:bg-[#fbedf5] hover:text-[#b43f81]",
+                    )}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="premium-nav-active"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#e74d9a] to-[#923ca5] shadow-[0_5px_15px_rgba(190,65,143,0.25)]"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 32,
+                        }}
+                      />
+                    )}
+
+                    <Icon size={16} strokeWidth={2} className="relative z-10" />
+                    <span className="relative z-10">{label}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* DESKTOP ACCOUNT ACTIONS */}
+            <div className="hidden shrink-0 items-center gap-2 lg:flex">
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleDashboard}
+                  className="group flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-bold text-[#51445d] transition hover:bg-[#f6eafa] hover:text-[#923ca5]"
+                >
+                  <LayoutDashboard size={17} />
+                  Dashboard
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="group flex items-center gap-2 rounded-full border border-[#e9d7e8] bg-white/80 px-4 py-2.5 text-sm font-bold text-[#51445d] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d9a6ce] hover:bg-[#fff1f8] hover:text-[#a43b85]"
+                >
+                  <UserRound size={16} />
+                  Log in
+                </Link>
+              )}
+
+              <Link
+                to={user ? "/client/My-Shop" : "/register"}
+                className="group relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#e64b98] via-[#bd3b9c] to-[#833c9f] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(184,57,144,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_9px_25px_rgba(184,57,144,0.35)] active:scale-95"
+              >
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+
+                <span className="relative z-10">
+                  {user ? "Open dashboard" : "Get started"}
+                </span>
+
+                <ArrowUpRight
+                  size={16}
+                  className="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
+            </div>
+
+            {/* MOBILE MENU TOGGLE */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ead9e9] bg-white/80 text-[#49334b] shadow-sm transition-all hover:border-[#d9a5cb] hover:bg-[#fff0f7] active:scale-95 lg:hidden"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={mobileMenuOpen ? "close" : "open"}
+                  initial={{ opacity: 0, rotate: -60, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 60, scale: 0.7 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          </motion.nav>
+
+          {/* MOBILE MENU */}
+          <AnimatePresence initial={false}>
+            {mobileMenuOpen && (
+              <motion.div
+                id="mobile-navigation"
+                initial={{ opacity: 0, height: 0, y: -8 }}
+                animate={{ opacity: 1, height: "auto", y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="mx-auto mt-2 max-w-[1500px] overflow-hidden rounded-[22px] border border-white/90 bg-white/90 shadow-[0_12px_35px_rgba(73,51,75,0.12)] backdrop-blur-2xl lg:hidden"
+              >
+                <div className="flex flex-col gap-1 p-3 sm:p-4">
+                  {/* Mobile navigation links */}
+                  {[
+                    { label: "Home", id: "home", ref: homeRef, icon: Home },
+                    {
+                      label: "Templates",
+                      id: "templates",
+                      ref: templatesRef,
+                      icon: Layers3,
+                    },
+                    {
+                      label: "Features",
+                      id: "features",
+                      ref: featuresRef,
+                      icon: Sparkles,
+                    },
+                    {
+                      label: "Pricing",
+                      id: "pricing",
+                      ref: pricingRef,
+                      icon: CreditCard,
+                    },
+                  ].map(({ label, id, ref, icon: Icon }, index) => {
+                    const isActive = activeSection === id;
+
+                    return (
+                      <motion.button
+                        key={id}
+                        type="button"
+                        initial={{ opacity: 0, x: -15 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.055, duration: 0.25 }}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          requestAnimationFrame(() => scrollTo(ref));
+                        }}
+                        aria-current={isActive ? "location" : undefined}
+                        className={cx(
+                          "flex min-h-12 w-full items-center justify-between rounded-xl px-4",
+                          "text-sm font-bold transition-all duration-200",
+                          isActive
+                            ? "bg-gradient-to-r from-[#fce5f2] to-[#f1e8fb] text-[#a83d83]"
+                            : "text-[#62536b] hover:bg-[#fff1f7] hover:text-[#b33e85]",
+                        )}
+                      >
+                        <span className="flex items-center gap-3">
+                          <Icon size={18} />
+                          {label}
+                        </span>
+
+                        <ChevronRight
+                          size={17}
+                          className={cx(
+                            "transition-transform duration-200",
+                            isActive
+                              ? "translate-x-0 text-[#b43e89]"
+                              : "text-[#b6a4b8]",
+                          )}
+                        />
+                      </motion.button>
+                    );
+                  })}
+
+                  {/* Mobile account actions */}
+                  <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ed] pt-4">
+                    {user ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          handleDashboard();
+                        }}
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#ead9e9] bg-white px-2 text-xs font-bold text-[#51445d] sm:text-sm"
+                      >
+                        <LayoutDashboard size={16} />
+                        Dashboard
+                      </button>
+                    ) : (
+                      <Link
+                        to="/login"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#ead9e9] bg-white px-2 text-xs font-bold text-[#51445d] sm:text-sm"
+                      >
+                        <UserRound size={16} />
+                        Log in
+                      </Link>
+                    )}
+
+                    <Link
+                      to={user ? "/client/My-Shop" : "/register"}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#e64b98] to-[#873d9f] px-2 text-xs font-extrabold text-white shadow-md shadow-pink-300/20 sm:text-sm"
+                    >
+                      {user ? "Open dashboard" : "Get started"}
+                      <ArrowUpRight size={15} />
+                    </Link>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </header>
         {/* HERO SECTION */}
         <section
           id="home"
@@ -1168,7 +1513,6 @@ export default function LandingPage() {
             <div className="relative mx-auto h-[390px] w-full max-w-[740px] sm:h-[480px] lg:h-[450px] xl:h-[490px]"></div>
           </div>
         </section>
-
         {/* Three Steps */}
         <section
           className="
@@ -1281,7 +1625,6 @@ export default function LandingPage() {
             })()}
           </div>
         </section>
-
         {/* TEMPLATES SECTION — REDESIGNED FROM SCRATCH */}
         <section
           ref={templatesRef}
@@ -1684,7 +2027,6 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
         {/* FEATURES SECTION */}
         <section
           ref={featuresRef}
@@ -1829,7 +2171,6 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
         {/* =========================================================
     ONLINE SHOP 4U — PLATFORM SHOWCASE SECTION
 ========================================================= */}
@@ -2148,7 +2489,6 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
         {/* PRICING SECTION */}
         <section
           ref={pricingRef}
@@ -2199,27 +2539,6 @@ export default function LandingPage() {
                     perfect plan.
                   </span>
                 </h2>
-
-                {/* <p className=" mt-2 max-w-2xl text-sm leading-7 text-[#776b80] sm:text-base sm:leading-6">
-                  Everything you need to launch and grow your online business.
-                  Start with the right package and scale when you are ready.
-                </p> */}
-
-                {/* Reassurance points */}
-                {/* <div className="mt-2 flex flex-wrap items-center justify-start gap-x-5 gap-y-2 text-xs font-semibold text-[#65566e]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 size={15} className="text-emerald-600" />
-                    Responsive storefront
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 size={15} className="text-emerald-600" />
-                    Flexible plans
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 size={15} className="text-emerald-600" />
-                    Room to grow
-                  </span>
-                </div> */}
               </div>
             </Reveal>
 
@@ -2551,35 +2870,8 @@ export default function LandingPage() {
                 </div>
               </div>
             </Reveal>
-            {/* Pricing footer */}
-            {/* <Reveal delay={0.15}>
-              <div className="mx-auto mt-8 flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-[#eee2e9] bg-white/75 p-4 text-center sm:mt-10 sm:flex-row sm:text-left sm:p-5">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f8e8f0] text-[#a34e70]">
-                    <MessageCircle size={19} />
-                  </span>
-                  <div>
-                    <p className="text-sm font-extrabold text-[#35253d]">
-                      Need help choosing a package?
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-[#83758a]">
-                      Contact our team to discuss your store requirements.
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  to="/register"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#d9bfd0] px-5 py-3 text-xs font-bold text-[#69445f] transition hover:border-[#a34e70] hover:bg-[#fff0f6] sm:text-sm"
-                >
-                  Get started
-                  <ArrowUpRight size={15} />
-                </Link>
-              </div>
-            </Reveal> */}
           </div>
         </section>
-
         {/* Final CTA */}
         <section className="relative isolate overflow-hidden bg-[#fff0c9] px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
           {/* Animated background shapes */}
@@ -2714,7 +3006,6 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
         </section>
-
         {/* PRODUCTION FOOTER — ONLINE SHOP4U */}
         <footer className="relative overflow-hidden border-t border-[#eee3e9] bg-[#fffaf8]">
           {/* Subtle background decoration */}
@@ -2920,7 +3211,7 @@ export default function LandingPage() {
             </div>
           </div>
         </footer>
-        <FloatingSupport />
+        {/* <FloatingSupport /> */}
       </main>
     </>
   );

@@ -524,6 +524,14 @@ import topNavbarSettingRoutes from "./routes/Dynamic_Template_Route/TopNavbar.ro
 
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 
+// Chatbot
+import chatRoutes from "./routes/chat.routes.js";
+import chatAdminRoutes from "./routes/chatAdmin.routes.js";
+import superAdminChatRoutes from "./routes/superAdminChat.routes.js";
+import publicChatRoutes from "./routes/publicChat.routes.js";
+
+import { registerChatSocket } from "./sockets/chat.socket.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -593,20 +601,23 @@ const corsOptions = {
     console.warn("[CORS] Rejected origin:", origin);
     return callback(new Error("Origin is not allowed by CORS"));
   },
+
   credentials: true,
+
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
   allowedHeaders: [
     "Content-Type",
     "Authorization",
     "x-tenant-host",
     "x-tenant-path",
+    "x-chat-token", // Required for customer chat authentication
   ],
 };
 
 app.set("trust proxy", 1);
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
-
 // -----------------------------------------------------------------------------
 // Cache / custom domains
 // -----------------------------------------------------------------------------
@@ -738,6 +749,12 @@ app.use("/api/import", ImportDatasRoute);
 app.use("/api/affiliate", affiliateRoutes);
 app.use("/api/client/affiliate", adminAffiliateRoutes);
 app.use("/api/theme", topNavbarSettingRoutes);
+
+// Express routes
+app.use("/api/chat", chatRoutes);
+app.use("/api/admin/chat", chatAdminRoutes);
+app.use("/api/superadmin/chat", superAdminChatRoutes);
+app.use("/api/public-chat", publicChatRoutes);
 
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.status(200).json({
@@ -924,6 +941,8 @@ io.on("connection", (socket) => {
   });
 });
 
+// Register chat handlers on the existing Socket.IO instance
+registerChatSocket(io);
 // -----------------------------------------------------------------------------
 // 404 / error handlers
 // -----------------------------------------------------------------------------

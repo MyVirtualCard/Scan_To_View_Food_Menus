@@ -13,6 +13,7 @@ import Lottie from "lottie-react";
 import chatBotAnime from "../../assets/Lottie_Animation/chatbot.json";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
+import { Socket } from "socket.io-client";
 
 const Dashboard = () => {
   const {
@@ -36,20 +37,20 @@ const Dashboard = () => {
 
   const [open, setOpen] = useState(false);
   // const [sideMenuclose, setsideMenuclose] = useState(false); // true = closed on mobile
-const [sideMenuclose, setsideMenuclose] = useState(window.innerWidth < 768);
+  const [sideMenuclose, setsideMenuclose] = useState(window.innerWidth < 768);
 
-useEffect(() => {
-  const handleResize = () => {
-    if (window.innerWidth >= 768) {
-      setsideMenuclose(false); // always expanded on large
-    } else {
-      setsideMenuclose(true); // collapsed on mobile
-    }
-  };
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setsideMenuclose(false); // always expanded on large
+      } else {
+        setsideMenuclose(true); // collapsed on mobile
+      }
+    };
 
-  window.addEventListener("resize", handleResize);
-  return () => window.removeEventListener("resize", handleResize);
-}, []);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   useEffect(() => {
     if (loading || user?.role !== "user") return;
 
@@ -91,7 +92,7 @@ useEffect(() => {
             safeFetch(`${backendUrl}/api/item/shop/${shopData?.shopUsername}`),
             safeFetch(`${backendUrl}/api/orders/shop/${shopData?._id}`),
             safeFetch(
-              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData?.shopUsername}`
+              `${backendUrl}/api/enquiry/allEnquiryShop/${shopData?.shopUsername}`,
             ),
             safeFetch(`${backendUrl}/api/subscription/check`),
           ]);
@@ -107,7 +108,7 @@ useEffect(() => {
         if (!axios.isCancel(err)) {
           console.error(
             "❌ FetchData Error:",
-            err.response?.data?.message || err.message
+            err.response?.data?.message || err.message,
           );
         }
       }
@@ -120,175 +121,164 @@ useEffect(() => {
       controller.abort();
     };
   }, [user, loading, location.pathname, reload]);
-  
+
   return (
     <>
-         <Helmet>
-  {/* Basic Meta */}
-  <title>
-    {shop?.[0]?.shopName
-      ? `${shop[0].shopName} — Powered by OnlineShop4U`
-      : "OnlineShop4U — Create Your Store in Minutes"}
-  </title>
+      <Helmet>
+        {/* Basic Meta */}
+        <title>
+          {shop?.[0]?.shopName
+            ? `${shop[0].shopName} — Powered by OnlineShop4U`
+            : "OnlineShop4U — Create Your Store in Minutes"}
+        </title>
 
-  <meta
-    name="description"
-    content={
-      shop?.[0]?.description ||
-      "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
-    }
-  />
-  <meta
-    name="keywords"
-    content="ecommerce, online shop builder, custom domain, shop, online store, business website"
-  />
-  <meta name="author" content={shop?.[0]?.shopName || "OnlineShop4U"} />
-
-  {/* Open Graph */}
-  <meta
-    property="og:title"
-    content={
-      shop?.[0]?.shopName
-        ? `${shop[0].shopName} | OnlineShop4U`
-        : "Create Your Online Store in Minutes | OnlineShop4U"
-    }
-  />
-  <meta
-    property="og:description"
-    content={
-      shop?.[0]?.description ||
-      "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
-    }
-  />
-  <meta
-    property="og:image"
-    content={
-      shop?.[0]?.logo?.url
-        ? shop[0].logo.url
-        : "https://onlineshop4u.in/og-image.png"
-    }
-  />
-  <meta
-    property="og:url"
-    content={`https://onlineshop4u.in/${shop?.[0]?.alias || ""}`}
-  />
-  <meta property="og:type" content="website" />
-
-  {/* Twitter Meta */}
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta
-    name="twitter:title"
-    content={
-      shop?.[0]?.shopName
-        ? `${shop[0].shopName} — OnlineShop4U`
-        : "OnlineShop4U — Launch Your Store Fast"
-    }
-  />
-  <meta
-    name="twitter:description"
-    content={
-      shop?.[0]?.description ||
-      "Create and manage your online store easily. Start selling today!"
-    }
-  />
-  <meta
-    name="twitter:image"
-    content={
-      shop?.[0]?.logo?.url
-        ? shop[0].logo.url
-        : "https://onlineshop4u.in/og-image.png"
-    }
-  />
-
-  {/* ✅ Favicon — use shop logo if available */}
-  <link
-    rel="icon"
-    type="image/png"
-    href={shop?.[0]?.logo?.url || "/shop4ufav.png"}
-    sizes="32x32"
-  />
-  <link
-    rel="apple-touch-icon"
-    href={shop?.[0]?.logo?.url || "/shop4ufav.png"}
-  />
-</Helmet>
-
-        <div className="dashboard_container relative min-h-screen flex bg-gray-50">
-      {/* 🔹 SIDEBAR */}
-      <aside
-        className={`left_sidenav ${
-          sideMenuclose ? "close" : "open"
-        } transition-all duration-300 ease-in-out`}
-      >
-        <SideNav
-          user={user}
-          sideMenuclose={sideMenuclose}
-          setsideMenuclose={setsideMenuclose}
+        <meta
+          name="description"
+          content={
+            shop?.[0]?.description ||
+            "Easily create your eCommerce store with OnlineShop4U. Manage products, accept payments, and grow your business — no coding required!"
+          }
         />
-      </aside>
-
-      {/* 🔹 MOBILE OVERLAY */}
-      {!sideMenuclose && (
-        <div
-          onClick={() => setsideMenuclose(true)}
-          className="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300"
+        <meta
+          name="keywords"
+          content="ecommerce, online shop builder, custom domain, shop, online store, business website"
         />
-      )}
+        <meta name="author" content={shop?.[0]?.shopName || "OnlineShop4U"} />
 
-      {/* 🔹 MAIN CONTENT */}
-      <main
-        className={`right_content ${
-          sideMenuclose ? "expandContent" : ""
-        } transition-all duration-300 flex-1`}
-      >
-        <Content
-          user={user}
-          sideMenuclose={sideMenuclose}
-          setsideMenuclose={setsideMenuclose}
-          setOpen={setOpen}
-          open={open}
+        {/* Open Graph */}
+        <meta
+          property="og:title"
+          content={
+            shop?.[0]?.shopName
+              ? `${shop[0].shopName} | OnlineShop4U`
+              : "Create Your Online Store in Minutes | OnlineShop4U"
+          }
         />
-      </main>
+        <meta
+          property="og:description"
+          content={
+            shop?.[0]?.description ||
+            "Launch your online store easily with OnlineShop4U. Custom domain, smart dashboard, and secure checkout!"
+          }
+        />
+        <meta
+          property="og:image"
+          content={
+            shop?.[0]?.logo?.url
+              ? shop[0].logo.url
+              : "https://onlineshop4u.in/og-image.png"
+          }
+        />
+        <meta
+          property="og:url"
+          content={`https://onlineshop4u.in/${shop?.[0]?.alias || ""}`}
+        />
+        <meta property="og:type" content="website" />
 
-    {/* ===========================
+        {/* Twitter Meta */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content={
+            shop?.[0]?.shopName
+              ? `${shop[0].shopName} — OnlineShop4U`
+              : "OnlineShop4U — Launch Your Store Fast"
+          }
+        />
+        <meta
+          name="twitter:description"
+          content={
+            shop?.[0]?.description ||
+            "Create and manage your online store easily. Start selling today!"
+          }
+        />
+        <meta
+          name="twitter:image"
+          content={
+            shop?.[0]?.logo?.url
+              ? shop[0].logo.url
+              : "https://onlineshop4u.in/og-image.png"
+          }
+        />
+
+        {/* ✅ Favicon — use shop logo if available */}
+        <link
+          rel="icon"
+          type="image/png"
+          href={shop?.[0]?.logo?.url || "/shop4ufav.png"}
+          sizes="32x32"
+        />
+        <link
+          rel="apple-touch-icon"
+          href={shop?.[0]?.logo?.url || "/shop4ufav.png"}
+        />
+      </Helmet>
+
+      <div className="dashboard_container relative min-h-screen flex bg-gray-50">
+        {/* 🔹 SIDEBAR */}
+        <aside
+          className={`left_sidenav ${
+            sideMenuclose ? "close" : "open"
+          } transition-all duration-300 ease-in-out`}
+        >
+          <SideNav
+            user={user}
+            sideMenuclose={sideMenuclose}
+            setsideMenuclose={setsideMenuclose}
+          />
+        </aside>
+
+        {/* 🔹 MOBILE OVERLAY */}
+        {!sideMenuclose && (
+          <div
+            onClick={() => setsideMenuclose(true)}
+            className="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity duration-300"
+          />
+        )}
+
+        {/* 🔹 MAIN CONTENT */}
+        <main
+          className={`right_content ${
+            sideMenuclose ? "expandContent" : ""
+          } transition-all duration-300 flex-1`}
+        >
+          <Content
+            user={user}
+            sideMenuclose={sideMenuclose}
+            setsideMenuclose={setsideMenuclose}
+            setOpen={setOpen}
+            open={open}
+          />
+        </main>
+
+        {/* ===========================
      💬 Live Chat Widget
 =========================== */}
-<div className="fixed top-0 right-0 z-[9999]">
-  {/* 🟢 Chat Window (kept mounted) */}
-  <div
-    className={`absolute top-[10vh] right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl sm:rounded-sm overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
+        <div className="fixed top-0 right-0 z-[9999]">
+          {/* 🟢 Chat Window (kept mounted) */}
+          <div
+            className={`absolute top-[10vh] right-0 w-screen h-screen sm:w-[380px] sm:h-screen bg-white shadow-2xl sm:rounded-sm overflow-hidden border border-emerald-100 transition-all duration-300 ease-out
       ${
         open
           ? "opacity-100 translate-y-0 visible"
           : "opacity-0 translate-y-6 invisible pointer-events-none"
       }`}
-  >
-    {/* Close Button */}
-    <button
-      onClick={() => setOpen(false)}
-      className="absolute top-1 right-1 text-white hover:text-red-500 z-10"
-    >
-      <X className="w-6 h-6" />
-    </button>
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setOpen(false)}
+              className="absolute top-1 right-1 text-white hover:text-red-500 z-10"
+            >
+              <X className="w-6 h-6" />
+            </button>
 
-    {/* Client Support - stays rendered */}
-    <ClientSupport user={user} />
-  </div>
-
-
-</div>
-
-
-
-
-
-    </div>
+            {/* Client Support - stays rendered */}
+            <ClientSupport user={user} />
+          </div>
+        </div>
+      </div>
     </>
   );
 };
 
 export default Dashboard;
-
-
-
- 

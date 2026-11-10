@@ -11,48 +11,49 @@ import DynamicOfferNavbar from "../Components/Dashboard/Pages/Dynamic_Theme_Sett
 import OfferNavbarBuilder from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicOfferNavbar.jsx";
 import DynamicProduct from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicProduct.jsx";
 import PlanComponent from "../Components/Dashboard/Pages/Plan.jsx";
+
 // ✅ Lazy imports for dashboard pages
-const Client_Dashboard = React.lazy(() =>
-  import("../Components/Dashboard/Client_Dashboard")
+const Client_Dashboard = React.lazy(
+  () => import("../Components/Dashboard/Client_Dashboard"),
 );
-const Dashboard = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Dashboard")
+const Dashboard = React.lazy(
+  () => import("../Components/Dashboard/Pages/Dashboard"),
 );
-const Shop_Content = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Shop")
+const Shop_Content = React.lazy(
+  () => import("../Components/Dashboard/Pages/Shop"),
 );
-const Free_Demo = React.lazy(() =>
-  import("../Components/Dashboard/Pages/FreeDemo.jsx")
+const Free_Demo = React.lazy(
+  () => import("../Components/Dashboard/Pages/FreeDemo.jsx"),
 );
-const Category = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Category.jsx")
+const Category = React.lazy(
+  () => import("../Components/Dashboard/Pages/Category.jsx"),
 );
-const Items = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Items.jsx")
+const Items = React.lazy(
+  () => import("../Components/Dashboard/Pages/Items.jsx"),
 );
-const Orders = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Orders.jsx")
+const Orders = React.lazy(
+  () => import("../Components/Dashboard/Pages/Orders.jsx"),
 );
-const Enquiry = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Enquiry.jsx")
+const Enquiry = React.lazy(
+  () => import("../Components/Dashboard/Pages/Enquiry.jsx"),
 );
-const CheckoutPage = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Checkout.jsx")
+const CheckoutPage = React.lazy(
+  () => import("../Components/Dashboard/Pages/Checkout.jsx"),
 );
-const Settings = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Settings.jsx")
+const Settings = React.lazy(
+  () => import("../Components/Dashboard/Pages/Settings.jsx"),
 );
-const Template = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Template.jsx")
+const Template = React.lazy(
+  () => import("../Components/Dashboard/Pages/Template.jsx"),
 );
-const Clients_Orders = React.lazy(() =>
-  import("../Components/Dashboard/Pages/Clients_Orders.jsx")
+const Clients_Orders = React.lazy(
+  () => import("../Components/Dashboard/Pages/Clients_Orders.jsx"),
 );
-const CustomDomainMappingSettings = React.lazy(() =>
-  import("../Components/Dashboard/Pages/DomainManagement.jsx")
+const CustomDomainMappingSettings = React.lazy(
+  () => import("../Components/Dashboard/Pages/DomainManagement.jsx"),
 );
 
-const DashboardRoutes = ({ plan }) => (
+const DashboardRoutes = ({ plan, shop, user }) => (
   <Routes>
     <Route
       path="/"
@@ -65,7 +66,7 @@ const DashboardRoutes = ({ plan }) => (
       <Route index element={<Navigate to="dashboard" />} />
       <Route path="dashboard" element={<Dashboard />} />
       <Route path="My-Shop" element={<Shop_Content />} />
-         <Route path="free-demo" element={<Free_Demo />} />
+      <Route path="free-demo" element={<Free_Demo />} />
       <Route
         path="My-Category"
         element={
@@ -74,7 +75,7 @@ const DashboardRoutes = ({ plan }) => (
           </PlanGuard>
         }
       />
-       <Route
+      <Route
         path="pricing"
         element={
           <PlanGuard plan={plan}>
@@ -132,7 +133,8 @@ const DashboardRoutes = ({ plan }) => (
           </PlanGuard>
         }
       />
-           <Route
+
+      <Route
         path="dynamic_theme"
         element={
           <PlanGuard plan={plan}>
@@ -140,38 +142,38 @@ const DashboardRoutes = ({ plan }) => (
           </PlanGuard>
         }
       >
-          <Route
-        path="navbar"
-        element={
-          <PlanGuard plan={plan}>
-            <DynamicNavbar />
-          </PlanGuard>
-        }
-      />
-           <Route
-        path="offer_navbar"
-        element={
-          <PlanGuard plan={plan}>
-            <OfferNavbarBuilder />
-          </PlanGuard>
-        }
-      />
         <Route
-        path="banner"
-        element={
-          <PlanGuard plan={plan}>
-            <DynamicBanner />
-          </PlanGuard>
-        }
-      />
-            <Route
-        path="product"
-        element={
-          <PlanGuard plan={plan}>
-            <DynamicProduct />
-          </PlanGuard>
-        }
-      />
+          path="navbar"
+          element={
+            <PlanGuard plan={plan}>
+              <DynamicNavbar />
+            </PlanGuard>
+          }
+        />
+        <Route
+          path="offer_navbar"
+          element={
+            <PlanGuard plan={plan}>
+              <OfferNavbarBuilder />
+            </PlanGuard>
+          }
+        />
+        <Route
+          path="banner"
+          element={
+            <PlanGuard plan={plan}>
+              <DynamicBanner />
+            </PlanGuard>
+          }
+        />
+        <Route
+          path="product"
+          element={
+            <PlanGuard plan={plan}>
+              <DynamicProduct />
+            </PlanGuard>
+          }
+        />
       </Route>
       <Route path="profile-settings" element={<ProfileSetting />} />
     </Route>
