@@ -339,11 +339,11 @@ const menuGroups = [
         label: "Coupons",
         icon: TicketPercent,
       },
-      {
-        to: "/super-admin/affiliates",
-        label: "Affiliates",
-        icon: UserRound,
-      },
+      // {
+      //   to: "/super-admin/affiliates",
+      //   label: "Affiliates",
+      //   icon: UserRound,
+      // },
     ],
   },
   {
@@ -355,11 +355,11 @@ const menuGroups = [
         icon: MessageSquare,
         badge: "LIVE",
       },
-      {
-        to: "/super-admin/template-design",
-        label: "Template Design",
-        icon: Palette,
-      },
+      // {
+      //   to: "/super-admin/template-design",
+      //   label: "Template Design",
+      //   icon: Palette,
+      // },
     ],
   },
 ];
@@ -413,7 +413,7 @@ const SuperAdmin_SideNav = ({
         `}
       >
         <Link
-          to="/super-admin/dashboard"
+          to="/"
           onClick={closeMobileSidebar}
           aria-label="OnlineShop4U dashboard"
           className="group flex min-w-0 items-center gap-2.5"

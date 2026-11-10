@@ -434,7 +434,7 @@ function SubscriptionCard({ user, index, onEdit }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.25, delay: index * 0.035 }}
-      className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5"
+      className="rounded-md border border-gray-300 bg-white p-2 shadow-sm transition hover:shadow-md sm:p-3"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -455,7 +455,7 @@ function SubscriptionCard({ user, index, onEdit }) {
         <StatusBadge status={user?.status} />
       </div>
 
-      <div className="mt-4 border-t border-gray-100 pt-4">
+      <div className="mt-2 border-t border-gray-100 pt-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <PlanBadge planName={user?.planName} duration={user?.duration} />
 

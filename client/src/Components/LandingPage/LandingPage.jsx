@@ -62,7 +62,7 @@ import StoreShowcase from "../../assets/Landingpage/Shopping_Storefront_Scene.pn
 import ChatWidget from "../ChatWidget/ChatWidget";
 import GuestChatWidget from "../ChatWidget/GuestChatWidget";
 import PublicClientChatbot from "../ChatWidget/PublicClientChatbot";
-
+import footerBackImage from "../../assets/Landingpage/navbackImage.png";
 const templates = [
   {
     image: fashion,
@@ -588,13 +588,21 @@ export default function LandingPage() {
       toast("Checking your account…");
       return;
     }
+
     if (!user) {
       navigate("/login");
       return;
     }
-    navigate(user.role === "user" ? "/client/My-Shop" : "/super-admin/users");
-  };
 
+    const role = user?.role?.trim()?.toLowerCase();
+
+    if (role === "super-admin") {
+      navigate("/super-admin/users");
+    } else {
+      navigate("/client/My-Shop");
+    }
+  };
+  console.log(user);
   const categories = [
     "All templates",
     "Fashion",
@@ -1203,14 +1211,27 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
             {/* DESKTOP ACCOUNT ACTIONS */}
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
               {user ? (
-                <button
-                  type="button"
-                  onClick={handleDashboard}
-                  className="group flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-bold text-[#51445d] transition hover:bg-[#f6eafa] hover:text-[#923ca5]"
+                <Link
+                  to={
+                    !user
+                      ? "/register"
+                      : user.role?.trim()?.toLowerCase() === "super-admin"
+                        ? "/super-admin/users"
+                        : "/client/My-Shop"
+                  }
+                  className="group relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#e64b98] via-[#bd3b9c] to-[#833c9f] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(184,57,144,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_9px_25px_rgba(184,57,144,0.35)] active:scale-95"
                 >
-                  <LayoutDashboard size={17} />
-                  Dashboard
-                </button>
+                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+
+                  <span className="relative z-10">
+                    {user ? "Open dashboard" : "Get started"}
+                  </span>
+
+                  <ArrowUpRight
+                    size={16}
+                    className="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </Link>
               ) : (
                 <Link
                   to="/login"
@@ -1220,22 +1241,6 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                   Log in
                 </Link>
               )}
-
-              <Link
-                to={user ? "/client/My-Shop" : "/register"}
-                className="group relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#e64b98] via-[#bd3b9c] to-[#833c9f] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(184,57,144,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_9px_25px_rgba(184,57,144,0.35)] active:scale-95"
-              >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <span className="relative z-10">
-                  {user ? "Open dashboard" : "Get started"}
-                </span>
-
-                <ArrowUpRight
-                  size={16}
-                  className="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </Link>
             </div>
 
             {/* MOBILE MENU TOGGLE */}
@@ -1338,17 +1343,27 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                   {/* Mobile account actions */}
                   <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ed] pt-4">
                     {user ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          handleDashboard();
-                        }}
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#ead9e9] bg-white px-2 text-xs font-bold text-[#51445d] sm:text-sm"
+                      <Link
+                        to={
+                          !user
+                            ? "/register"
+                            : user.role?.trim()?.toLowerCase() === "super-admin"
+                              ? "/super-admin/users"
+                              : "/client/My-Shop"
+                        }
+                        className="group relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#e64b98] via-[#bd3b9c] to-[#833c9f] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(184,57,144,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_9px_25px_rgba(184,57,144,0.35)] active:scale-95"
                       >
-                        <LayoutDashboard size={16} />
-                        Dashboard
-                      </button>
+                        <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+
+                        <span className="relative z-10">
+                          {user ? "Open dashboard" : "Get started"}
+                        </span>
+
+                        <ArrowUpRight
+                          size={16}
+                          className="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </Link>
                     ) : (
                       <Link
                         to="/login"
@@ -1359,15 +1374,6 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                         Log in
                       </Link>
                     )}
-
-                    <Link
-                      to={user ? "/client/My-Shop" : "/register"}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#e64b98] to-[#873d9f] px-2 text-xs font-extrabold text-white shadow-md shadow-pink-300/20 sm:text-sm"
-                    >
-                      {user ? "Open dashboard" : "Get started"}
-                      <ArrowUpRight size={15} />
-                    </Link>
                   </div>
                 </div>
               </motion.div>
@@ -2971,8 +2977,14 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
               className="w-full sm:w-auto"
             >
               <Link
-                to={user ? "/client/My-Shop" : "/register"}
-                className="group relative inline-flex mx-auto items-center justify-center gap-2 overflow-hidden rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition-colors duration-300 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-4 sm:w-auto"
+                to={
+                  !user
+                    ? "/register"
+                    : user.role?.trim()?.toLowerCase() === "super-admin"
+                      ? "/super-admin/users"
+                      : "/client/My-Shop"
+                }
+                className="group relative mx-auto inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-[#49334b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#49334b]/20 transition-colors duration-300 hover:bg-[#35233a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] focus-visible:ring-offset-4 sm:w-auto"
               >
                 {/* Continuous light sweep */}
                 <motion.span
@@ -3006,15 +3018,41 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
             </motion.div>
           </motion.div>
         </section>
-        {/* PRODUCTION FOOTER — ONLINE SHOP4U */}
-        <footer className="relative overflow-hidden border-t border-[#eee3e9] bg-[#fffaf8]">
-          {/* Subtle background decoration */}
+
+        {/* PREMIUM FOOTER — ONLINE SHOP4U */}
+        <footer
+          className="relative isolate overflow-hidden border-t border-[#eadce9] bg-gradient-to-br from-[#fff8f6] via-[#f8eff8] to-[#f2eafa]"
+          style={{
+            backgroundImage: `url(${footerBackImage})`,
+          }}
+        >
+          {/* Decorative background artwork */}
           <div
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
             aria-hidden="true"
           >
-            <div className="absolute -right-20 -top-24 h-52 w-52 rounded-full bg-[#f7dce8]/30 blur-3xl" />
-            <div className="absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-[#f5e6c9]/25 blur-3xl" />
+            {/* Main ambient glows */}
+            <div className="absolute -right-32 -top-36 h-[420px] w-[420px] rounded-full bg-[#e64b98]/10 blur-[100px]" />
+
+            <div className="absolute -left-32 top-1/3 h-[380px] w-[380px] rounded-full bg-[#833c9f]/10 blur-[100px]" />
+
+            <div className="absolute bottom-[-180px] right-[25%] h-[360px] w-[360px] rounded-full bg-[#f2c7a5]/20 blur-[100px]" />
+
+            {/* Subtle grid texture */}
+            <div
+              className="absolute inset-0 opacity-[0.16]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(#a47a9d 0.7px, transparent 0.7px)",
+                backgroundSize: "22px 22px",
+                maskImage: "linear-gradient(to bottom, black, transparent 90%)",
+              }}
+            />
+
+            {/* Decorative curved shapes */}
+            <div className="absolute -right-20 top-10 h-72 w-72 rounded-full border border-[#b879aa]/10" />
+            <div className="absolute -right-10 top-20 h-52 w-52 rounded-full border border-[#b879aa]/10" />
+            <div className="absolute -left-20 bottom-0 h-64 w-64 rounded-full border border-[#e64b98]/10" />
           </div>
 
           <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
@@ -3047,7 +3085,7 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                   </span>
                 </Link>
 
-                <p className="mt-2.5 max-w-sm text-xs leading-6 text-[#786c80] sm:text-sm">
+                <p className="mt-2.5 max-w-sm text-xs leading-6 text-[#2f2e30] sm:text-sm">
                   Build your online store with ready-made designs and simple
                   tools to manage products, orders and customers — all in one
                   place.
@@ -3106,7 +3144,7 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                       key={item.label}
                       type="button"
                       onClick={() => scrollTo(item.ref)}
-                      className="text-xs text-[#786c80] transition-colors hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] sm:text-sm"
+                      className="text-xs text-[#39373b] transition-colors hover:text-[#a34e70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a34e70] sm:text-sm"
                     >
                       {item.label}
                     </button>
@@ -3126,28 +3164,34 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                 >
                   <Link
                     to="/login"
-                    className="text-xs text-[#786c80] transition-colors hover:text-[#a34e70] sm:text-sm"
+                    className="text-xs text-[#242325] transition-colors hover:text-[#a34e70] sm:text-sm"
                   >
                     Log in
                   </Link>
 
                   <Link
                     to="/register"
-                    className="text-xs text-[#786c80] transition-colors hover:text-[#a34e70] sm:text-sm"
+                    className="text-xs text-[#363338] transition-colors hover:text-[#a34e70] sm:text-sm"
                   >
                     Create an account
                   </Link>
-
                   <Link
-                    to={user ? "/client/My-Shop" : "/register"}
+                    to={
+                      !user
+                        ? "/register"
+                        : user.role?.trim()?.toLowerCase() === "super-admin"
+                          ? "/super-admin/users"
+                          : "/client/My-Shop"
+                    }
                     className="
-              mt-1 inline-flex items-center gap-1.5
-              rounded-full bg-[#49334b]
-              px-3 py-2 text-[11px] font-bold text-white
-              transition-colors hover:bg-[#35233a]
-              focus-visible:outline-none focus-visible:ring-2
-              focus-visible:ring-[#a34e70]
-            "
+    mt-1 inline-flex items-center gap-1.5
+    rounded-full bg-[#49334b]
+    px-3 py-2 text-[11px] font-bold text-white
+    transition-all duration-200 hover:bg-[#35233a]
+    hover:shadow-md active:scale-95
+    focus-visible:outline-none focus-visible:ring-2
+    focus-visible:ring-[#a34e70]
+  "
                   >
                     {user ? "Dashboard" : "Get started"}
                     <ArrowUpRight size={13} />
@@ -3211,7 +3255,6 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
             </div>
           </div>
         </footer>
-        {/* <FloatingSupport /> */}
       </main>
     </>
   );
