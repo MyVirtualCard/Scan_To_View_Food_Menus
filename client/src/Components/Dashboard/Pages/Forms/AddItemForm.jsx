@@ -33,6 +33,7 @@ import {
   Footprints,
   Sparkles,
   Sparkle,
+  Check,
 } from "lucide-react";
 import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
 import ElectricalVariants from "./ElectricalVariants";
@@ -1082,88 +1083,84 @@ const AddItemForm = ({
 
   // 🧩 Helper function to get first nested error key
   const getFirstErrorMessage = (errors) => {
-  const findMessage = (obj) => {
-    for (const key in obj) {
-      if (typeof obj[key] === "string") return obj[key];
-      if (typeof obj[key] === "object" && obj[key] !== null) {
-        const nested = findMessage(obj[key]);
-        if (nested) return nested;
+    const findMessage = (obj) => {
+      for (const key in obj) {
+        if (typeof obj[key] === "string") return obj[key];
+        if (typeof obj[key] === "object" && obj[key] !== null) {
+          const nested = findMessage(obj[key]);
+          if (nested) return nested;
+        }
       }
-    }
-    return null;
+      return null;
+    };
+
+    return findMessage(errors);
   };
 
-  return findMessage(errors);
-};
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
 
-const handleFormSubmit = async (e) => {
-  e.preventDefault();
+    try {
+      // Mark all fields as touched
+      const allTouched = markAllTouched(formik.values);
+      await formik.setTouched(allTouched);
 
-  try {
-    // Mark all fields as touched
-    const allTouched = markAllTouched(formik.values);
-    await formik.setTouched(allTouched);
+      // Validate form
+      const errors = await formik.validateForm();
 
-    // Validate form
-    const errors = await formik.validateForm();
+      if (Object.keys(errors).length > 0) {
+        const firstErrorKey = findFirstErrorKey(errors);
+        const firstErrorMessage =
+          getFirstErrorMessage(errors) || "Please fill all required fields";
 
-    if (Object.keys(errors).length > 0) {
-      const firstErrorKey = findFirstErrorKey(errors);
-      const firstErrorMessage =
-        getFirstErrorMessage(errors) || "Please fill all required fields";
+        if (firstErrorKey) {
+          const selector = `[name="${firstErrorKey
+            .replace(/\./g, "\\.")
+            .replace(/\[/g, "\\[")
+            .replace(/\]/g, "\\]")}"]`;
 
-      if (firstErrorKey) {
-        const selector = `[name="${firstErrorKey
-          .replace(/\./g, "\\.")
-          .replace(/\[/g, "\\[")
-          .replace(/\]/g, "\\]")}"]`;
+          const field = document.querySelector(selector);
 
-        const field = document.querySelector(selector);
-
-        if (field) {
-          field.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          });
-
-          setTimeout(() => {
-            field.focus({ preventScroll: true });
-
-            field.classList.add(
-              "ring-2",
-              "ring-red-500",
-              "ring-offset-2"
-            );
+          if (field) {
+            field.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
 
             setTimeout(() => {
-              field.classList.remove(
-                "ring-2",
-                "ring-red-500",
-                "ring-offset-2"
-              );
-            }, 1500);
-          }, 300);
+              field.focus({ preventScroll: true });
 
-          // Show actual validation message
-          toast.error(firstErrorMessage);
+              field.classList.add("ring-2", "ring-red-500", "ring-offset-2");
+
+              setTimeout(() => {
+                field.classList.remove(
+                  "ring-2",
+                  "ring-red-500",
+                  "ring-offset-2",
+                );
+              }, 1500);
+            }, 300);
+
+            // Show actual validation message
+            toast.error(firstErrorMessage);
+          } else {
+            // Hidden section / field not rendered
+            toast.error(firstErrorMessage);
+          }
         } else {
-          // Hidden section / field not rendered
           toast.error(firstErrorMessage);
         }
-      } else {
-        toast.error(firstErrorMessage);
+
+        return;
       }
 
-      return;
+      // Submit if valid
+      await formik.submitForm();
+    } catch (err) {
+      console.error("Validation error:", err);
+      toast.error("Something went wrong. Please try again.");
     }
-
-    // Submit if valid
-    await formik.submitForm();
-  } catch (err) {
-    console.error("Validation error:", err);
-    toast.error("Something went wrong. Please try again.");
-  }
-};
+  };
   function findFirstErrorKey(obj, prefix = "") {
     for (const key in obj) {
       const value = obj[key];
@@ -1398,32 +1395,90 @@ const handleFormSubmit = async (e) => {
             <h4 className="font-semibold mb-3">
               Select Category <sup className="text-red-500">*</sup>
             </h4>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+            <div
+              className="
+    flex gap-2 overflow-x-auto pb-3
+    snap-x snap-mandatory scrollbar-hide
+    sm:grid sm:grid-cols-3
+    md:grid-cols-5 lg:grid-cols-7
+    sm:overflow-visible
+  "
+            >
               {categories.map((cat) => {
                 const isActive = formik.values.parentCategoryId === cat._id;
-                console.log(cat);
+
+                const imageUrl =
+                  typeof cat.image === "string"
+                    ? cat.image
+                    : cat.image?.url || "";
+
                 return (
-                  <div
+                  <motion.button
                     key={cat._id}
+                    type="button"
                     onClick={() => {
                       formik.setFieldValue("parentCategory", cat.name);
                       formik.setFieldValue("parentCategoryId", cat._id);
                     }}
-                    className={`flex flex-col items-center p-3 rounded-xl border cursor-pointer transition-all ${
-                      isActive
-                        ? "border-green-500 bg-green-50 shadow-sm"
-                        : "border-gray-300 hover:shadow-sm"
-                    }`}
+                    whileTap={{ scale: 0.96 }}
+                    className={`
+          relative flex shrink-0 snap-start flex-col items-center
+          w-[104px] sm:w-auto min-h-[116px]
+          rounded-xl border p-3
+          transition-all duration-200
+          ${
+            isActive
+              ? "border-[#913BA5] bg-[#F8EFFB] shadow-[0_4px_14px_rgba(145,59,165,0.12)]"
+              : "border-[#d1d1d1] bg-white hover:border-[#D8B8E5] hover:bg-[#FFFAFD]"
+          }
+        `}
                   >
-                    <img
-                      src={cat.image || cat.image?.url}
-                      className="w-auto h-14 rounded-lg object-cover mb-2"
-                    />
-                    <span className="text-xs text-center font-medium">
+                    {/* Selected indicator */}
+                    {isActive && (
+                      <motion.span
+                        layoutId="selectedCategoryIndicator"
+                        className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#913BA5] text-white"
+                      >
+                        <Check size={10} strokeWidth={3} />
+                      </motion.span>
+                    )}
+
+                    {/* Category image */}
+                    <div
+                      className={`
+            mb-2 flex h-14 w-14 items-center justify-center
+            overflow-hidden rounded-xl border bg-white
+            ${isActive ? "border-[#D9B5E6]" : "border-[#F0DFE9]"}
+          `}
+                    >
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={cat.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 hover:scale-110"
+                        />
+                      ) : (
+                        <Package size={22} className="text-[#B49BBE]" />
+                      )}
+                    </div>
+
+                    {/* Category name */}
+                    <span
+                      className={`
+            line-clamp-2 text-center text-xs font-semibold
+            ${isActive ? "text-[#813A9E]" : "text-[#55465F]"}
+          `}
+                    >
                       {cat.name}
                     </span>
-                  </div>
+
+                    {isActive && (
+                      <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#913BA5]">
+                        Selected
+                      </span>
+                    )}
+                  </motion.button>
                 );
               })}
             </div>
@@ -1894,7 +1949,7 @@ const handleFormSubmit = async (e) => {
                     <ClothingVariants
                       formik={formik}
                       allSizes={["XS", "S", "M", "L", "XL", "2XL", "3XL"]}
-                            shop={shop}
+                      shop={shop}
                     />
                   )}
 
@@ -1909,11 +1964,11 @@ const handleFormSubmit = async (e) => {
 
                   {/* Electronics */}
                   {formik.values.productType === "Electronics" && (
-                    <ElectronicsVariants formik={formik}       shop={shop} />
+                    <ElectronicsVariants formik={formik} shop={shop} />
                   )}
 
                   {formik.values.productType === "Footwear" && (
-                    <FootwearFields formik={formik}       shop={shop} />
+                    <FootwearFields formik={formik} shop={shop} />
                   )}
 
                   {/* ===== Product Codes & SEO Details ===== */}

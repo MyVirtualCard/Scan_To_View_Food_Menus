@@ -4,14 +4,15 @@
   height: 100%;
   position: relative;
   overflow-x: hidden;
+ 
   // z-index: 1000;
 
   .top_nav {
-    width: 85%;
+    width: 100%;
     height: 10vh;
     position: fixed;
     top: 0%;
-    left: 15%;
+    left: 18%;
     z-index: 10;
 
     background-color: rgb(255, 255, 255);

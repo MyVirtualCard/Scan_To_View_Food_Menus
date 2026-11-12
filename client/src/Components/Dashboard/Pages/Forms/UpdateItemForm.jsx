@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useRef } from "react";
+import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import TimePicker from "react-time-picker";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -24,7 +24,15 @@ import ElectronicsVariants from "./ElectronicsFields";
 import { useParams } from "react-router-dom";
 import ClothingVariantUpdate from "./ClothingVariantUpdate";
 import FootwearFieldsUpdate from "./FootWearFielsUpdate";
-import { Eye, EyeOff, PackageX, PackageCheck } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  PackageX,
+  PackageCheck,
+  FolderTree,
+  Check,
+  ChevronRight,
+} from "lucide-react";
 import baby from "../../../../assets/ItemForm/baby.jpg";
 import kids from "../../../../assets/ItemForm/kids.jpg";
 import men from "../../../../assets/ItemForm/men.png";
@@ -183,10 +191,10 @@ const UpdateItemForm = ({
           : [],
 
         outOfStock: color.outOfStock ?? false,
-      // 🚚 DELIVERY (NEW FEATURE)
-      deliveryType: color.deliveryType,
-      deliveryCharge: color.deliveryCharge,
-      deliveryNote: color.deliveryNote,
+        // 🚚 DELIVERY (NEW FEATURE)
+        deliveryType: color.deliveryType,
+        deliveryCharge: color.deliveryCharge,
+        deliveryNote: color.deliveryNote,
         _tempImageUrl: "",
       })),
     })),
@@ -734,9 +742,9 @@ const UpdateItemForm = ({
                   : undefined, // 👈 DO NOT FORCE EMPTY ARRAY
 
                 outOfStock: s.outOfStock ?? false,
-                               deliveryType: s.deliveryType,
-            deliveryCharge: s.deliveryCharge,
-            deliveryNote: s.deliveryNote,
+                deliveryType: s.deliveryType,
+                deliveryCharge: s.deliveryCharge,
+                deliveryNote: s.deliveryNote,
               })),
           };
           break;
@@ -777,9 +785,9 @@ const UpdateItemForm = ({
                 : [],
 
               outOfStock: Boolean(v.outOfStock),
-                   deliveryType: v.deliveryType,
-            deliveryCharge: v.deliveryCharge,
-            deliveryNote: v.deliveryNote,
+              deliveryType: v.deliveryType,
+              deliveryCharge: v.deliveryCharge,
+              deliveryNote: v.deliveryNote,
             })),
 
             brand: values.brand || "",
@@ -789,7 +797,6 @@ const UpdateItemForm = ({
             outOfStock: (values.variants || []).every(
               (v) => Number(v.stock) <= 0,
             ),
-       
           };
           break;
         case "Footwear":
@@ -836,9 +843,9 @@ const UpdateItemForm = ({
                   : undefined,
 
                 outOfStock: c.outOfStock ?? false,
-                               deliveryType: c.deliveryType,
-            deliveryCharge: c.deliveryCharge,
-            deliveryNote: c.deliveryNote,
+                deliveryType: c.deliveryType,
+                deliveryCharge: c.deliveryCharge,
+                deliveryNote: c.deliveryNote,
               })),
             })),
           };
@@ -899,9 +906,9 @@ const UpdateItemForm = ({
                   : [],
 
                 outOfStock: Boolean(v.outOfStock),
-                               deliveryType: v.deliveryType,
-            deliveryCharge: v.deliveryCharge,
-            deliveryNote: v.deliveryNote,
+                deliveryType: v.deliveryType,
+                deliveryCharge: v.deliveryCharge,
+                deliveryNote: v.deliveryNote,
               })),
           };
           break;
@@ -1416,148 +1423,320 @@ const UpdateItemForm = ({
   //   );
   // };
 
-  const CategoryTree = ({ categories = [], formik }) => {
-    const activeParentId = formik.values.parentCategoryId;
+  const getImageUrl = (item) => {
+    if (typeof item?.image === "string") return item.image;
+    return item?.image?.url || item?.ImageAddress || "";
+  };
 
-    const activeCategory = categories.find((c) => c._id === activeParentId);
-
-    const hasChildren = activeCategory?.children?.length > 0;
-
-    useEffect(() => {
-      if (!formik.values.parentCategoryId && categories.length > 0) {
-        const first = categories[0];
-
-        formik.setFieldValue("parentCategory", first.name);
-        formik.setFieldValue("parentCategoryId", first._id);
-      }
-    }, [categories]);
+  const CategoryImage = ({ item, size = "large" }) => {
+    const imageUrl = getImageUrl(item);
 
     return (
-      <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
-        {/* 🔥 CASE 1: NO SUBCATEGORY → FULL GRID */}
-        {!hasChildren && (
-          <div className="p-0">
-            <h4 className="font-semibold mb-3">
-              Select Category <sup className="text-red-500">*</sup>
-            </h4>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-              {categories.map((cat) => {
-                const isActive = formik.values.parentCategoryId === cat._id;
-
-                return (
-                  <div
-                    key={cat._id}
-                    onClick={() => {
-                      formik.setFieldValue("parentCategory", cat.name);
-                      formik.setFieldValue("parentCategoryId", cat._id);
-                    }}
-                    className={`flex flex-col items-center p-3 rounded-xl border cursor-pointer transition-all ${
-                      isActive
-                        ? "border-green-500 bg-green-50 shadow-sm"
-                        : "border-gray-300 hover:shadow-sm"
-                    }`}
-                  >
-                    <img
-                      src={cat.image || "/placeholder.png"}
-                      className="w-auto h-14 rounded-lg object-cover mb-2"
-                    />
-                    <span className="text-xs text-center font-medium">
-                      {cat.name}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+      <div
+        className={`shrink-0 overflow-hidden rounded-xl border border-[#F0DFE9] bg-[#FFF9FC] ${
+          size === "small" ? "h-11 w-11" : "h-14 w-14"
+        }`}
+      >
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={item?.name || "Category"}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <ImageOff size={19} className="text-[#B9A4C2]" />
           </div>
         )}
-
-        {/* 🔥 CASE 2: HAS SUBCATEGORY → SPLIT */}
-        {hasChildren && (
-          <div className="flex flex-col md:flex-row h-[320px]">
-            {/* LEFT → Parent */}
-            <div className="md:w-1/2 border-r border-gray-300 overflow-y-auto custom-scroll p-2 grid grid-cols-2 gap-3">
-              {categories.map((cat) => {
-                const isActive = formik.values.parentCategoryId === cat._id;
-
-                return (
-                  <div
-                    key={cat._id}
-                    onClick={() => {
-                      formik.setFieldValue("parentCategory", cat.name);
-                      formik.setFieldValue("parentCategoryId", cat._id);
-                      formik.setFieldValue("subCategory", "");
-                      formik.setFieldValue("subCategoryId", "");
-                    }}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
-                      isActive
-                        ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
-                        : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
-                    }`}
-                  >
-                    <img
-                      src={cat.image || "/placeholder.png"}
-                      className="w-9 h-9 rounded-md"
-                    />
-                    <span className="text-sm">{cat.name}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* RIGHT → Subcategory GRID */}
-            <div className="md:w-1/2 p-3 overflow-y-auto custom-scroll">
-              <h4 className="font-semibold mb-3 text-sm">
-                Sub-Category of{" "}
-                <span className="text-violet-600">
-                  {formik.values.parentCategory}
-                </span>
-              </h4>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {activeCategory.children.map((sub) => {
-                  const isSelected = formik.values.subCategory === sub.name;
-
-                  return (
-                    <div
-                      key={sub._id}
-                      onClick={() => {
-                        formik.setFieldValue("subCategory", sub.name);
-                        formik.setFieldValue("subCategoryId", sub._id);
-                      }}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer mb-2 ${
-                        isSelected
-                          ? "bg-green-50 border-l-4 border-l-green-500 border border-gray-300"
-                          : "hover:bg-gray-50 border border-gray-300 hover:border-gray-400 hover:scale-102 "
-                      }`}
-                    >
-                      <img
-                        src={sub.image || "/placeholder.png"}
-                        className="w-12 h-12 rounded-md mb-2"
-                      />
-                      <span className="text-xs text-center">{sub.name}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Selected Path */}
-        <div className="px-3 py-2  text-xs text-gray-500 bg-gray-50">
-          Selected:{" "}
-          <span className="font-medium">
-            {formik.values.parentCategory || "—"}
-          </span>{" "}
-          →
-          <span className="font-medium">
-            {formik.values.subCategory || "—"}
-          </span>
-        </div>
       </div>
     );
   };
+
+  const CategoryTree = ({ categories = [], formik, isEdit = false }) => {
+    const { parentCategoryId, parentCategory, subCategoryId, subCategory } =
+      formik.values;
+
+    const activeCategory = useMemo(
+      () =>
+        categories.find(
+          (cat) =>
+            String(cat._id) === String(parentCategoryId) ||
+            (!parentCategoryId && cat.name === parentCategory),
+        ),
+      [categories, parentCategoryId, parentCategory],
+    );
+
+    const children = activeCategory?.children || [];
+
+    // Preserve edit values. Default first category only on create.
+    useEffect(() => {
+      if (!categories.length) return;
+
+      if (isEdit) return;
+
+      if (parentCategoryId || parentCategory) return;
+
+      const first = categories[0];
+
+      formik.setFieldValue("parentCategory", first.name, false);
+      formik.setFieldValue("parentCategoryId", first._id, false);
+    }, [
+      categories,
+      isEdit,
+      parentCategoryId,
+      parentCategory,
+      formik.setFieldValue,
+    ]);
+
+    // Resolve existing category name to ID when editing old data.
+    useEffect(() => {
+      if (!isEdit || !categories.length) return;
+
+      if (!parentCategoryId && activeCategory) {
+        formik.setFieldValue("parentCategoryId", activeCategory._id, false);
+      }
+
+      if (activeCategory && !subCategoryId && subCategory) {
+        const matchedSub = activeCategory.children?.find(
+          (sub) => sub.name === subCategory,
+        );
+
+        if (matchedSub) {
+          formik.setFieldValue("subCategoryId", matchedSub._id, false);
+        }
+      }
+    }, [
+      categories,
+      isEdit,
+      activeCategory,
+      parentCategoryId,
+      subCategoryId,
+      subCategory,
+      formik.setFieldValue,
+    ]);
+
+    const selectParent = (cat) => {
+      if (String(parentCategoryId) === String(cat._id)) return;
+
+      formik.setValues(
+        {
+          ...formik.values,
+          parentCategory: cat.name,
+          parentCategoryId: cat._id,
+          subCategory: "",
+          subCategoryId: "",
+        },
+        true,
+      );
+    };
+
+    const selectSubcategory = (sub) => {
+      formik.setValues(
+        {
+          ...formik.values,
+          subCategory: sub.name,
+          subCategoryId: sub._id,
+        },
+        true,
+      );
+    };
+
+    return (
+      <div className="w-full overflow-hidden rounded-2xl border border-[#F0DFE9] bg-white shadow-sm">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#F0DFE9] bg-gradient-to-r from-[#FFF6FA] to-[#F8F1FC] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#913BA5] shadow-sm">
+              <FolderTree size={18} />
+            </div>
+
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#382B46]">
+                Product Category
+                <span className="ml-1 text-rose-500">*</span>
+              </h3>
+              <p className="text-[11px] text-[#85758D]">
+                Choose a category and subcategory
+              </p>
+            </div>
+          </div>
+
+          <span className="shrink-0 rounded-full border border-[#EAD7F2] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#813A9E]">
+            {categories.length} Categories
+          </span>
+        </div>
+
+        {/* Parent categories */}
+        <div className="p-3 sm:p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h4 className="text-xs font-bold text-[#55465F]">
+              Select Parent Category
+            </h4>
+            <span className="text-[10px] text-[#96869D] sm:hidden">
+              Swipe to explore
+            </span>
+          </div>
+
+          <div
+            className="
+            flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2
+            sm:grid sm:grid-cols-3 sm:overflow-visible
+            md:grid-cols-5 lg:grid-cols-7
+            scrollbar-hide
+          "
+          >
+            {categories.map((cat) => {
+              const isActive = String(activeCategory?._id) === String(cat._id);
+
+              return (
+                <motion.button
+                  key={cat._id}
+                  type="button"
+                  onClick={() => selectParent(cat)}
+                  whileTap={{ scale: 0.96 }}
+                  aria-pressed={isActive}
+                  className={`
+                  relative flex min-h-[112px] w-[105px]
+                  shrink-0 snap-start flex-col items-center
+                  justify-center gap-2 rounded-xl border
+                  px-2 py-3 text-center transition-colors
+                  sm:w-full
+                  ${
+                    isActive
+                      ? "border-[#913BA5] bg-[#F9F0FC] shadow-[0_4px_14px_rgba(145,59,165,0.12)]"
+                      : "border-[#d3d2d3] bg-white hover:border-[#D9B5E6] hover:bg-[#FFFAFD]"
+                  }
+                `}
+                >
+                  {isActive && (
+                    <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#913BA5] text-white">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                  )}
+
+                  <CategoryImage item={cat} />
+
+                  <span
+                    className={`line-clamp-2 w-full text-[11px] font-semibold leading-4 ${
+                      isActive ? "text-[#813A9E]" : "text-[#55465F]"
+                    }`}
+                  >
+                    {cat.name}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Subcategories */}
+          <AnimatePresence mode="wait">
+            {children.length > 0 && (
+              <motion.div
+                key={activeCategory?._id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="mt-4 border-t border-[#F0DFE9] pt-4"
+              >
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#F4E8F9] text-[#913BA5]">
+                    <ChevronRight size={15} />
+                  </span>
+
+                  <div className="min-w-0">
+                    <h4 className="text-xs font-bold text-[#55465F]">
+                      Select Subcategory
+                    </h4>
+                    <p className="truncate text-[11px] text-[#96869D]">
+                      Under {activeCategory?.name}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                  {children.map((sub) => {
+                    const isSelected =
+                      String(subCategoryId) === String(sub._id) ||
+                      (!subCategoryId && subCategory === sub.name);
+
+                    return (
+                      <motion.button
+                        key={sub._id}
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => selectSubcategory(sub)}
+                        aria-pressed={isSelected}
+                        className={`
+                        flex min-w-0 items-center gap-2.5
+                        rounded-xl border p-2 text-left
+                        transition-colors
+                        ${
+                          isSelected
+                            ? "border-[#913BA5] bg-[#F9F0FC]"
+                            : "border-[#F0DFE9] bg-white hover:border-[#D9B5E6]"
+                        }
+                      `}
+                      >
+                        <CategoryImage item={sub} size="small" />
+
+                        <span
+                          className={`min-w-0 flex-1 break-words text-[11px] font-semibold ${
+                            isSelected ? "text-[#813A9E]" : "text-[#55465F]"
+                          }`}
+                        >
+                          {sub.name}
+                        </span>
+
+                        {isSelected && (
+                          <Check
+                            size={14}
+                            className="shrink-0 text-[#913BA5]"
+                          />
+                        )}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {activeCategory && children.length === 0 && (
+            <p className="mt-3 text-xs text-[#96869D]">
+              No subcategories available for this category.
+            </p>
+          )}
+        </div>
+
+        {/* Selected path */}
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-[#F0DFE9] bg-[#FFFAFD] px-4 py-3 text-xs">
+          <span className="mr-1 text-[#96869D]">Selected:</span>
+
+          <span className="rounded-md bg-[#F2E5F8] px-2 py-1 font-semibold text-[#813A9E]">
+            {activeCategory?.name || parentCategory || "Not selected"}
+          </span>
+
+          {subCategory && (
+            <>
+              <ChevronRight size={13} className="text-[#B49BBE]" />
+              <span className="rounded-md bg-[#FCE8F2] px-2 py-1 font-semibold text-[#C83E86]">
+                {subCategory}
+              </span>
+            </>
+          )}
+        </div>
+
+        {formik.touched.parentCategoryId && formik.errors.parentCategoryId && (
+          <p className="px-4 pb-3 text-xs text-rose-500">
+            {formik.errors.parentCategoryId}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
       <div className="relative itemform_container z-[1000]">
@@ -1838,7 +2017,12 @@ const UpdateItemForm = ({
           {/* Grocery Section */}
 
           {formik.values.productType === "Grocery" && (
-            <GroceryVariantsUpdate formik={formik} units={units} Id={Id} shop={shop} />
+            <GroceryVariantsUpdate
+              formik={formik}
+              units={units}
+              Id={Id}
+              shop={shop}
+            />
           )}
           {formik.values.productType === "Footwear" && (
             <FootwearFieldsUpdate formik={formik} Id={Id} shop={shop} />

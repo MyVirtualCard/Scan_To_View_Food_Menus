@@ -214,7 +214,6 @@ const App = () => {
       />
 
       <Suspense>
-        <ScrollToTop />
         <Routes>
           {/* Landing page only on main domain */}
           {isMainDomain && <Route path="/" element={<LandingPage />} />}

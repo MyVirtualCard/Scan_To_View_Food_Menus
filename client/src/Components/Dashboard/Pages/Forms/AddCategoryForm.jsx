@@ -480,11 +480,11 @@ const AddCategoryForm = ({
   //       formik.values.categoryName?.trim().toLowerCase(),
   // );
   const availableParentCategories = useMemo(() => {
-  if (!categories?.length) return [];
+    if (!categories?.length) return [];
 
-  return categories.filter((cat) => !cat.parentCategory); 
-  // OR just return all if API already gives only parents
-}, [categories]);
+    return categories.filter((cat) => !cat.parentCategory);
+    // OR just return all if API already gives only parents
+  }, [categories]);
   const selectedParentCategory = categories?.find(
     (cat) => cat._id === formik.values.parentCategory,
   );
@@ -496,7 +496,7 @@ const AddCategoryForm = ({
           <div className="category_container  z-[1000]">
             <form
               onSubmit={handleFormSubmit}
-              className="p-4 space-y-4 form_container bg-white z-[1000] max-w-9xl "
+              className="p-1 space-y-4 form_container bg-white z-[1000] max-w-9xl "
             >
               <div className="flex items-start gap-3 mb-6">
                 <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
@@ -523,12 +523,10 @@ const AddCategoryForm = ({
  🏷️ CATEGORY DETAILS
  =============================== */}
               <div className="bg-white  p-0 space-y-2 shadow-sm">
-         
-
                 {/* Category Type */}
                 <CategoryTypeSelector formik={formik} />
 
-                       {/* Header */}
+                {/* Header */}
                 <div>
                   <h3 className="text-lg font-semibold text-violet-500">
                     Category Information
@@ -568,7 +566,6 @@ const AddCategoryForm = ({
                         {...formik.getFieldProps("categoryName")}
                       />
 
-
                       <p className="text-xs text-gray-500">
                         This name will be visible to customers.
                       </p>
@@ -587,25 +584,25 @@ const AddCategoryForm = ({
                         <label className="font-medium text-sm text-gray-700">
                           Category Placement
                         </label>
-<select
-  name="parentCategory"
-  value={formik.values.parentCategory}
-  onChange={formik.handleChange}
-  disabled={!formik.values.categoryName}
-  className={`w-full border rounded-md outline-none p-2 transition ${
-    !formik.values.categoryName
-      ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-      : "border-gray-300 text-gray-700 focus:border-indigo-500"
-  }`}
->
-  <option value="">Top Level Category</option>
+                        <select
+                          name="parentCategory"
+                          value={formik.values.parentCategory}
+                          onChange={formik.handleChange}
+                          disabled={!formik.values.categoryName}
+                          className={`w-full border rounded-md outline-none p-2 transition ${
+                            !formik.values.categoryName
+                              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+                              : "border-gray-300 text-gray-700 focus:border-indigo-500"
+                          }`}
+                        >
+                          <option value="">Top Level Category</option>
 
-  {categories.map((cat) => (
-    <option key={cat._id} value={cat._id}>
-      {cat.name}   {/* ✅ FIXED */}
-    </option>
-  ))}
-</select>
+                          {categories.map((cat) => (
+                            <option key={cat._id} value={cat._id}>
+                              {cat.name} {/* ✅ FIXED */}
+                            </option>
+                          ))}
+                        </select>
 
                         {!formik.values.categoryName ? (
                           <p className="text-xs text-gray-400">

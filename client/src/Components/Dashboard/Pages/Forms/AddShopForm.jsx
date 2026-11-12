@@ -68,7 +68,7 @@ import {
   ImagePlus,
 } from "lucide-react";
 import UpdateShopForm from "./UpdateShopForm";
-import AIGenerateButton from "./GenerateDescription";
+
 import DeliveryOptions from "./DeliveryOptions";
 const AddShopForm = ({
   setOpenForm,
@@ -84,6 +84,7 @@ const AddShopForm = ({
 }) => {
   let navigate = useNavigate();
   let { backendUrl, user, CurrentShopData, setReload } = useContext(AppContext);
+  const popupRef = useRef(null);
   // Predefined shop types
   const shopTypeOptions = [
     {
@@ -212,8 +213,8 @@ const AddShopForm = ({
       borderColor: state.selectProps.error
         ? "#f87171"
         : state.isFocused
-        ? "#9333ea"
-        : "#d1d5db",
+          ? "#9333ea"
+          : "#d1d5db",
       boxShadow: state.isFocused ? "0 0 0 2px rgba(139,92,246,0.3)" : "none",
       paddingLeft: "0rem",
       paddingTop: "0.5rem",
@@ -263,78 +264,89 @@ const AddShopForm = ({
     HandleFetchItem();
   }, []);
 
+  useEffect(() => {
+    if (OpenForm) {
+      const frame = requestAnimationFrame(() => {
+        if (popupRef.current) {
+          popupRef.current.scrollTop = 0;
+        }
+      });
+
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [OpenForm]);
   const [updatedBannerImages, setUpdatedBannerImages] = useState(
-    data?.banner || []
+    data?.banner || [],
   );
   //Upload Image
   const [uploading, setUploading] = useState(false);
-    const [uploadingFiles, setUploadingFiles] = useState([]);
+  const [uploadingFiles, setUploadingFiles] = useState([]);
   const [progress, setProgress] = useState(0);
 
-const [activeSocial, setActiveSocial] = useState('whatsapp');
-const inputRef = useRef(null);
+  const [activeSocial, setActiveSocial] = useState("whatsapp");
+  const inputRef = useRef(null);
 
-useEffect(() => {
-  if (activeSocial && inputRef.current) {
-    inputRef.current.focus();
-  }
-}, [activeSocial]);
+  useEffect(() => {
+    if (activeSocial && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [activeSocial]);
 
-const handleLogoUpload = async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  if (file.size > 2 * 1024 * 1024) {
-    toast.error("Logo must be under 2MB");
-    return;
-  }
-
-  const shopTempId = formik.values?._id || "draft";
-
-  setUploading(true);
-  setProgress(0);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "zap_dine");
-  formData.append("folder", `temp/logos/${shopTempId}`);
-  formData.append("tags", "temp");
-
-  try {
-    const res = await axios.post(
-      "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
-      formData,
-      {
-        onUploadProgress: (e) => {
-          const percent = Math.round((e.loaded * 100) / e.total);
-          setProgress(percent);
-        },
-      }
-    );
-
-    if (!res.data?.secure_url || !res.data?.public_id) {
-      throw new Error("Invalid Cloudinary response");
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Logo must be under 2MB");
+      return;
     }
 
-    const newLogo = {
-      url: res.data.secure_url,
-      public_id: res.data.public_id, // temp/...
-      _temp: true,
-    };
+    const shopTempId = formik.values?._id || "draft";
 
-    formik.setFieldValue("logo", newLogo, false);
+    setUploading(true);
+    setProgress(0);
 
-    toast.success("Logo uploaded");
-  } catch (err) {
-    console.error("Logo upload failed:", err);
-    toast.error("Logo upload failed");
-  } finally {
-    setTimeout(() => {
-      setUploading(false);
-      setProgress(0);
-    }, 400);
-  }
-};
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "zap_dine");
+    formData.append("folder", `temp/logos/${shopTempId}`);
+    formData.append("tags", "temp");
+
+    try {
+      const res = await axios.post(
+        "https://api.cloudinary.com/v1_1/dzhpz3jok/image/upload",
+        formData,
+        {
+          onUploadProgress: (e) => {
+            const percent = Math.round((e.loaded * 100) / e.total);
+            setProgress(percent);
+          },
+        },
+      );
+
+      if (!res.data?.secure_url || !res.data?.public_id) {
+        throw new Error("Invalid Cloudinary response");
+      }
+
+      const newLogo = {
+        url: res.data.secure_url,
+        public_id: res.data.public_id, // temp/...
+        _temp: true,
+      };
+
+      formik.setFieldValue("logo", newLogo, false);
+
+      toast.success("Logo uploaded");
+    } catch (err) {
+      console.error("Logo upload failed:", err);
+      toast.error("Logo upload failed");
+    } finally {
+      setTimeout(() => {
+        setUploading(false);
+        setProgress(0);
+      }, 400);
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -363,10 +375,10 @@ const handleLogoUpload = async (e) => {
       instagram: "",
       facebook: "",
       // whatsapp: data?.whatsapp || "",
-    whatsapp: {
-    countryCode: "+91",
-    number: "",
-  },
+      whatsapp: {
+        countryCode: "+91",
+        number: "",
+      },
       youtube: "",
 
       // Step 4
@@ -397,32 +409,34 @@ const handleLogoUpload = async (e) => {
       phone: Yup.string()
         .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits.")
         .required("Mobile Number is required!"),
-whatsapp: Yup.object({
-  countryCode: Yup.string().matches(/^\+\d+$/, "Invalid country code"),
-  number: Yup.string().matches(/^[0-9]{6,14}$/, "Enter a valid WhatsApp number"),
-})
-.test(
-  "whatsapp-complete",
-  "Please enter both country code and WhatsApp number",
-  (value) => {
-    if (!value) return true;
-    const { countryCode, number } = value;
-    return !(countryCode && !number) && !(!countryCode && number);
-  }
-)
-.nullable()
-.notRequired(),
+      whatsapp: Yup.object({
+        countryCode: Yup.string().matches(/^\+\d+$/, "Invalid country code"),
+        number: Yup.string().matches(
+          /^[0-9]{6,14}$/,
+          "Enter a valid WhatsApp number",
+        ),
+      })
+        .test(
+          "whatsapp-complete",
+          "Please enter both country code and WhatsApp number",
+          (value) => {
+            if (!value) return true;
+            const { countryCode, number } = value;
+            return !(countryCode && !number) && !(!countryCode && number);
+          },
+        )
+        .nullable()
+        .notRequired(),
 
       shopUsername: Yup.string()
         .matches(
           /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-          "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)"
+          "Only lowercase letters, numbers, and dashes allowed (e.g., my-shop123)",
         )
         .min(3, "Shop username must be at least 3 characters.")
         .max(30, "Shop username must be under 30 characters.")
         .required("Shop UserName is required!"),
 
-      
       // 🟢 Custom Delivery Validation
       deliveryType: Yup.string().oneOf(["free", "custom"]).required(),
       deliveryPrice: Yup.number().when("deliveryType", {
@@ -442,7 +456,6 @@ whatsapp: Yup.object({
       logo: Yup.object({
         url: Yup.string().url().required("Logo is required!"),
         public_id: Yup.string().required("Logo public_id is required!"),
-      
       }),
       banner: Yup.array()
         .min(1, "Atleast 1 banner is required!")
@@ -460,7 +473,7 @@ whatsapp: Yup.object({
               "Content-Type": "application/json",
             },
             withCredentials: true,
-          } // Important if backend sets httpOnly cookie
+          }, // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
@@ -488,7 +501,7 @@ whatsapp: Yup.object({
         touched[key] = markAllTouched(value);
       } else if (Array.isArray(value)) {
         touched[key] = value.map((v) =>
-          typeof v === "object" ? markAllTouched(v) : true
+          typeof v === "object" ? markAllTouched(v) : true,
         );
       } else {
         touched[key] = true;
@@ -531,7 +544,7 @@ whatsapp: Yup.object({
             errorElement.classList.add("ring-1", "ring-red-400");
             setTimeout(
               () => errorElement.classList.remove("ring-1", "ring-red-400"),
-              500
+              500,
             );
           } else {
             // If field not in DOM (like hidden section), show a toast
@@ -577,7 +590,6 @@ whatsapp: Yup.object({
       deliveryType: data?.deliveryType || "",
       deliveryPrice: data?.deliveryPrice || 0,
       freeDeliveryLimit: data?.freeDeliveryLimit || 0,
- 
 
       // Step 2
       addressLine1: data?.addressLine1 || "",
@@ -593,7 +605,6 @@ whatsapp: Yup.object({
       facebook: data?.facebook || "",
       whatsapp: data?.whatsapp || "",
       youtube: data?.youtube || "",
-
 
       // Step 4
       shopUsername: data?.shopUsername || "",
@@ -633,21 +644,24 @@ whatsapp: Yup.object({
       phone: Yup.string()
         .matches(/^[0-9]{10}$/, "Phone must be exactly 10 digits!")
         .required("Mobile Number is required!"),
-whatsapp: Yup.object({
-  countryCode: Yup.string().matches(/^\+\d+$/, "Invalid country code"),
-  number: Yup.string().matches(/^[0-9]{6,14}$/, "Enter a valid WhatsApp number"),
-})
-.test(
-  "whatsapp-complete",
-  "Please enter both country code and WhatsApp number",
-  (value) => {
-    if (!value) return true;
-    const { countryCode, number } = value;
-    return !(countryCode && !number) && !(!countryCode && number);
-  }
-)
-.nullable()
-.notRequired(),
+      whatsapp: Yup.object({
+        countryCode: Yup.string().matches(/^\+\d+$/, "Invalid country code"),
+        number: Yup.string().matches(
+          /^[0-9]{6,14}$/,
+          "Enter a valid WhatsApp number",
+        ),
+      })
+        .test(
+          "whatsapp-complete",
+          "Please enter both country code and WhatsApp number",
+          (value) => {
+            if (!value) return true;
+            const { countryCode, number } = value;
+            return !(countryCode && !number) && !(!countryCode && number);
+          },
+        )
+        .nullable()
+        .notRequired(),
 
       shopUsername: Yup.string().required("Shop UserName is required!"),
       logo: Yup.object({
@@ -671,7 +685,7 @@ whatsapp: Yup.object({
               "Content-Type": "application/json",
             },
             withCredentials: true,
-          } // Important if backend sets httpOnly cookie
+          }, // Important if backend sets httpOnly cookie
         );
         toast.dismiss(toastId); // ✅ remove loading
         toast.success(response.data.message);
@@ -686,47 +700,46 @@ whatsapp: Yup.object({
     },
   });
 
-const socialInputs = [
-  {
-    name: "whatsapp",
-    label: "WhatsApp Number *",
-    icon: <FaWhatsapp className="text-green-600 text-xl" />,
-    placeholder: "10-digit WhatsApp number",
-    type: "tel",
-    helper: "Customers can chat with you directly on WhatsApp",
-  },
-  {
-    name: "instagram",
-    label: "Instagram",
-    icon: <FaInstagram className="text-pink-500 text-xl" />,
-    placeholder: "https://instagram.com/yourpage",
-    type: "url",
-    helper: "Your Instagram business profile",
-  },
-  {
-    name: "facebook",
-    label: "Facebook Page",
-    icon: <FaFacebook className="text-blue-600 text-xl" />,
-    placeholder: "https://facebook.com/yourpage",
-    type: "url",
-    helper: "Your Facebook business page",
-  },
-  {
-    name: "youtube",
-    label: "YouTube Channel",
-    icon: <FaYoutube className="text-red-600 text-xl" />,
-    placeholder: "https://youtube.com/@yourchannel",
-    type: "url",
-    helper: "Optional: product or shop videos",
-  },
-];
-const countryCodes = [
-  { code: "+91", label: "India", flag: "🇮🇳" },
-  { code: "+1", label: "USA", flag: "🇺🇸" },
-  { code: "+44", label: "UK", flag: "🇬🇧" },
-  { code: "+971", label: "UAE", flag: "🇦🇪" },
-];
-
+  const socialInputs = [
+    {
+      name: "whatsapp",
+      label: "WhatsApp Number *",
+      icon: <FaWhatsapp className="text-green-600 text-xl" />,
+      placeholder: "10-digit WhatsApp number",
+      type: "tel",
+      helper: "Customers can chat with you directly on WhatsApp",
+    },
+    {
+      name: "instagram",
+      label: "Instagram",
+      icon: <FaInstagram className="text-pink-500 text-xl" />,
+      placeholder: "https://instagram.com/yourpage",
+      type: "url",
+      helper: "Your Instagram business profile",
+    },
+    {
+      name: "facebook",
+      label: "Facebook Page",
+      icon: <FaFacebook className="text-blue-600 text-xl" />,
+      placeholder: "https://facebook.com/yourpage",
+      type: "url",
+      helper: "Your Facebook business page",
+    },
+    {
+      name: "youtube",
+      label: "YouTube Channel",
+      icon: <FaYoutube className="text-red-600 text-xl" />,
+      placeholder: "https://youtube.com/@yourchannel",
+      type: "url",
+      helper: "Optional: product or shop videos",
+    },
+  ];
+  const countryCodes = [
+    { code: "+91", label: "India", flag: "🇮🇳" },
+    { code: "+1", label: "USA", flag: "🇺🇸" },
+    { code: "+44", label: "UK", flag: "🇬🇧" },
+    { code: "+971", label: "UAE", flag: "🇦🇪" },
+  ];
 
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken" | "owned"
   const [existingShopUrl, setExistingShopUrl] = useState("");
@@ -751,7 +764,7 @@ const countryCodes = [
     try {
       const res = await axios.get(
         `${backendUrl}/api/shop/check-username/${username}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       if (res.data.available) {
         // setUsernameStatus("available");
@@ -788,7 +801,7 @@ const countryCodes = [
         try {
           setLoadingPincode(true);
           const res = await axios.get(
-            `https://api.postalpincode.in/postoffice/${formik.values.city}`
+            `https://api.postalpincode.in/postoffice/${formik.values.city}`,
           );
 
           const data = res.data?.[0]?.PostOffice || [];
@@ -815,10 +828,13 @@ const countryCodes = [
   return (
     <>
       {OpenForm && (
-        <motion className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[998]">
-          <motion className="bg-white mx-auto p-1 sm:p-8 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[100vh] relative ">
+        <motion
+          ref={popupRef}
+          className="shop_form_container fixed overflow-y-auto inset-0 bg-white flex items-center justify-center z-[998]"
+        >
+          <motion className="bg-white mx-auto p-1 sm:p-1 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[100vh] relative ">
             {/* Header */}
-            <motion className="flex justify-between items-center mb-6">
+            {/* <motion className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">
                 Add Your <span className="text-[#289144]">Shop Info</span>
               </h2>
@@ -834,7 +850,7 @@ const countryCodes = [
                 <span>Back</span>
                 <FaArrowRight className=" text-lg" />
               </motion.button>
-            </motion>
+            </motion> */}
 
             {/* Form */}
             <form
@@ -843,7 +859,7 @@ const countryCodes = [
             >
               {/* Section: Basic Details */}
               <div>
-                <h3 className="font-semibold text-xl mb-2 text-gray-700">
+                <h3 className="font-semibold text-lg mb-2 text-gray-700">
                   🏪 Basic Shop Details
                 </h3>
 
@@ -889,7 +905,7 @@ const countryCodes = [
                       className="rounded-sm z-[1005] bg-white"
                       value={
                         shopTypeOptions.find(
-                          (opt) => opt.value === formik.values.type
+                          (opt) => opt.value === formik.values.type,
                         ) || {
                           value: formik.values.type,
                           label: formik.values.type || "Select your Shop Type",
@@ -951,7 +967,7 @@ const countryCodes = [
             : "border-gray-300 focus:border-green-600 focus:ring-purple-200"
         }`}
                   />
-                 
+
                   <label
                     htmlFor="description"
                     className="absolute left-10 top-0 text-gray-400 text-sm transition-all
@@ -970,7 +986,7 @@ const countryCodes = [
 
               {/* Section: Address & Contact */}
               <div>
-                <h3 className="font-semibold text-xl mb-2 text-gray-700">
+                <h3 className="font-semibold text-lg mb-2 text-gray-700">
                   📍 Address & Contact
                 </h3>
 
@@ -1046,8 +1062,8 @@ const countryCodes = [
                             formik.touched.state && formik.errors.state
                               ? "red"
                               : state.isFocused
-                              ? "#9333ea"
-                              : "#d1d5db",
+                                ? "#9333ea"
+                                : "#d1d5db",
                           boxShadow: state.isFocused
                             ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
                             : "none",
@@ -1072,8 +1088,8 @@ const countryCodes = [
                           ? City.getCitiesOfState(
                               "IN",
                               State.getStatesOfCountry("IN").find(
-                                (s) => s.name === formik.values.state
-                              )?.isoCode
+                                (s) => s.name === formik.values.state,
+                              )?.isoCode,
                             ).map((c) => ({ value: c.name, label: c.name }))
                           : []
                       }
@@ -1103,8 +1119,8 @@ const countryCodes = [
                             formik.touched.city && formik.errors.city
                               ? "red"
                               : state.isFocused
-                              ? "#9333ea"
-                              : "#d1d5db",
+                                ? "#9333ea"
+                                : "#d1d5db",
                           boxShadow: state.isFocused
                             ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
                             : "none",
@@ -1155,8 +1171,8 @@ const countryCodes = [
                               formik.touched.pincode && formik.errors.pincode
                                 ? "red"
                                 : state.isFocused
-                                ? "#9333ea"
-                                : "#d1d5db",
+                                  ? "#9333ea"
+                                  : "#d1d5db",
                             boxShadow: state.isFocused
                               ? "0 0 0 1px rgba(147, 51, 234, 0.3)"
                               : "none",
@@ -1260,186 +1276,179 @@ const countryCodes = [
                 </div>
               </div>
 
-             
-{/* -------------------- Social Links -------------------- */}
-<div>
-  <h3 className="font-semibold text-lg mb-0 text-gray-800">
-    🌐 Social Links
-    <span className="text-gray-400 font-normal text-sm ml-1">
-      (Optional)
-    </span>
-  </h3>
+              {/* -------------------- Social Links -------------------- */}
+              <div>
+                <h3 className="font-semibold text-lg mb-0 text-gray-800">
+                  🌐 Social Links
+                  <span className="text-gray-400 font-normal text-sm ml-1">
+                    (Optional)
+                  </span>
+                </h3>
 
-  <p className="text-sm text-gray-500 mb-4">
-    Add social links so customers can connect with your shop.
-  </p>
+                <p className="text-sm text-gray-500 mb-4">
+                  Add social links so customers can connect with your shop.
+                </p>
 
-  {/* ICON ROW */}
-  <div className="flex gap-4 mb-6">
-    {socialInputs.map((field) => {
-      const isActive = activeSocial === field.name;
+                {/* ICON ROW */}
+                <div className="flex gap-4 mb-6">
+                  {socialInputs.map((field) => {
+                    const isActive = activeSocial === field.name;
 
-
-      return (
-        <button
-          key={field.name}
-          type="button"
-          onClick={() =>
-            setActiveSocial(isActive ? null : field.name)
-          }
-          className={`flex flex-col items-center gap-1 p-3 rounded-sm border transition
+                    return (
+                      <button
+                        key={field.name}
+                        type="button"
+                        onClick={() =>
+                          setActiveSocial(isActive ? null : field.name)
+                        }
+                        className={`flex flex-col items-center gap-1 p-3 rounded-sm border transition
             ${
               isActive
                 ? "border-green-500 bg-purple-50"
                 : "border-gray-300 hover:bg-gray-50"
             }`}
-        >
-          <span className="text-2xl">{field.icon}</span>
-          <span className="text-xs text-gray-600 capitalize">
-            {field.name}
-          </span>
-        </button>
-      );
-    })}
-  </div>
+                      >
+                        <span className="text-2xl">{field.icon}</span>
+                        <span className="text-xs text-gray-600 capitalize">
+                          {field.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-        
-              {/* ACTIVE INPUT */}
-              <AnimatePresence mode="wait">
-                {activeSocial && (
-                  <motion.div
-                    key={activeSocial}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                    className="relative max-w-lg"
-                  >
-                    {(() => {
-                      const field = socialInputs.find(
-                        (f) => f.name === activeSocial
-                      );
-            
-                      return (
-                    <>
+                {/* ACTIVE INPUT */}
+                <AnimatePresence mode="wait">
+                  {activeSocial && (
+                    <motion.div
+                      key={activeSocial}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2 }}
+                      className="relative max-w-lg"
+                    >
+                      {(() => {
+                        const field = socialInputs.find(
+                          (f) => f.name === activeSocial,
+                        );
 
-  {/* LABEL */}
-  <label className="block text-sm font-medium text-gray-700 mb-1">
-    {field.label}
-  </label>
+                        return (
+                          <>
+                            {/* LABEL */}
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              {field.label}
+                            </label>
 
-  {/* INPUT */}
-  <div className="relative">
-    {/* <span className="absolute left-2 top-1/2 -translate-y-1/2">
+                            {/* INPUT */}
+                            <div className="relative">
+                              {/* <span className="absolute left-2 top-1/2 -translate-y-1/2">
       {field.icon}
     </span> */}
 
-    {/* WHATSAPP (country + number) */}
-    {field.name === "whatsapp" ? (
-<div className="pl-0">
-  <div
-    className={`flex items-center gap-2 rounded-sm border px-3 py-2 transition
+                              {/* WHATSAPP (country + number) */}
+                              {field.name === "whatsapp" ? (
+                                <div className="pl-0">
+                                  <div
+                                    className={`flex items-center gap-2 rounded-sm border px-3 py-2 transition
       ${
-        formik.touched.whatsapp?.number &&
-        formik.errors.whatsapp?.number
+        formik.touched.whatsapp?.number && formik.errors.whatsapp?.number
           ? "border-red-500 focus-within:ring-1 focus-within:ring-red-200"
           : "border-gray-300  focus-within:border-green-300"
       }`}
-  >
-    {/* COUNTRY SELECT */}
-    <select
-      value={formik.values.whatsapp.countryCode}
-      onChange={(e) =>
-        formik.setFieldValue(
-          "whatsapp.countryCode",
-          e.target.value
-        )
-      }
-      className="bg-transparent text-sm outline-none cursor-pointer pr-1"
-    >
-      {countryCodes.map((c) => (
-        <option key={c.code} value={c.code}>
-          {c.flag} {c.code}
-        </option>
-      ))}
-    </select>
+                                  >
+                                    {/* COUNTRY SELECT */}
+                                    <select
+                                      value={formik.values.whatsapp.countryCode}
+                                      onChange={(e) =>
+                                        formik.setFieldValue(
+                                          "whatsapp.countryCode",
+                                          e.target.value,
+                                        )
+                                      }
+                                      className="bg-transparent text-sm outline-none cursor-pointer pr-1"
+                                    >
+                                      {countryCodes.map((c) => (
+                                        <option key={c.code} value={c.code}>
+                                          {c.flag} {c.code}
+                                        </option>
+                                      ))}
+                                    </select>
 
-    <span className="text-gray-300">|</span>
+                                    <span className="text-gray-300">|</span>
 
-    {/* NUMBER INPUT */}
-    <input
-      type="tel"
-      inputMode="numeric"
-      placeholder="WhatsApp number"
-      value={formik.values.whatsapp.number}
-      onChange={(e) => {
-        const number = e.target.value
-          .replace(/\D/g, "")
-          .slice(0, 14);
-        formik.setFieldValue(
-          "whatsapp.number",
-          number
-        );
-      }}
-      onBlur={formik.handleBlur}
-      className="flex-1 bg-transparent outline-none text-sm placeholder-gray-400"
-    />
-  </div>
+                                    {/* NUMBER INPUT */}
+                                    <input
+                                      type="tel"
+                                      inputMode="numeric"
+                                      placeholder="WhatsApp number"
+                                      value={formik.values.whatsapp.number}
+                                      onChange={(e) => {
+                                        const number = e.target.value
+                                          .replace(/\D/g, "")
+                                          .slice(0, 14);
+                                        formik.setFieldValue(
+                                          "whatsapp.number",
+                                          number,
+                                        );
+                                      }}
+                                      onBlur={formik.handleBlur}
+                                      className="flex-1 bg-transparent outline-none text-sm placeholder-gray-400"
+                                    />
+                                  </div>
 
-  {/* HELPER */}
-  {/* <p className="text-xs text-gray-500 mt-1">
+                                  {/* HELPER */}
+                                  {/* <p className="text-xs text-gray-500 mt-1">
     Customers can message you directly on WhatsApp
   </p> */}
 
-  {/* ERROR */}
-  {formik.touched.whatsapp?.number &&
-    formik.errors.whatsapp?.number && (
-      <p className="text-xs text-red-500 mt-1">
-        {formik.errors.whatsapp.number}
-      </p>
-    )}
-</div>
-
-    ) : (
-      /* OTHER SOCIAL LINKS (URL) */
-      <input
-        type="url"
-        name={field.name}
-        placeholder={field.placeholder}
-        value={formik.values[field.name]}
-        onChange={formik.handleChange}
-        onBlur={formik.handleBlur}
-        className="w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
+                                  {/* ERROR */}
+                                  {formik.touched.whatsapp?.number &&
+                                    formik.errors.whatsapp?.number && (
+                                      <p className="text-xs text-red-500 mt-1">
+                                        {formik.errors.whatsapp.number}
+                                      </p>
+                                    )}
+                                </div>
+                              ) : (
+                                /* OTHER SOCIAL LINKS (URL) */
+                                <input
+                                  type="url"
+                                  name={field.name}
+                                  placeholder={field.placeholder}
+                                  value={formik.values[field.name]}
+                                  onChange={formik.handleChange}
+                                  onBlur={formik.handleBlur}
+                                  className="w-full pl-10 pr-3 py-3 rounded-sm border outline-none transition
           border-gray-300 focus:border-green-600 focus:ring-purple-200"
-      />
-    )}
-  </div>
+                                />
+                              )}
+                            </div>
 
-  {/* HELPER */}
-  <p className="text-xs text-gray-500 mt-1">
-    {field.helper}
-  </p>
+                            {/* HELPER */}
+                            <p className="text-xs text-gray-500 mt-1">
+                              {field.helper}
+                            </p>
 
-  {/* WHATSAPP ERROR ONLY */}
-  {field.name === "whatsapp" &&
-    formik.touched.whatsapp &&
-    formik.errors.whatsapp && (
-      <p className="text-red-500 text-xs mt-1">
-        {formik.errors.whatsapp}
-      </p>
-    )}
-</>
-
-                      );
-                    })()}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-</div>
+                            {/* WHATSAPP ERROR ONLY */}
+                            {field.name === "whatsapp" &&
+                              formik.touched.whatsapp &&
+                              formik.errors.whatsapp && (
+                                <p className="text-red-500 text-xs mt-1">
+                                  {formik.errors.whatsapp}
+                                </p>
+                              )}
+                          </>
+                        );
+                      })()}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               {/* Section: Branding */}
               <div>
-                <h3 className="font-semibold text-xl mb-5 text-gray-700">
+                <h3 className="font-semibold text-lg mb-5 text-gray-700">
                   🎨 Branding
                 </h3>
 
@@ -1453,9 +1462,10 @@ const countryCodes = [
                     Shop URL <span className="text-red-500">*</span>
                   </label>
 
-  <p className="text-xs text-gray-500 mb-2">
-    This will be your public shop link that customers use to place orders.
-  </p>
+                  <p className="text-xs text-gray-500 mb-2">
+                    This will be your public shop link that customers use to
+                    place orders.
+                  </p>
                   {/* Input Wrapper */}
                   <div className="relative">
                     {/* Left Icon */}
@@ -1522,19 +1532,19 @@ const countryCodes = [
                         </p>
                       )}
                   </div>
-  {/* Live URL Preview */}
-  <div className="mt-2 text-sm text-gray-600">
-    Your Shop Link:{" "}
-    <a
-      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-blue-600 font-medium hover:underline break-all"
-    >
-      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
-      {formik.values.shopUsername || "your-shop"}
-    </a>
-  </div>
+                  {/* Live URL Preview */}
+                  <div className="mt-2 text-sm text-gray-600">
+                    Your Shop Link:{" "}
+                    <a
+                      href={`${import.meta.env.VITE_APP_FRONTEND_API_URL}/${formik.values.shopUsername}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 font-medium hover:underline break-all"
+                    >
+                      {import.meta.env.VITE_APP_FRONTEND_API_URL}/
+                      {formik.values.shopUsername || "your-shop"}
+                    </a>
+                  </div>
 
                   {/* Owned Shop Info Box */}
                   {/* {usernameStatus === "🔒 You already own this shop URL!" && (
@@ -1555,7 +1565,6 @@ const countryCodes = [
                     </div>
                   )} */}
                 </div>
-              
 
                 {/* Delivery Charges */}
                 <DeliveryOptions formik={formik} />
@@ -1605,8 +1614,10 @@ const countryCodes = [
                             htmlFor="logoUpload"
                             className="flex h-28  flex-col items-center justify-center gap-1"
                           >
-                                      <ImagePlus className="w-7 h-7 mb-1 text-gray-400 group-hover:text-indigo-500" />
-                            <span className="text-xs font-medium">Upload Logo</span>
+                            <ImagePlus className="w-7 h-7 mb-1 text-gray-400 group-hover:text-indigo-500" />
+                            <span className="text-xs font-medium">
+                              Upload Logo
+                            </span>
                           </label>
                         </div>
 
@@ -1662,16 +1673,15 @@ const countryCodes = [
                               </div>
                             ) : (
                               <span className="text-gray-400 text-sm sm:text-sm text-center justify-center flex place-items-center w-full">
-                               No Logo uploaded yet!
+                                No Logo uploaded yet!
                               </span>
                             )}
                           </div>
-
                         </div>
-                                                                        <p className="text-xs text-[#289144] flex items-center gap-1 w-full absolute bottom-2 left-2">
-  <span className="font-semibold">Note:</span> Logo images must be under 2 MB
-</p>
-
+                        <p className="text-xs text-[#289144] flex items-center gap-1 w-full absolute bottom-2 left-2">
+                          <span className="font-semibold">Note:</span> Logo
+                          images must be under 2 MB
+                        </p>
                       </div>
 
                       {/* Error Message */}
@@ -1688,7 +1698,8 @@ const countryCodes = [
                       ShopEditFormToggle={ShopEditFormToggle}
                       updatedBannerImages={updatedBannerImages}
                       setUpdatedBannerImages={setUpdatedBannerImages}
-                      uploadingFiles={uploadingFiles} setUploadingFiles={setUploadingFiles}
+                      uploadingFiles={uploadingFiles}
+                      setUploadingFiles={setUploadingFiles}
                     />
                   </div>
                 </div>
@@ -1704,18 +1715,17 @@ const countryCodes = [
                   <ImCancelCircle /> Cancel
                 </button>
 
-             
                 <button
                   type="submit"
-                  disabled={uploading || uploadingFiles.length>0}
+                  disabled={uploading || uploadingFiles.length > 0}
                   className={`flex justify-center items-center gap-3 px-8 py-2 rounded-sm shadow-lg text-white transition 
         ${
-          uploading || uploadingFiles.length>0
+          uploading || uploadingFiles.length > 0
             ? "bg-gray-400 cursor-not-allowed"
             : " bg-gradient-to-r from-[#35A853] to-[#289144]  hover:from-[#289144] hover:to-[#35A853]"
         }`}
                 >
-                  {uploading || uploadingFiles.length>0 ? (
+                  {uploading || uploadingFiles.length > 0 ? (
                     <>
                       <FaSpinner className="animate-spin text-white" />
                       Uploading...

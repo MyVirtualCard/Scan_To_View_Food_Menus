@@ -172,13 +172,15 @@ const ProductTable = ({
       <div className="hidden md:block overflow-x-auto overflow-y-hidden w-full rounded-lg">
         {products.length > 0 ? (
           <>
-            <table className="min-w-full divide-y divide-gray-200">
+            <table className="min-w-full border border-gray-300">
               {/* Header */}
-              <thead className=" bg-gradient-to-r
- from-[#c5f7d5]
- to-[#D7F8DF]
+              <thead
+                className=" bg-gradient-to-r
+ from-[#8190A5]
+ to-[#8190A5]
 
- text-gray-700 font-medium">
+ text-white font-medium"
+              >
                 <tr>
                   <th className="px-2 py-3 text-center text-[0.9rem]">S.No</th>
                   <th className="px-4 py-3 text-center text-[0.9rem]">Image</th>
@@ -198,7 +200,7 @@ const ProductTable = ({
               </thead>
 
               {/* Body */}
-              <tbody className="bg-white divide-y divide-gray-200 border-b border-gray-300">
+              <tbody className="bg-white divide-y divide-gray-300 border-b border-gray-300">
                 <AnimatePresence>
                   {products?.length > 0 ? (
                     products.map((data, index) => {
@@ -818,8 +820,6 @@ const ProductTable = ({
                 You haven't added any products in this category yet. Create your
                 first product and start selling online.
               </p>
-
-          
             </motion.div>
           </>
         )}

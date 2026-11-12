@@ -22,44 +22,42 @@ const Orders = () => {
     cart,
     orders,
     setOrders,
-    SelectedTemplate
+    SelectedTemplate,
   } = useContext(AppContext);
 
   return (
     <>
       <div className="orders_container">
         {SelectedTemplate === null || SelectedTemplate === undefined ? (
-           <div className="no_category_content">
-                <div className="icon">
-                  <Lottie
-                    animationData={nodataAnime}
-                    background="transparent"
-                    speed="1"
-                    style={
-                      window.innerWidth > 776
-                        ? { width: "20%" }
-                        : { width: "50%" }
-                    }
-                    loop
-                    autoplay
-                  ></Lottie>
-                </div>
-                <div className="note">
-                  <p>
-                    <span>
-                      Store Theme <FcTemplate className="text-gray-800 text-2xl"/> Not
-                      Selected!
-                    </span>{" "}
-                    Please Select Your Theme in Store Theme Section....{" "}
-                    <Link
-                      to={"/client/Menu-Template"}
-                      className="text-sm text-blue-700 flex gap-1 place-items-center"
-                    >
-                      <FaArrowLeft /> Select Theme
-                    </Link>{" "}
-                  </p>
-                </div>
-              </div>
+          <div className="no_category_content">
+            <div className="icon">
+              <Lottie
+                animationData={nodataAnime}
+                background="transparent"
+                speed="1"
+                style={
+                  window.innerWidth > 776 ? { width: "20%" } : { width: "50%" }
+                }
+                loop
+                autoplay
+              ></Lottie>
+            </div>
+            <div className="note">
+              <p>
+                <span>
+                  Store Theme <FcTemplate className="text-gray-800 text-2xl" />{" "}
+                  Not Selected!
+                </span>{" "}
+                Please Select Your Theme in Store Theme Section....{" "}
+                <Link
+                  to={"/client/Menu-Template"}
+                  className="text-sm text-blue-700 flex gap-1 place-items-center"
+                >
+                  <FaArrowLeft /> Select Theme
+                </Link>{" "}
+              </p>
+            </div>
+          </div>
         ) : (
           <>
             {shop?.length > 0 ? (

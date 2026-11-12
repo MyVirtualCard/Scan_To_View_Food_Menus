@@ -108,7 +108,7 @@ const UpdateCategoryForm = ({
 
     return () => controller.abort();
   }, [shop?.[0]?.shopUsername, backendUrl]);
-console.log(items)
+  console.log(items);
   useEffect(() => {
     if (!shop?.[0]?.shopUsername || !SingleCategoryId) return;
 
@@ -206,7 +206,7 @@ console.log(items)
     initialValues: {
       shopUsername: data?.shopUsername || "",
       categoryName: data?.categoryName || "",
-      categoryType:data?.categoryType || "",
+      categoryType: data?.categoryType || "",
       categoryImageName: data?.categoryImageName || "",
       showCategory: data?.showCategory ?? true,
       ImageType: data?.ImageType || "Upload_Image",
@@ -519,7 +519,7 @@ console.log(items)
       <div className="category_container z-[1000]">
         <form
           onSubmit={handleFormSubmit}
-          className="p-4 space-y-4 form_container max-w-9xl"
+          className="p-1 space-y-4 form_container max-w-9xl"
         >
           <div className="flex items-start gap-3 mb-6">
             <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
@@ -552,7 +552,7 @@ console.log(items)
  =============================== */}
           <div className="bg-white  p-0 space-y-2 shadow-sm">
             {/* Category Type */}
-            <CategoryTypeUpdateSelector formik={formik} items={items}/>
+            <CategoryTypeUpdateSelector formik={formik} items={items} />
             {/* Header */}
             <div>
               <h3 className="text-lg font-semibold text-violet-500">

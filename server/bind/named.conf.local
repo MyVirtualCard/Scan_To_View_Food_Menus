@@ -3,3 +3,8 @@ zone "national-super-market.onlineshop4u.in" {
     type master;
     file "C:\Users\god\Videos\OnlineShop4u\server\bind\zones\db.national-super-market.onlineshop4u.in";
 };
+
+zone "freshkart.onlineshop4u.in" {
+    type master;
+    file "C:\Users\kodiy\OneDrive\Documents\Scan_To_View_Food_Menus\server\bind\zones\db.freshkart.onlineshop4u.in";
+};

@@ -9,8 +9,8 @@
 
   /* ---------- Desktop Layout ---------- */
   .left_sidenav {
-    min-width: 15%;
-    width: 15%;
+    min-width: 18%;
+    width: 18%;
     height: 100%;
     background-color: #fff !important;
     transition: all 0.3s ease-in-out;
@@ -23,11 +23,12 @@
   }
 
   .right_content {
-    min-width: 85%;
-    width: 85%;
+    min-width: 82%;
+    width: 82%;
     height: 100%;
     overflow-y: auto;
     transition: all 0.3s ease-in-out;
+    
 
     &::-webkit-scrollbar {
       width: 3px;
@@ -56,7 +57,7 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 60%;
+      width: 90%;
       max-width: 280px;
       height: 100vh;
       background-color: #fff !important;
