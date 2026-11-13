@@ -1325,137 +1325,368 @@ export const restoreAddress = async (req, res) => {
   }
 };
 
+// export const resetPasswordRequest = async (req, res) => {
+//   try {
+//     const { shopUsername } = req.params;
+//     const { email } = req.body;
+
+//     if (!email) {
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Email is required" });
+//     }
+
+//     const shop = await ShopModel.findOne({ shopUsername });
+//     if (!shop) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Shop not found" });
+//     }
+
+//     const client = await ClientsAuthModel.findOne({
+//       email: email.toLowerCase(),
+//       shopId: shop._id,
+//     });
+
+//     if (!client) {
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Client not found" });
+//     }
+
+//     const otp = generateOTP();
+//     client.otp = otp;
+//     client.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
+//     await client.save();
+
+//     await transporter.sendMail({
+//       from: `"${shop.shopName}" <noreply@aristostechindia.com>`,
+//       to: client.email,
+//       subject: `Reset your password – ${shop.shopName}`,
+//       html: `
+//         <div style="
+//           font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+//           max-width:600px;margin:0 auto;padding:24px;
+//           background:#ffffff;border-radius:8px;border:1px solid #e5e7eb;
+//         ">
+//           <h2 style="color:#2563EB;margin-top:0;">
+//             Reset your password
+//           </h2>
+
+//           <p>Hello <strong>${client.fullName}</strong>,</p>
+
+//           <p>
+//             Use the one-time password (OTP) below to reset your password for
+//             <strong>${shop.shopName}</strong>.
+//           </p>
+
+//           <div style="margin:28px 0;padding:16px;text-align:center;
+//                       background:#f3f4f6;border-radius:6px;">
+//             <span style="font-size:28px;font-weight:700;letter-spacing:6px;">
+//               ${otp}
+//             </span>
+//           </div>
+
+//           <p style="text-align:center;color:#6B7280;">
+//             This code expires in <strong>10 minutes</strong>.
+//           </p>
+
+//           <p style="font-size:14px;color:#374151;">
+//             If you didn’t request this, you can safely ignore this email.
+//           </p>
+
+//           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;" />
+//           <p style="font-size:12px;color:#9CA3AF;text-align:center;">
+//             This is an automated message. Please do not reply.
+//           </p>
+//         </div>
+//       `,
+//     });
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "OTP sent to your email",
+//       clientId: client._id,
+//     });
+//   } catch (err) {
+//     console.error("❌ Reset Password Request Error:", err);
+//     return res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
+
 export const resetPasswordRequest = async (req, res) => {
+  let client = null;
+
   try {
     const { shopUsername } = req.params;
-    const { email } = req.body;
+    const email = String(req.body.email || "")
+      .trim()
+      .toLowerCase();
 
     if (!email) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Email is required" });
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
     }
 
     const shop = await ShopModel.findOne({ shopUsername });
+
     if (!shop) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Shop not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Shop not found",
+      });
     }
 
-    const client = await ClientsAuthModel.findOne({
-      email: email.toLowerCase(),
+    client = await ClientsAuthModel.findOne({
+      email,
       shopId: shop._id,
     });
 
     if (!client) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Client not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
     }
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
-    const otp = generateOTP();
     client.otp = otp;
-    client.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
+    client.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    client.otpPurpose = "password_reset";
+
     await client.save();
+    try {
+      const senderEmail = process.env.MAIL_FROM;
 
-    await transporter.sendMail({
-      from: `"${shop.shopName}" <noreply@aristostechindia.com>`,
-      to: client.email,
-      subject: `Reset your password – ${shop.shopName}`,
-      html: `
-        <div style="
-          font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
-          max-width:600px;margin:0 auto;padding:24px;
-          background:#ffffff;border-radius:8px;border:1px solid #e5e7eb;
-        ">
-          <h2 style="color:#2563EB;margin-top:0;">
-            Reset your password
-          </h2>
+      if (!senderEmail) {
+        throw new Error("MAIL_FROM is not configured");
+      }
 
-          <p>Hello <strong>${client.fullName}</strong>,</p>
+      await transporter.sendMail({
+        from: `"${shop.shopName}" <${senderEmail}>`,
+        to: client.email,
+        subject: `Reset your password - ${shop.shopName}`,
+        html: `
+          <div style="
+            font-family:Arial,sans-serif;
+            max-width:600px;
+            margin:0 auto;
+            padding:24px;
+            background:#ffffff;
+            border-radius:8px;
+            border:1px solid #e5e7eb;
+          ">
+            <h2 style="color:#2563EB;margin-top:0;">
+              Reset your password
+            </h2>
 
-          <p>
-            Use the one-time password (OTP) below to reset your password for
-            <strong>${shop.shopName}</strong>.
-          </p>
+            <p>Hello <strong>${client.fullName || "Customer"}</strong>,</p>
 
-          <div style="margin:28px 0;padding:16px;text-align:center;
-                      background:#f3f4f6;border-radius:6px;">
-            <span style="font-size:28px;font-weight:700;letter-spacing:6px;">
-              ${otp}
-            </span>
+            <p>
+              Use this one-time password to reset your password for
+              <strong>${shop.shopName}</strong>.
+            </p>
+
+            <div style="
+              margin:28px 0;
+              padding:16px;
+              text-align:center;
+              background:#f3f4f6;
+              border-radius:6px;
+            ">
+              <span style="
+                font-size:28px;
+                font-weight:700;
+                letter-spacing:6px;
+              ">
+                ${otp}
+              </span>
+            </div>
+
+            <p style="text-align:center;color:#6B7280;">
+              This code expires in <strong>10 minutes</strong>.
+            </p>
+
+            <p style="font-size:14px;color:#374151;">
+              If you didn't request this, you can safely ignore this email.
+            </p>
+
+            <hr style="
+              border:none;
+              border-top:1px solid #e5e7eb;
+              margin:24px 0;
+            " />
+
+            <p style="
+              font-size:12px;
+              color:#9CA3AF;
+              text-align:center;
+            ">
+              This is an automated message. Please do not reply.
+            </p>
           </div>
+        `,
+      });
+    } catch (mailError) {
+      console.error("OTP email delivery failed:", mailError.message);
 
-          <p style="text-align:center;color:#6B7280;">
-            This code expires in <strong>10 minutes</strong>.
-          </p>
+      // Do not leave an unusable OTP in the database.
+      client.otp = null;
+      client.otpExpiry = null;
+      await client.save();
 
-          <p style="font-size:14px;color:#374151;">
-            If you didn’t request this, you can safely ignore this email.
-          </p>
-
-          <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;" />
-          <p style="font-size:12px;color:#9CA3AF;text-align:center;">
-            This is an automated message. Please do not reply.
-          </p>
-        </div>
-      `,
-    });
+      return res.status(503).json({
+        success: false,
+        message: "Unable to send OTP email. Please try again later.",
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "OTP sent to your email",
       clientId: client._id,
     });
-  } catch (err) {
-    console.error("❌ Reset Password Request Error:", err);
-    return res.status(500).json({ success: false, message: "Server error" });
+  } catch (error) {
+    console.error("Reset Password Request Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process password reset request",
+    });
   }
 };
 
 // 2️⃣ Create New Password
+// export const createNewPassword = async (req, res) => {
+//   try {
+//     const { clientId, otp, newPassword } = req.body;
+
+//     if (!clientId || !otp || !newPassword)
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "All fields are required" });
+
+//     const client = await ClientsAuthModel.findById(clientId);
+//     if (!client)
+//       return res
+//         .status(404)
+//         .json({ success: false, message: "Client not found" });
+
+//     // ✅ Compare OTP as string and trim spaces
+//     if (client.otp !== otp.trim())
+//       return res.status(400).json({ success: false, message: "Invalid OTP" });
+
+//     // Check OTP expiry
+//     if (client.otpExpiry < new Date())
+//       return res.status(400).json({ success: false, message: "OTP expired" });
+
+//     // Hash new password
+//     client.password = await bcrypt.hash(newPassword, 10);
+
+//     // Reset OTP fields
+//     client.otp = null;
+//     client.otpExpiry = null;
+//     client.isVerified = true;
+
+//     await client.save();
+
+//     res
+//       .status(200)
+//       .json({ success: true, message: "Password updated successfully" });
+//   } catch (err) {
+//     console.error("Create New Password Error:", err);
+//     res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
+
 export const createNewPassword = async (req, res) => {
   try {
     const { clientId, otp, newPassword } = req.body;
 
-    if (!clientId || !otp || !newPassword)
-      return res
-        .status(400)
-        .json({ success: false, message: "All fields are required" });
+    if (!clientId || !otp || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
 
-    const client = await ClientsAuthModel.findById(clientId);
-    if (!client)
-      return res
-        .status(404)
-        .json({ success: false, message: "Client not found" });
+    if (String(newPassword).length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters",
+      });
+    }
 
-    // ✅ Compare OTP as string and trim spaces
-    if (client.otp !== otp.trim())
-      return res.status(400).json({ success: false, message: "Invalid OTP" });
+    // Explicitly select OTP fields in case schema uses select: false.
+    const client = await ClientsAuthModel.findById(clientId).select(
+      "+otp +otpExpiry +otpPurpose",
+    );
 
-    // Check OTP expiry
-    if (client.otpExpiry < new Date())
-      return res.status(400).json({ success: false, message: "OTP expired" });
+    if (!client) {
+      return res.status(404).json({
+        success: false,
+        message: "Client not found",
+      });
+    }
 
-    // Hash new password
-    client.password = await bcrypt.hash(newPassword, 10);
+    // Check OTP availability
+    if (!client.otp || !client.otpExpiry) {
+      return res.status(400).json({
+        success: false,
+        message: "No active OTP found. Request a new password reset OTP.",
+      });
+    }
 
-    // Reset OTP fields
+    // OTP must belong to password reset
+    if (client.otpPurpose !== "password_reset") {
+      return res.status(400).json({
+        success: false,
+        message: "This OTP is not valid for password reset. Request a new OTP.",
+      });
+    }
+
+    // Verify OTP
+    if (String(client.otp).trim() !== String(otp).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
+
+    // Verify expiry
+    if (new Date(client.otpExpiry).getTime() <= Date.now()) {
+      return res.status(400).json({
+        success: false,
+        message: "OTP expired. Request a new OTP.",
+      });
+    }
+
+    // Hash password
+    client.password = await bcrypt.hash(String(newPassword), 10);
+
+    // Clear OTP after successful password reset
     client.otp = null;
     client.otpExpiry = null;
-    client.isVerified = true;
+    client.otpPurpose = null;
 
     await client.save();
 
-    res
-      .status(200)
-      .json({ success: true, message: "Password updated successfully" });
-  } catch (err) {
-    console.error("Create New Password Error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    return res.status(200).json({
+      success: true,
+      message: "Password updated successfully",
+    });
+  } catch (error) {
+    console.error("Create New Password Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update password",
+    });
   }
 };
+
 export const resendClientOtp = async (req, res) => {
   try {
     const { clientId, email } = req.body;

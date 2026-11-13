@@ -1289,10 +1289,10 @@ const ClientLogin = ({
                   disabled={loading}
                   onChange={(event) => handleOtpChange(event, index)}
                   onKeyDown={(event) => handleOtpKeyDown(event, index)}
-                  className={`h-12 min-w-0 rounded-md border text-center text-lg font-extrabold outline-none transition sm:h-14 ${
+                  className={`h-12 min-w-0 rounded-sm border text-center text-lg font-extrabold outline-none transition sm:h-14 ${
                     digit
                       ? "border-[#80AB5E] bg-[#80AB5E]/10 text-slate-900"
-                      : "border-slate-200 bg-slate-50 text-slate-700"
+                      : "border-slate-300 bg-slate-50 text-slate-700"
                   } focus:border-[#80AB5E] focus:ring-4 focus:ring-[#80AB5E]/10`}
                 />
               ))}

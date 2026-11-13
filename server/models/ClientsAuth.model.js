@@ -217,22 +217,39 @@ const clientSchema = new mongoose.Schema(
       select: false,
     },
 
+    // otp: {
+    //   type: String,
+    //   select: false,
+    // },
+
+    // otpExpiry: {
+    //   type: Date,
+    //   default: null,
+    // },
+
+    // otpPurpose: {
+    //   type: String,
+    //   enum: ["verify_account", "reset_password"],
+    //   default: undefined,
+    // },
     otp: {
       type: String,
+      default: null,
       select: false,
     },
 
     otpExpiry: {
       type: Date,
       default: null,
+      select: false,
     },
 
     otpPurpose: {
       type: String,
-      enum: ["verify_account", "reset_password"],
-      default: undefined,
+      enum: ["verify_account", "password_reset"],
+      default: null,
+      select: false,
     },
-
     otpAttempts: {
       type: Number,
       default: 0,
@@ -261,11 +278,13 @@ const clientSchema = new mongoose.Schema(
 
     otp: { type: String, select: false },
     otpExpiry: Date,
+
     otpPurpose: {
       type: String,
-      enum: ["verify_account", "reset_password"],
+      enum: ["verify_account", "password_reset"],
+      default: null,
+      select: false,
     },
-
     otpAttempts: { type: Number, default: 0 },
     otpBlockedUntil: Date,
 
