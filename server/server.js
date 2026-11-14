@@ -44,7 +44,7 @@ import ExportDatasRoute from "./routes/ExportDatas.route.js";
 import ImportDatasRoute from "./routes/ImportDatas.route.js";
 import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
 import topNavbarSettingRoutes from "./routes/Dynamic_Template_Route/TopNavbar.route.js";
-
+import crmChatIntegrationRoutes from "./routes/crmChatIntegration.routes.js";
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
 
 // Chatbot
@@ -278,6 +278,8 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/admin/chat", chatAdminRoutes);
 app.use("/api/superadmin/chat", superAdminChatRoutes);
 app.use("/api/public-chat", publicChatRoutes);
+
+app.use("/api/crm-integration/chat", crmChatIntegrationRoutes);
 
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.status(200).json({
