@@ -5,17 +5,6 @@ import User from "../models/UserAuth.model.js";
 import ChatConversation from "../models/ChatConversation.model.js";
 import { hashCustomerChatToken } from "../services/chatToken.service.js";
 import mongoose from "mongoose";
-// const getAdminFromToken = async (token) => {
-//   if (!token) return null;
-
-//   try {
-//     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-//     return await User.findById(decoded.id).select("-password -refreshToken");
-//   } catch {
-//     return null;
-//   }
-// };
 
 const getAdminFromToken = async (token) => {
   if (!token) return null;
@@ -257,6 +246,41 @@ export const registerChatSocket = (io) => {
     });
     socket.on("disconnect", () => {
       socket.data.chatMemberships?.clear();
+    });
+    // Super Admin opens a specific conversation.
+    socket.on("chat:superadmin-open", async (payload, callback) => {
+      try {
+        if (socket.data.chatRole !== "superadmin") {
+          throw new Error("Super Admin authentication required");
+        }
+
+        const { conversationId } = payload || {};
+
+        if (!mongoose.isValidObjectId(conversationId)) {
+          throw new Error("Invalid conversation ID");
+        }
+
+        const conversation =
+          await ChatConversation.findById(conversationId).select("_id");
+
+        if (!conversation) {
+          throw new Error("Conversation not found");
+        }
+
+        const room = `chat:${conversationId}`;
+
+        await socket.join(room);
+
+        socket.data.chatMemberships ??= new Set();
+        socket.data.chatMemberships.add(room);
+
+        callback?.({ success: true });
+      } catch (error) {
+        callback?.({
+          success: false,
+          message: error.message,
+        });
+      }
     });
   });
 };
