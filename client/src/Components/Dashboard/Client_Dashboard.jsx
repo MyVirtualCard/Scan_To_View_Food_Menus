@@ -14,6 +14,7 @@ import chatBotAnime from "../../assets/Lottie_Animation/chatbot.json";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { Socket } from "socket.io-client";
+import ChatWidget from "../ChatWidget/ChatWidget";
 
 const Dashboard = () => {
   const {
@@ -242,6 +243,7 @@ const Dashboard = () => {
             sideMenuclose ? "expandContent" : ""
           } transition-all duration-300 flex-1`}
         >
+          {user && <ChatWidget shopId={shop[0]?._id} client={user} />}
           <Content
             user={user}
             sideMenuclose={sideMenuclose}
