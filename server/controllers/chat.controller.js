@@ -8,6 +8,7 @@ import {
   hashCustomerChatToken,
 } from "../services/chatToken.service.js";
 import { createChatMessage } from "../services/chat.service.js";
+import notifyCrmSupport from "../utils/notifyCrmSupport.js";
 
 const getCustomerConversation = async (req) => {
   const token = req.headers["x-chat-token"];
@@ -76,7 +77,10 @@ export const startConversation = async (req, res) => {
     const io = req.app.get("io");
 
     io?.to(`chat:shop:${shopId}`).emit("chat:new-conversation", conversation);
-
+    await notifyCrmSupport("chat:new-conversation", {
+      conversationId: String(conversation._id),
+      conversation: conversation.toObject(),
+    });
     return res.status(201).json({
       success: true,
       conversation,
@@ -112,7 +116,10 @@ export const getCustomerMessages = async (req, res) => {
     conversation.unreadCount.customer = 0;
     conversation.customerLastSeenAt = new Date();
     await conversation.save();
-
+    await notifyCrmSupport("chat:conversation-updated", {
+      conversationId: String(conversation._id),
+      conversation: conversation.toObject(),
+    });
     return res.json({
       success: true,
       messages: messages.reverse(),
@@ -142,7 +149,15 @@ export const sendCustomerMessage = async (req, res) => {
       senderName: conversation.customer.name,
       message: req.body.message,
     });
-
+    await notifyCrmSupport("chat:new-message", {
+      conversationId: String(conversation._id),
+      message: message.toObject?.() || message,
+      conversation: {
+        _id: conversation._id,
+        shopId: conversation.shopId,
+        status: conversation.status,
+      },
+    });
     return res.status(201).json({
       success: true,
       message,
@@ -162,7 +177,11 @@ export const closeCustomerConversation = async (req, res) => {
 
     conversation.status = "resolved";
     await conversation.save();
-
+    await notifyCrmSupport("chat:status-updated", {
+      conversationId: String(conversation._id),
+      conversation: conversation.toObject(),
+      status: conversation.status,
+    });
     req.app
       .get("io")
       ?.to(`chat:${conversation._id}`)
