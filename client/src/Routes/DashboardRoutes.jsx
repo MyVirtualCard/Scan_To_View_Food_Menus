@@ -12,6 +12,11 @@ import OfferNavbarBuilder from "../Components/Dashboard/Pages/Dynamic_Theme_Sett
 import DynamicProduct from "../Components/Dashboard/Pages/Dynamic_Theme_Setting/Dynamic_Form/DynamicProduct.jsx";
 import PlanComponent from "../Components/Dashboard/Pages/Plan.jsx";
 
+import ClientSupportHome from "../Components/Dashboard/Pages/client/support/ClientSupportHome.jsx";
+import RaiseSupportTicket from "../Components/Dashboard/Pages/client/support/RaiseSupportTicket.jsx";
+import MySupportTickets from "../Components/Dashboard/Pages/client/support/MySupportTickets.jsx";
+import CustomerSupportTicketDetails from "../Components/Dashboard/Pages/client/support/CustomerSupportTicketDetails.jsx";
+
 // ✅ Lazy imports for dashboard pages
 const Client_Dashboard = React.lazy(
   () => import("../Components/Dashboard/Client_Dashboard"),
@@ -176,6 +181,19 @@ const DashboardRoutes = ({ plan, shop, user }) => (
         />
       </Route>
       <Route path="profile-settings" element={<ProfileSetting />} />
+
+      {/* Support */}
+
+      <Route path="support" element={<ClientSupportHome />} />
+
+      <Route path="support/raise-ticket" element={<RaiseSupportTicket />} />
+
+      <Route path="support/tickets" element={<MySupportTickets />} />
+
+      <Route
+        path="support/tickets/:id"
+        element={<CustomerSupportTicketDetails />}
+      />
     </Route>
   </Routes>
 );

@@ -207,36 +207,53 @@ const chatConversationSchema = new Schema(
       trim: true,
     },
 
+    // customer: {
+    //   clientId: {
+    //     type: Schema.Types.ObjectId,
+    //     default: null,
+    //   },
+    //   name: {
+    //     type: String,
+    //     trim: true,
+    //     maxlength: 100,
+    //     default: "Guest Customer",
+    //   },
+    //   email: {
+    //     type: String,
+    //     lowercase: true,
+    //     trim: true,
+    //     maxlength: 150,
+    //     default: "",
+    //   },
+    //   phone: {
+    //     type: String,
+    //     trim: true,
+    //     maxlength: 30,
+    //     default: "",
+    //   },
+    //   isGuest: {
+    //     type: Boolean,
+    //     default: true,
+    //   },
+    // },
     customer: {
-      clientId: {
-        type: Schema.Types.ObjectId,
-        default: null,
-      },
-      name: {
-        type: String,
-        trim: true,
-        maxlength: 100,
-        default: "Guest Customer",
-      },
-      email: {
-        type: String,
-        lowercase: true,
-        trim: true,
-        maxlength: 150,
-        default: "",
-      },
-      phone: {
-        type: String,
-        trim: true,
-        maxlength: 30,
-        default: "",
-      },
+      name: String,
+      email: String,
+      phone: String,
       isGuest: {
         type: Boolean,
         default: true,
       },
+      clientId: {
+        type: mongoose.Schema.Types.ObjectId,
+        default: null,
+      },
+      customerType: {
+        type: String,
+        enum: ["guest", "registered", "storeMember"],
+        default: "guest",
+      },
     },
-
     // Relevant when an admin initiates a platform conversation.
     requester: {
       userId: {

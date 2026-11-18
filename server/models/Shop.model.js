@@ -1,33 +1,6 @@
 import mongoose from "mongoose";
 import { type } from "os";
-// const navbarThemeSchema = new mongoose.Schema(
-//   {
-//     /* ===== Colors ===== */
-//     background: { type: String, default: "#ffffff" },
-//     text: { type: String, default: "#000000" },
-//     hoverText: { type: String, default: "#4f7c00" },
-//     iconColor: { type: String, default: "#000000" },
 
-//     /* ===== Typography ===== */
-//     fontFamily: { type: String, default: "Poppins" },
-//     fontWeight: { type: Number, default: 400 },
-//     fontSize: { type: Number, default: 14 },
-
-//     /* ===== Spacing ===== */
-//     paddingVertical: { type: Number, default: 5 },
-//     paddingHorizontal: { type: Number, default: 10 },
-
-//     /* ===== Logo Styling ===== */
-//     logoWidth: { type: Number, default: 40 }, // px
-//     logoHeight: { type: Number, default: 40 }, // px
-//     logoRadius: { type: Number, default: 8 }, // value
-//     logoRadiusUnit: { type: String, default: "px" }, // px | % | rem
-
-//     /* ===== Controls ===== */
-//     showShopInfo: { type: Boolean, default: true },
-//   },
-//   { _id: false },
-// );
 const navbarThemeSchema = new mongoose.Schema(
   {
     /* =========================
@@ -55,7 +28,6 @@ const navbarThemeSchema = new mongoose.Schema(
       default: "#35A853",
     },
 
-
     /* =========================
        🔤 Typography
     ========================= */
@@ -75,8 +47,6 @@ const navbarThemeSchema = new mongoose.Schema(
       default: 15,
     },
 
-
-
     /* =========================
        📐 Spacing
     ========================= */
@@ -91,8 +61,6 @@ const navbarThemeSchema = new mongoose.Schema(
       default: 18,
     },
 
-
-
     /* =========================
        🏪 Logo Styling
     ========================= */
@@ -102,12 +70,10 @@ const navbarThemeSchema = new mongoose.Schema(
       default: 48,
     },
 
-
     logoHeight: {
       type: Number,
       default: 48,
     },
-
 
     // modern rounded store logo
     logoRadius: {
@@ -115,51 +81,43 @@ const navbarThemeSchema = new mongoose.Schema(
       default: 14,
     },
 
-
     logoRadiusUnit: {
       type: String,
       default: "px",
-      enum:["px","%","rem"]
+      enum: ["px", "%", "rem"],
     },
-
-
 
     /* =========================
        ✨ Navbar Effects
     ========================= */
 
     shadow: {
-      type:String,
-      default:"0 8px 25px rgba(53,168,83,0.15)"
+      type: String,
+      default: "0 8px 25px rgba(53,168,83,0.15)",
     },
-
 
     border: {
-      type:String,
-      default:"1px solid rgba(53,168,83,0.15)"
+      type: String,
+      default: "1px solid rgba(53,168,83,0.15)",
     },
 
-
-    blur:{
-      type:Number,
-      default:10
+    blur: {
+      type: Number,
+      default: 10,
     },
-
-
 
     /* =========================
        Controls
     ========================= */
 
     showShopInfo: {
-      type:Boolean,
-      default:true,
+      type: Boolean,
+      default: true,
     },
-
   },
   {
-    _id:false
-  }
+    _id: false,
+  },
 );
 const productCardThemeSchema = new mongoose.Schema(
   {
@@ -207,7 +165,7 @@ const shopSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    shopName: { type: String, required: true,},
+    shopName: { type: String, required: true },
     type: { type: String, required: true },
     // themeColor: { type: String, default: "#5fbe83" },
     description: { type: String, required: true },

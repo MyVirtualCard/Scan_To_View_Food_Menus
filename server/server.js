@@ -53,6 +53,11 @@ import chatAdminRoutes from "./routes/chatAdmin.routes.js";
 import superAdminChatRoutes from "./routes/superAdminChat.routes.js";
 import publicChatRoutes from "./routes/publicChat.routes.js";
 
+// sUPPORT
+// Add to your existing backend server.js AFTER your existing client auth middleware is imported.
+import createCustomerSupportRouter from "./routes/customer-support/customerSupport.routes.js";
+// import { ValidateToken } from "./middleware/ValidateTokenHandler.js";
+
 import { registerChatSocket } from "./sockets/chat.socket.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -280,7 +285,8 @@ app.use("/api/superadmin/chat", superAdminChatRoutes);
 app.use("/api/public-chat", publicChatRoutes);
 
 app.use("/api/crm-integration/chat", crmChatIntegrationRoutes);
-
+// Customer-side endpoints. This router is separate from the CRM/admin router.
+app.use("/api/support/customer", createCustomerSupportRouter(ValidateToken));
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.status(200).json({
     success: true,

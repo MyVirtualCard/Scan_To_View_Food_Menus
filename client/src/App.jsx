@@ -27,6 +27,7 @@ import ScrollToTop from "./ScrollToTop.jsx";
 import SearchProducts from "./Components/Dashboard/Menu_Templates/New_Template1/HomePage/SearchProducts.jsx";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+
 NProgress.configure({
   minimum: 0.08,
   speed: 700, // slower animation

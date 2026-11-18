@@ -285,9 +285,35 @@ export const createShop = async (req, res) => {
     const finalizedBanners = await finalizeShopBanners(banner, shop._id);
 
     // 3️⃣ Update shop with assets
+    // shop.logo = finalizedLogo;
+    // shop.banner = finalizedBanners;
+    // await shop.save();
+
+    // 3. Save finalized assets
     shop.logo = finalizedLogo;
     shop.banner = finalizedBanners;
     await shop.save();
+
+    // 4. Automatically sync shop to CRM
+    try {
+      const { syncShopWithCRM } =
+        await import("../services/crmClient.service.js");
+
+      const user = req.user;
+
+      const crmResult = await syncShopWithCRM({
+        user,
+        shop,
+      });
+
+      console.log("CRM client sync successful:", crmResult.client?._id);
+    } catch (crmError) {
+      console.error(
+        "CRM client sync failed:",
+        crmError.response?.data || crmError.message,
+      );
+    }
+
     // 4️⃣ Auto assign default template
     const existingTemplate = await Template_Model.findOne({
       shopUsername: shop.shopUsername,
