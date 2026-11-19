@@ -256,7 +256,7 @@ function TicketCard({ ticket }) {
   return (
     <Link
       to={`/client/support/tickets/${ticket._id}`}
-      className="group block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md sm:p-5"
+      className="group block rounded-md border border-slate-300 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -476,7 +476,7 @@ export default function MySupportTickets() {
                 type="button"
                 onClick={() => fetchTickets(true)}
                 disabled={loading || refreshing}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
               >
                 <RefreshCw
                   size={13}
@@ -499,7 +499,7 @@ export default function MySupportTickets() {
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder="Search by case ID or subject..."
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50"
+                  className="h-11 w-full rounded-md border border-slate-300 bg-slate-50 pl-10 pr-10 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50"
                 />
 
                 {searchInput && (
@@ -525,7 +525,7 @@ export default function MySupportTickets() {
                     key={filter.value || "all"}
                     type="button"
                     onClick={() => setStatus(filter.value)}
-                    className={`shrink-0 rounded-lg px-3 py-2 text-[10px] font-bold transition ${
+                    className={`shrink-0 rounded-md px-3 py-2 text-[10px] font-bold transition ${
                       active
                         ? "bg-indigo-600 text-white shadow-sm shadow-indigo-200"
                         : "border border-slate-200 bg-white text-slate-500 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"

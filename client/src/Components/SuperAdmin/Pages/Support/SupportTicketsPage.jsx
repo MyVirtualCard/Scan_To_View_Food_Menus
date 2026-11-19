@@ -1994,7 +1994,7 @@ const SupportTicketsPage = () => {
                         value={reply}
                         onChange={(event) => setReply(event.target.value)}
                         placeholder="Write a clear and helpful response to the customer..."
-                        className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#63854a] focus:bg-white"
+                        className="w-full resize-y rounded-md border border-slate-300 bg-slate-50 p-3 text-xs leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#63854a] focus:bg-white"
                       />
 
                       <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
