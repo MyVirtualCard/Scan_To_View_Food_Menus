@@ -1,294 +1,3 @@
-// import React from "react";
-// import { Link, NavLink, useLocation } from "react-router-dom";
-// import {
-//   LayoutDashboard,
-//   Users,
-//   Package,
-//   TicketPercent,
-//   UserRound,
-//   MessageSquare,
-//   Palette,
-//   ChevronLeft,
-//   ChevronRight,
-//   Store,
-//   PanelLeftClose,
-//   PanelLeftOpen,
-//   Settings,
-//   Sparkles,
-// } from "lucide-react";
-
-// import "./SuperAdmin_SideNav.scss";
-
-// import logo from "../../../assets/logo/shop4ufav.png";
-// import small_logo from "../../../assets/logo/shop4ufav.png";
-
-// const menuGroups = [
-//   {
-//     title: "OVERVIEW",
-//     items: [
-//       {
-//         to: "/super-admin/dashboard",
-//         label: "Dashboard",
-//         icon: LayoutDashboard,
-//         end: true,
-//       },
-//     ],
-//   },
-//   {
-//     title: "MANAGEMENT",
-//     items: [
-//       {
-//         to: "/super-admin/users",
-//         label: "All Users",
-//         icon: Users,
-//       },
-//       {
-//         to: "/super-admin/subscriptions",
-//         label: "Subscriptions",
-//         icon: Package,
-//       },
-//       {
-//         to: "/super-admin/coupons",
-//         label: "Coupons",
-//         icon: TicketPercent,
-//       },
-//       {
-//         to: "/super-admin/affiliates",
-//         label: "Affiliates",
-//         icon: UserRound,
-//       },
-//     ],
-//   },
-//   {
-//     title: "PLATFORM",
-//     items: [
-//       {
-//         to: "/super-admin/chat",
-//         label: "Live Chat & Queries",
-//         icon: MessageSquare,
-//         badge: "Live",
-//       },
-//       {
-//         to: "/super-admin/template-design",
-//         label: "Template Design",
-//         icon: Palette,
-//       },
-//     ],
-//   },
-// ];
-
-// const SuperAdmin_SideNav = ({ sideMenuclose, setsideMenuclose }) => {
-//   const location = useLocation();
-
-//   const isCollapsed = Boolean(sideMenuclose);
-
-//   const toggleSidebar = () => {
-//     setsideMenuclose((previous) => !previous);
-//   };
-
-//   const closeMobileSidebar = () => {
-//     if (window.innerWidth < 768) {
-//       setsideMenuclose(true);
-//     }
-//   };
-
-//   return (
-//     <aside
-//       className={`
-//        superadmin_sidenav_container
-//         ${isCollapsed ? "is-collapsed" : "is-expanded"}
-//         flex h-full min-h-0 flex-col
-//         bg-white
-//         transition-[width] duration-300 ease-in-out
-//       `}
-//     >
-//       {/* Brand */}
-//       <div
-//         className={`
-//           flex h-[76px] shrink-0 items-center
-//           border-b border-slate-100
-//           ${isCollapsed ? "justify-center px-1" : "justify-between px-1"}
-//         `}
-//       >
-//         {/* BRAND */}
-//         <Link
-//           to="/"
-//           onClick={closeMobileSidebar}
-//           aria-label="OnlineShop4U home"
-//           className="group flex shrink-0 items-center gap-2"
-//         >
-//           <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-md shadow-sm ring-1 ring-[#eadfe4] transition duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-15 sm:w-15">
-//             <img
-//               src={logo}
-//               alt=""
-//               className="h-full w-full object-contain p-1"
-//             />
-//           </span>
-//           {!isCollapsed && (
-//             <span className="whitespace-nowrap text-xl font-extrabold tracking-[-0.8px] text-[#35233A] sm:text-2xl">
-//               OnlineShop<span className="text-[#bd527d]">4U</span>
-//             </span>
-//           )}
-//         </Link>
-//       </div>
-
-//       {/* Workspace label */}
-//       {!isCollapsed && (
-//         <div className="px-1 pb-1 pt-1">
-//           <div className="flex items-center gap-2 rounded-xl bg-[#f5f8f3] px-3 py-3">
-//             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#63854a] text-white">
-//               <Store size={17} />
-//             </div>
-
-//             <div className="min-w-0">
-//               <p className="truncate text-xs font-bold text-slate-800">
-//                 OnlineShop4U
-//               </p>
-//               <p className="mt-0.5 text-[10px] font-medium text-slate-400">
-//                 Super Admin Panel
-//               </p>
-//             </div>
-
-//             <Sparkles size={15} className="ml-auto shrink-0 text-[#80AB5E]" />
-//           </div>
-//         </div>
-//       )}
-
-//       {/* Navigation */}
-//       <nav className="super-sidebar-scroll flex-1 overflow-y-auto px-1 pb-2 pt-1">
-//         {menuGroups.map((group) => (
-//           <div key={group.title} className="mb-6">
-//             {!isCollapsed ? (
-//               <p className="mb-2 px-3 text-[10px] font-extrabold tracking-[1.4px] text-[#6b62e9]">
-//                 {group.title}
-//               </p>
-//             ) : (
-//               <div className="mx-auto mb-3 h-px w-7 bg-slate-200" />
-//             )}
-
-//             <div className="flex flex-col gap-1.5">
-//               {group.items.map((item) => {
-//                 const Icon = item.icon;
-
-//                 return (
-//                   <NavLink
-//                     key={item.to}
-//                     to={item.to}
-//                     end={item.end}
-//                     onClick={closeMobileSidebar}
-//                     title={isCollapsed ? item.label : undefined}
-//                     className={({ isActive }) => `
-//                       group relative flex min-h-[46px] items-center
-//                       rounded-md transition-all duration-200
-//                       ${isCollapsed ? "justify-center px-2" : "gap-3 px-3"}
-//                       ${
-//                         isActive
-//                           ? "bg-[#d5f3be] font-bold text-[#61804b]"
-//                           : "font-medium text-slate-800 hover:bg-slate-50 hover:text-[#63854a]"
-//                       }
-//                     `}
-//                   >
-//                     {({ isActive }) => (
-//                       <>
-//                         {/* Active indicator */}
-//                         {isActive && (
-//                           <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#63854a]" />
-//                         )}
-
-//                         <span
-//                           className={`
-//                             flex h-9 w-9 shrink-0 items-center justify-center
-//                             rounded-lg transition-all duration-200
-//                             ${
-//                               isActive
-//                                 ? "bg-white text-[#63854a] shadow-sm"
-//                                 : "text-slate-800 group-hover:bg-white group-hover:text-[#63854a]"
-//                             }
-//                           `}
-//                         >
-//                           <Icon size={19} strokeWidth={isActive ? 2.3 : 1.9} />
-//                         </span>
-
-//                         {!isCollapsed && (
-//                           <>
-//                             <span className="min-w-0 flex-1 truncate text-[13px]">
-//                               {item.label}
-//                             </span>
-
-//                             {item.badge && (
-//                               <span className="rounded-md bg-emerald-50 px-2 py-1 text-[9px] font-bold text-emerald-700">
-//                                 {item.badge}
-//                               </span>
-//                             )}
-
-//                             {isActive && !item.badge && (
-//                               <span className="h-1.5 w-1.5 rounded-full bg-[#63854a]" />
-//                             )}
-//                           </>
-//                         )}
-//                       </>
-//                     )}
-//                   </NavLink>
-//                 );
-//               })}
-//             </div>
-//           </div>
-//         ))}
-//       </nav>
-
-//       {/* Bottom section */}
-//       <div className="shrink-0 border-t border-slate-100 p-1">
-//         {!isCollapsed && (
-//           <div className="mb-1 rounded-md bg-gradient-to-br from-[#f5f8f2] to-[#edf3e7] p-3">
-//             <div className="flex items-center gap-2">
-//               <Settings size={15} className="text-[#63854a]" />
-//               <span className="text-xs font-bold text-slate-700">
-//                 Platform Control
-//               </span>
-//             </div>
-//             <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
-//               Manage your platform from one place.
-//             </p>
-//           </div>
-//         )}
-
-//         <button
-//           type="button"
-//           onClick={toggleSidebar}
-//           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-//           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-//           className={`
-//             flex h-10 w-full items-center rounded-xl
-//             border border-slate-200
-//             text-slate-500 transition-all duration-200
-//             hover:border-[#dce8d2] hover:bg-[#f5f8f2]
-//             hover:text-[#63854a]
-//             ${isCollapsed ? "justify-center" : "justify-between px-3"}
-//           `}
-//         >
-//           {!isCollapsed && (
-//             <span className="text-xs font-semibold">Collapse sidebar</span>
-//           )}
-
-//           {isCollapsed ? (
-//             <PanelLeftOpen size={18} />
-//           ) : (
-//             <PanelLeftClose size={18} />
-//           )}
-//         </button>
-
-//         {!isCollapsed && (
-//           <p className="mt-3 text-center text-[9px] font-medium text-slate-400">
-//             OnlineShop4U © {new Date().getFullYear()}
-//           </p>
-//         )}
-//       </div>
-//     </aside>
-//   );
-// };
-
-// export default SuperAdmin_SideNav;
-
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
@@ -305,6 +14,7 @@ import {
   Settings,
   Sparkles,
   ChevronRight,
+  Headset,
 } from "lucide-react";
 
 import logo from "../../../assets/logo/shop4ufav.png";
@@ -346,20 +56,37 @@ const menuGroups = [
       // },
     ],
   },
+  // {
+  //   title: "PLATFORM",
+  //   items: [
+  //     {
+  //       to: "/super-admin/chat",
+  //       label: "Live Chat & Queries",
+  //       icon: MessageSquare,
+  //       badge: "LIVE",
+  //     },
+  //     // {
+  //     //   to: "/super-admin/template-design",
+  //     //   label: "Template Design",
+  //     //   icon: Palette,
+  //     // },
+  //   ],
+  // },
   {
     title: "PLATFORM",
     items: [
+      {
+        to: "/super-admin/support/tickets",
+        label: "Support & Tickets",
+        icon: Headset,
+        badge: "SUPPORT",
+      },
       {
         to: "/super-admin/chat",
         label: "Live Chat & Queries",
         icon: MessageSquare,
         badge: "LIVE",
       },
-      // {
-      //   to: "/super-admin/template-design",
-      //   label: "Template Design",
-      //   icon: Palette,
-      // },
     ],
   },
 ];

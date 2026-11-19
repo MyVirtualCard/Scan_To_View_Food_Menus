@@ -237,23 +237,7 @@ const App = () => {
           />
 
           {/* Shop Routes */}
-          {/* <Route
-            path="/*"
-            element={
-              <>
-                {shopUsername && SelectedTemplate ? (
-                  <ShopRoutes
-                    shopUsername={shopUsername}
-                    SelectedTemplate={SelectedTemplate}
-                    isMainDomain={isMainDomain}
-                    plan={plan}
-                  />
-                ) : (
-                  <PageLoader />
-                )}
-              </>
-            }
-          /> */}
+
           <Route path="/*" element={<ShopRoutes />} />
 
           {/* Super Admin */}

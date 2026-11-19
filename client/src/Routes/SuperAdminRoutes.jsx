@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../Components/ProtectedRoute/ProtectedRoute.jsx";
 import ChatDashboard from "../Components/SuperAdmin/ChatManagement/ChatDashboard.jsx";
+import SupportTicketsPage from "../Components/SuperAdmin/Pages/Support/SupportTicketsPage.jsx";
 
 const SuperAdmin_Dashboard = React.lazy(
   () => import("../Components/SuperAdmin/SuperAdmin_Dashboard.jsx"),
@@ -73,6 +74,7 @@ const SuperAdminRoutes = ({ shop, user }) => (
           </ProtectedRoute>
         }
       />
+      <Route path="support/tickets" element={<SupportTicketsPage />} />
     </Route>
   </Routes>
 );
