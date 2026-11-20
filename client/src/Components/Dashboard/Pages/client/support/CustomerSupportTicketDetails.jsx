@@ -715,8 +715,12 @@ const readable = (value = "") =>
     .replaceAll("_", " ")
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
-const isCustomerMessage = (activity) => activity.actorRole === "customer";
+// const isCustomerMessage = (activity) => activity.actorRole === "customer";
+const isCustomerMessage = (activity) => {
+  const role = String(activity.actorRole || "").toLowerCase();
 
+  return role === "customer";
+};
 const isReply = (activity) => activity.type === "customer_reply";
 
 const activityLabels = {
@@ -909,7 +913,18 @@ export default function CustomerSupportTicketDetails() {
         else setLoading(true);
 
         const data = await supportApi.get(id);
-
+        console.log("SUPPORT TICKET:", data.ticket || data);
+        console.table(
+          (data.activities || []).map((activity) => ({
+            id: activity._id,
+            type: activity.type,
+            actorRole: activity.actorRole,
+            actorName: activity.actorName,
+            visibility: activity.visibility,
+            message: activity.message,
+            createdAt: activity.createdAt,
+          })),
+        );
         setTicket(data.ticket || data);
         setActivities(Array.isArray(data.activities) ? data.activities : []);
         setError("");
@@ -936,22 +951,45 @@ export default function CustomerSupportTicketDetails() {
 
   const visibleActivities = useMemo(() => {
     return activities
-      .filter((activity) => activity.visibility === "customer")
+      .filter((activity) => {
+        const visibility = String(activity.visibility || "").toLowerCase();
+
+        return ["customer", "public"].includes(visibility);
+      })
       .sort(
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
   }, [activities]);
 
-  const messages = useMemo(
-    () => visibleActivities.filter(isReply),
-    [visibleActivities],
-  );
+  const messages = useMemo(() => {
+    return visibleActivities.filter((activity) => {
+      const type = String(activity.type || "").toLowerCase();
+
+      return [
+        "customer_reply",
+        "admin_reply",
+        "support_reply",
+        "super_admin_reply",
+        "reply",
+      ].includes(type);
+    });
+  }, [visibleActivities]);
 
   const events = useMemo(
-    () => visibleActivities.filter((activity) => !isReply(activity)),
-    [visibleActivities],
+    () => visibleActivities.filter((activity) => !messages.includes(activity)),
+    [visibleActivities, messages],
   );
+
+  // const messages = useMemo(
+  //   () => visibleActivities.filter(isReply),
+  //   [visibleActivities],
+  // );
+
+  // const events = useMemo(
+  //   () => visibleActivities.filter((activity) => !isReply(activity)),
+  //   [visibleActivities],
+  // );
 
   const closed = ticket?.status === "closed";
   const resolved = ticket?.status === "resolved";
