@@ -300,7 +300,10 @@ export const createShop = async (req, res) => {
         await import("../services/crmClient.service.js");
 
       const user = req.user;
-
+      console.log("OnlineShop4U integration payload:", {
+        externalUserId: String(user?._id || user?.id),
+        externalShopId: String(shop._id),
+      });
       const crmResult = await syncShopWithCRM({
         user,
         shop,
