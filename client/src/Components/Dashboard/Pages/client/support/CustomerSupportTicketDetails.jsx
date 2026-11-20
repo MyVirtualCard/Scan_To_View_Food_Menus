@@ -949,36 +949,30 @@ export default function CustomerSupportTicketDetails() {
      CUSTOMER-VISIBLE ACTIVITIES
   ---------------------------------- */
 
+  /* ----------------------------------
+   CONVERSATION ACTIVITIES
+---------------------------------- */
+
   const visibleActivities = useMemo(() => {
     return activities
-      .filter((activity) => {
-        const visibility = String(activity.visibility || "").toLowerCase();
-
-        return ["customer", "public"].includes(visibility);
-      })
+      .filter((activity) => activity.type === "customer_reply")
       .sort(
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
   }, [activities]);
 
-  const messages = useMemo(() => {
-    return visibleActivities.filter((activity) => {
-      const type = String(activity.type || "").toLowerCase();
-
-      return [
-        "customer_reply",
-        "admin_reply",
-        "support_reply",
-        "super_admin_reply",
-        "reply",
-      ].includes(type);
-    });
-  }, [visibleActivities]);
+  const messages = visibleActivities;
 
   const events = useMemo(
-    () => visibleActivities.filter((activity) => !messages.includes(activity)),
-    [visibleActivities, messages],
+    () =>
+      activities
+        .filter((activity) => activity.type !== "customer_reply")
+        .sort(
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+        ),
+    [activities],
   );
 
   // const messages = useMemo(
