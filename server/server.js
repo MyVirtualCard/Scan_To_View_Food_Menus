@@ -293,6 +293,11 @@ app.use("/api/support/customer", createCustomerSupportRouter(ValidateToken));
 // app.use("/api/super-admin/support", ValidateToken, superAdminSupportRoutes);
 
 app.use("/api/super-admin/support", ValidateToken, superAdminSupportRoutes);
+
+import crmSupportRoutes from "./routes/support/crmSupport.routes.js";
+
+app.use("/api/crm/support", crmSupportRoutes);
+
 app.get("/api/protected", ValidateToken, (req, res) => {
   res.status(200).json({
     success: true,
