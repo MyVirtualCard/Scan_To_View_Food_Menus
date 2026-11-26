@@ -77,11 +77,11 @@ const FeatureStrip = ({ Shop }) => {
               </div>
 
               <div className="min-w-0">
-                <h3 className="truncate text-xs font-bold text-gray-800 sm:text-sm">
+                <h3 className="truncate text-xs font-bold text-gray-900 sm:text-sm">
                   {item.title}
                 </h3>
 
-                <p className="mt-1 text-[10px] leading-relaxed text-gray-500 sm:text-xs">
+                <p className="mt-1 text-[10px] leading-relaxed text-gray-700 sm:text-xs">
                   {item.desc}
                 </p>
               </div>

@@ -144,7 +144,7 @@ const WhyShopWithUs = ({ DynamicStyling }) => {
             Why Shop <span style={{ color: primaryColor }}>With Us?</span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-6 text-slate-500 sm:text-sm sm:leading-7">
+          <p className="mx-auto mt-3 max-w-lg text-xs leading-6 text-slate-800 sm:text-sm sm:leading-7">
             More than shopping. Experience quality, convenience and care in
             every order you place.
           </p>
@@ -222,7 +222,7 @@ const WhyShopWithUs = ({ DynamicStyling }) => {
                     {benefit.title}
                   </h3>
 
-                  <p className="mt-2 text-[10px] leading-[1.7] text-slate-500 sm:text-xs sm:leading-6">
+                  <p className="mt-2 text-[10px] leading-[1.7] text-slate-800 sm:text-xs sm:leading-6">
                     {benefit.description}
                   </p>
                 </div>
@@ -248,7 +248,7 @@ const WhyShopWithUs = ({ DynamicStyling }) => {
           className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-center sm:mt-10"
         >
           <ShieldCheck size={17} style={{ color: primaryColor }} />
-          <p className="text-[10px] font-semibold text-slate-600 sm:text-xs">
+          <p className="text-[10px] font-semibold text-slate-800 sm:text-xs">
             Your satisfaction is our priority. Every order, every time.
           </p>
           <ArrowUpRight size={14} style={{ color: primaryColor }} />

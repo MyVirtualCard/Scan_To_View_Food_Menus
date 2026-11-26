@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, ImageOff } from "lucide-react";
-
+import { motion } from "framer-motion";
 const CategoryCarousel = ({ Categories, Shop }) => {
   let navigate = useNavigate();
   const username = Shop?.shopUsername || Shop?.username || "";
@@ -44,7 +44,7 @@ const CategoryCarousel = ({ Categories, Shop }) => {
               Shop by Category
             </h2>
 
-            <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+            <p className="mt-1 text-xs text-gray-600 sm:text-sm">
               Discover products for your everyday needs
             </p>
           </div>
@@ -59,88 +59,208 @@ const CategoryCarousel = ({ Categories, Shop }) => {
         </div>
 
         {/* Category Scroll */}
-        <div
-          className="
-            hide-scrollbar flex gap-4 overflow-x-auto
-            scroll-smooth pb-3
-            sm:gap-6
-            lg:justify-start lg:gap-20
+        <div className="relative w-full">
+          <div
+            className="
+      hide-scrollbar
+      flex
+      gap-4
+      overflow-x-auto
+      scroll-smooth
+      px-1
+      pb-5
+      pt-2
+      sm:gap-6
+      lg:gap-20
+    "
+          >
+            {Categories.map((cat, index) => {
+              const imageUrl =
+                cat.ImageType === "Paste_Image_Address"
+                  ? cat.ImageAddress
+                  : cat.image?.url;
+
+              return (
+                <Link
+                  to={`/${Shop?.shopUsername}/category/${cat.slug}`}
+                  key={cat._id}
+                  className="
+            group
+            flex
+            w-[78px]
+            shrink-0
+            flex-col
+            items-center
+            text-center
+            outline-none
+            sm:w-[92px]
+            lg:w-[104px]
           "
-        >
-          {Categories.map((cat) => {
-            const imageUrl =
-              cat.ImageType === "Paste_Image_Address"
-                ? cat.ImageAddress
-                : cat.image?.url;
-
-            return (
-              <Link
-                to={`/${Shop?.shopUsername}/category/${cat.slug}`}
-                key={cat._id}
-                className="
-                  group flex w-[78px] shrink-0
-                  flex-col items-center text-center
-                  sm:w-[96px]
-                  lg:w-[105px]
-                "
-              >
-                {/* Category Image */}
-                <div
-                  className="
-                    relative mb-0
-                    aspect-square w-full
-                    overflow-hidden rounded-full
-                    border border-[#edf2e8]
-                    bg-[#f5f8ef]
-                    p-1
-                    transition-all duration-300
-                    group-hover:-translate-y-1
-                    group-hover:shadow-lg
-                  "
                   style={{
-                    "--category-color": primaryColor,
+                    animationDelay: `${index * 60}ms`,
                   }}
                 >
-                  <div className="h-full w-full overflow-hidden rounded-sm bg-white">
-                    {imageUrl ? (
-                      <img
-                        src={imageUrl}
-                        alt={cat.categoryName}
-                        loading="lazy"
+                  {/* Category Image */}
+                  <motion.div
+                    className="
+              relative
+              mb-2
+              aspect-square
+              w-full
+              rounded-full
+            "
+                    whileHover={{ y: -5 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 320,
+                      damping: 22,
+                    }}
+                  >
+                    {/* Soft colored glow */}
+                    <div
+                      className="
+                absolute
+                inset-0
+                rounded-full
+                opacity-0
+                blur-xl
+                transition-opacity
+                duration-300
+                group-hover:opacity-30
+              "
+                      style={{
+                        backgroundColor: primaryColor,
+                      }}
+                    />
+
+                    {/* Outer border */}
+                    <div
+                      className="
+                relative
+                h-full
+                w-full
+                rounded-full
+                border
+                p-[4px]
+                transition-all
+                duration-300
+                group-hover:border-transparent
+                group-hover:shadow-[0_8px_22px_rgba(34,90,45,0.15)]
+              "
+                      style={{
+                        borderColor: `${primaryColor}30`,
+                        backgroundColor: "#f1f7e9",
+                      }}
+                    >
+                      {/* Image surface */}
+                      <div
                         className="
-                          h-full w-full rounded-sm
-                          object-fit
-                          transition-transform duration-500
-                          group-hover:scale-105
-                        "
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-gray-300">
-                        <ImageOff size={24} />
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  relative
+                  h-full
+                  w-full
+                  overflow-hidden
+                  rounded-full
+                  bg-white
+                  ring-1
+                  ring-white/80
+                "
+                      >
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={cat.categoryName}
+                            loading="lazy"
+                            decoding="async"
+                            className="
+                      h-full
+                      w-full
+                      rounded-full
+                      object-cover
+                      transition-transform
+                      duration-500
+                      ease-out
+                      group-hover:scale-110
+                    "
+                          />
+                        ) : (
+                          <div
+                            className="
+                      flex
+                      h-full
+                      w-full
+                      items-center
+                      justify-center
+                      rounded-full
+                      text-slate-300
+                    "
+                            style={{
+                              backgroundColor: `${primaryColor}08`,
+                            }}
+                          >
+                            <ImageOff size={24} strokeWidth={1.5} />
+                          </div>
+                        )}
 
-                {/* Category Name */}
-                <span
-                  className="
-                    line-clamp-2 w-full pt-1
-                    text-[11px] font-semibold
-                    leading-4 text-gray-900
-                    transition-colors duration-300
-                    group-hover:text-green-700
-                    sm:text-sm
+                        {/* Image overlay */}
+                        <div
+                          className="
+                    pointer-events-none
+                    absolute
+                    inset-0
+                    rounded-full
+                    bg-gradient-to-tr
+                    from-black/[0.04]
+                    via-transparent
+                    to-white/20
+                    opacity-70
                   "
-                  style={{
-                    "--category-color": primaryColor,
-                  }}
-                >
-                  {cat.categoryName}
-                </span>
-              </Link>
-            );
-          })}
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* Category Name */}
+                  <span
+                    className="
+              w-full
+              line-clamp-2
+              px-0.5
+              text-[11px]
+              font-bold
+              leading-[1.35]
+              tracking-[-0.01em]
+              transition-colors
+              duration-300
+              sm:text-xs
+              lg:text-[13px]
+            "
+                    style={{
+                      color: "#334638",
+                    }}
+                  >
+                    {cat.categoryName}
+                  </span>
+
+                  {/* Active hover indicator */}
+                  <span
+                    className="
+              mt-1.5
+              h-[3px]
+              w-0
+              rounded-full
+              transition-all
+              duration-300
+              group-hover:w-5
+            "
+                    style={{
+                      backgroundColor: primaryColor,
+                    }}
+                  />
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

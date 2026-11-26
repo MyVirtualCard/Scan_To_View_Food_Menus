@@ -143,7 +143,7 @@ const Newsletter = ({
                   {title}
                 </h2>
 
-                <p className="mt-1.5 max-w-md text-[11px] leading-5 text-slate-500 sm:text-xs sm:leading-6">
+                <p className="mt-1.5 max-w-md text-[11px] leading-5 text-slate-800 sm:text-xs sm:leading-6">
                   {subtitle}
                 </p>
               </div>
@@ -177,7 +177,7 @@ const Newsletter = ({
                     aria-invalid={status === "error"}
                     disabled={status === "loading"}
                     required
-                    className="h-12 w-full rounded-sm border !border-slate-300 bg-white pl-11 pr-4 text-xs text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:!border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60 sm:h-[50px] sm:text-sm"
+                    className="h-12 w-full rounded-sm border !border-slate-400 bg-white pl-11 pr-4 text-xs text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:!border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60 sm:h-[50px] sm:text-sm"
                   />
                 </div>
 
@@ -234,7 +234,7 @@ const Newsletter = ({
               </div>
 
               {/* Privacy message */}
-              <div className="mt-1 flex items-center gap-1.5 text-[9px] text-slate-400 sm:text-[10px]">
+              <div className="mt-1 flex items-center gap-1.5 text-[9px] text-slate-700 sm:text-[10px]">
                 <ShieldCheck size={13} />
                 Your email is safe. No spam, unsubscribe anytime.
               </div>

@@ -619,7 +619,7 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
             Explore Our <span style={{ color: primaryColor }}>Collections</span>
           </h2>
 
-          <p className="mt-1 max-w-xl text-xs leading-relaxed text-gray-500 sm:text-sm">
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-gray-700 sm:text-sm">
             Discover your favourites, explore exciting categories, and find
             everything you need in one place.
           </p>
@@ -713,13 +713,13 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
                       {banner.name}
                     </h3>
 
-                    <p className="mt-2 line-clamp-2 max-w-[200px] sm:max-w-[260px] text-[10px] font-medium leading-relaxed text-gray-600 sm:text-xs">
+                    <p className="mt-2 line-clamp-2 max-w-[200px] sm:max-w-[260px] text-[10px] font-medium leading-relaxed text-gray-800 sm:text-xs">
                       {banner.description}
                     </p>
 
                     {banner.count > 0 && (
-                      <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-gray-600">
-                        <Package size={12} />
+                      <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-blue-600">
+                        <Package size={13} />
                         {banner.count} Products Available
                       </div>
                     )}

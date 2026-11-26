@@ -103,18 +103,18 @@ const Home = () => {
 
         {/* CATEGORIES */}
         {Categories?.length > 0 && (
-          <section className="w-full py-3 sm:py-5">
+          <section className="w-full py-3 sm:py-2">
             <CategoryCarousel Categories={Categories} Shop={Shop} />
           </section>
         )}
 
         {/* PROMOTIONAL BANNERS */}
-        <section className="w-full py-2 sm:py-4">
+        <section className="w-full py-2 sm:py-2">
           <PromoBanners Shop={Shop} Categories={Categories} />
         </section>
         {/* POPULAR PRODUCTS */}
         {Items?.length > 0 && (
-          <section className="w-full py-3 sm:py-5">
+          <section className="w-full py-2 sm:py-2">
             <Dynamic_LatestProducts
               Items={Items}
               Categories={Categories}
@@ -126,7 +126,7 @@ const Home = () => {
         )}
         {/* POPULAR PRODUCTS */}
         {Items?.length > 0 && (
-          <section className="w-full py-3 sm:py-5">
+          <section className="w-full py-2 sm:py-2">
             <PopularProducts
               Items={Items}
               Categories={Categories}

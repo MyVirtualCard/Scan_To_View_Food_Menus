@@ -222,11 +222,11 @@ const Footer = ({ Shop = {}, DynamicStyling = {}, Categories = [] }) => {
                   <li key={link.name}>
                     <a
                       href={link.href}
-                      className="group inline-flex items-center gap-2 text-xs text-white/75 transition-colors hover:text-white"
+                      className="group inline-flex items-center gap-2 text-xs text-white transition-colors hover:text-yellow-300"
                     >
                       <Icon
                         size={14}
-                        className="opacity-70 transition-transform group-hover:translate-x-1 group-hover:opacity-100"
+                        className="opacity-100 transition-transform group-hover:translate-x-1 group-hover:opacity-100"
                       />
                       {link.name}
                     </a>

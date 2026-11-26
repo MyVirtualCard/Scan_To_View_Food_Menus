@@ -73,7 +73,7 @@ const PopularProducts = ({
           </h2>
 
           {subtitle && (
-            <p className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+            <p className="mt-1 text-[10px] text-slate-700 sm:text-xs">
               {subtitle}
             </p>
           )}

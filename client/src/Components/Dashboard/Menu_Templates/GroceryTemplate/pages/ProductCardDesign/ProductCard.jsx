@@ -439,8 +439,8 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
             <span
               className="
           absolute left-2 top-2 z-10
-          rounded-md px-2 py-1
-          text-[9px] font-extrabold
+          rounded-sm px-2 py-1
+          text-[9px] font-bold
           shadow-sm sm:text-[10px]
         "
               style={{
@@ -510,7 +510,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
             <span
               className="
         truncate text-[9px] font-bold
-        uppercase tracking-wider text-gray-400
+        uppercase tracking-wider text-gray-500
       "
             >
               {category?.categoryName ||
@@ -540,10 +540,10 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
           >
             {item?.itemName || "Unnamed Product"}
           </button>
-          {/* VARIANT / UNIT */}
-          <div className="mt-0 min-h-[34px]">
+
+          {/* VARIANT / UNIT — COMPACT RESPONSIVE */}
+          <div className="mt-1 min-h-[30px]">
             {hasVariants && variants.length > 1 ? (
-              /* MULTIPLE VARIANTS - INTERACTIVE */
               <button
                 type="button"
                 onClick={(e) => {
@@ -552,86 +552,105 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                 }}
                 aria-label={`Change option, currently ${selectedLabel}`}
                 className="
-        group/variant flex w-full min-w-0
-        items-center justify-between gap-2
-        rounded-lg border px-2 py-2
+        flex w-full min-w-0 items-center justify-between
+        gap-1.5 rounded-lg border
+        px-2 py-1.5
         transition-all duration-200
         hover:shadow-sm active:scale-[0.98]
+        sm:gap-2 sm:px-2.5 sm:py-2
       "
                 style={{
                   backgroundColor: `${theme.button}08`,
                   borderColor: `${theme.button}30`,
                 }}
               >
-                <span className="flex min-w-0 items-center gap-2">
+                {/* Selected variant */}
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
                   <span
-                    className="grid h-6 w-6 shrink-0 place-items-center rounded-md"
+                    className="
+            grid h-5 w-5 shrink-0 place-items-center
+            rounded-md sm:h-6 sm:w-6
+          "
                     style={{
                       backgroundColor: `${theme.button}15`,
                       color: theme.button,
                     }}
                   >
-                    <Package size={13} />
+                    <Package size={12} />
                   </span>
 
-                  <span className="flex min-w-0 flex-col text-left">
-                    <span className="text-[8px] font-bold uppercase tracking-wider text-gray-400">
-                      Selected option
-                    </span>
-                    <span className="max-w-[115px] truncate text-[10px] font-extrabold sm:text-[11px]">
+                  <span className="min-w-0 flex-1 text-left">
+                    <span
+                      className="
+              block truncate text-[10px]
+              font-bold leading-tight
+              text-gray-700 sm:text-[11px]
+            "
+                    >
                       {selectedLabel}
+                    </span>
+                    <span className="hidden text-[8px] font-semibold uppercase tracking-wider text-gray-400 sm:block">
+                      Selected option
                     </span>
                   </span>
                 </span>
 
+                {/* Change action */}
                 <span
-                  className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[9px] font-extrabold"
+                  className="
+          flex shrink-0 items-center gap-0.5
+          rounded-sm px-1.5 py-1
+          text-[9px] font-bold
+          sm:gap-1 sm:px-2
+        "
                   style={{
                     backgroundColor: theme.button,
                     color: theme.buttonText,
                   }}
                 >
-                  Change
+                  <span className="hidden sm:inline">Change</span>
+                  <span className="sm:hidden">Edit</span>
                   <ChevronDown size={11} />
                 </span>
               </button>
             ) : (
-              /* SINGLE VARIANT / NO VARIANTS - DISABLED DISPLAY */
+              /* Single variant / no variants */
               <div
                 aria-disabled="true"
                 className="
-        flex w-full min-w-0 items-center gap-2
-        rounded-lg border !border-gray-100
-        bg-gray-50 px-0 py-2
-        opacity-85 cursor-default
+        flex w-full min-w-0 items-center gap-1.5
+        rounded-lg border border-gray-100
+        bg-gray-50 px-2 py-1.5
+        sm:gap-2 sm:py-2
       "
               >
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-gray-200 text-gray-500">
-                  <Package size={13} />
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-gray-200 text-gray-500 sm:h-6 sm:w-6">
+                  <Package size={12} />
                 </span>
 
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-[8px] font-bold uppercase tracking-wider text-gray-400">
-                    {hasVariants ? "Available option" : "Product unit"}
-                  </span>
-                  <span className="max-w-[150px] truncate text-[10px] font-semibold text-gray-600 sm:text-[11px]">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[10px] font-semibold leading-tight text-gray-600 sm:text-[11px]">
                     {selectedLabel}
+                  </span>
+                  <span className="hidden text-[8px] font-bold uppercase tracking-wider text-gray-400 sm:block">
+                    {hasVariants ? "Available option" : "Product unit"}
                   </span>
                 </span>
               </div>
             )}
           </div>
+
           {/* PRICE */}
           <div className="mt-auto flex min-w-0 items-center gap-1.5 pt-2">
             <span
-              className="truncate text-base font-extrabold tracking-tight sm:text-lg"
+              className="truncate text-xl font-bold tracking-tight sm:text-2xl"
               style={{ color: theme.price }}
             >
               ₹{displayPrice.toLocaleString("en-IN")}
             </span>
 
             {originalPrice > displayPrice && (
-              <span className="truncate text-[10px] font-medium text-gray-400 line-through sm:text-xs">
+              <span className="truncate text-md font-medium text-gray-400 line-through sm:text-lg">
                 ₹{originalPrice.toLocaleString("en-IN")}
               </span>
             )}
@@ -649,7 +668,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                   className="
               flex h-9 w-full items-center
               justify-between overflow-hidden
-              rounded-lg shadow-sm font-bold
+              rounded-sm shadow-sm font-bold
             "
                   style={{
                     backgroundColor: theme.button,
@@ -703,7 +722,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                   exit={{ opacity: 0 }}
                   className="
               flex h-9 w-full items-center
-              justify-center gap-1.5 rounded-md
+              justify-center gap-1.5 rounded-sm
               border text-[10px] font-bold
               transition-all duration-200
               active:scale-[0.97]
@@ -718,7 +737,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                       ? "#f3f4f6"
                       : `${theme.button}0D`,
                     color: isOutOfStock ? "#9ca3af" : theme.button,
-                    borderColor: isOutOfStock ? "#e5e7eb" : `${theme.button}35`,
+                    borderColor: isOutOfStock ? "#e5e7eb" : `${theme.button}65`,
                   }}
                 >
                   <ShoppingBag size={14} />
@@ -907,7 +926,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                           ${
                             isSelected
                               ? "border-gray-900 bg-gray-900 text-white shadow-md"
-                              : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
+                              : "!border-gray-400 bg-white text-gray-700 hover:!border-gray-500"
                           }
                           ${!available ? "cursor-not-allowed opacity-35 line-through" : ""}
                         `}
@@ -957,7 +976,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                             ${
                               isSelected
                                 ? "border-gray-900 scale-110"
-                                : "border-gray-200 hover:scale-105"
+                                : "border-gray-300 hover:scale-105"
                             }
                             ${outOfStock ? "cursor-not-allowed opacity-30" : ""}
                           `}
@@ -1038,7 +1057,7 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                         ${
                           isSelected
                             ? "border-emerald-600 bg-emerald-50 shadow-sm ring-1 ring-emerald-600"
-                            : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+                            : "border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50"
                         }
                         ${outOfStock ? "cursor-not-allowed opacity-40" : ""}
                       `}

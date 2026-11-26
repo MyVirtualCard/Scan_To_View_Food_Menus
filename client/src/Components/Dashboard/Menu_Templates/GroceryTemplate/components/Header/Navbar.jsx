@@ -1,78 +1,3 @@
-// import React from "react";
-// import { Search, Heart, ShoppingCart, User } from "lucide-react";
-
-// const Navbar = () => {
-//   return (
-//     <div className="w-full bg-white sticky top-0 z-50 py-0 shadow-sm h-[9vh]">
-//       <div className="max-w-7xl mx-auto h-full place-items-center px-4 flex justify-between items-center">
-//         {/* Logo */}
-//         <div className="text-3xl font-bold text-green-700 tracking-tight flex items-center">
-//           Fresh<span className="text-gray-900">Kart</span>
-//         </div>
-
-//         {/* Links */}
-//         <nav className="hidden md:flex space-x-8 font-medium text-gray-700">
-//           <a
-//             href="#"
-//             className="text-green-700 border-b-2 border-green-700 pb-1"
-//           >
-//             Home
-//           </a>
-//           <a href="#" className="hover:text-green-700">
-//             Shop
-//           </a>
-//           <a href="#" className="hover:text-green-700">
-//             Categories
-//           </a>
-//           <a href="#" className="hover:text-green-700">
-//             Products
-//           </a>
-//           <a href="#" className="hover:text-green-700">
-//             Offers
-//           </a>
-//           {/* <a href="#" className="hover:text-green-700">
-//             About
-//           </a> */}
-//         </nav>
-
-//         {/* Actions */}
-//         <div className="flex items-center space-x-6">
-//           <div className="relative hidden lg:block">
-//             <input
-//               type="text"
-//               placeholder="Search for products..."
-//               className="bg-gray-100 text-sm rounded-full py-2.5 pl-5 pr-10 w-64 focus:outline-none focus:ring-1 focus:ring-green-500"
-//             />
-//             <Search
-//               size={18}
-//               className="absolute right-4 top-2.5 text-gray-500 cursor-pointer"
-//             />
-//           </div>
-//           <Heart
-//             size={24}
-//             className="text-gray-700 cursor-pointer hover:text-green-600"
-//           />
-//           <div className="relative cursor-pointer">
-//             <ShoppingCart
-//               size={24}
-//               className="text-gray-700 hover:text-green-600"
-//             />
-//             <span className="absolute -top-1 -right-2 bg-green-700 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-//               0
-//             </span>
-//           </div>
-//           <User
-//             size={24}
-//             className="text-gray-700 cursor-pointer hover:text-green-600"
-//           />
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Navbar;
-
 import React, { useContext, useMemo, useState } from "react";
 import {
   Search,
@@ -133,7 +58,7 @@ const Navbar = ({
 
   const navText = themeColors?.text || "#1f2937";
 
-  const navIcon = themeColors?.iconColor || "#374151";
+  const navIcon = themeColors?.iconColor || "#4c4c4c";
 
   const navBorder = themeColors?.borderColor || "#e5e7eb";
 
@@ -274,7 +199,7 @@ const Navbar = ({
       {/* ================= DESKTOP NAVBAR ================= */}
 
       <header
-        className="fixed top-0 sm:top-[4vh] z-[100] w-full border-b shadow-sm backdrop-blur-xl"
+        className="fixed top-0 sm:top-[4vh] z-[100] w-full border-b shadow-xl backdrop-blur-xl"
         style={{
           backgroundColor: `${navBg}F5`,
           borderColor: navBorder,
@@ -313,8 +238,8 @@ const Navbar = ({
                 </h1>
 
                 <p
-                  className="truncate text-[9px] font-medium sm:text-[10px]"
-                  style={{ color: navIcon, opacity: 0.75 }}
+                  className="truncate text-[9px] font-medium sm:text-[12px]"
+                  style={{ color: navIcon, opacity: 1 }}
                 >
                   {shopType}
                 </p>

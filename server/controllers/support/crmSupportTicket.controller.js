@@ -68,8 +68,17 @@ const getCompanyOwnerId = (user) => {
 
 const escapeRegex = (value = "") =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getCRMCompanyOwnerId = (user) => {
-  const ownerId = getCompanyOwnerId(user) || process.env.CRM_COMPANY_OWNER_ID;
+  const role = String(user?.role || "")
+    .toLowerCase()
+    .replace(/[_\s]/g, "-");
+
+  const ownerId =
+    user?.companyOwner ||
+    user?.companyOwnerId ||
+    (["owner", "company-owner"].includes(role) ? user?._id : null) ||
+    process.env.CRM_COMPANY_OWNER_ID;
 
   if (!ownerId || !mongoose.Types.ObjectId.isValid(ownerId)) {
     return null;
@@ -77,14 +86,14 @@ const getCRMCompanyOwnerId = (user) => {
 
   return new mongoose.Types.ObjectId(ownerId);
 };
+
 // GET /api/crm/support/tickets
 export const getCRMSupportTickets = asyncHandler(async (req, res) => {
-  // const companyOwnerId = getCompanyOwnerId(req.user);
   const companyOwnerId = getCRMCompanyOwnerId(req.user);
-  if (!companyOwnerId) {
-    return failure(res, "CRM company could not be identified.", 403);
-  }
 
+  if (!companyOwnerId) {
+    return failure(res, "Company owner information is missing.", 403);
+  }
   const {
     page: pageQuery = 1,
     limit: limitQuery = 10,

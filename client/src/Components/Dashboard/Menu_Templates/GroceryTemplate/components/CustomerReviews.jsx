@@ -213,7 +213,7 @@ const CustomerReviews = ({
               : ""}
           </h2>
 
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-6 text-slate-500 sm:text-sm">
+          <p className="mx-auto mt-3 max-w-lg text-xs leading-6 text-slate-800 sm:text-sm">
             {subtitle}
           </p>
 
@@ -246,7 +246,7 @@ const CustomerReviews = ({
             <p className="text-sm font-bold text-slate-800">
               Customer Satisfaction
             </p>
-            <p className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+            <p className="mt-1 text-[10px] text-slate-700 sm:text-xs">
               Based on {reviews.length} published{" "}
               {reviews.length === 1 ? "review" : "reviews"}
             </p>
@@ -273,34 +273,8 @@ const CustomerReviews = ({
                       transition: { duration: 0.25 },
                     }
               }
-              className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_5px_25px_rgba(15,23,42,0.04)] transition-shadow duration-300 hover:shadow-[0_15px_35px_rgba(15,23,42,0.09)] sm:p-6"
+              className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white p-2 shadow-[0_5px_25px_rgba(15,23,42,0.04)] transition-shadow duration-300 hover:shadow-[0_15px_35px_rgba(15,23,42,0.09)] sm:p-2"
             >
-              {/* Top accent */}
-              <div
-                className="absolute left-0 top-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full"
-                style={{ backgroundColor: primaryColor }}
-              />
-
-              {/* Quote icon */}
-              <div className="mb-4 flex items-center justify-between">
-                <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl"
-                  style={{
-                    backgroundColor: `${primaryColor}10`,
-                    color: primaryColor,
-                  }}
-                >
-                  <Quote size={19} />
-                </div>
-
-                {renderStars(review.rating)}
-              </div>
-
-              {/* Review content */}
-              <p className="mb-6 flex-1 text-sm leading-7 text-slate-600">
-                "{review.comment}"
-              </p>
-
               {/* Customer info */}
               <div className="flex items-center gap-3 border-t border-slate-100 pt-4">
                 {review.avatar || review.image ? (
@@ -329,7 +303,7 @@ const CustomerReviews = ({
 
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     {review.isVerified && (
-                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
                         <ShieldCheck size={12} />
                         Verified purchase
                       </span>
@@ -348,6 +322,31 @@ const CustomerReviews = ({
                   className="shrink-0 text-slate-200 transition-colors group-hover:text-emerald-500"
                 />
               </div>
+              {/* Top accent */}
+              <div
+                className="absolute left-0 top-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full"
+                style={{ backgroundColor: primaryColor }}
+              />
+
+              {/* Review content */}
+              <p className="mb-6 flex-1 text-sm leading-7 text-slate-900">
+                "{review.comment}"
+              </p>
+
+              {/* Quote icon */}
+              <div className="mb-4 flex items-center justify-between">
+                <div
+                  className="flex h-10 w-10 items-center justify-center rounded-xl"
+                  style={{
+                    backgroundColor: `${primaryColor}10`,
+                    color: primaryColor,
+                  }}
+                >
+                  <Quote size={19} />
+                </div>
+
+                {renderStars(review.rating)}
+              </div>
             </motion.article>
           ))}
         </motion.div>
@@ -362,7 +361,7 @@ const CustomerReviews = ({
         >
           <ShieldCheck size={17} style={{ color: primaryColor }} />
 
-          <p className="text-[10px] font-semibold text-slate-500 sm:text-xs">
+          <p className="text-[10px] font-semibold text-slate-600 sm:text-xs">
             Your trust means everything to us.
           </p>
         </motion.div>

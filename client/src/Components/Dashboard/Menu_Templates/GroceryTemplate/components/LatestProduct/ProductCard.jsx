@@ -159,11 +159,11 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
   const productTheme = Shop?.theme?.productCard || {};
   const theme = {
     background: productTheme.background || "#ffffff",
-    title: productTheme.titleColor || "#111827",
-    price: productTheme.priceColor || "#047857",
-    button: productTheme.buttonBackground || "#047857",
+    title: productTheme.titleColor || "#172b22",
+    price: productTheme.priceColor || "#064e3b",
+    button: productTheme.buttonBackground || "#065f46",
     buttonText: productTheme.buttonTextColor || "#ffffff",
-    badge: productTheme.offerBadgeBackground || "#ef4444",
+    badge: productTheme.offerBadgeBackground || "#b91c1c",
     badgeText: productTheme.offerBadgeText || "#ffffff",
     radius: `${productTheme.borderRadius ?? 16}px`,
   };
@@ -365,11 +365,14 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
         className="
     group relative flex h-full min-w-0 flex-col
     overflow-hidden rounded-2xl
-    border border-gray-100 bg-white
-    shadow-[0_2px_10px_rgba(0,0,0,0.035)]
+    border border-[#dadada]
+    bg-white
+    shadow-[0_2px_8px_rgba(15,45,30,0.05)]
     transition-all duration-300
-    hover:-translate-y-1 hover:border-gray-200
-    hover:shadow-[0_12px_28px_rgba(0,0,0,0.09)]
+    hover:-translate-y-1
+    hover:shadow-xl
+
+    my-2
   "
         style={{
           borderRadius: theme.radius,
@@ -377,15 +380,17 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
         }}
       >
         {/* PRODUCT IMAGE */}
-        <div className="relative overflow-hidden bg-[#f8f9fa]">
+        <div className="relative overflow-hidden bg-[#f1f6f0]">
           <button
             type="button"
             onClick={openProduct}
             aria-label={`View ${item?.itemName || "product"}`}
             className="
         relative flex aspect-square w-full
-        items-center justify-center overflow-hidden
-        p-3 sm:p-4
+        items-center justify-center
+        overflow-hidden
+        p-2.5
+        sm:p-3
       "
           >
             <AnimatePresence mode="wait">
@@ -398,10 +403,10 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                 onError={(e) => {
                   e.currentTarget.src = PLACEHOLDER;
                 }}
-                initial={{ opacity: 0.5, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.5, scale: 0.96 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.22 }}
                 className={`
             h-full w-full object-contain
             transition-transform duration-500
@@ -413,19 +418,8 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
 
             {/* OUT OF STOCK */}
             {isOutOfStock && (
-              <span
-                className="
-          absolute inset-0 flex items-center justify-center
-          bg-white/40 backdrop-blur-[1px]
-        "
-              >
-                <span
-                  className="
-            rounded-full bg-gray-900/85
-            px-3 py-1.5 text-[10px]
-            font-bold uppercase tracking-wider text-white
-          "
-                >
+              <span className="absolute inset-0 flex items-center justify-center bg-white/45">
+                <span className="rounded-full bg-[#172b22] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-white shadow-md">
                   Sold Out
                 </span>
               </span>
@@ -463,36 +457,36 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
             className="
         absolute right-2 top-2 z-10
         grid h-8 w-8 place-items-center
-        rounded-full border border-gray-100
-        bg-white/90 text-gray-500 shadow-sm
-        backdrop-blur transition-all
-        hover:scale-110 hover:text-rose-500
+        rounded-full
+        border border-[#dce7df]
+        bg-white text-[#52645a]
+        shadow-sm
+        transition-all duration-200
+        hover:scale-105 hover:border-rose-200
+        hover:text-rose-600
+        active:scale-95
       "
           >
             <Heart
-              size={16}
-              fill={isWishlisted ? "#f43f5e" : "none"}
-              className={isWishlisted ? "text-rose-500" : ""}
+              size={15}
+              strokeWidth={2}
+              fill={isWishlisted ? "#e11d48" : "none"}
+              className={isWishlisted ? "text-rose-600" : ""}
             />
           </button>
 
           {/* IMAGE INDICATORS */}
           {images.length > 1 && (
-            <div
-              className="
-        absolute bottom-2 left-1/2
-        flex -translate-x-1/2 gap-1
-      "
-            >
+            <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/90 px-2 py-1 shadow-sm">
               {images.slice(0, 5).map((_, idx) => (
                 <span
                   key={idx}
                   className={`
-              h-1 rounded-full transition-all
+              h-1 rounded-full transition-all duration-300
               ${
                 idx === currentImgIndex
-                  ? "w-4 bg-gray-800"
-                  : "w-1.5 bg-gray-300"
+                  ? "w-4 bg-[#064e3b]"
+                  : "w-1.5 bg-[#cbd5cf]"
               }
             `}
                 />
@@ -501,16 +495,11 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
           )}
         </div>
 
-        {/* PRODUCT INFORMATION */}
-        <div className="flex flex-1 flex-col p-2.5 sm:p-3">
-          {/* CATEGORY */}
-          <div className="mb-1 flex items-center justify-between gap-1">
-            <span
-              className="
-        truncate text-[9px] font-bold
-        uppercase tracking-wider text-gray-400
-      "
-            >
+        {/* PRODUCT DETAILS */}
+        <div className="flex flex-1 flex-col p-2.5 sm:p-2.5">
+          {/* CATEGORY + STOCK */}
+          <div className="mb-1 flex min-w-0 items-center justify-between gap-1">
+            <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#718078]">
               {category?.categoryName ||
                 category?.name ||
                 item?.productType ||
@@ -518,8 +507,8 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
             </span>
 
             {stockValue != null && !isOutOfStock && (
-              <span className="shrink-0 text-[9px] font-semibold text-emerald-600">
-                In Stock
+              <span className="shrink-0 rounded-full bg-[#e7f4e9] px-1.5 py-0.5 text-[8px] font-bold text-[#166534] sm:text-[9px]">
+                In stock
               </span>
             )}
           </div>
@@ -530,17 +519,20 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
             onClick={openProduct}
             title={item?.itemName}
             className="
-        line-clamp-2 min-h-[34px] text-left
+        line-clamp-2 min-h-[24px]
+        text-left
         text-[12px] font-bold leading-[1.4]
-        text-gray-800 transition-colors
-        hover:text-green-700 sm:text-[13px]
+        text-[#172b22]
+        transition-colors duration-200
+        hover:text-[#087443]
+        sm:text-[13px] 
       "
           >
             {item?.itemName || "Unnamed Product"}
           </button>
 
           {/* VARIANT / UNIT */}
-          <div className="mt-2 min-h-[25px]">
+          <div className="mt-1 min-h-[25px] ">
             {hasVariants ? (
               <button
                 type="button"
@@ -550,34 +542,39 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                 }}
                 className="
             inline-flex max-w-full items-center gap-1.5
-            rounded-md border border-gray-200
-            bg-gray-50 px-2 py-1
-            text-[9px] font-semibold text-gray-600
-            transition-colors hover:border-gray-300
-            hover:bg-gray-100 sm:text-[10px]
+            rounded-sm
+            border border-[#d7e3d9]
+            bg-[#f4f8f3]
+            px-2 py-1
+            text-[9px] font-bold
+            text-[#42564a]
+            transition-colors
+            hover:border-[#8eae98]
+            hover:bg-[#eaf3e9]
+            sm:text-[10px]
           "
               >
                 <span className="max-w-[105px] truncate">{selectedLabel}</span>
                 <ChevronUp size={11} className="shrink-0" />
               </button>
             ) : (
-              <span className="inline-flex rounded-md bg-gray-50 px-2 py-1 text-[9px] font-medium text-gray-500 sm:text-[10px]">
+              <span className="inline-flex rounded-md bg-[#f1f5f2] px-2 py-1 text-[9px] font-semibold text-[#52645a] sm:text-[10px]">
                 {selectedLabel}
               </span>
             )}
           </div>
 
           {/* PRICE */}
-          <div className="mt-auto flex min-w-0 items-center gap-1.5 pt-2">
+          <div className="mt-auto flex min-w-0 items-baseline gap-1.5 pt-0 ">
             <span
-              className="truncate text-base font-extrabold tracking-tight sm:text-lg"
+              className="truncate text-[17px] font-black tracking-tight sm:text-[19px]"
               style={{ color: theme.price }}
             >
               ₹{displayPrice.toLocaleString("en-IN")}
             </span>
 
             {originalPrice > displayPrice && (
-              <span className="truncate text-[10px] font-medium text-gray-400 line-through sm:text-xs">
+              <span className="truncate text-[10px] font-medium text-[#849188] line-through sm:text-xs">
                 ₹{originalPrice.toLocaleString("en-IN")}
               </span>
             )}
@@ -589,13 +586,14 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
               {cartQty > 0 ? (
                 <motion.div
                   key="quantity"
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
                   className="
               flex h-9 w-full items-center
               justify-between overflow-hidden
-              rounded-lg shadow-sm
+              rounded-lg
+              shadow-sm
             "
                   style={{
                     backgroundColor: theme.button,
@@ -609,15 +607,12 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                       e.stopPropagation();
                       updateQuantity?.(cartKey, cartQty - 1);
                     }}
-                    className="
-                grid h-full w-10 place-items-center
-                transition hover:bg-black/10
-              "
+                    className="grid h-full w-9 place-items-center transition hover:bg-black/15"
                   >
-                    <Minus size={15} />
+                    <Minus size={14} />
                   </button>
 
-                  <span className="text-xs font-extrabold">
+                  <span className="text-[11px] font-extrabold">
                     {cartQty} in cart
                   </span>
 
@@ -631,13 +626,9 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                       }
                     }}
                     disabled={isOutOfStock}
-                    className="
-                grid h-full w-10 place-items-center
-                transition hover:bg-black/10
-                disabled:opacity-50
-              "
+                    className="grid h-full w-9 place-items-center transition hover:bg-black/15 disabled:opacity-50"
                   >
-                    <Plus size={15} />
+                    <Plus size={14} />
                   </button>
                 </motion.div>
               ) : (
@@ -651,32 +642,34 @@ const ProductCard = ({ Shop, item, Categories = [] }) => {
                   exit={{ opacity: 0 }}
                   className="
               flex h-9 w-full items-center
-              justify-center gap-1.5 rounded-md
-              border text-[10px] font-extrabold
+              justify-center gap-1.5
+              rounded-sm
+              text-[10px] font-extrabold
+              text-white
+              shadow-sm
               transition-all duration-200
+              hover:brightness-110
               active:scale-[0.97]
               disabled:cursor-not-allowed
-              disabled:border-gray-200
-              disabled:bg-gray-100
-              disabled:text-gray-400
+              disabled:bg-[#e5e7eb]
+              disabled:text-[#6b7280]
+              disabled:shadow-none
               sm:text-xs
             "
                   style={{
-                    backgroundColor: isOutOfStock
-                      ? "#f3f4f6"
-                      : `${theme.button}0D`,
-                    color: isOutOfStock ? "#9ca3af" : theme.button,
-                    borderColor: isOutOfStock ? "#e5e7eb" : `${theme.button}35`,
+                    backgroundColor: isOutOfStock ? "#e5e7eb" : theme.button,
+                    color: isOutOfStock ? "#6b7280" : theme.buttonText,
                   }}
                 >
                   <ShoppingBag size={14} />
-                  {isOutOfStock ? "Unavailable" : "Add to Cart"}
+                  {isOutOfStock ? "Unavailable" : "Add to cart"}
                 </motion.button>
               )}
             </AnimatePresence>
           </div>
         </div>
       </article>
+
       {/* PREMIUM COMPACT VARIANT SELECTOR */}
       {createPortal(
         <AnimatePresence>

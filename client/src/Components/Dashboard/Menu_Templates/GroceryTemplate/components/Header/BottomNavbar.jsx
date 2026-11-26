@@ -70,7 +70,7 @@ const BottomNavbar = ({
     "#63854a";
 
   const normalColor =
-    mobileNavbarStyle?.color || themeColors?.text || "#64748b";
+    mobileNavbarStyle?.color || themeColors?.text || "#1B3325";
 
   const borderColor = themeColors?.borderColor || "#e5e7eb";
 

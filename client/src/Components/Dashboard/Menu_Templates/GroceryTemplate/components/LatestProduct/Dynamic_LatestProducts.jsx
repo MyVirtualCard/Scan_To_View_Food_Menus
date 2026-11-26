@@ -2513,7 +2513,7 @@ const Dynamic_LatestProducts = ({
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-0.5 text-[10px] text-slate-500 sm:text-xs">
+            <p className="mt-0.5 text-[10px] text-slate-700 sm:text-xs">
               {subtitle}
             </p>
           )}
@@ -2559,7 +2559,7 @@ const Dynamic_LatestProducts = ({
         {products.map((item) => (
           <div
             key={item?._id}
-            className="w-[184px] shrink-0 snap-start min-[380px]:w-[186px] sm:w-[190px] md:w-[194px] lg:w-[200px] shadow-sm"
+            className="w-[184px] shrink-0 snap-start min-[380px]:w-[186px] sm:w-[190px] md:w-[194px] lg:w-[220px] shadow-sm"
           >
             <ProductCard item={item} Categories={Categories} Shop={Shop} />
           </div>
