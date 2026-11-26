@@ -103,7 +103,7 @@ const PopularProducts = ({
         "
       >
         {products.map((item) => (
-          <div key={item._id} className="min-w-0 overflow-hidden rounded-xl">
+          <div key={item._id} className="min-w-0 overflow-hidden py-2">
             <ProductCard item={item} Categories={Categories} Shop={Shop} />
           </div>
         ))}

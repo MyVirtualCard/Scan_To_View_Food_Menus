@@ -360,7 +360,7 @@ const HeroBanner = ({ Shop }) => {
             <p
               className="
                 mt-5
-                max-w-[600px]
+                max-w-[450px]
                 text-sm
                 leading-7
                 text-[#1b241b]

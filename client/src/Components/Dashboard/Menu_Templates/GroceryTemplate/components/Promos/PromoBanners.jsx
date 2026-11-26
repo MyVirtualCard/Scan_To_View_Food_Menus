@@ -698,10 +698,10 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
                   />
 
                   {/* CONTENT GRADIENT */}
-                  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/10 via-40% sm:via-80% to-transparent" />
+                  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/50 sm:via-white/10 via-80% sm:via-80% to-transparent" />
 
                   {/* CONTENT */}
-                  <div className="relative z-10 w-[78%] max-w-[340px] py-5 pl-4 sm:pl-5 lg:pl-7">
+                  <div className="relative z-10 w-[78%] max-w-[340px] py-2 pl-2 sm:pl-5 lg:pl-7">
                     <span
                       className="text-[9px] font-bold uppercase tracking-[0.15em] sm:text-[10px]"
                       style={{ color: primaryColor }}
@@ -713,12 +713,12 @@ const PromoBanners = ({ Shop, Categories = [] }) => {
                       {banner.name}
                     </h3>
 
-                    <p className="mt-2 line-clamp-2 max-w-[200px] sm:max-w-[260px] text-[10px] font-medium leading-relaxed text-gray-800 sm:text-xs">
-                      {banner.description}
+                    <p className="mt-2 line-clamp-2 max-w-[150px] sm:max-w-[260px] text-[10px] font-medium leading-relaxed text-gray-800 sm:text-xs">
+                      {banner.description.slice(0, 60)}
                     </p>
 
                     {banner.count > 0 && (
-                      <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-blue-600">
+                      <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-blue-600">
                         <Package size={13} />
                         {banner.count} Products Available
                       </div>
