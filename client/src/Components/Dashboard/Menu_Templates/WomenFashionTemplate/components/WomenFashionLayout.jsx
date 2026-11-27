@@ -294,7 +294,10 @@ const WomenFashionLayout = ({
           </AnimatePresence>
 
           {/* 1. Global Headers */}
-          <TopBar Shop={Shop} setSignUpToggle={setSignUpToggle} />
+          {/* TopBar: hidden on mobile, visible from tablet */}
+          <div className="hidden sm:block">
+            <TopBar Shop={Shop} setSignUpToggle={setSignUpToggle} />
+          </div>
           <Navbar
             Shop={Shop}
             Categories={Categories}

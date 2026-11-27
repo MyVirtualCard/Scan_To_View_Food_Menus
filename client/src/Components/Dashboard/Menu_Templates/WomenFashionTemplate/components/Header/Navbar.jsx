@@ -641,7 +641,7 @@ const Navbar = ({
 
   return (
     <header
-      className="fixed inset-x-0 top-[4vh] z-[100] w-full border-b shadow-[0_4px_22px_rgba(80,30,48,0.06)] backdrop-blur-xl sm:top-[4vh]"
+      className="fixed inset-x-0 top-[0vh] z-[100] w-full border-b shadow-[0_4px_22px_rgba(80,30,48,0.06)] backdrop-blur-xl sm:top-[4vh]"
       style={{ backgroundColor: navBg, borderColor: navBorder }}
     >
       {/* Main row */}
