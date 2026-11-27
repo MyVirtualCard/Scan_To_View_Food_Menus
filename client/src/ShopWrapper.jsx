@@ -3,16 +3,20 @@
 // import axios from "axios";
 
 // import FullPageSkeleton from "./FullPageSkeleton.jsx";
-// import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx";
+// import FreshKartLayout from "./Components/Dashboard/Menu_Templates/GroceryTemplate/components/FreshKartLayout.jsx";
+// import WomenFashionLayout from "./Components/Dashboard/Menu_Templates/WomenFashionTemplate/components/WomenFashionLayout.jsx";
 // import { AppContext } from "../Context/Global_Context.jsx";
 
+// // Add the new template to your map (e.g., Template ID 2)
 // const templateMap = {
-//   1: New_Template1,
+//   1: FreshKartLayout,
+//   2: WomenFashionLayout,
 // };
 
 // const MAIN_DOMAIN = "onlineshop4u.in";
 
 // const ShopWrapper = ({ SelectedTemplate = 1 }) => {
+//   // Set to 2 to use the new design
 //   const { backendUrl, setShop, setPlan } = useContext(AppContext);
 //   const location = useLocation();
 
@@ -24,7 +28,6 @@
 //   const currentShopRef = useRef(null);
 
 //   /* ---------------- TENANT RESOLUTION ---------------- */
-
 //   const { shopIdentifier, isCustomDomain } = useMemo(() => {
 //     const rawHost = window.location.hostname
 //       .replace(/^www\./, "")
@@ -32,11 +35,8 @@
 //       .toLowerCase();
 
 //     const pathParts = location.pathname.split("/").filter(Boolean);
-
 //     const isLocal = rawHost === "localhost" || rawHost.startsWith("127.");
-
 //     const isMain = rawHost === MAIN_DOMAIN;
-
 //     const custom = !isLocal && !isMain;
 
 //     return {
@@ -46,7 +46,6 @@
 //   }, [location.pathname]);
 
 //   /* ---------------- FETCH STORE ---------------- */
-
 //   useEffect(() => {
 //     const currentKey = isCustomDomain
 //       ? window.location.hostname
@@ -58,7 +57,6 @@
 //     }
 
 //     if (currentShopRef.current === currentKey) return;
-
 //     if (abortRef.current) abortRef.current.abort();
 
 //     const controller = new AbortController();
@@ -67,22 +65,20 @@
 //     const fetchStore = async () => {
 //       try {
 //         setStatus("loading");
-
-//         // const apiUrl = isCustomDomain
-//         //   ? `${backendUrl}/api/allData`
-//         //   : `${backendUrl}/api/allData/${shopIdentifier}`;
 //         const apiUrl = isCustomDomain
 //           ? `${window.location.origin}/api/allData`
 //           : `${backendUrl}/api/allData/${shopIdentifier}`;
+
 //         const { data } = await axios.get(apiUrl, {
 //           signal: controller.signal,
 //           timeout: 10000,
 //         });
+
 //         if (!data?.success || !data?.shop) {
 //           setStatus("notfound");
 //           return;
 //         }
-
+//         console.log(data);
 //         currentShopRef.current = currentKey;
 //         setPlan(data?.subscription);
 //         setShopData({
@@ -97,7 +93,6 @@
 //         setStatus("ready");
 //       } catch (err) {
 //         if (axios.isCancel(err)) return;
-
 //         if (err.response?.status === 404) {
 //           setStatus("notfound");
 //         } else {
@@ -108,86 +103,39 @@
 //     };
 
 //     fetchStore();
-
 //     return () => controller.abort();
 //   }, [shopIdentifier, isCustomDomain, backendUrl]);
-//   /* ---------------- ROUTE GUARD ---------------- */
 
+//   /* ---------------- ROUTE GUARD & ERRORS ---------------- */
 //   const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
 //   if (!shopIdentifier && hostname === MAIN_DOMAIN) {
 //     return <Navigate to="/" replace />;
 //   }
 
-//   /* ---------------- ERROR STATES ---------------- */
-
-//   if (status === "notfound") {
+//   if (status === "notfound")
 //     return (
 //       <div className="min-h-screen flex items-center justify-center">
-//         <div className="text-center">
-//           <h1 className="text-2xl font-bold">Store Not Found</h1>
-//           <p className="text-gray-500 mt-2">
-//             The requested store does not exist.
-//           </p>
-//         </div>
+//         <h1 className="text-2xl font-bold">Store Not Found</h1>
 //       </div>
 //     );
-//   }
-
-//   if (status === "error") {
+//   if (status === "error")
 //     return (
 //       <div className="min-h-screen flex items-center justify-center">
-//         <div className="text-center">
-//           <h1 className="text-2xl font-bold">Something Went Wrong</h1>
-//           <p className="text-gray-500 mt-2">Please try again later.</p>
-//         </div>
+//         <h1 className="text-2xl font-bold">Something Went Wrong</h1>
 //       </div>
 //     );
-//   }
-
-//   if (status === "loading" || !shopData) {
+//   if (status === "loading" || !shopData)
 //     return <FullPageSkeleton Shop={shopData?.Shop} />;
-//   }
 
-//   /* ---------------- TEMPLATE ---------------- */
-
+//   /* ---------------- TEMPLATE RENDER ---------------- */
 //   const pathParts = location.pathname.split("/").filter(Boolean);
-
 //   const isShopBasePage = isCustomDomain
 //     ? pathParts.length === 0
 //     : pathParts.length === 1;
 
+//   // Render whichever template is selected
 //   const SelectedComponent = templateMap[SelectedTemplate] || templateMap[1];
-
-//   const pathname = location.pathname.replace(/\/+$/, "") || "/";
-
-//   const isShopHomePage =
-//     pathname === "/" ||
-//     (shopData?.Shop?.shopUsername &&
-//       pathname === `/${shopData?.Shop?.shopUsername}`);
-
-//   const navbarTheme = shopData?.Shop?.theme?.navbar || {};
-//   const coreTheme = shopData?.Shop?.theme?.core || {};
-
-//   const themeColors = {
-//     background: navbarTheme.background || "#0b5d5b",
-//     text: navbarTheme.text || "#ffffff",
-//     hoverText: navbarTheme.hoverText || coreTheme.primary || "#f97316",
-//     iconColor: navbarTheme.iconColor || "#ffffff",
-//     searchBg: "#ffffff",
-//     searchText: "#1f2937",
-//     searchPlaceholder: "#9ca3af",
-//     badgeBg: coreTheme.primary || "#ef4444",
-//     badgeText: coreTheme.buttonText || "#ffffff",
-//   };
-
-//   const mobileNavbarStyle = {
-//     backgroundColor: themeColors.background,
-//     color: themeColors.text,
-//     iconColor: themeColors.iconColor,
-//     borderBottomLeftRadius: isShopHomePage ? "20px" : "0px",
-//     borderBottomRightRadius: isShopHomePage ? "20px" : "0px",
-//   };
 
 //   return (
 //     <SelectedComponent
@@ -208,7 +156,6 @@
 //           isShopBasePage,
 //           cartOpen,
 //           setCartOpen,
-//           mobileNavbarStyle,
 //         }}
 //       />
 //     </SelectedComponent>
@@ -218,25 +165,28 @@
 // export default ShopWrapper;
 
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Outlet, useLocation, Navigate } from "react-router-dom";
+
+import { Outlet, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import FullPageSkeleton from "./FullPageSkeleton.jsx";
-import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx";
-import FreshKartLayout from "./Components/Dashboard/Menu_Templates/GroceryTemplate/components/FreshKartLayout.jsx";
+
 import { AppContext } from "../Context/Global_Context.jsx";
 
-// Add the new template to your map (e.g., Template ID 2)
-const templateMap = {
-  // 1: New_Template1,
-  1: FreshKartLayout,
-};
+import { getStoreTemplate } from "./config/storeTemplates.js";
 
 const MAIN_DOMAIN = "onlineshop4u.in";
 
-const ShopWrapper = ({ SelectedTemplate = 2 }) => {
-  // Set to 2 to use the new design
+const normalizeHostname = (hostname = "") => {
+  return hostname
+    .toLowerCase()
+    .replace(/^www\./, "")
+    .split(":")[0];
+};
+
+const ShopWrapper = () => {
   const { backendUrl, setShop, setPlan } = useContext(AppContext);
+
   const location = useLocation();
 
   const [shopData, setShopData] = useState(null);
@@ -246,28 +196,31 @@ const ShopWrapper = ({ SelectedTemplate = 2 }) => {
   const abortRef = useRef(null);
   const currentShopRef = useRef(null);
 
-  /* ---------------- TENANT RESOLUTION ---------------- */
-  const { shopIdentifier, isCustomDomain } = useMemo(() => {
-    const rawHost = window.location.hostname
-      .replace(/^www\./, "")
-      .split(":")[0]
-      .toLowerCase();
+  // ---------------- TENANT RESOLUTION ----------------
+
+  const { shopIdentifier, isCustomDomain, isMainDomain } = useMemo(() => {
+    const hostname = normalizeHostname(window.location.hostname);
 
     const pathParts = location.pathname.split("/").filter(Boolean);
-    const isLocal = rawHost === "localhost" || rawHost.startsWith("127.");
-    const isMain = rawHost === MAIN_DOMAIN;
-    const custom = !isLocal && !isMain;
+
+    const isLocal = hostname === "localhost" || hostname.startsWith("127.");
+
+    const isMain = hostname === MAIN_DOMAIN;
+    const isCustom = !isLocal && !isMain;
 
     return {
-      shopIdentifier: custom ? rawHost : pathParts[0] || null,
-      isCustomDomain: custom,
+      shopIdentifier: isCustom ? hostname : pathParts[0] || null,
+
+      isCustomDomain: isCustom,
+      isMainDomain: isMain,
     };
   }, [location.pathname]);
 
-  /* ---------------- FETCH STORE ---------------- */
+  // ---------------- FETCH STORE ----------------
+
   useEffect(() => {
     const currentKey = isCustomDomain
-      ? window.location.hostname
+      ? normalizeHostname(window.location.hostname)
       : shopIdentifier;
 
     if (!currentKey) {
@@ -275,8 +228,12 @@ const ShopWrapper = ({ SelectedTemplate = 2 }) => {
       return;
     }
 
-    if (currentShopRef.current === currentKey) return;
-    if (abortRef.current) abortRef.current.abort();
+    // Avoid fetching the same shop again on every route.
+    if (currentShopRef.current === currentKey) {
+      return;
+    }
+
+    abortRef.current?.abort();
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -284,6 +241,7 @@ const ShopWrapper = ({ SelectedTemplate = 2 }) => {
     const fetchStore = async () => {
       try {
         setStatus("loading");
+
         const apiUrl = isCustomDomain
           ? `${window.location.origin}/api/allData`
           : `${backendUrl}/api/allData/${shopIdentifier}`;
@@ -297,87 +255,142 @@ const ShopWrapper = ({ SelectedTemplate = 2 }) => {
           setStatus("notfound");
           return;
         }
+        console.log(data);
+        const shop = data.shop;
+        const templateSelected = data?.template?.SelectedTemplate;
 
-        currentShopRef.current = currentKey;
-        setPlan(data?.subscription);
-        setShopData({
-          Shop: data.shop,
+        // Resolve the selected template from the shop record.
+        const selectedTemplate = getStoreTemplate(templateSelected);
+
+        const formattedShopData = {
+          Shop: shop,
           Items: data.allItems ?? [],
           Categories: data.categories ?? [],
           DynamicStyleArray: data.DynamicStyleArray ?? {},
-          Subscription: data?.subscription,
-        });
+          Subscription: data.subscription,
+          templateId: selectedTemplate.id,
+          template: selectedTemplate,
+        };
 
-        setShop(data.shop);
+        currentShopRef.current = currentKey;
+
+        setShopData(formattedShopData);
+        setShop(shop);
+        setPlan(data.subscription);
+
         setStatus("ready");
-      } catch (err) {
-        if (axios.isCancel(err)) return;
-        if (err.response?.status === 404) {
+      } catch (error) {
+        if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
+          return;
+        }
+
+        if (error.response?.status === 404) {
           setStatus("notfound");
         } else {
-          console.error(err);
+          console.error("Store loading error:", error);
           setStatus("error");
         }
       }
     };
 
     fetchStore();
-    return () => controller.abort();
-  }, [shopIdentifier, isCustomDomain, backendUrl]);
 
-  /* ---------------- ROUTE GUARD & ERRORS ---------------- */
-  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
+    return () => {
+      controller.abort();
+    };
+  }, [shopIdentifier, isCustomDomain, backendUrl, setShop, setPlan]);
 
-  if (!shopIdentifier && hostname === MAIN_DOMAIN) {
-    return <Navigate to="/" replace />;
+  // ---------------- MAIN DOMAIN GUARD ----------------
+
+  if (isMainDomain && !shopIdentifier && location.pathname === "/") {
+    return null;
   }
 
-  if (status === "notfound")
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <h1 className="text-2xl font-bold">Store Not Found</h1>
-      </div>
-    );
-  if (status === "error")
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <h1 className="text-2xl font-bold">Something Went Wrong</h1>
-      </div>
-    );
-  if (status === "loading" || !shopData)
-    return <FullPageSkeleton Shop={shopData?.Shop} />;
+  // ---------------- STATUS UI ----------------
 
-  /* ---------------- TEMPLATE RENDER ---------------- */
+  if (status === "notfound") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="text-center">
+          <h1 className="text-3xl font-black text-slate-900">
+            Store Not Found
+          </h1>
+
+          <p className="mt-2 text-sm text-slate-500">
+            This store does not exist or is unavailable.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Something Went Wrong
+          </h1>
+
+          <p className="mt-2 text-sm text-slate-500">Please try again later.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "loading" || !shopData) {
+    return <FullPageSkeleton Shop={shopData?.Shop} />;
+  }
+
+  // ---------------- TEMPLATE SELECTION ----------------
+
+  const {
+    Shop,
+    Items,
+    Categories,
+    DynamicStyleArray,
+    Subscription,
+    templateId,
+    template,
+  } = shopData;
+
+  const SelectedLayout = template.layout;
+
   const pathParts = location.pathname.split("/").filter(Boolean);
+
   const isShopBasePage = isCustomDomain
     ? pathParts.length === 0
     : pathParts.length === 1;
 
-  // Render whichever template is selected
-  const SelectedComponent = templateMap[SelectedTemplate] || templateMap[1];
+  // ---------------- RENDER STORE ----------------
 
   return (
-    <SelectedComponent
-      Shop={shopData?.Shop}
-      Items={shopData?.Items}
-      Categories={shopData?.Categories}
+    <SelectedLayout
+      Shop={Shop}
+      Items={Items}
+      Categories={Categories}
+      DynamicStyleArray={DynamicStyleArray}
+      Subscription={Subscription}
+      templateId={templateId}
       isShopBasePage={isShopBasePage}
       cartOpen={cartOpen}
       setCartOpen={setCartOpen}
-      Subscription={shopData?.subscription}
     >
       <Outlet
         context={{
-          Shop: shopData?.Shop,
-          Items: shopData?.Items,
-          Categories: shopData?.Categories,
-          Subscription: shopData?.subscription,
+          Shop,
+          Items,
+          Categories,
+          DynamicStyleArray,
+          Subscription,
+          templateId,
+          template,
           isShopBasePage,
           cartOpen,
           setCartOpen,
         }}
       />
-    </SelectedComponent>
+    </SelectedLayout>
   );
 };
 

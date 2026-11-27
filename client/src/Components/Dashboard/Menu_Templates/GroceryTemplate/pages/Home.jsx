@@ -51,29 +51,29 @@ const Home = () => {
   const [loading, setLoading] = useState(false);
   const heroRef = useRef(null);
 
-  // Track hero scrolling
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
 
-  // Move content panel upward as hero scrolls away
   const panelY = useTransform(scrollYProgress, [0, 0.8], [0, -85]);
 
-  // Smooth spring animation
   const smoothPanelY = useSpring(panelY, {
     stiffness: 100,
     damping: 25,
     mass: 0.6,
   });
 
-  // Slight shadow transition while scrolling
   const shadowOpacity = useTransform(scrollYProgress, [0, 0.5], [0.04, 0.14]);
 
+  const panelShadow = useTransform(
+    shadowOpacity,
+    (value) => `0 -10px 40px rgba(0,0,0,${value})`,
+  );
   return (
     <main className="relative w-full overflow-x-clip bg-[#f8faf7] pb-0">
       {/* HERO SECTION */}
-      <section ref={heroRef} className="relative z-0 w-full">
+      <section ref={heroRef} className="relative z-10 min-h-[560px] w-full">
         <HeroBanner Shop={Shop} />
       </section>
 
@@ -81,20 +81,17 @@ const Home = () => {
       <motion.div
         style={{
           y: smoothPanelY,
-          boxShadow: useTransform(
-            shadowOpacity,
-            (value) => `0 -10px 40px rgba(0,0,0,${value})`,
-          ),
+          boxShadow: panelShadow,
         }}
         className="
-          relative z-20
-          w-full
-          overflow-hidden
-          rounded-t-[28px]
-          sm:rounded-t-[40px]
-          bg-white
-          will-change-transform
-        "
+    relative z-20
+    w-full
+    overflow-hidden
+    rounded-t-[28px]
+    bg-white
+    sm:rounded-t-[40px]
+    will-change-transform
+  "
       >
         {/* FEATURES */}
         <section className="w-full">

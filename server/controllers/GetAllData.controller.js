@@ -6,6 +6,7 @@ import TopNavbarSettingModel from "../models/Dynamic_Template_Models/TopNavbar.m
 import { BannerSettingModel } from "../models/Dynamic_Template_Models/Banner.model.js";
 import CustomDomainModel from "../models/CustomDomain.model.js";
 import SubscriptionModel from "../models/Subscription.model.js";
+import Template_Model from "../models/Template.model.js";
 // Helper: normalize host/subdomain/custom domain
 const getShopUsername = async (req) => {
   let { shopUsername, hostname } = req.params;
@@ -267,7 +268,7 @@ export const GetShopData = async (req, res) => {
     });
 
     // 4. Fetch all shop-related data.
-    const [topNavbar, banner, categories, items, subscription] =
+    const [topNavbar, banner, categories, items, subscription, template] =
       await Promise.all([
         TopNavbarSettingModel.findOne({
           shopId: shop._id,
@@ -310,6 +311,9 @@ export const GetShopData = async (req, res) => {
         SubscriptionModel.findOne({
           userId: shop.userId,
           status: "active",
+        }).lean(),
+        Template_Model.findOne({
+          shopUsername: shop.shopUsername,
         }).lean(),
       ]);
 
@@ -405,6 +409,7 @@ export const GetShopData = async (req, res) => {
         topNavbar,
         banner,
       },
+      template: template,
       categories: cleanTree,
       allItems: enrichedItems,
     });

@@ -687,7 +687,8 @@ import { createPortal } from "react-dom";
 // Keep the import paths aligned with your actual project structure.
 import GroceryDesktop from "../../../assets/Template_Image/grocery-desktop.png";
 import GroceryMobile from "../../../assets/Template_Image/grocery-mobile.png";
-
+import WomenFasionDesktop from "../../../assets/Template_Image/fashion-desktop.png";
+import WomenFasionMobile from "../../../assets/Template_Image/fashion-mobile.png";
 const TEMPLATES = [
   {
     id: 1, // Keep this ID aligned with the template ID stored by your backend.
@@ -706,6 +707,27 @@ const TEMPLATES = [
       "Responsive shopping navigation",
     ],
     palette: ["#477D08", "#EAF6D9", "#173B2B"],
+  },
+
+  {
+    id: 2, // Keep aligned with the backend template ID.
+    name: "Women Fashion",
+    category: "Apparel",
+    image: WomenFasionDesktop,
+    desktopImage: WomenFasionDesktop,
+    mobileImage: WomenFasionMobile,
+    tag: "Elegant fashion boutique",
+    description:
+      "A refined women's fashion storefront featuring elegant collections, stylish product displays and a seamless shopping experience across desktop and mobile.",
+    features: [
+      "Elegant fashion-focused hero section",
+      "Desktop and mobile storefront layouts",
+      "Fashion categories and new arrivals",
+      "Wishlist, cart and responsive navigation",
+      "Soft blush pink and rose color palette",
+      "Premium boutique-inspired product cards",
+    ],
+    palette: ["#B84C68", "#FFF5F7", "#272126"],
   },
 ];
 
