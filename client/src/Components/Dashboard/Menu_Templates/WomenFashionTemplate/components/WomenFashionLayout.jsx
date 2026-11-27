@@ -306,7 +306,7 @@ const WomenFashionLayout = ({
           />
 
           {/* 2. Main Dynamic Content (The Outlet) */}
-          <main className="flex-1 max-w-8xl mx-auto space-y-10  w-full pt-[14vh] sm:pt-[14vh]">
+          <main className="flex-1 max-w-8xl mx-auto space-y-10  w-full pt-[10vh] sm:pt-[14vh]">
             {children}
           </main>
 
