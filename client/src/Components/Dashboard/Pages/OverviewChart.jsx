@@ -194,7 +194,7 @@ const OverviewChart = ({
       {/* Metric Cards */}
       {/* -------------------------------------- */}
 
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+      {/* <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         {metrics.map((item, index) => (
           <MetricCard
             key={item.name}
@@ -206,7 +206,7 @@ const OverviewChart = ({
             index={index}
           />
         ))}
-      </div>
+      </div> */}
 
       {/* -------------------------------------- */}
       {/* Comparison Chart */}

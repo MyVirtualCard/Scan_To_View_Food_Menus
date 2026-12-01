@@ -76,7 +76,7 @@ export const RegisterUser = async (req, res) => {
     const verifyToken = jwt.sign(
       { email: savedUser.email, username: savedUser.username },
       process.env.JWT_ACCESS_TOKEN_SECRET, // separate from access token
-      { expiresIn: "1day" }
+      { expiresIn: "1day" },
     );
 
     const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verifyToken}`;
@@ -186,7 +186,7 @@ export const VerifyEmail = async (req, res) => {
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1day" }
+      { expiresIn: "1day" },
     );
 
     // 5️⃣ Store in cookie
@@ -234,7 +234,7 @@ export const ResendVerifyEmail = async (req, res) => {
     const verifyToken = jwt.sign(
       { email: user.email },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1day" }
+      { expiresIn: "1day" },
     );
 
     const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verifyToken}`;
@@ -301,31 +301,118 @@ export const ResendVerifyEmail = async (req, res) => {
   }
 };
 
+// export const LoginUser = async (req, res) => {
+//   try {
+//     const { email, password } = req.body; // keeping "email" field name, but can be email OR username
+
+//     // 1. Validate input
+//     if (!email || !password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "All fields are required!",
+//       });
+//     }
+
+//     // 2. Check if input is email or username
+//     const isEmail = email.includes("@"); // simple check
+//     const query = isEmail ? { email } : { username: email };
+
+//     // 3. Find user
+//     const user = await UserModel.findOne(query);
+//     if (!user) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email/Username or password is incorrect.",
+//       });
+//     }
+
+//     if (!user.isVerified) {
+//       return res.status(403).json({
+//         success: false,
+//         message: "Please verify your email before logging in!",
+//       });
+//     }
+
+//     // 4. Validate password
+//     const isPasswordMatch = await bcryptjs.compare(password, user.password);
+//     if (!isPasswordMatch) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email/Username or password is incorrect.",
+//       });
+//     }
+
+//     // 5. Generate JWT
+//     const AccessToken = jwt.sign(
+//       {
+//         user: {
+//           firstname: user.firstname,
+//           username: user.username,
+//           email: user.email,
+//           mobilenumber: user.mobilenumber,
+//           id: user._id,
+//           role: user.role,
+//         },
+//       },
+//       process.env.JWT_ACCESS_TOKEN_SECRET,
+//       { expiresIn: "1d" }
+//     );
+
+//     // 6. Set JWT in httpOnly cookie
+//     res.cookie("AccessToken", AccessToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       maxAge: 30 * 24 * 60 * 60 * 1000,
+//       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+//     });
+
+//     // 7. Success response
+//     return res.status(200).json({
+//       success: true,
+//       message: "Login successful!",
+//       AccessToken,
+//       data: user,
+//     });
+//   } catch (error) {
+//     console.error("Login error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Internal Server Error",
+//     });
+//   }
+// };
+
 export const LoginUser = async (req, res) => {
   try {
-    const { email, password } = req.body; // keeping "email" field name, but can be email OR username
+    const { email, password } = req.body;
 
     // 1. Validate input
-    if (!email || !password) {
+    if (!email?.trim() || !password) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required!",
+        message: "Email/Username and password are required!",
       });
     }
 
-    // 2. Check if input is email or username
-    const isEmail = email.includes("@"); // simple check
-    const query = isEmail ? { email } : { username: email };
+    // 2. Check email or username
+    const loginInput = email.trim();
+    const isEmail = loginInput.includes("@");
 
-    // 3. Find user
-    const user = await UserModel.findOne(query);
+    const query = isEmail
+      ? { email: loginInput.toLowerCase() }
+      : { username: loginInput };
+
+    // 3. Find user and explicitly include password
+    const user = await UserModel.findOne(query).select("+password");
+
     if (!user) {
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
         message: "Email/Username or password is incorrect.",
       });
     }
 
+    // 4. Verify account
     if (!user.isVerified) {
       return res.status(403).json({
         success: false,
@@ -333,16 +420,27 @@ export const LoginUser = async (req, res) => {
       });
     }
 
-    // 4. Validate password
+    // 5. Check stored password hash
+    if (!user.password) {
+      console.error("Password hash missing:", user._id);
+
+      return res.status(500).json({
+        success: false,
+        message: "Account password data is unavailable.",
+      });
+    }
+
+    // 6. Compare password
     const isPasswordMatch = await bcryptjs.compare(password, user.password);
+
     if (!isPasswordMatch) {
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
         message: "Email/Username or password is incorrect.",
       });
     }
 
-    // 5. Generate JWT
+    // 7. Generate JWT
     const AccessToken = jwt.sign(
       {
         user: {
@@ -355,10 +453,10 @@ export const LoginUser = async (req, res) => {
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1d" }
+      { expiresIn: "1d" },
     );
 
-    // 6. Set JWT in httpOnly cookie
+    // 8. Set secure cookie
     res.cookie("AccessToken", AccessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -366,21 +464,27 @@ export const LoginUser = async (req, res) => {
       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
     });
 
-    // 7. Success response
+    // 9. Remove password from response
+    const userResponse = user.toObject();
+    delete userResponse.password;
+
+    // 10. Success response
     return res.status(200).json({
       success: true,
       message: "Login successful!",
       AccessToken,
-      data: user,
+      data: userResponse,
     });
   } catch (error) {
     console.error("Login error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",
     });
   }
 };
+
 // Super Admin impersonates a client user
 export const SuperAdminLoginAsUser = async (req, res) => {
   try {
@@ -417,7 +521,7 @@ export const SuperAdminLoginAsUser = async (req, res) => {
         },
       },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1d" }
+      { expiresIn: "1d" },
     );
 
     // 4. Set cookie
@@ -461,19 +565,23 @@ export const ForgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) {
-      return res.status(400).json({ success: false, message: "Email is required!" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Email is required!" });
     }
 
     const user = await UserModel.findOne({ email });
     if (!user) {
-      return res.status(404).json({ success: false, message: "User not found!" });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found!" });
     }
 
     // Generate Reset Token (valid for 1h)
     const resetToken = jwt.sign(
       { id: user._id, email: user.email },
       process.env.JWT_ACCESS_TOKEN_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "1h" },
     );
 
     const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
@@ -488,7 +596,7 @@ export const ForgotPassword = async (req, res) => {
         pass: process.env.SMTP_PASSWORD,
       },
     });
-console.log(resetLink)
+    console.log(resetLink);
     await transporter.sendMail({
       from: "noreply@aristostechindia.com",
       to: user.email,
@@ -505,7 +613,10 @@ console.log(resetLink)
       `,
     });
 
-    return res.json({ success: true, message: "Password reset link sent to your email" });
+    return res.json({
+      success: true,
+      message: "Password reset link sent to your email",
+    });
   } catch (error) {
     console.error("ForgotPassword Error:", error);
     res.status(500).json({ success: false, message: "Server error" });
@@ -518,7 +629,12 @@ export const ResetPassword = async (req, res) => {
     const { token, newPassword } = req.body;
 
     if (!token || !newPassword) {
-      return res.status(400).json({ success: false, message: "Token and new password are required" });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message: "Token and new password are required",
+        });
     }
 
     // Verify token
@@ -526,7 +642,9 @@ export const ResetPassword = async (req, res) => {
 
     const user = await UserModel.findById(decoded.id);
     if (!user) {
-      return res.status(404).json({ success: false, message: "User not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     // Hash new password
@@ -534,10 +652,16 @@ export const ResetPassword = async (req, res) => {
     user.password = hashedPassword;
     await user.save();
 
-    return res.json({ success: true, message: "Password reset successful. Please login with your new password." });
+    return res.json({
+      success: true,
+      message:
+        "Password reset successful. Please login with your new password.",
+    });
   } catch (error) {
     console.error("ResetPassword Error:", error);
-    return res.status(400).json({ success: false, message: "Invalid or expired token" });
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid or expired token" });
   }
 };
 
@@ -686,7 +810,7 @@ export const AdminCreateUser = async (req, res) => {
 export const GetSpecificUserData = async (req, res) => {
   try {
     const { id } = req.params;
-    const user = await UserModel.findById({_id:id});
+    const user = await UserModel.findById({ _id: id });
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });

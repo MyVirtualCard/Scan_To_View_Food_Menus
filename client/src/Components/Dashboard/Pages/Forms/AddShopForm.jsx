@@ -832,7 +832,7 @@ const AddShopForm = ({
           ref={popupRef}
           className="shop_form_container fixed overflow-y-auto inset-0 bg-white flex items-center justify-center z-[998]"
         >
-          <motion className="bg-white mx-auto p-1 sm:p-1 w-full max-w-8xl sm:shadow-2xl overflow-y-auto min-h-[100vh] relative ">
+          <motion className="bg-white mx-auto p-1 sm:p-1 w-full max-w-8xl sm:shadow-sm overflow-y-auto min-h-[100vh] relative ">
             {/* Header */}
             {/* <motion className="flex justify-between items-center mb-6">
               <h2 className="text-[1.4rem] md:text-3xl font-bold text-gray-800">

@@ -16,6 +16,10 @@ import ClientSupportHome from "../Components/Dashboard/Pages/client/support/Clie
 import RaiseSupportTicket from "../Components/Dashboard/Pages/client/support/RaiseSupportTicket.jsx";
 import MySupportTickets from "../Components/Dashboard/Pages/client/support/MySupportTickets.jsx";
 import CustomerSupportTicketDetails from "../Components/Dashboard/Pages/client/support/CustomerSupportTicketDetails.jsx";
+import SubscriptionPaymentPage from "../Components/Dashboard/Pages/PlanSystem/SubscriptionPaymentPage.jsx";
+import SubscriptionRenewal from "../Components/Dashboard/Pages/SubscriptionPage/SubscriptionRenewal.jsx";
+import SubscriptionInstallments from "../Components/Dashboard/Pages/SubscriptionPage/SubscriptionInstallments.jsx";
+import SubscriptionDetails from "../Components/Dashboard/Pages/SubscriptionPage/SubscriptionDetails.jsx";
 
 // ✅ Lazy imports for dashboard pages
 const Client_Dashboard = React.lazy(
@@ -72,6 +76,10 @@ const DashboardRoutes = ({ plan, shop, user }) => (
       <Route path="dashboard" element={<Dashboard />} />
       <Route path="My-Shop" element={<Shop_Content />} />
       <Route path="free-demo" element={<Free_Demo />} />
+      <Route
+        path="subscription-payment"
+        element={<SubscriptionPaymentPage />}
+      />
       <Route
         path="My-Category"
         element={
@@ -138,7 +146,14 @@ const DashboardRoutes = ({ plan, shop, user }) => (
           </PlanGuard>
         }
       />
+      <Route path="subscription-details" element={<SubscriptionDetails />} />
 
+      <Route path="subscription-renewal" element={<SubscriptionRenewal />} />
+
+      <Route
+        path="subscription-installments"
+        element={<SubscriptionInstallments />}
+      />
       <Route
         path="dynamic_theme"
         element={

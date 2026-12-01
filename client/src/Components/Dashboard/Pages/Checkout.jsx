@@ -1,725 +1,870 @@
-import { useState, useEffect, useContext } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { AppContext } from "../../../../Context/Global_Context";
-import { RiSecurePaymentLine } from "react-icons/ri";
-import { FaArrowLeft } from "react-icons/fa6";
-import { NavLink, useNavigate } from "react-router-dom";
+
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  FaUser,
-  FaPhoneAlt,
-  FaMapMarkerAlt,
-} from "react-icons/fa";
-import { MdEmail, MdLocationCity } from "react-icons/md";
-import { HiShieldCheck } from "react-icons/hi";
-import {
-  FaCheckCircle,
-  FaTag,
-  FaLock,
-  FaShieldAlt,
-} from "react-icons/fa";
+  ArrowLeft,
+  BadgeCheck,
+  CalendarClock,
+  CheckCircle2,
+  CreditCard,
+  LockKeyhole,
+  ShieldCheck,
+  Tag,
+  TicketPercent,
+  UserRound,
+  Phone,
+  Mail,
+  MapPin,
+  Info,
+  LoaderCircle,
+} from "lucide-react";
 
-import {
-  HiOutlineTicket,
-} from "react-icons/hi";
+const formatINR = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
 
-import {
-  BsCreditCard2Front,
-} from "react-icons/bs";
-export default function CheckoutPage() {
-  let navigate = useNavigate();
-  const [checkoutData, setCheckoutData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  let { user, backendUrl } = useContext(AppContext);
-  const [verifying, setVerifying] = useState(false);
-  // ✅ Animate total count
-  const [animatedTotal, setAnimatedTotal] = useState(0);
-  const [progress, setProgress] = useState(0);
-  // ✅ Coupon state
-  const [coupon, setCoupon] = useState("");
-  const [applying, setApplying] = useState(false);
-  const [discount, setDiscount] = useState(0);
-  const [appliedCoupon, setAppliedCoupon] = useState(null); // ✅ stores applied code
-  const [couponError, setCouponError] = useState("");
+const getInstallmentSchedule = (basePrice, emiMonthly, count = 6) => {
+  const schedule = Array.from({ length: count }, (_, index) => ({
+    installmentNumber: index + 1,
+    baseAmount:
+      index === count - 1 ? basePrice - emiMonthly * (count - 1) : emiMonthly,
+  }));
 
-  useEffect(() => {
-    const saved = localStorage.getItem("checkoutPlan");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      setCheckoutData(parsed);
-      animateTotal(parsed.total);
+  // Keep installment GST totals aligned with GST rounded on the full annual price.
+  const annualGst = Math.round(basePrice * 0.18);
+  const firstFiveGst = schedule
+    .slice(0, -1)
+    .reduce((sum, item) => sum + Math.round(item.baseAmount * 0.18), 0);
+
+  return schedule.map((item, index) => {
+    const gst =
+      index === count - 1
+        ? annualGst - firstFiveGst
+        : Math.round(item.baseAmount * 0.18);
+
+    return {
+      ...item,
+      gst,
+      total: item.baseAmount + gst,
+    };
+  });
+};
+
+const safeParseCheckout = () => {
+  try {
+    const raw = localStorage.getItem("checkoutPlan");
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw);
+
+    const billingMode = parsed.billingMode || parsed.billingCycle;
+
+    const paymentMode = ["emi", "installment"].includes(parsed.paymentMode)
+      ? "installment"
+      : parsed.paymentMode;
+
+    if (
+      !parsed?.planName ||
+      !["monthly", "yearly"].includes(billingMode) ||
+      !["full", "installment"].includes(paymentMode) ||
+      !Number.isFinite(Number(parsed.basePrice)) ||
+      Number(parsed.basePrice) <= 0
+    ) {
+      return null;
     }
-  }, []);
-  useEffect(() => {
-    let timer;
-    if (verifying) {
-      setProgress(0);
-      timer = setInterval(() => {
-        setProgress((prev) => (prev < 90 ? prev + 2 : prev));
-        // cap at 90% until backend resolves
-      }, 200);
+
+    if (paymentMode === "installment" && billingMode !== "yearly") {
+      return null;
     }
-    return () => clearInterval(timer);
-  }, [verifying]);
-  const animateTotal = (end) => {
-    let start = 0;
-    const duration = 1000;
-    const stepTime = 20;
-    let increment = (end - start) / (duration / stepTime);
 
-    let current = start;
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= end) {
-        current = end;
-        clearInterval(timer);
-      }
-      setAnimatedTotal(Math.floor(current));
-    }, stepTime);
-  };
-
-  if (!checkoutData) {
-    return <p className="text-center mt-20 text-gray-500">No plan selected.</p>;
+    return {
+      ...parsed,
+      billingMode,
+      billingCycle: billingMode,
+      paymentMode,
+      installmentCount: Number(parsed.installmentCount || 6),
+      installmentAmount: Number(
+        parsed.installmentAmount ||
+          parsed.emiMonthly ||
+          Math.ceil(Number(parsed.basePrice) / 6),
+      ),
+    };
+  } catch {
+    return null;
   }
+};
+export default function CheckoutPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, backendUrl, plan } = useContext(AppContext);
 
-  const { planName, basePrice, gst, total, duration } = checkoutData;
+  const subscription = plan?.subscription || {};
+  const [checkoutData, setCheckoutData] = useState(null);
+  const [checkoutIntent, setCheckoutIntent] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [discount, setDiscount] = useState(0);
+  const [couponError, setCouponError] = useState("");
+  const [applying, setApplying] = useState(false);
 
-  // ✅ Apply Coupon
-  const handleApplyCoupon = async () => {
-    if (!coupon.trim()) {
-      setCouponError("Enter a coupon code!");
-      toast.error("Enter a coupon code!");
+  useEffect(() => {
+    let intent = location.state || {};
+
+    // Supports page refresh after navigation.
+    if (!intent.checkoutType) {
+      try {
+        intent = JSON.parse(
+          sessionStorage.getItem("subscriptionCheckout") || "{}",
+        );
+      } catch {
+        intent = {};
+      }
+    }
+
+    const type = intent.checkoutType || "plan";
+
+    setCheckoutIntent({
+      ...intent,
+      checkoutType: type,
+    });
+
+    // Existing subscription installment payment.
+    if (type === "installment") {
+      const subscriptionId = intent.subscriptionId || subscription?._id;
+
+      const installmentNumber = Number(intent.installmentNumber);
+
+      const selectedInstallment = (subscription?.installments || []).find(
+        (item) => Number(item.number) === installmentNumber,
+      );
+
+      if (!subscriptionId || !installmentNumber || !selectedInstallment) {
+        toast.error(
+          "Installment details are unavailable. Please refresh your subscription.",
+        );
+        navigate("/client/My-Shop", { replace: true });
+        return;
+      }
+
+      setCheckoutData({
+        planName: subscription.planName,
+        billingMode: subscription.billingCycle || "yearly",
+        billingCycle: subscription.billingCycle || "yearly",
+        paymentMode: "installment",
+        basePrice: Number(subscription.basePrice || 0),
+        duration: "1Y",
+        selectedInstallment,
+        installmentCount: 6,
+      });
+
       return;
     }
+
+    // New plan or renewal purchase.
+    const parsed = safeParseCheckout();
+
+    if (!parsed) {
+      toast.error(
+        "Your plan selection is missing. Please select a plan again.",
+      );
+      navigate("/client/pricing", { replace: true });
+      return;
+    }
+
+    if (type === "renewal" && !parsed.renewalOf) {
+      toast.error("Renewal subscription details are missing.");
+      navigate("/client/My-Shop", { replace: true });
+      return;
+    }
+
+    setCheckoutData(parsed);
+  }, [
+    location.state,
+    navigate,
+    subscription?._id,
+    subscription?.planName,
+    subscription?.billingCycle,
+    subscription?.installments,
+  ]);
+
+  const checkoutType = checkoutIntent?.checkoutType || "plan";
+
+  const isExistingInstallment = checkoutType === "installment";
+  const isRenewal = checkoutType === "renewal";
+
+  const isEmi =
+    !isExistingInstallment && checkoutData?.paymentMode === "installment";
+
+  const isInstallmentPayment = isExistingInstallment || isEmi;
+
+  const schedule = useMemo(() => {
+    if (!checkoutData || !isEmi) return [];
+
+    return getInstallmentSchedule(
+      Number(checkoutData.basePrice),
+      Number(checkoutData.installmentAmount),
+      Number(checkoutData.installmentCount || 6),
+    );
+  }, [checkoutData, isEmi]);
+
+  const basePrice = Number(checkoutData?.basePrice || 0);
+
+  const fullGst = Math.round(basePrice * 0.18);
+  const fullTotal = basePrice + fullGst;
+
+  const firstInstallment = schedule[0];
+
+  const selectedInstallment = checkoutData?.selectedInstallment;
+
+  const amountDueBeforeDiscount = isExistingInstallment
+    ? Number(selectedInstallment?.totalAmount || 0)
+    : isEmi
+      ? Number(firstInstallment?.total || 0)
+      : fullTotal;
+
+  const amountDueNow = Math.max(0, amountDueBeforeDiscount - discount);
+  const handleApplyCoupon = async () => {
+    if (isEmi) {
+      setCouponError(
+        "Coupons are temporarily unavailable for installment payments. Please contact support.",
+      );
+      return;
+    }
+
+    if (!coupon.trim()) {
+      setCouponError("Enter a coupon code.");
+      return;
+    }
+
     try {
       setApplying(true);
       setCouponError("");
 
       const { data } = await axios.post(
         `${backendUrl}/api/subscription/apply-coupon`,
-        { code: String(coupon), totalAmount: total, userId: user.id },
-        { withCredentials: true }
+        {
+          code: coupon.trim(),
+          totalAmount: fullTotal,
+          userId: user?.id,
+        },
+        { withCredentials: true },
       );
 
-      if (data.success) {
-        setDiscount(data.discount);
-        setAppliedCoupon(coupon.toUpperCase()); // ✅ mark applied
-        animateTotal(total - data.discount);
-
-        toast.success(`🎉 Coupon applied! You saved ₹${data.discount}`);
-      } else {
-        setDiscount(0);
-        setAppliedCoupon(null);
-        animateTotal(total);
-        setCouponError(data.message || "Invalid coupon");
-        toast.error(data.message || "Invalid coupon");
+      if (!data?.success) {
+        throw new Error(data?.message || "Invalid coupon.");
       }
-    } catch (err) {
+
+      const nextDiscount = Math.min(Number(data.discount || 0), fullTotal);
+      setDiscount(nextDiscount);
+      setAppliedCoupon(coupon.trim().toUpperCase());
+      toast.success(`Coupon applied. You saved ${formatINR(nextDiscount)}.`);
+    } catch (error) {
       setDiscount(0);
       setAppliedCoupon(null);
-      animateTotal(total);
-      setCouponError(err?.response?.data?.message || "Something went wrong.");
-      toast.error(err?.response?.data?.message || "Something went wrong.");
-      console.error(err);
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Unable to apply coupon.";
+      setCouponError(message);
+      toast.error(message);
     } finally {
       setApplying(false);
     }
   };
 
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setDiscount(0);
+    setCoupon("");
+    setCouponError("");
+  };
 
   const handlePayment = async () => {
+    if (!checkoutData || loading || verifying) return;
+
+    if (!user) {
+      toast.error("Please sign in before purchasing a plan.");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      // If coupon applied, subtract discount, else use original total
-      const finalAmount = appliedCoupon ? total - discount : total;
+      const isInstallment = isInstallmentPayment;
 
-      const { data } = await axios.post(
-        `${backendUrl}/api/subscription/create-order`,
-        { planName, basePrice, gst, amount: finalAmount, duration },
-        { withCredentials: true }
+      let createOrderUrl = "";
+      let orderPayload = {};
+
+      if (isExistingInstallment) {
+        // Pay an existing subscription installment.
+        createOrderUrl = `${backendUrl}/api/subscription/installments/create-order`;
+
+        orderPayload = {
+          subscriptionId: checkoutIntent?.subscriptionId || subscription?._id,
+          installmentNumber: Number(checkoutIntent?.installmentNumber),
+        };
+      } else if (isInstallment) {
+        // First installment of a new subscription or renewal.
+        createOrderUrl = `${backendUrl}/api/subscription/installments/create-order`;
+
+        orderPayload = {
+          planName: checkoutData.planName,
+          billingMode: "yearly",
+          billingCycle: "yearly",
+          paymentMode: "installment",
+          duration: checkoutData.duration || "1Y",
+          currency: "INR",
+          purchaseType: isRenewal
+            ? "renewal"
+            : checkoutData.purchaseType || "base",
+          renewalOf: isRenewal
+            ? checkoutData.renewalOf
+            : checkoutData.renewalOf || undefined,
+          installmentNumber: 1,
+        };
+      } else {
+        // Full payment for a new subscription or renewal.
+        createOrderUrl = `${backendUrl}/api/subscription/create-order`;
+
+        orderPayload = {
+          planName: checkoutData.planName,
+          billingMode: checkoutData.billingMode,
+          billingCycle: checkoutData.billingMode,
+          paymentMode: "full",
+          duration: checkoutData.duration,
+          currency: "INR",
+          purchaseType: isRenewal
+            ? "renewal"
+            : checkoutData.purchaseType || "base",
+          renewalOf: isRenewal
+            ? checkoutData.renewalOf
+            : checkoutData.renewalOf || undefined,
+          basePrice,
+          gst: fullGst,
+          amount: amountDueNow,
+          coupon: appliedCoupon || null,
+          discount,
+        };
+      }
+
+      const { data } = await axios.post(createOrderUrl, orderPayload, {
+        withCredentials: true,
+      });
+
+      if (!data?.success || !data?.order?.id) {
+        throw new Error(data?.message || "Could not create payment order.");
+      }
+
+      const subscriptionId =
+        data.subscriptionId || checkoutIntent?.subscriptionId;
+
+      const installmentNumber = Number(
+        data.installment?.number || checkoutIntent?.installmentNumber || 1,
       );
 
-      const { order } = data;
+      if (isInstallment && !subscriptionId) {
+        throw new Error("Subscription ID missing from server response.");
+      }
+
+      if (!window.Razorpay) {
+        throw new Error(
+          "Razorpay checkout is not loaded. Please refresh and try again.",
+        );
+      }
+
+      const order = data.order;
 
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        image: "https://onlineshop4u.in/shop4ufav.png",
         amount: order.amount,
-        currency: "INR",
-        name: `${user?.firstname}`,
-        description: `${planName} Subscription`,
+        currency: order.currency || "INR",
+        name: "Online Shop 4U",
+        image: "https://onlineshop4u.in/shop4ufav.png",
+
+        description: isExistingInstallment
+          ? `${checkoutData.planName} - Installment ${installmentNumber} of 6`
+          : isInstallment
+            ? `${checkoutData.planName} - Installment 1 of 6`
+            : `${checkoutData.planName} Subscription`,
+
         order_id: order.id,
+
+        prefill: {
+          name: user?.firstname || "",
+          email: user?.email || "",
+          contact: user?.mobilenumber || "",
+        },
+
+        theme: { color: "#0f766e" },
+
+        modal: {
+          ondismiss: () => setLoading(false),
+        },
 
         handler: async (response) => {
           try {
-            setVerifying(true); // show overlay
-            setProgress(0); // reset progress
+            setVerifying(true);
 
-            const verify = await axios.post(
-              `${backendUrl}/api/subscription/verify-payment`,
-              {
-                ...response,
-                planName,
-                basePrice,
-                gst,
-                amount: finalAmount,
-                duration,
-                coupon: appliedCoupon || null,
-              },
-              { withCredentials: true }
+            const verifyUrl = isInstallment
+              ? `${backendUrl}/api/subscription/installments/verify-payment`
+              : `${backendUrl}/api/subscription/verify-payment`;
+
+            const verifyPayload = isInstallment
+              ? {
+                  subscriptionId,
+                  installmentNumber,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                }
+              : {
+                  ...response,
+                  planName: checkoutData.planName,
+                  basePrice,
+                  gst: fullGst,
+                  amount: amountDueNow,
+                  duration: checkoutData.duration,
+                  billingMode: checkoutData.billingMode,
+                  paymentMode: "full",
+                  purchaseType: isRenewal
+                    ? "renewal"
+                    : checkoutData.purchaseType || "base",
+                  renewalOf: checkoutData.renewalOf || undefined,
+                  coupon: appliedCoupon || null,
+                  discount,
+                };
+
+            const verified = await axios.post(verifyUrl, verifyPayload, {
+              withCredentials: true,
+            });
+
+            if (!verified.data?.success) {
+              throw new Error(
+                verified.data?.message || "Payment verification failed.",
+              );
+            }
+
+            // Clear checkout data only after successful verification.
+            localStorage.removeItem("checkoutPlan");
+            sessionStorage.removeItem("subscriptionCheckout");
+
+            toast.success(
+              isExistingInstallment
+                ? `Installment ${installmentNumber} paid successfully!`
+                : isInstallment
+                  ? "First installment paid successfully!"
+                  : isRenewal
+                    ? "Subscription renewed successfully!"
+                    : "Payment verified successfully!",
             );
 
-            // finish the progress bar
-            setProgress(100);
-
-            if (verify.data.success) {
-              toast.success("🎉 Payment verified! Redirecting…");
-              setTimeout(() => {
-                setVerifying(false);
-                navigate("/client/My-Shop"); // redirect AFTER bar finishes
-              }, 600);
-            } else {
-              toast.error("❌ Payment verification failed!");
-              setTimeout(() => setVerifying(false), 600);
-            }
+            navigate("/client/My-Shop", { replace: true });
           } catch (error) {
-            toast.error("❌ Server error while verifying payment!");
-            console.error(error);
-            setTimeout(() => setVerifying(false), 600);
+            console.error(
+              "Payment verification error:",
+              error.response?.data || error,
+            );
+
+            toast.error(
+              error?.response?.data?.message ||
+                error?.message ||
+                "Payment verification failed. Contact support before retrying.",
+            );
+          } finally {
+            setVerifying(false);
+            setLoading(false);
           }
         },
-
-        prefill: {
-          name: `${user?.firstname}`,
-          email: `${user?.email}`,
-          contact: `${user?.mobilenumber}`,
-        },
-        theme: { color: "#600697" },
       };
 
-      new window.Razorpay(options).open();
-    } catch (err) {
-      toast.error("❌ Payment failed, try again!");
-      console.error(err);
-    } finally {
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on("payment.failed", (response) => {
+        console.error("Razorpay payment failed:", response.error);
+
+        toast.error(
+          response?.error?.description || "Payment failed. Please try again.",
+        );
+
+        setLoading(false);
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error("Checkout payment error:", error.response?.data || error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to start payment.",
+      );
+
       setLoading(false);
     }
   };
 
+  if (!checkoutData) {
+    return (
+      <div className="grid min-h-[60vh] place-items-center bg-slate-50 px-4">
+        <div className="text-center">
+          <LoaderCircle className="mx-auto mb-3 h-7 w-7 animate-spin text-teal-600" />
+          <p className="text-sm text-slate-500">Preparing your checkout…</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-indigo-50 to-white py-2 px-2 sm:px-4">
-      <NavLink
-        to={"/client/My-Shop"}
-        className={`flex gap-3 items-center text-gray-600 font-medium mb-6 hover:underline ${
-          verifying ? "opacity-30 bg-lime-50" : ""
-        }`}
-      >
-        <FaArrowLeft /> Back
-      </NavLink>
-
-      <div
-        className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 ${
-          verifying ? "opacity-30 bg-lime-50" : ""
-        }`}
-      >
-
-       {/* Billing Information */}
-<motion.div
-  initial={{ opacity: 0, y: 20 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.5 }}
-  className="lg:col-span-2 rounded-md bg-white border border-gray-200 shadow-xl overflow-hidden"
->
-  {/* Header */}
-  <div className="from-[#469e5e] to-[#64ce80]  bg-gradient-to-r px-8 py-6 text-white">
-    <div className="flex items-center justify-between">
-      <div>
-        <h2 className="text-3xl font-bold">Billing Information</h2>
-
-        <p className="text-indigo-100 mt-1 text-sm">
-          Please verify your billing details before proceeding to payment.
-        </p>
-      </div>
-
-      <div className="hidden sm:flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 backdrop-blur">
-        <HiShieldCheck className="text-xl" />
-        <span className="text-sm font-medium">Secure Checkout</span>
-      </div>
-    </div>
-  </div>
-
-  {/* Form */}
-  <div className="p-8">
-    <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-      {/* Full Name */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Full Name
-        </label>
-
-        <div className="relative">
-          <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-
-          <input
-            type="text"
-            value={user?.firstname || ""}
-            readOnly
-            className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-12 pr-4 text-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition"
-          />
-        </div>
-      </div>
-
-      {/* Mobile */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Mobile Number
-        </label>
-
-        <div className="relative">
-          <FaPhoneAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-
-          <input
-            type="text"
-            value={user?.mobilenumber || ""}
-            readOnly
-            className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-12 pr-4 text-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition"
-          />
-        </div>
-      </div>
-
-      {/* Email */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Email Address
-        </label>
-
-        <div className="relative">
-          <MdEmail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
-
-          <input
-            type="email"
-            value={user?.email || ""}
-            readOnly
-            className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-12 pr-4 text-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition"
-          />
-        </div>
-      </div>
-
-      {/* State */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          State
-        </label>
-
-        <div className="relative">
-          <MdLocationCity className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
-
-          <input
-            type="text"
-            value="Tamil Nadu"
-            readOnly
-            className="w-full rounded-xl border border-gray-300 bg-gray-50 py-3 pl-12 pr-4 text-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition"
-          />
-        </div>
-      </div>
-
-      {/* Address */}
-      <div className="md:col-span-2">
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Billing Address
-        </label>
-
-        <div className="relative">
-          <FaMapMarkerAlt className="absolute left-4 top-5 text-gray-400" />
-
-          <textarea
-            id="address"
-            rows={4}
-            placeholder="Enter your billing address (optional)"
-            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-12 pr-4 text-gray-700 resize-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition"
-          />
-        </div>
-      </div>
-    </form>
-
-    {/* Bottom Notice */}
-    <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-5 flex items-start gap-4">
-      <div className="rounded-full bg-indigo-600 p-2">
-        <HiShieldCheck className="text-white text-lg" />
-      </div>
-
-      <div>
-        <h4 className="font-semibold text-gray-800">
-          Your information is secure
-        </h4>
-
-        <p className="text-sm text-gray-600 mt-1">
-          We use SSL encryption to protect your personal information. Your
-          billing details are used only for payment verification and invoice
-          generation.
-        </p>
-      </div>
-    </div>
-  </div>
-</motion.div>
-
-    
-  {/* Order Summary */}
-<motion.div
-  initial={{ opacity: 0, x: 30 }}
-  animate={{ opacity: 1, x: 0 }}
-  transition={{ duration: 0.6 }}
-  className="lg:sticky lg:top-6 h-fit mb-15 sm:mb-0"
->
-  <div className="overflow-hidden rounded-md border border-gray-200 bg-white shadow-xl">
-
-    {/* Header */}
-    <div className="to-[#469e5e] from-[#64ce80]  bg-gradient-to-r p-6 text-white">
-      <h2 className="text-2xl font-bold">
-        Order Summary
-      </h2>
-
-      <p className="text-indigo-100 mt-1 text-sm">
-        Review your subscription before payment.
-      </p>
-    </div>
-
-    <div className="p-2">
-
-      {/* Plan Card */}
-
-      <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-2 mb-6">
-
-        <div className="flex justify-between items-start">
-
-          <div>
-
-            <p className="text-xs uppercase tracking-wider text-indigo-600 font-semibold">
-              Selected Plan
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mt-1">
-              {planName}
-            </h3>
-
-          </div>
-
-          <FaCheckCircle className="text-2xl text-green-500" />
-
-        </div>
-
-      </div>
-
-      {/* Price Details */}
-
-      <div className="space-y-4">
-
-        <div className="flex justify-between text-gray-600">
-
-          <span>Subscription</span>
-
-          <span className="font-semibold">
-            ₹{basePrice}
-          </span>
-
-        </div>
-
-        <div className="flex justify-between text-gray-600">
-
-          <span>GST (18%)</span>
-
-          <span>
-            ₹{gst}
-          </span>
-
-        </div>
-
-        {discount > 0 && (
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex justify-between text-green-600 font-semibold"
-          >
-
-            <span>Coupon Discount</span>
-
-            <span>-₹{discount}</span>
-
-          </motion.div>
-
-        )}
-
-        <div className="border-t pt-4 flex justify-between">
-
-          <span className="text-lg font-bold text-gray-900">
-            Total
-          </span>
-
-          <motion.span
-            key={animatedTotal}
-            initial={{ scale: .8 }}
-            animate={{ scale: 1 }}
-            className="text-2xl font-extrabold text-indigo-600"
-          >
-            ₹{animatedTotal}
-          </motion.span>
-
-        </div>
-
-      </div>
-
-      {/* Coupon */}
-
-      <div className="mt-8">
-
-        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-3">
-
-          <HiOutlineTicket />
-
-          Coupon Code
-
-        </label>
-
-        {appliedCoupon ? (
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="rounded-sm border border-green-300 bg-green-50 p-4"
-          >
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="font-semibold text-green-700">
-
-                  Coupon Applied
-
-                </p>
-
-                <p className="text-sm text-green-600">
-
-                  {appliedCoupon}
-
-                </p>
-
-                <p className="text-sm mt-1">
-
-                  Saved ₹{discount}
-
-                </p>
-
-              </div>
-
-              <button
-                onClick={() => {
-                  setAppliedCoupon(null);
-                  setDiscount(0);
-                  animateTotal(total);
-                  setCoupon("");
-                }}
-                className="text-red-500 hover:text-red-600 font-semibold"
-              >
-                Remove
-              </button>
-
-            </div>
-
-          </motion.div>
-
-        ) : (
-
-          <>
-
-            <div className="flex gap-3">
-
-              <div className="relative flex-1">
-
-                <FaTag className="absolute left-4 top-4 text-gray-400" />
-
-                <input
-                  value={coupon}
-                  onChange={(e)=>setCoupon(e.target.value)}
-                  placeholder="Enter coupon"
-                  className="w-full rounded-sm border border-gray-300 pl-11 pr-4 py-3 outline-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500"
-                />
-
-              </div>
-
-              <button
-                disabled={applying}
-                onClick={handleApplyCoupon}
-                className="rounded-sm bg-green-600 hover:bg-green-700 px-5 text-white font-semibold transition"
-              >
-
-                {applying ? "Applying..." : "Apply"}
-
-              </button>
-
-            </div>
-
-            {couponError && (
-
-              <p className="text-red-500 text-sm mt-2">
-
-                {couponError}
-
-              </p>
-
-            )}
-
-          </>
-
-        )}
-
-      </div>
-
-      {/* Security */}
-
-      <div className="mt-8 rounded-sm bg-gray-50 border border-gray-400 p-3">
-
-        <div className="flex items-start gap-3">
-
-          <FaShieldAlt className="text-indigo-600 mt-1" />
-
-          <div>
-
-            <h4 className="font-semibold">
-
-              Secure Payment
-
-            </h4>
-
-            <p className="text-sm text-gray-600 mt-1">
-
-              SSL encrypted payment with instant subscription activation after successful verification.
-
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* Pay Button */}
-
-      <div className="mt-8">
-
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: .98 }}
-          disabled={loading}
-          onClick={handlePayment}
-          className={`w-full rounded-sm py-4 font-bold text-lg shadow-lg flex justify-center items-center gap-3 transition
-
-          ${
-            loading
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-gradient-to-r from-indigo-600 to-blue-600 hover:shadow-indigo-300 text-white"
+    <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl">
+        <NavLink
+          to={
+            isExistingInstallment || isRenewal
+              ? "/client/My-Shop"
+              : "/client/pricing"
           }
-
-          `}
+          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-teal-700"
         >
+          <ArrowLeft size={16} />
+          {isExistingInstallment
+            ? `Installment ${checkoutIntent?.installmentNumber}`
+            : isEmi
+              ? "6 monthly installments"
+              : isRenewal
+                ? "Annual renewal"
+                : "Full payment"}
+        </NavLink>
 
-          <FaLock />
-
-          {loading
-            ? "Processing Payment..."
-            : `Pay ₹${animatedTotal}`}
-
-        </motion.button>
-
-      </div>
-
-      {/* Payment Methods */}
-
-      <div className="mt-6 text-center">
-
-        <div className="flex justify-center gap-3 text-gray-500 text-2xl">
-
-          <BsCreditCard2Front />
-
-          <FaLock />
-
-          <FaShieldAlt />
-
+        <div className="mb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">
+            Online Shop 4U
+          </p>
+          <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+            Secure checkout
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Review your subscription and payment details before continuing.
+          </p>
         </div>
 
-        <p className="text-xs text-gray-500 mt-2">
-
-          UPI • Credit Card • Debit Card • Net Banking • Wallets
-
-        </p>
-
-      </div>
-
-    </div>
-
-  </div>
-</motion.div>
-      </div>
-      {verifying && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
-          className="fixed left-0 top-0 inset-0 bg-transparent bg-opacity-100 flex flex-col items-center justify-center z-[9999] h-full w-full"
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="bg-white border border-gray-300 p-8 rounded-2xl shadow-md flex flex-col items-center gap-5 max-w-sm w-full text-center"
+        <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
           >
-            {/* Spinner */}
-            <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-
-            {/* Main Message */}
-            <p className="text-xl font-semibold text-gray-800">
-              Verifying your payment…
-            </p>
-
-            {/* Apology / Waiting Note */}
-            <p className="text-sm text-gray-500">
-              Thanks for your patience 🙏 This may take a few seconds while we
-              confirm your transaction securely.
-            </p>
-
-            {/* Progress Bar */}
-            <div className="w-full bg-gray-200 rounded-full h-2 mt-2 overflow-hidden">
-              <motion.div
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.4 }}
-                className="h-2 bg-indigo-600 rounded-full"
-              />
+            <div className="bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-5 text-white sm:px-7">
+              <div className="flex items-center gap-2">
+                <ShieldCheck size={20} />
+                <span className="text-xs font-bold uppercase tracking-wider text-white/80">
+                  Billing information
+                </span>
+              </div>
+              <h2 className="mt-2 text-xl font-extrabold">
+                Your account details
+              </h2>
+              <p className="mt-1 text-sm text-white/80">
+                Confirm the account that will own this subscription.
+              </p>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
 
-      <style>{`
-        .input-style {
-          padding: 12px;
-          border: 1px solid #d1d5db;
-          border-radius: 8px;
-          font-size: 14px;
-          color: #374151;
-          transition: all 0.2s ease;
-        }
-        .input-style:focus {
-          outline: none;
-          border-color: #a78bfa;
-          box-shadow: 0 0 0 2px #ddd6fe;
-        }
-      `}</style>
+            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7">
+              {[
+                { label: "Full name", value: user?.firstname, Icon: UserRound },
+                {
+                  label: "Mobile number",
+                  value: user?.mobilenumber,
+                  Icon: Phone,
+                },
+                { label: "Email address", value: user?.email, Icon: Mail },
+                { label: "Billing state", value: "Tamil Nadu", Icon: MapPin },
+              ].map(({ label, value, Icon }) => (
+                <div key={label}>
+                  <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                    {label}
+                  </label>
+                  <div className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3">
+                    <Icon size={15} className="shrink-0 text-slate-400" />
+                    <span className="truncate text-sm font-medium text-slate-700">
+                      {value || "Not available"}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mx-5 mb-5 flex gap-3 rounded-xl border border-teal-100 bg-teal-50 p-4 sm:mx-7 sm:mb-7">
+              <LockKeyhole
+                className="mt-0.5 shrink-0 text-teal-700"
+                size={18}
+              />
+              <div>
+                <p className="text-sm font-bold text-slate-800">
+                  Secure payment
+                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">
+                  Payment details are handled by Razorpay. Online Shop 4U does
+                  not store your card or UPI credentials.
+                </p>
+              </div>
+            </div>
+          </motion.section>
+
+          <motion.aside
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08 }}
+            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-5"
+          >
+            <div className="border-b border-slate-100 px-5 py-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Order summary
+              </p>
+              <div className="mt-3 flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-black text-slate-900">
+                    {checkoutData.planName}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {checkoutData.billingMode === "yearly"
+                      ? "12-month subscription"
+                      : "Monthly subscription"}
+                  </p>
+                </div>
+                <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+                  {isEmi ? "6-month EMI" : "Full payment"}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-4 p-5">
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between gap-3 text-slate-600">
+                  <span>Plan price</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatINR(basePrice)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3 text-slate-600">
+                  <span>GST (18%)</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatINR(fullGst)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3 border-t border-slate-100 pt-3 font-bold text-slate-900">
+                  <span>Annual total including GST</span>
+                  <span>{formatINR(fullTotal)}</span>
+                </div>
+              </div>
+
+              {isEmi && !isExistingInstallment && (
+                <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-4">
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-teal-900">
+                    <CalendarClock size={17} />
+                    Your 6-installment schedule
+                  </div>
+                  <p className="mt-1 text-xs leading-5 text-teal-800/80">
+                    The annual plan price is split into six base installments.
+                    GST is added to each installment.
+                  </p>
+
+                  <div className="mt-3 space-y-2">
+                    {schedule.map((item) => (
+                      <div
+                        key={item.installmentNumber}
+                        className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs ${
+                          item.installmentNumber === 1
+                            ? "bg-white ring-1 ring-teal-200"
+                            : "bg-white/60"
+                        }`}
+                      >
+                        <div>
+                          <p className="font-bold text-slate-800">
+                            Installment {item.installmentNumber}
+                            {item.installmentNumber === 1 ? " · Due today" : ""}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-slate-500">
+                            {formatINR(item.baseAmount)} + GST{" "}
+                            {formatINR(item.gst)}
+                          </p>
+                        </div>
+                        <span className="font-extrabold text-slate-900">
+                          {formatINR(item.total)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[10px] leading-4 text-teal-900/70">
+                    EMI amounts are rounded to the nearest rupee. The final
+                    installment is adjusted so the six base installments equal
+                    the annual plan price.
+                  </p>
+                </div>
+              )}
+
+              {!isEmi && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs leading-5 text-slate-600">
+                    Your full subscription amount, including GST, is payable in
+                    one payment.
+                  </p>
+                </div>
+              )}
+              {isExistingInstallment && (
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+                  <p className="text-sm font-extrabold text-emerald-900">
+                    Installment {checkoutIntent?.installmentNumber} of 6
+                  </p>
+
+                  <p className="mt-1 text-xs text-emerald-800">
+                    Due date:{" "}
+                    {checkoutData.selectedInstallment?.dueDate
+                      ? new Date(
+                          checkoutData.selectedInstallment.dueDate,
+                        ).toLocaleDateString("en-IN")
+                      : "Not available"}
+                  </p>
+
+                  <p className="mt-3 text-2xl font-black text-emerald-800">
+                    {formatINR(amountDueNow)}
+                  </p>
+
+                  <p className="mt-1 text-xs text-emerald-700">
+                    Payment for your existing subscription.
+                  </p>
+                </div>
+              )}
+              {isEmi ? (
+                <div className="rounded-xl bg-slate-900 p-4 text-white">
+                  <p className="text-xs font-semibold text-slate-300">
+                    Due today · Installment 1 of 6
+                  </p>
+                  <p className="mt-1 text-3xl font-black">
+                    {formatINR(amountDueNow)}
+                  </p>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    Includes first installment GST of{" "}
+                    {formatINR(firstInstallment?.gst)}.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl bg-slate-900 p-4 text-white">
+                  <p className="text-xs font-semibold text-slate-300">
+                    Pay today
+                  </p>
+                  <p className="mt-1 text-3xl font-black">
+                    {formatINR(amountDueNow)}
+                  </p>
+                </div>
+              )}
+
+              {!isInstallmentPayment && (
+                <div>
+                  <label className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+                    <TicketPercent size={15} /> Coupon code
+                  </label>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                      <div>
+                        <p className="text-xs font-bold text-emerald-800">
+                          {appliedCoupon} applied
+                        </p>
+                        <p className="mt-0.5 text-xs text-emerald-700">
+                          You saved {formatINR(discount)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="text-xs font-bold text-rose-600"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        value={coupon}
+                        onChange={(event) => setCoupon(event.target.value)}
+                        placeholder="Enter coupon"
+                        className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                      />
+                      <button
+                        type="button"
+                        disabled={applying}
+                        onClick={handleApplyCoupon}
+                        className="rounded-xl bg-slate-900 px-4 text-xs font-bold text-white disabled:opacity-50"
+                      >
+                        {applying ? "Applying…" : "Apply"}
+                      </button>
+                    </div>
+                  )}
+                  {couponError && (
+                    <p className="mt-2 text-xs text-rose-600">{couponError}</p>
+                  )}
+                </div>
+              )}
+
+              {isEmi && !isExistingInstallment && (
+                <div className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                  <Info size={16} className="mt-0.5 shrink-0 text-amber-700" />
+                  <p className="text-[11px] leading-5 text-amber-900">
+                    This is a six-payment installment arrangement, not an
+                    automatic bank EMI. Future installments must be collected
+                    and recorded by your subscription system.
+                  </p>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handlePayment}
+                disabled={loading || verifying}
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading || verifying ? (
+                  <LoaderCircle size={17} className="animate-spin" />
+                ) : (
+                  <CreditCard size={17} />
+                )}
+                {verifying
+                  ? "Verifying payment…"
+                  : loading
+                    ? "Opening secure payment…"
+                    : `Pay ${formatINR(amountDueNow)}`}
+              </button>
+
+              <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400">
+                <BadgeCheck size={13} />
+                Secure checkout powered by Razorpay
+              </div>
+            </div>
+          </motion.aside>
+        </div>
+      </div>
+
+      {verifying && (
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-7 text-center shadow-2xl">
+            <LoaderCircle className="mx-auto h-10 w-10 animate-spin text-teal-600" />
+            <h3 className="mt-4 text-lg font-extrabold text-slate-900">
+              Verifying payment
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Please keep this window open while we confirm your transaction.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

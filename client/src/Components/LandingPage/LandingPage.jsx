@@ -137,11 +137,53 @@ const featureCards = [
   },
 ];
 
+// const plans = [
+//   {
+//     name: "Welcome",
+//     monthly: 499,
+//     yearly: 4999,
+//     products: 30,
+//     categories: 5,
+//     domain: "Subdomain",
+//     tone: "yellow",
+//   },
+//   {
+//     name: "Starter",
+//     monthly: 999,
+//     yearly: 9999,
+//     products: 75,
+//     categories: 10,
+//     domain: "Custom domain",
+//     tone: "lavender",
+//   },
+//   {
+//     name: "Business",
+//     monthly: 1999,
+//     yearly: 14999,
+//     products: 150,
+//     categories: 15,
+//     domain: "Custom domain",
+//     tone: "rose",
+//     popular: true,
+//   },
+//   {
+//     name: "Premium",
+//     monthly: 2999,
+//     yearly: 24999,
+//     products: 300,
+//     categories: 25,
+//     domain: "Custom domain",
+//     tone: "peach",
+//   },
+// ];
+
 const plans = [
   {
     name: "Welcome",
-    monthly: 999,
-    yearly: 6999,
+    monthly: 499,
+    yearly: 3999,
+    emiMonthly: 667,
+    emiMonths: 6,
     products: 30,
     categories: 5,
     domain: "Subdomain",
@@ -149,8 +191,10 @@ const plans = [
   },
   {
     name: "Starter",
-    monthly: 1999,
-    yearly: 9999,
+    monthly: 999,
+    yearly: 5999,
+    emiMonthly: 1000,
+    emiMonths: 6,
     products: 75,
     categories: 10,
     domain: "Custom domain",
@@ -158,8 +202,10 @@ const plans = [
   },
   {
     name: "Business",
-    monthly: 3999,
-    yearly: 14999,
+    monthly: 1999,
+    yearly: 9999,
+    emiMonthly: 1667,
+    emiMonths: 6,
     products: 150,
     categories: 15,
     domain: "Custom domain",
@@ -168,8 +214,10 @@ const plans = [
   },
   {
     name: "Premium",
-    monthly: 4999,
-    yearly: 24999,
+    monthly: 2999,
+    yearly: 14999,
+    emiMonthly: 2500,
+    emiMonths: 6,
     products: 300,
     categories: 25,
     domain: "Custom domain",
@@ -194,8 +242,14 @@ function Reveal({ children, delay = 0, className = "" }) {
     </motion.div>
   );
 }
+
 function PlanCard({ plan, productType, yearly }) {
   const popular = Boolean(plan.popular);
+
+  const selectedPrice = yearly ? plan.yearly : plan.monthly;
+
+  const emiFinalInstallment =
+    plan.yearly - plan.emiMonthly * (plan.emiMonths - 1);
 
   const cardThemes = {
     yellow: {
@@ -290,7 +344,7 @@ function PlanCard({ plan, productType, yearly }) {
         </div>
 
         {/* Price */}
-        <div className="mt-5 sm:mt-7">
+        {/* <div className="mt-5 sm:mt-7">
           <div className="flex flex-wrap items-baseline gap-x-1.5">
             <span className="text-[2.2rem] font-black leading-none tracking-[-0.065em] text-[#25172e] sm:text-[2.65rem]">
               ₹{Number(plan.price).toLocaleString("en-IN")}
@@ -304,6 +358,44 @@ function PlanCard({ plan, productType, yearly }) {
           <p className="mt-2 text-[11px] text-[#8b7d8d]">
             {yearly ? "Billed annually" : "Billed monthly"}
           </p>
+        </div> */}
+
+        {/* Price */}
+        <div className="mt-5 sm:mt-7">
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-[2.2rem] font-black leading-none tracking-[-0.065em] text-[#25172e] sm:text-[2.65rem]">
+              ₹{Number(selectedPrice).toLocaleString("en-IN")}
+            </span>
+
+            <span className="text-xs font-medium text-[#83758a]">
+              / {yearly ? "year" : "month"}
+            </span>
+          </div>
+
+          {yearly ? (
+            <div className="mt-3 rounded-xl border border-[#e9dce8] bg-white/80 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#49334b]">
+                  6-month EMI
+                </span>
+
+                <span className="text-sm font-black text-[#a34e70]">
+                  ₹{plan.emiMonthly.toLocaleString("en-IN")}/mo
+                </span>
+              </div>
+
+              <p className="mt-1.5 text-[10px] leading-4 text-[#817487]">
+                First 5 installments: ₹{plan.emiMonthly.toLocaleString("en-IN")}
+              </p>
+
+              <p className="text-[10px] leading-4 text-[#817487]">
+                Final installment: ₹
+                {emiFinalInstallment.toLocaleString("en-IN")}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-2 text-[11px] text-[#8b7d8d]">Billed monthly</p>
+          )}
         </div>
 
         {/* CTA */}
@@ -470,7 +562,7 @@ export default function LandingPage() {
   } = useContext(AppContext);
 
   const navigate = useNavigate();
-  const [yearly, setYearly] = useState(true);
+  const [yearly, setYearly] = useState(false);
   const [productType, setProductType] = useState("store");
   const [activeCategory, setActiveCategory] = useState("All templates");
 
@@ -2547,7 +2639,174 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                 </h2>
               </div>
             </Reveal>
+            <div>
+              <p className=" mt-2 max-w-2xl text-sm leading-7 text-[#776b80] sm:text-base sm:leading-6">
+                Everything you need to launch and grow your online business.
+                Start with the right package and scale when you are ready.
+              </p>
 
+              {/* Reassurance points */}
+              <div className="mt-2 flex flex-wrap items-center justify-start gap-x-5 gap-y-2 text-xs font-semibold text-[#65566e]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 size={15} className="text-emerald-600" />
+                  Responsive storefront
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 size={15} className="text-emerald-600" />
+                  Flexible plans
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 size={15} className="text-emerald-600" />
+                  Room to grow
+                </span>
+              </div>
+            </div>
+            {/* Pricing controls */}
+            <Reveal delay={0.1}>
+              <div className=" mt-2 max-w-7xl rounded-[10px] border border-[#eee2e9] bg-white/85 p-3 shadow-[0_12px_45px_-30px_rgba(70,42,75,0.25)] backdrop-blur sm:mt-2 sm:p-2">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  {/* Billing interval */}
+                  <div className="min-w-0">
+                    <p className="mb-2.5 px-1 text-xs font-extrabold text-[#3a2a41]">
+                      Billing interval
+                    </p>
+
+                    <div
+                      className="grid grid-cols-2 gap-4 rounded-sm bg-[#f6f0f4] p-1"
+                      role="group"
+                      aria-label="Billing interval"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setYearly(false)}
+                        aria-pressed={!yearly}
+                        className={cx(
+                          "rounded-sm px-3 py-3 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
+                          !yearly
+                            ? "bg-[#49334b] text-white shadow-md border border-[#49334b]"
+                            : "text-[#817287] hover:text-[#49334b]  border border-gray-300",
+                        )}
+                      >
+                        Monthly
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setYearly(true)}
+                        aria-pressed={yearly}
+                        className={cx(
+                          "rounded-sm px-3 py-3 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
+                          yearly
+                            ? "bg-[#49334b] text-white shadow-md"
+                            : "text-[#817287] hover:text-[#49334b]",
+                        )}
+                      >
+                        Annually
+                        <span
+                          className={cx(
+                            "ml-1.5 inline-block text-[9px] sm:text-[10px]",
+                            yearly ? "text-[#f9d9e8]" : "text-emerald-700",
+                          )}
+                        >
+                          Save more
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Product type */}
+                  <div className="min-w-0 flex-1 lg:max-w-[530px]">
+                    <p className="mb-2.5 px-1 text-xs font-extrabold text-[#3a2a41]">
+                      Choose your solution
+                    </p>
+
+                    <div
+                      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                      role="group"
+                      aria-label="Product type"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setProductType("store")}
+                        aria-pressed={productType === "store"}
+                        className={cx(
+                          "flex min-h-[54px] min-w-0 items-center gap-3 rounded-sm border px-3 py-3 text-left transition-all duration-300 sm:px-4",
+                          productType === "store"
+                            ? "border-[#d7b1c7] bg-[#fff0f6] shadow-sm"
+                            : "border-[#eee5ec] bg-white hover:border-[#ddc6d5]",
+                        )}
+                      >
+                        <span
+                          className={cx(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                            productType === "store"
+                              ? "bg-[#49334b] text-white"
+                              : "bg-[#f5edf3] text-[#71566f]",
+                          )}
+                        >
+                          <ShoppingBag size={18} />
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-extrabold text-[#36263d] sm:text-sm">
+                            Ecommerce store
+                          </span>
+                          <span className="mt-1 block text-[10px] text-[#897c8f]">
+                            Build your online shop
+                          </span>
+                        </span>
+
+                        {productType === "store" && (
+                          <CheckCircle2
+                            size={17}
+                            className="shrink-0 text-[#a34e70]"
+                          />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setProductType("app")}
+                        aria-pressed={productType === "app"}
+                        className={cx(
+                          "flex min-h-[54px] min-w-0 items-center gap-3 rounded-sm border px-3 py-3 text-left transition-all duration-300 sm:px-4",
+                          productType === "app"
+                            ? "border-[#d5c5f0] bg-[#f4efff] shadow-sm"
+                            : "border-[#eee5ec] bg-white hover:border-[#d8c9ed]",
+                        )}
+                      >
+                        <span
+                          className={cx(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                            productType === "app"
+                              ? "bg-[#6b4a96] text-white"
+                              : "bg-[#f0eafb] text-[#71579a]",
+                          )}
+                        >
+                          <Smartphone size={18} />
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-extrabold text-[#36263d] sm:text-sm">
+                            Store + Android app
+                          </span>
+                          <span className="mt-1 block text-[10px] text-[#897c8f]">
+                            Extend your mobile reach
+                          </span>
+                        </span>
+
+                        {productType === "app" && (
+                          <CheckCircle2
+                            size={17}
+                            className="shrink-0 text-[#7853a6]"
+                          />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
             {/* Responsive Plan Cards */}
             <div className="mx-auto mt-5 max-w-7xl sm:mt-6">
               {/* MOBILE — Swipe + Auto Pricing Carousel */}
@@ -2708,174 +2967,6 @@ focus-visible:ring-[#b75e7c] focus-visible:ring-offset-2"
                 </div>
               )}
             </div>
-            <div>
-              <p className=" mt-2 max-w-2xl text-sm leading-7 text-[#776b80] sm:text-base sm:leading-6">
-                Everything you need to launch and grow your online business.
-                Start with the right package and scale when you are ready.
-              </p>
-
-              {/* Reassurance points */}
-              <div className="mt-2 flex flex-wrap items-center justify-start gap-x-5 gap-y-2 text-xs font-semibold text-[#65566e]">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-emerald-600" />
-                  Responsive storefront
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-emerald-600" />
-                  Flexible plans
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-emerald-600" />
-                  Room to grow
-                </span>
-              </div>
-            </div>
-            {/* Pricing controls */}
-            <Reveal delay={0.1}>
-              <div className=" mt-2 max-w-7xl rounded-[10px] border border-[#eee2e9] bg-white/85 p-3 shadow-[0_12px_45px_-30px_rgba(70,42,75,0.25)] backdrop-blur sm:mt-2 sm:p-2">
-                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                  {/* Billing interval */}
-                  <div className="min-w-0">
-                    <p className="mb-2.5 px-1 text-xs font-extrabold text-[#3a2a41]">
-                      Billing interval
-                    </p>
-
-                    <div
-                      className="grid grid-cols-2 gap-4 rounded-sm bg-[#f6f0f4] p-1"
-                      role="group"
-                      aria-label="Billing interval"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setYearly(false)}
-                        aria-pressed={!yearly}
-                        className={cx(
-                          "rounded-sm px-3 py-3 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
-                          !yearly
-                            ? "bg-white text-[#49334b] shadow-sm border border-[#49334b]"
-                            : "text-[#817287] hover:text-[#49334b]  border border-gray-300",
-                        )}
-                      >
-                        Monthly
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setYearly(true)}
-                        aria-pressed={yearly}
-                        className={cx(
-                          "rounded-sm px-3 py-3 text-xs font-bold transition-all duration-300 sm:px-5 sm:text-sm",
-                          yearly
-                            ? "bg-[#49334b] text-white shadow-md"
-                            : "text-[#817287] hover:text-[#49334b]",
-                        )}
-                      >
-                        Annually
-                        <span
-                          className={cx(
-                            "ml-1.5 inline-block text-[9px] sm:text-[10px]",
-                            yearly ? "text-[#f9d9e8]" : "text-emerald-700",
-                          )}
-                        >
-                          Save more
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Product type */}
-                  <div className="min-w-0 flex-1 lg:max-w-[530px]">
-                    <p className="mb-2.5 px-1 text-xs font-extrabold text-[#3a2a41]">
-                      Choose your solution
-                    </p>
-
-                    <div
-                      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-                      role="group"
-                      aria-label="Product type"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setProductType("store")}
-                        aria-pressed={productType === "store"}
-                        className={cx(
-                          "flex min-h-[54px] min-w-0 items-center gap-3 rounded-sm border px-3 py-3 text-left transition-all duration-300 sm:px-4",
-                          productType === "store"
-                            ? "border-[#d7b1c7] bg-[#fff0f6] shadow-sm"
-                            : "border-[#eee5ec] bg-white hover:border-[#ddc6d5]",
-                        )}
-                      >
-                        <span
-                          className={cx(
-                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
-                            productType === "store"
-                              ? "bg-[#49334b] text-white"
-                              : "bg-[#f5edf3] text-[#71566f]",
-                          )}
-                        >
-                          <ShoppingBag size={18} />
-                        </span>
-
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-xs font-extrabold text-[#36263d] sm:text-sm">
-                            Ecommerce store
-                          </span>
-                          <span className="mt-1 block text-[10px] text-[#897c8f]">
-                            Build your online shop
-                          </span>
-                        </span>
-
-                        {productType === "store" && (
-                          <CheckCircle2
-                            size={17}
-                            className="shrink-0 text-[#a34e70]"
-                          />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setProductType("app")}
-                        aria-pressed={productType === "app"}
-                        className={cx(
-                          "flex min-h-[54px] min-w-0 items-center gap-3 rounded-sm border px-3 py-3 text-left transition-all duration-300 sm:px-4",
-                          productType === "app"
-                            ? "border-[#d5c5f0] bg-[#f4efff] shadow-sm"
-                            : "border-[#eee5ec] bg-white hover:border-[#d8c9ed]",
-                        )}
-                      >
-                        <span
-                          className={cx(
-                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
-                            productType === "app"
-                              ? "bg-[#6b4a96] text-white"
-                              : "bg-[#f0eafb] text-[#71579a]",
-                          )}
-                        >
-                          <Smartphone size={18} />
-                        </span>
-
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-xs font-extrabold text-[#36263d] sm:text-sm">
-                            Store + Android app
-                          </span>
-                          <span className="mt-1 block text-[10px] text-[#897c8f]">
-                            Extend your mobile reach
-                          </span>
-                        </span>
-
-                        {productType === "app" && (
-                          <CheckCircle2
-                            size={17}
-                            className="shrink-0 text-[#7853a6]"
-                          />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
           </div>
         </section>
         {/* Final CTA */}

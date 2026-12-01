@@ -658,7 +658,7 @@ const UpdateShopForm = ({
 
   return (
     <>
-      <motion.div className="shop_form_container fixed inset-0 bg-white flex items-center justify-center z-[1000]">
+      <motion.div className="shop_form_container fixed inset-0 bg-white overflow-x-hidden flex items-center justify-center z-[1000]">
         <div className="bg-white mx-auto p-0 md:p-0 w-full max-w-8xl overflow-y-auto h-auto min-h-[90vh] relative z-[1000]">
           {/* Form */}
           <form
@@ -1239,7 +1239,7 @@ const UpdateShopForm = ({
             </div>
 
             {/* Section: Branding */}
-            <div>
+            <div className=" overflow-x-hidden">
               <h3 className="font-semibold text-lg mb-5 text-gray-700">
                 🎨 Branding
               </h3>
@@ -1356,7 +1356,7 @@ const UpdateShopForm = ({
               {/* Delivery Charges */}
 
               <DeliveryOptions formik={formik} />
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] overflow-x-hidden  p-1 gap-8">
                 {/* Banner Upload (Left on large screens, Top on mobile) */}
 
                 {/* Logo Upload (Right on large screens, Bottom on mobile) */}

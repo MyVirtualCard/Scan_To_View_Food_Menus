@@ -61,6 +61,19 @@ import createCustomerSupportRouter from "./routes/customer-support/customerSuppo
 
 import { registerChatSocket } from "./sockets/chat.socket.js";
 
+import cron from "node-cron";
+
+import { processOverdueInstallments } from "./services/subscriptionAccess.service.js";
+
+// Run every 15 minutes.
+cron.schedule("*/15 * * * *", async () => {
+  try {
+    await processOverdueInstallments();
+  } catch (error) {
+    console.error("Installment cron failed:", error);
+  }
+});
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 

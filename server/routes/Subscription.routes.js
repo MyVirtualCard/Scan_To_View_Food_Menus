@@ -9,10 +9,16 @@ import {
   GetAllSubscribedUsers,
   applyCoupon,
   createFreeDemoSubscription,
+  getSubscriptionHistory,
 } from "../controllers/Subscription.controller.js";
 import { ValidateToken } from "../middleware/ValidateTokenHandler.js";
 import { generateInvoice } from "../utils/invoiceHelper.js";
 import { applyCouponLogic } from "../utils/applyCoupon.js";
+import {
+  createInstallmentOrder,
+  getCurrentUserSubscription,
+  verifyInstallmentPayment,
+} from "../controllers/Subscription.installment.controller.js";
 const router = express.Router();
 
 router.post("/create-order", ValidateToken, createOrder);
@@ -22,11 +28,7 @@ router.post("/offline", createOfflineSubscription);
 router.post("/free", createFreeSubscription);
 router.get("/check", ValidateToken, checkSubscription);
 router.get("/my-receipts", ValidateToken, getReceipts);
-router.post(
-  "/activate-free-demo",
-  ValidateToken,
-  createFreeDemoSubscription
-);
+router.post("/activate-free-demo", ValidateToken, createFreeDemoSubscription);
 router.get("/preview-invoice", async (req, res) => {
   try {
     // Dummy subscription data
@@ -60,4 +62,17 @@ router.get("/preview-invoice", async (req, res) => {
 router.post("/apply-coupon", ValidateToken, applyCoupon); // 👈 added
 
 router.get("/alluser", GetAllSubscribedUsers);
+router.get("/history", ValidateToken, getSubscriptionHistory);
+router.post(
+  "/installments/create-order",
+  ValidateToken,
+  createInstallmentOrder,
+);
+
+router.post(
+  "/installments/verify-payment",
+  ValidateToken,
+  verifyInstallmentPayment,
+);
+router.get("/current", ValidateToken, getCurrentUserSubscription);
 export default router;

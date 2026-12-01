@@ -1,5 +1,3 @@
-
-
 import { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -83,7 +81,7 @@ export default function UserCheckoutPage({ userDetails }) {
       const { data } = await axios.post(
         `${backendUrl}/api/subscription/apply-coupon`,
         { code: String(coupon), totalAmount: total, userId: user.id },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       if (data.success) {
@@ -127,7 +125,7 @@ export default function UserCheckoutPage({ userDetails }) {
           duration,
           paymentMode: "FREE",
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       navigate("/super-admin/users");
@@ -159,7 +157,7 @@ export default function UserCheckoutPage({ userDetails }) {
           coupon: couponApplied ? coupon : null,
           discount,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       navigate("/super-admin/users");
@@ -222,7 +220,7 @@ export default function UserCheckoutPage({ userDetails }) {
               readOnly
             />
             <textarea
-            id="address"
+              id="address"
               placeholder="Address (optional)"
               rows={3}
               className="input-style sm:col-span-2"
@@ -317,32 +315,33 @@ export default function UserCheckoutPage({ userDetails }) {
               />
             )}
 
-           
-<motion.button
-  whileTap={{ scale: 0.95 }}
-  onClick={
-    planName === "Free Plan" ? handleFreePlanActivation : handleOfflinePayment
-  }
-  disabled={loading}
-  className={`w-full flex items-center justify-center gap-3 py-4 rounded-2xl font-bold shadow-xl text-white text-lg transition-all duration-300 transform ${
-    loading
-      ? "bg-gray-400 cursor-not-allowed"
-      : planName === "Free Plan"
-      ? "bg-green-600 hover:bg-green-700 hover:scale-105"
-      : "bg-gradient-to-r from-yellow-500 via-yellow-600 to-yellow-700 hover:scale-105 hover:shadow-2xl"
-  }`}
->
-  {planName === "Free Plan" ? (
-    <FaRegCreditCard className="text-3xl" />
-  ) : (
-    <FaRegMoneyBillAlt className="text-3xl animate-bounce" />
-  )}
-  {loading
-    ? "Processing..."
-    : planName === "Free Plan"
-    ? "Activate Free Plan"
-    : "Offline Payment"}
-</motion.button>
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={
+                planName === "Free Plan"
+                  ? handleFreePlanActivation
+                  : handleOfflinePayment
+              }
+              disabled={loading}
+              className={`w-full flex items-center justify-center gap-3 py-4 rounded-2xl font-bold shadow-xl text-white text-lg transition-all duration-300 transform ${
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : planName === "Free Plan"
+                    ? "bg-green-600 hover:bg-green-700 hover:scale-105"
+                    : "bg-gradient-to-r from-yellow-500 via-yellow-600 to-yellow-700 hover:scale-105 hover:shadow-2xl"
+              }`}
+            >
+              {planName === "Free Plan" ? (
+                <FaRegCreditCard className="text-3xl" />
+              ) : (
+                <FaRegMoneyBillAlt className="text-3xl animate-bounce" />
+              )}
+              {loading
+                ? "Processing..."
+                : planName === "Free Plan"
+                  ? "Activate Free Plan"
+                  : "Offline Payment"}
+            </motion.button>
           </div>
         </motion.div>
       </div>
@@ -365,4 +364,3 @@ export default function UserCheckoutPage({ userDetails }) {
     </div>
   );
 }
-
