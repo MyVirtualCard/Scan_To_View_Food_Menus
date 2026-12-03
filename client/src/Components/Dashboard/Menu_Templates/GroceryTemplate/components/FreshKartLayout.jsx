@@ -18,6 +18,8 @@ import ClientSignup from "../pages/ClientAuth/SignUp";
 import signinImage from "../../../../../assets/undraw/client_register.png";
 import BottomNavbar from "./Header/BottomNavbar";
 import CartSideBar from "../pages/CartSideBarComponents/CartSideBar";
+import StoreExpiredScreen from "../../StoreExpiredScreen";
+
 const FreshKartLayout = ({
   Shop,
   Categories,
@@ -26,6 +28,20 @@ const FreshKartLayout = ({
   setCartOpen,
   children,
 }) => {
+  // const {
+  //   backendUrl,
+  //   setClient,
+  //   cart,
+  //   client,
+  //   signUpToggle,
+  //   setSignUpToggle,
+  //   isVariantSheetOpen,
+  //   setIsVariantSheetOpen,
+  //   plan,
+  //   setPageLoading,
+  //   pageLoading,
+  // } = useContext(AppContext);
+
   const {
     backendUrl,
     setClient,
@@ -39,7 +55,29 @@ const FreshKartLayout = ({
     setPageLoading,
     pageLoading,
   } = useContext(AppContext);
+  // Supports both raw subscription and wrapped API response
+  const subscription =
+    plan?.subscription || plan?.currentSubscription || plan || {};
 
+  const accessEndDate =
+    subscription?.accessEndDate || subscription?.endDate || null;
+
+  const parsedAccessEnd = accessEndDate ? new Date(accessEndDate).getTime() : 0;
+
+  // Prefer the backend's authoritative access decision.
+  // Fall back to the subscription dates only if necessary.
+  const hasStoreAccess =
+    typeof plan?.hasStoreAccess === "boolean"
+      ? plan.hasStoreAccess
+      : typeof plan?.hasActivePlan === "boolean"
+        ? plan.hasActivePlan || Boolean(plan?.hasActiveDemo)
+        : Boolean(
+            subscription?._id &&
+            String(subscription?.status).toLowerCase() === "active" &&
+            parsedAccessEnd > Date.now(),
+          );
+
+  const isStoreBlocked = !hasStoreAccess;
   const [loading, setLoading] = useState(false);
 
   const [showSuccess, setShowSuccess] = useState(false);
@@ -60,6 +98,38 @@ const FreshKartLayout = ({
     path.includes("/categories") ||
     path.includes("/top-picks") ||
     path.includes("/view-wishlist");
+
+  // Prevent the expired storefront from rendering.
+  // Keep the loading state separate to avoid showing an
+  // expired screen while subscription data is being fetched.
+  if (pageLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700" />
+          <p className="mt-4 text-sm font-medium text-slate-500">
+            Checking store availability...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isStoreBlocked) {
+    return (
+      <StoreExpiredScreen
+        Shop={Shop}
+        plan={plan}
+        onPayInstallment={(subscription, installment) => {
+          // This callback should normally be handled
+          // in the authenticated owner dashboard.
+        }}
+        onRenew={(subscription) => {
+          // Connect to your owner renewal flow.
+        }}
+      />
+    );
+  }
   return (
     <div className="w-full  min-h-screen bg-white font-sans text-gray-800 flex flex-col relative overflow-x-hidden max-w-8xl">
       {/* Premium Signup / Sign-in Modal */}
