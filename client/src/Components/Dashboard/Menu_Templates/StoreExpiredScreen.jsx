@@ -17,67 +17,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-const currency = (value) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
-
-const formatDate = (value) => {
-  if (!value) return "Not available";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Not available";
-
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
 const StoreExpiredScreen = ({ Shop, subscriptionInfo, onRefresh }) => {
-  const [refreshing, setRefreshing] = useState(false);
-
-  const info = subscriptionInfo || Shop?.subscriptionInfo || {};
-
-  const isInstallment =
-    String(info.paymentMode || "").toLowerCase() === "installment";
-
-  const isFree =
-    info.accessType === "demo" ||
-    info.paymentMode === "free" ||
-    info.purchaseType === "demo";
-
-  const isOverdue = info.installmentStatus === "overdue";
-
-  const nextInstallment = info.nextInstallment;
-
-  const paid = Number(info.paidInstallments || 0);
-  const total = Number(info.totalInstallments || 0);
-
-  const progress = total ? Math.min((paid / total) * 100, 100) : 0;
-
-  const paymentLabel = isFree
-    ? "Free Demo"
-    : isInstallment
-      ? "Installment Plan"
-      : "Full Payment";
-
-  const handleRefresh = async () => {
-    if (!onRefresh || refreshing) return;
-
-    setRefreshing(true);
-
-    try {
-      await onRefresh();
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#071b17] px-4 py-3 sm:px-6">
       {/* Animated background */}

@@ -114,8 +114,9 @@ const FreshKartLayout = ({
       </div>
     );
   }
+  console.log("isStoreBlocked:", isStoreBlocked);
 
-  if (!isStoreBlocked) {
+  if (isStoreBlocked) {
     return (
       <StoreExpiredScreen
         Shop={Shop}
