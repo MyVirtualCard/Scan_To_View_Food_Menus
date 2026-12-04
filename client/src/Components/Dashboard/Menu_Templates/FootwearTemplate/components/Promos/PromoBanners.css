@@ -1,0 +1,46 @@
+
+.fashion-promo-swiper {
+  width: 100%;
+  padding-bottom: 30px;
+}
+
+.fashion-promo-swiper .swiper-pagination {
+  bottom: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fashion-promo-swiper .swiper-pagination-bullet {
+  width: 6px;
+  height: 6px;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: var(--fashion-primary, #b94b70);
+  opacity: 0.25;
+  transition:
+    width 300ms ease,
+    opacity 300ms ease;
+}
+
+.fashion-promo-swiper .swiper-pagination-bullet-active {
+  width: 22px;
+  opacity: 1;
+}
+
+.fashion-promo-nav {
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 767px) {
+  .fashion-promo-swiper {
+    padding-bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fashion-promo-swiper .swiper-pagination-bullet {
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 import React from "react";
 import { useOutletContext } from "react-router-dom";
 
-const TemplateHome = () => {
+export const TemplateHome = () => {
   const { template, Shop, Categories, Items } = useOutletContext();
 
   const HomePage = template?.home;
@@ -11,4 +11,12 @@ const TemplateHome = () => {
   return <HomePage Shop={Shop} Categories={Categories} Items={Items} />;
 };
 
-export default TemplateHome;
+export const TemplateProduct = () => {
+  const { template, Shop, Categories, Items } = useOutletContext();
+
+  const ProductPage = template?.allProducts;
+
+  if (!ProductPage) return null;
+
+  return <ProductPage Shop={Shop} Categories={Categories} Items={Items} />;
+};

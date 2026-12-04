@@ -729,6 +729,26 @@ const TEMPLATES = [
     ],
     palette: ["#B84C68", "#FFF5F7", "#272126"],
   },
+  {
+    id: 3, // Keep aligned with the backend template ID.
+    name: "Footwear",
+    category: "Apparel",
+    image: WomenFasionDesktop,
+    desktopImage: WomenFasionDesktop,
+    mobileImage: WomenFasionMobile,
+    tag: "Elegant fashion boutique",
+    description:
+      "A refined women's fashion storefront featuring elegant collections, stylish product displays and a seamless shopping experience across desktop and mobile.",
+    features: [
+      "Elegant fashion-focused hero section",
+      "Desktop and mobile storefront layouts",
+      "Fashion categories and new arrivals",
+      "Wishlist, cart and responsive navigation",
+      "Soft blush pink and rose color palette",
+      "Premium boutique-inspired product cards",
+    ],
+    palette: ["#B84C68", "#FFF5F7", "#272126"],
+  },
 ];
 
 const pageVariants = {

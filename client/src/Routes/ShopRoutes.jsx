@@ -112,11 +112,11 @@
 // export default ShopRoutes;
 
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useOutletContext } from "react-router-dom";
 
 import ShopWrapper from "../ShopWrapper.jsx";
-import TemplateHome from "./TemplateHome.jsx";
-
+import { TemplateHome } from "./TemplateHome.jsx";
+import { TemplateProduct } from "./TemplateHome.jsx";
 import CategoryProductPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/CategoryProduct/CategoryProductPage.jsx";
 import ProductPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/ProductPage/ProductPage.jsx";
 import ViewCartPage from "../Components/Dashboard/Menu_Templates/GroceryTemplate/pages/ViewCartPage/ViewCartPage.jsx";
@@ -152,7 +152,7 @@ const StorePages = (
     <Route path="search" element={<SearchProducts />} />
     <Route path="categories" element={<AllCategoryPage />} />
     <Route path="top-picks" element={<Top_Picks />} />
-    <Route path="products" element={<AllProductsPage />} />
+    <Route path="products" element={<TemplateProduct />} />
 
     <Route path="category/:slug" element={<CategoryProductPage />} />
 
