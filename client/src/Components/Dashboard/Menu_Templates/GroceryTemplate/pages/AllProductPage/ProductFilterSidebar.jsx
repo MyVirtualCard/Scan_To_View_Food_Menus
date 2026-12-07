@@ -440,21 +440,27 @@ const ProductFilterSidebar = ({
     </button>
   );
 
-  const sectionContent = (key, children) => (
-    <AnimatePresence initial={false}>
-      {sections[key] && (
-        <motion.div
-          initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.22 }}
-          className="overflow-hidden"
-        >
-          <div className="pb-1 pt-4">{children}</div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  // const sectionContent = (key, children) => (
+  //   <AnimatePresence initial={false}>
+  //     {sections[key] && (
+  //       <motion.div
+  //         initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+  //         animate={{ height: "auto", opacity: 1 }}
+  //         exit={{ height: 0, opacity: 0 }}
+  //         transition={{ duration: reduceMotion ? 0 : 0.22 }}
+  //         className="overflow-hidden"
+  //       >
+  //         <div className="pb-1 pt-4">{children}</div>
+  //       </motion.div>
+  //     )}
+  //   </AnimatePresence>
+  // );
+
+  const sectionContent = (key, children) => {
+    if (!sections[key]) return null;
+
+    return <div className="w-full min-w-0 pb-3 pt-4">{children}</div>;
+  };
 
   // -------------------------------------------
   // SIDEBAR CONTENT

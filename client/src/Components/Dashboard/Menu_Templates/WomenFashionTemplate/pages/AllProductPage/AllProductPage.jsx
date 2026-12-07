@@ -23,8 +23,17 @@ const DEFAULT_FILTERS = {
 };
 
 const AllProductPage = () => {
-  const { Shop, Items = [], Categories = [] } = useOutletContext();
+  const {
+    Shop,
+    Items = [],
+    Categories = [],
+    DynamicStyleArray = {},
+    Subscription = null,
+  } = useOutletContext() || {};
 
+  console.log("FASHION SHOP:", Shop);
+  console.log("FASHION ITEMS:", Items);
+  console.log("FASHION CATEGORIES:", Categories);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [viewType, setViewType] = useState("grid");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);

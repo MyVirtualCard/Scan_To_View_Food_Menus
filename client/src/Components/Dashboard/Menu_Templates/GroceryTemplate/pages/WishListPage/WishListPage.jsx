@@ -8,7 +8,6 @@ import EmptyWishList from "./EmptyWishList";
 import "./styles/WishListPage.scss";
 import SuffledAllProducts from "./SuffledAllProducts";
 import { useState } from "react";
-import MyWishList from "../MyAccountPage/SubPages/MyWishList";
 import WishList from "./WishList";
 const WishListPage = () => {
   let {

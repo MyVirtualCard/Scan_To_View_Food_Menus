@@ -38,7 +38,7 @@ const Navbar = ({
   // CONTEXT & STATE
   // -----------------------------------------
 
-  const { totalItems = 0, client, count = 0 } = useContext(AppContext);
+  const { totalItems, client, count } = useContext(AppContext);
 
   const theme = useTheme();
 

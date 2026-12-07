@@ -32,43 +32,20 @@ import {
   X,
 } from "lucide-react";
 import signinImage from "../../../../../assets/undraw/client_register.png";
-const Home = ({ Shop, Categories, Items }) => {
+const Home = () => {
   const {
-    backendUrl,
-    setClient,
-    cart,
-    client,
-    signUpToggle,
-    setSignUpToggle,
-    isVariantSheetOpen,
-    setIsVariantSheetOpen,
-    plan,
-    setPageLoading,
-    pageLoading,
-  } = useContext(AppContext);
+    Shop,
+    Items = [],
+    Categories = [],
+    DynamicStyleArray = {},
+    Subscription,
+    templateId,
+  } = useOutletContext() || {};
+
   // const { Shop, Categories, Items } = useOutletContext();
 
   const [loading, setLoading] = useState(false);
-  // const heroRef = useRef(null);
 
-  // Track hero scrolling
-  // const { scrollYProgress } = useScroll({
-  //   target: heroRef,
-  //   offset: ["start start", "end start"],
-  // });
-
-  // Move content panel upward as hero scrolls away
-  // const panelY = useTransform(scrollYProgress, [0, 0.8], [0, -85]);
-
-  // Smooth spring animation
-  // const smoothPanelY = useSpring(panelY, {
-  //   stiffness: 100,
-  //   damping: 25,
-  //   mass: 0.6,
-  // });
-
-  // Slight shadow transition while scrolling
-  // const shadowOpacity = useTransform(scrollYProgress, [0, 0.5], [0.04, 0.14]);
   const heroRef = useRef(null);
 
   const { scrollYProgress } = useScroll({

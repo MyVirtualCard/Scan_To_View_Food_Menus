@@ -15,12 +15,13 @@ import {
   IndianRupee,
   Layers3,
 } from "lucide-react";
+import FashionSidebarUI from "../../UI/FashionSidebarUI";
 
 const productTypeConfig = {
-  Clothing: { icon: Shirt, color: "#db2777" },
-  Grocery: { icon: ShoppingBasket, color: "#16a34a" },
-  Footwear: { icon: Footprints, color: "#d97706" },
-  Electronics: { icon: Cpu, color: "#2563eb" },
+  Clothing: { icon: Shirt, color: "#B76E79" },
+  Grocery: { icon: ShoppingBasket, color: "#16A34A" },
+  Footwear: { icon: Footprints, color: "#C18B55" },
+  Electronics: { icon: Cpu, color: "#64748B" },
 };
 
 const DEFAULT_FILTERS = {
@@ -168,9 +169,9 @@ const ProductFilterSidebar = ({
     DynamicStyling?.topNavbar?.navbarStyle?.primary ||
     DynamicStyling?.primary ||
     themeColors?.primary ||
-    "#087443";
+    "#B76E79";
 
-  const borderColor = "#e9edf1";
+  const borderColor = "#F0E5E2";
 
   const currency = "₹";
 
@@ -462,7 +463,7 @@ const ProductFilterSidebar = ({
 
   const SidebarContent = () => {
     return (
-      <div className="flex flex-col">
+      <FashionSidebarUI activeFilters={activeFilters} onReset={resetFilters}>
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-300 bg-white px-4 py-4 sm:px-5">
           <div className="flex items-center gap-2.5">
@@ -887,7 +888,7 @@ const ProductFilterSidebar = ({
             Reset all filters
           </button>
         </div>
-      </div>
+      </FashionSidebarUI>
     );
   };
 

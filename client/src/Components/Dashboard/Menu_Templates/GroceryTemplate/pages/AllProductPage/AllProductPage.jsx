@@ -24,7 +24,16 @@ const DEFAULT_FILTERS = {
 
 const AllProductPage = () => {
   const { Shop, Items = [], Categories = [] } = useOutletContext();
+  console.log("AllProductPage.jsx rendered with Shop:", Shop);
+  console.log("AllProductPage.jsx rendered with Categories:", Categories);
+  console.log("AllProductPage.jsx rendered with Items:", Items);
 
+  console.log("PRODUCTS PAGE DATA:", {
+    Shop,
+    Items,
+    itemCount: Items.length,
+    Categories,
+  });
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [viewType, setViewType] = useState("grid");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -140,7 +149,6 @@ const AllProductPage = () => {
   return (
     <div className="w-full h-[calc(100dvh-64px)] overflow-hidden bg-gray-50">
       <div className="flex h-full place-items-start min-h-0 w-full">
-        {/* DESKTOP SIDEBAR */}
         {/* DESKTOP SIDEBAR */}
         <aside className="hidden lg:flex h-full min-h-0 w-[260px] xl:w-[285px] shrink-0 flex-col overflow-hidden border-r border-gray-200 bg-white">
           <div className="h-full min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain custom-scrollbar">

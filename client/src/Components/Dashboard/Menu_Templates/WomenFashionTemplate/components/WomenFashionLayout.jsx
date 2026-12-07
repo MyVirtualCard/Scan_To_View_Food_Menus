@@ -19,6 +19,7 @@ import signinImage from "../../../../../assets/undraw/client_register.png";
 import BottomNavbar from "./Header/BottomNavbar";
 import CartSideBar from "../pages/CartSideBarComponents/CartSideBar";
 import FashionThemeProvider from "../FashionTheme";
+import { useLocation } from "react-router-dom";
 const WomenFashionLayout = ({
   Shop,
   Categories,
@@ -40,7 +41,7 @@ const WomenFashionLayout = ({
     setPageLoading,
     pageLoading,
   } = useContext(AppContext);
-
+  const location = useLocation();
   const [loading, setLoading] = useState(false);
 
   const [showSuccess, setShowSuccess] = useState(false);
@@ -50,17 +51,29 @@ const WomenFashionLayout = ({
   // normalize
   const shopBasePath = `/${Shop?.shopUsername}`;
 
-  const isHome = path === "/" || path === shopBasePath;
+  const pathParts = location.pathname.split("/").filter(Boolean);
+
+  const shopUsername = Shop?.shopUsername || "";
+
+  const isPathBasedTenant = pathParts[0] === shopUsername;
+
+  const routePath = isPathBasedTenant
+    ? `/${pathParts.slice(1).join("/")}`
+    : location.pathname;
+
+  const isHome = routePath === "/";
 
   const isAllowedPage =
     isHome ||
-    path.includes("/category") ||
-    path.includes(`${shopBasePath}/products`) ||
-    path.includes(`${shopBasePath}/search`) ||
-    path.includes(`${shopBasePath}/view-cart`) ||
-    path.includes("/categories") ||
-    path.includes("/top-picks") ||
-    path.includes("/view-wishlist");
+    routePath.startsWith("/category") ||
+    routePath.startsWith("/categories") ||
+    routePath.startsWith("/products") ||
+    routePath.startsWith("/search") ||
+    routePath.startsWith("/view-cart") ||
+    routePath.startsWith("/top-picks") ||
+    routePath.startsWith("/view-wishlist") ||
+    routePath.startsWith("/checkout") ||
+    routePath.startsWith("/my-account");
   return (
     <FashionThemeProvider>
       <>

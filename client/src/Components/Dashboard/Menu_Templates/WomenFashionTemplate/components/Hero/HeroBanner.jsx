@@ -443,7 +443,7 @@ const HeroBanner = ({ Shop = {} }) => {
             "
           >
             <Link
-              to="/products"
+              to={`/${Shop?.shopUsername}/products`}
               className="
                 group inline-flex min-h-12
                 items-center justify-center

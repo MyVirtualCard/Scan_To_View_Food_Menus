@@ -1,9 +1,8 @@
 import React, { useContext, useState } from "react";
-import TopBar from "./Header/TopBar";
-import Navbar from "./Header/Navbar";
-import Footer from "./Footer";
+import { useLocation } from "react-router-dom";
+
 import { motion, AnimatePresence } from "framer-motion";
-import { AppContext } from "../../../../../../Context/Global_Context";
+
 import {
   CheckCircle2,
   Heart,
@@ -13,11 +12,19 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import ClientSignup from "../pages/ClientAuth/SignUp";
-// Import other layout items like CartSidebars, Footers, etc.
-import signinImage from "../../../../../assets/undraw/client_register.png";
+
+import { AppContext } from "../../../../../../Context/Global_Context";
+
+import TopBar from "./Header/TopBar";
+import Navbar from "./Header/Navbar";
 import BottomNavbar from "./Header/BottomNavbar";
+import Footer from "./Footer";
+
+import ClientSignup from "../pages/ClientAuth/SignUp";
 import CartSideBar from "../pages/CartSideBarComponents/CartSideBar";
+
+import signinImage from "../../../../../assets/undraw/client_register.png";
+
 import ThemeProvider from "../FootwearTheme";
 const FootwearLayout = ({
   Shop,

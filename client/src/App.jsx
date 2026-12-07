@@ -265,7 +265,7 @@ import React, {
   useState,
 } from "react";
 
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useOutletContext } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import axios from "axios";
 import NProgress from "nprogress";
@@ -285,6 +285,9 @@ import ResetPassword from "./Components/Authentication/ResetPassword.jsx";
 import { AppContext } from "../Context/Global_Context.jsx";
 import useNetworkToast from "./NetworkStatusPopup.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
+import ShopWrapper from "./ShopWrapper.jsx";
+import WomenFashionRoutes from "./Routes/WomenFashionRoute.jsx";
+import FootwearRoutes from "./Routes/FootwearRoute.jsx";
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(
@@ -347,8 +350,9 @@ const App = () => {
     setPageLoading,
     shop,
     user,
+    templateData,
   } = useContext(AppContext);
-
+  console.log(templateData?.template?.templateId);
   const location = useLocation();
 
   const [isMainDomain, setIsMainDomain] = useState(null);
@@ -544,7 +548,16 @@ const App = () => {
           />
 
           {/* Storefront routes */}
-          <Route path="/*" element={<ShopRoutes />} />
+
+          {templateData?.template?.templateId === 1 && (
+            <Route path="/*" element={<ShopRoutes />} />
+          )}
+          {templateData?.template?.templateId === 2 && (
+            <Route path="/*" element={<WomenFashionRoutes />} />
+          )}
+          {templateData?.template?.templateId === 3 && (
+            <Route path="/*" element={<FootwearRoutes />} />
+          )}
         </Routes>
       </Suspense>
     </>

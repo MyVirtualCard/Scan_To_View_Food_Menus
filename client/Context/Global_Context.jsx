@@ -12,6 +12,7 @@ import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 import { motion } from "framer-motion";
 import { showCartToast } from "./showCartToast";
+import { getStoreTemplate } from "../src/Routes/StoreRoutes/storeTemplates";
 export const AppContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
@@ -24,6 +25,7 @@ export const AppContextProvider = ({ children }) => {
   // -----------------------------
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [templateData, setTemplateData] = useState(null);
   // Context
   const [pageLoading, setPageLoading] = useState(false);
   const checkAuth = async () => {
@@ -359,139 +361,6 @@ export const AppContextProvider = ({ children }) => {
     color: themeColors.text,
     iconColor: themeColors.iconColor,
   };
-  // const addToCart = (product, selectedOption = null, quantity = 1) => {
-  //   if (!product?._id) return;
-  //   console.log(product);
-  //   setCart((prev) => {
-  //     const productHasVariants =
-  //       product.variants?.length > 0 ||
-  //       product.sizes?.length > 0 ||
-  //       product.footwearVariants?.length > 0 ||
-  //       product.electronicVariants?.length > 0;
-
-  //     if (productHasVariants && !selectedOption) {
-  //       toast.error("Please select a variant");
-  //       return prev;
-  //     }
-
-  //     const cartKey = buildCartKey(product, selectedOption);
-  //     console.log(selectedOption);
-  //     if (!cartKey) {
-  //       toast.error("Unable to add item");
-  //       return prev;
-  //     }
-
-  //     const availableStock = selectedOption?.stock ?? product.stock ?? 0;
-
-  //     if (availableStock <= 0) {
-  //       toast.error("Out of stock");
-  //       return prev;
-  //     }
-
-  //     const existingIndex = prev.findIndex((item) => item.cartKey === cartKey);
-
-  //     if (existingIndex !== -1) {
-  //       const updated = [...prev];
-  //       const existingItem = updated[existingIndex];
-  //       const newQuantity = existingItem.quantity + quantity;
-
-  //       if (newQuantity > availableStock) {
-  //         toast.error(`Only ${availableStock} item(s) available`);
-  //         return prev;
-  //       }
-
-  //       updated[existingIndex] = {
-  //         ...existingItem,
-  //         quantity: newQuantity,
-  //       };
-
-  //       const image =
-  //         selectedOption?.ImageAddress?.[0] ||
-  //         selectedOption?.images?.[0]?.url ||
-  //         product.ImageAddress?.[0] ||
-  //         product.images?.[0]?.url ||
-  //         product.image?.url ||
-  //         null;
-  //       showCartToast({
-  //         image,
-  //         name: product.itemName,
-  //         label: selectedOption?.label,
-  //         quantity,
-  //         navigate,
-  //         cleanBasePath,
-  //         mobileNavbarStyle,
-  //       });
-  //       openCartDrawerWithDelay();
-  //       return updated;
-  //     }
-
-  //     if (quantity > availableStock) {
-  //       toast.error(`Only ${availableStock} item(s) available`);
-  //       return prev;
-  //     }
-
-  //     const image =
-  //       selectedOption?.ImageAddress?.[0] ||
-  //       selectedOption?.images?.[0]?.url ||
-  //       product.ImageAddress?.[0] ||
-  //       product.images?.[0]?.url ||
-  //       product.image?.url ||
-  //       null;
-
-  //     showCartToast({
-  //       image,
-  //       name: product.itemName,
-  //       label: selectedOption?.label,
-  //       quantity,
-  //       navigate,
-  //       cleanBasePath,
-  //       mobileNavbarStyle,
-  //     });
-  //     openCartDrawerWithDelay();
-  //     return [
-  //       ...prev,
-  //       {
-  //         cartKey,
-  //         productId: product._id,
-  //         variantId: selectedOption?.variantId ?? null,
-  //         sizeId: selectedOption?.sizeId ?? null,
-  //         colorId: selectedOption?.colorId ?? null,
-  //         shopId: product.shopId,
-  //         productType: product.productType,
-  //         variantType: selectedOption?.type ?? null,
-  //         name: product.itemName,
-  //         slug: product.slug,
-  //         image,
-  //         price: Number(
-  //           selectedOption?.price ?? product.offerPrice ?? product.price ?? 0,
-  //         ),
-  //         originalPrice: Number(
-  //           selectedOption?.originalPrice ?? product.price ?? 0,
-  //         ),
-  //         quantity,
-  //         label: selectedOption?.label ?? null,
-  //         discount: selectedOption?.discount ?? 0,
-  //         gst: selectedOption?.gst ?? 0,
-  //         colorCode: selectedOption?.colorCode ?? null,
-  //         colorName: selectedOption?.colorName ?? null,
-  //         stock: availableStock,
-
-  //         // 🚚 DELIVERY (NEW — IMPORTANT)
-  //         deliveryType: selectedOption?.deliveryType ?? "default",
-  //         deliveryCharge:
-  //           selectedOption?.deliveryType === "custom"
-  //             ? Number(selectedOption?.deliveryCharge || 0)
-  //             : 0,
-  //         deliveryNote: selectedOption?.deliveryNote ?? "",
-
-  //         // 🔥 OPTIONAL (SMART MOVE)
-  //         shopDeliveryType: product?.shopDeliveryType ?? null,
-  //         shopDeliveryCharge: product?.shopDeliveryPrice ?? 0,
-  //         freeDeliveryLimit: product?.freeDeliveryLimit ?? 0,
-  //       },
-  //     ];
-  //   });
-  // };
 
   const addToCart = (product, selectedOption = null, quantity = 1) => {
     if (!product?._id) return;
@@ -861,47 +730,7 @@ export const AppContextProvider = ({ children }) => {
       // Avoid clearing existing wishlist data on temporary API failure.
     }
   };
-  // const fetchWishlist = async () => {
-  //   try {
-  //     const res = await axios.get(
-  //       `${backendUrl}/api/clientAuth/wishlist`,
-  //       { withCredentials: true }
-  //     );
 
-  //     if (!res.data.success) return;
-
-  //     const normalized = (res.data.wishlist || []).map((item) => {
-  //       // 🔥 Extract productId safely
-  //       let productId = item.productId;
-  //       if (typeof productId === "object" && productId !== null) {
-  //         productId = productId._id || productId.$oid;
-  //       }
-  //       productId = String(productId);
-
-  //       // 🔥 Extract variantId safely
-  //       let variantId = item.variantId;
-  //       if (variantId && typeof variantId === "object") {
-  //         variantId = variantId._id || variantId.$oid;
-  //       }
-  //       variantId = variantId ? String(variantId) : null;
-
-  //       const wishlistKey = variantId
-  //         ? `${productId}_${variantId}`
-  //         : `${productId}_base`;
-
-  //       return {
-  //         ...item,
-  //         productId,
-  //         variantId,
-  //         wishlistKey,
-  //       };
-  //     });
-
-  //     setWishlist(normalized);
-  //   } catch (err) {
-  //     console.error("Fetch wishlist failed:", err);
-  //   }
-  // };
   useEffect(() => {
     if (!client) {
       setWishlist([]);
@@ -910,23 +739,6 @@ export const AppContextProvider = ({ children }) => {
 
     fetchWishlist();
   }, [client]);
-
-  // const buildWishlistIdentity = (product, selectedOption = null) => {
-  //   const productId = String(product._id);
-
-  //   const rawVariant =
-  //     selectedOption?.variantId ||
-  //     selectedOption?.colorId ||
-  //     null;
-
-  //   const variantId = rawVariant ? String(rawVariant) : null;
-
-  //   const wishlistKey = variantId
-  //     ? `${productId}_${variantId}`
-  //     : `${productId}_base`;
-
-  //   return { productId, variantId, wishlistKey };
-  // };
 
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [wishlistLoadingKey, setWishlistLoadingKey] = useState(null);
@@ -1362,6 +1174,136 @@ export const AppContextProvider = ({ children }) => {
   };
   const [isVariantSheetOpen, setIsVariantSheetOpen] = useState(false);
   const [activePopupProduct, setActivePopupProduct] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [cartOpen, setCartOpen] = useState(false);
+
+  /* ---------------- TENANT RESOLUTION ---------------- */
+  // const { shopIdentifier, isCustomDomain } = useMemo(() => {
+  //   const rawHost = window.location.hostname
+  //     .replace(/^www\./, "")
+  //     .split(":")[0]
+  //     .toLowerCase();
+
+  //   const pathParts = location.pathname.split("/").filter(Boolean);
+  //   const isLocal = rawHost === "localhost" || rawHost.startsWith("127.");
+  //   const isMain = rawHost === MAIN_DOMAIN;
+  //   const custom = !isLocal && !isMain;
+
+  //   return {
+  //     shopIdentifier: custom ? rawHost : pathParts[0] || null,
+  //     isCustomDomain: custom,
+  //   };
+  // }, [location.pathname]);
+
+  /* ---------------- FETCH STORE ---------------- */
+  useEffect(() => {
+    const currentKey = isCustomDomain
+      ? window.location.hostname
+      : shopIdentifier;
+
+    if (!currentKey) {
+      setStatus("notfound");
+      return;
+    }
+
+    if (currentShopRef.current === currentKey) return;
+    if (abortRef.current) abortRef.current.abort();
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const fetchStore = async () => {
+      try {
+        setStatus("loading");
+
+        const apiUrl = isCustomDomain
+          ? `${window.location.origin}/api/allData`
+          : `${backendUrl}/api/allData/${encodeURIComponent(shopIdentifier)}`;
+
+        const { data } = await axios.get(apiUrl, {
+          signal: controller.signal,
+          timeout: 10000,
+        });
+
+        console.log("STORE API RESPONSE:", data);
+
+        // Support both uppercase and lowercase response fields
+        const shop = data?.shop ?? data?.Shop;
+
+        if (!shop) {
+          setStatus("notfound");
+          return;
+        }
+
+        // Resolve template
+        const templateValue =
+          data?.template?.SelectedTemplate ??
+          data?.Template?.SelectedTemplate ??
+          shop?.type;
+
+        const selectedTemplate = getStoreTemplate(templateValue);
+        console.log(selectedTemplate, "SELECTED TEMPLATE");
+        if (!selectedTemplate?.layout) {
+          console.error("INVALID STORE TEMPLATE:", {
+            templateValue,
+            shop,
+          });
+
+          setStatus("error");
+          return;
+        }
+
+        const items = data?.allItems ?? data?.Items ?? data?.items ?? [];
+
+        const categories = data?.categories ?? data?.Categories ?? [];
+
+        const subscription = data?.subscription ?? data?.Subscription ?? null;
+
+        const formattedData = {
+          Shop: shop,
+          Items: items,
+          Categories: categories,
+          DynamicStyleArray:
+            data?.DynamicStyleArray ?? data?.dynamicStyleArray ?? {},
+          Subscription: subscription,
+
+          // Required for dynamic template routing
+          templateId: selectedTemplate.id,
+          template: selectedTemplate,
+        };
+
+        setTemplateData(formattedData);
+        currentShopRef.current = currentKey;
+
+        setPlan(subscription);
+        setShop(shop);
+        setShopData(formattedData);
+
+        setStatus("ready");
+      } catch (err) {
+        if (
+          axios.isCancel(err) ||
+          err.code === "ERR_CANCELED" ||
+          err.name === "AbortError"
+        ) {
+          return;
+        }
+
+        if (err.response?.status === 404) {
+          setStatus("notfound");
+        } else {
+          console.error("STORE FETCH ERROR:", err);
+          setStatus("error");
+        }
+      }
+    };
+
+    fetchStore();
+    return () => controller.abort();
+  }, [shopIdentifier, isCustomDomain, backendUrl]);
+
+  /* ---------------- ROUTE GUARD & ERRORS ---------------- */
+  const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -1451,6 +1393,9 @@ export const AppContextProvider = ({ children }) => {
     setHasActivePlan,
     demoExpired,
     setDemoExpired,
+
+    templateData,
+    setTemplateData,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

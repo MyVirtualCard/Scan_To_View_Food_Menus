@@ -32,21 +32,15 @@ import {
   X,
 } from "lucide-react";
 import signinImage from "../../../../../assets/undraw/client_register.png";
-const Home = ({ Shop, Categories, Items }) => {
+const Home = () => {
   const {
-    backendUrl,
-    setClient,
-    cart,
-    client,
-    signUpToggle,
-    setSignUpToggle,
-    isVariantSheetOpen,
-    setIsVariantSheetOpen,
-    plan,
-    setPageLoading,
-    pageLoading,
-  } = useContext(AppContext);
-
+    Shop,
+    Items = [],
+    Categories = [],
+    DynamicStyleArray = {},
+    Subscription,
+    templateId,
+  } = useOutletContext() || {};
   const heroRef = useRef(null);
 
   const { scrollYProgress } = useScroll({

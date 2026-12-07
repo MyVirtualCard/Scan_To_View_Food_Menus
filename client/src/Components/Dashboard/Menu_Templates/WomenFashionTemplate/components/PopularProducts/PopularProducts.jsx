@@ -12,7 +12,7 @@ const PopularProducts = ({
   Shop,
   title = "Popular Products",
   subtitle = "Pieces you'll love, styles worth keeping.",
-  limit = 10,
+  limit = 25,
 }) => {
   const navigate = useNavigate();
   const fashionTheme = useFashionTheme();

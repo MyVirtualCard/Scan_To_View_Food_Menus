@@ -224,7 +224,7 @@ const HeroBanner = ({ Shop }) => {
     Shop?.description ||
     "Fresh groceries, everyday essentials, and quality products delivered to your doorstep.";
 
-  const productsLink = "/products";
+  const productsLink = `/${Shop?.shopUsername}/products`;
 
   return (
     <section className="w-full">

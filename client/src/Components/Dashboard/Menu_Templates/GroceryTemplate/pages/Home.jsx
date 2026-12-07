@@ -34,20 +34,17 @@ import {
 import signinImage from "../../../../../assets/undraw/client_register.png";
 const Home = () => {
   const {
-    backendUrl,
-    setClient,
-    cart,
-    client,
-    signUpToggle,
-    setSignUpToggle,
-    isVariantSheetOpen,
-    setIsVariantSheetOpen,
-    plan,
-    setPageLoading,
-    pageLoading,
-  } = useContext(AppContext);
-  const { Shop, Categories, Items } = useOutletContext();
-
+    Shop,
+    Items,
+    Categories,
+    DynamicStyleArray,
+    Subscription,
+    templateId,
+    template,
+    isShopBasePage,
+    cartOpen,
+    setCartOpen,
+  } = useOutletContext();
   const [loading, setLoading] = useState(false);
   const heroRef = useRef(null);
 
