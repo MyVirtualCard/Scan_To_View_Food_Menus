@@ -689,6 +689,8 @@ import GroceryDesktop from "../../../assets/Template_Image/grocery-desktop.png";
 import GroceryMobile from "../../../assets/Template_Image/grocery-mobile.png";
 import WomenFasionDesktop from "../../../assets/Template_Image/fashion-desktop.png";
 import WomenFasionMobile from "../../../assets/Template_Image/fashion-mobile.png";
+import FootwearDesktop from "../../../assets/Template_Image/footwear_desktop.png";
+import FootwearMobile from "../../../assets/Template_Image/footwear_mobile.png";
 const TEMPLATES = [
   {
     id: 1, // Keep this ID aligned with the template ID stored by your backend.
@@ -729,25 +731,35 @@ const TEMPLATES = [
     ],
     palette: ["#B84C68", "#FFF5F7", "#272126"],
   },
+
   {
-    id: 3, // Keep aligned with the backend template ID.
+    id: 3, // Must match backend template ID.
     name: "Footwear",
-    category: "Apparel",
-    image: WomenFasionDesktop,
-    desktopImage: WomenFasionDesktop,
-    mobileImage: WomenFasionMobile,
-    tag: "Elegant fashion boutique",
+    category: "Footwear",
+
+    // Footwear-specific preview images
+    image: FootwearDesktop,
+    desktopImage: FootwearDesktop,
+    mobileImage: FootwearMobile,
+
+    tag: "Step Into Your Style",
+
     description:
-      "A refined women's fashion storefront featuring elegant collections, stylish product displays and a seamless shopping experience across desktop and mobile.",
+      "A modern footwear storefront designed to showcase sneakers, casual shoes, formal footwear and premium collections with stylish product displays and a seamless shopping experience across desktop and mobile.",
+
     features: [
-      "Elegant fashion-focused hero section",
-      "Desktop and mobile storefront layouts",
-      "Fashion categories and new arrivals",
+      "Premium footwear-focused hero section",
+      "Dedicated desktop and mobile storefront layouts",
+      "Sneakers, casual, formal and sports categories",
+      "New arrivals and trending footwear collections",
       "Wishlist, cart and responsive navigation",
-      "Soft blush pink and rose color palette",
-      "Premium boutique-inspired product cards",
+      "Advanced footwear product cards",
+      "Size and color variant selection",
+      "Modern product filtering and sorting",
     ],
-    palette: ["#B84C68", "#FFF5F7", "#272126"],
+
+    // Premium footwear color palette
+    palette: ["#242424", "#F5F3EF", "#C58B52"],
   },
 ];
 

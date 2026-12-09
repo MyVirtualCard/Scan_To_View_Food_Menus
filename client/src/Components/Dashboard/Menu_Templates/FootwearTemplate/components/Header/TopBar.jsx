@@ -9,38 +9,29 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../../FootwearTheme"; // Adjust import path
+import { useTheme } from "../../FootwearTheme";
 
-const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
+const TopBar = ({ Shop = {}, DynamicStyling = {}, themeColors = {} }) => {
   const navigate = useNavigate();
   const theme = useTheme();
 
-  // -----------------------------------------
-  // CENTRALIZED THEME
-  // -----------------------------------------
-
+  // THEME COLORS
   const primaryColor =
     DynamicStyling?.topNavbar?.navbarStyle?.primary ||
     DynamicStyling?.primary ||
     themeColors?.primary ||
-    theme.primary ||
-    "#5B0A8B";
+    theme.primary;
 
-  const backgroundColor =
-    themeColors?.topBarBg || theme.surfaceSoft || "#F5F0FC";
+  const backgroundColor = themeColors?.topBarBg || theme.surfaceSoft;
 
-  const textColor = themeColors?.topBarText || theme.textMuted || "#756B80";
+  const textColor = themeColors?.topBarText || theme.textMuted;
 
-  const borderColor = themeColors?.borderColor || theme.border || "#E7DDF0";
+  const borderColor = themeColors?.borderColor || theme.border;
 
-  const accentColor = theme.primarySoft || "#F0E7FA";
+  const accentColor = theme.primarySoft;
+  const hoverBackground = theme.activeBackground;
 
-  const hoverBackground = theme.activeBackground || "#F0E7FA";
-
-  // -----------------------------------------
   // SHOP ROUTING
-  // -----------------------------------------
-
   const username = Shop?.shopUsername || Shop?.username || "";
 
   const hostname =
@@ -59,13 +50,10 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
       return `/${username}${path}`;
     }
 
-    return path || "/";
+    return path;
   };
 
-  // -----------------------------------------
-  // DELIVERY
-  // -----------------------------------------
-
+  // DELIVERY SETTINGS
   const deliveryThreshold =
     Shop?.freeDeliveryThreshold ??
     Shop?.freeDelivery?.minimumOrder ??
@@ -78,12 +66,11 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
       maximumFractionDigits: 0,
     });
 
-  // -----------------------------------------
   // PROMOTIONAL MESSAGES
-  // -----------------------------------------
-
   const messages = useMemo(() => {
-    const customMessages = Shop?.topBarMessages || [];
+    const customMessages = Array.isArray(Shop?.topBarMessages)
+      ? Shop.topBarMessages
+      : [];
 
     const defaults = [
       {
@@ -94,21 +81,27 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
       },
       {
         icon: Sparkles,
-        text: customMessages[1] || "Discover your latest styles",
+        text: "Discover your latest styles",
       },
       {
         icon: Percent,
-        text: customMessages[2] || "New arrivals & exclusive offers",
+        text: "New arrivals & exclusive offers",
       },
     ];
 
-    return defaults.filter((item) => item.text);
+    return defaults
+      .map((item, index) => ({
+        ...item,
+        text:
+          typeof customMessages[index] === "string" &&
+          customMessages[index].trim()
+            ? customMessages[index].trim()
+            : item.text,
+      }))
+      .filter((item) => item.text);
   }, [Shop?.topBarMessages, deliveryThreshold, freeDeliveryEnabled]);
 
-  // -----------------------------------------
   // QUICK LINKS
-  // -----------------------------------------
-
   const navigationLinks = [
     {
       label: "Track Order",
@@ -122,28 +115,19 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
     },
   ];
 
-  // -----------------------------------------
-  // RENDER
-  // -----------------------------------------
-
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="
-        fixed inset-x-0 top-0 z-[100]
-        w-full border-b
-        shadow-[0_2px_12px_rgba(75,25,110,0.05)]
-      "
+      className=" z-[40] fixed top-0 w-full border-b"
       style={{
         backgroundColor,
         borderColor,
         color: textColor,
       }}
     >
-      {/* BRAND ACCENT */}
-
+      {/* PREMIUM ACCENT */}
       <div
         className="h-[2px] w-full"
         style={{
@@ -151,7 +135,7 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
             90deg,
             ${primaryColor},
             ${accentColor},
-            ${theme.surface || "#FFFFFF"},
+            #FFFFFF,
             ${primaryColor}
           )`,
         }}
@@ -164,8 +148,7 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
           px-3 sm:min-h-[42px] sm:px-5 lg:px-8
         "
       >
-        {/* LEFT: PROMOTIONAL MESSAGES */}
-
+        {/* PROMOTIONAL MESSAGES */}
         <div
           className="
             flex min-w-0 flex-1 items-center gap-3
@@ -214,8 +197,7 @@ const TopBar = ({ Shop = {}, DynamicStyling, themeColors }) => {
           })}
         </div>
 
-        {/* RIGHT: QUICK LINKS */}
-
+        {/* QUICK LINKS */}
         <div
           className="
             flex shrink-0 items-center gap-1

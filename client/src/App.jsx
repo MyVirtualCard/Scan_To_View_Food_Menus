@@ -288,6 +288,7 @@ import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute.jsx";
 import ShopWrapper from "./ShopWrapper.jsx";
 import WomenFashionRoutes from "./Routes/WomenFashionRoute.jsx";
 import FootwearRoutes from "./Routes/FootwearRoute.jsx";
+import New_Template1 from "./Components/Dashboard/Menu_Templates/New_Template1/New_Template1.jsx";
 
 // Lazy-loaded route groups
 const DashboardRoutes = React.lazy(
@@ -352,7 +353,7 @@ const App = () => {
     user,
     templateData,
   } = useContext(AppContext);
-  console.log(templateData?.template?.templateId);
+
   const location = useLocation();
 
   const [isMainDomain, setIsMainDomain] = useState(null);

@@ -349,10 +349,12 @@ import WomenFashionLayout from "./Components/Dashboard/Menu_Templates/WomenFashi
 
 import { AppContext } from "../Context/Global_Context.jsx";
 import { getStoreTemplate } from "./Routes/StoreRoutes/storeTemplates";
+import FootwearLayout from "./Components/Dashboard/Menu_Templates/FootwearTemplate/components/FootwearLayout.jsx";
 // Add the new template to your map (e.g., Template ID 2)
 const templateMap = {
   1: FreshKartLayout,
   2: WomenFashionLayout,
+  3: FootwearLayout,
 };
 
 const MAIN_DOMAIN = "onlineshop4u.in";
