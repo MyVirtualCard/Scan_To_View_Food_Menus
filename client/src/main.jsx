@@ -52,6 +52,8 @@ import "react-quill-new/dist/quill.snow.css";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
+import GA4Tracker from "./GA4Traker.jsx";
+
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <ScrollToTop />
@@ -60,6 +62,7 @@ createRoot(document.getElementById("root")).render(
       <AppContextProvider>
         <HelmetProvider>
           <LazyMotion features={domAnimation}>
+            <GA4Tracker />
             <App />
           </LazyMotion>
         </HelmetProvider>
