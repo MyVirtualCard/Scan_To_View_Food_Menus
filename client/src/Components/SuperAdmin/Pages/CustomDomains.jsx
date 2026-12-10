@@ -1074,7 +1074,6 @@ export default function CustomDomains() {
                     "SHOP DETAILS",
                     "CUSTOM DOMAIN",
                     "OWNER",
-                    "BUSINESS TYPE",
                     "LOCATION",
                     "CONTACT",
                     "CREATED",
@@ -1083,7 +1082,7 @@ export default function CustomDomains() {
                   ].map((heading) => (
                     <th
                       key={heading}
-                      className="whitespace-nowrap px-4 py-4 text-[10px] font-bold tracking-wider text-white"
+                      className="whitespace-nowrap px-2 py-4 text-[10px] font-bold tracking-wider text-white"
                     >
                       {heading}
                     </th>
@@ -1114,7 +1113,7 @@ export default function CustomDomains() {
                     >
                       {/* SHOP */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <div className="flex min-w-[190px] items-center gap-3">
                           <ShopLogo shop={shop} small />
 
@@ -1140,7 +1139,7 @@ export default function CustomDomains() {
 
                       {/* DOMAIN */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <div className="min-w-[170px]">
                           <DomainLink shop={shop} onCopy={handleCopy} />
                         </div>
@@ -1148,7 +1147,7 @@ export default function CustomDomains() {
 
                       {/* OWNER */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <div className="min-w-[135px]">
                           <p className="text-xs font-bold text-gray-800">
                             {getOwnerName(owner)}
@@ -1162,15 +1161,15 @@ export default function CustomDomains() {
 
                       {/* BUSINESS TYPE */}
 
-                      <td className="px-4 py-4">
+                      {/* <td className="px-4 py-4">
                         <span className="whitespace-nowrap rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] font-bold text-violet-700">
                           {shop?.type || "Other"}
                         </span>
-                      </td>
+                      </td> */}
 
                       {/* LOCATION */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <div className="flex max-w-[180px] items-start gap-1.5 text-xs text-gray-600">
                           <MapPin
                             size={13}
@@ -1185,7 +1184,7 @@ export default function CustomDomains() {
 
                       {/* CONTACT */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <div className="flex min-w-[110px] items-center gap-1.5 text-xs font-semibold text-gray-700">
                           <Phone size={12} className="text-gray-400" />
 
@@ -1195,7 +1194,7 @@ export default function CustomDomains() {
 
                       {/* CREATED */}
 
-                      <td className="whitespace-nowrap px-4 py-4">
+                      <td className="whitespace-nowrap px-2 py-4">
                         <span className="text-xs font-medium text-gray-600">
                           {formatDate(shop?.createdAt)}
                         </span>
@@ -1203,13 +1202,13 @@ export default function CustomDomains() {
 
                       {/* STATUS */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <DomainStatus enabled={shop?.isCustomDomainEnabled} />
                       </td>
 
                       {/* ACTIONS */}
 
-                      <td className="px-4 py-4">
+                      <td className="px-2 py-4">
                         <ShopActionsMenu
                           shop={shop}
                           onLogin={handleImpersonate}
