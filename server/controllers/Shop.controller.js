@@ -64,114 +64,6 @@ export const finalizeShopLogo = async (logo, shopId) => {
   };
 };
 
-// export const createShop = async (req, res) => {
-//   try {
-//     const userId = req.user?.id || req.body.userId;
-//     if (!userId) {
-//       return res.status(400).json({ message: "Unauthorized" });
-//     }
-
-//     const {
-//       shopName,
-//       type,
-
-//       description,
-//       currency,
-//       gst,
-//       deliveryType,
-//       deliveryPrice,
-//       freeDeliveryLimit,
-//       upiId,
-//       addressLine1,
-//       addressLine2,
-//       city,
-//       state,
-//       pincode,
-//       country,
-//       phone,
-//       locationUrl,
-//       instagram,
-//       facebook,
-//       linkedin,
-//       youtube,
-//       zomato,
-//       swiggy,
-//       shopUsername,
-//       acceptHomeDelivery,
-//       acceptTakeaway,
-//       deliveryFee,
-//       takeawayFee,
-//       logo,
-//       banner,
-//     } = req.body;
-
-//     const exists = await ShopModel.findOne({ shopUsername });
-//     if (exists) {
-//       return res.status(409).json({
-//         success: false,
-//         message: "Shop username already taken",
-//       });
-//     }
-
-//     // 1️⃣ Create shop FIRST (no logo/banner yet)
-//     const shop = await ShopModel.create({
-//       userId,
-//       shopName,
-//       type,
-//       themeColor,
-//       description,
-//       currency,
-//       gst,
-//       deliveryType,
-//       deliveryPrice,
-//       freeDeliveryLimit,
-//       upiId,
-//       addressLine1,
-//       addressLine2,
-//       city,
-//       state,
-//       pincode,
-//       country,
-//       phone,
-//       locationUrl,
-//       instagram,
-//       facebook,
-//       linkedin,
-//       youtube,
-//       zomato,
-//       swiggy,
-//       shopUsername: shopUsername.toLowerCase().trim(),
-//       acceptHomeDelivery,
-//       acceptTakeaway,
-//       deliveryFee,
-//       takeawayFee,
-//       banner: [],
-//       logo: null,
-//     });
-
-//     // 2️⃣ Finalize assets
-//     const finalizedBanners = await finalizeShopBanners(banner, shop._id);
-//     const finalizedLogo = await finalizeShopLogo(logo, shop._id);
-
-//     // 3️⃣ Update shop with finalized assets
-//     shop.banner = finalizedBanners;
-//     shop.logo = finalizedLogo;
-
-//     await shop.save();
-
-//     return res.status(201).json({
-//       success: true,
-//       message: "Shop created successfully",
-//       shop,
-//     });
-//   } catch (err) {
-//     console.error("Create shop error:", err);
-//     return res.status(500).json({
-//       success: false,
-//       message: err.message || "Internal server error",
-//     });
-//   }
-// };
 export const createShop = async (req, res) => {
   try {
     const userId = req.user?.id || req.body.userId;
@@ -362,6 +254,201 @@ export const getShopData = async (req, res) => {
     res.status(500).json({ success: false, message: "Failed to fetch shop." });
   }
 };
+
+// Get All Shops - Super Admin
+export const getAllShops = async (req, res) => {
+  try {
+    // Pagination
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 10, 1),
+      100,
+    );
+
+    const skip = (page - 1) * limit;
+
+    // Search
+    const search = req.query.search?.trim();
+
+    // Filters
+    const { templateId } = req.query;
+
+    const query = {};
+
+    // Search by shop name, username or custom domain
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      query.$or = [
+        { shopName: { $regex: escapedSearch, $options: "i" } },
+        { shopUsername: { $regex: escapedSearch, $options: "i" } },
+        { username: { $regex: escapedSearch, $options: "i" } },
+        { customDomain: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
+
+    // Filter by template
+    if (templateId) {
+      query.templateId = Number(templateId);
+    }
+
+    // Fetch shops and total count
+    const [shops, totalShops] = await Promise.all([
+      ShopModel.find(query)
+        .populate("userId", "name email phone")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      ShopModel.countDocuments(query),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "All shops fetched successfully.",
+      data: shops,
+      pagination: {
+        totalShops,
+        currentPage: page,
+        totalPages: Math.ceil(totalShops / limit),
+        limit,
+        hasNextPage: page * limit < totalShops,
+        hasPrevPage: page > 1,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching all shops:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch all shops.",
+    });
+  }
+};
+
+// Get All Custom Domain Shops - Super Admin
+export const getAllCustomDomainShops = async (req, res) => {
+  try {
+    // Pagination
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 10, 1),
+      100,
+    );
+
+    const skip = (page - 1) * limit;
+
+    // Search
+    const search = req.query.search?.trim();
+
+    // Filters
+    const { templateId, domainStatus } = req.query;
+
+    // Only shops with a configured custom domain
+    const query = {
+      customDomain: {
+        $exists: true,
+        $nin: ["", null],
+      },
+    };
+
+    // Search by shop name, username or custom domain
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      query.$or = [
+        { shopName: { $regex: escapedSearch, $options: "i" } },
+        { shopUsername: { $regex: escapedSearch, $options: "i" } },
+        { username: { $regex: escapedSearch, $options: "i" } },
+        { customDomain: { $regex: escapedSearch, $options: "i" } },
+      ];
+    }
+
+    // Filter by template
+    if (templateId) {
+      const parsedTemplateId = Number(templateId);
+
+      if (!Number.isFinite(parsedTemplateId)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid template ID.",
+        });
+      }
+
+      query.templateId = parsedTemplateId;
+    }
+
+    // Filter by custom domain status
+    if (domainStatus === "enabled") {
+      query.isCustomDomainEnabled = true;
+    } else if (domainStatus === "disabled") {
+      query.isCustomDomainEnabled = false;
+    } else if (domainStatus && domainStatus !== "all") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid domain status. Use enabled, disabled or all.",
+      });
+    }
+
+    // Fetch shops and counts
+    const [shops, totalShops, enabledDomains, disabledDomains] =
+      await Promise.all([
+        ShopModel.find(query)
+          .populate("userId", "name email phone")
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+
+        ShopModel.countDocuments(query),
+
+        ShopModel.countDocuments({
+          customDomain: { $exists: true, $nin: ["", null] },
+          isCustomDomainEnabled: true,
+        }),
+
+        ShopModel.countDocuments({
+          customDomain: { $exists: true, $nin: ["", null] },
+          isCustomDomainEnabled: false,
+        }),
+      ]);
+
+    const totalPages = Math.ceil(totalShops / limit);
+
+    return res.status(200).json({
+      success: true,
+      message: "Custom domain shops fetched successfully.",
+
+      data: shops,
+
+      stats: {
+        totalCustomDomainShops: enabledDomains + disabledDomains,
+        enabledDomains,
+        disabledDomains,
+      },
+
+      pagination: {
+        totalShops,
+        currentPage: page,
+        totalPages,
+        limit,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching custom domain shops:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch custom domain shops.",
+      error: error.message,
+    });
+  }
+};
+
 //Get Specific Shop Data
 
 export const getSpecificShopData = async (req, res) => {

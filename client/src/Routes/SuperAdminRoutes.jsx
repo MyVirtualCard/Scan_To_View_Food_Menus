@@ -13,6 +13,12 @@ const SDashboard = React.lazy(
 const UsersPage = React.lazy(
   () => import("../Components/SuperAdmin/Pages/UsersPage.jsx"),
 );
+const AllShopsPage = React.lazy(
+  () => import("../Components/SuperAdmin/Pages/AllShops.jsx"),
+);
+const CustomDomainsPage = React.lazy(
+  () => import("../Components/SuperAdmin/Pages/CustomDomains.jsx"),
+);
 const ManageUser = React.lazy(
   () => import("../Components/SuperAdmin/Pages/ManageUser.jsx"),
 );
@@ -46,6 +52,8 @@ const SuperAdminRoutes = ({ shop, user }) => (
       <Route index element={<Navigate to="dashboard" />} />
       <Route path="dashboard" element={<SDashboard />} />
       <Route path="users" element={<UsersPage />} />
+      <Route path="shops" element={<AllShopsPage />} />
+      <Route path="custom-domains" element={<CustomDomainsPage />} />
       <Route path="subscriptions" element={<Subscriptions />} />
       <Route path="coupons" element={<Coupons />} />
       <Route path="affiliates" element={<AffiliatesAdmin />} />

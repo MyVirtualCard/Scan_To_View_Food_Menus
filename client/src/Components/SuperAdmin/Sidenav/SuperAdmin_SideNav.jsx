@@ -15,6 +15,7 @@ import {
   Sparkles,
   ChevronRight,
   Headset,
+  Globe,
 } from "lucide-react";
 
 import logo from "../../../assets/logo/shop4ufav.png";
@@ -49,11 +50,21 @@ const menuGroups = [
         label: "Coupons",
         icon: TicketPercent,
       },
-      // {
-      //   to: "/super-admin/affiliates",
-      //   label: "Affiliates",
-      //   icon: UserRound,
-      // },
+    ],
+  },
+  {
+    title: "STORES",
+    items: [
+      {
+        to: "/super-admin/shops",
+        label: "All Shops",
+        icon: Store,
+      },
+      {
+        to: "/super-admin/custom-domains",
+        label: "Custom Domains",
+        icon: Globe,
+      },
     ],
   },
   // {
