@@ -255,6 +255,17 @@ const shopSchema = new mongoose.Schema(
       type: themeSchema,
       default: () => ({}),
     },
+
+    googleAnalyticsId: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    googleAnalyticsEnabled: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

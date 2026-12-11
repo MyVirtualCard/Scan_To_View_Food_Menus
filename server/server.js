@@ -46,7 +46,7 @@ import paymentSettingsRoutes from "./routes/PaymentSetting.route.js";
 import topNavbarSettingRoutes from "./routes/Dynamic_Template_Route/TopNavbar.route.js";
 import crmChatIntegrationRoutes from "./routes/crmChatIntegration.routes.js";
 import { startCustomDomainCron } from "./cron/customDomain.cron.js";
-
+import analyticsRoutes from "./routes/Analytics/AnalyticsRoutes.js";
 // Chatbot
 import chatRoutes from "./routes/chat.routes.js";
 import chatAdminRoutes from "./routes/chatAdmin.routes.js";
@@ -269,6 +269,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", UserRouter);
 app.use("/api/clientAuth", ClientAuthRoute);
 app.use("/api/clients", clientsRoutes);
+
 app.use("/api/shop", ShopRouter);
 app.use("/api/category", CategoryRouter);
 app.use("/api/item", ItemRouter);
@@ -280,6 +281,9 @@ app.use("/api/menu_template", MenuTemplateRoute);
 app.use("/api/custom-domain", CustomDomainRoutes);
 app.use("/api/subscription", SubscriptionRoute);
 app.use("/api", paymentSettingsRoutes);
+
+app.use("/api/analytics", analyticsRoutes);
+
 app.use("/api/super-admin", SuperAdminSpecificUserDetailsRoute);
 app.use("/api/support", SupportRoute);
 app.use("/api/chat", LiveChatRoute);

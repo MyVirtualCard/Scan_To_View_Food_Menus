@@ -26,6 +26,7 @@ import {
   Headset,
   Ticket,
   RefreshCw,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 import "./SideNav.scss";
@@ -127,6 +128,18 @@ const SideNav = ({ sideMenuclose, setsideMenuclose }) => {
         },
       ],
     },
+
+    {
+      title: "Marketing & Analytics",
+      items: [
+        {
+          to: "/client/google-analytics",
+          label: "Google Analytics",
+          icon: ChartNoAxesCombined,
+        },
+      ],
+    },
+
     {
       title: "Customization",
       items: [

@@ -221,6 +221,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../Components/ProtectedRoute/ProtectedRoute.jsx";
 import PlanGuard from "../Components/PlanGuard.jsx";
 import PageLoader from "../PageLoad/PageLoader.jsx";
+import GoogleAnalytics from "../Components/Dashboard/Pages/GoogleAnalytics/GoogleAnalytics.jsx";
 
 // Lazy-loaded dashboard layout and pages
 const Client_Dashboard = React.lazy(
@@ -430,7 +431,7 @@ const DashboardRoutes = ({ plan, shop, user }) => {
               </PlanGuard>
             }
           />
-
+          <Route path="google-analytics" element={<GoogleAnalytics />} />
           {/* Orders */}
           <Route
             path="My-Orders"

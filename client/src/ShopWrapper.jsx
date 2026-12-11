@@ -350,6 +350,7 @@ import WomenFashionLayout from "./Components/Dashboard/Menu_Templates/WomenFashi
 import { AppContext } from "../Context/Global_Context.jsx";
 import { getStoreTemplate } from "./Routes/StoreRoutes/storeTemplates";
 import FootwearLayout from "./Components/Dashboard/Menu_Templates/FootwearTemplate/components/FootwearLayout.jsx";
+import GA4Tracker from "./Components/Analytics/GA4Tracker.jsx";
 // Add the new template to your map (e.g., Template ID 2)
 const templateMap = {
   1: FreshKartLayout,
@@ -527,35 +528,45 @@ const ShopWrapper = ({ SelectedTemplate }) => {
 
   // Render whichever template is selected
   const SelectedComponent = templateMap[SelectedTemplate] || templateMap[1];
+  console.log(shopData?.Shop?.googleAnalyticsId, "GA4 ID");
 
   return (
-    <SelectedComponent
-      Shop={shopData?.Shop}
-      Items={shopData?.Items ?? []}
-      Categories={shopData?.Categories ?? []}
-      DynamicStyleArray={shopData?.DynamicStyleArray ?? {}}
-      Subscription={shopData?.Subscription ?? null}
-      templateId={shopData?.templateId ?? null}
-      template={shopData?.template ?? null}
-      isShopBasePage={isShopBasePage}
-      cartOpen={cartOpen}
-      setCartOpen={setCartOpen}
-    >
-      <Outlet
-        context={{
-          Shop: shopData?.Shop,
-          Items: shopData?.Items ?? [],
-          Categories: shopData?.Categories ?? [],
-          DynamicStyleArray: shopData?.DynamicStyleArray ?? {},
-          Subscription: shopData?.Subscription ?? null,
-          templateId: shopData?.templateId ?? null,
-          template: shopData?.template ?? null,
-          isShopBasePage,
-          cartOpen,
-          setCartOpen,
-        }}
+    <>
+      {/* GA4 Tracking - Independent of Store Template */}
+      <GA4Tracker
+        measurementId={shopData?.Shop?.googleAnalyticsId}
+        enabled={shopData?.Shop?.googleAnalyticsEnabled === true}
       />
-    </SelectedComponent>
+
+      {/* Selected Store Template */}
+      <SelectedComponent
+        Shop={shopData?.Shop}
+        Items={shopData?.Items ?? []}
+        Categories={shopData?.Categories ?? []}
+        DynamicStyleArray={shopData?.DynamicStyleArray ?? {}}
+        Subscription={shopData?.Subscription ?? null}
+        templateId={shopData?.templateId ?? null}
+        template={shopData?.template ?? null}
+        isShopBasePage={isShopBasePage}
+        cartOpen={cartOpen}
+        setCartOpen={setCartOpen}
+      >
+        <Outlet
+          context={{
+            Shop: shopData?.Shop,
+            Items: shopData?.Items ?? [],
+            Categories: shopData?.Categories ?? [],
+            DynamicStyleArray: shopData?.DynamicStyleArray ?? {},
+            Subscription: shopData?.Subscription ?? null,
+            templateId: shopData?.templateId ?? null,
+            template: shopData?.template ?? null,
+            isShopBasePage,
+            cartOpen,
+            setCartOpen,
+          }}
+        />
+      </SelectedComponent>
+    </>
   );
 };
 
